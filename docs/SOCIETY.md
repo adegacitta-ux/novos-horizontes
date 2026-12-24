@@ -1,0 +1,25 @@
+# Sociedade, famílias e empresas
+
+## Objetivo
+Criar uma sociedade simulada em que pessoas tenham trajetórias próprias, estabeleçam relações, formem famílias e participem da economia e da vida pública.
+
+## Indivíduos
+Cada pessoa deve ter ID estável, nome, idade, estado de vida, residência, ocupação, habilidades, educação, saúde, necessidades e histórico. Personalidade começa com poucos traços úteis, não dezenas de atributos sem impacto.
+
+## Relações
+Tipos: familiar, amizade, romance, profissional, parceria e rivalidade. Relações possuem intensidade, histórico e contexto. Eventos sociais devem ser explicáveis e baseados em convivência, compatibilidade, interesses e circunstâncias.
+
+## Famílias
+Famílias agrupam parentes e podem ter residência, patrimônio e identidade. Casais podem formar unidades familiares; filhos crescem; adultos podem formar novos núcleos.
+
+## Gerações e herança
+Envelhecimento e ciclo de vida consistentes. Herança considera regras legais, propriedade e sucessão. Empresas sobrevivem à morte de fundadores e podem mudar de controle.
+
+## Empresas e propriedade
+Empresa é entidade separada dos proprietários. Participações societárias explícitas: uma pessoa pode ter participação em várias empresas e uma empresa pode ter vários sócios. Fusões, aquisições e falências preservam histórico.
+
+## Autonomia
+Habitantes tomam decisões dentro de objetivos e restrições. Registrar fatores principais: renda, necessidade, oportunidade, relação e política local.
+
+## MVP
+Implementar apenas identidade/idade simplificadas, necessidades básicas, profissão/atribuição de trabalho, grupos domésticos mínimos quando necessários e crescimento populacional controlado. Romance, descendentes, genealogia profunda, herança e dinastias ficam para fases posteriores.
