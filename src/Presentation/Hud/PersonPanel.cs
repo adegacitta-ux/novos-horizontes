@@ -10,6 +10,7 @@ namespace NovosHorizontes.Presentation.Hud;
 public partial class PersonPanel : VBoxContainer
 {
     private const float BarWidth = 90f;
+    private const int VisibleMemories = 4;
 
     /// <summary>Leva o peso das causas da visita à escala das do humor.</summary>
     private const int VisitWeight = 1000;
@@ -30,6 +31,13 @@ public partial class PersonPanel : VBoxContainer
     private readonly VBoxContainer _causesColumn;
     private readonly VBoxContainer _bonds = new();
     private readonly Label _skills = new();
+    private readonly Label _trust = new();
+    private readonly VBoxContainer _memories = new();
+    private readonly Button _follow = GameHud.CreateButton("Acompanhar", toggle: true);
+    private readonly Button _followPartner = GameHud.CreateButton("");
+    private readonly Button _find = GameHud.CreateButton("Ver no mapa");
+    private int _personId;
+    private int? _partnerId;
     private string _shown = "";
 
     public PersonPanel()
@@ -43,7 +51,20 @@ public partial class PersonPanel : VBoxContainer
         _title.AddThemeFontSizeOverride("font_size", 15);
         names.AddChild(_title);
         names.AddChild(Small(_effect));
+        names.AddChild(Small(_trust));
         header.AddChild(names);
+        foreach (var button in new[] { _followPartner, _follow, _find })
+        {
+            button.SizeFlagsVertical = SizeFlags.ShrinkBegin;
+            header.AddChild(button);
+        }
+
+        _follow.Name = "Follow";
+        _follow.TooltipText = "Mostra o nome no mapa e destaca o que acontece com a pessoa";
+        GameHud.SetIcon(_follow, Sprites.Icon("follow"), 15);
+        _follow.Pressed += () => FollowToggled?.Invoke(_personId);
+        _followPartner.Pressed += () => FollowToggled?.Invoke(_partnerId ?? _personId);
+        _find.Pressed += () => FindChosen?.Invoke(_personId);
         var close = GameHud.CreateButton("Fechar");
         close.SizeFlagsVertical = SizeFlags.ShrinkBegin;
         close.Pressed += () => Closed?.Invoke();
@@ -56,13 +77,32 @@ public partial class PersonPanel : VBoxContainer
         columns.AddChild(_causesColumn);
         columns.AddChild(Column("Relações", _bonds, 190));
         columns.AddChild(Column("Aptidões", Small(_skills), 210));
+        columns.AddChild(Column("O que não esquece", _memories, 270));
         AddChild(columns);
     }
 
     public event Action? Closed;
 
+    public event Action<int>? FollowToggled;
+
+    public event Action<int>? FindChosen;
+
     public void Refresh(Colony colony, Person person)
     {
+        _personId = person.Id;
+        _follow.Visible = !person.IsVisitor;
+        _follow.SetPressedNoSignal(colony.IsFollowed(person));
+        var partner = colony.PartnerOf(person);
+        _partnerId = partner?.Id;
+        _followPartner.Visible = partner is { IsAlive: true, DepartedAt: null } && colony.IsFollowed(person) && !colony.IsFollowed(partner);
+        _followPartner.Text = $"Acompanhar também {partner?.Name}";
+        _trust.Visible = colony.IsTrustKnown && colony.HasMood(person);
+        if (_trust.Visible)
+        {
+            _trust.Text = Texts.Trust(colony, person);
+            _trust.AddThemeColorOverride("font_color", colony.Distrusts(person) ? Worse : colony.Trusts(person) ? Better : new Color("c9c2b0"));
+        }
+
         _title.Text = $"{person.Name}, {colony.AgeOf(person)} anos";
         _face.Visible = colony.HasMood(person);
         _causesColumn.Visible = !person.IsFounder;
@@ -81,9 +121,11 @@ public partial class PersonPanel : VBoxContainer
                 ? [.. colony.MoodFactorsOf(person).Where(f => Math.Abs(f.Amount) >= 100).Select(f => (Texts.Describe(f, colony), f.Amount))]
                 : [];
         var bonds = colony.BondsOf(person);
+        var memories = person.IsVisitor ? [] : colony.MemoriesOf(person);
+        _memories.GetParent<Control>().Visible = !person.IsVisitor;
 
         // Só refaz as listas quando algo que se vê mudou.
-        var shown = $"{person.Id}:{string.Join(",", factors.Select(f => $"{f.Text}{f.Harm / 100}"))}:{string.Join(",", bonds)}";
+        var shown = $"{person.Id}:{string.Join(",", factors.Select(f => $"{f.Text}{f.Harm / 100}"))}:{string.Join(",", bonds.Select(b => $"{b.FirstId}{b.SecondId}{b.Kind}"))}:{string.Join(",", memories.Select(m => m.Entry.Id))}";
         if (shown == _shown)
         {
             return;
@@ -101,6 +143,7 @@ public partial class PersonPanel : VBoxContainer
             _causes.AddChild(Small(new Label { Text = "Nada em especial." }));
         }
 
+        ShowMemories(colony, memories);
         Clear(_bonds);
         foreach (var bond in bonds)
         {
@@ -113,6 +156,30 @@ public partial class PersonPanel : VBoxContainer
         if (bonds.Count == 0)
         {
             _bonds.AddChild(Small(new Label { Text = "Ainda ninguém próximo.\nA convivência aproxima ou\nafasta as pessoas." }));
+        }
+    }
+
+    private void ShowMemories(Colony colony, IReadOnlyList<Memory> memories)
+    {
+        Clear(_memories);
+        foreach (var memory in memories.Take(VisibleMemories))
+        {
+            // As que nunca somem aparecem em destaque; as outras vão perdendo a força.
+            var line = Small(new Label
+            {
+                Text = $"Dia {new GameTime(memory.Entry.Minute).Day}: {Texts.Describe(memory.Entry, colony)}",
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                CustomMinimumSize = new Vector2(270, 0),
+                TooltipText = memory.IsLasting ? "Esta lembrança nunca some" : "Esta lembrança perde força com os dias",
+                MouseFilter = MouseFilterEnum.Stop,
+            });
+            line.Modulate = memory.IsLasting ? Colors.White : new Color(1, 1, 1, 0.6f);
+            _memories.AddChild(line);
+        }
+
+        if (memories.Count == 0)
+        {
+            _memories.AddChild(Small(new Label { Text = "Nada marcante ainda." }));
         }
     }
 

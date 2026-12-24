@@ -20,6 +20,16 @@ public partial class PersonRow : VBoxContainer
     private readonly Dictionary<NeedKind, ProgressBar> _needs = [];
     private readonly Label _title = new();
     private readonly Button _mood = GameHud.CreateButton("");
+    private readonly TextureRect _follow = new()
+    {
+        Texture = Sprites.Icon("follow"),
+        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+        StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+        CustomMinimumSize = new Vector2(13, 13),
+        TextureFilter = TextureFilterEnum.LinearWithMipmaps,
+        TooltipText = "Você acompanha esta pessoa",
+        Visible = false,
+    };
     private readonly Label _activity = new();
     private readonly Label _talent = new();
     private readonly ProgressBar _health = CreateBar();
@@ -37,6 +47,7 @@ public partial class PersonRow : VBoxContainer
         _mood.TooltipText = "Ver humor e relações";
         _mood.Pressed += () => Chosen?.Invoke(PersonId);
         header.AddChild(_mood);
+        header.AddChild(_follow);
         _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         header.AddChild(_title);
         _task.AddThemeConstantOverride("icon_max_width", IconSize);
@@ -84,6 +95,7 @@ public partial class PersonRow : VBoxContainer
             GameHud.SetIcon(_mood, person.IsFounder || person.IsVisitor ? Sprites.Icon("people") : Sprites.Icon(colony.MoodOf(person)), 18);
         }
 
+        _follow.Visible = colony.IsFollowed(person);
         _activity.Text = Texts.Activity(colony, person);
 
         // Lugar fixo para o motivo, para o painel não pular quando ele aparece.

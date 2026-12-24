@@ -326,6 +326,17 @@ public partial class ColonyView : Node2D
             if (building is { Kind: BuildingKind.Benches, IsComplete: true })
             {
                 AddBenches(building.Position, items);
+                if (_colony.IsFeasting)
+                {
+                    // A mesa posta, enquanto a festa dura.
+                    items.Add((at.Y + 1f, () =>
+                    {
+                        DrawSprite("meat", at + new Vector2(-8, -13), 0.8f);
+                        DrawSprite("basket", at + new Vector2(9, -14), 0.75f);
+                        DrawSprite("fish_basket", at + new Vector2(1, -8), 0.7f);
+                    }
+                    ));
+                }
             }
         }
 
@@ -937,11 +948,24 @@ public partial class ColonyView : Node2D
                 DrawOccupied(at);
             }
 
+            if (_colony.IsTorchLit(building))
+            {
+                DrawSprite($"flame_{((int)(_clock * 7) + building.Id) % 3}", at + new Vector2(0, -37), 0.5f);
+            }
+
             if (building.Kind == BuildingKind.Workbench)
             {
                 DrawCraft(at);
             }
 
+            return;
+        }
+
+        if (building.Kind == BuildingKind.Torch)
+        {
+            DrawSprite("torch_work", at);
+            DrawSprite("icon_hammer", at + new Vector2(-27, -58), 0.7f);
+            DrawBar(at + new Vector2(-16, -60), 36f, (float)building.WorkDone / _colony!.Rules.Buildings[building.Kind].WorkMinutes, new Color("f2d15c"));
             return;
         }
 

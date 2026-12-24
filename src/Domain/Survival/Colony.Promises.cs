@@ -39,7 +39,7 @@ public sealed partial class Colony
     };
 
     /// <summary>Cercados com bichos fora de qualquer luz.</summary>
-    private int ExposedPens => _buildings.Count(b => b.IsComplete && AnimalsIn(b).Any() && !IsLitAtNight(b.Position));
+    public int ExposedPens => _buildings.Count(b => b.IsComplete && AnimalsIn(b).Any() && !IsLitAtNight(b.Position));
 
     public int FeastCost => Rules.Trust.FeastFoodPerPerson * LivingCount;
 

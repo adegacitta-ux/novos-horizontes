@@ -25,7 +25,7 @@ public partial class GameHud : Control
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
         CustomMinimumSize = new Vector2(230, 0),
     };
-    private readonly Label _events = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private readonly RichTextLabel _events = new() { BbcodeEnabled = true, FitContent = true, ScrollActive = false };
     private readonly Label _toast = new() { HorizontalAlignment = HorizontalAlignment.Center };
     private readonly Label _cell = new() { Name = "CellInfo", HorizontalAlignment = HorizontalAlignment.Center };
     private readonly VBoxContainer _people = new();
@@ -48,6 +48,9 @@ public partial class GameHud : Control
     private readonly Button _priorities = CreateButton("Prioridades", toggle: true);
     private readonly PriorityPanel _priorityPanel = new();
     private PanelContainer _priorityFrame = null!;
+    private readonly Button _chronicle = CreateButton("Crônica", toggle: true);
+    private readonly ChroniclePanel _chroniclePanel = new();
+    private PanelContainer _chronicleFrame = null!;
     private readonly PersonPanel _personPanel = new();
     private PanelContainer _personFrame = null!;
     private int? _personShown;
@@ -78,6 +81,13 @@ public partial class GameHud : Control
     public event Action<int, Assignment>? AssignmentChosen;
 
     public event Action<Goal, PriorityLevel>? PriorityChosen;
+
+    public event Action? FeastChosen;
+
+    public event Action<int>? FollowToggled;
+
+    /// <summary>O jogador quer ver no mapa onde a pessoa está.</summary>
+    public event Action<int>? FindChosen;
 
     public event Action? MenuChosen;
 
@@ -162,6 +172,7 @@ public partial class GameHud : Control
 
         _toolFrame.Visible &= !isTitle;
         _priorityFrame.Visible &= !isTitle;
+        _chronicleFrame.Visible &= !isTitle;
         _personFrame.Visible &= !isTitle;
     }
 
@@ -179,6 +190,8 @@ public partial class GameHud : Control
         ShowPeople(colony);
         _tools.ButtonPressed = false;
         _priorities.ButtonPressed = false;
+        _chronicle.ButtonPressed = false;
+        _chroniclePanel.Reset();
         _personShown = null;
         _soundButton.ButtonPressed = false;
         _lastEvent = colony.Events.LastOrDefault();
@@ -194,8 +207,11 @@ public partial class GameHud : Control
         {
             _tools.ButtonPressed = false;
             _priorities.ButtonPressed = false;
+            _chronicle.ButtonPressed = false;
         }
     }
+
+    public void OpenChronicle() => _chronicle.ButtonPressed = true;
 
     public void OpenPriorities() => _priorities.ButtonPressed = true;
 
@@ -347,6 +363,13 @@ public partial class GameHud : Control
             _priorityPanel.Refresh(colony);
         }
 
+        _chronicle.Visible = colony.IsSettlement;
+        _chronicleFrame.Visible = _chronicle.Visible && _chronicle.ButtonPressed;
+        if (_chronicleFrame.Visible)
+        {
+            _chroniclePanel.Refresh(colony);
+        }
+
         var shown = colony.IsMoodKnown ? colony.People.Concat(colony.Visitors).FirstOrDefault(p => p.Id == _personShown && p.IsAlive) : null;
         _personFrame.Visible = shown is not null;
         if (shown is not null)
@@ -373,7 +396,8 @@ public partial class GameHud : Control
             var isNext = (kind, objective?.Kind) is
                 (BuildingKind.Tent, ObjectiveKind.PlaceTent) or (BuildingKind.Storehouse, ObjectiveKind.PlaceWarehouse)
                 or (BuildingKind.Workbench, ObjectiveKind.PlaceWorkbench) or (BuildingKind.Benches, ObjectiveKind.PlaceBenches)
-                or (BuildingKind.HenHouse, ObjectiveKind.PlaceHenHouse) or (BuildingKind.PigPen, ObjectiveKind.PlacePigPen);
+                or (BuildingKind.HenHouse, ObjectiveKind.PlaceHenHouse) or (BuildingKind.PigPen, ObjectiveKind.PlacePigPen)
+                or (BuildingKind.Torch, ObjectiveKind.PlaceTorch);
             button.Modulate = isNext ? new Color(glow, glow, glow) : Colors.White;
         }
 
@@ -401,11 +425,15 @@ public partial class GameHud : Control
         _events.Text = string.Join("\n", colony.Events
             .Where(e => e.Kind != EventKind.NodeDepleted || e.PersonId == colony.Founder.Id)
             .Reverse()
-            .Select(e => $"Dia {new GameTime(e.Minute).Day}: {Texts.Describe(e, colony)}")
+            .Select(e => (Text: $"Dia {new GameTime(e.Minute).Day}: {Texts.Describe(e, colony)}".Replace("[", "[lb]"),
+                IsFollowed: colony.Followed.Any(id => id == e.PersonId || id == e.OtherId)))
 
             // Fatos repetidos no mesmo dia contam uma vez, para não esconder as novidades.
             .Distinct()
-            .Take(VisibleEvents));
+            .Take(VisibleEvents)
+
+            // O que envolve quem o jogador acompanha aparece em destaque.
+            .Select(e => e.IsFollowed ? $"[color=#ecc873]{e.Text}[/color]" : e.Text));
 
         var latest = colony.Events.LastOrDefault();
         if (latest is not null && !ReferenceEquals(latest, _lastEvent))
@@ -490,7 +518,8 @@ public partial class GameHud : Control
         reports.AddChild(new HSeparator());
         reports.AddChild(new Label { Text = "Acontecimentos" });
         _events.CustomMinimumSize = new Vector2(230, 0);
-        _events.AddThemeFontSizeOverride("font_size", 11);
+        _events.AddThemeFontSizeOverride("normal_font_size", 11);
+        _events.MouseFilter = MouseFilterEnum.Ignore;
         _alerts.AddThemeFontSizeOverride("font_size", 12);
         reports.AddChild(_events);
         var panel = AddPanel(reports, LayoutPreset.TopRight);
@@ -516,18 +545,32 @@ public partial class GameHud : Control
         _buildBar.AddChild(_priorities);
         _priorityPanel.PriorityChosen += (goal, level) => PriorityChosen?.Invoke(goal, level);
 
-        // Os três painéis ocupam o mesmo lugar: abrir um fecha os outros.
+        _priorityPanel.FeastChosen += () => FeastChosen?.Invoke();
+        SetIcon(_chronicle, "chronicle");
+        _buildBar.AddChild(_chronicle);
+
+        // Os quatro painéis ocupam o mesmo lugar: abrir um fecha os outros.
+        _chronicle.Toggled += isOpen =>
+        {
+            _tools.ButtonPressed &= !isOpen;
+            _priorities.ButtonPressed &= !isOpen;
+            _personShown = isOpen ? null : _personShown;
+        };
         _priorities.Toggled += isOpen =>
         {
+            _chronicle.ButtonPressed &= !isOpen;
             _tools.ButtonPressed &= !isOpen;
             _personShown = isOpen ? null : _personShown;
         };
         _tools.Toggled += isOpen =>
         {
+            _chronicle.ButtonPressed &= !isOpen;
             _priorities.ButtonPressed &= !isOpen;
             _personShown = isOpen ? null : _personShown;
         };
         _personPanel.Closed += () => _personShown = null;
+        _personPanel.FollowToggled += id => FollowToggled?.Invoke(id);
+        _personPanel.FindChosen += id => FindChosen?.Invoke(id);
         SetIcon(_tools, "axe");
         _buildBar.AddChild(_tools);
         _toolPanel.CraftChosen += kind => CraftChosen?.Invoke(kind);
@@ -558,6 +601,11 @@ public partial class GameHud : Control
         _priorityFrame.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         _priorityFrame.Visible = false;
         column.AddChild(_priorityFrame);
+        _chronicleFrame = CreatePanel();
+        _chronicleFrame.AddChild(_chroniclePanel);
+        _chronicleFrame.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        _chronicleFrame.Visible = false;
+        column.AddChild(_chronicleFrame);
         _personFrame = CreatePanel();
         _personFrame.AddChild(_personPanel);
         _personFrame.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
@@ -565,7 +613,7 @@ public partial class GameHud : Control
         column.AddChild(_personFrame);
 
         // Quase opacos: com o texto grande, passam por cima dos painéis dos lados.
-        foreach (var frame in new[] { _toolFrame, _priorityFrame, _personFrame })
+        foreach (var frame in new[] { _toolFrame, _priorityFrame, _chronicleFrame, _personFrame })
         {
             ((StyleBoxFlat)frame.GetThemeStylebox("panel")).BgColor = new Color(0.075f, 0.068f, 0.058f, 0.95f);
         }

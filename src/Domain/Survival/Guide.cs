@@ -38,6 +38,10 @@ public enum ObjectiveKind
     PlacePigPen,
     FinishPigPen,
 
+    WoodForTorch,
+    PlaceTorch,
+    FinishTorch,
+
     /// <summary>Alguém cuida do que já está cheio enquanto falta madeira ou pedra.</summary>
     ChangeTask,
 }
@@ -119,6 +123,15 @@ public static class Guide
             return ForBuilding(
                 colony, BuildingKind.PigPen, pigPen,
                 ObjectiveKind.WoodForPigPen, ObjectiveKind.PlacePigPen, ObjectiveKind.FinishPigPen);
+        }
+
+        var torch = colony.Buildings.FirstOrDefault(b => b is { Kind: BuildingKind.Torch, IsComplete: false });
+        if (torch is not null || (colony.IsAvailable(BuildingKind.Torch) && colony.ExposedPens > 0
+            && colony.Buildings.Count(b => b.Kind == BuildingKind.Torch) < colony.LimitOf(BuildingKind.Torch)))
+        {
+            return ForBuilding(
+                colony, BuildingKind.Torch, torch,
+                ObjectiveKind.WoodForTorch, ObjectiveKind.PlaceTorch, ObjectiveKind.FinishTorch);
         }
 
         if (!colony.IsSettlement && colony.AreWolvesKnown && !colony.IsNight && colony.Stock[ResourceKind.Wood] < colony.FirewoodPerNight)
