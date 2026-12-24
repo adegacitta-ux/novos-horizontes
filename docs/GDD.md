@@ -126,3 +126,15 @@ Painéis de população/famílias, produção/estoques, economia/empresas, saúd
 
 ## 12. Questões abertas
 Época inicial; regras da sucessão (escolha do herdeiro, falta de herdeiro, morte precoce do fundador); mapas procedurais ou manuais; combate; modo campanha ou sandbox; classificação etária.
+
+## 13. Memória, empresas, jornal e sistema financeiro
+A memória dos habitantes é **seletiva**: registra acontecimentos pessoais, familiares, profissionais e sociais relevantes. Pessoas diferentes podem guardar consequências diferentes do mesmo acontecimento. Memórias marcantes permanecem; memórias secundárias podem ser consolidadas.
+
+Empresas são semiautônomas inicialmente. Administram estoque, produção, contratação e decisões operacionais dentro de limites de capital, mercado, mão de obra e regulação. Expansão e decisões financeiras de maior risco são liberadas gradualmente. Decisões relevantes precisam ser explicáveis.
+
+O **Jornal de Novos Horizontes** publica edições periódicas baseadas em eventos reais da simulação. As editorias iniciais cobrem sociedade, economia, ciência/tecnologia, governo/diplomacia e ambiente. A cadência semanal é uma hipótese inicial; mensal também será avaliada.
+
+O sistema financeiro combina dinheiro físico e saldos bancários/digitais. Haverá bancos públicos e privados; o jogador atua indiretamente por regulação, leis, impostos e políticas. Depósitos, transferências e crédito surgem gradualmente. O sistema deve distinguir dinheiro físico, depósitos, empréstimos, dívidas, reservas e capital, sem criação indevida de dinheiro. Detalhes funcionais e limites de escopo estão em [docs/PERFORMANCE_AND_FINANCIAL_SYSTEMS.md](PERFORMANCE_AND_FINANCIAL_SYSTEMS.md).
+
+## 14. Escala da simulação
+A complexidade deve crescer por níveis de detalhe, agregação e frequências diferentes. A identidade individual não deve depender de processamento individual constante. O jogador precisa compreender causas e consequências mesmo quando grupos são simulados de forma agregada.
