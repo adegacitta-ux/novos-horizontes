@@ -18,7 +18,7 @@ public sealed partial class Colony
         Departed = [.. _departed.Select(Save)],
         Boat = Boat,
         NextBoatDay = _nextBoatDay,
-        Ground = [.. _ground.Values],
+        Ground = [.. _ground.Values.OrderBy(g => g.Position.Y).ThenBy(g => g.Position.X)],
         IsFirstTrailKnown = _isFirstTrailKnown,
         IsLivestockKnown = IsLivestockKnown,
         FoodDays = new Dictionary<FoodSource, int>(_foodDays),
@@ -37,6 +37,7 @@ public sealed partial class Colony
                 a.Id, a.Kind, a.Home, a.Position, a.StepTarget, a.StepElapsed, a.FleeTarget, a.IsLeaving, a.PenId, a.LeaderId, a.BornDay)),
         ],
         NextAnimalId = _nextAnimalId,
+        HeadStart = _headStart,
         FireFuel = FireFuel,
         PendingDilemma = PendingDilemma,
         Decisions = [.. _decisions],
@@ -113,6 +114,7 @@ public sealed partial class Colony
         colony._decisions.AddRange(snapshot.Decisions);
         colony._promises.AddRange(snapshot.Promises);
         colony._followed.UnionWith(snapshot.Followed);
+        colony._headStart = snapshot.HeadStart;
         colony._thiefId = snapshot.ThiefId;
         if (snapshot.Chronicle is null)
         {

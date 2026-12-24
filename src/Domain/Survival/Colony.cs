@@ -172,10 +172,11 @@ public sealed partial class Colony
 
     /// <summary>Se o jogador já foi avisado do desafio.</summary>
     public bool IsNeedKnown(NeedKind need) =>
-        IsNeedActive(need) || Time.TotalMinutes >= NoticeMinute(need);
+        IsNeedActive(need) || Time.TotalMinutes >= NoticeMinute(need) || (need == NeedKind.Food && _headStart != HeadStart.None);
 
     public bool IsAvailable(BuildingKind kind) =>
-        Time.Day >= Rules.Buildings[kind].AvailableDay && (SpeciesOf(kind) is null || IsLivestockKnown);
+        (Time.Day >= Rules.Buildings[kind].AvailableDay || (kind == BuildingKind.Storehouse && _headStart == HeadStart.Storehouse))
+        && (SpeciesOf(kind) is null || IsLivestockKnown);
 
     /// <summary>As tarefas aparecem junto com os desafios que elas ajudam a resolver.</summary>
     public bool IsAvailable(Assignment assignment) => assignment switch

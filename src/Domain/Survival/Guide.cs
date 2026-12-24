@@ -37,6 +37,9 @@ public enum ObjectiveKind
     WoodForPigPen,
     PlacePigPen,
     FinishPigPen,
+
+    /// <summary>Alguém cuida do que já está cheio enquanto falta madeira ou pedra.</summary>
+    ChangeTask,
 }
 
 /// <summary>Próximo passo sugerido, com o andamento quando ele é uma quantidade.</summary>
@@ -49,7 +52,10 @@ public sealed record Objective(ObjectiveKind Kind, int Progress = 0, int Target 
 public static class Guide
 {
     /// <summary>Nulo quando não há nada novo para ensinar.</summary>
-    public static Objective? Next(Colony colony)
+    public static Objective? Next(Colony colony) =>
+        NextStep(colony) ?? (colony.CountToReassign() is > 0 and var count ? new Objective(ObjectiveKind.ChangeTask, 0, count) : null);
+
+    private static Objective? NextStep(Colony colony)
     {
         if (colony.IsOver)
         {

@@ -46,6 +46,14 @@ public enum NodeKind
     FishSpot,
 }
 
+/// <summary>O que o grupo descobriu antes da hora, por ter enchido o estoque no primeiro dia.</summary>
+public enum HeadStart
+{
+    None,
+    Food,
+    Storehouse,
+}
+
 public enum BuildingKind
 {
     /// <summary>Barraca de uma pessoa.</summary>

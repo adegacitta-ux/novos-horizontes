@@ -37,6 +37,8 @@ public sealed record ColonySnapshot
 
     public int NextAnimalId { get; init; } = 1;
 
+    public HeadStart HeadStart { get; init; }
+
     public int FireFuel { get; init; }
 
     public DilemmaKind? PendingDilemma { get; init; }
