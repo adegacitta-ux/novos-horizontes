@@ -47,6 +47,10 @@ public sealed record ColonySnapshot
 
     public IReadOnlyDictionary<Goal, PriorityLevel> Priorities { get; init; } = new Dictionary<Goal, PriorityLevel>();
 
+    public bool IsMoodKnown { get; init; }
+
+    public IReadOnlyList<Bond> Bonds { get; init; } = [];
+
     public required IReadOnlyList<GameEvent> Events { get; init; }
 }
 
@@ -76,6 +80,15 @@ public sealed record PersonSnapshot
     public bool IsTakingBreak { get; init; }
 
     public NeedKind? DeathCause { get; init; }
+
+    public long? DiedAt { get; init; }
+
+    /// <summary>Saves anteriores ao humor começam com o de uma partida nova.</summary>
+    public int Stress { get; init; } = Person.DefaultStress;
+
+    public int Leisure { get; init; } = Person.DefaultLeisure;
+
+    public bool IsTakingTimeOff { get; init; }
 
     public Assignment Assignment { get; init; }
 

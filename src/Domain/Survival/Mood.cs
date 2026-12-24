@@ -1,0 +1,53 @@
+namespace NovosHorizontes.Domain.Survival;
+
+/// <summary>Humor de um morador, do melhor ao pior. Muda o rendimento e as escolhas dele.</summary>
+public enum MoodLevel
+{
+    Content,
+    Calm,
+    Tense,
+    Stressed,
+}
+
+/// <summary>O que mexe com o humor.</summary>
+public enum MoodCause
+{
+    /// <summary>Muito trabalho e pouco lazer.</summary>
+    Overwork,
+    Thirst,
+    Hunger,
+    Cold,
+    Homeless,
+    Hurt,
+    Grief,
+    Rival,
+    CastawaysRefused,
+    Rationing,
+
+    /// <summary>Dias curtos e escuros.</summary>
+    Winter,
+    Friend,
+    Partner,
+    Rested,
+    CastawaysHelped,
+    AteWell,
+}
+
+/// <summary>Peso de uma causa no estresse: positivo piora, negativo alivia.</summary>
+public sealed record MoodFactor(MoodCause Cause, int Amount, int? PersonId = null);
+
+public enum BondKind
+{
+    None,
+    Friends,
+    Rivals,
+    Couple,
+}
+
+/// <summary>Relação entre duas pessoas; a afinidade cresce ou cai com a convivência.</summary>
+public sealed record Bond(int FirstId, int SecondId, int Affinity, BondKind Kind = BondKind.None)
+{
+    public bool Has(int personId) => FirstId == personId || SecondId == personId;
+
+    public int Other(int personId) => FirstId == personId ? SecondId : FirstId;
+}

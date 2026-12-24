@@ -203,9 +203,29 @@ def icons():
             s.ellipse(x, y, 3.3, 3.3, "#2b2f33")
             s.ellipse(x, y, 2.4, 2.4, color)
 
-    for name, draw in dict(priorities=priorities, hammer=hammer, sound=sound, mute=mute, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
+    def people(s):
+        for x, y, color in ((4, -1.2, "#8a9a6a"), (-3, .8, "#c9a24a")):
+            s.ellipse(x, y + 8, 6.4, 5.6, "#2b2f33")
+            s.ellipse(x, y + 8, 5.3, 4.6, color)
+            s.ellipse(x, y - 2.6, 4.3, 4.6, "#2b2f33")
+            s.ellipse(x, y - 2.6, 3.2, 3.5, "#d8b48c")
+
+    def mood(color, mouth, brow):
+        def face(s):
+            s.ellipse(0, 0, 10, 10, "#2b2f33")
+            s.ellipse(0, 0, 8.7, 8.7, color)
+            for side in (-1, 1):
+                s.ellipse(side * 3.4, -1.2, 1.2, 1.5, "#2b2f33")
+                s.line([(side * 5.4, -4.4 + brow[0]), (side * 1.9, -4.4 + brow[1])], "#2b2f33", 1.2)
+            s.line([(-3.8, 4 + mouth[0]), (-1.9, 4 + mouth[1]), (0, 4 + mouth[2]), (1.9, 4 + mouth[1]), (3.8, 4 + mouth[0])], "#2b2f33", 1.4)
+        return face
+
+    moods = dict(
+        mood_content=mood("#8fae6b", (-1, .7, 1.2), (0, 0)), mood_calm=mood("#b9b08a", (0, .3, .4), (0, 0)),
+        mood_tense=mood("#d0a04c", (.4, 0, 0), (-.3, .9)), mood_stressed=mood("#b5523c", (1.6, .2, -.4), (-.8, 1.4)))
+    for name, draw in (moods | dict(people=people, priorities=priorities, hammer=hammer, sound=sound, mute=mute, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
                            rod=rod, net=net, knife=knife, spear=spear, coat=coat, hide=hide, hunt=lambda s: meat(s, 0, 0, 1.02),
-                            fish=lambda s: fish(s, 0, 0, 1.12)).items():
+                            fish=lambda s: fish(s, 0, 0, 1.12))).items():
         icon(name, draw)
 
 

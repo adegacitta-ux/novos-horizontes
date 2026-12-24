@@ -18,6 +18,10 @@ public sealed partial class Colony
     private static readonly GridPosition[] Seats =
         [new(2, 0), new(0, 2), new(-2, 0), new(1, -2), new(2, 2), new(-1, 2), new(-2, -1), new(1, 1)];
 
+    /// <summary>Lugares nos bancos da roda de conversa, colados à mesa.</summary>
+    private static readonly GridPosition[] BenchSeats =
+        [new(0, -1), new(1, 0), new(0, 1), new(-1, 0), new(1, -1), new(1, 1), new(-1, 1), new(-1, -1)];
+
     private readonly Dictionary<Goal, PriorityLevel> _priorities =
         Enum.GetValues<Goal>().ToDictionary(goal => goal, _ => PriorityLevel.Normal);
 
@@ -165,14 +169,14 @@ public sealed partial class Colony
             return power;
         }
 
-        var percent = (long)power * SkillPercent(person, skill);
+        var percent = (long)power * SkillPercent(person, skill) * MoodWorkPercent(person) / 100;
         return (int)((Time.TotalMinutes * percent / 100) - ((Time.TotalMinutes - 1) * percent / 100));
     }
 
     /// <summary>Reavalia o trabalho a cada hora, em minutos diferentes por pessoa, ou quando ela fica sem nada.</summary>
     private void ReconsiderWork(Person person)
     {
-        if (!IsSettlement || person.IsFounder || IsNight
+        if (!IsSettlement || person.IsFounder || IsNight || person.IsTakingTimeOff
             || person.Order is { Kind: OrderKind.Rest or OrderKind.Hunt } or { ForHome: true })
         {
             return;
@@ -216,6 +220,7 @@ public sealed partial class Colony
             var others = _people.Count(p => p != person && p.IsAlive && p.Choice?.Goal == goal);
             var score = (long)urgency * Rules.Settlement.Weights[goal] * Rules.Settlement.PriorityPercent[_priorities[goal]]
                 * SkillPercent(person, SkillOf(way.Assignment)) * (person.Choice?.Goal == goal ? 130 : 100)
+                / 100 * CompanyPercent(person, goal)
                 / ((1 + others) * (40 + way.Distance));
             if (score > best)
             {
@@ -228,7 +233,7 @@ public sealed partial class Colony
             : (null, Assignment.None);
     }
 
-    /// <summary>No tempo livre, a pessoa guarda o que carrega e senta no seu lugar em volta da fogueira.</summary>
+    /// <summary>No tempo livre, a pessoa guarda o que carrega e senta no seu lugar na roda.</summary>
     private Order? ChooseLeisure(Person person)
     {
         if (person.Cargo is { } cargo && _stock[cargo.Resource] < StorageCapacity)
@@ -236,16 +241,17 @@ public sealed partial class Colony
             return new Order(OrderKind.Deposit);
         }
 
-        for (var i = 0; i < Seats.Length; i++)
+        var seats = LeisureCircle is null ? Seats : BenchSeats;
+        for (var i = 0; i < seats.Length; i++)
         {
-            var offset = Seats[(person.Id + i) % Seats.Length];
-            var seat = new GridPosition(Camp.X + offset.X, Camp.Y + offset.Y);
+            var offset = seats[(person.Id + i) % seats.Length];
+            var seat = new GridPosition(LeisurePosition.X + offset.X, LeisurePosition.Y + offset.Y);
             if (seat == person.Position)
             {
                 return null;
             }
 
-            if (Pathfinder.IsWalkable(Map, seat) && BuildingAt(seat) is null && NodeAt(seat) is null
+            if (Pathfinder.IsWalkable(Map, seat) && seat != Camp && BuildingAt(seat) is null && NodeAt(seat) is null
                 && !_people.Exists(p => p != person && p.IsAlive && (p.Position == seat || p.Order?.Cell == seat)))
             {
                 return new Order(OrderKind.Move, seat);

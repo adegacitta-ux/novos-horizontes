@@ -1,0 +1,305 @@
+using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.World;
+
+namespace NovosHorizontes.Domain.Survival;
+
+/// <summary>
+/// Humor e relações. Cada causa tem um peso, e o estresse caminha até a soma delas, para o jogador poder ver de
+/// onde ele vem. O fundador não tem humor, porque quem decide por ele é o jogador, mas faz amigos e rivais.
+/// </summary>
+public sealed partial class Colony
+{
+    /// <summary>Causa mais leve do que isto não explica sozinha um estresse alto.</summary>
+    private const int HeavyCause = 1000;
+    private const int AffinityRoll = 2300;
+    private const int BondCheckHour = 12;
+    private const int MinutesBetweenAffinity = 10;
+
+    private readonly List<Bond> _bonds = [];
+
+    /// <summary>Se o humor já entrou na partida.</summary>
+    public bool IsMoodKnown { get; private set; }
+
+    public IReadOnlyList<Bond> Bonds => _bonds;
+
+    /// <summary>Onde o grupo passa o tempo livre: a roda de conversa ou, antes dela, a fogueira.</summary>
+    public GridPosition LeisurePosition => LeisureCircle?.Position ?? Camp;
+
+    private Building? LeisureCircle => _buildings.Find(b => b is { Kind: BuildingKind.Benches, IsComplete: true });
+
+    public MoodLevel MoodOf(Person person) =>
+        person.Stress >= Rules.Mood.StressedFrom ? MoodLevel.Stressed
+        : person.Stress >= Rules.Mood.TenseFrom ? MoodLevel.Tense
+        : person.Stress >= Rules.Mood.CalmFrom ? MoodLevel.Calm
+        : MoodLevel.Content;
+
+    /// <summary>Quem tem humor: os moradores, depois que ele entra na partida.</summary>
+    public bool HasMood(Person person) => IsMoodKnown && person is { IsAlive: true, IsFounder: false };
+
+    /// <summary>O que pesa no humor agora, do que mais piora ao que mais alivia.</summary>
+    public IReadOnlyList<MoodFactor> MoodFactorsOf(Person person)
+    {
+        var rule = Rules.Mood;
+        var factors = new List<MoodFactor>();
+        var leisureGap = (GameRules.Full / 2) - person.Leisure;
+        Add(leisureGap >= 0 ? MoodCause.Overwork : MoodCause.Rested, (int)((long)leisureGap * (leisureGap >= 0
+            ? rule.Weights[MoodCause.Overwork] : -rule.Weights[MoodCause.Rested]) / (GameRules.Full / 2)));
+        AddIf(MoodCause.Thirst, IsNeedActive(NeedKind.Water) && person.GetNeed(NeedKind.Water).Value < rule.NeedBelow);
+        AddIf(MoodCause.Hunger, IsNeedActive(NeedKind.Food) && person.GetNeed(NeedKind.Food).Value < rule.NeedBelow);
+        AddIf(MoodCause.Cold, IsNeedActive(NeedKind.Shelter) && person.GetNeed(NeedKind.Shelter).Value < rule.NeedBelow);
+        AddIf(MoodCause.Homeless, TentOf(person) is not { IsComplete: true });
+        AddIf(MoodCause.Hurt, person.Health < GameRules.Full / 2);
+        AddIf(MoodCause.Rationing, IsRationing);
+        AddIf(MoodCause.Winter, Season == Season.Winter);
+        AddMemory(MoodCause.CastawaysRefused, DilemmaChoice.Refuse);
+        AddMemory(MoodCause.CastawaysHelped, DilemmaChoice.Welcome);
+        AddMemory(MoodCause.CastawaysHelped, DilemmaChoice.GiveFood);
+        AddMemory(MoodCause.AteWell, DilemmaChoice.EatWell);
+        var friends = 0;
+        foreach (var other in _people.Where(p => p != person))
+        {
+            var kind = BondBetween(person, other)?.Kind ?? BondKind.None;
+            if (other.DiedAt is { } diedAt)
+            {
+                var weight = rule.Weights[MoodCause.Grief] * (kind is BondKind.Friends or BondKind.Couple ? 2 : 1);
+                Add(MoodCause.Grief, Fading(weight, diedAt), other.Id);
+            }
+            else if (kind != BondKind.None && (kind != BondKind.Friends || ++friends <= rule.FriendsThatCount))
+            {
+                var cause = kind switch
+                {
+                    BondKind.Friends => MoodCause.Friend,
+                    BondKind.Couple => MoodCause.Partner,
+                    _ => MoodCause.Rival,
+                };
+                Add(cause, rule.Weights[cause], other.Id);
+            }
+        }
+
+        return [.. factors.OrderByDescending(f => f.Amount)];
+
+        void Add(MoodCause cause, int amount, int? personId = null)
+        {
+            if (amount != 0)
+            {
+                factors.Add(new MoodFactor(cause, amount, personId));
+            }
+        }
+
+        void AddIf(MoodCause cause, bool isTrue) => Add(cause, isTrue ? rule.Weights[cause] : 0);
+
+        void AddMemory(MoodCause cause, DilemmaChoice choice)
+        {
+            if (_decisions.FindLast(d => d.Choice == choice) is { } decision)
+            {
+                Add(cause, Fading(rule.Weights[cause], decision.Minute));
+            }
+        }
+    }
+
+    public Bond? BondBetween(Person one, Person other) => _bonds.Find(b => b.Has(one.Id) && b.Has(other.Id));
+
+    /// <summary>As relações de alguém com quem está vivo, da mais próxima à mais distante.</summary>
+    public IReadOnlyList<Bond> BondsOf(Person person) =>
+    [
+        .. _bonds
+            .Where(b => b.Has(person.Id) && b.Kind != BondKind.None && _people.Exists(p => p.Id == b.Other(person.Id) && p.IsAlive))
+            .OrderByDescending(b => b.Affinity),
+    ];
+
+    /// <summary>Uma lembrança perde força dia após dia até sumir.</summary>
+    private int Fading(int weight, long since)
+    {
+        var left = (Rules.Mood.MemoryDays * (long)GameTime.MinutesPerDay) - (Time.TotalMinutes - since);
+        return left <= 0 ? 0 : (int)(weight * left / (Rules.Mood.MemoryDays * (long)GameTime.MinutesPerDay));
+    }
+
+    private int MoodWorkPercent(Person person) => HasMood(person) ? Rules.Mood.WorkPercent[MoodOf(person)] : 100;
+
+    private void UpdateMood()
+    {
+        if (!IsMoodKnown && IsSettlement && Time.Day >= Rules.Mood.StartDay && Time.Hour >= Rules.NightEndHour)
+        {
+            IsMoodKnown = true;
+            Report(new GameEvent(EventKind.MoodLearned, Time.TotalMinutes));
+        }
+
+        if (!IsNight && Time.TotalMinutes % MinutesBetweenAffinity == 0)
+        {
+            UpdateAffinity();
+        }
+
+        if (!IsMoodKnown)
+        {
+            return;
+        }
+
+        if (Time.Hour == BondCheckHour && Time.Minute == 0)
+        {
+            FormBond();
+        }
+
+        foreach (var person in _people.Where(HasMood))
+        {
+            UpdateLeisure(person);
+            var target = Math.Clamp(Rules.Mood.BaseStress + MoodFactorsOf(person).Sum(f => f.Amount), 0, GameRules.Full);
+            var change = Rules.Mood.ChangePerMinute;
+            person.Stress += Math.Clamp(target - person.Stress, -change, change);
+        }
+    }
+
+    private void UpdateLeisure(Person person)
+    {
+        var change = 0;
+        if (IsAtLeisure(person))
+        {
+            // A fogueira distrai só até certo ponto; a roda de conversa vai além.
+            change = LeisureCircle is not null ? Rules.Mood.LeisureByCircle
+                : Math.Clamp(Rules.Mood.LeisureByFireUntil - person.Leisure, 0, Rules.Mood.LeisureByFire);
+        }
+        else if (!IsNight && person.Order is { Kind: not (OrderKind.Move or OrderKind.Rest) })
+        {
+            change = -Rules.Mood.LeisureLossWorking;
+        }
+
+        person.Leisure = Math.Clamp(person.Leisure + change, 0, GameRules.Full);
+        if (person.IsTakingTimeOff)
+        {
+            person.IsTakingTimeOff = !IsNight && person.Leisure < (LeisureCircle is null ? Math.Min(Rules.Mood.LeisureByFireUntil, Rules.Mood.TimeOffUntil) : Rules.Mood.TimeOffUntil);
+            return;
+        }
+
+        // Quem está muito estressado para mais cedo, mesmo quando falta alguma coisa.
+        var isStressed = MoodOf(person) == MoodLevel.Stressed;
+        if (IsNight || person.Leisure >= (isStressed ? Rules.Mood.StressedTimeOffBelow : Rules.Mood.TimeOffBelow)
+            || (!isStressed && Enum.GetValues<Goal>().Any(IsShort)))
+        {
+            return;
+        }
+
+        person.IsTakingTimeOff = true;
+        person.Assignment = Assignment.None;
+        person.Choice = null;
+        if (person.Order is { Kind: not OrderKind.Rest, ForHome: false })
+        {
+            person.SetOrder(null);
+        }
+
+        if (isStressed)
+        {
+            Report(new GameEvent(EventKind.PersonBrokeDown, Time.TotalMinutes, person.Id));
+        }
+    }
+
+    /// <summary>Se a pessoa está parada na roda, sem trabalho.</summary>
+    public bool IsAtLeisure(Person person) =>
+        IsSettlement && !IsNight && person is { IsAlive: true, Order: null, StepTarget: null, IsTakingBreak: false }
+        && person.Position.DistanceTo(LeisurePosition) <= 2;
+
+    /// <summary>Quem fica perto se conhece melhor, e mais depressa no lazer. O gênio dos dois decide para que lado.</summary>
+    private void UpdateAffinity()
+    {
+        for (var i = 0; i < _people.Count; i++)
+        {
+            for (var j = i + 1; j < _people.Count; j++)
+            {
+                var (one, other) = (_people[i], _people[j]);
+                if (!one.IsAlive || !other.IsAlive || one.Position.DistanceTo(other.Position) > Rules.Mood.TogetherWithin)
+                {
+                    continue;
+                }
+
+                var isStrained = (HasMood(one) && MoodOf(one) == MoodLevel.Stressed)
+                    || (HasMood(other) && MoodOf(other) == MoodLevel.Stressed);
+                var step = IsAtLeisure(one) && IsAtLeisure(other) ? Rules.Mood.AffinityAtLeisure : Rules.Mood.AffinityNearby;
+                var index = _bonds.FindIndex(b => b.Has(one.Id) && b.Has(other.Id));
+                if (index < 0)
+                {
+                    _bonds.Add(new Bond(one.Id, other.Id, 0));
+                    index = _bonds.Count - 1;
+                }
+
+                var bond = _bonds[index];
+                var gain = isStrained ? -step : Math.Clamp(Temperament(one, other) - bond.Affinity, -step, step);
+                _bonds[index] = bond with { Affinity = Math.Clamp(bond.Affinity + gain, -GameRules.Full, GameRules.Full) };
+            }
+        }
+    }
+
+    /// <summary>Afinidade a que dois gênios chegam com o tempo, sempre igual na mesma partida.</summary>
+    private int Temperament(Person one, Person other) => Roll(one.Id, AffinityRoll + other.Id, 100) switch
+    {
+        var roll when roll < Rules.Mood.ClashPercent => -Rules.Mood.CoupleFrom,
+        var roll when roll < 100 - Rules.Mood.GetAlongPercent => Rules.Mood.BondFrom / 2,
+        _ => GameRules.Full,
+    };
+
+    /// <summary>Uma relação muda por dia, no máximo, para cada novidade poder ser notada.</summary>
+    private void FormBond()
+    {
+        for (var i = 0; i < _bonds.Count; i++)
+        {
+            var bond = _bonds[i];
+            var kind = NextKind(bond);
+            if (kind == bond.Kind)
+            {
+                continue;
+            }
+
+            _bonds[i] = bond with { Kind = kind };
+            if (kind != BondKind.None)
+            {
+                Report(new GameEvent(
+                    EventKind.BondFormed, Time.TotalMinutes, bond.FirstId, Bond: kind, OtherId: bond.SecondId));
+                return;
+            }
+        }
+    }
+
+    private BondKind NextKind(Bond bond)
+    {
+        var (one, other) = (_people.Find(p => p.Id == bond.FirstId)!, _people.Find(p => p.Id == bond.SecondId)!);
+        if (!one.IsAlive || !other.IsAlive)
+        {
+            return bond.Kind;
+        }
+
+        var from = Rules.Mood.BondFrom;
+        return bond.Kind switch
+        {
+            BondKind.None when bond.Affinity >= from => BondKind.Friends,
+            BondKind.None when bond.Affinity <= -from => BondKind.Rivals,
+            BondKind.Friends when bond.Affinity >= Rules.Mood.CoupleFrom && CanPair(one) && CanPair(other) => BondKind.Couple,
+            BondKind.Friends when bond.Affinity < from / 2 => BondKind.None,
+            BondKind.Rivals when bond.Affinity > -from / 2 => BondKind.None,
+            _ => bond.Kind,
+        };
+    }
+
+    /// <summary>A família do fundador começa no Marco 2B; até lá ele não forma casal.</summary>
+    private bool CanPair(Person person) =>
+        !person.IsFounder && AgeOf(person) >= Rules.Mood.AdultAge
+        && !_bonds.Exists(b => b.Kind == BondKind.Couple && b.Has(person.Id)
+            && _people.Exists(p => p.Id == b.Other(person.Id) && p.IsAlive));
+
+    /// <summary>Amigos gostam de trabalhar juntos; rivais se evitam.</summary>
+    private int CompanyPercent(Person person, Goal goal)
+    {
+        var percent = 100;
+        foreach (var other in _people.Where(p => p != person && p.IsAlive && p.Choice?.Goal == goal))
+        {
+            percent = BondBetween(person, other)?.Kind switch
+            {
+                BondKind.Friends or BondKind.Couple => percent * Rules.Mood.FriendWorkPercent / 100,
+                BondKind.Rivals => percent * Rules.Mood.RivalWorkPercent / 100,
+                _ => percent,
+            };
+        }
+
+        return percent;
+    }
+
+    private IEnumerable<Alert> MoodWarnings() => _people
+        .Where(p => HasMood(p) && MoodOf(p) == MoodLevel.Stressed)
+        .Select(p => new Alert(AlertKind.PersonStressed, p.Id, Mood: MoodFactorsOf(p).FirstOrDefault(f => f.Amount >= HeavyCause)?.Cause));
+}

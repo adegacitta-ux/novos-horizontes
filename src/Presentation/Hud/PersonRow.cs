@@ -18,6 +18,7 @@ public partial class PersonRow : VBoxContainer
 
     private readonly Dictionary<NeedKind, ProgressBar> _needs = [];
     private readonly Label _title = new();
+    private readonly Button _mood = GameHud.CreateButton("");
     private readonly Label _activity = new();
     private readonly Label _talent = new();
     private readonly ProgressBar _health = CreateBar();
@@ -30,6 +31,11 @@ public partial class PersonRow : VBoxContainer
     {
         _personId = person.Id;
         var header = new HBoxContainer();
+        _mood.Name = $"Mood{person.Id}";
+        _mood.Flat = true;
+        _mood.TooltipText = "Ver humor e relações";
+        _mood.Pressed += () => Chosen?.Invoke(_personId);
+        header.AddChild(_mood);
         _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         header.AddChild(_title);
         _task.AddThemeConstantOverride("icon_max_width", IconSize);
@@ -63,10 +69,19 @@ public partial class PersonRow : VBoxContainer
 
     public event Action<int, Assignment>? AssignmentChosen;
 
+    /// <summary>O jogador quer ver a pessoa de perto.</summary>
+    public event Action<int>? Chosen;
+
     public void Refresh(Colony colony)
     {
         var person = colony.People.First(p => p.Id == _personId);
-        _title.Text = $"{person.Name}, {colony.AgeOf(person)} anos";
+        _title.Text = $"{person.Name}{(person.IsFounder ? " (você)" : "")}, {colony.AgeOf(person)} anos";
+        _mood.Visible = colony.IsMoodKnown && person.IsAlive;
+        if (_mood.Visible)
+        {
+            GameHud.SetIcon(_mood, person.IsFounder ? Sprites.Icon("people") : Sprites.Icon(colony.MoodOf(person)), 18);
+        }
+
         _activity.Text = Texts.Activity(colony, person);
 
         // Lugar fixo para o motivo, para o painel não pular quando ele aparece.

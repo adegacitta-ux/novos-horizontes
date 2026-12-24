@@ -194,7 +194,7 @@ public class SettlementTests
         }
     }
 
-    private static Dictionary<ResourceKind, int> Plenty => new()
+    internal static Dictionary<ResourceKind, int> Plenty => new()
     {
         [ResourceKind.Water] = 40,
         [ResourceKind.Food] = 40,
@@ -215,7 +215,7 @@ public class SettlementTests
     }
 
     /// <summary>Assentamento desde o primeiro minuto, com as barracas prontas.</summary>
-    private static Colony StartSettlement(Dictionary<ResourceKind, int> stock, IReadOnlyDictionary<SkillKind, int>? aptitudes = null)
+    internal static Colony StartSettlement(Dictionary<ResourceKind, int> stock, IReadOnlyDictionary<SkillKind, int>? aptitudes = null)
     {
         var rules = TestGame.Rules with { Settlement = TestGame.Rules.Settlement with { StartDay = 1 } };
         var scenario = TestGame.Scenario with

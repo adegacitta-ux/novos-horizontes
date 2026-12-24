@@ -30,7 +30,9 @@ public sealed class GameData
 
     public IReadOnlyList<SaveInfo> Saves => _saves.List();
 
-    public Colony NewGame() => Colony.Start(_rules, Map, _scenario, (int)(GD.Randi() >> 1));
+    /// <summary>Sem nome, o fundador usa o do cenário.</summary>
+    public Colony NewGame(string? founderName = null) => Colony.Start(
+        _rules, Map, _scenario, (int)(GD.Randi() >> 1), string.IsNullOrWhiteSpace(founderName) ? null : founderName);
 
     public void Save(Colony colony, string slot) => _saves.Write(slot, colony.ToSnapshot());
 

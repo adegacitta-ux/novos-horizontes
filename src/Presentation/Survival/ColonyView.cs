@@ -290,6 +290,10 @@ public partial class ColonyView : Node2D
         {
             var at = _toWorld(building.Position);
             items.Add((at.Y, () => DrawBuilding(building, at)));
+            if (building is { Kind: BuildingKind.Benches, IsComplete: true })
+            {
+                AddBenches(building.Position, items);
+            }
         }
 
         if (Arrival is null)
@@ -409,6 +413,11 @@ public partial class ColonyView : Node2D
     {
         Vector2[] around = [new(22, 9), new(-24, 7), new(-15, -11), new(18, -11)];
         var index = (person.Id - 1) % around.Length;
+        if (IsOnBench(person))
+        {
+            return BenchSpotOf(person);
+        }
+
         if (WorkTargetOf(person) is not { } target)
         {
             if (person.Position == _colony!.StoragePosition && person.Position != _colony.Camp)
@@ -479,6 +488,49 @@ public partial class ColonyView : Node2D
         && _colony!.TentOf(person)?.Position == step
             ? 1f - StepProgress(person, step)
             : 1f;
+
+    /// <summary>Um banco em cada lado da mesa, onde o chão está livre.</summary>
+    private void AddBenches(GridPosition table, List<(float Depth, Action Draw)> items)
+    {
+        foreach (var (dx, dy) in new[] { (0, -1), (1, 0), (0, 1), (-1, 0) })
+        {
+            var cell = new GridPosition(table.X + dx, table.Y + dy);
+            if (Pathfinder.IsWalkable(_colony!.Map, cell) && _colony.BuildingAt(cell) is null && _colony.NodeAt(cell) is null
+                && cell != _colony.Camp)
+            {
+                var at = _toWorld(cell);
+                items.Add((at.Y - 14f, () => DrawSprite(dx == 0 ? "bench_a" : "bench_b", at)));
+            }
+        }
+    }
+
+    /// <summary>Lugar no banco: quem está no canto da mesa se senta ao lado de quem está no meio.</summary>
+    private Vector2 BenchSpotOf(Person person)
+    {
+        var table = _colony!.LeisurePosition;
+        var (dx, dy) = (person.Position.X - table.X, person.Position.Y - table.Y);
+        const float Side = 0.22f;
+        var (x, y) = (dx, dy) switch
+        {
+            (0, -1) => (-Side, -1f),
+            (1, -1) => (Side, -1f),
+            (1, 0) => (1f, -Side),
+            (1, 1) => (1f, Side),
+            (0, 1) => (Side, 1f),
+            (-1, 1) => (-Side, 1f),
+            (-1, 0) => (-1f, Side),
+            (-1, -1) => (-1f, -Side),
+            _ => ((float)dx, (float)dy),
+        };
+        var side = _toWorld(new GridPosition(table.X + 1, table.Y)) - _toWorld(table);
+        var down = _toWorld(new GridPosition(table.X, table.Y + 1)) - _toWorld(table);
+        return (side * (x - dx)) + (down * (y - dy)) + new Vector2(0, -6);
+    }
+
+    private bool IsOnBench(Person person) =>
+        IsSitting(person) && _colony!.LeisurePosition != _colony.Camp && person.Position.DistanceTo(_colony.LeisurePosition) == 1;
+
+    private bool IsSitting(Person person) => Arrival is null && !person.IsFounder && _colony!.IsAtLeisure(person);
 
     private void AddStoredGoods(List<(float Depth, Action Draw)> items)
     {
@@ -706,6 +758,7 @@ public partial class ColonyView : Node2D
         {
             BuildingKind.Tent => ("tent_work", 3, 58f),
             BuildingKind.Workbench => ("workbench_work", 2, 48f),
+            BuildingKind.Benches => ("benches_work", 2, 42f),
             _ => ("storehouse_work", 6, 98f),
         };
         DrawSprite($"{name}_{Math.Min((int)(progress * stages), stages - 1)}", at);
@@ -749,6 +802,7 @@ public partial class ColonyView : Node2D
         }
 
         var work = WorkTargetOf(person);
+        var isSitting = person.IsTakingBreak || IsSitting(person);
         var direction = work is { } target ? _toWorld(target) - at : DirectionOf(person);
         if (direction is { } looking)
         {
@@ -756,14 +810,19 @@ public partial class ColonyView : Node2D
         }
 
         var facing = _facing.GetValueOrDefault(person.Id, Vector2.Down);
-        var isBack = !person.IsTakingBreak && facing.Y < -0.1f && (work is null || facing.Y < -16f);
+        if (!person.IsTakingBreak && isSitting)
+        {
+            facing = _toWorld(_colony!.LeisurePosition) - at;
+        }
+
+        var isBack = !isSitting && facing.Y < -0.1f && (work is null || facing.Y < -16f);
         if (person.IsFounder && Arrival is null)
         {
             DrawSetTransform(at, 0f, new Vector2(1f, 0.5f));
             DrawArc(Vector2.Zero, 13f, 0, Mathf.Tau, 32, new Color(0.85f, 0.74f, 0.45f, 0.7f), 1.3f, true);
         }
 
-        var column = (work is not null ? WorkFrameOf(person) : person.IsTakingBreak ? SitFrame : StepFrameOf(direction)) + (isBack ? FramesPerSide : 0);
+        var column = (work is not null ? WorkFrameOf(person) : isSitting ? SitFrame : StepFrameOf(direction)) + (isBack ? FramesPerSide : 0);
         DrawSetTransform(at, 0f, new Vector2(facing.X < 0 ? -PersonScale : PersonScale, PersonScale));
         if (direction is null && work is null)
         {
@@ -792,12 +851,17 @@ public partial class ColonyView : Node2D
 
         if (_zoom >= NearZoom && _colony!.Season == Season.Winter)
         {
-            DrawBreath(at + new Vector2(facing.X < 0 ? -5 : 5, person.IsTakingBreak ? -22 : -41), facing.X < 0 ? -1f : 1f, person.Id);
+            DrawBreath(at + new Vector2(facing.X < 0 ? -5 : 5, isSitting ? -22 : -41), facing.X < 0 ? -1f : 1f, person.Id);
         }
 
         if (IsClose && person.Energy < _colony!.Rules.Energy.TiredBelow && Arrival is null)
         {
-            DrawSweat(at + new Vector2(0, person.IsTakingBreak ? -32 : -45), person.Id);
+            DrawSweat(at + new Vector2(0, isSitting ? -32 : -45), person.Id);
+        }
+
+        if (IsClose && Arrival is null)
+        {
+            DrawMood(person, at + new Vector2(0, isSitting ? -38 : -56), isSitting);
         }
 
         if (person.Cargo is { } cargo && Arrival is null && work is null && !person.IsTakingBreak)
@@ -945,6 +1009,42 @@ public partial class ColonyView : Node2D
             var color = new Color(0.62f, 0.88f, 1f, 1f - (fall * fall));
             DrawCircle(at, 1.9f, color);
             DrawColoredPolygon([at + new Vector2(-1.6f, -0.8f), at + new Vector2(0, -4.6f), at + new Vector2(1.6f, -0.8f)], color);
+        }
+    }
+
+    /// <summary>Quem conversa na roda ganha, de vez em quando, um balão; quem está no limite, uma nuvem escura.</summary>
+    private void DrawMood(Person person, Vector2 above, bool isSitting)
+    {
+        if (_colony!.HasMood(person) && _colony.MoodOf(person) == MoodLevel.Stressed)
+        {
+            var cloud = above + new Vector2(0, -2f + Mathf.Sin((float)_clock * 1.6f));
+            var gray = new Color(0.2f, 0.19f, 0.2f, 0.85f);
+            DrawCircle(cloud + new Vector2(-5f, 0), 3.4f, gray);
+            DrawCircle(cloud + new Vector2(0, -2f), 4.6f, gray);
+            DrawCircle(cloud + new Vector2(5.5f, 0), 3.2f, gray);
+            DrawPolyline(
+                [cloud + new Vector2(1f, 1f), cloud + new Vector2(-1.5f, 5f), cloud + new Vector2(1f, 5f), cloud + new Vector2(-1f, 9f)],
+                new Color("d9b25a"), 1.1f, true);
+            return;
+        }
+
+        // Cada um fala na sua vez.
+        var turn = Mathf.PosMod((_clock * 0.16) + (person.Id * 0.29), 1.0);
+        if (!isSitting || person.IsTakingBreak || turn > 0.3
+            || !_colony.People.Any(p => p != person && _colony.IsAtLeisure(p)))
+        {
+            return;
+        }
+
+        var paper = new Color(0.93f, 0.9f, 0.82f, 0.9f);
+        DrawSetTransform(above, 0f, new Vector2(1f, 0.72f));
+        DrawCircle(Vector2.Zero, 9f, paper);
+        DrawSetTransform(Vector2.Zero);
+        DrawColoredPolygon([above + new Vector2(-4, 4), above + new Vector2(1, 5.5f), above + new Vector2(-3, 10)], paper);
+        for (var i = 0; i < 3; i++)
+        {
+            var hop = Mathf.Max(0f, Mathf.Sin((float)(_clock * 5) - (i * 0.9f))) * 1.6f;
+            DrawCircle(above + new Vector2((i - 1) * 4.6f, -hop), 1.3f, new Color("4a4136"));
         }
     }
 

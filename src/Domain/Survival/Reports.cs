@@ -38,6 +38,15 @@ public enum EventKind
 
     /// <summary>O acampamento virou assentamento, e cada um passa a escolher o próprio trabalho.</summary>
     SettlementFounded,
+
+    /// <summary>O humor passa a contar.</summary>
+    MoodLearned,
+
+    /// <summary>Alguém muito estressado largou o trabalho por umas horas.</summary>
+    PersonBrokeDown,
+
+    /// <summary>Duas pessoas viraram amigas, rivais ou um casal.</summary>
+    BondFormed,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -52,7 +61,9 @@ public sealed record GameEvent(
     ToolKind? Tool = null,
     AnimalKind? Animal = null,
     int Amount = 0,
-    DilemmaChoice? Choice = null);
+    DilemmaChoice? Choice = null,
+    BondKind? Bond = null,
+    int? OtherId = null);
 
 public enum AlertKind
 {
@@ -77,6 +88,9 @@ public enum AlertKind
 
     /// <summary>No assentamento, o estoque vai acabar logo; a causa diz o que resolver.</summary>
     RunningOut,
+
+    /// <summary>Alguém está muito estressado; a causa diz o que aliviar.</summary>
+    PersonStressed,
 }
 
 /// <summary>Por que um estoque está acabando.</summary>
@@ -104,7 +118,8 @@ public sealed record Alert(
     int Amount = 0,
     ToolKind? Tool = null,
     int Target = 0,
-    ShortageCause? Cause = null)
+    ShortageCause? Cause = null,
+    MoodCause? Mood = null)
 {
     public bool IsCritical => Kind is AlertKind.PersonInDanger or AlertKind.OutOfStock;
 }
@@ -115,6 +130,9 @@ public enum CommandResult
     GameOver,
     NotAvailableYet,
     InvalidPlace,
+
+    /// <summary>Os bancos precisam de chão livre nos quatro lados da mesa.</summary>
+    NeedsRoom,
     NotEnoughWood,
     NotEnoughStone,
     NotEnoughFood,
