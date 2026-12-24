@@ -32,6 +32,8 @@ Instituições, leis, políticas públicas, saúde, educação, segurança, sane
 Contato com outros assentamentos, importação/exportação, contratos, rotas, acordos científicos, diplomacia e competição.
 
 ## 5. Sociedade viva
+Os habitantes têm humor e precisam de entretenimento para reduzir o estresse.
+
 Indivíduos podem ter ID persistente, nome, idade, ciclo de vida, necessidades, saúde, condição material, habilidades, educação, profissão, personalidade simplificada, relações, residência, emprego e histórico.
 
 ### Relacionamentos

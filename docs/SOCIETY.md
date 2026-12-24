@@ -6,6 +6,9 @@ Criar uma sociedade simulada em que pessoas tenham trajetórias próprias, estab
 ## Indivíduos
 Cada pessoa deve ter ID estável, nome, idade, estado de vida, residência, ocupação, habilidades, educação, saúde, necessidades e histórico. Personalidade começa com poucos traços úteis, não dezenas de atributos sem impacto.
 
+## Humor, estresse e entretenimento
+Os habitantes têm humor e acumulam estresse. Precisam de entretenimento para reduzi-lo. O jogador deve conseguir ver o que está afetando o humor de cada habitante. Uma versão simples entra no Marco 2 do roadmap; as causas do estresse e os efeitos do humor baixo serão definidos nessa etapa.
+
 ## Relações
 Tipos: familiar, amizade, romance, profissional, parceria e rivalidade. Relações possuem intensidade, histórico e contexto. Eventos sociais devem ser explicáveis e baseados em convivência, compatibilidade, interesses e circunstâncias.
 

@@ -12,7 +12,7 @@ Fundador controlado diretamente pelo jogador, com idade registrada; mapa pequeno
 **Pronto quando:** grupo inicial sobrevive por vários ciclos e o jogador entende causas de falha.
 
 ## Marco 2 — Assentamento funcional
-Atribuição de trabalho; produção/consumo; moradias; população simplificada; caminhos/logística; alertas e indicadores.
+Atribuição de trabalho; produção/consumo; moradias; população simplificada; humor e estresse simples, com uma primeira opção de entretenimento; caminhos/logística; alertas e indicadores.
 **Pronto quando:** assentamento produz recursos essenciais e cresce de forma controlável.
 
 ## Marco 2B — Sucessão do fundador
@@ -22,7 +22,7 @@ Versão simples, antecipada do Marco 6: o fundador forma família, envelhece e m
 Fora deste marco: romance, herança de bens, genealogia profunda e dinastias completas.
 
 ## Marco 3 — Sociedade e economia
-Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias.
+Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias. O entretenimento também pode virar atividade comercial.
 **Pronto quando:** trabalho, produção e consumo formam ciclo coerente.
 
 ## Marco 4 — Infraestrutura e tecnologia
