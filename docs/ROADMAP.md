@@ -21,11 +21,7 @@ Chuva e proteção contra ela; estações, com inverno mais frio, menos frutas e
 ## Marco 2 — Assentamento funcional
 Atribuição de trabalho; produção/consumo; moradias; população simplificada; humor e estresse simples, com uma primeira opção de entretenimento; chegada e partida de moradores; criação de galinhas e porcos, com ovos, carne, cercas e reprodução; relacionamentos simples, em que quem trabalha e convive junto vira amigo ou rival, e das amizades podem nascer casais; prioridades do assentamento, que cada morador atende conforme suas aptidões e seu humor; caminhos/logística, com trilhas que surgem sozinhas onde os habitantes mais passam; alertas e indicadores.
 
-<<<<<<< HEAD
 Também entram: avisos com antecedência, que dizem a causa e o que fazer; metas de estoque proporcionais à população; promessas do fundador, que mexem com a confiança e ficam na memória; visitantes, que passam uns dias e decidem se ficam; e pessoas e famílias que o jogador escolhe acompanhar. As construções se gastam e pedem conserto, e a variedade da comida pesa no humor. Uma crônica curta guarda os fatos do assentamento: chegadas, casais, mortes, escolhas e promessas. Cada morador guarda as próprias memórias importantes. Ainda não há dinheiro.
-=======
-Também entram: avisos com antecedência, que dizem a causa e o que fazer; metas de estoque proporcionais à população; promessas do fundador, que mexem com a confiança e ficam na memória; visitantes, que passam uns dias e decidem se ficam; e pessoas e famílias que o jogador escolhe acompanhar. As construções se gastam e pedem conserto, e a variedade da comida pesa no humor. Uma crônica curta guarda os fatos do assentamento: chegadas, casais, mortes, escolhas e promessas.
->>>>>>> origin/main
 
 Com a sociedade formada, os animais deixam de atacar, mas a cidade precisa de formas de controlar as ameaças, ainda a definir.
 **Pronto quando:** assentamento produz recursos essenciais e cresce de forma controlável; os moradores escolhem tarefas simples sozinhos, e o jogador entende e orienta as prioridades sem corrigir pessoa por pessoa.
@@ -38,11 +34,8 @@ Fora deste marco: herança de bens, genealogia profunda e dinastias completas.
 
 ## Marco 3 — Sociedade e economia
 Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias. O entretenimento também pode virar atividade comercial. O fundador e sua família também podem abrir negócios. Relatórios mostram produção, consumo, perdas e gargalos de cada recurso, com estoque reservado para obras importantes. O comércio segue oferta, demanda, encomendas e contratos, sem depender da sorte.
-<<<<<<< HEAD
 
 O dinheiro surge aqui, em moedas. As empresas são semiautônomas: contratam, produzem e ajustam preços dentro de limites, e podem prosperar ou falir. Depois que esse ciclo funcionar, entram a primeira versão do jornal e o primeiro banco, com depósitos e crédito simples para empresas.
-=======
->>>>>>> origin/main
 **Pronto quando:** trabalho, produção e consumo formam ciclo coerente.
 
 ## Marco 4 — Infraestrutura e tecnologia
@@ -54,11 +47,7 @@ Serviços públicos, segurança pública, corpo de bombeiros, que sempre atende 
 
 O saneamento inicial do Marco 4 é pago com trabalho e recursos da comunidade; a partir deste marco, os impostos passam a mantê-lo e ampliá-lo.
 
-<<<<<<< HEAD
 Com a cidade grande entram a busca e a seleção de várias construções, a melhoria em lote e as áreas de cobertura no mapa. O jornal passa a cobrir governo e serviços. Surgem os bancos públicos e as regras para os privados.
-=======
-Com a cidade grande entram a busca e a seleção de várias construções, a melhoria em lote e as áreas de cobertura no mapa. O jornal da cidade conta os fatos da simulação.
->>>>>>> origin/main
 
 ## Marco 6 — Famílias e gerações
 Aprofunda a sucessão simples do Marco 2B para toda a população.

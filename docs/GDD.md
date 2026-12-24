@@ -127,7 +127,6 @@ Recursos renováveis e não renováveis, água, fertilidade, biodiversidade, cli
 O clima e o ciclo de dia e noite afetam a sobrevivência. O grupo precisa se proteger da chuva e do inverno. As estações mudam a oferta: em algumas há poucas frutas e menos peixes. À noite, animais podem ameaçar o grupo no início da partida. Com a sociedade formada eles já não atacam, mas a cidade precisa pensar em como controlar as ameaças. Em uma fase avançada, ligada à pesquisa, isso pode incluir veterinários, zoológicos e redirecionamento dos animais.
 
 ## 11. O jogo registra a própria história
-<<<<<<< HEAD
 Direção proposta pelo Ronan: os acontecimentos históricos, a memória das famílias e, mais tarde, um jornal da cidade fazem parte central da experiência, para o jogador acompanhar a civilização ao longo de gerações. Tudo o que se conta vem de fatos da simulação, nunca de textos aleatórios. Começa pequeno, com uma crônica do assentamento; o jornal chega com a economia, no Marco 3.
 
 ### Memória dos moradores
@@ -137,9 +136,6 @@ Cada morador guarda só o que foi importante para ele, e isso pesa na biografia,
 Sai em edições periódicas, com os acontecimentos mais importantes do período. Cada notícia corresponde a um fato, não se repete e leva à pessoa, à empresa ou ao lugar de que fala. Previsão nunca aparece como fato, e as edições antigas continuam disponíveis.
 
 A explorar: seções de sociedade, economia, ciência, governo e ambiente; edições de retrospectiva; um arquivo histórico da cidade, com as primeiras empresas, as famílias fundadoras e as crises; imprensa independente, com interesses próprios.
-=======
-Direção proposta pelo Ronan: os acontecimentos históricos, a memória das famílias e, mais tarde, um jornal da cidade fazem parte central da experiência, para o jogador acompanhar a civilização ao longo de gerações. Tudo o que se conta vem de fatos da simulação, nunca de textos aleatórios. Começa pequeno, com uma crônica do assentamento; o jornal só chega quando houver cidade.
->>>>>>> origin/main
 
 ## 12. Interface
 Painéis de população/famílias, produção/estoques, economia/empresas, saúde/saneamento, educação/pesquisa, infraestrutura/serviços, políticas/orçamento e comércio/diplomacia. Métricas devem explicar origem e tendência; alertas indicam causa, gravidade e respostas possíveis.
