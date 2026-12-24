@@ -14,6 +14,8 @@ public partial class PersonRow : VBoxContainer
     private static readonly Color Low = new("e8b13a");
     private static readonly Color Empty = new("e5533d");
 
+    private const int IconSize = 20;
+
     private readonly Dictionary<NeedKind, ProgressBar> _needs = [];
     private readonly Label _title = new();
     private readonly Label _activity = new();
@@ -28,6 +30,8 @@ public partial class PersonRow : VBoxContainer
         var header = new HBoxContainer();
         _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         header.AddChild(_title);
+        _task.AddThemeConstantOverride("icon_max_width", IconSize);
+        _task.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         header.AddChild(_task);
         AddChild(header);
 
@@ -82,7 +86,7 @@ public partial class PersonRow : VBoxContainer
             _task.Clear();
             foreach (var option in options)
             {
-                _task.AddItem(Texts.Name(option));
+                AddTask(option);
             }
         }
 
@@ -92,6 +96,26 @@ public partial class PersonRow : VBoxContainer
         {
             _task.Select(selected);
         }
+    }
+
+    private void AddTask(Assignment option)
+    {
+        var icon = option switch
+        {
+            Assignment.Water => Sprites.Icon(ResourceKind.Water),
+            Assignment.Food => Sprites.Icon(ResourceKind.Food),
+            Assignment.Wood => Sprites.Icon(ResourceKind.Wood),
+            Assignment.Build => Sprites.Icon("hammer"),
+            _ => null,
+        };
+        if (icon is null)
+        {
+            _task.AddItem(Texts.Name(option));
+            return;
+        }
+
+        _task.AddIconItem(icon, Texts.Name(option));
+        _task.GetPopup().SetItemIconMaxWidth(_task.ItemCount - 1, IconSize);
     }
 
     private static void AddBar(GridContainer bars, string text, ProgressBar bar)

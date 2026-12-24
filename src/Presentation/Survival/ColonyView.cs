@@ -8,47 +8,97 @@ using NovosHorizontes.Domain.World;
 
 namespace NovosHorizontes.Presentation.Survival;
 
-/// <summary>
-/// Desenha fontes, construções e pessoas em um único Node, com formas provisórias. Não altera o domínio.
-/// </summary>
+/// <summary>Desenha rochas, fontes, construções e pessoas em um único Node. Não altera o domínio.</summary>
 public partial class ColonyView : Node2D
 {
-    private static readonly Color Trunk = new("6b4a2f");
-    private static readonly Color Leaves = new("2f6b3a");
-    private static readonly Color Wall = new("a9794a");
-    private static readonly Color Roof = new("7a3f2c");
-    private static readonly Color Shadow = new(0, 0, 0, 0.25f);
+    private const int PeopleRows = 4;
+    private const float PersonScale = 0.88f;
 
-    private static readonly Color[] Shirts =
-        [new("e8b13a"), new("4f8fd6"), new("c9574f"), new("8a63c2"), new("4fae8b")];
+    /// <summary>Quadros de cada linha da folha de pessoas; os de costas vêm depois, na mesma ordem.</summary>
+    private const int StandFrame = 0;
+    private const int WalkFrame = 1;
+    private const int HammerFrame = 3;
+    private const int AxeFrame = 5;
+    private const int ReachFrame = 7;
+    private const int FramesPerSide = 8;
 
+    /// <summary>Onde cada ajudante fica em volta de uma obra, para todos aparecerem trabalhando.</summary>
+    private static readonly Vector2[] BuilderSpots = [new(-36, 12), new(36, 12), new(-14, 25), new(16, 25)];
+
+    private static readonly Color Shade = new(0.06f, 0.13f, 0.11f, 0.3f);
+
+    private readonly Dictionary<int, Vector2> _facing = [];
+    private readonly Dictionary<int, Vector2> _offsets = [];
     private Colony? _colony;
+    private Vector2 _boat;
     private Func<GridPosition, Vector2> _toWorld = _ => Vector2.Zero;
+    private List<(Vector2 Position, string Sprite)> _rocks = [];
     private float _minuteFraction;
+    private double _clock;
+    private double _markerClock;
+    private Vector2? _marker;
+    private (BuildingKind Kind, GridPosition Cell, bool IsAllowed)? _ghost;
 
-    public void Show(Colony colony, Func<GridPosition, Vector2> toWorld)
+    /// <summary>Cena de chegada em andamento; enquanto existe, ela decide onde as pessoas aparecem.</summary>
+    public Arrival? Arrival { get; set; }
+
+    public void Show(Colony colony, GridPosition boat, Func<GridPosition, Vector2> toWorld)
     {
         _colony = colony;
         _toWorld = toWorld;
+        _boat = toWorld(boat);
+        _facing.Clear();
+        _offsets.Clear();
+        TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+        _rocks =
+        [
+            .. colony.Map.Positions()
+                .Where(p => colony.Map.GetTerrain(p) == TerrainType.Rock)
+                .Select(p => (Cell: p, Roll: Sprites.Vary(p.X, p.Y, 1, 10)))
+                .Where(r => r.Roll < 8)
+                .Select(r => (
+                    toWorld(r.Cell) + Jitter(r.Cell, 8),
+                    r.Roll < 4 ? "rock_large" : "rock_small")),
+        ];
     }
 
-    /// <summary>Redesenha; <paramref name="minuteFraction"/> suaviza o movimento entre dois minutos.</summary>
-    public void Refresh(float minuteFraction)
+    /// <summary>
+    /// Redesenha. <paramref name="minuteFraction"/> suaviza o movimento entre dois minutos, e
+    /// <paramref name="delta"/> move as animações, zero em pausa.
+    /// </summary>
+    public void Refresh(float minuteFraction, double delta)
     {
         _minuteFraction = minuteFraction;
+        _clock += delta;
+        MoveToSpots(delta);
         QueueRedraw();
+    }
+
+    /// <summary>Mostra como ficaria a construção escolhida; nulo esconde.</summary>
+    public void SetGhost(BuildingKind? kind, GridPosition cell, bool isAllowed) =>
+        _ghost = kind is { } value ? (value, cell, isAllowed) : null;
+
+    /// <summary>Seta com a ponta no lugar que o passo atual sugere; nulo esconde.</summary>
+    public void SetMarker(Vector2? tip, double delta)
+    {
+        _marker = tip;
+        _markerClock += delta;
     }
 
     public Vector2 PositionOf(Person person)
     {
+        if (Arrival is not null)
+        {
+            return Arrival.PersonAt(person.Id - 1).Position;
+        }
+
         var from = _toWorld(person.Position);
         if (_colony is null || person.StepTarget is not { } target)
         {
             return from;
         }
 
-        var progress = (person.StepElapsed + _minuteFraction) / _colony.StepMinutes(person.Position, target);
-        return from.Lerp(_toWorld(target), Mathf.Clamp(progress, 0f, 1f));
+        return from.Lerp(_toWorld(target), StepProgress(person, target));
     }
 
     public override void _Draw()
@@ -60,11 +110,14 @@ public partial class ColonyView : Node2D
 
         // De trás para a frente, pela altura na tela.
         var items = new List<(float Depth, Action Draw)>();
-        var camp = _toWorld(_colony.Camp);
-        items.Add((camp.Y, () => DrawCamp(camp)));
-        foreach (var node in _colony.Nodes)
+        foreach (var (position, sprite) in _rocks)
         {
-            var at = _toWorld(node.Position);
+            items.Add((position.Y, () => DrawSprite(sprite, position)));
+        }
+
+        foreach (var node in _colony.Nodes.Where(n => n.Kind != NodeKind.FreshWater))
+        {
+            var at = _toWorld(node.Position) + Jitter(node.Position, node.Kind == NodeKind.Tree ? 9 : 0);
             items.Add((at.Y, () => DrawNode(node, at)));
         }
 
@@ -74,132 +127,367 @@ public partial class ColonyView : Node2D
             items.Add((at.Y, () => DrawBuilding(building, at)));
         }
 
-        foreach (var (person, index) in _colony.People.Select((p, i) => (p, i)))
+        if (Arrival is null)
         {
-            // Quem divide a mesma célula aparece lado a lado.
-            var at = PositionOf(person) + new Vector2(((index % 4) - 1.5f) * 9f, index % 2 == 0 ? 2f : -2f);
-            items.Add((at.Y + 1f, () => DrawPerson(person, index, at)));
+            var camp = _toWorld(_colony.Camp);
+            items.Add((camp.Y, () => DrawSprite($"fire_{(int)(_clock * 7) % 3}", camp)));
+            AddStoredGoods(items);
+        }
+
+        var boat = Arrival?.Boat ?? _boat;
+        items.Add((boat.Y - 20f, () => DrawSprite("boat", boat)));
+        foreach (var person in _colony.People.Where(p => !IsInsideTent(p)))
+        {
+            var at = PositionOf(person) + (Arrival is null ? _offsets.GetValueOrDefault(person.Id) : Vector2.Zero);
+            items.Add((at.Y + 1f, () => DrawPerson(person, at)));
         }
 
         foreach (var (_, draw) in items.OrderBy(i => i.Depth))
         {
             draw();
         }
+
+        if (Arrival is null)
+        {
+            DrawSmoke(_toWorld(_colony.Camp));
+        }
+
+        if (!_colony.IsNight)
+        {
+            DrawGulls();
+        }
+
+        if (_marker is { } marker && Arrival is null)
+        {
+            var tip = marker + new Vector2(0, -(Mathf.Abs(Mathf.Sin((float)_markerClock * 3f)) * 10f));
+            DrawColoredPolygon(
+                [tip, tip + new Vector2(-11, -15), tip + new Vector2(-4, -15), tip + new Vector2(-4, -28), tip + new Vector2(4, -28), tip + new Vector2(4, -15), tip + new Vector2(11, -15)],
+                new Color("ffe27a"));
+        }
+
+        if (_ghost is { } ghost)
+        {
+            DrawSprite(SpriteFor(ghost.Kind, _colony.Founder.Id), _toWorld(ghost.Cell), 1f,
+                ghost.IsAllowed ? new Color(0.75f, 1f, 0.75f, 0.65f) : new Color(1f, 0.45f, 0.4f, 0.55f));
+        }
+    }
+
+    private static Vector2 Jitter(GridPosition cell, int amount) => amount == 0
+        ? Vector2.Zero
+        : new Vector2(
+            Sprites.Vary(cell.X, cell.Y, 2, (2 * amount) + 1) - amount,
+            (Sprites.Vary(cell.X, cell.Y, 3, (2 * amount) + 1) - amount) / 2f);
+
+    /// <summary>Leva cada pessoa, sem saltos, ao lugar que ela ocupa em volta do que está fazendo.</summary>
+    private void MoveToSpots(double delta)
+    {
+        var step = 1f - Mathf.Exp(-9f * (float)delta);
+        foreach (var person in _colony!.People)
+        {
+            var spot = SpotOf(person);
+            _offsets[person.Id] = _offsets.TryGetValue(person.Id, out var current) ? current.Lerp(spot, step) : spot;
+        }
+    }
+
+    /// <summary>Deslocamento a partir do centro da célula em que a pessoa está.</summary>
+    private Vector2 SpotOf(Person person)
+    {
+        Vector2[] around = [new(22, 9), new(-24, 7), new(-15, -11), new(18, -11)];
+        var index = (person.Id - 1) % around.Length;
+        if (WorkTargetOf(person) is not { } target)
+        {
+            return person.Position == _colony!.Camp && person.StepTarget is null ? around[index] : around[index] / 3f;
+        }
+
+        var fromTarget = _toWorld(target) - _toWorld(person.Position);
+        if (person.Order!.Kind == OrderKind.Build)
+        {
+            return fromTarget + BuilderSpots[index];
+        }
+
+        return _colony!.NodeAt(target)?.Kind == NodeKind.FreshWater
+            ? fromTarget * 0.8f
+            : fromTarget + new Vector2(fromTarget.X > 0 ? -22 : 22, 7);
+    }
+
+    /// <summary>A obra ou a fonte em que a pessoa já está trabalhando; nulo se ela anda ou descansa.</summary>
+    private GridPosition? WorkTargetOf(Person person)
+    {
+        if (Arrival is not null || !person.IsAlive || person.StepTarget is not null || person.Order is not { } order)
+        {
+            return null;
+        }
+
+        var target = order.Kind switch
+        {
+            OrderKind.Build => _colony!.Buildings.FirstOrDefault(b => b.Id == order.TargetId)?.Position,
+            OrderKind.Gather => _colony!.Nodes.FirstOrDefault(n => n.Id == order.TargetId)?.Position,
+            _ => null,
+        };
+        return target is { } cell && person.Position.DistanceTo(cell) <= 1 ? cell : null;
+    }
+
+    private static string SpriteFor(BuildingKind kind, int? ownerId) =>
+        kind == BuildingKind.Tent ? $"tent_{((ownerId ?? 1) - 1) % PeopleRows}" : "storehouse";
+
+    private float StepProgress(Person person, GridPosition target) => Mathf.Clamp(
+        (person.StepElapsed + _minuteFraction) / _colony!.StepMinutes(person.Position, target), 0f, 1f);
+
+    private bool IsInsideTent(Person person) =>
+        Arrival is null && person.IsAlive && person.StepTarget is null && (person.Order is null || person.Order.Kind == OrderKind.Rest)
+        && _colony!.TentOf(person) is { IsComplete: true } tent && tent.Position == person.Position;
+
+    /// <summary>Quem dá o último passo para dentro da própria barraca some aos poucos.</summary>
+    private float OpacityOf(Person person) =>
+        Arrival is null && person is { StepTarget: { } step, Order.Kind: OrderKind.Rest }
+        && _colony!.TentOf(person)?.Position == step
+            ? 1f - StepProgress(person, step)
+            : 1f;
+
+    private void AddStoredGoods(List<(float Depth, Action Draw)> items)
+    {
+        // Até quatro volumes de cada recurso, conforme o estoque enche.
+        var center = _toWorld(_colony!.StoragePosition);
+        var isWarehouse = _colony.StoragePosition != _colony.Camp;
+        foreach (var (resource, sprite, corner) in new[]
+        {
+            (ResourceKind.Water, "barrel", isWarehouse ? new Vector2(-34, 9) : new Vector2(-48, 2)),
+            (ResourceKind.Food, "basket", isWarehouse ? new Vector2(-6, 23) : new Vector2(-40, 20)),
+            (ResourceKind.Wood, "logs", isWarehouse ? new Vector2(36, 10) : new Vector2(46, 0)),
+        })
+        {
+            var amount = _colony.Stock[resource];
+            var piles = amount == 0 ? 0 : Math.Clamp(Mathf.CeilToInt(4f * amount / _colony.StorageCapacity), 1, 4);
+            for (var i = 0; i < piles; i++)
+            {
+                var at = center + corner + new Vector2((i % 2 * 13) - 6, (i / 2 * 8) + (i % 2 * 4));
+                items.Add((at.Y, () => DrawSprite(sprite, at)));
+            }
+        }
     }
 
     private void DrawNode(ResourceNode node, Vector2 at)
     {
-        var fullness = _colony!.IsInfinite(node)
-            ? 1f
-            : (float)node.Amount / _colony.Rules.Nodes[node.Kind].Capacity;
-        switch (node.Kind)
+        if (node.Kind == NodeKind.BerryBush)
         {
-            case NodeKind.FreshWater:
-                DrawPolyline([at + new Vector2(-12, -2), at + new Vector2(-4, -5), at + new Vector2(4, -2), at + new Vector2(12, -5)], new Color(0.8f, 0.95f, 1f, 0.8f), 2f);
-                break;
-            case NodeKind.BerryBush:
-                DrawEllipse(at + new Vector2(0, 2), 15f, 6f, Shadow);
-                DrawCircle(at + new Vector2(-6, -4), 8f, new Color("4c8a3f"));
-                DrawCircle(at + new Vector2(6, -4), 8f, new Color("4c8a3f"));
-                DrawCircle(at + new Vector2(0, -10), 8f, new Color("5a9c4a"));
-                for (var i = 0; i < node.Amount; i++)
-                {
-                    var angle = i * 2.4f;
-                    DrawCircle(at + new Vector2(Mathf.Cos(angle) * 9f, -7 + (Mathf.Sin(angle) * 6f)), 2f, new Color("d8324f"));
-                }
+            DrawSprite("bush", at);
+            for (var i = 0; i < node.Amount; i++)
+            {
+                DrawSprite("berry", at + new Vector2(
+                    Sprites.Vary(node.Id, i, 5, 29) - 14, -4 - Sprites.Vary(node.Id, i, 6, 14)));
+            }
 
-                break;
-            case NodeKind.Tree:
-                DrawEllipse(at + new Vector2(0, 2), 11f, 5f, Shadow);
-                if (fullness == 0f)
-                {
-                    DrawRect(new Rect2(at + new Vector2(-4, -5), new Vector2(8, 7)), Trunk);
-                    break;
-                }
-
-                DrawRect(new Rect2(at + new Vector2(-2.5f, -12), new Vector2(5, 14)), Trunk);
-                var size = Mathf.Lerp(0.6f, 1f, fullness);
-                DrawTriangle(at + new Vector2(0, -8), 15f * size, 20f * size, Leaves);
-                DrawTriangle(at + new Vector2(0, -18), 12f * size, 18f * size, Leaves.Lightened(0.12f));
-                break;
+            return;
         }
-    }
 
-    private void DrawCamp(Vector2 at)
-    {
-        DrawEllipse(at, 26f, 12f, new Color(0.45f, 0.35f, 0.22f, 0.55f));
-        DrawTriangle(at + new Vector2(-10, 0), 13f, 20f, new Color("d9c7a0"));
-        DrawTriangle(at + new Vector2(-10, 0), 4f, 11f, new Color("5b4a33"));
-        DrawLine(at + new Vector2(8, 3), at + new Vector2(20, -1), Trunk, 3f);
-        DrawLine(at + new Vector2(8, -1), at + new Vector2(20, 3), Trunk, 3f);
-        DrawTriangle(at + new Vector2(14, 0), 5f, 13f, new Color("f08a2c"));
-        DrawTriangle(at + new Vector2(14, 0), 2.5f, 7f, new Color("ffd75e"));
+        if (node.Amount == 0)
+        {
+            DrawSprite("stump", at);
+            return;
+        }
+
+        // A árvore encolhe conforme a madeira é retirada.
+        var fullness = (float)node.Amount / _colony!.Rules.Nodes[node.Kind].Capacity;
+        var variation = 0.9f + (Sprites.Vary(node.Position.X, node.Position.Y, 4, 21) / 100f);
+        var kind = Sprites.Vary(node.Position.X, node.Position.Y, 7, 10) switch
+        {
+            < 4 => "pine_a",
+            < 7 => "pine_b",
+            _ => "oak",
+        };
+        var sway = Mathf.Sin((float)(_clock * 1.1) + (at.X * 0.02f)) * 0.012f;
+        DrawSprite(kind, at, variation * Mathf.Lerp(0.7f, 1f, fullness), Colors.White, sway);
     }
 
     private void DrawBuilding(Building building, Vector2 at)
     {
-        var rule = _colony!.Rules.Buildings[building.Kind];
-        if (!building.IsComplete)
+        if (building.IsComplete)
         {
-            DrawPolyline(
-                [at + new Vector2(0, -13), at + new Vector2(26, 0), at + new Vector2(0, 13), at + new Vector2(-26, 0), at + new Vector2(0, -13)],
-                Wall, 2f);
-            DrawLine(at + new Vector2(-8, 2), at + new Vector2(-8, -14), Wall, 3f);
-            DrawLine(at + new Vector2(8, 2), at + new Vector2(8, -14), Wall, 3f);
-            DrawBar(at + new Vector2(-16, -24), 32f, (float)building.WorkDone / rule.WorkMinutes, new Color("f2d15c"));
+            DrawSprite(SpriteFor(building.Kind, building.OwnerId), at);
+            if (_colony!.People.FirstOrDefault(p => p.Id == building.OwnerId) is { } owner && IsInsideTent(owner))
+            {
+                DrawOccupied(at);
+            }
+
             return;
         }
 
-        DrawEllipse(at + new Vector2(0, 3), 26f, 11f, Shadow);
-        var isShelter = building.Kind == BuildingKind.Shelter;
-        var (width, height) = isShelter ? (18f, 12f) : (20f, 18f);
-        DrawRect(new Rect2(at + new Vector2(-width, -height), new Vector2(width * 2, height + 4)), Wall);
-        DrawRect(new Rect2(at + new Vector2(-4, -8), new Vector2(8, 12)), new Color("4a3220"));
-        DrawTriangle(at + new Vector2(0, -height), width + 5f, 14f, isShelter ? Roof : new Color("5c6b7a"));
+        // A obra sobe por etapas: chão e esteios, paredes, caibros e telhado; na barraca, varas e lona.
+        var progress = (float)building.WorkDone / _colony!.Rules.Buildings[building.Kind].WorkMinutes;
+        var (name, stages, top) = building.Kind == BuildingKind.Tent ? ("tent_work", 3, 58f) : ("storehouse_work", 6, 98f);
+        DrawSprite($"{name}_{Math.Min((int)(progress * stages), stages - 1)}", at);
+        DrawSprite("icon_hammer", at + new Vector2(-27, 2 - top), 0.7f);
+        DrawBar(at + new Vector2(-16, -top), 36f, progress, new Color("f2d15c"));
     }
 
-    private void DrawPerson(Person person, int index, Vector2 at)
+    /// <summary>Lanterna acesa dentro da barraca e, à noite, o sono de quem dorme nela.</summary>
+    private void DrawOccupied(Vector2 at)
+    {
+        var flicker = 1f + (0.08f * Mathf.Sin((float)(_clock * 5) + at.X));
+        DrawColoredPolygon(
+            [at + new Vector2(-6, -29), at + new Vector2(6, 10), at + new Vector2(17, 4.5f)],
+            new Color(2.3f * flicker, 1.15f * flicker, 0.3f, 0.85f));
+        if (!_colony!.IsNight)
+        {
+            return;
+        }
+
+        for (var i = 0; i < 3; i++)
+        {
+            var rise = (float)Mathf.PosMod((_clock * 0.35) + (i / 3.0), 1.0);
+            var size = 3f + (rise * 4f);
+            var corner = at + new Vector2(4 + (rise * 12f) + (Mathf.Sin(rise * 6f) * 2f), -40 - (rise * 26f));
+            DrawPolyline(
+                [corner, corner + new Vector2(size, 0), corner + new Vector2(0, size), corner + new Vector2(size, size)],
+                new Color(3f, 3f, 3f, Mathf.Sin(rise * Mathf.Pi)), 1.6f, true);
+        }
+    }
+
+    private void DrawPerson(Person person, Vector2 at)
     {
         if (!person.IsAlive)
         {
-            DrawRect(new Rect2(at + new Vector2(-1.5f, -13), new Vector2(3, 14)), new Color("e6e0d2"));
-            DrawRect(new Rect2(at + new Vector2(-5, -10), new Vector2(10, 3)), new Color("e6e0d2"));
+            DrawSprite("grave", at);
             return;
         }
 
-        DrawEllipse(at, 6f, 3f, Shadow);
-        if (person.IsFounder)
+        var work = WorkTargetOf(person);
+        var direction = work is { } target ? _toWorld(target) - at : DirectionOf(person);
+        if (direction is { } looking)
         {
-            DrawArc(at, 9f, 0, Mathf.Tau, 24, new Color("ffe27a"), 2f, true);
+            _facing[person.Id] = looking;
         }
 
-        DrawRect(new Rect2(at + new Vector2(-4, -12), new Vector2(8, 11)), Shirts[index % Shirts.Length]);
-        DrawCircle(at + new Vector2(0, -16), 4.5f, new Color("e3b48c"));
-        if (person.Cargo is { } cargo)
+        var facing = _facing.GetValueOrDefault(person.Id, Vector2.Down);
+        var isBack = facing.Y < -0.1f && (work is null || facing.Y < -16f);
+        if (person.IsFounder && Arrival is null)
         {
-            var color = cargo.Resource switch
+            DrawSetTransform(at, 0f, new Vector2(1f, 0.5f));
+            DrawArc(Vector2.Zero, 13f, 0, Mathf.Tau, 32, new Color("ffe27a"), 2f, true);
+        }
+
+        var column = (work is not null ? WorkFrameOf(person) : StepFrameOf(direction)) + (isBack ? FramesPerSide : 0);
+        DrawSetTransform(at, 0f, new Vector2(facing.X < 0 ? -PersonScale : PersonScale, PersonScale));
+        if (direction is null && work is null)
+        {
+            // Quem está parado respira.
+            var breath = 1f + (0.018f * Mathf.Sin((float)(_clock * 2.2) + person.Id));
+            DrawSetTransform(at, 0f, new Vector2(facing.X < 0 ? -PersonScale : PersonScale, PersonScale * breath));
+        }
+
+        var region = new Rect2(
+            new Vector2(column, (person.Id - 1) % PeopleRows) * Sprites.PersonSize * Sprite.ImportScale,
+            Sprites.PersonSize * Sprite.ImportScale);
+        DrawTextureRectRegion(
+            Sprites.Get("people").Texture, new Rect2(-Sprites.PersonAnchor, Sprites.PersonSize), region,
+            new Color(1, 1, 1, OpacityOf(person)));
+        DrawSetTransform(Vector2.Zero);
+        if (work is not null && column % FramesPerSide is HammerFrame + 1 or AxeFrame + 1)
+        {
+            DrawChips(at + new Vector2(facing.X < 0 ? -21 : 21, -17), StrokeOf(person));
+        }
+
+        if (person.Cargo is { } cargo && Arrival is null && work is null)
+        {
+            var sprite = cargo.Resource switch
             {
-                ResourceKind.Water => new Color("6fc3f0"),
-                ResourceKind.Food => new Color("d8324f"),
-                _ => Trunk,
+                ResourceKind.Water => "barrel",
+                ResourceKind.Food => "basket",
+                _ => "logs",
             };
-            DrawRect(new Rect2(at + new Vector2(4, -10), new Vector2(6, 6)), color);
+            DrawSprite(sprite, at + new Vector2(facing.X < 0 ? -9 : 9, isBack ? -15 : -10), 0.62f);
         }
 
         if (person.Health < GameRules.Full)
         {
-            DrawBar(at + new Vector2(-9, -27), 18f, (float)person.Health / GameRules.Full, new Color("e5533d"));
+            DrawBar(at + new Vector2(-10, -56), 20f, (float)person.Health / GameRules.Full, new Color("e5533d"));
+        }
+    }
+
+    /// <summary>Para onde a pessoa anda; nulo quando ela está parada.</summary>
+    private Vector2? DirectionOf(Person person) => Arrival is not null
+        ? Arrival.PersonAt(person.Id - 1).Direction
+        : person.StepTarget is { } target ? _toWorld(target) - _toWorld(person.Position) : null;
+
+    private int StepFrameOf(Vector2? direction) => direction is null
+        ? StandFrame
+        : ((int)(_clock * 8) % 4) switch
+        {
+            0 => WalkFrame,
+            2 => WalkFrame + 1,
+            _ => StandFrame,
+        };
+
+    private int WorkFrameOf(Person person)
+    {
+        var tool = person.Order!.Kind == OrderKind.Build
+            ? HammerFrame
+            : _colony!.Nodes.First(n => n.Id == person.Order.TargetId).Kind == NodeKind.Tree ? AxeFrame : ReachFrame;
+        return tool == ReachFrame
+            ? StrokeOf(person) < 0.7f ? ReachFrame : StandFrame
+            : StrokeOf(person) < 0.55f ? tool : tool + 1;
+    }
+
+    /// <summary>Andamento do golpe, de 0 a 1; cada pessoa bate no seu ritmo.</summary>
+    private float StrokeOf(Person person) => (float)Mathf.PosMod((_clock * 1.9) + (person.Id * 0.37), 1.0);
+
+    private void DrawSmoke(Vector2 fire)
+    {
+        for (var i = 0; i < 6; i++)
+        {
+            var rise = (float)Mathf.PosMod((_clock * 0.16) + (i / 6.0), 1.0);
+            var drift = new Vector2((rise * 16f) + (Mathf.Sin((rise * 7f) + i) * 3f), -26f - (rise * 62f));
+            DrawCircle(fire + drift, 2.5f + (rise * 6f), new Color(0.86f, 0.86f, 0.84f, 0.26f * (1f - rise)));
+        }
+    }
+
+    /// <summary>Gaivotas em voo largo em volta da ilha, cada uma com sua sombra.</summary>
+    private void DrawGulls()
+    {
+        var center = _toWorld(_colony!.Camp);
+        for (var i = 0; i < 5; i++)
+        {
+            var angle = (float)(_clock * (0.10 + (i * 0.012))) + (i * 1.7f);
+            var ground = center + new Vector2(Mathf.Cos(angle) * (420 + (i * 85)), Mathf.Sin(angle) * (190 + (i * 40)));
+            var heading = -Mathf.Sign(Mathf.Sin(angle));
+            var flap = Mathf.Sin((float)(_clock * 7) + (i * 2)) * (Mathf.Sin((float)_clock + i) > -0.2f ? 5f : 1f);
+            var body = ground - new Vector2(0, 110);
+            DrawCircle(ground, 3f, Shade);
+            foreach (var side in new[] { -1f, 1f })
+            {
+                Vector2[] wing = [body, body + new Vector2(side * 6f, -3f - flap), body + new Vector2(side * 13f, -flap * 0.4f)];
+                DrawPolyline(wing, new Color("fbfbf7"), 2.6f, true);
+                DrawLine(wing[1].Lerp(wing[2], 0.6f), wing[2], new Color("4a4f55"), 2.4f, true);
+            }
+
+            DrawLine(body + new Vector2(heading * -4f, 1), body + new Vector2(heading * 4f, 0), new Color("fbfbf7"), 3.4f, true);
+            DrawCircle(body + new Vector2(heading * 5.5f, -0.4f), 1.2f, new Color("e8a33a"));
+        }
+    }
+
+    private void DrawChips(Vector2 at, float stroke)
+    {
+        var flight = (stroke - 0.55f) / 0.45f;
+        for (var i = 0; i < 4; i++)
+        {
+            var spread = new Vector2((i - 1.5f) * 9f, -9f - (i % 2 * 5f)) * flight;
+            DrawCircle(at + spread + new Vector2(0, 16f * flight * flight), 1.5f * (1f - (flight * 0.6f)), new Color("e8c48a"));
         }
     }
 
     private void DrawBar(Vector2 at, float width, float fraction, Color color)
     {
-        DrawRect(new Rect2(at, new Vector2(width, 4)), new Color(0, 0, 0, 0.6f));
+        DrawRect(new Rect2(at - Vector2.One, new Vector2(width + 2, 6)), Shade);
         DrawRect(new Rect2(at, new Vector2(width * Mathf.Clamp(fraction, 0f, 1f), 4)), color);
     }
 
-    private void DrawTriangle(Vector2 baseCenter, float halfWidth, float height, Color color) =>
-        DrawColoredPolygon(
-            [baseCenter + new Vector2(-halfWidth, 0), baseCenter + new Vector2(0, -height), baseCenter + new Vector2(halfWidth, 0)],
-            color);
+    private void DrawSprite(string name, Vector2 ground, float scale = 1f) => DrawSprite(name, ground, scale, Colors.White);
+
+    private void DrawSprite(string name, Vector2 ground, float scale, Color color, float rotation = 0f)
+    {
+        var sprite = Sprites.Get(name);
+        DrawSetTransform(ground, rotation);
+        DrawTextureRect(sprite.Texture, sprite.At(Vector2.Zero, scale), false, color);
+        DrawSetTransform(Vector2.Zero);
+    }
 }

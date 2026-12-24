@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
@@ -9,9 +10,18 @@ public static class Texts
 {
     public const string Intro =
         "Você e mais três sobreviventes chegaram a uma ilha desconhecida.\n\n" +
-        "O primeiro desafio é a água. Ela fica no lago ao sul do acampamento.\n" +
-        "Clique no lago para o fundador coletar, ou escolha a tarefa Água para alguém do grupo.\n\n" +
-        "Outros desafios chegam aos poucos, e o jogo avisa antes de cada um.";
+        "O primeiro desafio é a água. Os outros chegam aos poucos.\n\n" +
+        "Siga o quadro Próximo passo, à direita, e a seta amarela no mapa: eles mostram o que fazer.";
+
+    public static readonly string[] ArrivalCaptions =
+    [
+        "Depois de dias à deriva, quatro sobreviventes avistam terra.",
+        "A ilha parece deserta. É aqui que tudo recomeça.",
+    ];
+
+    public const string SkipArrival = "Clique ou pressione uma tecla para pular";
+
+    public const string Menu = "NOVOS HORIZONTES\n\nHá uma partida salva. O que você quer fazer?";
 
     public const string Help =
         "WASD ou setas: andar   |   Clique: ir, coletar, construir   |   Espaço: pausar   |   1, 2, 3: velocidade\n" +
@@ -53,8 +63,8 @@ public static class Texts
 
     public static string Name(BuildingKind building) => building switch
     {
-        BuildingKind.Shelter => "Abrigo",
-        BuildingKind.Storehouse => "Depósito",
+        BuildingKind.Tent => "Barraca",
+        BuildingKind.Storehouse => "Armazém",
         _ => building.ToString(),
     };
 
@@ -80,10 +90,10 @@ public static class Texts
         var activity = person.Order?.Kind switch
         {
             OrderKind.Move => "Andando",
-            OrderKind.Gather => "Coletando",
+            OrderKind.Gather => person.Order.ForHome ? "Buscando madeira para a barraca" : "Coletando",
             OrderKind.Deposit => "Levando ao estoque",
-            OrderKind.Build => "Construindo",
-            OrderKind.Rest => "No abrigo",
+            OrderKind.Build => person.Order.ForHome ? "Montando a própria barraca" : "Construindo",
+            OrderKind.Rest => "Na barraca",
             _ => person.StepTarget is not null ? "Andando" : Idle(colony, person),
         };
         return activity + cargo;
@@ -95,9 +105,12 @@ public static class Texts
         AlertKind.OutOfStock => $"Acabou: {Name(alert.Resource!.Value).ToLowerInvariant()}",
         AlertKind.LowStock => $"Estoque baixo: {Name(alert.Resource!.Value).ToLowerInvariant()} ({alert.Amount})",
         AlertKind.NotEnoughShelter => alert.Amount == 1
-            ? "Falta lugar em abrigo para 1 pessoa"
-            : $"Falta lugar em abrigo para {alert.Amount} pessoas",
-        AlertKind.StorageFull => $"Estoque cheio: {Name(alert.Resource!.Value).ToLowerInvariant()}",
+            ? "1 pessoa ainda sem barraca"
+            : $"{alert.Amount} pessoas ainda sem barraca",
+        AlertKind.StorageFull => $"Estoque cheio: {Name(alert.Resource!.Value).ToLowerInvariant()}" +
+            (colony.IsAvailable(BuildingKind.Storehouse) && colony.Buildings.All(b => b.Kind != BuildingKind.Storehouse)
+                ? ". Construa o armazém"
+                : ""),
         _ => alert.Kind.ToString(),
     };
 
@@ -107,22 +120,57 @@ public static class Texts
         {
             NeedKind.Food => "Os mantimentos não vão durar. Amanhã a fome começa: procure os arbustos de frutas.",
             NeedKind.Shelter =>
-                "O tempo está virando. Amanhã as noites serão frias: junte madeira e construa abrigos para todos.",
+                "O tempo está virando. Amanhã as noites serão frias. Cada um vai montar a própria barraca no tempo livre. " +
+                "Monte a sua também.",
             _ => "Um novo desafio começa amanhã.",
         },
         EventKind.ChallengeStarted => gameEvent.Need switch
         {
             NeedKind.Water => "O grupo precisa de água doce para sobreviver.",
-            NeedKind.Food => "A fome chegou. Mantenha comida no estoque.",
-            NeedKind.Shelter => "As noites agora são frias. Quem dormir fora do abrigo perde calor.",
+            NeedKind.Food => "A fome chegou. Mantenha comida no estoque. Com madeira, um armazém central permite guardar mais.",
+            NeedKind.Shelter => "As noites agora são frias. Quem dormir fora da barraca perde calor.",
             _ => "Um novo desafio começou.",
         },
         EventKind.PersonDied =>
             $"{NameOf(colony, gameEvent.PersonId)} morreu de {Name(gameEvent.Need!.Value).ToLowerInvariant()}: " +
             $"{Danger(gameEvent.Need)}.",
+        EventKind.BuildingCompleted when gameEvent.PersonId is not null =>
+            $"{NameOf(colony, gameEvent.PersonId)} terminou a própria barraca.",
         EventKind.BuildingCompleted => $"Construção pronta: {Name(gameEvent.Building!.Value).ToLowerInvariant()}.",
         EventKind.NodeDepleted => $"Esgotado por enquanto: {Name(gameEvent.Node!.Value).ToLowerInvariant()}.",
         _ => gameEvent.Kind.ToString(),
+    };
+
+    /// <summary>Título e instrução do passo que o jogo está ensinando.</summary>
+    public static (string Title, string HowTo) Describe(Objective objective) => objective.Kind switch
+    {
+        ObjectiveKind.GetWater => (
+            "Garanta água",
+            "Clique no lago para o fundador coletar. Para não precisar cuidar disso sempre, escolha a tarefa Água " +
+            "para alguém no painel do grupo."),
+        ObjectiveKind.GetFood => (
+            "Garanta comida",
+            "Escolha a tarefa Comida para alguém no painel do grupo, ou clique em um arbusto com frutas."),
+        ObjectiveKind.WoodForTent => (
+            $"Junte madeira para a sua barraca: {objective.Progress} de {objective.Target}",
+            "Clique em uma árvore, ou escolha a tarefa Madeira para alguém. Os outros montam as próprias barracas."),
+        ObjectiveKind.PlaceTent => (
+            "Monte a sua barraca",
+            "Clique no botão Sua barraca, embaixo, e depois em um lugar livre no chão."),
+        ObjectiveKind.FinishTent => (
+            $"Termine a sua barraca: {Percent(objective)}%",
+            "Clique na obra para o fundador trabalhar nela. No fim do dia, o grupo ajuda."),
+        ObjectiveKind.WoodForWarehouse => (
+            $"Junte madeira para o armazém: {objective.Progress} de {objective.Target}",
+            "O armazém central guarda mais do que o acampamento. Clique em uma árvore, ou escolha a tarefa Madeira " +
+            "para alguém."),
+        ObjectiveKind.PlaceWarehouse => (
+            "Construa o armazém central",
+            "Clique no botão Armazém central, embaixo, e depois em um lugar livre no chão."),
+        ObjectiveKind.FinishWarehouse => (
+            $"Termine o armazém: {Percent(objective)}%",
+            "Clique na obra, ou escolha a tarefa Construir para alguém. No fim do dia, o grupo ajuda."),
+        _ => (objective.Kind.ToString(), ""),
     };
 
     /// <summary>Explica por que um comando foi recusado; nulo quando deu certo.</summary>
@@ -135,7 +183,8 @@ public static class Texts
         CommandResult.NotEnoughWood => "Falta madeira no estoque.",
         CommandResult.Unreachable => "Não há caminho até lá.",
         CommandResult.NothingToDo => "Não há nada para coletar aqui agora.",
-        CommandResult.ShelterFull => "Este abrigo está cheio.",
+        CommandResult.AlreadyBuilt => "O grupo já tem essa construção.",
+        CommandResult.NotYours => "Esta barraca é de outra pessoa.",
         CommandResult.InvalidTarget => "Alvo inválido.",
         _ => result.ToString(),
     };
@@ -144,15 +193,15 @@ public static class Texts
     {
         if (cell == colony.Camp)
         {
-            return "Acampamento: guarda o estoque do grupo";
+            return $"Acampamento: {StockText(colony)}";
         }
 
         if (colony.BuildingAt(cell) is { } building)
         {
             var rule = colony.Rules.Buildings[building.Kind];
             return building.IsComplete
-                ? Name(building.Kind)
-                : $"{Name(building.Kind)} em obra: {100 * building.WorkDone / rule.WorkMinutes}%";
+                ? building.Kind == BuildingKind.Storehouse ? $"Armazém: {StockText(colony)}" : BuildingName(colony, building)
+                : $"{BuildingName(colony, building)} em obra: {100 * building.WorkDone / rule.WorkMinutes}%";
         }
 
         if (colony.NodeAt(cell) is { } node)
@@ -164,6 +213,19 @@ public static class Texts
 
         return Name(colony.Map.GetTerrain(cell));
     }
+
+    private static string BuildingName(Colony colony, Building building) =>
+        building.OwnerId is not { } owner ? Name(building.Kind)
+        : owner == colony.Founder.Id ? "Sua barraca"
+        : $"{Name(building.Kind)} de {NameOf(colony, owner)}";
+
+    private static string StockText(Colony colony) =>
+        "estoque do grupo com " + string.Join(", ", colony.Stock
+            .Where(s => s.Value > 0)
+            .Select(s => $"{s.Value} de {Name(s.Key).ToLowerInvariant()}")
+            .DefaultIfEmpty("nada guardado"));
+
+    private static int Percent(Objective objective) => 100 * objective.Progress / Math.Max(1, objective.Target);
 
     private static string Idle(Colony colony, Person person)
     {
@@ -195,7 +257,7 @@ public static class Texts
     {
         NeedKind.Water => "faltou água no estoque",
         NeedKind.Food => "faltou comida no estoque",
-        NeedKind.Shelter => "passou noites frias sem abrigo",
+        NeedKind.Shelter => "passou noites frias sem barraca",
         _ => "necessidade não atendida",
     };
 

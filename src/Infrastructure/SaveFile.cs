@@ -10,7 +10,7 @@ namespace NovosHorizontes.Infrastructure;
 /// </summary>
 public sealed class SaveFile(string path)
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     private readonly string _backupPath = path + ".bak";
 
@@ -54,6 +54,11 @@ public sealed class SaveFile(string path)
     public static ColonySnapshot Parse(string json)
     {
         var envelope = GameJson.Parse<Envelope>(json);
+        if (envelope.Version == 1)
+        {
+            return GameJson.Parse<ColonySnapshot>(UpgradeFromVersion1(envelope.Game));
+        }
+
         if (envelope.Version != CurrentVersion)
         {
             throw new FormatException(
@@ -61,6 +66,33 @@ public sealed class SaveFile(string path)
         }
 
         return GameJson.Parse<ColonySnapshot>(envelope.Game.GetRawText());
+    }
+
+    /// <summary>Até a versão 1 havia abrigos coletivos. Cada um vira a barraca de alguém que ainda não tem.</summary>
+    private static string UpgradeFromVersion1(JsonElement game)
+    {
+        var root = JsonNode.Parse(game.GetRawText()) as JsonObject;
+        if (root?["buildings"] is not JsonArray buildings || root["people"] is not JsonArray people)
+        {
+            throw new FormatException("Partida salva inválida: faltam construções ou pessoas.");
+        }
+
+        var owners = new Queue<int>(people.Select(p => (int?)p?["id"] ?? 0));
+        foreach (var building in buildings.OfType<JsonObject>().Where(b => (string?)b["kind"] == "Shelter"))
+        {
+            building["kind"] = "Tent";
+            building["ownerId"] = owners.TryDequeue(out var owner) ? owner : null;
+        }
+
+        if (root["events"] is JsonArray events)
+        {
+            foreach (var gameEvent in events.OfType<JsonObject>().Where(e => (string?)e["building"] == "Shelter"))
+            {
+                gameEvent["building"] = "Tent";
+            }
+        }
+
+        return root.ToJsonString();
     }
 
     private sealed record Envelope

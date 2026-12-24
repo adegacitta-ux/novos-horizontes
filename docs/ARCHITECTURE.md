@@ -36,6 +36,8 @@ A simulação fica dentro de `Domain`, sem projeto próprio. Os comandos do joga
 
 `Colony` reúne o estado da partida e os comandos do jogador. A simulação avança em `Colony.Tick()`, um minuto de jogo por vez e sem sorteios: o mesmo estado com os mesmos comandos dá o mesmo resultado. A apresentação só lê o estado e chama comandos; `Main` converte tempo real em minutos conforme a velocidade escolhida.
 
+`Guide.Next` escolhe, a partir do estado da partida, o único passo que o jogo ensina no momento; a apresentação cuida do texto, da seta e do destaque dos botões.
+
 Balanceamento em `data/rules/survival.json`, incluindo o dia em que cada desafio começa. Situação inicial em `data/scenarios/*.json`.
 
 ### Regras do domínio
@@ -59,7 +61,7 @@ Preservar resultados importantes ao alternar níveis de detalhe.
 ## Mapa
 Grid/chunks configuráveis; dados de terreno separados da representação; construções e redes por coordenadas/IDs; carregamento seletivo. Avaliar TileMapLayer, desenho em lote e instancing conforme benchmark.
 
-O protótipo usa `TileMapLayer` com células de 64x32 e lê o terreno de `data/maps/*.txt`, um caractere por célula. Mapas procedurais ou manuais continuam em aberto: o domínio recebe um `WorldMap` pronto, qualquer que seja a origem.
+O protótipo lê o terreno de `data/maps/*.txt`, um caractere por célula. Um `TileMapLayer` invisível, com células de 64x32, só converte coordenadas; quem pinta terra e água é `assets/shaders/ground.gdshader`, em um único polígono, a partir de uma textura com um pixel por célula. Pessoas, construções e fontes são desenhadas por um só Node, `ColonyView`. Mapas procedurais ou manuais continuam em aberto: o domínio recebe um `WorldMap` pronto, qualquer que seja a origem.
 
 ## Trânsito e logística
 Ruas e rotas como grafos. Começar com caminhos simples e A*. Adicionar capacidade, congestionamento, interseções e transporte público gradualmente. Usar fluxo agregado quando veículos individuais forem desnecessários.
@@ -68,7 +70,7 @@ Ruas e rotas como grafos. Começar com caminhos simples e A*. Adicionar capacida
 Salvar versão do formato, semente/configuração do mundo, tempo, IDs e entidades, estoques, edifícios, redes, políticas, pesquisas, relações e eventos pendentes necessários. Criar migrações e backups. O formato é JSON com número de versão, e cada migração tem um teste.
 
 ### Formato atual
-Um arquivo JSON em `user://saves/partida.json`, com `version` e `game` (`ColonySnapshot`). A gravação usa um arquivo temporário e guarda o save anterior como `.bak`, lido quando o principal falha. O mapa e as regras vêm dos dados do jogo, não do save. Ao mudar o formato, aumente `SaveFile.CurrentVersion` e converta as versões antigas.
+Um arquivo JSON em `user://saves/partida.json`, com `version` e `game` (`ColonySnapshot`). A gravação usa um arquivo temporário e guarda o save anterior como `.bak`, lido quando o principal falha. O mapa e as regras vêm dos dados do jogo, não do save. A versão 2 trocou os abrigos coletivos por barracas com dono; saves da versão 1 são convertidos ao abrir. Ao mudar o formato, aumente `SaveFile.CurrentVersion` e converta as versões antigas.
 
 ## Testes
 Unitários para economia, necessidades, produção, políticas e pesquisa; integração para cadeias e infraestrutura; testes de save/load; determinismo; desempenho com mapas e populações crescentes.

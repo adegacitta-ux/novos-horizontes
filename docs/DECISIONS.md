@@ -6,8 +6,20 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-24 | A cidade se expande em três fases: aproveitar a ilha, ocupar ilhas vizinhas e chegar ao continente | Escolha do Ronan |
+| 2026-12-24 | Arte em SVG, gerada por `tools/art/generate_sprites.py`; o terreno é pintado por shader | Continua nítida no zoom e é fácil de alterar; substitui os desenhos provisórios do Marco 0 |
+| 2026-12-24 | A partida abre com o grupo chegando de barco | Escolha do Ronan |
 | 2026-12-24 | No Marco 1, a partida termina se o fundador morrer | Provisória: a sucessão só existe no Marco 2B |
 | 2026-12-24 | No Marco 1, o grupo consome do estoque comum à distância | Simplificação do protótipo; rever com a logística do Marco 2 |
+| 2026-12-24 | O controle direto dos moradores diminui aos poucos: tarefas individuais na sobrevivência, prioridades no assentamento e autonomia na cidade, influenciada por políticas e obras. O fundador ou herdeiro continua sob controle direto, e emergências permitem convocar as pessoas | Escolha do Ronan |
+| 2026-12-24 | Havendo corpo de bombeiros, ele sempre atende os incêndios; antes disso, os moradores são convocados | Escolha do Ronan |
+| 2026-12-24 | Amizades, rivalidades e casais simples antecipados do Marco 6 para o Marco 2 | Escolha do Ronan |
+| 2026-12-24 | Ferramentas entram no Marco 1B: as do barco e as de pedra e madeira, que deixam o trabalho mais rápido e menos cansativo. Vara, rede, pá, enxada, serrote e ferramentas de metal ficam para depois | Escolha do Ronan |
+| 2026-12-24 | Trilhas surgem sozinhas onde os habitantes mais passam, no Marco 2 | Escolha do Ronan |
+| 2026-12-24 | Cada habitante monta a própria barraca, no lugar dos abrigos coletivos, e o grupo se ajuda | Escolha do Ronan |
+| 2026-12-24 | O que é de todos fica em um armazém central, um por assentamento no Marco 1 | Escolha do Ronan |
+| 2026-12-24 | O jogo ensina um passo por vez, com texto, seta no mapa e botão em destaque | Escolha do Ronan: ele não soube resolver a falta de abrigo na versão 0.1 |
+| 2026-12-24 | Ícones nos botões, tarefas e estoque; obras aparecem subindo por etapas | Escolha do Ronan |
 | 2026-12-24 | Clima, estações, pesca e animais à noite entram no Marco 1B, logo após o protótipo de sobrevivência | Escolha do Ronan pelo tema; etapa própria para os desafios entrarem aos poucos |
 | 2026-12-24 | Desafios entram aos poucos na partida, com aviso | Escolha do Ronan |
 | 2026-12-24 | O jogador controla a velocidade do tempo | Escolha do Ronan |

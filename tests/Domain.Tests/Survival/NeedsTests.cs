@@ -58,7 +58,7 @@ public class NeedsTests
     public void Nights_only_hurt_people_without_shelter()
     {
         var colony = TestGame.StartWithWood();
-        colony.Place(BuildingKind.Shelter, new(19, 21));
+        colony.Place(BuildingKind.Tent, new(19, 21));
         colony.UseBuildingWithFounder(colony.Buildings[0].Id);
         colony.Assign(2, Assignment.Water);
         colony.Assign(3, Assignment.Water);
@@ -67,11 +67,19 @@ public class NeedsTests
         Assert.All(colony.People, p => Assert.Equal(GameRules.Full, p.GetNeed(NeedKind.Shelter).Value));
         colony.Assign(3, Assignment.Food);
 
-        colony.RunUntilTime(5, 0);
+        colony.RunUntilTime(4, 12);
+        var bento = colony.People[2];
+        colony.Demolish(colony.TentOf(bento)!.Id);
+        colony.RunUntilTime(4, 23);
+        colony.RunMinutes(59);
 
-        var protectedCount = colony.People.Count(p => p.GetNeed(NeedKind.Shelter).Value > 9000);
-        Assert.Equal(2, protectedCount);
-        Assert.True(colony.Founder.GetNeed(NeedKind.Shelter).Value > 9000, "O fundador tem lugar reservado.");
+        // Quem perdeu a barraca monta outra na mesma tarde; ninguém passa a noite fora.
+        Assert.All(colony.People, p => Assert.True(p.GetNeed(NeedKind.Shelter).Value > 9000, p.Name));
+
+        colony.Demolish(colony.TentOf(bento)!.Id);
+        colony.RunMinutes(4 * 60);
+        Assert.True(bento.GetNeed(NeedKind.Shelter).Value < 9000);
+        Assert.True(colony.Founder.GetNeed(NeedKind.Shelter).Value > 9000);
     }
 
     [Fact]

@@ -23,6 +23,10 @@ func _run() -> void:
 	var bounds: Rect2 = world.Bounds
 
 	_check(terrain.get_used_cells().size() == 40 * 40, "todas as células são desenhadas")
+	_check(_button(main, "Começar") == null, "a chegada de barco vem antes da apresentação")
+	_check(not world.get_node("Cursor").visible, "o destaque da célula some durante a chegada")
+	await _tap(KEY_SPACE)
+	await _frames(2)
 	_check(clock.text.contains("08:00"), "a partida espera o jogador começar")
 	await _click(_button(main, "Começar").get_global_rect().get_center())
 	_check(_button(main, "Começar") == null, "o botão Começar fecha a apresentação")
@@ -57,8 +61,9 @@ func _run() -> void:
 
 	await _drag(Vector2(300, 0))
 	var under_cursor := world.get_global_mouse_position()
+	var zoom_before := camera.zoom.x
 	await _press(_wheel(MOUSE_BUTTON_WHEEL_UP))
-	_check(camera.zoom.x > 1.0, "a roda do mouse aproxima")
+	_check(camera.zoom.x > zoom_before, "a roda do mouse aproxima")
 	_check(world.get_global_mouse_position().distance_to(under_cursor) < 0.1,
 			"o zoom mantém o ponto sob o cursor")
 	for i in 40:

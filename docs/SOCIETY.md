@@ -39,6 +39,6 @@ Exemplos de direção, não requisitos fechados:
 - **História emergente:** o passado do mundo nasce das interações, e o jogador pode perder o poder que construiu.
 
 ## MVP
-Implementar apenas identidade/idade simplificadas, necessidades básicas, humor simples, profissão/atribuição de trabalho, grupos domésticos mínimos quando necessários e crescimento populacional controlado. Romance, descendentes, genealogia profunda, herança e dinastias ficam para fases posteriores.
+Implementar apenas identidade/idade simplificadas, necessidades básicas, humor simples, profissão/atribuição de trabalho, grupos domésticos mínimos quando necessários, crescimento populacional controlado e, no Marco 2, amizades, rivalidades e casais simples. Descendentes de toda a população, genealogia profunda, herança e dinastias ficam para fases posteriores.
 
 Exceção: a família do fundador ganha uma sucessão simples no Marco 2B do roadmap, logo após o assentamento funcional.

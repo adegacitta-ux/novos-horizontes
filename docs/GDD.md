@@ -40,6 +40,14 @@ Os desafios entram aos poucos na partida, nunca todos no início. O jogo avisa a
 ### Tempo
 O jogador controla a velocidade do tempo: pode pausar, jogar na velocidade normal ou acelerar.
 
+### Quando a cidade não couber na ilha
+A falta de espaço é um desafio do jogo. A expansão acontece em fases, cada uma dependendo do que a cidade já aprendeu:
+1. **Aproveitar melhor a ilha:** derrubar mata, aterrar partes do mar e construir prédios mais altos.
+2. **Ocupar ilhas vizinhas:** explorar de barco e fundar vilas, ligadas por balsas e depois por pontes.
+3. **Chegar ao continente:** terras grandes, com outras cidades, comércio, divisas e disputas. É onde entram trens, diplomacia e exército.
+
+A ilha do começo vira o centro histórico, e um membro da família pode fundar a cidade seguinte.
+
 ## 5. Sociedade viva
 Os habitantes têm humor e precisam de entretenimento para reduzir o estresse.
 

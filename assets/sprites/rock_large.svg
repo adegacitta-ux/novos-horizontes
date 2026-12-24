@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="76" viewBox="0 0 84 76"><defs><linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b9895"/><stop offset="1" stop-color="#797773"/></linearGradient><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#74716e"/><stop offset="1" stop-color="#555350"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6a29c"/><stop offset="1" stop-color="#84807b"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7e7a75"/><stop offset="1" stop-color="#5c5956"/></linearGradient><linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#948e8a"/><stop offset="1" stop-color="#726d69"/></linearGradient><linearGradient id="g5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d6864"/><stop offset="1" stop-color="#504c49"/></linearGradient></defs>
+<ellipse cx="44.00" cy="61.00" rx="34.00" ry="13.00" fill="#10221c" opacity="0.1"/>
+<ellipse cx="44.00" cy="61.00" rx="28.90" ry="11.05" fill="#10221c" opacity="0.1"/>
+<ellipse cx="44.00" cy="61.00" rx="22.10" ry="8.45" fill="#10221c" opacity="0.12"/>
+<polygon points="34.00,45.90 43.00,29.92 56.00,36.72 54.40,56.44 42.00,54.40" fill="url(#g0)" opacity="1"/>
+<polygon points="56.00,36.72 64.00,26.52 74.00,46.92 66.40,55.08 54.40,56.44" fill="url(#g1)" opacity="1"/>
+<polygon points="43.00,29.92 52.00,17.00 64.00,26.52 56.00,36.72" fill="#b4b2af" opacity="1"/>
+<polyline points="43.00,29.92 56.00,36.72 64.00,26.52" fill="none" stroke="#c6c4c2" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+<polygon points="8.00,48.80 18.80,26.24 34.40,35.84 32.48,63.68 17.60,60.80" fill="url(#g2)" opacity="1"/>
+<polygon points="34.40,35.84 44.00,21.44 56.00,50.24 46.88,61.76 32.48,63.68" fill="url(#g3)" opacity="1"/>
+<polygon points="18.80,26.24 29.60,8.00 44.00,21.44 34.40,35.84" fill="#bcb9b5" opacity="1"/>
+<polyline points="18.80,26.24 34.40,35.84 44.00,21.44" fill="none" stroke="#cccac7" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+<polygon points="48.00,61.60 53.85,54.08 62.30,57.28 61.26,66.56 53.20,65.60" fill="url(#g4)" opacity="1"/>
+<polygon points="62.30,57.28 67.50,52.48 74.00,62.08 69.06,65.92 61.26,66.56" fill="url(#g5)" opacity="1"/>
+<polygon points="53.85,54.08 59.70,48.00 67.50,52.48 62.30,57.28" fill="#aeaba7" opacity="1"/>
+<polyline points="53.85,54.08 62.30,57.28 67.50,52.48" fill="none" stroke="#c2bfbc" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+<ellipse cx="17.00" cy="65.00" rx="7.00" ry="2.60" fill="#5f8f45" opacity="0.9"/>
+<ellipse cx="43.00" cy="69.00" rx="7.00" ry="2.60" fill="#5f8f45" opacity="0.9"/>
+</svg>

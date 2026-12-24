@@ -17,6 +17,9 @@ public sealed record GameRules
 
     public required int NightEndHour { get; init; }
 
+    /// <summary>A partir desta hora, quem ainda não tem barraca deixa a tarefa e trabalha na sua.</summary>
+    public required int FreeTimeHour { get; init; }
+
     public required int MinutesPerStraightStep { get; init; }
 
     public required int CarryCapacity { get; init; }
@@ -48,6 +51,10 @@ public sealed record GameRules
             "A noite deve começar depois da hora em que termina.");
         Require(DemolitionRefundPercent is >= 0 and <= 100, "DemolitionRefundPercent deve ir de 0 a 100.");
         Require(Needs.Values.All(n => n.StartDay >= 1), "StartDay deve ser 1 ou mais.");
+        Require(FreeTimeHour is >= 0 and < 24, "FreeTimeHour deve ir de 0 a 23.");
+        Require(
+            Buildings[BuildingKind.Tent].WoodCost <= CarryCapacity,
+            "Uma pessoa precisa conseguir carregar a madeira da própria barraca.");
         Require(Nodes.Values.All(n => n.MinutesPerUnit > 0), "MinutesPerUnit deve ser positivo.");
         Require(Buildings.Values.All(b => b.WorkMinutes > 0), "WorkMinutes deve ser positivo.");
     }
@@ -119,8 +126,6 @@ public sealed record BuildingRule
     public required int WoodCost { get; init; }
 
     public required int WorkMinutes { get; init; }
-
-    public int ShelterCapacity { get; init; }
 
     public int StorageBonus { get; init; }
 }

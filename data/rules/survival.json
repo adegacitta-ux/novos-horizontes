@@ -2,6 +2,7 @@
   "daysPerYear": 12,
   "nightStartHour": 20,
   "nightEndHour": 6,
+  "freeTimeHour": 15,
   "minutesPerStraightStep": 2,
   "carryCapacity": 5,
   "baseStorage": 40,
@@ -19,7 +20,7 @@
     "Tree": { "resource": "Wood", "capacity": 8, "minutesPerUnit": 20, "regrowMinutes": 2880 }
   },
   "buildings": {
-    "Shelter": { "availableDay": 3, "woodCost": 10, "workMinutes": 180, "shelterCapacity": 2 },
-    "Storehouse": { "availableDay": 5, "woodCost": 20, "workMinutes": 240, "storageBonus": 60 }
+    "Tent": { "availableDay": 3, "woodCost": 5, "workMinutes": 90 },
+    "Storehouse": { "availableDay": 2, "woodCost": 15, "workMinutes": 240, "storageBonus": 80 }
   }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using Godot;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
@@ -16,7 +17,7 @@ public partial class Main : Node
     private const int MaxMinutesPerFrame = 20;
 
     private static readonly Color DayLight = Colors.White;
-    private static readonly Color NightLight = new(0.45f, 0.5f, 0.78f);
+    private static readonly Color NightLight = new(0.27f, 0.32f, 0.56f);
     private static readonly Color CursorNormal = new(1f, 0.95f, 0.7f);
     private static readonly Color CursorAllowed = new(0.5f, 1f, 0.55f);
     private static readonly Color CursorDenied = new(1f, 0.4f, 0.35f);
@@ -27,7 +28,9 @@ public partial class Main : Node
     private ColonyView _view = null!;
     private CameraController _camera = null!;
     private CanvasModulate _light = null!;
+    private Campfire _campfire = null!;
     private GameHud _hud = null!;
+    private Arrival? _arrival;
     private double _pendingMinutes;
     private int _speed;
     private int _speedBeforePause = 1;
@@ -47,6 +50,7 @@ public partial class Main : Node
         _view = GetNode<ColonyView>("Colony");
         _camera = GetNode<CameraController>("Camera");
         _light = GetNode<CanvasModulate>("Light");
+        _campfire = GetNode<Campfire>("Campfire");
         _hud = GetNode<GameHud>("UI/Hud");
 
         _data = new GameData(ScenarioPath);
@@ -60,19 +64,28 @@ public partial class Main : Node
         _hud.DemolishChosen += () => SelectTool(null, !_demolishing);
         _hud.AssignmentChosen += (id, assignment) => Report(_colony.Assign(id, assignment));
         _hud.SaveChosen += Save;
-        _hud.LoadChosen += Load;
+        _hud.LoadChosen += () => Load();
 
-        StartNewGame();
+        OpenGame();
     }
 
     public override void _Process(double delta)
     {
+        if (_arrival is not null)
+        {
+            AdvanceArrival(_arrival, delta);
+            return;
+        }
+
         SteerFounder();
         AdvanceTime(delta);
 
-        _view.Refresh((float)_pendingMinutes);
+        _view.Refresh((float)_pendingMinutes, _speed == 0 ? 0 : delta);
         _camera.Follow(_view.PositionOf(_colony.Founder), delta);
-        _light.Color = LightAt(_colony.Time);
+        var night = NightAt(_colony.Time);
+        _light.Color = DayLight.Lerp(NightLight, night);
+        _campfire.Refresh(night, delta);
+        _view.SetMarker(MarkerFor(Guide.Next(_colony)), delta);
         RefreshCell();
         _hud.Refresh(_colony, _speed, _placing, _demolishing, delta);
     }
@@ -81,6 +94,17 @@ public partial class Main : Node
     {
         if (_hud.IsDialogOpen)
         {
+            return;
+        }
+
+        if (_arrival is not null)
+        {
+            if (@event is InputEventMouseButton { Pressed: true } or InputEventKey { Pressed: true, Echo: false })
+            {
+                FinishArrival();
+                GetViewport().SetInputAsHandled();
+            }
+
             return;
         }
 
@@ -125,30 +149,75 @@ public partial class Main : Node
         }
     }
 
-    private void StartNewGame()
+    private void OpenGame()
     {
-        Show(_data.NewGame());
-        (string, Action) start = ("Começar", () => SetSpeed(1));
         if (_data.HasSave)
         {
-            _hud.ShowDialog(Texts.Intro, start, ("Continuar partida salva", Load));
+            Show(_data.NewGame());
+            _hud.ShowDialog(Texts.Menu, ("Continuar partida salva", LoadOrStart), ("Nova partida", StartNewGame));
         }
         else
         {
-            _hud.ShowDialog(Texts.Intro, start);
+            StartNewGame();
         }
+    }
+
+    private void LoadOrStart()
+    {
+        if (!Load())
+        {
+            StartNewGame();
+        }
+    }
+
+    private void StartNewGame()
+    {
+        Show(_data.NewGame());
+        _arrival = new Arrival(_data.Map, _data.Arrival, _colony.Camp, _world.ToWorld);
+        _view.Arrival = _arrival;
+        _world.IsCursorEnabled = false;
+        _light.Color = DayLight;
+        _campfire.Refresh(0f, 0);
+        _camera.JumpTo(_arrival.Boat);
+        _hud.StartArrival();
+    }
+
+    private void AdvanceArrival(Arrival arrival, double delta)
+    {
+        arrival.Advance(delta);
+        _view.Refresh(0f, delta);
+        _camera.Follow(arrival.IsSailing ? arrival.Boat : _view.PositionOf(_colony.Founder), delta);
+        _hud.ShowCaption(Texts.ArrivalCaptions[arrival.IsSailing ? 0 : 1]);
+        if (arrival.IsFinished(_colony.People.Count))
+        {
+            FinishArrival();
+        }
+    }
+
+    private void FinishArrival()
+    {
+        _arrival = null;
+        _view.Arrival = null;
+        _world.IsCursorEnabled = true;
+        _hud.FinishArrival();
+        _hud.ShowDialog(Texts.Intro, ("Começar", () => SetSpeed(1)));
     }
 
     private void Show(Colony colony)
     {
+        _arrival = null;
+        _view.Arrival = null;
+        _world.IsCursorEnabled = true;
+        _hud.FinishArrival();
         _colony = colony;
         _pendingMinutes = 0;
         SetSpeed(0);
         _speedBeforePause = 1;
         SelectTool(null, demolish: false);
-        _view.Show(colony, _world.ToWorld);
+        _view.Show(colony, _data.Arrival.Mooring, _world.ToWorld);
+        _campfire.Position = _world.ToWorld(colony.Camp) + new Vector2(0, -8);
         _hud.Show(colony);
-        _camera.Recenter();
+        _camera.JumpTo(_world.ToWorld(colony.Founder.Position));
         if (colony.IsOver)
         {
             ShowGameOver();
@@ -251,6 +320,7 @@ public partial class Main : Node
     private void RefreshCell()
     {
         var cell = _world.CellUnderMouse();
+        _view.SetGhost(null, default, false);
         if (cell is not { } position)
         {
             _hud.ShowCell("");
@@ -260,6 +330,7 @@ public partial class Main : Node
         if (_placing is { } kind)
         {
             var problem = Texts.Describe(_colony.CanPlace(kind, position));
+            _view.SetGhost(kind, position, problem is null);
             _world.SetCursorColor(problem is null ? CursorAllowed : CursorDenied);
             _hud.ShowCell(problem ?? $"Clique para construir: {Texts.Name(kind).ToLowerInvariant()}");
         }
@@ -275,6 +346,40 @@ public partial class Main : Node
             _hud.ShowCell(Texts.DescribeCell(_colony, position));
         }
     }
+
+    /// <summary>Ponto do mundo onde clicar para cumprir o passo, logo acima do que deve ser clicado.</summary>
+    private Vector2? MarkerFor(Objective? objective) => objective?.Kind switch
+    {
+        ObjectiveKind.GetWater => Above(NearestLakeCenter(), 4),
+        ObjectiveKind.GetFood => Above(NearestNode(NodeKind.BerryBush), 30),
+        ObjectiveKind.WoodForTent or ObjectiveKind.WoodForWarehouse => Above(NearestNode(NodeKind.Tree), 66),
+        ObjectiveKind.FinishTent => Above(_colony.TentOf(_colony.Founder)?.Position, 68),
+        ObjectiveKind.FinishWarehouse => Above(
+            _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Storehouse)?.Position, 108),
+        _ => null,
+    };
+
+    private Vector2? Above(GridPosition? cell, float height) =>
+        cell is { } position ? _world.ToWorld(position) - new Vector2(0, height) : null;
+
+    private GridPosition? NearestLakeCenter()
+    {
+        if (NearestNode(NodeKind.FreshWater) is not { } shore)
+        {
+            return null;
+        }
+
+        var lake = _colony.Nodes
+            .Where(n => n.Kind == NodeKind.FreshWater && n.Position.DistanceTo(shore) <= 3)
+            .Select(n => n.Position)
+            .ToList();
+        return new GridPosition(
+            Mathf.RoundToInt(lake.Average(p => p.X)), Mathf.RoundToInt(lake.Average(p => p.Y)));
+    }
+
+    private GridPosition? NearestNode(NodeKind kind) => _colony.Nodes
+        .Where(n => n.Kind == kind && !_colony.IsEmpty(n))
+        .MinBy(n => n.Position.DistanceTo(_colony.Founder.Position))?.Position;
 
     private void Report(CommandResult result)
     {
@@ -304,23 +409,25 @@ public partial class Main : Node
         }
     }
 
-    private void Load()
+    private bool Load()
     {
         if (!_data.HasSave)
         {
             _hud.ShowToast("Ainda não há partida salva.");
-            return;
+            return false;
         }
 
         try
         {
             Show(_data.Load());
             _hud.ShowToast("Partida carregada em pausa. Pressione Espaço para continuar.");
+            return true;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException)
         {
             GD.PushWarning(error.Message);
             _hud.ShowToast("Não foi possível carregar a partida salva.");
+            return false;
         }
     }
 
@@ -333,7 +440,7 @@ public partial class Main : Node
         (string, Action) restart = ("Recomeçar", StartNewGame);
         if (_data.HasSave)
         {
-            _hud.ShowDialog(text, restart, ("Carregar partida salva", Load));
+            _hud.ShowDialog(text, restart, ("Carregar partida salva", LoadOrStart));
         }
         else
         {
@@ -341,13 +448,13 @@ public partial class Main : Node
         }
     }
 
-    private Color LightAt(GameTime time)
+    /// <summary>De 0, dia claro, a 1, noite fechada.</summary>
+    private float NightAt(GameTime time)
     {
         // Uma hora de transição ao anoitecer e ao amanhecer.
         var hour = time.Hour + (time.Minute / 60f);
-        var night = hour < 12
+        return hour < 12
             ? 1f - Mathf.Clamp(hour - _colony.Rules.NightEndHour + 0.5f, 0f, 1f)
             : Mathf.Clamp(hour - _colony.Rules.NightStartHour + 0.5f, 0f, 1f);
-        return DayLight.Lerp(NightLight, night);
     }
 }
