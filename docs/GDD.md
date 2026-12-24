@@ -1,0 +1,75 @@
+# GDD — NOVOS HORIZONTES
+
+## 1. High concept
+Um simulador 2D isométrico de sobrevivência, colonização e civilização. O jogador lidera o início de uma comunidade numa ilha desconhecida e acompanha sua transformação em uma sociedade complexa, com famílias, empresas, ciência, governo, comércio e relações internacionais.
+
+## 2. Fantasia do jogador
+“Eu comecei com quase nada e ajudei uma sociedade a nascer, crescer, prosperar e deixar um legado.”
+
+## 3. Ponto de partida
+O jogador chega a um território novo com um pequeno grupo de sobreviventes. Não há cidade funcional nem infraestrutura estabelecida. Existem recursos naturais, terreno, clima, fauna e locais para exploração. Época, contexto narrativo e cenário exato permanecem decisões abertas.
+
+## 4. Progressão macro
+### A — Sobrevivência
+Encontrar água e alimento; construir abrigo e armazenagem; coletar recursos; gerir saúde, cansaço e riscos ambientais.
+
+### B — Assentamento
+Construir moradias e produção; atribuir tarefas; organizar estoques; atrair habitantes; estabelecer regras comunitárias.
+
+### C — Vila e economia
+Agricultura, pesca, criação, artesanato, lojas, oficinas, empresas, cadeias produtivas, salários, preços, impostos e orçamento.
+
+### D — Ciência e infraestrutura
+Educação, escolas, bibliotecas, centros de pesquisa, financiamento, experimentação, desenvolvimento, produção de equipamentos, implementação e manutenção tecnológica.
+
+### E — Cidade e governo
+Instituições, leis, políticas públicas, saúde, educação, segurança, saneamento, transporte, orçamento e crises.
+
+### F — Relações externas
+Contato com outros assentamentos, importação/exportação, contratos, rotas, acordos científicos, diplomacia e competição.
+
+## 5. Sociedade viva
+Indivíduos podem ter ID persistente, nome, idade, ciclo de vida, necessidades, saúde, condição material, habilidades, educação, profissão, personalidade simplificada, relações, residência, emprego e histórico.
+
+### Relacionamentos
+Amizade, romance, parceria, parentesco, rivalidade e relações profissionais. Relações evoluem por convivência, compatibilidade, eventos e decisões.
+
+### Famílias e gerações
+Famílias crescem, mudam de residência, transmitem patrimônio e mantêm empresas. Crianças crescem, recebem educação e escolhem trajetórias. Herança e sucessão devem ter regras claras.
+
+### Escala
+Usar atualização por eventos, períodos e níveis de detalhe. Pessoas próximas ou relevantes podem ter maior detalhe; grupos distantes podem ser agregados.
+
+## 6. Empresas e economia
+Empresas têm proprietários, sócios, trabalhadores, instalações, estoque, receitas, custos, dívidas e reputação. No jogo completo: fundação, investimento, sociedade, expansão, aquisição, fusão, falência, recuperação, sucessão e concorrência. Separar empresa de seus proprietários para permitir continuidade e mudança de controle.
+
+## 7. Ciência e tecnologia
+Tecnologia responde a necessidades ou oportunidades. O desenvolvimento exige:
+1. Problema/oportunidade identificável.
+2. Conhecimento e profissionais adequados.
+3. Instituições e infraestrutura.
+4. Recursos e financiamento.
+5. Tempo de pesquisa e experimentação.
+6. Descoberta ou melhoria.
+7. Produção de equipamentos ou métodos.
+8. Implementação e manutenção.
+
+### Saneamento
+Captação e armazenamento de água; distribuição; drenagem e coleta de efluentes; tratamento de água e esgoto; reuso e monitoramento. Cada etapa tem custo, requisitos, capacidade, cobertura, manutenção e efeitos. Falhas podem gerar contaminação e riscos sanitários; infraestrutura reduz riscos, mas exige investimento e operação.
+
+Outras áreas: agricultura, energia, materiais, construção, medicina, transporte, comunicação, indústria e ambiente.
+
+## 8. Governo e políticas
+Políticas tributárias, comerciais, educacionais, sanitárias, habitacionais, trabalhistas, ambientais e de segurança terão custos, efeitos e reações. Não existe opção universalmente perfeita: resultados dependem do contexto.
+
+## 9. Diplomacia
+Outras cidades possuem recursos, necessidades, capacidade produtiva, população e interesses. Relações incluem comércio, intercâmbio científico, alianças, disputas e conflitos. Começar com poucas cidades abstratas antes de expandir.
+
+## 10. Ambiente
+Recursos renováveis e não renováveis, água, fertilidade, biodiversidade, clima, poluição e recuperação ambiental. Exploração excessiva tem consequências; tecnologias e políticas podem reduzir impactos.
+
+## 11. Interface
+Painéis de população/famílias, produção/estoques, economia/empresas, saúde/saneamento, educação/pesquisa, infraestrutura/serviços, políticas/orçamento e comércio/diplomacia. Métricas devem explicar origem e tendência; alertas indicam causa, gravidade e respostas possíveis.
+
+## 12. Questões abertas
+Época inicial; estilo artístico final; controle direto do fundador; mapas procedurais ou manuais; combate; modo campanha ou sandbox; classificação etária e tom.
