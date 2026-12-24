@@ -27,7 +27,8 @@ public partial class Campfire : PointLight2D
     }
 
     /// <summary>Ajusta a luz; <paramref name="night"/> vai de 0, dia claro, a 1, noite fechada.</summary>
-    public void Refresh(float night, double delta)
+    /// <param name="snow">Neve no chão, de 0 a 1; ela reflete a luz, que precisa ser mais fraca.</param>
+    public void Refresh(float night, float snow, double delta)
     {
         _clock += delta;
         var time = (float)_clock;
@@ -35,7 +36,7 @@ public partial class Campfire : PointLight2D
 
         // Achatada, para acompanhar o chão da projeção isométrica.
         Scale = new Vector2(3.4f, 1.9f) * (1f + (flicker * 0.35f));
-        Energy = night * (1.75f + flicker);
+        Energy = night * (1.75f + flicker) * (1f - (snow * 0.5f));
         Visible = night > 0.01f;
     }
 }

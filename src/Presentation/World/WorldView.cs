@@ -82,6 +82,15 @@ public partial class WorldView : Node2D
     public GridPosition? CellAtScreen(Vector2 point) =>
         CellAt(_terrain.GetGlobalTransformWithCanvas().AffineInverse() * point);
 
+    /// <summary>Cores do terreno, de 0 a 1: folhas secas do outono e neve do inverno.</summary>
+    public void SetSeason(float autumn, float snow)
+    {
+        var material = (ShaderMaterial)_ground.Material;
+        material.SetShaderParameter("autumn", autumn);
+        material.SetShaderParameter("snow", snow);
+        GetNode<GroundDetails>("Details").Modulate = new Color(1f, 1f - (autumn * 0.15f), 1f - (autumn * 0.4f), 1f - (snow * 0.85f));
+    }
+
     public void SetCursorColor(Color color) => _cursor.DefaultColor = color;
 
     private void PaintGround(WorldMap map)

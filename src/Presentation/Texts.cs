@@ -78,6 +78,19 @@ public static class Texts
         _ => assignment.ToString(),
     };
 
+    public static string Name(Season season) => season switch
+    {
+        Season.Spring => "Primavera",
+        Season.Summer => "Verão",
+        Season.Autumn => "Outono",
+        Season.Winter => "Inverno",
+        _ => season.ToString(),
+    };
+
+    /// <summary>Estação e tempo de agora, como "Outono, chuva".</summary>
+    public static string Sky(Colony colony) =>
+        $"{Name(colony.Season)}, {(colony.IsSnowing ? "neve" : colony.IsRaining ? "chuva" : colony.IsNight ? "noite" : "dia claro")}";
+
     /// <summary>O que a pessoa está fazendo agora.</summary>
     public static string Activity(Colony colony, Person person)
     {
@@ -98,7 +111,8 @@ public static class Texts
             OrderKind.Gather => person.Order.ForHome ? "Buscando madeira para a barraca" : "Coletando",
             OrderKind.Deposit => "Levando ao estoque",
             OrderKind.Build => person.Order.ForHome ? "Montando a própria barraca" : "Construindo",
-            OrderKind.Rest => "Na barraca",
+            OrderKind.Rest => person.StepTarget is not null ? "Indo para a barraca"
+                : colony.IsNight ? "Dormindo na barraca" : "Se aquecendo na barraca",
             _ => person.StepTarget is not null ? "Andando" : Idle(colony, person),
         };
         return activity + cargo;
@@ -142,6 +156,17 @@ public static class Texts
         EventKind.BuildingCompleted when gameEvent.PersonId is not null =>
             $"{NameOf(colony, gameEvent.PersonId)} terminou a própria barraca.",
         EventKind.BuildingCompleted => $"Construção pronta: {Name(gameEvent.Building!.Value).ToLowerInvariant()}.",
+        EventKind.SeasonStarted => gameEvent.Season switch
+        {
+            Season.Summer => "Chegou o verão: chove menos, e as noites são mais amenas.",
+            Season.Autumn => "Chegou o outono: as frutas crescem devagar. O inverno vem depois, então encha o armazém de comida.",
+            Season.Winter => "Chegou o inverno: nenhuma fruta cresce, e o frio e a fome dobram.",
+            _ => "Chegou a primavera: a neve derrete, e as frutas voltam a crescer.",
+        },
+        EventKind.RainStarted => gameEvent.Season == Season.Winter
+            ? "Começou a nevar. Quem fica fora da barraca esfria depressa."
+            : "Começou a chover. A chuva esfria quem está fora; os moradores voltam para a barraca quando precisam. " +
+                "O armazém recolhe água.",
         EventKind.FirstBreak =>
             $"{NameOf(colony, gameEvent.PersonId)} cansou e parou para descansar. O trabalho gasta o fôlego. " +
             "Uma pausa recupera um pouco, e uma noite de sono recupera tudo.",
@@ -178,6 +203,12 @@ public static class Texts
         ObjectiveKind.FinishWarehouse => (
             $"Termine o armazém: {Percent(objective)}%",
             "Clique na obra, ou escolha a tarefa Construir para alguém. No fim do dia, o grupo ajuda."),
+        ObjectiveKind.WarmUp => (
+            "Aqueça o fundador",
+            "Ele está com frio. Clique na sua barraca para ele entrar e se aquecer."),
+        ObjectiveKind.StoreFoodForWinter => (
+            $"Guarde comida para o inverno: {objective.Progress} de {objective.Target}",
+            "No inverno nenhuma fruta cresce. Escolha a tarefa Comida para mais de uma pessoa enquanto é outono."),
         _ => (objective.Kind.ToString(), ""),
     };
 

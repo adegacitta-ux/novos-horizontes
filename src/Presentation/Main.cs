@@ -17,6 +17,7 @@ public partial class Main : Node
     private const int MaxMinutesPerFrame = 20;
 
     private static readonly Color DayLight = Colors.White;
+    private static readonly Color RainLight = new(0.72f, 0.78f, 0.88f);
     private static readonly Color NightLight = new(0.27f, 0.32f, 0.56f);
     private static readonly Color CursorNormal = new(1f, 0.95f, 0.7f);
     private static readonly Color CursorAllowed = new(0.5f, 1f, 0.55f);
@@ -29,6 +30,7 @@ public partial class Main : Node
     private CameraController _camera = null!;
     private CanvasModulate _light = null!;
     private Campfire _campfire = null!;
+    private Weather _weather = null!;
     private GameHud _hud = null!;
     private Arrival? _arrival;
     private double _pendingMinutes;
@@ -51,6 +53,7 @@ public partial class Main : Node
         _camera = GetNode<CameraController>("Camera");
         _light = GetNode<CanvasModulate>("Light");
         _campfire = GetNode<Campfire>("Campfire");
+        _weather = GetNode<Weather>("Sky/Weather");
         _hud = GetNode<GameHud>("UI/Hud");
 
         _data = new GameData(ScenarioPath);
@@ -83,8 +86,9 @@ public partial class Main : Node
         _view.Refresh((float)_pendingMinutes, _speed == 0 ? 0 : delta);
         _camera.Follow(_view.PositionOf(_colony.Founder), delta);
         var night = NightAt(_colony.Time);
-        _light.Color = DayLight.Lerp(NightLight, night);
-        _campfire.Refresh(night, delta);
+        _weather.Refresh(_colony, _world, _speed == 0 ? 0 : delta);
+        _light.Color = DayLight.Lerp(RainLight, _weather.Strength).Lerp(NightLight, night);
+        _campfire.Refresh(night, _weather.Snow, delta);
         _view.SetMarker(MarkerFor(Guide.Next(_colony)), delta);
         RefreshCell();
         _hud.Refresh(_colony, _speed, _placing, _demolishing, delta);
@@ -177,7 +181,7 @@ public partial class Main : Node
         _view.Arrival = _arrival;
         _world.IsCursorEnabled = false;
         _light.Color = DayLight;
-        _campfire.Refresh(0f, 0);
+        _campfire.Refresh(0f, 0f, 0);
         _camera.JumpTo(_arrival.Boat);
         _hud.StartArrival();
     }
@@ -216,6 +220,7 @@ public partial class Main : Node
         SelectTool(null, demolish: false);
         _view.Show(colony, _data.Arrival.Mooring, _world.ToWorld);
         _campfire.Position = _world.ToWorld(colony.Camp) + new Vector2(0, -8);
+        _weather.Show(colony, _world);
         _hud.Show(colony);
         _camera.JumpTo(_world.ToWorld(colony.Founder.Position));
         if (colony.IsOver)
@@ -351,9 +356,9 @@ public partial class Main : Node
     private Vector2? MarkerFor(Objective? objective) => objective?.Kind switch
     {
         ObjectiveKind.GetWater => Above(NearestLakeCenter(), 4),
-        ObjectiveKind.GetFood => Above(NearestNode(NodeKind.BerryBush), 30),
+        ObjectiveKind.GetFood or ObjectiveKind.StoreFoodForWinter => Above(NearestNode(NodeKind.BerryBush), 30),
         ObjectiveKind.WoodForTent or ObjectiveKind.WoodForWarehouse => Above(NearestNode(NodeKind.Tree), 66),
-        ObjectiveKind.FinishTent => Above(_colony.TentOf(_colony.Founder)?.Position, 68),
+        ObjectiveKind.FinishTent or ObjectiveKind.WarmUp => Above(_colony.TentOf(_colony.Founder)?.Position, 68),
         ObjectiveKind.FinishWarehouse => Above(
             _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Storehouse)?.Position, 108),
         _ => null,

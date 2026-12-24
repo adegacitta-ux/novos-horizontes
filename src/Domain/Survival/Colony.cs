@@ -5,7 +5,7 @@ namespace NovosHorizontes.Domain.Survival;
 
 /// <summary>
 /// Estado da partida e os comandos do jogador. A simulação avança em <see cref="Tick"/>, um minuto por vez,
-/// sem acaso: o mesmo estado com os mesmos comandos dá sempre o mesmo resultado.
+/// e o acaso do clima vem de uma semente: o mesmo estado com os mesmos comandos dá sempre o mesmo resultado.
 /// </summary>
 public sealed partial class Colony
 {
@@ -19,7 +19,7 @@ public sealed partial class Colony
     private readonly List<GameEvent> _events = [];
     private int _nextBuildingId = 1;
 
-    private Colony(GameRules rules, WorldMap map, string scenarioId, GridPosition camp, GameTime time)
+    private Colony(GameRules rules, WorldMap map, string scenarioId, GridPosition camp, GameTime time, int seed)
     {
         rules.Validate();
         Rules = rules;
@@ -27,6 +27,7 @@ public sealed partial class Colony
         ScenarioId = scenarioId;
         Camp = camp;
         Time = time;
+        Seed = seed;
     }
 
     public GameRules Rules { get; }
@@ -61,10 +62,10 @@ public sealed partial class Colony
     public int StorageCapacity =>
         Rules.BaseStorage + _buildings.Where(b => b.IsComplete).Sum(b => Rules.Buildings[b.Kind].StorageBonus);
 
-    public static Colony Start(GameRules rules, WorldMap map, Scenario scenario)
+    public static Colony Start(GameRules rules, WorldMap map, Scenario scenario, int seed = 0)
     {
         var colony = new Colony(
-            rules, map, scenario.Id, scenario.Camp, new GameTime(scenario.StartHour * 60));
+            rules, map, scenario.Id, scenario.Camp, new GameTime(scenario.StartHour * 60), seed);
         if (scenario.People.Count == 0)
         {
             throw new FormatException("O cenário precisa de ao menos uma pessoa.");

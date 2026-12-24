@@ -7,6 +7,12 @@
 [ext_resource type="Script" path="res://src/Presentation/Hud/GameHud.cs" id="5"]
 [ext_resource type="Script" path="res://src/Presentation/Survival/Campfire.cs" id="6"]
 
+[ext_resource type="Script" path="res://src/Presentation/World/Weather.cs" id="7"]
+[ext_resource type="Shader" path="res://assets/shaders/rain.gdshader" id="8"]
+
+[sub_resource type="ShaderMaterial" id="rain"]
+shader = ExtResource("8")
+
 [node name="Main" type="Node"]
 script = ExtResource("1")
 
@@ -22,6 +28,14 @@ script = ExtResource("6")
 
 [node name="Camera" type="Camera2D" parent="."]
 script = ExtResource("3")
+
+[node name="Sky" type="CanvasLayer" parent="."]
+
+[node name="Weather" type="ColorRect" parent="Sky"]
+visible = false
+material = SubResource("rain")
+mouse_filter = 2
+script = ExtResource("7")
 
 [node name="UI" type="CanvasLayer" parent="."]
 

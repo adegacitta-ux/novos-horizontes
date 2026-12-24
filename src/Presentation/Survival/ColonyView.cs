@@ -153,7 +153,7 @@ public partial class ColonyView : Node2D
             DrawSmoke(_toWorld(_colony.Camp));
         }
 
-        if (!_colony.IsNight)
+        if (!_colony.IsNight && !_colony.IsRaining)
         {
             DrawGulls();
         }
@@ -268,11 +268,19 @@ public partial class ColonyView : Node2D
         }
     }
 
+    /// <summary>Variação do desenho para a estação; pinheiros só mudam com a neve.</summary>
+    private string ForSeason(string sprite) => (_colony!.Season, sprite.StartsWith("pine", StringComparison.Ordinal)) switch
+    {
+        (Season.Winter, _) => $"{sprite}_winter",
+        (Season.Autumn, false) => $"{sprite}_autumn",
+        _ => sprite,
+    };
+
     private void DrawNode(ResourceNode node, Vector2 at)
     {
         if (node.Kind == NodeKind.BerryBush)
         {
-            DrawSprite("bush", at);
+            DrawSprite(ForSeason("bush"), at);
             for (var i = 0; i < node.Amount; i++)
             {
                 DrawSprite("berry", at + new Vector2(
@@ -298,7 +306,7 @@ public partial class ColonyView : Node2D
             _ => "oak",
         };
         var sway = Mathf.Sin((float)(_clock * 1.1) + (at.X * 0.02f)) * 0.012f;
-        DrawSprite(kind, at, variation * Mathf.Lerp(0.7f, 1f, fullness), Colors.White, sway);
+        DrawSprite(ForSeason(kind), at, variation * Mathf.Lerp(0.7f, 1f, fullness), Colors.White, sway);
     }
 
     private void DrawBuilding(Building building, Vector2 at)

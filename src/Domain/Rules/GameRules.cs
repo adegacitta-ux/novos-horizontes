@@ -33,6 +33,13 @@ public sealed record GameRules
 
     public required EnergyRule Energy { get; init; }
 
+    public required RainRule Rain { get; init; }
+
+    public required IReadOnlyDictionary<Season, SeasonRule> Seasons { get; init; }
+
+    /// <summary>Dias de cada uma das quatro estações.</summary>
+    public int DaysPerSeason => Math.Max(1, DaysPerYear / 4);
+
     public required IReadOnlyDictionary<NeedKind, NeedRule> Needs { get; init; }
 
     public required IReadOnlyDictionary<NodeKind, NodeRule> Nodes { get; init; }
@@ -43,6 +50,7 @@ public sealed record GameRules
     public void Validate()
     {
         RequireAll(Needs, nameof(Needs));
+        RequireAll(Seasons, nameof(Seasons));
         RequireAll(Nodes, nameof(Nodes));
         RequireAll(Buildings, nameof(Buildings));
         Require(DaysPerYear > 0, "DaysPerYear deve ser positivo.");
@@ -57,6 +65,11 @@ public sealed record GameRules
         Require(
             Buildings[BuildingKind.Tent].WoodCost <= CarryCapacity,
             "Uma pessoa precisa conseguir carregar a madeira da própria barraca.");
+        Require(
+            Rain.MinHours > 0 && Rain.MinHours <= Rain.MaxHours && Rain.MaxHours <= 22 - NightEndHour,
+            "A chuva precisa caber entre o amanhecer e a meia-noite.");
+        Require(Rain.MinutesPerWaterUnit > 0, "MinutesPerWaterUnit deve ser positivo.");
+        Require(Rain.WarmUpBelow < Rain.WarmUntil && Rain.WarmUntil <= Full, "WarmUntil deve passar de WarmUpBelow.");
         Require(
             Energy.RestBelow > 0 && Energy.RestBelow < Energy.TiredBelow && Energy.RestBelow < Energy.RestUntil
                 && Energy.RestUntil <= Full && Energy.RestRecovery > 0,
@@ -92,6 +105,45 @@ public sealed record HealthRule
 
     /// <summary>A saúde só se recupera com todas as necessidades acima deste valor.</summary>
     public required int RecoverAbove { get; init; }
+}
+
+/// <summary>Chuva e como o grupo reage a ela.</summary>
+public sealed record RainRule
+{
+    /// <summary>Dia da primeira chuva.</summary>
+    public required int FirstDay { get; init; }
+
+    public required int MinHours { get; init; }
+
+    public required int MaxHours { get; init; }
+
+    /// <summary>Calor perdido por minuto por quem está na chuva.</summary>
+    public required int ColdPerMinute { get; init; }
+
+    /// <summary>Calor recuperado por minuto dentro da própria barraca.</summary>
+    public required int WarmUpPerMinute { get; init; }
+
+    /// <summary>Com menos calor do que isto, a pessoa vai se aquecer na barraca.</summary>
+    public required int WarmUpBelow { get; init; }
+
+    public required int WarmUntil { get; init; }
+
+    /// <summary>Minutos de chuva para o armazém recolher uma unidade de água.</summary>
+    public required int MinutesPerWaterUnit { get; init; }
+}
+
+/// <summary>Efeitos de uma estação, em porcentagem do normal.</summary>
+public sealed record SeasonRule
+{
+    /// <summary>Chance de chover em cada dia.</summary>
+    public required int RainPercent { get; init; }
+
+    /// <summary>Ritmo de crescimento das frutas, de 0 a 100.</summary>
+    public required int BerryGrowthPercent { get; init; }
+
+    public required int ColdPercent { get; init; }
+
+    public required int HungerPercent { get; init; }
 }
 
 /// <summary>Fôlego: o trabalho gasta conforme o esforço da fonte ou da obra; parar e dormir recuperam.</summary>

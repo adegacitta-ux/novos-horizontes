@@ -14,6 +14,14 @@ public enum NeedKind
     Shelter,
 }
 
+public enum Season
+{
+    Spring,
+    Summer,
+    Autumn,
+    Winter,
+}
+
 public enum NodeKind
 {
     FreshWater,

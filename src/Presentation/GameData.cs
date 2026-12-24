@@ -28,7 +28,7 @@ public sealed class GameData
 
     public bool HasSave => _save.Exists;
 
-    public Colony NewGame() => Colony.Start(_rules, Map, _scenario);
+    public Colony NewGame() => Colony.Start(_rules, Map, _scenario, (int)(GD.Randi() >> 1));
 
     public void Save(Colony colony) => _save.Write(colony.ToSnapshot());
 

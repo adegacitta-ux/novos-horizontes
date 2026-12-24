@@ -7,6 +7,9 @@ uniform sampler2D noise : filter_linear, repeat_enable;
 uniform vec2 map_size = vec2(40.0);
 // Centro da célula (0, 0).
 uniform vec2 origin;
+// De 0 a 1: folhas secas do outono e neve do inverno.
+uniform float autumn = 0.0;
+uniform float snow = 0.0;
 
 const vec3 DEEP = vec3(0.075, 0.27, 0.40);
 const vec3 MIDDLE = vec3(0.11, 0.43, 0.56);
@@ -64,12 +67,17 @@ void fragment() {
 	vec3 land = SAND * (0.90 + 0.13 * medium + 0.12 * (fine - 0.5));
 	land *= mix(0.76, 1.0, smoothstep(0.5, 0.74, c.r));
 	vec3 grass = mix(GRASS_DARK, GRASS_LIGHT, smoothstep(0.3, 0.7, broad * 0.6 + medium * 0.4));
+	grass = mix(grass, vec3(0.66, 0.56, 0.28), autumn * (0.35 + 0.45 * medium));
 	grass *= 0.91 + 0.24 * (fine - 0.3);
 	grass = mix(grass, FOREST * (0.85 + 0.35 * fine), smoothstep(0.25, 0.8, c.a) * 0.8);
 	float green = smoothstep(0.44, 0.56, c.g + (fine - 0.5) * 0.35);
 	land = mix(land * mix(1.0, 0.86, smoothstep(0.25, 0.45, c.g)), grass, green);
 	vec3 rock = ROCK * (0.78 + 0.45 * fine) * (0.9 + 0.2 * medium);
 	land = mix(land, rock, smoothstep(0.4, 0.62, c.b + (fine - 0.5) * 0.5));
+
+	// A neve cobre primeiro as manchas altas do ruído e poupa a beira da água.
+	float cover_snow = smoothstep(1.0 - snow, 1.25 - snow, medium * 0.6 + fine * 0.4 + 0.2) * smoothstep(0.55, 0.85, c.r);
+	land = mix(land, vec3(0.90, 0.94, 0.97) * (0.90 + 0.14 * fine), min(cover_snow, 0.93) * step(0.001, snow));
 
 	COLOR = vec4(mix(water, land, smoothstep(0.47, 0.52, c.r)), 1.0);
 }

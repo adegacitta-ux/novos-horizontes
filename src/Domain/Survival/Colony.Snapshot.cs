@@ -8,6 +8,7 @@ public sealed partial class Colony
     public ColonySnapshot ToSnapshot() => new()
     {
         ScenarioId = ScenarioId,
+        Seed = Seed,
         Minute = Time.TotalMinutes,
         Camp = Camp,
         NextBuildingId = _nextBuildingId,
@@ -48,7 +49,7 @@ public sealed partial class Colony
     public static Colony FromSnapshot(GameRules rules, WorldMap map, ColonySnapshot snapshot)
     {
         Validate(map, snapshot);
-        var colony = new Colony(rules, map, snapshot.ScenarioId, snapshot.Camp, new GameTime(snapshot.Minute))
+        var colony = new Colony(rules, map, snapshot.ScenarioId, snapshot.Camp, new GameTime(snapshot.Minute), snapshot.Seed)
         {
             _nextBuildingId = snapshot.NextBuildingId,
         };
