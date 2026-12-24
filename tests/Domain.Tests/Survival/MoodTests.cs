@@ -143,23 +143,36 @@ public class MoodTests
     }
 
     [Fact]
-    public void Rivals_avoid_working_on_the_same_thing()
+    public void Rivals_do_not_choose_the_same_work_while_nothing_is_running_out()
     {
-        Assert.True(MinutesTogether(BondKind.Friends) > MinutesTogether(BondKind.Rivals));
-
-        static int MinutesTogether(BondKind kind)
+        var (friends, rivals) = (0, 0);
+        foreach (var (water, food, wood) in new[] { (30, 20, 0), (40, 20, 30), (25, 25, 0), (30, 30, 10), (45, 35, 10), (35, 45, 0) })
         {
-            var colony = StartWithMood(new() { [ResourceKind.Water] = 30, [ResourceKind.Food] = 20 }, bonds:
-                [new(2, 3, 0, kind), new(2, 4, 0, kind), new(3, 4, 0, kind)]);
-            var together = 0;
-            for (var i = 0; i < 600; i++)
-            {
-                colony.Tick();
-                together += colony.People.Where(p => p.Choice is not null).GroupBy(p => p.Choice!.Goal).Count(g => g.Count() > 1);
-            }
-
-            return together;
+            friends += MinutesTogether(BondKind.Friends, GameRules.Full, water, food, wood);
+            rivals += MinutesTogether(BondKind.Rivals, -GameRules.Full, water, food, wood);
         }
+
+        Assert.True(rivals * 3 < friends, $"Juntos: amigos {friends} minutos, rivais {rivals}.");
+    }
+
+    [Fact]
+    public void Rivals_work_together_when_there_is_not_enough_for_the_day() =>
+        Assert.True(MinutesTogether(BondKind.Rivals, -GameRules.Full, water: 0, food: 60, wood: 40) > 0);
+
+    private static int MinutesTogether(BondKind kind, int affinity, int water, int food, int wood)
+    {
+        var colony = StartWithMood(
+            new() { [ResourceKind.Water] = water, [ResourceKind.Food] = food, [ResourceKind.Wood] = wood },
+            bonds: [new(2, 3, affinity, kind), new(2, 4, affinity, kind), new(3, 4, affinity, kind)]);
+        var together = 0;
+        for (var i = 0; i < 900; i++)
+        {
+            colony.Tick();
+            together += colony.People.Where(p => p.Id is 2 or 3 or 4 && p.Choice is not null)
+                .GroupBy(p => p.Choice!.Goal).Sum(g => g.Count() * (g.Count() - 1) / 2);
+        }
+
+        return together;
     }
 
     [Fact]

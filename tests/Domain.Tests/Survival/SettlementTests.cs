@@ -97,6 +97,25 @@ public class SettlementTests
     }
 
     [Fact]
+    public void The_group_does_not_chase_the_same_few_berries()
+    {
+        // Falta pouca comida, e cada arbusto tem uma fruta só.
+        var colony = StartSettlement(new() { [ResourceKind.Water] = 40, [ResourceKind.Food] = 34, [ResourceKind.Wood] = 24, [ResourceKind.Stone] = 8 });
+        var snapshot = colony.ToSnapshot();
+        colony = Colony.FromSnapshot(colony.Rules, TestGame.Map, snapshot with
+        {
+            Nodes = [.. snapshot.Nodes.Select(n => n.Kind == NodeKind.BerryBush ? n with { Amount = 1 } : n)],
+        });
+        for (var i = 0; i < 300; i++)
+        {
+            colony.Tick();
+            var targets = colony.People.Where(p => p.Order?.Kind == OrderKind.Gather).GroupBy(p => p.Order!.TargetId!.Value);
+            Assert.All(
+                targets.Where(t => colony.Nodes.First(n => n.Id == t.Key).Kind == NodeKind.BerryBush), t => Assert.Single(t));
+        }
+    }
+
+    [Fact]
     public void Practice_makes_people_better()
     {
         var colony = StartSettlement(new() { [ResourceKind.Water] = 40, [ResourceKind.Food] = 48, [ResourceKind.Stone] = 8 });

@@ -28,6 +28,10 @@ public sealed class GameData
 
     public ScenarioArrival Arrival => _scenario.Arrival;
 
+    /// <summary>Todos os que podem aparecer, na ordem das folhas de desenho das pessoas.</summary>
+    public IReadOnlyList<string> Cast =>
+        [.. _scenario.People.Concat(_scenario.Castaways).Concat(_scenario.Visitors).Select(p => p.Name)];
+
     public IReadOnlyList<SaveInfo> Saves => _saves.List();
 
     /// <summary>Sem nome, o fundador usa o do cenário.</summary>

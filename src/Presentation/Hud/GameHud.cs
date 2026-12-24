@@ -206,7 +206,7 @@ public partial class GameHud : Control
             child.QueueFree();
         }
 
-        foreach (var person in colony.People)
+        foreach (var person in colony.People.Concat(colony.Visitors))
         {
             var row = new PersonRow(person);
             row.AssignmentChosen += (id, assignment) => AssignmentChosen?.Invoke(id, assignment);
@@ -233,7 +233,7 @@ public partial class GameHud : Control
             _speedButtons[i].SetPressedNoSignal(i == speed);
         }
 
-        if (_people.GetChildCount() != colony.People.Count)
+        if (!_people.GetChildren().OfType<PersonRow>().Select(r => r.PersonId).SequenceEqual(colony.People.Concat(colony.Visitors).Select(p => p.Id)))
         {
             ShowPeople(colony);
         }
@@ -304,7 +304,7 @@ public partial class GameHud : Control
 
     private static bool HasBuilt(Colony colony, BuildingKind kind) => kind == BuildingKind.Tent
         ? colony.TentOf(colony.Founder) is not null
-        : colony.Buildings.Any(b => b.Kind == kind);
+        : colony.Buildings.Count(b => b.Kind == kind) >= colony.LimitOf(kind);
 
     private void RefreshBuildBar(Colony colony, BuildingKind? placing, bool demolishing)
     {
@@ -317,6 +317,7 @@ public partial class GameHud : Control
             var name = kind switch
             {
                 BuildingKind.Tent => "Sua barraca",
+                BuildingKind.Storehouse when colony.Buildings.Any(b => b.Kind == kind) => "Mais um armazém",
                 BuildingKind.Storehouse => "Armazém central",
                 _ => Texts.Name(kind),
             };
@@ -341,7 +342,7 @@ public partial class GameHud : Control
             _priorityPanel.Refresh(colony);
         }
 
-        var shown = colony.IsMoodKnown ? colony.People.FirstOrDefault(p => p.Id == _personShown && p.IsAlive) : null;
+        var shown = colony.IsMoodKnown ? colony.People.Concat(colony.Visitors).FirstOrDefault(p => p.Id == _personShown && p.IsAlive) : null;
         _personFrame.Visible = shown is not null;
         if (shown is not null)
         {
@@ -393,9 +394,12 @@ public partial class GameHud : Control
             : alerts.Count > 0 ? new Color("cfae6c") : new Color("9aa884");
         _events.Text = string.Join("\n", colony.Events
             .Where(e => e.Kind != EventKind.NodeDepleted || e.PersonId == colony.Founder.Id)
-            .TakeLast(VisibleEvents)
             .Reverse()
-            .Select(e => $"Dia {new GameTime(e.Minute).Day}: {Texts.Describe(e, colony)}"));
+            .Select(e => $"Dia {new GameTime(e.Minute).Day}: {Texts.Describe(e, colony)}")
+
+            // Fatos repetidos no mesmo dia contam uma vez, para não esconder as novidades.
+            .Distinct()
+            .Take(VisibleEvents));
 
         var latest = colony.Events.LastOrDefault();
         if (latest is not null && !ReferenceEquals(latest, _lastEvent))

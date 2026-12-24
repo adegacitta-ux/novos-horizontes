@@ -4,6 +4,8 @@ shader_type canvas_item;
 // r: terra firme; g: vegetação; b: rocha; a: floresta.
 uniform sampler2D cover : filter_linear, repeat_disable;
 uniform sampler2D noise : filter_linear, repeat_enable;
+// Chão batido pelos passos: 1 no meio da trilha, 0 na beira.
+uniform sampler2D trails : filter_linear, repeat_disable, hint_default_black;
 uniform vec2 map_size = vec2(40.0);
 // Centro da célula (0, 0).
 uniform vec2 origin;
@@ -20,6 +22,7 @@ const vec3 GRASS_LIGHT = vec3(0.41, 0.425, 0.225);
 const vec3 FOREST = vec3(0.155, 0.17, 0.095);
 const vec3 ROCK = vec3(0.37, 0.355, 0.33);
 const vec3 DIRT = vec3(0.31, 0.25, 0.17);
+const vec3 PATH = vec3(0.55, 0.455, 0.32);
 
 varying vec2 pos;
 
@@ -80,8 +83,15 @@ void fragment() {
 	vec3 rock = ROCK * (0.55 + 0.45 * fine + 0.45 * grain) * (0.9 + 0.2 * medium);
 	land = mix(land, rock, smoothstep(0.4, 0.62, c.b + (fine - 0.5) * 0.5));
 
+	// Trilha: terra batida, com a beira irregular do mato pisado.
+	float worn = texture(trails, (cell + bend * 0.25 + 0.5) / map_size).r;
+	float path = smoothstep(0.12, 0.5, worn + (fine - 0.5) * 0.35 + (grain - 0.5) * 0.15);
+	land = mix(land, PATH * (0.72 + 0.3 * fine + 0.32 * grain), path * 0.92);
+
 	// A neve cobre primeiro as manchas altas do ruído e poupa a beira da água.
 	float cover_snow = smoothstep(1.0 - snow, 1.25 - snow, medium * 0.6 + fine * 0.4 + 0.2) * smoothstep(0.55, 0.85, c.r);
+	// Na trilha ela fica pisada, e a terra aparece.
+	cover_snow *= 1.0 - path * 0.6;
 	land = mix(land, vec3(0.74, 0.78, 0.82) * (0.84 + 0.2 * fine + 0.12 * grain), min(cover_snow, 0.93) * step(0.001, snow));
 
 	COLOR = vec4(mix(water, land, smoothstep(0.47, 0.52, c.r)), 1.0);

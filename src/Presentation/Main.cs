@@ -123,6 +123,7 @@ public partial class Main : Node
         AskDilemma();
 
         _view.Refresh((float)_pendingMinutes, _speed == 0 ? 0 : delta);
+        _world.ShowTrails(_colony);
         _camera.Follow(_view.PositionOf(_colony.Founder), delta);
         var night = NightAt(_colony.Time);
         _weather.Refresh(_colony, _world, _speed == 0 ? 0 : delta);
@@ -381,7 +382,8 @@ public partial class Main : Node
         SetSpeed(0);
         _speedBeforePause = 1;
         SelectTool(null, demolish: false);
-        _view.Show(colony, _data.Arrival.Mooring, _world.ToWorld);
+        _view.Show(colony, _data.Arrival, _data.Cast, _world.ToWorld);
+        _world.ShowTrails(colony);
         _campfire.Position = _world.ToWorld(colony.Camp) + new Vector2(0, -8);
         _weather.Show(colony, _world);
         _sound.Show(colony, _world.ToWorld);
@@ -404,7 +406,7 @@ public partial class Main : Node
         for (var i = 0; i < MaxMinutesPerFrame && _pendingMinutes >= 1; i++)
         {
             _pendingMinutes--;
-            var (wasSettlement, wasMoodKnown) = (_colony.IsSettlement, _colony.IsMoodKnown);
+            var (wasSettlement, wasMoodKnown, hadVisitors) = (_colony.IsSettlement, _colony.IsMoodKnown, _colony.Visitors.Count > 0);
             _colony.Tick();
             if (_colony.IsSettlement && !wasSettlement)
             {
@@ -415,6 +417,12 @@ public partial class Main : Node
             if (_colony.IsMoodKnown && !wasMoodKnown)
             {
                 PresentMood();
+                break;
+            }
+
+            if (!hadVisitors && _colony.IsFirstVisit)
+            {
+                PresentVisit();
                 break;
             }
 
@@ -462,6 +470,23 @@ public partial class Main : Node
                     _hud.TogglePerson(resident.Id);
                 }
 
+                SetSpeed(speed);
+            }
+        ),
+            ("Continuar", () => SetSpeed(speed)));
+    }
+
+    /// <summary>Na primeira visita, para o tempo e explica o que os visitantes procuram.</summary>
+    private void PresentVisit()
+    {
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        var visitor = _colony.Visitors[0];
+        _hud.ShowDialog(
+            Texts.VisitIntro(_colony),
+            ($"Ver {visitor.Name}", () =>
+            {
+                _hud.TogglePerson(visitor.Id);
                 SetSpeed(speed);
             }
         ),

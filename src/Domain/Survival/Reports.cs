@@ -47,6 +47,34 @@ public enum EventKind
 
     /// <summary>Duas pessoas viraram amigas, rivais ou um casal.</summary>
     BondFormed,
+
+    /// <summary>Surgiu a primeira trilha.</summary>
+    TrailFormed,
+
+    /// <summary>Um barco apareceu no horizonte.</summary>
+    BoatSighted,
+
+    /// <summary>O barco chegou; os visitantes, se houver, são <c>PersonId</c> e <c>OtherId</c>.</summary>
+    BoatLanded,
+    VisitorJoined,
+
+    /// <summary>O jogador não deixou o visitante ficar.</summary>
+    VisitorDeclined,
+
+    /// <summary>O visitante não quis ficar; a causa diz o que pesou contra.</summary>
+    VisitorLeft,
+
+    /// <summary>Um morador pensa em ir embora e ainda dá tempo de ajudar.</summary>
+    LeavingConsidered,
+
+    /// <summary>Um morador vai embora no próximo barco.</summary>
+    LeavingDecided,
+
+    /// <summary>Um morador melhorou e desistiu de partir.</summary>
+    LeavingGivenUp,
+
+    /// <summary>Um morador foi embora; <c>OtherId</c> é o par que ele seguiu, se for o caso.</summary>
+    ResidentLeft,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -63,7 +91,9 @@ public sealed record GameEvent(
     int Amount = 0,
     DilemmaChoice? Choice = null,
     BondKind? Bond = null,
-    int? OtherId = null);
+    int? OtherId = null,
+    MoodCause? Mood = null,
+    VisitCause? Visit = null);
 
 public enum AlertKind
 {
@@ -91,6 +121,12 @@ public enum AlertKind
 
     /// <summary>Alguém está muito estressado; a causa diz o que aliviar.</summary>
     PersonStressed,
+
+    /// <summary>Alguém está no limite há tanto tempo que pensa em ir embora.</summary>
+    PersonMayLeave,
+
+    /// <summary>Alguém vai embora no próximo barco, se nada melhorar.</summary>
+    PersonLeaving,
 }
 
 /// <summary>Por que um estoque está acabando.</summary>

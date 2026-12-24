@@ -33,11 +33,14 @@ public sealed partial class Colony
         RaiseDilemmas();
         UpdateSettlement();
         UpdateMood();
+        RegrowGround();
+        UpdateVisits();
         foreach (var person in _people)
         {
             if (person.IsAlive)
             {
                 UpdateNeeds(person);
+                UpdateHealth(person);
                 UpdateEnergy(person);
             }
 
@@ -48,8 +51,8 @@ public sealed partial class Colony
         }
     }
 
-    /// <summary>Minutos para andar entre células vizinhas.</summary>
-    public int StepMinutes(GridPosition from, GridPosition to) =>
+    /// <summary>Minutos para andar entre células vizinhas, fora das trilhas.</summary>
+    private int StepMinutes(GridPosition from, GridPosition to) =>
         Math.Max(1, Pathfinder.StepCost(from, to) * Rules.MinutesPerStraightStep / 2);
 
     private void ReportChallenges()
@@ -111,8 +114,6 @@ public sealed partial class Colony
 
             person.Needs[kind] = new Need(value, value == 0 ? need.MinutesEmpty + 1 : 0);
         }
-
-        UpdateHealth(person);
     }
 
     /// <summary>Fôlego fora do trabalho; o esforço do trabalho é descontado em <see cref="TryWork"/>.</summary>
@@ -200,25 +201,23 @@ public sealed partial class Colony
     }
 
     private bool IsSheltered(Person person) =>
-        person.StepTarget is null
-        && (person.Order is null || person.Order.Kind == OrderKind.Rest)
-        && TentOf(person) is { IsComplete: true } tent
-        && tent.Position == person.Position;
+        IsAboard(person)
+        || (person.StepTarget is null
+            && (person.Order is null || person.Order.Kind == OrderKind.Rest)
+            && TentOf(person) is { IsComplete: true } tent
+            && tent.Position == person.Position);
 
     private void Act(Person person)
     {
-        if (person.StepTarget is { } target)
+        if (FinishStep(person) is { } leftover)
         {
-            if (++person.StepElapsed < StepMinutes(person.Position, target))
-            {
-                return;
-            }
-
-            person.Position = target;
-            person.StepTarget = null;
-            person.StepElapsed = 0;
+            Decide(person);
+            KeepPace(person, leftover);
         }
+    }
 
+    private void Decide(Person person)
+    {
         if (person.IsFounder && _heading != default)
         {
             person.IsTakingBreak = false;
@@ -354,7 +353,7 @@ public sealed partial class Colony
         }
 
         var canGather = !Rules.Nodes[kind].RequiresTool || HasFreeTool(person, kind);
-        var sources = _nodes.Where(n => n.Kind == kind && canGather && !IsEmpty(n));
+        var sources = _nodes.Where(n => n.Kind == kind && canGather && !IsEmpty(n) && HasRoomFor(person, n));
         if (Nearest(person, sources, n => n.Position) is { } node)
         {
             return new Order(OrderKind.Gather, TargetId: node.Id);
@@ -362,6 +361,15 @@ public sealed partial class Colony
 
         return person.Cargo is null ? null : new Order(OrderKind.Deposit);
     }
+
+    /// <summary>
+    /// Se ainda há o que tirar para mais uma pessoa, contando quem já vai para lá. Sem isso, o grupo inteiro corre
+    /// atrás da mesma fruta.
+    /// </summary>
+    private bool HasRoomFor(Person person, ResourceNode node) =>
+        IsInfinite(node)
+        || _people.Count(p => p != person && p.Order is { Kind: OrderKind.Gather } order && order.TargetId == node.Id)
+            * Rules.CarryCapacity < node.Amount;
 
     /// <summary>O alvo com o caminho mais curto a partir da pessoa, entre os alcançáveis.</summary>
     private T? Nearest<T>(Person person, IEnumerable<T> targets, Func<T, GridPosition> positionOf)
@@ -385,7 +393,7 @@ public sealed partial class Colony
             }
 
             return found is not null;
-        });
+        }, IsTrail);
         return found;
     }
 
@@ -419,6 +427,11 @@ public sealed partial class Colony
         if (TentOf(person) is { } site)
         {
             return new Order(OrderKind.Build, TargetId: site.Id, ForHome: true);
+        }
+
+        if (ClaimEmptyTent(person))
+        {
+            return null;
         }
 
         var cost = Rules.Buildings[BuildingKind.Tent].WoodCost;
@@ -477,7 +490,7 @@ public sealed partial class Colony
         return null;
 
         bool HasSpace(GridPosition cell) =>
-            cell.DistanceTo(Camp) >= 2
+            cell.DistanceTo(Camp) >= 2 && !IsTrail(cell)
             && _buildings.TrueForAll(b => b.Position.DistanceTo(cell) >= 2)
             && _nodes.TrueForAll(n => n.Position.DistanceTo(cell) >= 2);
     }
@@ -567,7 +580,7 @@ public sealed partial class Colony
             return Travel.Arrived;
         }
 
-        var travel = TravelTo(person, StoragePosition, 1);
+        var travel = TravelTo(person, StorageNear(person.Position), 1);
         if (travel == Travel.Arrived)
         {
             // A carne que não cabe no estoque estraga.
@@ -640,7 +653,7 @@ public sealed partial class Colony
 
         if (person.PathTarget != target || person.Path.Count == 0)
         {
-            if (Pathfinder.Find(Map, person.Position, p => p.DistanceTo(target) <= reach) is not { } path)
+            if (Pathfinder.Find(Map, person.Position, p => p.DistanceTo(target) <= reach, IsTrail) is not { } path)
             {
                 return Travel.Blocked;
             }

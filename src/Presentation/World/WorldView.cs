@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using Godot;
+using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
 
 namespace NovosHorizontes.Presentation.World;
@@ -13,11 +15,17 @@ public partial class WorldView : Node2D
     /// <summary>Mar desenhado além do mapa, para a borda nunca aparecer.</summary>
     private const float SeaMargin = 2400f;
 
+    /// <summary>Pontos da textura das trilhas por célula, e meia largura da faixa em células.</summary>
+    private const int TrailDetail = 8;
+    private const float TrailRadius = 0.42f;
+
     private TileMapLayer _terrain = null!;
     private Line2D _cursor = null!;
     private Polygon2D _ground = null!;
     private WorldMap? _map;
     private GridPosition? _hovered;
+    private Colony? _trailsOf;
+    private int _trailVersion;
 
     /// <summary>Disparado quando a célula sob o cursor muda; nulo quando ele sai do mapa.</summary>
     public event Action<GridPosition?>? HoveredCellChanged;
@@ -89,6 +97,70 @@ public partial class WorldView : Node2D
         material.SetShaderParameter("autumn", autumn);
         material.SetShaderParameter("snow", snow);
         GetNode<GroundDetails>("Details").Modulate = new Color(1f, 1f - (autumn * 0.15f), 1f - (autumn * 0.4f), 1f - (snow * 0.85f));
+    }
+
+    /// <summary>Refaz as trilhas quando alguma surge ou some.</summary>
+    public void ShowTrails(Colony colony)
+    {
+        if (ReferenceEquals(colony, _trailsOf) && colony.TrailVersion == _trailVersion)
+        {
+            return;
+        }
+
+        (_trailsOf, _trailVersion) = (colony, colony.TrailVersion);
+        ((ShaderMaterial)_ground.Material).SetShaderParameter("trails", PaintTrails(colony));
+    }
+
+    /// <summary>Faixa macia que liga cada célula de trilha às vizinhas.</summary>
+    private static ImageTexture PaintTrails(Colony colony)
+    {
+        var (width, height) = (colony.Map.Width * TrailDetail, colony.Map.Height * TrailDetail);
+        var image = Image.CreateEmpty(width, height, false, Image.Format.R8);
+        foreach (var cell in colony.Trails)
+        {
+            var links = new List<Vector2> { Vector2.Zero };
+            for (var dy = -1; dy <= 1; dy++)
+            {
+                for (var dx = -1; dx <= 1; dx++)
+                {
+                    // Na diagonal, só liga direto quando não há como passar pelas células do lado.
+                    var isNeeded = dx == 0 || dy == 0
+                        || (!colony.IsTrail(new(cell.X + dx, cell.Y)) && !colony.IsTrail(new(cell.X, cell.Y + dy)));
+                    if (isNeeded && colony.IsTrail(new(cell.X + dx, cell.Y + dy)))
+                    {
+                        links.Add(new Vector2(dx, dy));
+                    }
+                }
+            }
+
+            foreach (var link in links)
+            {
+                for (var step = 0; step <= TrailDetail / 2; step++)
+                {
+                    Stamp(new Vector2(cell.X + 0.5f, cell.Y + 0.5f) + (link * step / TrailDetail));
+                }
+            }
+        }
+
+        return ImageTexture.CreateFromImage(image);
+
+        void Stamp(Vector2 cell)
+        {
+            var center = cell * TrailDetail;
+            var reach = Mathf.CeilToInt(TrailRadius * TrailDetail) + 1;
+            for (var y = (int)center.Y - reach; y <= center.Y + reach; y++)
+            {
+                for (var x = (int)center.X - reach; x <= center.X + reach; x++)
+                {
+                    var distance = new Vector2(x + 0.5f, y + 0.5f).DistanceTo(center) / TrailDetail;
+                    var value = 1f - Mathf.Clamp(distance / TrailRadius, 0f, 1f);
+                    if (x >= 0 && y >= 0 && x < width && y < height && value > image.GetPixel(x, y).R)
+                    {
+                        image.SetPixel(x, y, new Color(value, 0, 0));
+                    }
+                }
+            }
+        }
     }
 
     public void SetCursorColor(Color color) => _cursor.DefaultColor = color;

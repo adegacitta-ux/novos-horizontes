@@ -56,7 +56,6 @@ public sealed partial class Colony
     /// <summary>Quanto o grupo quer ter: cresce com a população, com a estação e com a prioridade.</summary>
     public int TargetOf(Goal goal)
     {
-        var living = _people.Count(p => p.IsAlive);
         if (goal == Goal.Works)
         {
             return 0;
@@ -68,7 +67,8 @@ public sealed partial class Colony
             return Math.Max(0, missing) * Rules.Tools[ToolKind.Coat].HideCost;
         }
 
-        var reserve = Rules.Settlement.ReservePerPerson[ResourceOf(goal)] * living;
+        var reserve = Rules.Settlement.ReservePerPerson[ResourceOf(goal)]
+            * (goal is Goal.Water or Goal.Food ? MouthsToFeed : LivingCount);
         var target = (goal, Season) switch
         {
             (Goal.Food, Season.Autumn) => Math.Max(reserve, WinterFoodTarget),
@@ -100,7 +100,7 @@ public sealed partial class Colony
 
     /// <summary>Para quantos décimos de dia o estoque basta.</summary>
     private int TenthsOfDaysLeft(NeedKind need) => (int)(10 * _stock[ResourceFor(need)]
-        / (DailyConsumption(need) * SeasonHunger(need) * Math.Max(1, _people.Count(p => p.IsAlive))));
+        / (DailyConsumption(need) * SeasonHunger(need) * Math.Max(1, MouthsToFeed)));
 
     private double SeasonHunger(NeedKind need) => need == NeedKind.Food ? HungerPercent / 100.0 : 1;
 
@@ -216,8 +216,13 @@ public sealed partial class Colony
                 continue;
             }
 
-            // Quem já está no trabalho tende a continuar nele, para não ficar indo e voltando.
             var others = _people.Count(p => p != person && p.IsAlive && p.Choice?.Goal == goal);
+            if (HasEnoughHands(goal, others))
+            {
+                continue;
+            }
+
+            // Quem já está no trabalho tende a continuar nele, para não ficar indo e voltando.
             var score = (long)urgency * Rules.Settlement.Weights[goal] * Rules.Settlement.PriorityPercent[_priorities[goal]]
                 * SkillPercent(person, SkillOf(way.Assignment)) * (person.Choice?.Goal == goal ? 130 : 100)
                 / 100 * CompanyPercent(person, goal)
@@ -233,6 +238,11 @@ public sealed partial class Colony
             : (null, Assignment.None);
     }
 
+    /// <summary>Se os que já estão na meta a completam em poucas viagens. Quando falta para o dia, todos ajudam.</summary>
+    private bool HasEnoughHands(Goal goal, int workers) =>
+        goal != Goal.Works && !IsShort(goal)
+        && workers * Rules.CarryCapacity * Rules.Settlement.TripsPerWorker >= TargetOf(goal) - ProgressOf(goal);
+
     /// <summary>No tempo livre, a pessoa guarda o que carrega e senta no seu lugar na roda.</summary>
     private Order? ChooseLeisure(Person person)
     {
@@ -241,10 +251,11 @@ public sealed partial class Colony
             return new Order(OrderKind.Deposit);
         }
 
-        var seats = LeisureCircle is null ? Seats : BenchSeats;
-        for (var i = 0; i < seats.Length; i++)
+        // Com os bancos cheios, os outros ficam de pé em volta.
+        var closest = LeisureCircle is null ? Seats : BenchSeats;
+        for (var i = 0; i < closest.Length + Seats.Length; i++)
         {
-            var offset = seats[(person.Id + i) % seats.Length];
+            var offset = i < closest.Length ? closest[(person.Id + i) % closest.Length] : Seats[(person.Id + i) % Seats.Length];
             var seat = new GridPosition(LeisurePosition.X + offset.X, LeisurePosition.Y + offset.Y);
             if (seat == person.Position)
             {
@@ -252,7 +263,7 @@ public sealed partial class Colony
             }
 
             if (Pathfinder.IsWalkable(Map, seat) && seat != Camp && BuildingAt(seat) is null && NodeAt(seat) is null
-                && !_people.Exists(p => p != person && p.IsAlive && (p.Position == seat || p.Order?.Cell == seat)))
+                && !_people.Concat(_visitors).Any(p => p != person && p.IsAlive && (p.Position == seat || p.Order?.Cell == seat)))
             {
                 return new Order(OrderKind.Move, seat);
             }
@@ -348,13 +359,13 @@ public sealed partial class Colony
             .Select(t => Rules.Tools[t.Kind].Power)
             .DefaultIfEmpty(rule.RequiresTool ? 0 : 1)
             .Max();
-        var sources = _nodes.Where(n => n.Kind == kind && !IsEmpty(n)).ToList();
+        var sources = _nodes.Where(n => n.Kind == kind && !IsEmpty(n) && HasRoomFor(person, n)).ToList();
         if (power == 0 || sources.Count == 0)
         {
             return null;
         }
 
-        var distance = sources.Min(n => n.Position.DistanceTo(person.Position) + n.Position.DistanceTo(StoragePosition));
+        var distance = sources.Min(n => n.Position.DistanceTo(person.Position) + n.Position.DistanceTo(StorageNear(n.Position)));
         return (distance, ((double)rule.MinutesPerUnit / power) + ((double)distance * Rules.MinutesPerStraightStep / Rules.CarryCapacity));
     }
 
@@ -367,7 +378,7 @@ public sealed partial class Colony
 
         var rule = Rules.Animals[animal.Kind];
         var power = Rules.Tools[FreeWeapon(person, animal.Kind)!.Kind].Power;
-        var distance = animal.Position.DistanceTo(person.Position) + animal.Position.DistanceTo(StoragePosition);
+        var distance = animal.Position.DistanceTo(person.Position) + animal.Position.DistanceTo(StorageNear(animal.Position));
         var minutes = (rule.CatchMinutes * 100.0 / (rule.CatchPercent * power)) + (distance * Rules.MinutesPerStraightStep);
         return (distance, minutes / Math.Max(1, goal == Goal.Hides ? rule.Hides : rule.Meat));
     }

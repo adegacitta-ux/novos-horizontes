@@ -6,6 +6,13 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-24 | Os visitantes chegam a partir do dia 16, de barco, um ou dois por vez, e ficam dois dias. Quem gosta do lugar pede para morar, e o jogador decide | Aprovado pelo Ronan (visitantes antes de moradores); os números são provisórios |
+| 2026-12-24 | O grupo vai até 12 pessoas nesta etapa | A comida da ilha já fica no limite; galinhas e porcos vêm na 0.14 |
+| 2026-12-24 | Um morador infeliz por muito tempo avisa, depois decide partir e vai no próximo barco. Se melhorar antes, desiste; o parceiro pode ir junto | A perda é grave, mas nunca sem aviso nem sem saída |
+| 2026-12-24 | As trilhas surgem onde o grupo mais passa, aceleram o passo e somem com o desuso | Decisão do Ronan: surgem sozinhas |
+| 2026-12-24 | Cabe um armazém a cada seis pessoas | Dá espaço ao grupo maior sem virar estoque infinito |
+| 2026-12-24 | Cada meta e cada fonte recebem só as pessoas de que precisam; quando falta para o dia, todos ajudam | Com 12 pessoas, o grupo inteiro corria atrás da mesma fruta |
+| 2026-12-24 | Rivais não entram no mesmo trabalho, a não ser quando falta para o dia. Substitui o peso de 70% da 0.12 | Medido: o peso quase não mudava nada, e o jogo dizia ao jogador que eles se evitavam |
 | 2026-12-24 | O humor entra no dia 14, um dia depois do assentamento. Cada causa tem um peso, e o estresse caminha até a soma delas, sem saltos | O jogador vê de onde o estresse vem e o que o alivia; um desafio por vez |
 | 2026-12-24 | Quem está bem rende 10% a mais; quem está no limite rende 25% a menos e larga o trabalho por umas horas, mesmo quando falta algo. Os outros só tiram folga quando nada está em falta | O humor precisa ter efeito, sem travar a cidade: a folga sempre termina |
 | 2026-12-24 | O fundador não tem humor, mas faz amigos e rivais, e não forma casal até o Marco 2B | Quem decide por ele é o jogador; a família dele é assunto da sucessão |

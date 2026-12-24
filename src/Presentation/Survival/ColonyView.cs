@@ -11,7 +11,9 @@ namespace NovosHorizontes.Presentation.Survival;
 /// <summary>Desenha rochas, fontes, construções e pessoas em um único Node. Não altera o domínio.</summary>
 public partial class ColonyView : Node2D
 {
-    private const int PeopleRows = 6;
+    /// <summary>Folhas de pessoas, people_N.png, e variações da barraca.</summary>
+    private const int PersonLooks = 14;
+    private const int TentLooks = 6;
     private const float PersonScale = 1f;
 
     /// <summary>Aproximação da câmera abaixo da qual os detalhes miúdos somem, e a partir da qual surgem os de perto.</summary>
@@ -58,6 +60,11 @@ public partial class ColonyView : Node2D
     private readonly Dictionary<int, Vector2> _offsets = [];
     private Colony? _colony;
     private Vector2 _boat;
+
+    /// <summary>Onde o barco de passagem para, e de onde vem.</summary>
+    private (Vector2 Mooring, Vector2 Sea) _passing;
+    private IReadOnlyList<string> _cast = [];
+    private readonly Dictionary<int, double> _seenSince = [];
     private Func<GridPosition, Vector2> _toWorld = _ => Vector2.Zero;
     private List<(Vector2 Position, string Sprite)> _rocks = [];
     private float _minuteFraction;
@@ -172,11 +179,15 @@ public partial class ColonyView : Node2D
     /// <summary>Cena de chegada em andamento; enquanto existe, ela decide onde as pessoas aparecem.</summary>
     public Arrival? Arrival { get; set; }
 
-    public void Show(Colony colony, GridPosition boat, Func<GridPosition, Vector2> toWorld)
+    /// <summary><paramref name="cast"/> traz os nomes do cenário na ordem das folhas de desenho.</summary>
+    public void Show(Colony colony, ScenarioArrival route, IReadOnlyList<string> cast, Func<GridPosition, Vector2> toWorld)
     {
         _colony = colony;
         _toWorld = toWorld;
-        _boat = toWorld(boat);
+        _boat = toWorld(route.Mooring);
+        _passing = (toWorld(route.VisitorMooring), toWorld(route.Sea) + toWorld(route.VisitorMooring) - _boat);
+        _cast = cast;
+        _seenSince.Clear();
         _facing.Clear();
         _offsets.Clear();
         _animalLooksLeft.Clear();
@@ -235,7 +246,7 @@ public partial class ColonyView : Node2D
             return from;
         }
 
-        return from.Lerp(_toWorld(target), StepProgress(person, target));
+        return from.Lerp(_toWorld(target), _colony.StepProgress(person, _minuteFraction));
     }
 
     public Vector2 PositionOf(Animal animal)
@@ -310,13 +321,18 @@ public partial class ColonyView : Node2D
 
         var boat = Arrival?.Boat ?? _boat;
         items.Add((boat.Y - 20f, () => DrawSprite("boat", boat)));
+        if (PassingBoat is { } passing)
+        {
+            items.Add((passing.Y - 20f, () => DrawSprite("boat", passing)));
+        }
+
         foreach (var animal in _colony.Animals)
         {
             var at = PositionOf(animal);
             items.Add((at.Y, () => DrawAnimal(animal, at)));
         }
 
-        foreach (var person in _colony.People.Where(p => !IsInsideTent(p)))
+        foreach (var person in Present.Where(p => !IsInside(p)))
         {
             var at = PositionOf(person) + (Arrival is null ? _offsets.GetValueOrDefault(person.Id) : Vector2.Zero);
             items.Add((at.Y + 1f, () => DrawPerson(person, at)));
@@ -401,8 +417,9 @@ public partial class ColonyView : Node2D
     private void MoveToSpots(double delta)
     {
         var step = 1f - Mathf.Exp(-9f * (float)delta);
-        foreach (var person in _colony!.People)
+        foreach (var person in Present)
         {
+            _seenSince.TryAdd(person.Id, _clock);
             var spot = SpotOf(person);
             _offsets[person.Id] = _offsets.TryGetValue(person.Id, out var current) ? current.Lerp(spot, step) : spot;
         }
@@ -420,13 +437,13 @@ public partial class ColonyView : Node2D
 
         if (WorkTargetOf(person) is not { } target)
         {
-            if (person.Position == _colony!.StoragePosition && person.Position != _colony.Camp)
+            if (_colony!.BuildingAt(person.Position) is { Kind: BuildingKind.Storehouse, IsComplete: true })
             {
                 // Quem espera no armazém fica diante dele, e não sobre o telhado.
                 return new Vector2(-36 + (index * 24), 36 - (index % 2 * 5));
             }
 
-            return person.Position == _colony!.Camp && person.StepTarget is null ? around[index] : around[index] / 3f;
+            return person.Position == _colony.Camp && person.StepTarget is null ? around[index] : around[index] / 3f;
         }
 
         var fromTarget = _toWorld(target) - _toWorld(person.Position);
@@ -472,22 +489,61 @@ public partial class ColonyView : Node2D
         return target is { } cell && person.Position.DistanceTo(cell) <= 1 ? cell : null;
     }
 
-    private static string SpriteFor(BuildingKind kind, int? ownerId) =>
-        kind == BuildingKind.Tent ? $"tent_{((ownerId ?? 1) - 1) % PeopleRows}" : kind.ToString().ToLowerInvariant();
+    private string SpriteFor(BuildingKind kind, int? ownerId) => kind == BuildingKind.Tent
+        ? $"tent_{(ownerId is { } id && _colony!.FindPerson(id) is { } owner ? LookOf(owner) : 0) % TentLooks}"
+        : kind.ToString().ToLowerInvariant();
 
-    private float StepProgress(Person person, GridPosition target) => Mathf.Clamp(
-        (person.StepElapsed + _minuteFraction) / _colony!.StepMinutes(person.Position, target), 0f, 1f);
+    /// <summary>Os moradores e quem está de passagem.</summary>
+    private IEnumerable<Person> Present => _colony!.People.Concat(_colony.Visitors);
+
+    /// <summary>Folha de desenho da pessoa: a do seu lugar no cenário, para o rosto combinar com o nome.</summary>
+    private int LookOf(Person person)
+    {
+        if (person.IsFounder)
+        {
+            return 0;
+        }
+
+        for (var i = 1; i < _cast.Count; i++)
+        {
+            if (_cast[i] == person.Name)
+            {
+                return i % PersonLooks;
+            }
+        }
+
+        return (person.Id - 1) % PersonLooks;
+    }
+
+    /// <summary>Lugar do barco de passagem; nulo quando não há nenhum. Ele desacelera ao chegar e acelera ao partir.</summary>
+    public Vector2? PassingBoat
+    {
+        get
+        {
+            if (Arrival is not null || _colony?.Boat is not { } boat)
+            {
+                return null;
+            }
+
+            var now = _colony.Time.TotalMinutes + _minuteFraction;
+            var away = Mathf.Clamp((boat.LeftAt is { } left ? now - left : boat.LandsAt - now) / _colony.Rules.Visits.SailMinutes, 0f, 1f);
+            var swell = new Vector2(0, Mathf.Sin((float)_clock * 1.7f) * 1.2f);
+            return _passing.Mooring.Lerp(_passing.Sea, away * away) + swell;
+        }
+    }
+
+    private bool IsInside(Person person) => _colony!.IsAboard(person) || IsInsideTent(person);
 
     private bool IsInsideTent(Person person) =>
         Arrival is null && person.IsAlive && person.StepTarget is null && (person.Order is null || person.Order.Kind == OrderKind.Rest)
         && _colony!.TentOf(person) is { IsComplete: true } tent && tent.Position == person.Position;
 
-    /// <summary>Quem dá o último passo para dentro da própria barraca some aos poucos.</summary>
+    /// <summary>Quem dá o último passo para dentro da própria barraca some aos poucos; quem desembarca surge aos poucos.</summary>
     private float OpacityOf(Person person) =>
         Arrival is null && person is { StepTarget: { } step, Order.Kind: OrderKind.Rest }
         && _colony!.TentOf(person)?.Position == step
-            ? 1f - StepProgress(person, step)
-            : 1f;
+            ? 1f - _colony.StepProgress(person, _minuteFraction)
+            : (float)Mathf.Clamp((_clock - _seenSince.GetValueOrDefault(person.Id, -1)) / 0.8, 0, 1);
 
     /// <summary>Um banco em cada lado da mesa, onde o chão está livre.</summary>
     private void AddBenches(GridPosition table, List<(float Depth, Action Draw)> items)
@@ -534,9 +590,21 @@ public partial class ColonyView : Node2D
 
     private void AddStoredGoods(List<(float Depth, Action Draw)> items)
     {
-        // Até quatro volumes de cada recurso, conforme o estoque enche.
-        var center = _toWorld(_colony!.StoragePosition);
-        var isWarehouse = _colony.StoragePosition != _colony.Camp;
+        var warehouses = _colony!.Buildings.Where(b => b is { Kind: BuildingKind.Storehouse, IsComplete: true }).ToList();
+        foreach (var warehouse in warehouses)
+        {
+            AddGoods(items, _toWorld(warehouse.Position), isWarehouse: true);
+        }
+
+        if (warehouses.Count == 0)
+        {
+            AddGoods(items, _toWorld(_colony.Camp), isWarehouse: false);
+        }
+    }
+
+    /// <summary>Até quatro volumes de cada recurso, conforme o estoque enche.</summary>
+    private void AddGoods(List<(float Depth, Action Draw)> items, Vector2 center, bool isWarehouse)
+    {
         foreach (var (resource, sprite, corner) in new[]
         {
             (ResourceKind.Water, "barrel", isWarehouse ? new Vector2(-34, 9) : new Vector2(-48, 2)),
@@ -546,7 +614,7 @@ public partial class ColonyView : Node2D
             (ResourceKind.Hide, "hides", isWarehouse ? new Vector2(-30, 26) : new Vector2(0, 32)),
         })
         {
-            var amount = _colony.Stock[resource];
+            var amount = _colony!.Stock[resource];
             var full = resource == ResourceKind.Hide ? 12 : _colony.StorageCapacity;
             var piles = amount == 0 ? 0 : Math.Clamp(Mathf.CeilToInt(4f * amount / full), 1, 4);
             for (var i = 0; i < piles; i++)
@@ -822,6 +890,13 @@ public partial class ColonyView : Node2D
             DrawArc(Vector2.Zero, 13f, 0, Mathf.Tau, 32, new Color(0.85f, 0.74f, 0.45f, 0.7f), 1.3f, true);
         }
 
+        if (person.IsVisitor && IsClose)
+        {
+            // Um traço claro no chão distingue quem está de passagem.
+            DrawSetTransform(at, 0f, new Vector2(1f, 0.5f));
+            DrawArc(Vector2.Zero, 12f, 0, Mathf.Tau, 28, new Color(0.62f, 0.74f, 0.8f, 0.55f), 1.1f, true);
+        }
+
         var column = (work is not null ? WorkFrameOf(person) : isSitting ? SitFrame : StepFrameOf(direction)) + (isBack ? FramesPerSide : 0);
         DrawSetTransform(at, 0f, new Vector2(facing.X < 0 ? -PersonScale : PersonScale, PersonScale));
         if (direction is null && work is null)
@@ -831,12 +906,13 @@ public partial class ColonyView : Node2D
             DrawSetTransform(at, 0f, new Vector2(facing.X < 0 ? -PersonScale : PersonScale, PersonScale * breath));
         }
 
+        var sheet = Sprites.Get($"people_{LookOf(person)}").Texture;
         var region = new Rect2(
-            new Vector2(column, ((person.Id - 1) % PeopleRows) + (_colony!.HasCoat(person) ? PeopleRows : 0)) * Sprites.PersonSize * Sprite.ImportScale,
+            new Vector2(column, _colony!.HasCoat(person) ? 1 : 0) * Sprites.PersonSize * Sprite.ImportScale,
             Sprites.PersonSize * Sprite.ImportScale);
-        _casters.Add((Sprites.Get("people").Texture, new Rect2(-Sprites.PersonAnchor, Sprites.PersonSize), region, at, facing.X < 0 ? -1f : 1f));
+        _casters.Add((sheet, new Rect2(-Sprites.PersonAnchor, Sprites.PersonSize), region, at, facing.X < 0 ? -1f : 1f));
         DrawTextureRectRegion(
-            Sprites.Get("people").Texture, new Rect2(-Sprites.PersonAnchor, Sprites.PersonSize), region,
+            sheet, new Rect2(-Sprites.PersonAnchor, Sprites.PersonSize), region,
             new Color(1, 1, 1, OpacityOf(person)));
         DrawSetTransform(Vector2.Zero);
         if (IsClose && work is not null && column % FramesPerSide is HammerFrame + 1 or AxeFrame + 1)
@@ -1031,7 +1107,7 @@ public partial class ColonyView : Node2D
         // Cada um fala na sua vez.
         var turn = Mathf.PosMod((_clock * 0.16) + (person.Id * 0.29), 1.0);
         if (!isSitting || person.IsTakingBreak || turn > 0.3
-            || !_colony.People.Any(p => p != person && _colony.IsAtLeisure(p)))
+            || !Present.Any(p => p != person && _colony.IsAtLeisure(p)))
         {
             return;
         }

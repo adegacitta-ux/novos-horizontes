@@ -51,6 +51,19 @@ public sealed record ColonySnapshot
 
     public IReadOnlyList<Bond> Bonds { get; init; } = [];
 
+    public IReadOnlyList<PersonSnapshot> Visitors { get; init; } = [];
+
+    public IReadOnlyList<PersonSnapshot> Departed { get; init; } = [];
+
+    public PassingBoat? Boat { get; init; }
+
+    public int NextBoatDay { get; init; }
+
+    /// <summary>Só as células já pisadas.</summary>
+    public IReadOnlyList<TrailCell> Ground { get; init; } = [];
+
+    public bool IsFirstTrailKnown { get; init; }
+
     public required IReadOnlyList<GameEvent> Events { get; init; }
 }
 
@@ -89,6 +102,18 @@ public sealed record PersonSnapshot
     public int Leisure { get; init; } = Person.DefaultLeisure;
 
     public bool IsTakingTimeOff { get; init; }
+
+    public bool IsVisitor { get; init; }
+
+    public bool IsAskingToStay { get; init; }
+
+    public bool IsBoarding { get; init; }
+
+    public bool WantsToLeave { get; init; }
+
+    public int UnhappyMinutes { get; init; }
+
+    public long? DepartedAt { get; init; }
 
     public Assignment Assignment { get; init; }
 

@@ -13,37 +13,13 @@ public sealed partial class Colony
         Camp = Camp,
         NextBuildingId = _nextBuildingId,
         Stock = new Dictionary<ResourceKind, int>(_stock),
-        People =
-        [
-            .. _people.Select(p => new PersonSnapshot
-            {
-                Id = p.Id,
-                Name = p.Name,
-                StartAge = p.StartAge,
-                IsFounder = p.IsFounder,
-                Position = p.Position,
-                StepTarget = p.StepTarget,
-                StepElapsed = p.StepElapsed,
-                Needs = new Dictionary<NeedKind, Need>(p.Needs),
-                Health = p.Health,
-                Energy = p.Energy,
-                IsTakingBreak = p.IsTakingBreak,
-                DeathCause = p.DeathCause,
-                DiedAt = p.DiedAt,
-                Stress = p.Stress,
-                Leisure = p.Leisure,
-                IsTakingTimeOff = p.IsTakingTimeOff,
-                Assignment = p.Assignment,
-                Choice = p.Choice,
-                Aptitudes = p.Aptitudes,
-                Practice = new Dictionary<SkillKind, int>(p.Practice),
-                Order = p.Order,
-                Cargo = p.Cargo,
-                GatherProgress = p.GatherProgress,
-                Path = [.. p.Path],
-                PathTarget = p.PathTarget,
-            }),
-        ],
+        People = [.. _people.Select(Save)],
+        Visitors = [.. _visitors.Select(Save)],
+        Departed = [.. _departed.Select(Save)],
+        Boat = Boat,
+        NextBoatDay = _nextBoatDay,
+        Ground = [.. _ground.Values],
+        IsFirstTrailKnown = _isFirstTrailKnown,
         Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress))],
         Buildings =
         [
@@ -80,6 +56,9 @@ public sealed partial class Colony
             _nextBuildingId = snapshot.NextBuildingId,
             IsSettlement = snapshot.IsSettlement,
             IsMoodKnown = snapshot.IsMoodKnown,
+            Boat = snapshot.Boat,
+            _nextBoatDay = snapshot.NextBoatDay,
+            _isFirstTrailKnown = snapshot.IsFirstTrailKnown,
         };
         foreach (var (resource, amount) in snapshot.Stock)
         {
@@ -91,36 +70,12 @@ public sealed partial class Colony
             colony._priorities[goal] = level;
         }
 
-        foreach (var saved in snapshot.People)
+        colony._people.AddRange(snapshot.People.Select(p => Load(p, scenario)));
+        colony._visitors.AddRange(snapshot.Visitors.Select(p => Load(p, scenario)));
+        colony._departed.AddRange(snapshot.Departed.Select(p => Load(p, scenario)));
+        foreach (var cell in snapshot.Ground)
         {
-            var person = new Person(saved.Id, saved.Name, saved.StartAge, saved.IsFounder, saved.Position)
-            {
-                StepTarget = saved.StepTarget,
-                StepElapsed = saved.StepElapsed,
-                Health = saved.Health,
-                Energy = saved.Energy,
-                IsTakingBreak = saved.IsTakingBreak,
-                DeathCause = saved.DeathCause,
-                DiedAt = saved.DiedAt,
-                Stress = saved.Stress,
-                Leisure = saved.Leisure,
-                IsTakingTimeOff = saved.IsTakingTimeOff,
-                Assignment = saved.Assignment,
-                Choice = saved.Choice,
-                Aptitudes = saved.Aptitudes ?? AptitudesOf(scenario, saved.Name),
-                Practice = new Dictionary<SkillKind, int>(saved.Practice),
-                Order = saved.Order,
-                Cargo = saved.Cargo,
-                GatherProgress = saved.GatherProgress,
-                Path = [.. saved.Path],
-                PathTarget = saved.PathTarget,
-            };
-            foreach (var (kind, need) in saved.Needs)
-            {
-                person.Needs[kind] = need;
-            }
-
-            colony._people.Add(person);
+            colony._ground[cell.Position] = cell;
         }
 
         colony._nodes.AddRange(snapshot.Nodes.Select(
@@ -166,13 +121,86 @@ public sealed partial class Colony
         return colony;
     }
 
+    private static PersonSnapshot Save(Person p) => new()
+    {
+        Id = p.Id,
+        Name = p.Name,
+        StartAge = p.StartAge,
+        IsFounder = p.IsFounder,
+        Position = p.Position,
+        StepTarget = p.StepTarget,
+        StepElapsed = p.StepElapsed,
+        Needs = new Dictionary<NeedKind, Need>(p.Needs),
+        Health = p.Health,
+        Energy = p.Energy,
+        IsTakingBreak = p.IsTakingBreak,
+        DeathCause = p.DeathCause,
+        DiedAt = p.DiedAt,
+        Stress = p.Stress,
+        Leisure = p.Leisure,
+        IsTakingTimeOff = p.IsTakingTimeOff,
+        IsVisitor = p.IsVisitor,
+        IsAskingToStay = p.IsAskingToStay,
+        IsBoarding = p.IsBoarding,
+        WantsToLeave = p.WantsToLeave,
+        UnhappyMinutes = p.UnhappyMinutes,
+        DepartedAt = p.DepartedAt,
+        Assignment = p.Assignment,
+        Choice = p.Choice,
+        Aptitudes = p.Aptitudes,
+        Practice = new Dictionary<SkillKind, int>(p.Practice),
+        Order = p.Order,
+        Cargo = p.Cargo,
+        GatherProgress = p.GatherProgress,
+        Path = [.. p.Path],
+        PathTarget = p.PathTarget,
+    };
+
+    private static Person Load(PersonSnapshot saved, Scenario? scenario)
+    {
+        var person = new Person(saved.Id, saved.Name, saved.StartAge, saved.IsFounder, saved.Position)
+        {
+            StepTarget = saved.StepTarget,
+            StepElapsed = saved.StepElapsed,
+            Health = saved.Health,
+            Energy = saved.Energy,
+            IsTakingBreak = saved.IsTakingBreak,
+            DeathCause = saved.DeathCause,
+            DiedAt = saved.DiedAt,
+            Stress = saved.Stress,
+            Leisure = saved.Leisure,
+            IsTakingTimeOff = saved.IsTakingTimeOff,
+            IsVisitor = saved.IsVisitor,
+            IsAskingToStay = saved.IsAskingToStay,
+            IsBoarding = saved.IsBoarding,
+            WantsToLeave = saved.WantsToLeave,
+            UnhappyMinutes = saved.UnhappyMinutes,
+            DepartedAt = saved.DepartedAt,
+            Assignment = saved.Assignment,
+            Choice = saved.Choice,
+            Aptitudes = saved.Aptitudes ?? AptitudesOf(scenario, saved.Name),
+            Practice = new Dictionary<SkillKind, int>(saved.Practice),
+            Order = saved.Order,
+            Cargo = saved.Cargo,
+            GatherProgress = saved.GatherProgress,
+            Path = [.. saved.Path],
+            PathTarget = saved.PathTarget,
+        };
+        foreach (var (kind, need) in saved.Needs)
+        {
+            person.Needs[kind] = need;
+        }
+
+        return person;
+    }
+
     private static void Validate(WorldMap map, ColonySnapshot snapshot)
     {
         Require(snapshot.Minute >= 0, "tempo negativo");
         Require(snapshot.People.Count > 0 && snapshot.People[0].IsFounder, "falta o fundador");
         Require(snapshot.Stock.Values.All(amount => amount >= 0), "estoque negativo");
         Require(
-            snapshot.People.Select(p => p.Position).Append(snapshot.Camp)
+            snapshot.People.Concat(snapshot.Visitors).Select(p => p.Position).Append(snapshot.Camp)
                 .Concat((snapshot.Animals ?? []).Select(a => a.Position))
                 .All(p => Pathfinder.IsWalkable(map, p)),
             "alguém está fora da terra firme");
@@ -191,6 +219,6 @@ public sealed partial class Colony
     }
 
     private static IReadOnlyDictionary<SkillKind, int> AptitudesOf(Scenario? scenario, string name) =>
-        scenario?.People.Concat(scenario.Castaways).FirstOrDefault(p => p.Name == name)?.Aptitudes
+        scenario?.People.Concat(scenario.Castaways).Concat(scenario.Visitors).FirstOrDefault(p => p.Name == name)?.Aptitudes
         ?? new Dictionary<SkillKind, int>();
 }

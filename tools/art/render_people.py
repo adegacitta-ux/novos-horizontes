@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Desenha as pessoas em 3D e monta a folha assets/sprites/people.png.
+"""Desenha as pessoas em 3D e monta uma folha para cada, assets/sprites/people_N.png.
 
-Uma linha por pessoa, depois as mesmas com roupa de pele; os quadros de POSES vistos de frente e de costas.
-Uso: python3 tools/art/render_people.py [número das poses a refazer; sem nenhum, todas]. Precisa dos pacotes bpy e pillow.
+Duas linhas, a segunda com roupa de pele; os quadros de POSES vistos de frente e de costas. A ordem de LOOKS é a das
+pessoas no cenário: grupo inicial, náufragos e visitantes.
+Uso: python3 tools/art/render_people.py [número das pessoas a refazer; sem nenhum, todas]. Precisa dos pacotes bpy e pillow.
 """
 import tempfile
 
@@ -44,6 +45,14 @@ LOOKS = [
     dict(skin="#bd977c", hair="#94754a", shirt="#625463", pants="#474a3d", long=True, vest="#574a3a"),
     dict(skin="#92694d", hair="#211c1b", shirt="#56674f", pants="#544a3d", vest="#3f3a31"),
     dict(skin="#6b4a37", hair="#2c1f1a", shirt="#8c6045", pants="#46434c", long=True, skirt=True),
+    dict(skin="#b08a6c", hair="#6b3f26", shirt="#6d6f72", pants="#4d3b2c", beard=True, vest="#5b4630", wide=1.06),
+    dict(skin="#8a6248", hair="#8d8983", shirt="#6f7450", pants="#5a4a38", long=True, skirt=True, vest="#4a4433"),
+    dict(skin="#5f4332", hair="#1d1815", shirt="#a08a62", pants="#3e4a55", wide=1.1),
+    dict(skin="#8c5f43", hair="#191514", shirt="#3f6a68", pants="#57503f", long=True, hat="#8f7c55"),
+    dict(skin="#c09a80", hair="#a5a099", shirt="#463f3a", pants="#39363a", beard=True, vest="#5e3a2c", hat="#3b342c"),
+    dict(skin="#c39c82", hair="#7b2f1c", shirt="#7d7f6a", pants="#45403a", long=True, vest="#36424a"),
+    dict(skin="#9a7050", hair="#3a2a1e", shirt="#7f3f33", pants="#4f4a3c", beard=True, hat="#5c5240"),
+    dict(skin="#7d5840", hair="#5c5650", shirt="#6a4a5e", pants="#4b4a52", long=True, skirt=True),
 ]
 
 
@@ -177,19 +186,16 @@ def turn_all(before, angle):
 
 
 if __name__ == "__main__":
-    chosen = [int(a) for a in sys.argv[1:]] or range(len(POSES))
-    size = (W * 2 * len(POSES) * SCALE, H * 2 * len(LOOKS) * SCALE)
-    sheet = Image.open(OUT / "people.png") if sys.argv[1:] else Image.new("RGBA", size)
-    with tempfile.TemporaryDirectory() as folder:
-        for row in range(2 * len(LOOKS)):
-            for col in range(2 * len(POSES)):
-                if col % len(POSES) not in chosen:
-                    continue
-                reset(24)
-                body(LOOKS[row % len(LOOKS)], POSES[col % len(POSES)], row >= len(LOOKS))
-                # De frente, olha para a direita e para baixo da tela; de costas, para a direita e para cima.
-                turn_all((), math.radians(-8 if col < len(POSES) else 98))
-                shot = Path(folder) / "frame.png"
-                render(shot, W, H, AX, AY)
-                sheet.paste(Image.open(shot), (W * SCALE * col, H * SCALE * row))
-    sheet.save(OUT / "people.png")
+    for number in [int(a) for a in sys.argv[1:]] or range(len(LOOKS)):
+        sheet = Image.new("RGBA", (W * 2 * len(POSES) * SCALE, H * 2 * SCALE))
+        with tempfile.TemporaryDirectory() as folder:
+            for row in range(2):
+                for col in range(2 * len(POSES)):
+                    reset(24)
+                    body(LOOKS[number], POSES[col % len(POSES)], coat=row == 1)
+                    # De frente, olha para a direita e para baixo da tela; de costas, para a direita e para cima.
+                    turn_all((), math.radians(-8 if col < len(POSES) else 98))
+                    shot = Path(folder) / "frame.png"
+                    render(shot, W, H, AX, AY)
+                    sheet.paste(Image.open(shot), (W * SCALE * col, H * SCALE * row))
+        sheet.save(OUT / f"people_{number}.png")

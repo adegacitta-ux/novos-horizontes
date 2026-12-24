@@ -10,6 +10,9 @@ public enum DilemmaKind
 
     /// <summary>Acolher náufragos famintos.</summary>
     Castaways,
+
+    /// <summary>Um visitante quer morar aqui.</summary>
+    NewResident,
 }
 
 public enum DilemmaChoice
@@ -19,6 +22,8 @@ public enum DilemmaChoice
     Welcome,
     GiveFood,
     Refuse,
+    AcceptVisitor,
+    DeclineVisitor,
 }
 
 /// <summary>Uma escolha do jogador. Fica guardada para as pessoas se lembrarem dela.</summary>
@@ -46,6 +51,7 @@ public sealed partial class Colony
     public static IReadOnlyList<DilemmaChoice> ChoicesOf(DilemmaKind dilemma) => dilemma switch
     {
         DilemmaKind.WinterFood => [DilemmaChoice.Ration, DilemmaChoice.EatWell],
+        DilemmaKind.NewResident => [DilemmaChoice.AcceptVisitor, DilemmaChoice.DeclineVisitor],
         _ => [DilemmaChoice.Welcome, DilemmaChoice.GiveFood, DilemmaChoice.Refuse],
     };
 
@@ -71,6 +77,14 @@ public sealed partial class Colony
         var result = CanDecide(choice);
         if (result != CommandResult.Ok)
         {
+            return result;
+        }
+
+        // Visitas se repetem: cada resposta fica no histórico, mas não entra na lista dos dilemas únicos.
+        if (Applicant is { } visitor)
+        {
+            PendingDilemma = null;
+            AnswerApplicant(visitor, choice == DilemmaChoice.AcceptVisitor);
             return result;
         }
 
@@ -115,14 +129,9 @@ public sealed partial class Colony
     {
         foreach (var castaway in _scenario!.Castaways)
         {
-            var person = new Person(
-                _people.Max(p => p.Id) + 1, castaway.Name, castaway.Age - ((Time.Day - 1) / Rules.DaysPerYear), false,
-                _scenario.Arrival.Shore)
-            {
-                Health = Rules.Dilemmas.CastawayHealth,
-                Energy = GameRules.Full / 2,
-                Aptitudes = castaway.Aptitudes,
-            };
+            var person = CreatePerson(castaway, _scenario.Arrival.Shore);
+            person.Health = Rules.Dilemmas.CastawayHealth;
+            person.Energy = GameRules.Full / 2;
             person.Needs[NeedKind.Food] = new Need(Rules.Dilemmas.CastawayFood, 0);
             person.SetOrder(new Order(OrderKind.Move, Camp));
             _people.Add(person);

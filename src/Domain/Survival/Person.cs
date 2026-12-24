@@ -42,6 +42,7 @@ public sealed class Person
     /// <summary>Célula vizinha para onde está andando, se houver.</summary>
     public GridPosition? StepTarget { get; internal set; }
 
+    /// <summary>Centésimos de minuto já andados no passo atual.</summary>
     public int StepElapsed { get; internal set; }
 
     public int Health { get; internal set; } = GameRules.Full;
@@ -79,6 +80,24 @@ public sealed class Person
 
     /// <summary>Se tirou umas horas de folga na roda.</summary>
     public bool IsTakingTimeOff { get; internal set; }
+
+    /// <summary>Se está aqui de passagem ou a caminho do barco; visitantes não são moradores.</summary>
+    public bool IsVisitor { get; internal set; }
+
+    /// <summary>Se pediu para ficar e espera a resposta do jogador.</summary>
+    public bool IsAskingToStay { get; internal set; }
+
+    /// <summary>Se está indo para o barco, para partir.</summary>
+    public bool IsBoarding { get; internal set; }
+
+    /// <summary>Se o morador vai embora no próximo barco, caso nada melhore.</summary>
+    public bool WantsToLeave { get; internal set; }
+
+    /// <summary>Tempo no limite do estresse; diminui quando a pessoa melhora.</summary>
+    public int UnhappyMinutes { get; internal set; }
+
+    /// <summary>Minuto em que foi embora; nulo para quem está aqui.</summary>
+    public long? DepartedAt { get; internal set; }
 
     public Order? Order { get; internal set; }
 

@@ -6,6 +6,10 @@ public static class Pathfinder
     private const int StraightCost = 2;
     private const int DiagonalCost = 3;
 
+    /// <summary>Custo de um passo fora da trilha para cada unidade; na trilha, <see cref="TrailWeight"/>.</summary>
+    private const int GroundWeight = 3;
+    private const int TrailWeight = 2;
+
     private static readonly GridPosition[] Directions =
     [
         new(1, 0), new(0, 1), new(-1, 0), new(0, -1),
@@ -26,9 +30,10 @@ public static class Pathfinder
 
     /// <summary>
     /// Células do caminho mais curto até a primeira que satisfaz <paramref name="isGoal"/>, sem a origem.
-    /// Nulo quando nenhuma é alcançável.
+    /// Nulo quando nenhuma é alcançável. Com <paramref name="isTrail"/>, prefere as trilhas, em que se anda mais depressa.
     /// </summary>
-    public static List<GridPosition>? Find(WorldMap map, GridPosition start, Func<GridPosition, bool> isGoal)
+    public static List<GridPosition>? Find(
+        WorldMap map, GridPosition start, Func<GridPosition, bool> isGoal, Func<GridPosition, bool>? isTrail = null)
     {
         var costs = new Dictionary<GridPosition, int> { [start] = 0 };
         var previous = new Dictionary<GridPosition, GridPosition>();
@@ -56,7 +61,8 @@ public static class Pathfinder
                     continue;
                 }
 
-                var cost = priority.Cost + StepCost(current, next);
+                var isOnTrail = isTrail is not null && isTrail(current) && isTrail(next);
+                var cost = priority.Cost + (StepCost(current, next) * (isOnTrail ? TrailWeight : GroundWeight));
                 if (!costs.TryGetValue(next, out var known) || cost < known)
                 {
                     costs[next] = cost;

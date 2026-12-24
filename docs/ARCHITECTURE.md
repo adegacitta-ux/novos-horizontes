@@ -65,6 +65,12 @@ A escolha de trabalho fica no domínio (`Colony.Settlement.cs`), é determiníst
 
 O humor e as relações ficam em `Colony.Mood.cs`. `MoodFactorsOf` devolve as causas com o peso de cada uma, e tanto a simulação quanto o painel da pessoa usam essa mesma lista; o estresse caminha até a soma delas. As relações são um `Bond` por dupla, com a afinidade, calculado a cada dez minutos de jogo. O gênio de cada dupla sai da semente da partida. Os números estão em `mood`, em `data/rules/survival.json`.
 
+Visitas e partidas ficam em `Colony.Visits.cs`. Os visitantes são `Person` em uma lista própria, `Visitors`, fora de `People`: comem do estoque, mas não trabalham nem contam nas metas de estoque. O calendário, o grupo de visitantes e o tempo de volta saem da semente e de `visits`, em `data/rules/survival.json`; quem pode vir, com a sua história, está no cenário. `VisitFactorsOf` devolve o que pesa na decisão de cada um, e a simulação e o painel usam a mesma lista. O pedido para ficar usa o mecanismo dos dilemas, mas a resposta não entra em `Decisions`. Quem parte fica em `Departed`, para o jogo ainda saber o nome.
+
+As trilhas ficam em `Colony.Trails.cs`: cada passo gasta a célula, e o mato volta a cada dia. O `Pathfinder` prefere as trilhas, com pesos inteiros, e o tempo do passo é contado em centésimos de minuto. A apresentação só redesenha a textura das trilhas quando `TrailVersion` muda.
+
+`HasEnoughHands` e `HasRoomFor` limitam quantos vão atrás da mesma meta e da mesma fonte, para o grupo maior não correr todo para o mesmo arbusto.
+
 Os próximos sistemas autônomos seguem o mesmo desenho: poucos fatores que importam no contexto, frequência limitada e motivo registrado. O jogador muda as condições por comandos, sem ordens contínuas da interface.
 
 Crises precisam de causa reproduzível. Cada marco testa um cenário de pressão e também a recuperação.

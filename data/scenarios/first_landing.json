@@ -7,7 +7,10 @@
   "arrival": {
     "sea": { "x": 17, "y": 48 },
     "mooring": { "x": 17, "y": 35 },
-    "shore": { "x": 17, "y": 33 }
+    "shore": { "x": 17, "y": 33 },
+    // Os barcos de passagem param ao lado do primeiro.
+    "visitorMooring": { "x": 13, "y": 35 },
+    "visitorShore": { "x": 14, "y": 33 }
   },
   "stock": { "Water": 12, "Food": 12, "Wood": 0 },
   "tools": [ { "kind": "Axe", "uses": 80 }, { "kind": "Knife", "uses": 25 } ],
@@ -33,6 +36,16 @@
   "castaways": [
     { "name": "Davi", "age": 24, "aptitudes": { "Strength": 15, "Handcraft": -10, "Nature": 5 } },
     { "name": "Elisa", "age": 29, "aptitudes": { "Strength": 0, "Handcraft": 10, "Nature": 10 } }
+  ],
+  "visitors": [
+    { "name": "Fábio", "age": 38, "aptitudes": { "Strength": 5, "Handcraft": 20, "Nature": -10 }, "story": "Carpinteiro de navio. Cansou de consertar barcos dos outros." },
+    { "name": "Glória", "age": 45, "aptitudes": { "Strength": -10, "Handcraft": 5, "Nature": 20 }, "story": "Conhece ervas e plantio. Perdeu a terra em uma cheia." },
+    { "name": "Heitor", "age": 22, "aptitudes": { "Strength": 20, "Handcraft": -5, "Nature": 0 }, "story": "Remador. Saiu de casa cedo e ainda não parou em lugar nenhum." },
+    { "name": "Iara", "age": 31, "aptitudes": { "Strength": 0, "Handcraft": 0, "Nature": 18 }, "story": "Pescadora. Diz que lê o tempo pela cor do mar." },
+    { "name": "Jorge", "age": 52, "aptitudes": { "Strength": -5, "Handcraft": 18, "Nature": 5 }, "story": "Ferreiro sem oficina. Fala pouco e observa muito." },
+    { "name": "Laura", "age": 26, "aptitudes": { "Strength": 10, "Handcraft": 10, "Nature": -5 }, "story": "Fugiu de uma cidade em guerra e não gosta de contar como." },
+    { "name": "Miguel", "age": 34, "aptitudes": { "Strength": 15, "Handcraft": 0, "Nature": 5 }, "story": "Lenhador. Procura o irmão, que embarcou anos antes." },
+    { "name": "Nair", "age": 48, "aptitudes": { "Strength": -10, "Handcraft": 15, "Nature": 10 }, "story": "Costureira. Criou quatro filhos e quer recomeçar." }
   ],
   "nodes": [
     { "kind": "FreshWater", "position": { "x": 22, "y": 23 } },
