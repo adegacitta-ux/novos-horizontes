@@ -9,7 +9,8 @@ public readonly record struct Need(int Value, int MinutesEmpty)
     public static readonly Need Satisfied = new(GameRules.Full, 0);
 }
 
-public readonly record struct Cargo(ResourceKind Resource, int Amount);
+/// <summary>O que a pessoa carrega; a caça traz também as peles.</summary>
+public readonly record struct Cargo(ResourceKind Resource, int Amount, int Hides = 0);
 
 /// <summary>Um habitante. Só a <see cref="Colony"/> altera seu estado.</summary>
 public sealed class Person

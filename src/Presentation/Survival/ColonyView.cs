@@ -22,7 +22,8 @@ public partial class ColonyView : Node2D
     private const int ReachFrame = 7;
     private const int SitFrame = 8;
     private const int FishFrame = 9;
-    private const int FramesPerSide = 11;
+    private const int SpearFrame = 11;
+    private const int FramesPerSide = 13;
 
     /// <summary>Onde cada ajudante fica em volta de uma obra, para todos aparecerem trabalhando.</summary>
     private static readonly Vector2[] BuilderSpots = [new(-36, 12), new(36, 12), new(-14, 25), new(16, 25)];
@@ -30,6 +31,7 @@ public partial class ColonyView : Node2D
     private static readonly Color Shade = new(0.06f, 0.13f, 0.11f, 0.3f);
 
     private readonly Dictionary<int, Vector2> _facing = [];
+    private readonly Dictionary<int, bool> _animalLooksLeft = [];
     private readonly Dictionary<int, Vector2> _offsets = [];
     private Colony? _colony;
     private Vector2 _boat;
@@ -51,6 +53,7 @@ public partial class ColonyView : Node2D
         _boat = toWorld(boat);
         _facing.Clear();
         _offsets.Clear();
+        _animalLooksLeft.Clear();
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         _rocks =
         [
@@ -103,6 +106,18 @@ public partial class ColonyView : Node2D
         return from.Lerp(_toWorld(target), StepProgress(person, target));
     }
 
+    public Vector2 PositionOf(Animal animal)
+    {
+        var from = _toWorld(animal.Position);
+        if (animal.StepTarget is not { } target)
+        {
+            return from;
+        }
+
+        var minutes = animal.FleeTarget is null ? _colony!.Rules.Animals[animal.Kind].StepMinutes : 1;
+        return from.Lerp(_toWorld(target), Mathf.Clamp((animal.StepElapsed + _minuteFraction) / minutes, 0f, 1f));
+    }
+
     public override void _Draw()
     {
         if (_colony is null)
@@ -137,7 +152,7 @@ public partial class ColonyView : Node2D
         if (Arrival is null)
         {
             var camp = _toWorld(_colony.Camp);
-            items.Add((camp.Y, () => DrawSprite($"fire_{(int)(_clock * 7) % 3}", camp)));
+            items.Add((camp.Y, () => DrawSprite(_colony.IsFireLit ? $"fire_{(int)(_clock * 7) % 3}" : "fire_out", camp)));
             if (_colony.CraftPosition == _colony.Camp)
             {
                 items.Add((camp.Y + 40f, () => DrawCraft(camp)));
@@ -148,6 +163,12 @@ public partial class ColonyView : Node2D
 
         var boat = Arrival?.Boat ?? _boat;
         items.Add((boat.Y - 20f, () => DrawSprite("boat", boat)));
+        foreach (var animal in _colony.Animals)
+        {
+            var at = PositionOf(animal);
+            items.Add((at.Y, () => DrawAnimal(animal, at)));
+        }
+
         foreach (var person in _colony.People.Where(p => !IsInsideTent(p)))
         {
             var at = PositionOf(person) + (Arrival is null ? _offsets.GetValueOrDefault(person.Id) : Vector2.Zero);
@@ -159,7 +180,7 @@ public partial class ColonyView : Node2D
             draw();
         }
 
-        if (Arrival is null)
+        if (Arrival is null && _colony.IsFireLit)
         {
             DrawSmoke(_toWorld(_colony.Camp));
         }
@@ -217,6 +238,11 @@ public partial class ColonyView : Node2D
             return fromTarget + BuilderSpots[index];
         }
 
+        if (person.Order.Kind == OrderKind.Hunt)
+        {
+            return fromTarget + new Vector2(fromTarget.X > 0 ? -34 : 34, 5);
+        }
+
         return _colony!.NodeAt(target)?.Kind switch
         {
             NodeKind.FreshWater => fromTarget * 0.8f,
@@ -242,6 +268,8 @@ public partial class ColonyView : Node2D
             OrderKind.Build => _colony!.Buildings.FirstOrDefault(b => b.Id == order.TargetId)?.Position,
             OrderKind.Gather => _colony!.Nodes.FirstOrDefault(n => n.Id == order.TargetId)?.Position,
             OrderKind.Craft => _colony!.CraftPosition,
+            OrderKind.Hunt when person.Cargo is null =>
+                _colony!.Animals.FirstOrDefault(a => a.Id == order.TargetId && a.StepTarget is null && a.FleeTarget is null)?.Position,
             _ => null,
         };
         return target is { } cell && person.Position.DistanceTo(cell) <= 1 ? cell : null;
@@ -275,10 +303,12 @@ public partial class ColonyView : Node2D
             (ResourceKind.Food, "basket", isWarehouse ? new Vector2(-6, 23) : new Vector2(-40, 20)),
             (ResourceKind.Wood, "logs", isWarehouse ? new Vector2(36, 10) : new Vector2(46, 0)),
             (ResourceKind.Stone, "stones", isWarehouse ? new Vector2(18, 24) : new Vector2(38, 21)),
+            (ResourceKind.Hide, "hides", isWarehouse ? new Vector2(-30, 26) : new Vector2(0, 32)),
         })
         {
             var amount = _colony.Stock[resource];
-            var piles = amount == 0 ? 0 : Math.Clamp(Mathf.CeilToInt(4f * amount / _colony.StorageCapacity), 1, 4);
+            var full = resource == ResourceKind.Hide ? 12 : _colony.StorageCapacity;
+            var piles = amount == 0 ? 0 : Math.Clamp(Mathf.CeilToInt(4f * amount / full), 1, 4);
             for (var i = 0; i < piles; i++)
             {
                 var at = center + corner + new Vector2((i % 2 * 13) - 6, (i / 2 * 8) + (i % 2 * 4));
@@ -340,6 +370,40 @@ public partial class ColonyView : Node2D
         };
         var sway = Mathf.Sin((float)(_clock * 1.1) + (at.X * 0.02f)) * 0.012f;
         DrawSprite(ForSeason(kind), at, variation * Mathf.Lerp(0.7f, 1f, fullness), Colors.White, sway);
+    }
+
+    private void DrawAnimal(Animal animal, Vector2 at)
+    {
+        var isMoving = animal.StepTarget is not null;
+        if (animal.StepTarget is { } target)
+        {
+            var heading = _toWorld(target).X - _toWorld(animal.Position).X;
+            if (heading != 0)
+            {
+                _animalLooksLeft[animal.Id] = heading < 0;
+            }
+        }
+
+        var side = _animalLooksLeft.GetValueOrDefault(animal.Id, animal.Id % 2 == 0) ? -1f : 1f;
+        var stride = Mathf.Abs(Mathf.Sin((float)(_clock * 9) + animal.Id));
+        var frame = isMoving && stride > 0.5f ? 1 : 0;
+        var hop = isMoving ? stride * (animal.Kind == AnimalKind.Rabbit ? 6f : 1.5f) : 0f;
+
+        // Parado, o bicho respira.
+        var breath = isMoving ? 1f : 1f + (0.025f * Mathf.Sin((float)(_clock * 2.4) + animal.Id));
+        var sprite = Sprites.Get($"{animal.Kind.ToString().ToLowerInvariant()}_{frame}");
+        DrawSetTransform(at - new Vector2(0, hop), 0f, new Vector2(side, breath));
+        var isNightWolf = animal.Kind == AnimalKind.Wolf && _colony!.IsNight;
+
+        // Mais claro à noite, para o vulto do lobo se destacar da mata.
+        DrawTextureRect(sprite.Texture, sprite.At(Vector2.Zero), false, isNightWolf ? new Color(1.7f, 1.7f, 1.7f) : Colors.White);
+        if (isNightWolf)
+        {
+            // Os olhos brilham no escuro.
+            DrawCircle(new Vector2(20.4f, -27), 2f, new Color(4f, 3.2f, 0.8f));
+        }
+
+        DrawSetTransform(Vector2.Zero);
     }
 
     /// <summary>Sombras de peixes nadando em roda e, de vez em quando, um que salta.</summary>
@@ -512,7 +576,7 @@ public partial class ColonyView : Node2D
         }
 
         var region = new Rect2(
-            new Vector2(column, (person.Id - 1) % PeopleRows) * Sprites.PersonSize * Sprite.ImportScale,
+            new Vector2(column, ((person.Id - 1) % PeopleRows) + (_colony!.HasCoat(person) ? PeopleRows : 0)) * Sprites.PersonSize * Sprite.ImportScale,
             Sprites.PersonSize * Sprite.ImportScale);
         DrawTextureRectRegion(
             Sprites.Get("people").Texture, new Rect2(-Sprites.PersonAnchor, Sprites.PersonSize), region,
@@ -538,6 +602,7 @@ public partial class ColonyView : Node2D
             var sprite = cargo.Resource switch
             {
                 ResourceKind.Water => "barrel",
+                ResourceKind.Food when cargo.Hides > 0 => "meat",
                 ResourceKind.Food => _colony!.ToolOf(person)?.Kind is ToolKind.FishingRod or ToolKind.Net ? "fish_basket" : "basket",
                 ResourceKind.Stone => "stones",
                 _ => "logs",
@@ -571,6 +636,12 @@ public partial class ColonyView : Node2D
         if (held == ToolKind.FishingRod)
         {
             return IsPulling(person) ? FishFrame + 1 : FishFrame;
+        }
+
+        if (person.Order!.Kind == OrderKind.Hunt)
+        {
+            var isStriking = StrokeOf(person) >= 0.6f;
+            return held == ToolKind.Spear ? SpearFrame + (isStriking ? 1 : 0) : isStriking ? ReachFrame : StandFrame;
         }
 
         // Sem machado, a madeira é juntada com as mãos.

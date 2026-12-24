@@ -26,6 +26,9 @@ public sealed record Scenario
     /// <summary>Ferramentas que vieram no barco, já gastas.</summary>
     public required IReadOnlyList<ScenarioTool> Tools { get; init; }
 
+    /// <summary>Animais soltos no começo; cada um vive em volta da sua posição.</summary>
+    public required IReadOnlyList<ScenarioAnimal> Animals { get; init; }
+
     /// <summary>Fontes além das árvores, em toda célula de floresta, e das pedras, na beira das rochas.</summary>
     public required IReadOnlyList<ScenarioNode> Nodes { get; init; }
 }
@@ -36,5 +39,7 @@ public sealed record ScenarioArrival(GridPosition Sea, GridPosition Mooring, Gri
 public sealed record ScenarioPerson(string Name, int Age);
 
 public sealed record ScenarioTool(ToolKind Kind, int Uses);
+
+public sealed record ScenarioAnimal(AnimalKind Kind, GridPosition Position);
 
 public sealed record ScenarioNode(NodeKind Kind, GridPosition Position);

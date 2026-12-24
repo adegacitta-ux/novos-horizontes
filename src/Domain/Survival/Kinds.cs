@@ -6,6 +6,7 @@ public enum ResourceKind
     Food,
     Wood,
     Stone,
+    Hide,
 }
 
 public enum NeedKind
@@ -58,6 +59,7 @@ public enum Assignment
     Build,
     Stone,
     Fish,
+    Hunt,
 }
 
 public enum OrderKind
@@ -68,9 +70,10 @@ public enum OrderKind
     Build,
     Rest,
     Craft,
+    Hunt,
 }
 
-/// <summary>Ação em andamento. <paramref name="TargetId"/> é a fonte, a construção ou a fabricação, conforme o tipo.
+/// <summary>Ação em andamento. <paramref name="TargetId"/> é a fonte, a construção, a fabricação ou o animal, conforme o tipo.
 /// <paramref name="ForHome"/> marca o trabalho por conta própria, na barraca de quem o faz.</summary>
 public sealed record Order(
     OrderKind Kind, World.GridPosition? Cell = null, int? TargetId = null, bool ForHome = false);

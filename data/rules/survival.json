@@ -14,10 +14,10 @@
   },
   // O ano tem quatro estações de três dias. No inverno a chuva vira neve.
   "seasons": {
-    "Spring": { "rainPercent": 45, "berryGrowthPercent": 100, "fishGrowthPercent": 100, "coldPercent": 100, "hungerPercent": 100 },
-    "Summer": { "rainPercent": 25, "berryGrowthPercent": 100, "fishGrowthPercent": 100, "coldPercent": 80, "hungerPercent": 100 },
-    "Autumn": { "rainPercent": 60, "berryGrowthPercent": 40, "fishGrowthPercent": 80, "coldPercent": 120, "hungerPercent": 100 },
-    "Winter": { "rainPercent": 75, "berryGrowthPercent": 0, "fishGrowthPercent": 35, "coldPercent": 200, "hungerPercent": 200 }
+    "Spring": { "rainPercent": 45, "berryGrowthPercent": 100, "fishGrowthPercent": 100, "coldPercent": 100, "hungerPercent": 100, "wolfPercent": 35 },
+    "Summer": { "rainPercent": 25, "berryGrowthPercent": 100, "fishGrowthPercent": 100, "coldPercent": 80, "hungerPercent": 100, "wolfPercent": 30 },
+    "Autumn": { "rainPercent": 60, "berryGrowthPercent": 40, "fishGrowthPercent": 80, "coldPercent": 120, "hungerPercent": 100, "wolfPercent": 50 },
+    "Winter": { "rainPercent": 75, "berryGrowthPercent": 0, "fishGrowthPercent": 35, "coldPercent": 200, "hungerPercent": 200, "wolfPercent": 80 }
   },
   "rain": {
     "firstDay": 5, "minHours": 3, "maxHours": 7, "coldPerMinute": 22,
@@ -36,6 +36,16 @@
     "Boulder": { "resource": "Stone", "capacity": 12, "minutesPerUnit": 30, "effort": 28, "regrowMinutes": 0 },
     "FishSpot": { "resource": "Food", "capacity": 12, "minutesPerUnit": 30, "effort": 10, "regrowMinutes": 240, "requiresTool": true }
   },
+  // Caça: a chance de pegar é catchPercent vezes o power da arma. birthPercent é a chance diária de um filhote.
+  "huntingDay": 8,
+  "coatColdPercent": 40,
+  "animals": {
+    "Rabbit": { "capacity": 8, "birthPercent": 50, "range": 5, "stepMinutes": 2, "wanderPercent": 12, "catchMinutes": 25, "catchPercent": 35, "effort": 20, "meat": 2, "hides": 1 },
+    "Boar": { "capacity": 6, "birthPercent": 25, "range": 4, "stepMinutes": 4, "wanderPercent": 6, "catchMinutes": 45, "catchPercent": 30, "effort": 30, "meat": 8, "hides": 2, "bite": 1200 },
+    "Wolf": { "stepMinutes": 2, "bite": 2500 }
+  },
+  // A fogueira queima madeira do estoque à noite e mantém os lobos a mais de fireRadius células.
+  "wolves": { "firstDay": 9, "arrivalHour": 21, "packSize": 2, "fireRadius": 5, "minutesPerWood": 100, "foodStolen": 10 },
   // Sem ferramenta o trabalho rende 1 por minuto; power diz quanto rende com ela.
   "craftingDay": 6,
   "tools": {
@@ -44,7 +54,10 @@
     "Bucket": { "node": "FreshWater", "power": 2, "effortPercent": 75, "uses": 200, "woodCost": 4, "stoneCost": 0, "workMinutes": 60, "effort": 15 },
     "Basket": { "node": "BerryBush", "power": 2, "effortPercent": 75, "uses": 150, "woodCost": 3, "stoneCost": 0, "workMinutes": 60, "effort": 15 },
     "FishingRod": { "node": "FishSpot", "power": 1, "effortPercent": 100, "uses": 100, "woodCost": 3, "stoneCost": 1, "workMinutes": 90, "effort": 12, "needsWorkbench": true },
-    "Net": { "node": "FishSpot", "power": 2, "effortPercent": 120, "uses": 160, "woodCost": 8, "stoneCost": 4, "workMinutes": 180, "effort": 12, "needsWorkbench": true }
+    "Net": { "node": "FishSpot", "power": 2, "effortPercent": 120, "uses": 160, "woodCost": 8, "stoneCost": 4, "workMinutes": 180, "effort": 12, "needsWorkbench": true },
+    "Knife": { "prey": [ "Rabbit" ], "power": 1, "effortPercent": 100, "uses": 50, "woodCost": 1, "stoneCost": 2, "workMinutes": 45, "effort": 15 },
+    "Spear": { "prey": [ "Rabbit", "Boar", "Wolf" ], "power": 2, "effortPercent": 100, "uses": 30, "woodCost": 3, "stoneCost": 2, "workMinutes": 60, "effort": 15 },
+    "Coat": { "isClothing": true, "power": 1, "effortPercent": 100, "uses": 1, "woodCost": 0, "stoneCost": 0, "hideCost": 2, "workMinutes": 90, "effort": 10 }
   },
   "buildings": {
     "Tent": { "availableDay": 3, "woodCost": 5, "workMinutes": 90, "effort": 25 },

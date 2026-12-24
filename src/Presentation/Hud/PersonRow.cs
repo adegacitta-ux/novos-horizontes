@@ -110,6 +110,7 @@ public partial class PersonRow : VBoxContainer
             Assignment.Wood => Sprites.Icon(ResourceKind.Wood),
             Assignment.Stone => Sprites.Icon(ResourceKind.Stone),
             Assignment.Fish => Sprites.Icon("fish"),
+            Assignment.Hunt => Sprites.Icon("hunt"),
             Assignment.Build => Sprites.Icon("hammer"),
             _ => null,
         };

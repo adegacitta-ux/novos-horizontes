@@ -38,7 +38,7 @@ public class ToolTests
         colony.Assign(2, Assignment.Wood);
         colony.Assign(3, Assignment.Wood);
         colony.RunUntil(() => colony.Stock[ResourceKind.Wood] > 20);
-        Assert.Single(colony.Tools);
+        Assert.Single(colony.Tools, t => t.Kind == ToolKind.Axe);
         Assert.Contains(colony.Tools[0].HolderId, new int?[] { null, 2, 3 });
 
         colony.Assign(2, Assignment.None);
@@ -112,7 +112,7 @@ public class ToolTests
             Nodes = [.. before.Nodes.Where(n => n.Kind is not (NodeKind.Boulder or NodeKind.FishSpot))],
         };
         var upgraded = Colony.FromSnapshot(colony.Rules, colony.Map, old, TestGame.Scenario);
-        Assert.Single(upgraded.Tools);
+        Assert.Equal(TestGame.Scenario.Tools.Count, upgraded.Tools.Count);
         Assert.Equal(0, upgraded.Stock[ResourceKind.Stone]);
         Assert.Equal(colony.Nodes.Count, upgraded.Nodes.Count);
         Assert.Equal(upgraded.Nodes.Count, upgraded.Nodes.Select(n => n.Id).Distinct().Count());

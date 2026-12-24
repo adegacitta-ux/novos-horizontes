@@ -98,6 +98,7 @@ public sealed partial class Colony
         }
 
         colony.AddTools(scenario);
+        colony.AddAnimals(scenario);
 
         foreach (var need in Enum.GetValues<NeedKind>().Where(colony.IsNeedActive))
         {
@@ -166,6 +167,7 @@ public sealed partial class Colony
         Assignment.Food => IsNeedKnown(NeedKind.Food),
         Assignment.Wood or Assignment.Build => Enum.GetValues<BuildingKind>().Any(IsAvailable),
         Assignment.Stone => IsCraftingKnown,
+        Assignment.Hunt => IsHuntingKnown,
         Assignment.Fish => HasWorkbench || _tools.Exists(t => Rules.Tools[t.Kind].Node == NodeKind.FishSpot),
         _ => true,
     };
@@ -207,12 +209,17 @@ public sealed partial class Colony
             alerts.Add(new Alert(AlertKind.StorageFull, Resource: resource, Amount: amount));
         }
 
-        foreach (var tool in _tools.Where(t => IsCraftingKnown && t.UsesLeft * 100 < Rules.Tools[t.Kind].Uses * WornPercent))
+        foreach (var tool in _tools.Where(t => IsCraftingKnown && !Rules.Tools[t.Kind].IsClothing && t.UsesLeft * 100 < Rules.Tools[t.Kind].Uses * WornPercent))
         {
             if (_tools.Count(t => t.Kind == tool.Kind) == 1 && !_craftJobs.Exists(j => j.Kind == tool.Kind))
             {
                 alerts.Add(new Alert(AlertKind.ToolWorn, Tool: tool.Kind, Amount: tool.UsesLeft));
             }
+        }
+
+        if (AreWolvesKnown && !IsNight && _stock[ResourceKind.Wood] < FirewoodPerNight)
+        {
+            alerts.Add(new Alert(AlertKind.NotEnoughFirewood, Amount: FirewoodPerNight));
         }
 
         return [.. alerts.OrderBy(a => a.IsCritical ? 0 : 1)];
@@ -334,7 +341,7 @@ public sealed partial class Colony
             return CommandResult.InvalidPlace;
         }
 
-        return CheckMaterials(Rules.Buildings[kind].WoodCost, Rules.Buildings[kind].StoneCost);
+        return CheckMaterials(Rules.Buildings[kind].WoodCost, Rules.Buildings[kind].StoneCost, 0);
     }
 
     /// <summary>Paga o custo e abre a obra. Barracas marcadas pelo jogador são do fundador.</summary>
@@ -416,7 +423,7 @@ public sealed partial class Colony
         }
 
         Founder.SetOrder(order);
-        if (order.Kind != OrderKind.Gather)
+        if (order.Kind is not (OrderKind.Gather or OrderKind.Hunt))
         {
             Founder.Path = path;
             Founder.PathTarget = target;

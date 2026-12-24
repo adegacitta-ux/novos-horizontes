@@ -45,6 +45,13 @@ public sealed partial class Colony
         Tools = [.. _tools.Select(t => new ToolSnapshot(t.Id, t.Kind, t.UsesLeft, t.HolderId))],
         CraftJobs = [.. _craftJobs.Select(j => new CraftJobSnapshot(j.Id, j.Kind, j.WorkDone))],
         NextToolId = _nextToolId,
+        Animals =
+        [
+            .. _animals.Select(a => new AnimalSnapshot(
+                a.Id, a.Kind, a.Home, a.Position, a.StepTarget, a.StepElapsed, a.FleeTarget, a.IsLeaving)),
+        ],
+        NextAnimalId = _nextAnimalId,
+        FireFuel = FireFuel,
         Events = [.. _events],
     };
 
@@ -98,6 +105,15 @@ public sealed partial class Colony
         colony._tools.AddRange((snapshot.Tools ?? []).Select(
             t => new Tool(t.Id, t.Kind, t.UsesLeft) { HolderId = t.HolderId }));
         colony._craftJobs.AddRange(snapshot.CraftJobs.Select(j => new CraftJob(j.Id, j.Kind, j.WorkDone)));
+        colony.FireFuel = snapshot.FireFuel;
+        colony._nextAnimalId = snapshot.NextAnimalId;
+        colony._animals.AddRange((snapshot.Animals ?? []).Select(a => new Animal(a.Id, a.Kind, a.Home, a.Position)
+        {
+            StepTarget = a.StepTarget,
+            StepElapsed = a.StepElapsed,
+            FleeTarget = a.FleeTarget,
+            IsLeaving = a.IsLeaving,
+        }));
         if (scenario is not null)
         {
             foreach (var node in SourcesOf(map, scenario).Where(n => colony.NodeAt(n.Position) is null).ToList())
@@ -108,6 +124,11 @@ public sealed partial class Colony
             if (snapshot.Tools is null)
             {
                 colony.AddTools(scenario);
+            }
+
+            if (snapshot.Animals is null)
+            {
+                colony.AddAnimals(scenario);
             }
         }
 
@@ -121,6 +142,7 @@ public sealed partial class Colony
         Require(snapshot.Stock.Values.All(amount => amount >= 0), "estoque negativo");
         Require(
             snapshot.People.Select(p => p.Position).Append(snapshot.Camp)
+                .Concat((snapshot.Animals ?? []).Select(a => a.Position))
                 .All(p => Pathfinder.IsWalkable(map, p)),
             "alguém está fora da terra firme");
         Require(

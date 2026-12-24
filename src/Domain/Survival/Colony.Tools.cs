@@ -35,7 +35,8 @@ public sealed partial class Colony
     private long CraftingStartMinute => ((Rules.CraftingDay - 1L) * GameTime.MinutesPerDay) + (Rules.NightEndHour * 60);
 
     /// <summary>A ferramenta que a pessoa está usando, se houver.</summary>
-    public Tool? ToolOf(Person person) => _tools.Find(t => t.HolderId == person.Id);
+    public Tool? ToolOf(Person person) =>
+        _tools.Find(t => t.HolderId == person.Id && !Rules.Tools[t.Kind].IsClothing);
 
     public CommandResult CanCraft(ToolKind kind)
     {
@@ -60,7 +61,20 @@ public sealed partial class Colony
             return CommandResult.QueueFull;
         }
 
-        return CheckMaterials(rule.WoodCost, rule.StoneCost);
+        if (rule.IsClothing)
+        {
+            if (!IsHuntingKnown)
+            {
+                return CommandResult.NotAvailableYet;
+            }
+
+            if (_craftJobs.Count(j => j.Kind == kind) >= _people.Count(p => p.IsAlive && !HasCoat(p)))
+            {
+                return CommandResult.EnoughAlready;
+            }
+        }
+
+        return CheckMaterials(rule.WoodCost, rule.StoneCost, rule.HideCost);
     }
 
     /// <summary>Paga o material e põe a ferramenta na fila. O fundador já começa a trabalhar nela.</summary>
@@ -71,6 +85,7 @@ public sealed partial class Colony
         {
             _stock[ResourceKind.Wood] -= Rules.Tools[kind].WoodCost;
             _stock[ResourceKind.Stone] -= Rules.Tools[kind].StoneCost;
+            _stock[ResourceKind.Hide] -= Rules.Tools[kind].HideCost;
             _craftJobs.Add(new CraftJob(_nextToolId++, kind, 0));
             CraftWithFounder();
         }
@@ -85,9 +100,10 @@ public sealed partial class Colony
             new Order(OrderKind.Craft, TargetId: _craftJobs[0].Id), CraftPosition,
             p => p.DistanceTo(CraftPosition) <= 1);
 
-    private CommandResult CheckMaterials(int wood, int stone) =>
+    private CommandResult CheckMaterials(int wood, int stone, int hides) =>
         _stock[ResourceKind.Wood] < wood ? CommandResult.NotEnoughWood
         : _stock[ResourceKind.Stone] < stone ? CommandResult.NotEnoughStone
+        : _stock[ResourceKind.Hide] < hides ? CommandResult.NotEnoughHide
         : CommandResult.Ok;
 
     private void AnnounceCrafting()
@@ -119,6 +135,7 @@ public sealed partial class Colony
 
         _craftJobs.Remove(job);
         _tools.Add(new Tool(job.Id, job.Kind, rule.Uses));
+        DressPeople();
         Report(new GameEvent(EventKind.ToolCrafted, Time.TotalMinutes, person.Id, Tool: job.Kind));
 
         // O fundador segue para a próxima da fila; os outros voltam a escolher o que fazer.
@@ -163,7 +180,7 @@ public sealed partial class Colony
     /// <summary>Devolve as ferramentas de quem mudou de trabalho.</summary>
     private void ReturnTools()
     {
-        foreach (var tool in _tools.Where(t => t.HolderId is not null))
+        foreach (var tool in _tools.Where(t => t.HolderId is not null && !Rules.Tools[t.Kind].IsClothing))
         {
             var holder = _people.Find(p => p.Id == tool.HolderId);
             var rule = Rules.Tools[tool.Kind];
@@ -171,6 +188,8 @@ public sealed partial class Colony
             {
                 OrderKind.Build => rule.ForBuilding,
                 OrderKind.Gather => _nodes.Find(n => n.Id == order.TargetId)?.Kind == rule.Node,
+
+                OrderKind.Hunt => rule.Prey.Count > 0,
 
                 // Quem vai só entregar a carga continua com a ferramenta na mão.
                 OrderKind.Deposit => true,

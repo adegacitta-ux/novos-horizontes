@@ -89,7 +89,7 @@ public partial class Main : Node
         var night = NightAt(_colony.Time);
         _weather.Refresh(_colony, _world, _speed == 0 ? 0 : delta);
         _light.Color = DayLight.Lerp(RainLight, _weather.Strength).Lerp(NightLight, night);
-        _campfire.Refresh(night, _weather.Snow, delta);
+        _campfire.Refresh(_colony.IsFireLit ? night : night * 0.12f, _weather.Snow, delta);
         _view.SetMarker(MarkerFor(Guide.Next(_colony)), delta);
         RefreshCell();
         _hud.Refresh(_colony, _speed, _placing, _demolishing, delta);
@@ -291,6 +291,10 @@ public partial class Main : Node
                 SelectTool(null, demolish: false);
             }
         }
+        else if (_colony.AnimalAt(cell) is { Kind: not AnimalKind.Wolf } animal)
+        {
+            Report(_colony.HuntWithFounder(animal.Id));
+        }
         else if (_colony.CraftJobs.Count > 0 && cell == _colony.CraftPosition && _colony.Founder.Cargo is null)
         {
             Report(_colony.CraftWithFounder());
@@ -362,7 +366,7 @@ public partial class Main : Node
     {
         ObjectiveKind.GetWater => Above(NearestLakeCenter(), 4),
         ObjectiveKind.GetFood or ObjectiveKind.StoreFoodForWinter => Above(NearestNode(NodeKind.BerryBush), 30),
-        ObjectiveKind.WoodForTent or ObjectiveKind.WoodForWarehouse or ObjectiveKind.WoodForWorkbench =>
+        ObjectiveKind.WoodForTent or ObjectiveKind.WoodForWarehouse or ObjectiveKind.WoodForWorkbench or ObjectiveKind.GetFirewood =>
              Above(NearestNode(NodeKind.Tree), 66),
         ObjectiveKind.FinishTent or ObjectiveKind.WarmUp => Above(_colony.TentOf(_colony.Founder)?.Position, 68),
         ObjectiveKind.FinishWarehouse => Above(
@@ -371,6 +375,11 @@ public partial class Main : Node
         ObjectiveKind.FinishWorkbench => Above(
             _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Workbench)?.Position, 58),
         ObjectiveKind.FinishCraft => Above(_colony.CraftPosition, 58),
+        ObjectiveKind.GoHunting => _colony.Animals
+            .Where(a => a.Kind != AnimalKind.Wolf && _colony.IsPlentiful(a.Kind))
+            .MinBy(a => a.Position.DistanceTo(_colony.Founder.Position)) is { } prey
+                ? _view.PositionOf(prey) - new Vector2(0, 34)
+                : null,
         ObjectiveKind.GoFishing => Above(NearestNode(NodeKind.FishSpot), 20),
         _ => null,
     };
