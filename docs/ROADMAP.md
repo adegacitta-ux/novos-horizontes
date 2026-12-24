@@ -15,7 +15,7 @@ Fundador controlado diretamente pelo jogador, com idade registrada; mapa pequeno
 **Pronto quando:** grupo inicial sobrevive por vários ciclos e o jogador entende causas de falha.
 
 ## Marco 2 — Assentamento funcional
-Atribuição de trabalho; produção/consumo; moradias; população simplificada; humor e estresse simples, com uma primeira opção de entretenimento; caminhos/logística; alertas e indicadores.
+Atribuição de trabalho; produção/consumo; moradias; população simplificada; humor e estresse simples, com uma primeira opção de entretenimento; chegada e partida de moradores; caminhos/logística; alertas e indicadores.
 **Pronto quando:** assentamento produz recursos essenciais e cresce de forma controlável.
 
 ## Marco 2B — Sucessão do fundador

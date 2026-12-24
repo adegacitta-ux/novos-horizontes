@@ -15,6 +15,9 @@ Tipos: familiar, amizade, romance, profissional, parceria e rivalidade. Relaçõ
 ## Famílias
 Famílias agrupam parentes e podem ter residência, patrimônio e identidade. Casais podem formar unidades familiares; filhos crescem; adultos podem formar novos núcleos.
 
+## Crescimento da população
+A população cresce por nascimentos ou pela chegada de novos moradores, e diminui por mortes ou por pessoas que vão embora. Chegadas e partidas entram no Marco 2 do roadmap; nascimentos começam com a família do fundador, no Marco 2B, e se estendem a toda a população no Marco 6.
+
 ## Gerações e herança
 Envelhecimento e ciclo de vida consistentes. Herança considera regras legais, propriedade e sucessão. Empresas sobrevivem à morte de fundadores e podem mudar de controle.
 
@@ -33,6 +36,6 @@ Exemplos de direção, não requisitos fechados:
 - **História emergente:** o passado do mundo nasce das interações, e o jogador pode perder o poder que construiu.
 
 ## MVP
-Implementar apenas identidade/idade simplificadas, necessidades básicas, profissão/atribuição de trabalho, grupos domésticos mínimos quando necessários e crescimento populacional controlado. Romance, descendentes, genealogia profunda, herança e dinastias ficam para fases posteriores.
+Implementar apenas identidade/idade simplificadas, necessidades básicas, humor simples, profissão/atribuição de trabalho, grupos domésticos mínimos quando necessários e crescimento populacional controlado. Romance, descendentes, genealogia profunda, herança e dinastias ficam para fases posteriores.
 
 Exceção: a família do fundador ganha uma sucessão simples no Marco 2B do roadmap, logo após o assentamento funcional.
