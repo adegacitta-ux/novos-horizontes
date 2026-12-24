@@ -411,6 +411,12 @@ public partial class ColonyView : Node2D
         var index = (person.Id - 1) % around.Length;
         if (WorkTargetOf(person) is not { } target)
         {
+            if (person.Position == _colony!.StoragePosition && person.Position != _colony.Camp)
+            {
+                // Quem espera no armazém fica diante dele, e não sobre o telhado.
+                return new Vector2(-36 + (index * 24), 36 - (index % 2 * 5));
+            }
+
             return person.Position == _colony!.Camp && person.StepTarget is null ? around[index] : around[index] / 3f;
         }
 
