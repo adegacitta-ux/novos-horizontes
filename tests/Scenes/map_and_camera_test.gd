@@ -71,9 +71,25 @@ func _run() -> void:
 	_check(is_equal_approx(camera.zoom.x, camera.MinZoom), "o zoom respeita o mínimo")
 
 	await _check_sound(main)
+	await _check_detail(main, camera)
 
 	print("Falhas: %d" % _failures)
 	quit(1 if _failures > 0 else 0)
+
+
+func _check_detail(main: Node, camera: Camera2D) -> void:
+	var details: Node2D = main.get_node("World/Details")
+	var zoom := camera.zoom
+	camera.zoom = Vector2.ONE * 0.4
+	await _frames(3)
+	_check(not details.visible, "de longe, o capim some")
+	var far: float = Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
+	camera.zoom = Vector2.ONE
+	await _frames(3)
+	_check(details.visible, "de perto, o capim volta")
+	_check(far < Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), "o mapa inteiro custa menos do que a vista de perto")
+	camera.zoom = zoom
+	await _frames(3)
 
 
 func _check_sound(main: Node) -> void:

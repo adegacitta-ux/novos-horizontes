@@ -15,6 +15,7 @@ Você atua como engenheiro de software e parceiro técnico. O objetivo é desenv
 - Não crie Node Godot por cidadão/recurso em grande escala sem benchmark.
 - Inclua testes para regras de domínio e persistência.
 - Execute build e testes antes de concluir.
+- Confira a lista "O que evitar" de docs/AI_CONTEXT.md ao planejar e ao concluir cada versão.
 - Atualize documentação quando decisões ou contratos mudarem e registre a decisão em docs/DECISIONS.md.
 
 ## Entrega de cada tarefa

@@ -24,6 +24,17 @@ Godot 4.8 .NET e C# (.NET 10) para domínio/simulação. GDScript pode ser usado
 ## Estado
 Os Marcos 0 e 1 estão implementados: projeto Godot, mapa isométrico, testes, CI e o protótipo de sobrevivência (fundador, tarefas, necessidades, construção, tempo e salvamento). Os demais sistemas existem apenas na documentação.
 
+## O que evitar
+Reclamações mais comuns de quem joga títulos parecidos. Conferir a cada versão se o trabalho feito cai em alguma delas e dizer no PR o que foi conferido.
+
+1. **Perde a graça quando a cidade se estabiliza.** Famílias, negócios, política e dilemas precisam continuar criando histórias.
+2. **O jogo não explica o que deu errado.** Avisar antes da crise, com a causa e o que fazer; ninguém para de trabalhar sem motivo visível.
+3. **As pessoas parecem sem vida ou somem na multidão.** Moradores têm relações e memória, e o jogador pode acompanhar suas pessoas favoritas.
+4. **O herdeiro só muda de nome.** Ele tem aptidões, amigos e rivais próprios, e os moradores reagem à troca.
+5. **As escolhas têm pouco efeito.** As consequências são reais e voltam anos depois.
+6. **O combate é raso.** Fica para mais tarde e só entra se ficar bom.
+7. **Há esperas longas e lentidão com a cidade grande.** Manter o controle da velocidade do tempo, o detalhe conforme o zoom e medir o desempenho.
+
 ## Fluxo de trabalho
 Antes: resumir objetivo, identificar módulos/arquivos, propor plano e critérios de aceite, inspecionar estado real do repositório.
 Depois: implementar escopo combinado, executar testes/build, informar arquivos/decisões/testes/limitações, atualizar docs e abrir PR.
@@ -32,4 +43,4 @@ Depois: implementar escopo combinado, executar testes/build, informar arquivos/d
 GitHub é fonte única da verdade. Cada agente trabalha em branch própria com tarefas e arquivos delimitados. Evitar editar o mesmo arquivo simultaneamente. Integrar por PR, revisão e testes. Um coordenador mantém o roadmap e as decisões, registradas em docs/DECISIONS.md.
 
 ## Pendências
-Época inicial; estilo artístico; geração de mapas; tom/classificação; combate; campanha/sandbox.
+Época inicial; geração de mapas; classificação etária; combate; campanha/sandbox.

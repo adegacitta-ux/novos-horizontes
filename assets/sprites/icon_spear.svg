@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><defs></defs>
-<polyline points="2.50,21.50 16.00,8.00" fill="none" stroke="#4e3018" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<polyline points="2.50,21.50 16.00,8.00" fill="none" stroke="#d9a765" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<polygon points="13.40,8.60 21.80,2.20 15.40,10.60" fill="#d3dade" stroke="#3b4249" stroke-width="1.2" stroke-linejoin="round" opacity="1"/>
-<polyline points="12.60,9.40 14.60,11.40" fill="none" stroke="#c0503f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="2.50,21.50 16.00,8.00" fill="none" stroke="#392a1f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="2.50,21.50 16.00,8.00" fill="none" stroke="#b08e61" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polygon points="13.40,8.60 21.80,2.20 15.40,10.60" fill="#b5bcc0" stroke="#35393c" stroke-width="1.2" stroke-linejoin="round" opacity="1"/>
+<polyline points="12.60,9.40 14.60,11.40" fill="none" stroke="#8c574f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
 </svg>

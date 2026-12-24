@@ -11,7 +11,7 @@ public partial class GameHud : Control
 {
     private const int VisibleEvents = 4;
     private const double ToastSeconds = 9;
-    private const int IconSize = 22;
+    private const int IconSize = 17;
 
     private readonly Label _clock = new() { Name = "Clock" };
     private readonly HBoxContainer _stock = new() { Alignment = BoxContainer.AlignmentMode.Center };
@@ -22,7 +22,7 @@ public partial class GameHud : Control
     private readonly Label _alerts = new()
     {
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
-        CustomMinimumSize = new Vector2(290, 0),
+        CustomMinimumSize = new Vector2(230, 0),
     };
     private readonly Label _events = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly Label _toast = new() { HorizontalAlignment = HorizontalAlignment.Center };
@@ -88,6 +88,7 @@ public partial class GameHud : Control
 
     public override void _Ready()
     {
+        Theme = new Theme { DefaultFontSize = 13 };
         SetAnchorsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
         AddTopBar();
@@ -302,8 +303,8 @@ public partial class GameHud : Control
             ? "Tudo sob controle"
             : string.Join("\n", alerts.Select(a => (a.IsCritical ? "! " : "• ") + Texts.Describe(a, colony)));
         _alerts.Modulate = alerts.Any(a => a.IsCritical)
-            ? new Color("ff8a75")
-            : alerts.Count > 0 ? new Color("ffd98a") : new Color("a8e0a8");
+            ? new Color("d9735c")
+            : alerts.Count > 0 ? new Color("cfae6c") : new Color("9aa884");
         _events.Text = string.Join("\n", colony.Events
             .Where(e => e.Kind != EventKind.NodeDepleted || e.PersonId == colony.Founder.Id)
             .TakeLast(VisibleEvents)
@@ -374,19 +375,19 @@ public partial class GameHud : Control
     {
         _peopleScroll.AddChild(_people);
         var group = AddPanel(_peopleScroll, LayoutPreset.TopLeft);
-        group.Position = new Vector2(12, 64);
+        group.Position = new Vector2(10, 46);
         _panels.Add(group);
 
-        var reports = new VBoxContainer { CustomMinimumSize = new Vector2(290, 0) };
+        var reports = new VBoxContainer { CustomMinimumSize = new Vector2(230, 0) };
         var next = new Label { Text = "Próximo passo" };
-        next.AddThemeFontSizeOverride("font_size", 13);
+        next.AddThemeFontSizeOverride("font_size", 11);
         next.Modulate = new Color(1, 1, 1, 0.7f);
         _guide.AddChild(next);
-        _objective.AddThemeColorOverride("font_color", new Color("ffe27a"));
-        _objective.CustomMinimumSize = new Vector2(290, 0);
+        _objective.AddThemeColorOverride("font_color", new Color("d9bd78"));
+        _objective.CustomMinimumSize = new Vector2(230, 0);
         _guide.AddChild(_objective);
-        _howTo.AddThemeFontSizeOverride("font_size", 14);
-        _howTo.CustomMinimumSize = new Vector2(290, 0);
+        _howTo.AddThemeFontSizeOverride("font_size", 12);
+        _howTo.CustomMinimumSize = new Vector2(230, 0);
         _guide.AddChild(_howTo);
         _guide.AddChild(new HSeparator());
         reports.AddChild(_guide);
@@ -394,13 +395,13 @@ public partial class GameHud : Control
         reports.AddChild(_alerts);
         reports.AddChild(new HSeparator());
         reports.AddChild(new Label { Text = "Acontecimentos" });
-        _events.CustomMinimumSize = new Vector2(290, 0);
-        _events.AddThemeFontSizeOverride("font_size", 13);
-        _alerts.AddThemeFontSizeOverride("font_size", 14);
+        _events.CustomMinimumSize = new Vector2(230, 0);
+        _events.AddThemeFontSizeOverride("font_size", 11);
+        _alerts.AddThemeFontSizeOverride("font_size", 12);
         reports.AddChild(_events);
         var panel = AddPanel(reports, LayoutPreset.TopRight);
         panel.GrowHorizontal = GrowDirection.Begin;
-        panel.OffsetTop = 64;
+        panel.OffsetTop = 46;
         panel.OffsetRight = -12;
         _panels.Add(panel);
     }
@@ -426,7 +427,7 @@ public partial class GameHud : Control
         box.AddChild(_buildBar);
         box.AddChild(_cell);
         var help = new Label { Text = Texts.Help, HorizontalAlignment = HorizontalAlignment.Center };
-        help.AddThemeFontSizeOverride("font_size", 12);
+        help.AddThemeFontSizeOverride("font_size", 11);
         help.Modulate = new Color(1, 1, 1, 0.7f);
         box.AddChild(help);
         var panel = CreatePanel();
@@ -496,7 +497,7 @@ public partial class GameHud : Control
         _caption.AddThemeFontSizeOverride("font_size", 20);
         box.AddChild(_caption);
         var skip = new Label { Text = Texts.SkipArrival, HorizontalAlignment = HorizontalAlignment.Center };
-        skip.AddThemeFontSizeOverride("font_size", 13);
+        skip.AddThemeFontSizeOverride("font_size", 11);
         skip.Modulate = new Color(1, 1, 1, 0.65f);
         box.AddChild(skip);
         _captionPanel = AddPanel(box, LayoutPreset.CenterBottom);
@@ -537,9 +538,9 @@ public partial class GameHud : Control
 
     private static PanelContainer CreatePanel()
     {
-        var style = new StyleBoxFlat { BgColor = new Color(0.09f, 0.12f, 0.15f, 0.88f) };
-        style.SetCornerRadiusAll(6);
-        style.SetContentMarginAll(10);
+        var style = new StyleBoxFlat { BgColor = new Color(0.075f, 0.068f, 0.058f, 0.74f) };
+        style.SetCornerRadiusAll(2);
+        style.SetContentMarginAll(7);
         var panel = new PanelContainer();
         panel.AddThemeStyleboxOverride("panel", style);
         return panel;
@@ -549,11 +550,11 @@ public partial class GameHud : Control
     internal static Button CreateButton(string text, bool toggle = false)
     {
         var button = new Button { Text = text, ToggleMode = toggle, FocusMode = FocusModeEnum.None };
-        button.AddThemeStyleboxOverride("normal", CreateButtonStyle(new Color("2c3a45")));
-        button.AddThemeStyleboxOverride("hover", CreateButtonStyle(new Color("3b4d5b")));
-        button.AddThemeStyleboxOverride("pressed", CreateButtonStyle(new Color("2f7d6b")));
-        button.AddThemeStyleboxOverride("hover_pressed", CreateButtonStyle(new Color("38937e")));
-        button.AddThemeStyleboxOverride("disabled", CreateButtonStyle(new Color("1d262d")));
+        button.AddThemeStyleboxOverride("normal", CreateButtonStyle(new Color("2b2721")));
+        button.AddThemeStyleboxOverride("hover", CreateButtonStyle(new Color("403a30")));
+        button.AddThemeStyleboxOverride("pressed", CreateButtonStyle(new Color("6b5630")));
+        button.AddThemeStyleboxOverride("hover_pressed", CreateButtonStyle(new Color("7b6438")));
+        button.AddThemeStyleboxOverride("disabled", CreateButtonStyle(new Color("1d1a16")));
         return button;
     }
 
@@ -571,12 +572,12 @@ public partial class GameHud : Control
         var style = new StyleBoxFlat
         {
             BgColor = color,
-            ContentMarginLeft = 12,
-            ContentMarginRight = 12,
-            ContentMarginTop = 4,
-            ContentMarginBottom = 4,
+            ContentMarginLeft = 9,
+            ContentMarginRight = 9,
+            ContentMarginTop = 2,
+            ContentMarginBottom = 2,
         };
-        style.SetCornerRadiusAll(4);
+        style.SetCornerRadiusAll(2);
         return style;
     }
 }

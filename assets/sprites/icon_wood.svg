@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><defs></defs>
-<polyline points="11.60,13.00 7.60,17.00" fill="none" stroke="#4e3018" stroke-width="9.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<polyline points="11.60,13.00 7.60,17.00" fill="none" stroke="#9a6b40" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<ellipse cx="7.60" cy="17.00" rx="4.30" ry="4.30" fill="#4e3018" opacity="1"/>
-<ellipse cx="7.60" cy="17.00" rx="3.50" ry="3.50" fill="#e8c08a" opacity="1"/>
-<ellipse cx="7.60" cy="17.00" rx="1.60" ry="1.60" fill="#bd8b52" opacity="1"/>
-<polyline points="20.40,13.00 16.40,17.00" fill="none" stroke="#4e3018" stroke-width="9.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<polyline points="20.40,13.00 16.40,17.00" fill="none" stroke="#9a6b40" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<ellipse cx="16.40" cy="17.00" rx="4.30" ry="4.30" fill="#4e3018" opacity="1"/>
-<ellipse cx="16.40" cy="17.00" rx="3.50" ry="3.50" fill="#e8c08a" opacity="1"/>
-<ellipse cx="16.40" cy="17.00" rx="1.60" ry="1.60" fill="#bd8b52" opacity="1"/>
-<polyline points="16.00,5.40 12.00,9.40" fill="none" stroke="#4e3018" stroke-width="9.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<polyline points="16.00,5.40 12.00,9.40" fill="none" stroke="#9a6b40" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<ellipse cx="12.00" cy="9.40" rx="4.30" ry="4.30" fill="#4e3018" opacity="1"/>
-<ellipse cx="12.00" cy="9.40" rx="3.50" ry="3.50" fill="#e8c08a" opacity="1"/>
-<ellipse cx="12.00" cy="9.40" rx="1.60" ry="1.60" fill="#bd8b52" opacity="1"/>
+<polyline points="11.60,13.00 7.60,17.00" fill="none" stroke="#392a1f" stroke-width="9.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="11.60,13.00 7.60,17.00" fill="none" stroke="#735d48" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<ellipse cx="7.60" cy="17.00" rx="4.30" ry="4.30" fill="#392a1f" opacity="1"/>
+<ellipse cx="7.60" cy="17.00" rx="3.50" ry="3.50" fill="#c3a47c" opacity="1"/>
+<ellipse cx="7.60" cy="17.00" rx="1.60" ry="1.60" fill="#917658" opacity="1"/>
+<polyline points="20.40,13.00 16.40,17.00" fill="none" stroke="#392a1f" stroke-width="9.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="20.40,13.00 16.40,17.00" fill="none" stroke="#735d48" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<ellipse cx="16.40" cy="17.00" rx="4.30" ry="4.30" fill="#392a1f" opacity="1"/>
+<ellipse cx="16.40" cy="17.00" rx="3.50" ry="3.50" fill="#c3a47c" opacity="1"/>
+<ellipse cx="16.40" cy="17.00" rx="1.60" ry="1.60" fill="#917658" opacity="1"/>
+<polyline points="16.00,5.40 12.00,9.40" fill="none" stroke="#392a1f" stroke-width="9.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="16.00,5.40 12.00,9.40" fill="none" stroke="#735d48" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<ellipse cx="12.00" cy="9.40" rx="4.30" ry="4.30" fill="#392a1f" opacity="1"/>
+<ellipse cx="12.00" cy="9.40" rx="3.50" ry="3.50" fill="#c3a47c" opacity="1"/>
+<ellipse cx="12.00" cy="9.40" rx="1.60" ry="1.60" fill="#917658" opacity="1"/>
 </svg>

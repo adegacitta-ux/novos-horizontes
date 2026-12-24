@@ -17,9 +17,10 @@ public partial class Main : Node
     /// <summary>Limite por quadro, para uma travada não virar um salto no tempo.</summary>
     private const int MaxMinutesPerFrame = 20;
 
-    private static readonly Color DayLight = Colors.White;
-    private static readonly Color RainLight = new(0.72f, 0.78f, 0.88f);
-    private static readonly Color NightLight = new(0.27f, 0.32f, 0.56f);
+    private static readonly Color DayLight = new(1f, 0.98f, 0.94f);
+    private static readonly Color RainLight = new(0.62f, 0.67f, 0.74f);
+    private static readonly Color LowSunLight = new(1f, 0.80f, 0.60f);
+    private static readonly Color NightLight = new(0.17f, 0.21f, 0.36f);
     private static readonly Color CursorNormal = new(1f, 0.95f, 0.7f);
     private static readonly Color CursorAllowed = new(0.5f, 1f, 0.55f);
     private static readonly Color CursorDenied = new(1f, 0.4f, 0.35f);
@@ -100,7 +101,13 @@ public partial class Main : Node
         _camera.Follow(_view.PositionOf(_colony.Founder), delta);
         var night = NightAt(_colony.Time);
         _weather.Refresh(_colony, _world, _speed == 0 ? 0 : delta);
-        _light.Color = DayLight.Lerp(RainLight, _weather.Strength).Lerp(NightLight, night);
+        var hour = _colony.Time.Hour + (_colony.Time.Minute / 60f);
+        var day = Mathf.Clamp(Mathf.InverseLerp(_colony.Rules.NightEndHour, _colony.Rules.NightStartHour, hour), 0f, 1f);
+        _view.SetLight(day, night, _weather.Strength);
+
+        // Sol baixo, de manhã cedo e no fim da tarde, deixa a luz dourada.
+        var lowSun = Mathf.Pow(Mathf.Abs((2f * day) - 1f), 3f) * 0.75f;
+        _light.Color = DayLight.Lerp(LowSunLight, lowSun).Lerp(RainLight, _weather.Strength).Lerp(NightLight, night);
         _campfire.Refresh(_colony.IsFireLit ? night : night * 0.12f, _weather.Snow, delta);
         _view.SetMarker(MarkerFor(Guide.Next(_colony)), delta);
         RefreshCell();

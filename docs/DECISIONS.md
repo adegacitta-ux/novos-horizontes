@@ -18,7 +18,11 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 | 2026-12-24 | As ferramentas são do grupo, uma pessoa por vez, e quebram com o uso. O grupo aprende a fabricá-las no dia 6; a bancada vem no dia 7. Peixe conta como comida | Entrada aos poucos e estoque simples; valores em `data/rules/survival.json` |
 | 2026-12-24 | A versão 0.5 traz machado, martelo, balde, cesto, vara e rede. Faca e lança ficam para a versão da caça; pá e serrote, para quando houver trabalho que os use | Nenhuma ferramenta entra sem utilidade |
 | 2026-12-24 | A cidade se expande em três fases: aproveitar a ilha, ocupar ilhas vizinhas e chegar ao continente | Escolha do Ronan |
-| 2026-12-24 | Arte em SVG, gerada por `tools/art/generate_sprites.py`; o terreno é pintado por shader | Continua nítida no zoom e é fácil de alterar; substitui os desenhos provisórios do Marco 0 |
+| 2026-12-24 | Os desenhos do mundo vêm de modelos 3D feitos por programa no Blender e gravados em PNG; só os ícones são SVG. O terreno é pintado por shader | O Ronan aprovou a amostra do visual adulto. Mantém o jogo em 2D, leve, com luz e proporções reais |
+| 2026-12-24 | O detalhe acompanha o zoom: de longe somem capim, frutas, suor e lascas; de perto surgem folhas caindo, fagulhas e a respiração no frio. O que está fora da tela não é desenhado | Pedido do Ronan, para poupar processamento. Com o mapa inteiro na tela, os desenhos enviados à placa de vídeo caíram de 1.228 para 393 |
+| 2026-12-24 | A silhueta das sombras usa a cor, e não a transparência, para guardar o quanto escurece | No modo de compatibilidade a transparência do grupo só tem quatro níveis, e as bordas saíam em degraus |
+| 2026-12-24 | Sete reclamações comuns em jogos parecidos são conferidas a cada versão, em `docs/AI_CONTEXT.md` | Pedido do Ronan |
+| 2026-12-24 | Entram no Marco 2 os avisos com antecedência, as metas de estoque, as promessas do fundador, os visitantes e as pessoas acompanhadas; no Marco 2B, o herdeiro com aptidões e relações próprias | O Ronan aprovou as seis sugestões da matriz de jogos de referência |
 | 2026-12-24 | A partida abre com o grupo chegando de barco | Escolha do Ronan |
 | 2026-12-24 | No Marco 1, a partida termina se o fundador morrer | Provisória: a sucessão só existe no Marco 2B |
 | 2026-12-24 | No Marco 1, o grupo consome do estoque comum à distância | Simplificação do protótipo; rever com a logística do Marco 2 |

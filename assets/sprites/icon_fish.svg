@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><defs><linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc7de"/><stop offset="1" stop-color="#dfeef2"/></linearGradient></defs>
-<path transform="translate(12 12)" d="M4.48 0.00 L11.20 -5.60 L9.63 0.00 L11.20 5.60 Z" fill="#4f86a3" stroke="#234a60" stroke-width="1.0080000000000002" stroke-linecap="round"/>
-<path transform="translate(12 12)" d="M-10.08 0.45 C-5.60 -7.39 2.24 -6.72 6.72 0.00 C2.24 6.27 -5.60 6.50 -10.08 0.45 Z" fill="url(#g0)" stroke="#234a60" stroke-width="1.2320000000000002" stroke-linecap="round"/>
-<ellipse cx="6.40" cy="10.88" rx="1.23" ry="1.23" fill="#16303d" opacity="1"/>
-<path transform="translate(12 12)" d="M-2.69 -3.36 C-1.12 -1.12 -1.12 1.12 -2.69 3.81" fill="none" stroke="#4f86a3" stroke-width="1.0080000000000002" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><defs><linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#80a9ba"/><stop offset="1" stop-color="#bbcfd5"/></linearGradient></defs>
+<path transform="translate(12 12)" d="M4.48 0.00 L11.20 -5.60 L9.63 0.00 L11.20 5.60 Z" fill="#546e7c" stroke="#2a3c47" stroke-width="1.0080000000000002" stroke-linecap="round"/>
+<path transform="translate(12 12)" d="M-10.08 0.45 C-5.60 -7.39 2.24 -6.72 6.72 0.00 C2.24 6.27 -5.60 6.50 -10.08 0.45 Z" fill="url(#g0)" stroke="#2a3c47" stroke-width="1.2320000000000002" stroke-linecap="round"/>
+<ellipse cx="6.40" cy="10.88" rx="1.23" ry="1.23" fill="#1a272d" opacity="1"/>
+<path transform="translate(12 12)" d="M-2.69 -3.36 C-1.12 -1.12 -1.12 1.12 -2.69 3.81" fill="none" stroke="#546e7c" stroke-width="1.0080000000000002" stroke-linecap="round"/>
 </svg>

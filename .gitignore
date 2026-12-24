@@ -9,3 +9,4 @@ build/
 TestResults/
 *.user
 *.tmp
+__pycache__/

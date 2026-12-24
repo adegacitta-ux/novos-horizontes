@@ -12,6 +12,15 @@
 
 [ext_resource type="Script" path="res://src/Presentation/Audio/Soundscape.cs" id="9"]
 
+[ext_resource type="Shader" path="res://assets/shaders/shadow_group.gdshader" id="10"]
+[ext_resource type="Shader" path="res://assets/shaders/shadow_shape.gdshader" id="11"]
+
+[sub_resource type="ShaderMaterial" id="shadow_group"]
+shader = ExtResource("10")
+
+[sub_resource type="ShaderMaterial" id="shadow_shape"]
+shader = ExtResource("11")
+
 [sub_resource type="ShaderMaterial" id="rain"]
 shader = ExtResource("8")
 
@@ -21,6 +30,14 @@ script = ExtResource("1")
 [node name="Light" type="CanvasModulate" parent="."]
 
 [node name="World" parent="." instance=ExtResource("2")]
+
+[node name="Shadows" type="CanvasGroup" parent="."]
+material = SubResource("shadow_group")
+fit_margin = 200.0
+clear_margin = 200.0
+
+[node name="Shapes" type="Node2D" parent="Shadows"]
+material = SubResource("shadow_shape")
 
 [node name="Colony" type="Node2D" parent="."]
 script = ExtResource("4")

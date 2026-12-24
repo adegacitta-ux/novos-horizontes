@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><defs></defs>
-<polyline points="2.00,22.00 9.00,15.00" fill="none" stroke="#4e3018" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<polyline points="2.00,22.00 9.00,15.00" fill="none" stroke="#d9a765" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<ellipse cx="15.00" cy="9.00" rx="7.60" ry="7.60" fill="#4e3018" opacity="1"/>
-<ellipse cx="15.00" cy="9.00" rx="6.20" ry="6.20" fill="#2f5568" opacity="1"/>
-<polyline points="11.60,3.82 11.60,14.18" fill="none" stroke="#e8f1f5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<polyline points="9.82,5.60 20.18,5.60" fill="none" stroke="#e8f1f5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<polyline points="15.00,2.80 15.00,15.20" fill="none" stroke="#e8f1f5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<polyline points="8.80,9.00 21.20,9.00" fill="none" stroke="#e8f1f5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<polyline points="18.40,3.82 18.40,14.18" fill="none" stroke="#e8f1f5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<polyline points="9.82,12.40 20.18,12.40" fill="none" stroke="#e8f1f5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="2.00,22.00 9.00,15.00" fill="none" stroke="#392a1f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="2.00,22.00 9.00,15.00" fill="none" stroke="#b08e61" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<ellipse cx="15.00" cy="9.00" rx="7.60" ry="7.60" fill="#392a1f" opacity="1"/>
+<ellipse cx="15.00" cy="9.00" rx="6.20" ry="6.20" fill="#33454e" opacity="1"/>
+<polyline points="11.60,3.82 11.60,14.18" fill="none" stroke="#c2d1d8" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="9.82,5.60 20.18,5.60" fill="none" stroke="#c2d1d8" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="15.00,2.80 15.00,15.20" fill="none" stroke="#c2d1d8" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="8.80,9.00 21.20,9.00" fill="none" stroke="#c2d1d8" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="18.40,3.82 18.40,14.18" fill="none" stroke="#c2d1d8" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="9.82,12.40 20.18,12.40" fill="none" stroke="#c2d1d8" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
 </svg>
