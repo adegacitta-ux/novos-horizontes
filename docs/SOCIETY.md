@@ -24,6 +24,14 @@ Empresa é entidade separada dos proprietários. Participações societárias ex
 ## Autonomia
 Habitantes tomam decisões dentro de objetivos e restrições. Registrar fatores principais: renda, necessidade, oportunidade, relação e política local.
 
+## Ideias a explorar
+Exemplos de direção, não requisitos fechados:
+- **Pessoas:** história própria, preferências, condição financeira e objetivos pessoais.
+- **Famílias:** necessidades próprias, mudança de bairro, árvore genealógica e história ao longo das gerações.
+- **Dinastias:** patrimônio, empresas, reputação, influência econômica e política, casamentos entre famílias e disputas de sucessão.
+- **Papel do jogador:** o mundo age sozinho; ele influencia por políticas, incentivos, oportunidades e decisões econômicas, sem controlar cada relação ou empresa.
+- **História emergente:** o passado do mundo nasce das interações, e o jogador pode perder o poder que construiu.
+
 ## MVP
 Implementar apenas identidade/idade simplificadas, necessidades básicas, profissão/atribuição de trabalho, grupos domésticos mínimos quando necessários e crescimento populacional controlado. Romance, descendentes, genealogia profunda, herança e dinastias ficam para fases posteriores.
 

@@ -1,5 +1,7 @@
 # Ciência, tecnologia e infraestrutura
 
+> As etapas, listas e tabelas deste documento são exemplos a explorar, não requisitos fechados.
+
 ## Princípio
 Tecnologias respondem a necessidades, problemas ou oportunidades. Descobrir não instala automaticamente: é preciso financiar, construir, operar e manter.
 
