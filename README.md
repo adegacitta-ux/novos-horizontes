@@ -46,12 +46,18 @@ Requisitos: [Godot 4.8 .NET](https://godotengine.org/download) e [SDK do .NET 10
 
 Os desenhos são SVGs gerados por `python3 tools/art/generate_sprites.py`. Depois de criar um desenho novo, abra o projeto no Godot e importe o arquivo com escala 4 e mipmaps, como os outros.
 
+## Diretrizes de design aprovadas
+- **Autonomia orientada:** habitantes e empresas tomam decisões próprias; o jogador influencia por políticas, incentivos, oportunidades e decisões econômicas, sem microgerenciar cada pessoa.
+- **Legado entre gerações:** crianças crescem, recebem educação, escolhem trajetórias e podem assumir negócios e patrimônio familiar; famílias e sucessões são parte central da experiência de longo prazo.
+- **Dificuldade equilibrada:** decisões têm consequências perceptíveis e persistentes, mas o jogo oferece informação, alternativas e caminhos de recuperação. Erros podem gerar crises sem tornar a partida irrecuperável por padrão.
+
 ## Princípios
 - Sistemas conectados: decisões em um sistema afetam outros.
 - Separar simulação, apresentação e persistência.
 - Escala progressiva: validar o núcleo antes de ampliar.
 - Consequências legíveis e explicáveis.
-- Habitantes e empresas têm autonomia dentro de regras compreensíveis.
+- Habitantes e empresas têm autonomia dentro de regras compreensíveis; o jogador orienta o contexto, não dita cada ação.
+- Consequências são legíveis, proporcionais e recuperáveis por planejamento, investimento e mudança de prioridades.
 - Usar níveis de detalhe e agregação para escalar população.
 - Não construir conteúdo em massa antes de validar o ciclo central.
 
@@ -69,4 +75,4 @@ Os desenhos são SVGs gerados por `python3 tools/art/generate_sprites.py`. Depoi
 Reúne os Marcos 1 e 2 do [roadmap](docs/ROADMAP.md): uma ilha pequena, grupo inicial de sobreviventes, recursos limitados, construção básica, necessidades de comida/água/abrigo, atribuição de trabalho, produção/consumo simples, crescimento populacional controlado e salvamento/carregamento.
 
 ## Fora do primeiro protótipo
-Diplomacia complexa, árvores genealógicas profundas, casamentos e heranças completas, fusões empresariais, guerras em grande escala, milhares de agentes individuais, multiplayer e modding público. Esses sistemas devem ser considerados na arquitetura, mas não implementados antes de validar o núcleo.
+Diplomacia complexa, árvores genealógicas profundas, heranças completas e sucessões empresariais avançadas, fusões empresariais, guerras em grande escala, milhares de agentes individuais, multiplayer e modding público. Esses sistemas devem ser considerados na arquitetura, mas não implementados antes de validar o núcleo.
