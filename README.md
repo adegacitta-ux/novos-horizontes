@@ -15,12 +15,23 @@ A identidade do jogo está na simulação de uma **sociedade viva**: pessoas tê
 
 ## Direção inicial
 - Plataforma: PC, Windows como alvo prioritário.
-- Visual: 2D isométrico, a validar com protótipo.
-- Engine: Godot 4.x .NET.
-- Linguagem principal sugerida: C# para simulação e sistemas de domínio.
+- Visual: 2D isométrico; primeiro protótipo no Marco 0, em validação.
+- Engine: Godot 4.8 .NET.
+- Linguagem principal: C# (.NET 10) para simulação e sistemas de domínio.
 - GDScript: cenas, integração e protótipos quando simplificar o trabalho.
 - Salvamentos locais versionados.
 - Arte: 2D legível, modular e escalável; pixel art ainda é decisão aberta.
+
+## Como executar
+Requisitos: [Godot 4.8 .NET](https://godotengine.org/download) e [SDK do .NET 10](https://dotnet.microsoft.com/download).
+
+1. Abra a pasta do repositório no Godot e pressione F5.
+2. Para rodar os testes: `dotnet test`.
+3. Para gerar a versão Windows: instale os modelos de exportação do Godot, crie a pasta `build/windows` e rode `godot --headless --export-release Windows`.
+
+Controles: WASD, setas ou arrastar com o botão do meio movem a câmera; a roda do mouse, + e - controlam o zoom.
+
+**Estado atual:** Marco 0 do [roadmap](docs/ROADMAP.md). Há um mapa isométrico de protótipo com câmera, sem mecânicas de jogo.
 
 ## Princípios
 - Sistemas conectados: decisões em um sistema afetam outros.

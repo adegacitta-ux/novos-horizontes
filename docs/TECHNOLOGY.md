@@ -26,5 +26,5 @@ Escolas e centros de formação aumentam habilidades. Universidades e laboratór
 ## Difusão
 Tecnologias circulam por comércio, acordos, migração de profissionais, pesquisa conjunta ou imitação.
 
-## MVP
-Implementar uma única cadeia simples, como captação e distribuição de água, para validar pesquisa → produção → construção → manutenção.
+## Primeira implementação (Marco 4)
+Pesquisa fica fora do MVP. No Marco 4, implementar uma única cadeia simples, como captação e distribuição de água, para validar pesquisa → produção → construção → manutenção.

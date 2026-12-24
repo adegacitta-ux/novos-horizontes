@@ -23,4 +23,4 @@ Outras cidades possuem oferta, procura, preços, capacidade produtiva e necessid
 Produção, consumo, estoques, emprego, desemprego, salários, preços, receita tributária, gastos, dívida, balança comercial e concentração econômica.
 
 ## MVP
-Recursos, produção, consumo, estoque, trabalhadores e orçamento simples. Adiar mercado financeiro e cadeias internacionais complexas.
+Recursos, produção, consumo, estoque e trabalhadores. Orçamento, receitas e custos entram no Marco 3. Adiar mercado financeiro e cadeias internacionais complexas.

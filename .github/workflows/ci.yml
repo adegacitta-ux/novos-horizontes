@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build
+      - name: Testes de domínio
+        run: dotnet test --no-build
+      - name: Instalar Godot
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$GODOT_URL/Godot_v4.8-stable_mono_linux_x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Abrir o jogo
+        run: |
+          "$GODOT" --headless --import
+          tools/smoke_test.sh "$GODOT" --path .

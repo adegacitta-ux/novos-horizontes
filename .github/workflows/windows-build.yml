@@ -1,0 +1,56 @@
+name: Build Windows
+
+# Separado do CI porque baixa mais de 1 GB de modelos de exportação.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - .github/workflows/windows-build.yml
+      - export_presets.cfg
+      - project.godot
+      - "**/*.csproj"
+
+permissions:
+  contents: read
+
+env:
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  export:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Instalar Godot e modelos de exportação
+        run: |
+          tmp="$(cygpath -u "$RUNNER_TEMP")"
+          templates="$(cygpath -u "$APPDATA")/Godot/export_templates/4.8.stable.mono"
+          curl -fsSL -o "$tmp/godot.zip" "$GODOT_URL/Godot_v4.8-stable_mono_win64.zip"
+          curl -fsSL -o "$tmp/templates.zip" "$GODOT_URL/Godot_v4.8-stable_mono_export_templates.tpz"
+          unzip -q "$tmp/godot.zip" -d "$tmp"
+          mkdir -p "$templates"
+          unzip -qj "$tmp/templates.zip" templates/version.txt 'templates/windows_release_x86_64*' -d "$templates"
+          echo "GODOT=$tmp/Godot_v4.8-stable_mono_win64/Godot_v4.8-stable_mono_win64_console.exe" >> "$GITHUB_ENV"
+      - name: Exportar
+        run: |
+          mkdir -p build/windows
+          dotnet build
+          "$GODOT" --headless --import
+          "$GODOT" --headless --export-release Windows
+      - name: Abrir o jogo exportado
+        run: tools/smoke_test.sh build/windows/NovosHorizontes.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NovosHorizontes-windows
+          path: build/windows
+          retention-days: 14

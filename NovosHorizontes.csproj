@@ -1,0 +1,15 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>NovosHorizontes</RootNamespace>
+    <Nullable>enable</Nullable>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- O domínio e os testes têm projetos próprios; o Godot não deve compilá-los de novo. -->
+  <ItemGroup>
+    <Compile Remove="src/Domain/**;tests/**;build/**" />
+    <ProjectReference Include="src/Domain/NovosHorizontes.Domain.csproj" />
+  </ItemGroup>
+</Project>

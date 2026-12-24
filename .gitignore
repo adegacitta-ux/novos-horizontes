@@ -1,0 +1,11 @@
+.godot/
+.mono/
+.vs/
+.vscode/
+.idea/
+bin/
+obj/
+build/
+TestResults/
+*.user
+*.tmp
