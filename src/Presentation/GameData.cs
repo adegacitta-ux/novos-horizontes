@@ -40,7 +40,7 @@ public sealed class GameData
             throw new System.FormatException($"A partida salva é de outro cenário: {snapshot.ScenarioId}.");
         }
 
-        return Colony.FromSnapshot(_rules, Map, snapshot);
+        return Colony.FromSnapshot(_rules, Map, snapshot, _scenario);
     }
 
     private static string ReadText(string path)

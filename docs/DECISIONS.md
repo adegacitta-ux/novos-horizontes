@@ -6,6 +6,8 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-24 | As ferramentas são do grupo, uma pessoa por vez, e quebram com o uso. O grupo aprende a fabricá-las no dia 6; a bancada vem no dia 7. Peixe conta como comida | Entrada aos poucos e estoque simples; valores em `data/rules/survival.json` |
+| 2026-12-24 | A versão 0.5 traz machado, martelo, balde, cesto, vara e rede. Faca e lança ficam para a versão da caça; pá e serrote, para quando houver trabalho que os use | Nenhuma ferramenta entra sem utilidade |
 | 2026-12-24 | A cidade se expande em três fases: aproveitar a ilha, ocupar ilhas vizinhas e chegar ao continente | Escolha do Ronan |
 | 2026-12-24 | Arte em SVG, gerada por `tools/art/generate_sprites.py`; o terreno é pintado por shader | Continua nítida no zoom e é fácil de alterar; substitui os desenhos provisórios do Marco 0 |
 | 2026-12-24 | A partida abre com o grupo chegando de barco | Escolha do Ronan |

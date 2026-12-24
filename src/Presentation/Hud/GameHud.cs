@@ -37,6 +37,9 @@ public partial class GameHud : Control
         CustomMinimumSize = new Vector2(560, 0),
     };
     private readonly HBoxContainer _dialogButtons = new() { Alignment = BoxContainer.AlignmentMode.Center };
+    private readonly Button _tools = CreateButton("Ferramentas", toggle: true);
+    private readonly ToolPanel _toolPanel = new();
+    private PanelContainer _toolFrame = null!;
     private readonly Button _demolish = CreateButton("Demolir", toggle: true);
     private PanelContainer _toastPanel = null!;
     private Control _dialog = null!;
@@ -50,6 +53,8 @@ public partial class GameHud : Control
     public event Action<int>? SpeedChosen;
 
     public event Action<BuildingKind>? BuildChosen;
+
+    public event Action<ToolKind>? CraftChosen;
 
     public event Action? DemolishChosen;
 
@@ -96,6 +101,7 @@ public partial class GameHud : Control
             _people.AddChild(row);
         }
 
+        _tools.ButtonPressed = false;
         _lastEvent = colony.Events.LastOrDefault();
         _toastLeft = 0;
         CloseDialog();
@@ -160,6 +166,7 @@ public partial class GameHud : Control
     {
         ResourceKind.Food => colony.IsNeedKnown(NeedKind.Food),
         ResourceKind.Wood => colony.IsAvailable(Assignment.Wood) || colony.Stock[resource] > 0,
+        ResourceKind.Stone => colony.IsAvailable(Assignment.Stone) || colony.Stock[resource] > 0,
         _ => true,
     };
 
@@ -181,17 +188,31 @@ public partial class GameHud : Control
     {
         foreach (var (kind, button) in _buildButtons)
         {
-            var cost = colony.Rules.Buildings[kind].WoodCost;
-            var missing = cost - colony.Stock[ResourceKind.Wood];
+            var rule = colony.Rules.Buildings[kind];
+            var missing = Texts.Cost(
+                rule.WoodCost - colony.Stock[ResourceKind.Wood], rule.StoneCost - colony.Stock[ResourceKind.Stone]);
             button.Visible = colony.IsAvailable(kind) && !HasBuilt(colony, kind);
-            button.Text = $"{(kind == BuildingKind.Tent ? "Sua barraca" : "Armazém central")} ({cost} madeira{(missing > 0 ? $", faltam {missing}" : "")})";
-            button.Disabled = colony.Stock[ResourceKind.Wood] < cost && placing != kind;
+            var name = kind switch
+            {
+                BuildingKind.Tent => "Sua barraca",
+                BuildingKind.Storehouse => "Armazém central",
+                _ => Texts.Name(kind),
+            };
+            button.Text = $"{name} ({Texts.Cost(rule.WoodCost, rule.StoneCost)}{(missing != "" ? $"; faltam {missing}" : "")})";
+            button.Disabled = missing != "" && placing != kind;
             button.SetPressedNoSignal(placing == kind);
         }
 
         _demolish.Visible = colony.Buildings.Count > 0;
         _demolish.SetPressedNoSignal(demolishing);
-        _buildBar.Visible = _demolish.Visible || _buildButtons.Values.Any(b => b.Visible);
+        _tools.Visible = colony.IsCraftingKnown;
+        _toolFrame.Visible = _tools.Visible && _tools.ButtonPressed;
+        if (_toolFrame.Visible)
+        {
+            _toolPanel.Refresh(colony);
+        }
+
+        _buildBar.Visible = _tools.Visible || _demolish.Visible || _buildButtons.Values.Any(b => b.Visible);
     }
 
     private void RefreshGuide(Objective? objective, double delta)
@@ -208,9 +229,19 @@ public partial class GameHud : Control
         foreach (var (kind, button) in _buildButtons)
         {
             var isNext = (kind, objective?.Kind) is
-                (BuildingKind.Tent, ObjectiveKind.PlaceTent) or (BuildingKind.Storehouse, ObjectiveKind.PlaceWarehouse);
+                (BuildingKind.Tent, ObjectiveKind.PlaceTent) or (BuildingKind.Storehouse, ObjectiveKind.PlaceWarehouse)
+                or (BuildingKind.Workbench, ObjectiveKind.PlaceWorkbench);
             button.Modulate = isNext ? new Color(glow, glow, glow) : Colors.White;
         }
+
+        ToolKind? nextTool = objective?.Kind switch
+        {
+            ObjectiveKind.CraftAxe => ToolKind.Axe,
+            ObjectiveKind.CraftRod => ToolKind.FishingRod,
+            _ => null,
+        };
+        _tools.Modulate = nextTool is not null && !_tools.ButtonPressed ? new Color(glow, glow, glow) : Colors.White;
+        _toolPanel.Highlight(nextTool, new Color(glow, glow, glow));
     }
 
     private void RefreshReports(Colony colony)
@@ -331,6 +362,9 @@ public partial class GameHud : Control
             _buildBar.AddChild(button);
         }
 
+        SetIcon(_tools, "axe");
+        _buildBar.AddChild(_tools);
+        _toolPanel.CraftChosen += kind => CraftChosen?.Invoke(kind);
         SetIcon(_demolish, "demolish");
         _demolish.Pressed += () => DemolishChosen?.Invoke();
         _buildBar.AddChild(_demolish);
@@ -349,6 +383,11 @@ public partial class GameHud : Control
         AddChild(column);
         column.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         column.OffsetBottom = -10;
+        _toolFrame = CreatePanel();
+        _toolFrame.AddChild(_toolPanel);
+        _toolFrame.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        _toolFrame.Visible = false;
+        column.AddChild(_toolFrame);
         column.AddChild(panel);
         _panels.Add(panel);
     }
@@ -430,7 +469,7 @@ public partial class GameHud : Control
     }
 
     /// <summary>Sem foco, para o Espaço pausar o jogo em vez de repetir o último botão.</summary>
-    private static Button CreateButton(string text, bool toggle = false)
+    internal static Button CreateButton(string text, bool toggle = false)
     {
         var button = new Button { Text = text, ToggleMode = toggle, FocusMode = FocusModeEnum.None };
         button.AddThemeStyleboxOverride("normal", CreateButtonStyle(new Color("2c3a45")));
@@ -441,10 +480,12 @@ public partial class GameHud : Control
         return button;
     }
 
-    private static void SetIcon(Button button, string icon)
+    private static void SetIcon(Button button, string icon) => SetIcon(button, Sprites.Icon(icon), IconSize);
+
+    internal static void SetIcon(Button button, Texture2D icon, int size)
     {
-        button.Icon = Sprites.Icon(icon);
-        button.AddThemeConstantOverride("icon_max_width", IconSize);
+        button.Icon = icon;
+        button.AddThemeConstantOverride("icon_max_width", size);
         button.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
     }
 

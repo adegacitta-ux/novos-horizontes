@@ -64,6 +64,7 @@ public partial class Main : Node
 
         _hud.SpeedChosen += SetSpeed;
         _hud.BuildChosen += kind => SelectTool(_placing == kind ? null : kind, demolish: false);
+        _hud.CraftChosen += kind => Report(_colony.Craft(kind));
         _hud.DemolishChosen += () => SelectTool(null, !_demolishing);
         _hud.AssignmentChosen += (id, assignment) => Report(_colony.Assign(id, assignment));
         _hud.SaveChosen += Save;
@@ -290,6 +291,10 @@ public partial class Main : Node
                 SelectTool(null, demolish: false);
             }
         }
+        else if (_colony.CraftJobs.Count > 0 && cell == _colony.CraftPosition && _colony.Founder.Cargo is null)
+        {
+            Report(_colony.CraftWithFounder());
+        }
         else if (_colony.BuildingAt(cell) is { } building)
         {
             Report(_colony.UseBuildingWithFounder(building.Id));
@@ -357,10 +362,16 @@ public partial class Main : Node
     {
         ObjectiveKind.GetWater => Above(NearestLakeCenter(), 4),
         ObjectiveKind.GetFood or ObjectiveKind.StoreFoodForWinter => Above(NearestNode(NodeKind.BerryBush), 30),
-        ObjectiveKind.WoodForTent or ObjectiveKind.WoodForWarehouse => Above(NearestNode(NodeKind.Tree), 66),
+        ObjectiveKind.WoodForTent or ObjectiveKind.WoodForWarehouse or ObjectiveKind.WoodForWorkbench =>
+             Above(NearestNode(NodeKind.Tree), 66),
         ObjectiveKind.FinishTent or ObjectiveKind.WarmUp => Above(_colony.TentOf(_colony.Founder)?.Position, 68),
         ObjectiveKind.FinishWarehouse => Above(
             _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Storehouse)?.Position, 108),
+        ObjectiveKind.GetStone or ObjectiveKind.StoneForWorkbench => Above(NearestNode(NodeKind.Boulder), 56),
+        ObjectiveKind.FinishWorkbench => Above(
+            _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Workbench)?.Position, 58),
+        ObjectiveKind.FinishCraft => Above(_colony.CraftPosition, 58),
+        ObjectiveKind.GoFishing => Above(NearestNode(NodeKind.FishSpot), 20),
         _ => null,
     };
 

@@ -25,6 +25,13 @@ public sealed record ColonySnapshot
 
     public required IReadOnlyList<BuildingSnapshot> Buildings { get; init; }
 
+    /// <summary>Nulo em saves anteriores às ferramentas: o grupo recebe as do barco.</summary>
+    public IReadOnlyList<ToolSnapshot>? Tools { get; init; }
+
+    public IReadOnlyList<CraftJobSnapshot> CraftJobs { get; init; } = [];
+
+    public int NextToolId { get; init; } = 1;
+
     public required IReadOnlyList<GameEvent> Events { get; init; }
 }
 
@@ -67,6 +74,10 @@ public sealed record PersonSnapshot
 
     public GridPosition? PathTarget { get; init; }
 }
+
+public sealed record ToolSnapshot(int Id, ToolKind Kind, int UsesLeft, int? HolderId = null);
+
+public sealed record CraftJobSnapshot(int Id, ToolKind Kind, int WorkDone);
 
 public sealed record NodeSnapshot(int Id, NodeKind Kind, GridPosition Position, int Amount, int RegrowProgress);
 

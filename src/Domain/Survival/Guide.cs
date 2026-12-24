@@ -14,6 +14,15 @@ public enum ObjectiveKind
     FinishWarehouse,
     WarmUp,
     StoreFoodForWinter,
+    GetStone,
+    CraftAxe,
+    FinishCraft,
+    WoodForWorkbench,
+    StoneForWorkbench,
+    PlaceWorkbench,
+    FinishWorkbench,
+    CraftRod,
+    GoFishing,
 }
 
 /// <summary>Próximo passo sugerido, com o andamento quando ele é uma quantidade.</summary>
@@ -67,15 +76,76 @@ public static class Guide
                 ObjectiveKind.WoodForWarehouse, ObjectiveKind.PlaceWarehouse, ObjectiveKind.FinishWarehouse);
         }
 
+        if (colony.IsCraftingKnown && NextTool(colony) is { } step)
+        {
+            return step;
+        }
+
         var food = colony.Stock[ResourceKind.Food];
         return colony.Season == Season.Autumn && food < colony.WinterFoodTarget
             ? new Objective(ObjectiveKind.StoreFoodForWinter, food, colony.WinterFoodTarget)
             : null;
     }
 
+    /// <summary>Do machado novo à pescaria, passando pela bancada.</summary>
+    private static Objective? NextTool(Colony colony)
+    {
+        if (colony.CraftJobs.Count > 0)
+        {
+            var job = colony.CraftJobs[0];
+            return new Objective(ObjectiveKind.FinishCraft, job.WorkDone, colony.Rules.Tools[job.Kind].WorkMinutes);
+        }
+
+        if (colony.Tools.All(t => t.Kind != ToolKind.Axe))
+        {
+            return ForTool(colony, ToolKind.Axe, ObjectiveKind.CraftAxe);
+        }
+
+        if (!colony.HasWorkbench)
+        {
+            if (!colony.IsAvailable(BuildingKind.Workbench))
+            {
+                return null;
+            }
+
+            var rule = colony.Rules.Buildings[BuildingKind.Workbench];
+            var stone = colony.Stock[ResourceKind.Stone];
+            var site = colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Workbench);
+            return site is null && stone < rule.StoneCost
+                ? new Objective(ObjectiveKind.StoneForWorkbench, stone, rule.StoneCost)
+                : ForBuilding(
+                    colony, BuildingKind.Workbench, site,
+                    ObjectiveKind.WoodForWorkbench, ObjectiveKind.PlaceWorkbench, ObjectiveKind.FinishWorkbench);
+        }
+
+        // Pescar deixa de ser novidade quando a primeira vara é usada; daí em diante o jogador decide.
+        var fishing = colony.Tools.Where(t => colony.Rules.Tools[t.Kind].Node == NodeKind.FishSpot).ToList();
+        if (fishing.Count == 0)
+        {
+            return colony.Events.Any(e => e is { Kind: EventKind.ToolBroke, Tool: ToolKind.FishingRod or ToolKind.Net })
+                ? null
+                : ForTool(colony, ToolKind.FishingRod, ObjectiveKind.CraftRod);
+        }
+
+        return fishing.All(t => t.UsesLeft == colony.Rules.Tools[t.Kind].Uses && t.HolderId is null)
+            && colony.People.All(p => p.Assignment != Assignment.Fish)
+                ? new Objective(ObjectiveKind.GoFishing)
+                : null;
+    }
+
+    private static Objective ForTool(Colony colony, ToolKind kind, ObjectiveKind craft)
+    {
+        var rule = colony.Rules.Tools[kind];
+        var stone = colony.Stock[ResourceKind.Stone];
+        return stone < rule.StoneCost
+            ? new Objective(ObjectiveKind.GetStone, stone, rule.StoneCost)
+            : new Objective(craft);
+    }
+
     /// <summary>Alguém já cuida do recurso, ou há o bastante para não ser urgente.</summary>
     private static bool IsSupplied(Colony colony, NeedKind need, ResourceKind resource, Assignment assignment) =>
-        colony.People.Any(p => p.IsAlive && p.Assignment == assignment)
+        colony.People.Any(p => p.IsAlive
+            && (p.Assignment == assignment || (resource == ResourceKind.Food && p.Assignment == Assignment.Fish)))
         || colony.Stock[resource] >= colony.StorageCapacity / 2
         || (colony.Founder.Order is { Kind: OrderKind.Gather } order
             && colony.Nodes.Any(n => n.Id == order.TargetId && colony.Rules.Nodes[n.Kind].Resource == resource)

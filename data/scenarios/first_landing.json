@@ -10,6 +10,7 @@
     "shore": { "x": 17, "y": 33 }
   },
   "stock": { "Water": 12, "Food": 12, "Wood": 0 },
+  "tools": [ { "kind": "Axe", "uses": 80 } ],
   "people": [
     { "name": "Fundador", "age": 32 },
     { "name": "Ana", "age": 27 },
@@ -32,6 +33,11 @@
     { "kind": "BerryBush", "position": { "x": 24, "y": 28 } },
     { "kind": "BerryBush", "position": { "x": 18, "y": 30 } },
     { "kind": "BerryBush", "position": { "x": 28, "y": 25 } },
-    { "kind": "BerryBush", "position": { "x": 18, "y": 26 } }
+    { "kind": "BerryBush", "position": { "x": 18, "y": 26 } },
+    { "kind": "FishSpot", "position": { "x": 20, "y": 34 } },
+    { "kind": "FishSpot", "position": { "x": 25, "y": 31 } },
+    { "kind": "FishSpot", "position": { "x": 12, "y": 33 } },
+    { "kind": "FishSpot", "position": { "x": 5, "y": 21 } },
+    { "kind": "FishSpot", "position": { "x": 29, "y": 29 } }
   ]
 }

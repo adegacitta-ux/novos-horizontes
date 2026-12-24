@@ -21,7 +21,8 @@ public partial class ColonyView : Node2D
     private const int AxeFrame = 5;
     private const int ReachFrame = 7;
     private const int SitFrame = 8;
-    private const int FramesPerSide = 9;
+    private const int FishFrame = 9;
+    private const int FramesPerSide = 11;
 
     /// <summary>Onde cada ajudante fica em volta de uma obra, para todos aparecerem trabalhando.</summary>
     private static readonly Vector2[] BuilderSpots = [new(-36, 12), new(36, 12), new(-14, 25), new(16, 25)];
@@ -54,7 +55,7 @@ public partial class ColonyView : Node2D
         _rocks =
         [
             .. colony.Map.Positions()
-                .Where(p => colony.Map.GetTerrain(p) == TerrainType.Rock)
+                .Where(p => colony.Map.GetTerrain(p) == TerrainType.Rock && colony.NodeAt(p) is null)
                 .Select(p => (Cell: p, Roll: Sprites.Vary(p.X, p.Y, 1, 10)))
                 .Where(r => r.Roll < 8)
                 .Select(r => (
@@ -118,7 +119,12 @@ public partial class ColonyView : Node2D
 
         foreach (var node in _colony.Nodes.Where(n => n.Kind != NodeKind.FreshWater))
         {
-            var at = _toWorld(node.Position) + Jitter(node.Position, node.Kind == NodeKind.Tree ? 9 : 0);
+            var at = _toWorld(node.Position) + Jitter(node.Position, node.Kind switch
+            {
+                NodeKind.Tree => 9,
+                NodeKind.Boulder => 5,
+                _ => 0,
+            });
             items.Add((at.Y, () => DrawNode(node, at)));
         }
 
@@ -132,6 +138,11 @@ public partial class ColonyView : Node2D
         {
             var camp = _toWorld(_colony.Camp);
             items.Add((camp.Y, () => DrawSprite($"fire_{(int)(_clock * 7) % 3}", camp)));
+            if (_colony.CraftPosition == _colony.Camp)
+            {
+                items.Add((camp.Y + 40f, () => DrawCraft(camp)));
+            }
+
             AddStoredGoods(items);
         }
 
@@ -201,14 +212,20 @@ public partial class ColonyView : Node2D
         }
 
         var fromTarget = _toWorld(target) - _toWorld(person.Position);
-        if (person.Order!.Kind == OrderKind.Build)
+        if (person.Order!.Kind is OrderKind.Build or OrderKind.Craft)
         {
             return fromTarget + BuilderSpots[index];
         }
 
-        return _colony!.NodeAt(target)?.Kind == NodeKind.FreshWater
-            ? fromTarget * 0.8f
-            : fromTarget + new Vector2(fromTarget.X > 0 ? -22 : 22, 7);
+        return _colony!.NodeAt(target)?.Kind switch
+        {
+            NodeKind.FreshWater => fromTarget * 0.8f,
+
+            // Quem pesca fica na areia, de frente para o mar.
+            NodeKind.FishSpot => (fromTarget * 0.15f) + new Vector2(index % 2 == 0 ? -15 : 15, 0),
+            NodeKind.Boulder => fromTarget + new Vector2(fromTarget.X > 0 ? -34 : 34, 9),
+            _ => fromTarget + new Vector2(fromTarget.X > 0 ? -22 : 22, 7),
+        };
     }
 
     /// <summary>A obra ou a fonte em que a pessoa já está trabalhando; nulo se ela anda ou descansa.</summary>
@@ -224,13 +241,14 @@ public partial class ColonyView : Node2D
         {
             OrderKind.Build => _colony!.Buildings.FirstOrDefault(b => b.Id == order.TargetId)?.Position,
             OrderKind.Gather => _colony!.Nodes.FirstOrDefault(n => n.Id == order.TargetId)?.Position,
+            OrderKind.Craft => _colony!.CraftPosition,
             _ => null,
         };
         return target is { } cell && person.Position.DistanceTo(cell) <= 1 ? cell : null;
     }
 
     private static string SpriteFor(BuildingKind kind, int? ownerId) =>
-        kind == BuildingKind.Tent ? $"tent_{((ownerId ?? 1) - 1) % PeopleRows}" : "storehouse";
+        kind == BuildingKind.Tent ? $"tent_{((ownerId ?? 1) - 1) % PeopleRows}" : kind.ToString().ToLowerInvariant();
 
     private float StepProgress(Person person, GridPosition target) => Mathf.Clamp(
         (person.StepElapsed + _minuteFraction) / _colony!.StepMinutes(person.Position, target), 0f, 1f);
@@ -256,6 +274,7 @@ public partial class ColonyView : Node2D
             (ResourceKind.Water, "barrel", isWarehouse ? new Vector2(-34, 9) : new Vector2(-48, 2)),
             (ResourceKind.Food, "basket", isWarehouse ? new Vector2(-6, 23) : new Vector2(-40, 20)),
             (ResourceKind.Wood, "logs", isWarehouse ? new Vector2(36, 10) : new Vector2(46, 0)),
+            (ResourceKind.Stone, "stones", isWarehouse ? new Vector2(18, 24) : new Vector2(38, 21)),
         })
         {
             var amount = _colony.Stock[resource];
@@ -290,6 +309,20 @@ public partial class ColonyView : Node2D
             return;
         }
 
+        if (node.Kind == NodeKind.FishSpot)
+        {
+            DrawShoal(node, at);
+            return;
+        }
+
+        if (node.Kind == NodeKind.Boulder)
+        {
+            // A rocha diminui conforme a pedra é retirada, até sobrar cascalho.
+            var left = (float)node.Amount / _colony!.Rules.Nodes[node.Kind].Capacity;
+            DrawSprite(left > 0.5f ? "rock_large" : left > 0 ? "rock_small" : "pebbles", at, left > 0.5f ? 0.9f : 1f);
+            return;
+        }
+
         if (node.Amount == 0)
         {
             DrawSprite("stump", at);
@@ -309,6 +342,75 @@ public partial class ColonyView : Node2D
         DrawSprite(ForSeason(kind), at, variation * Mathf.Lerp(0.7f, 1f, fullness), Colors.White, sway);
     }
 
+    /// <summary>Sombras de peixes nadando em roda e, de vez em quando, um que salta.</summary>
+    private void DrawShoal(ResourceNode node, Vector2 at)
+    {
+        for (var i = 0; i < 2; i++)
+        {
+            var spread = (float)Mathf.PosMod((_clock * 0.3) + (i * 0.5) + (node.Id * 0.3), 1.0);
+            DrawSetTransform(at, 0f, new Vector2(1f, 0.5f));
+            DrawArc(Vector2.Zero, 6f + (spread * 20f), 0, Mathf.Tau, 28, new Color(1, 1, 1, 0.45f * (1f - spread)), 1.6f, true);
+        }
+
+        DrawSetTransform(Vector2.Zero);
+        var count = Math.Min(5, (node.Amount + 1) / 2);
+        for (var i = 0; i < count; i++)
+        {
+            var angle = (float)(_clock * 0.7) + (i * Mathf.Tau / count) + node.Id;
+            var fish = at + new Vector2(Mathf.Cos(angle) * 17f, Mathf.Sin(angle) * 8f);
+            var ahead = new Vector2(-Mathf.Sin(angle), Mathf.Cos(angle) * 0.5f);
+            var side = new Vector2(-ahead.Y, ahead.X);
+            DrawColoredPolygon(
+                [fish + (ahead * 6f), fish + (side * 2.2f), fish - (ahead * 5f), fish - (side * 2.2f)],
+                new Color(0.04f, 0.2f, 0.3f, 0.6f));
+        }
+
+        var jump = (float)Mathf.PosMod((_clock * 0.22) + (node.Id * 0.37), 1.0) * 5f;
+        if (count > 0 && jump < 1f)
+        {
+            DrawSprite("icon_fish", at + new Vector2(12f - (jump * 24f), -Mathf.Sin(jump * Mathf.Pi) * 20f), 0.6f, Colors.White, 0.7f - (jump * 1.4f));
+        }
+    }
+
+    /// <summary>Linha e boia da vara, ou a rede aberta sobre o cardume.</summary>
+    private void DrawFishing(Person person, Vector2 at, Vector2 water, float side)
+    {
+        if (_colony!.ToolOf(person)?.Kind == ToolKind.Net)
+        {
+            var open = 0.75f + (0.25f * Mathf.Sin((float)(_clock * 1.6) + person.Id));
+            DrawSetTransform(water, 0f, new Vector2(open, open * 0.5f));
+            var thread = new Color(0.95f, 0.93f, 0.8f, 0.85f);
+            for (var i = 1; i <= 3; i++)
+            {
+                DrawArc(Vector2.Zero, i * 7f, 0, Mathf.Tau, 24, thread, 1.2f, true);
+            }
+
+            for (var i = 0; i < 8; i++)
+            {
+                DrawLine(Vector2.Zero, Vector2.FromAngle(i * Mathf.Pi / 4f) * 21f, thread, 1f, true);
+            }
+
+            DrawSetTransform(Vector2.Zero);
+            DrawLine(at + new Vector2(side * 10f, -15f), water, thread, 1.2f, true);
+            return;
+        }
+
+        var isPulling = IsPulling(person);
+        var tip = at + (new Vector2(side * (isPulling ? 16.5f : 28.8f), isPulling ? -49.7f : -38.4f) * PersonScale);
+        var floater = water + new Vector2(0, (isPulling ? -9f : 0f) + (Mathf.Sin((float)(_clock * 3)) * 1.2f));
+        var middle = tip.Lerp(floater, 0.5f) + new Vector2(0, isPulling ? 0f : 9f);
+        DrawPolyline([tip, middle, floater], new Color(1, 1, 1, 0.8f), 1f, true);
+        DrawCircle(floater, 2.6f, new Color("fbfbf7"));
+        DrawCircle(floater - new Vector2(0, 1.2f), 2f, new Color("d8402f"));
+        if (isPulling)
+        {
+            DrawSprite("icon_fish", floater + new Vector2(0, 6), 0.55f, Colors.White, 1.2f);
+        }
+    }
+
+    /// <summary>A cada poucos segundos quem pesca puxa a vara.</summary>
+    private bool IsPulling(Person person) => Mathf.PosMod((_clock * 0.3) + (person.Id * 0.37), 1.0) > 0.8;
+
     private void DrawBuilding(Building building, Vector2 at)
     {
         if (building.IsComplete)
@@ -319,15 +421,39 @@ public partial class ColonyView : Node2D
                 DrawOccupied(at);
             }
 
+            if (building.Kind == BuildingKind.Workbench)
+            {
+                DrawCraft(at);
+            }
+
             return;
         }
 
         // A obra sobe por etapas: chão e esteios, paredes, caibros e telhado; na barraca, varas e lona.
         var progress = (float)building.WorkDone / _colony!.Rules.Buildings[building.Kind].WorkMinutes;
-        var (name, stages, top) = building.Kind == BuildingKind.Tent ? ("tent_work", 3, 58f) : ("storehouse_work", 6, 98f);
+        var (name, stages, top) = building.Kind switch
+        {
+            BuildingKind.Tent => ("tent_work", 3, 58f),
+            BuildingKind.Workbench => ("workbench_work", 2, 48f),
+            _ => ("storehouse_work", 6, 98f),
+        };
         DrawSprite($"{name}_{Math.Min((int)(progress * stages), stages - 1)}", at);
         DrawSprite("icon_hammer", at + new Vector2(-27, 2 - top), 0.7f);
         DrawBar(at + new Vector2(-16, -top), 36f, progress, new Color("f2d15c"));
+    }
+
+    /// <summary>Ferramenta que está sendo feita, com o quanto falta.</summary>
+    private void DrawCraft(Vector2 at)
+    {
+        if (_colony!.CraftJobs.Count == 0)
+        {
+            return;
+        }
+
+        var job = _colony.CraftJobs[0];
+        var icon = Sprites.Icon(job.Kind);
+        DrawTextureRect(icon, new Rect2(at + new Vector2(-30, -62), new Vector2(20, 20)), false);
+        DrawBar(at + new Vector2(-8, -54), 34f, (float)job.WorkDone / _colony.Rules.Tools[job.Kind].WorkMinutes, new Color("f2d15c"));
     }
 
     /// <summary>Lanterna acesa dentro da barraca e, à noite, o sono de quem dorme nela.</summary>
@@ -397,6 +523,11 @@ public partial class ColonyView : Node2D
             DrawChips(at + new Vector2(facing.X < 0 ? -21 : 21, -17), StrokeOf(person));
         }
 
+        if (work is { } spot && _colony!.NodeAt(spot)?.Kind == NodeKind.FishSpot)
+        {
+            DrawFishing(person, at, _toWorld(spot), facing.X < 0 ? -1f : 1f);
+        }
+
         if (person.Energy < _colony!.Rules.Energy.TiredBelow && Arrival is null)
         {
             DrawSweat(at + new Vector2(0, person.IsTakingBreak ? -32 : -45), person.Id);
@@ -407,7 +538,8 @@ public partial class ColonyView : Node2D
             var sprite = cargo.Resource switch
             {
                 ResourceKind.Water => "barrel",
-                ResourceKind.Food => "basket",
+                ResourceKind.Food => _colony!.ToolOf(person)?.Kind is ToolKind.FishingRod or ToolKind.Net ? "fish_basket" : "basket",
+                ResourceKind.Stone => "stones",
                 _ => "logs",
             };
             DrawSprite(sprite, at + new Vector2(facing.X < 0 ? -9 : 9, isBack ? -15 : -10), 0.62f);
@@ -435,9 +567,17 @@ public partial class ColonyView : Node2D
 
     private int WorkFrameOf(Person person)
     {
-        var tool = person.Order!.Kind == OrderKind.Build
-            ? HammerFrame
-            : _colony!.Nodes.First(n => n.Id == person.Order.TargetId).Kind == NodeKind.Tree ? AxeFrame : ReachFrame;
+        var held = _colony!.ToolOf(person)?.Kind;
+        if (held == ToolKind.FishingRod)
+        {
+            return IsPulling(person) ? FishFrame + 1 : FishFrame;
+        }
+
+        // Sem machado, a madeira é juntada com as mãos.
+        var tool = person.Order!.Kind is OrderKind.Build or OrderKind.Craft
+            || _colony.Nodes.FirstOrDefault(n => n.Id == person.Order.TargetId)?.Kind == NodeKind.Boulder
+                ? HammerFrame
+                : held == ToolKind.Axe ? AxeFrame : ReachFrame;
         return tool == ReachFrame
             ? StrokeOf(person) < 0.7f ? ReachFrame : StandFrame
             : StrokeOf(person) < 0.55f ? tool : tool + 1;

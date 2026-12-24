@@ -399,6 +399,68 @@ def goods():
     s.save("logs")
 
 
+def stones():
+    """Monte de pedras do estoque."""
+    s = Svg(30, 22, 15, 17)
+    s.shadow(11, 4, 1.5, 0)
+    for x, y, r, c in ((-5, -2, 5, "#8f8a84"), (4.5, -1.5, 5.4, "#9d9790"), (-.5, -7, 4.6, "#b0aaa3")):
+        s.poly([(x - r, y), (x - r * .6, y - r * .8), (x + r * .3, y - r), (x + r, y - r * .2), (x + r * .7, y + r * .5), (x - r * .5, y + r * .6)],
+               s.grad(shade(c, .2), shade(c, -.25)), shade(c, -.5), .8)
+        s.line([(x - r * .5, y - r * .5), (x + r * .3, y - r * .7)], shade(c, .55), 1, .8)
+    s.save("stones")
+
+
+def fish_basket():
+    s = Svg(24, 20, 12, 15)
+    s.shadow(8.5, 3.2, 1.5, 0)
+    s.path("M-8 -7 L-6 1 C-3 2.8 3 2.8 6 1 L8 -7 Z", s.grad("#d8a75f", "#94672f", True))
+    s.line([(-7, -3.4), (0, -1.6), (7, -3.4)], "#7d5526", .9)
+    s.ellipse(0, -7, 8, 3.2, "#a87538")
+    for x, y in ((-3, -8), (3, -7.4), (0, -9.4)):
+        fish(s, x, y, .52)
+    s.save("fish_basket")
+
+
+def fish(s, x, y, k=1):
+    """Peixe virado para a esquerda, com 18 pixels de ponta a ponta."""
+    p = lambda a, b: f"{x + a * k:.2f} {y + b * k:.2f}"
+    s.path(f"M{p(4, 0)} L{p(10, -5)} L{p(8.6, 0)} L{p(10, 5)} Z", "#4f86a3", "#234a60", .9 * k)
+    s.path(f"M{p(-9, .4)} C{p(-5, -6.6)} {p(2, -6)} {p(6, 0)} C{p(2, 5.6)} {p(-5, 5.8)} {p(-9, .4)} Z", s.grad("#8fc7de", "#dfeef2"), "#234a60", 1.1 * k)
+    s.ellipse(x - 5 * k, y - 1 * k, 1.1 * k, 1.1 * k, "#16303d")
+    s.path(f"M{p(-2.4, -3)} C{p(-1, -1)} {p(-1, 1)} {p(-2.4, 3.4)}", "none", "#4f86a3", .9 * k)
+
+
+def workbench():
+    """Bancada; etapas 0 e 1 são a obra: material no chão e pés com metade do tampo."""
+    for stage in range(3):
+        s = Svg(76, 60, 38, 40)
+        s.poly([iso(-.42, .3), iso(.42, .34), iso(.52, -.26), iso(.4, -.3)], "#10221c", opacity=.2)
+        wood = "#a8743f"
+        if stage == 0:
+            for i in range(4):
+                s.line([iso(-.3, .22 - i * .13, 2), iso(.3, .22 - i * .13, 2)], shade(wood, -.4), 4.4)
+                s.line([iso(-.3, .22 - i * .13, 3), iso(.3, .22 - i * .13, 3)], shade(wood, .1 * (i % 2)), 3)
+        else:
+            for x, y in ((-.34, -.2), (.34, -.2), (-.34, .2), (.34, .2)):
+                s.line([iso(x, y, 0), iso(x, y, 17)], shade(wood, -.55), 5)
+                s.line([iso(x, y, 0), iso(x, y, 17)], shade(wood, -.15), 3.4)
+            s.line([iso(-.34, .2, 5), iso(.34, .2, 5)], shade(wood, -.35), 2.6)
+            box(s, -.42, -.27, .42 if stage == 2 else 0, .27, 16, 20, "#b98450")
+            for v in (-.09, .09):
+                s.line([iso(-.42, v, 20), iso(.42 if stage == 2 else 0, v, 20)], "#7d5733", .8, .7)
+        if stage == 2:
+            # Martelo, pedra de amolar e vara encostada.
+            x, y = iso(-.18, .02, 21)
+            s.line([(x - 6, y + 2), (x + 5, y - 2)], "#5b3b20", 2.4)
+            s.poly([(x + 3, y - 5), (x + 7, y - 4), (x + 7, y + 1), (x + 3, y)], "#aab3ba", "#434a51", .7)
+            x, y = iso(.24, 0, 21)
+            s.ellipse(x, y, 5.4, 3, "#6f6a65")
+            s.ellipse(x - .4, y - 1.2, 5, 2.7, "#b3ada6")
+            s.line([iso(.4, .3, 0), iso(.4, -.1, 38)], "#5b3b20", 2.2)
+            s.line([iso(.4, .3, 0), iso(.4, -.1, 38)], "#c79a5b", 1.2)
+        s.save("workbench" if stage == 2 else f"workbench_work_{stage}")
+
+
 def boat():
     """Barco a remo de proa para cima e à direita, o rumo da chegada."""
     s = Svg(136, 116, 62, 80)
@@ -437,6 +499,8 @@ POSES = [
     dict(front=(13, -21), back=(9, -19), tool="axe", angle=-12, lean=1.8),
     dict(front=(12, -13), back=(8.5, -11), lean=3.2),
     dict(front=(8.5, -21), back=(-7.5, -16), lean=.8, sit=True),
+    dict(front=(9.5, -21), back=(5, -18), tool="rod", angle=-42),
+    dict(front=(8.5, -25), back=(5, -20), tool="rod", angle=-72, lean=-1.2),
 ]
 
 
@@ -551,10 +615,14 @@ def person(s, look, pose, back):
 
 
 def tool(s, kind, hand, angle):
-    """Martelo ou machado, com o cabo saindo da mão no ângulo dado em graus."""
+    """Martelo, machado ou vara, com o cabo saindo da mão no ângulo dado em graus."""
     a = math.radians(angle)
     along, side = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
     at = lambda u, v: (hand[0] + along[0] * u + side[0] * v, hand[1] + along[1] * u + side[1] * v)
+    if kind == "rod":
+        s.line([at(-5, 0), at(26, 0)], "#5b3b20", 2)
+        s.line([at(-5, 0), at(26, 0)], "#c79a5b", 1.1)
+        return
     length = 11 if kind == "hammer" else 14
     s.line([at(-3, 0), at(length, 0)], "#5b3b20", 2.4)
     s.line([at(-3, 0), at(length, 0)], "#a8743f", 1.4)
@@ -621,7 +689,53 @@ def icons():
         s.line([(3, -9), (10, -2)], "#f0614f", 2.6)
         s.line([(10, -9), (3, -2)], "#f0614f", 2.6)
 
-    for name, draw in dict(hammer=hammer, water=drop, food=fruit, wood=axe, demolish=demolish).items():
+    def logs(s):
+        for x, y in ((-4.4, 5), (4.4, 5), (0, -2.6)):
+            s.line([(x + 4, y - 4), (x, y)], "#4e3018", 9.4)
+            s.line([(x + 4, y - 4), (x, y)], "#9a6b40", 7.4)
+            s.ellipse(x, y, 4.3, 4.3, "#4e3018")
+            s.ellipse(x, y, 3.5, 3.5, "#e8c08a")
+            s.ellipse(x, y, 1.6, 1.6, "#bd8b52")
+
+    def stone(s):
+        s.poly([(-9.6, 5), (-7, -4), (-.6, -8.4), (6.6, -5.4), (9.8, 3), (6, 8.4), (-5.6, 8.6)], s.grad("#c9c4bd", "#7f7a75"), "#3f3c39", 1.3)
+        s.poly([(-7, -4), (-.6, -8.4), (6.6, -5.4), (.4, -1.4)], "#e6e2dc")
+        s.line([(.4, -1.4), (1.4, 8)], "#6b6661", 1.1)
+
+    def bucket(s):
+        s.path("M-7 -4 C-6 -13 6 -13 7 -4", "none", "#3b4249", 1.7)
+        s.path("M-8 -4 L-5.6 8 C-3 10 3 10 5.6 8 L8 -4 Z", s.grad("#cf9a62", "#85572f", True), "#4e3018", 1.2)
+        s.path("M-7 1.2 C-3 3.4 3 3.4 7 1.2", "none", "#4b4f55", 1.6)
+        s.ellipse(0, -4, 8, 2.8, "#4e3018")
+        s.ellipse(0, -4, 6.8, 2, "#58b4de")
+
+    def basket(s):
+        s.path("M-7.6 -2 C-6 -13 6 -13 7.6 -2", "none", "#8a5a28", 2)
+        s.path("M-9 -2 L-6.4 8 C-3 9.8 3 9.8 6.4 8 L9 -2 Z", s.grad("#e3b46c", "#9c6d33", True), "#5f3f18", 1.2)
+        for y in (1.2, 4.6):
+            s.line([(-7.6, y), (0, y + 1.2), (7.6, y)], "#7d5526", 1)
+        for x in (-4, 0, 4):
+            s.line([(x, -1), (x * .8, 8.4)], "#7d5526", .9)
+        s.ellipse(0, -2, 9, 2.6, "#7d5526")
+
+    def rod(s):
+        s.line([(-9, 9.5), (6, -9)], "#4e3018", 3)
+        s.line([(-9, 9.5), (6, -9)], "#d9a765", 1.7)
+        s.line([(6, -9), (8.4, 2.4)], "#e8f1f5", 1)
+        s.path("M8.4 2.4 L8.4 6 C8.4 9.4 4 9 4.6 6", "none", "#c3ccd3", 1.6)
+
+    def net(s):
+        s.line([(-10, 10), (-3, 3)], "#4e3018", 3.4)
+        s.line([(-10, 10), (-3, 3)], "#d9a765", 2)
+        s.ellipse(3, -3, 7.6, 7.6, "#4e3018")
+        s.ellipse(3, -3, 6.2, 6.2, "#2f5568")
+        for d in (-3.4, 0, 3.4):
+            r = math.sqrt(6.2 ** 2 - d ** 2)
+            s.line([(3 + d, -3 - r), (3 + d, -3 + r)], "#e8f1f5", .9)
+            s.line([(3 - r, -3 + d), (3 + r, -3 + d)], "#e8f1f5", .9)
+
+    for name, draw in dict(hammer=hammer, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
+                           rod=rod, net=net, fish=lambda s: fish(s, 0, 0, 1.12)).items():
         icon(name, draw)
 
 
@@ -655,6 +769,9 @@ if __name__ == "__main__":
     tent_works()
     camp()
     goods()
+    stones()
+    fish_basket()
+    workbench()
     boat()
     people()
     icons()
