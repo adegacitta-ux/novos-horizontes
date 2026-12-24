@@ -77,3 +77,8 @@ Tecnologias circulam por comércio, acordos, migração de profissionais, pesqui
 
 ## MVP
 Entra no Marco 4 do roadmap, fora da primeira versão jogável. Implementar uma única cadeia simples, como captação e distribuição de água, para validar pesquisa → produção → construção → manutenção.
+
+## Mobilidade social e qualificação
+A educação e a formação profissional devem ampliar oportunidades de trajetória sem determinar rigidamente o destino de cada pessoa. Aptidões, experiência, condição familiar, acesso à educação e demanda por trabalho influenciam a progressão. No Marco 4, começar com poucas qualificações e profissões, conectadas às vagas reais de empresas e instituições. O crédito educacional e o financiamento de instituições podem ser considerados em fases posteriores, quando o sistema financeiro estiver maduro.
+
+A mobilidade social deve permitir que pessoas de origens familiares diferentes alcancem ocupações qualificadas, mudem de profissão e construam trajetórias próprias. Ver também `docs/SOCIETY.md` e `docs/PERFORMANCE_AND_FINANCIAL_SYSTEMS.md`.
