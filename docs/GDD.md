@@ -9,8 +9,6 @@ Um simulador 2D isométrico de sobrevivência, colonização e civilização. O 
 ## 3. Ponto de partida
 O jogador chega a um território novo com um pequeno grupo de sobreviventes. Não há cidade funcional nem infraestrutura estabelecida. Existem recursos naturais, terreno, clima, fauna e locais para exploração. Época, contexto narrativo e cenário exato permanecem decisões abertas.
 
-O jogador controla o fundador. O fundador envelhece e sua família dá sequência à gestão da cidade. A fase em que a sucessão entra no jogo ainda será definida.
-
 ## 4. Progressão macro
 ### A — Sobrevivência
 Encontrar água e alimento; construir abrigo e armazenagem; coletar recursos; gerir saúde, cansaço e riscos ambientais.
@@ -74,4 +72,4 @@ Recursos renováveis e não renováveis, água, fertilidade, biodiversidade, cli
 Painéis de população/famílias, produção/estoques, economia/empresas, saúde/saneamento, educação/pesquisa, infraestrutura/serviços, políticas/orçamento e comércio/diplomacia. Métricas devem explicar origem e tendência; alertas indicam causa, gravidade e respostas possíveis.
 
 ## 12. Questões abertas
-Época inicial; estilo artístico final; mapas procedurais ou manuais; combate; modo campanha ou sandbox; classificação etária e tom.
+Época inicial; estilo artístico final; controle direto do fundador; mapas procedurais ou manuais; combate; modo campanha ou sandbox; classificação etária e tom.
