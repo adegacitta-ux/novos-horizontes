@@ -83,6 +83,9 @@ Outras cidades possuem recursos, necessidades, capacidade produtiva, população
 ## 10. Ambiente
 Recursos renováveis e não renováveis, água, fertilidade, biodiversidade, clima, poluição e recuperação ambiental. Exploração excessiva tem consequências; tecnologias e políticas podem reduzir impactos.
 
+### Clima, estações e noite
+O clima e o ciclo de dia e noite afetam a sobrevivência. O grupo precisa se proteger da chuva e do inverno. As estações mudam a oferta: em algumas há poucas frutas e menos peixes. À noite, animais podem ameaçar o grupo no início da partida. Com a sociedade formada eles já não atacam, mas a cidade precisa pensar em como controlar as ameaças.
+
 ## 11. Interface
 Painéis de população/famílias, produção/estoques, economia/empresas, saúde/saneamento, educação/pesquisa, infraestrutura/serviços, políticas/orçamento e comércio/diplomacia. Métricas devem explicar origem e tendência; alertas indicam causa, gravidade e respostas possíveis.
 

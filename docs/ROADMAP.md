@@ -14,8 +14,12 @@ Confirmar plataforma e Godot .NET; criar repositório/estrutura; convenções e 
 Fundador controlado diretamente pelo jogador, com idade registrada; mapa pequeno; recursos coletáveis; estoque; necessidades de comida/água/abrigo; construção/demolição básica; relógio; save/load.
 **Pronto quando:** grupo inicial sobrevive por vários ciclos e o jogador entende causas de falha.
 
+## Marco 1B — Clima, estações e perigos da noite
+Chuva e proteção contra ela; estações, com inverno mais frio, menos frutas e menos peixes; pesca; animais que ameaçam o grupo à noite. Cada elemento entra aos poucos, com aviso.
+**Pronto quando:** o grupo atravessa um ano inteiro se preparando para o inverno, e o jogador entende o efeito de cada estação.
+
 ## Marco 2 — Assentamento funcional
-Atribuição de trabalho; produção/consumo; moradias; população simplificada; humor e estresse simples, com uma primeira opção de entretenimento; chegada e partida de moradores; caminhos/logística; alertas e indicadores.
+Atribuição de trabalho; produção/consumo; moradias; população simplificada; humor e estresse simples, com uma primeira opção de entretenimento; chegada e partida de moradores; caminhos/logística; alertas e indicadores. Com a sociedade formada, os animais deixam de atacar, mas a cidade precisa de formas de controlar as ameaças, ainda a definir.
 **Pronto quando:** assentamento produz recursos essenciais e cresce de forma controlável.
 
 ## Marco 2B — Sucessão do fundador
