@@ -80,6 +80,9 @@ Os impostos surgem quando a sociedade cresce e precisa pagar educação, saneame
 
 Políticas tributárias, comerciais, educacionais, sanitárias, habitacionais, trabalhistas, ambientais e de segurança terão custos, efeitos e reações. Não existe opção universalmente perfeita: resultados dependem do contexto.
 
+### Segurança
+A cidade precisa de segurança pública e de proteção das divisas com outros territórios, o que inclui a criação de um exército.
+
 ### Formas de governo
 Se o fundador for ganancioso demais, a população começa a pedir uma nova política ou outra forma de governar, como monarquia, república, ditadura ou oligarquia.
 
