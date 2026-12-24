@@ -43,6 +43,7 @@ public static class Texts
         ResourceKind.Food => "Comida",
         ResourceKind.Wood => "Madeira",
         ResourceKind.Stone => "Pedra",
+        ResourceKind.Hide => "Pele",
         _ => resource.ToString(),
     };
 
@@ -81,6 +82,7 @@ public static class Texts
         Assignment.Build => "Construir",
         Assignment.Stone => "Pedra",
         Assignment.Fish => "Pescar",
+        Assignment.Hunt => "Caçar",
         _ => assignment.ToString(),
     };
 
@@ -92,7 +94,25 @@ public static class Texts
         ToolKind.Basket => "Cesto",
         ToolKind.FishingRod => "Vara de pesca",
         ToolKind.Net => "Rede de pesca",
+        ToolKind.Knife => "Faca",
+        ToolKind.Spear => "Lança",
+        ToolKind.Coat => "Roupa de pele",
         _ => tool.ToString(),
+    };
+
+    public static string Name(AnimalKind animal) => animal switch
+    {
+        AnimalKind.Rabbit => "Coelho",
+        AnimalKind.Boar => "Javali",
+        AnimalKind.Wolf => "Lobo",
+        _ => animal.ToString(),
+    };
+
+    private static string Plural(AnimalKind? animal) => animal switch
+    {
+        AnimalKind.Rabbit => "coelhos",
+        AnimalKind.Boar => "javalis",
+        _ => "lobos",
     };
 
     /// <summary>Para que serve a ferramenta.</summary>
@@ -104,12 +124,15 @@ public static class Texts
         ToolKind.Basket => "Colhe frutas duas vezes mais rápido, com menos cansaço.",
         ToolKind.FishingRod => "Permite pescar na beira do mar.",
         ToolKind.Net => "Pesca duas vezes mais rápido do que a vara, mas cansa mais.",
+        ToolKind.Knife => "Serve para caçar coelhos.",
+        ToolKind.Spear => "Caça coelhos e javalis e espanta os lobos.",
+        ToolKind.Coat => "Quem a veste perde bem menos calor. Não se gasta.",
         _ => "",
     };
 
     /// <summary>Custo como "2 madeira, 3 pedra".</summary>
-    public static string Cost(int wood, int stone) =>
-        string.Join(", ", new[] { (wood, "madeira"), (stone, "pedra") }.Where(c => c.Item1 > 0).Select(c => $"{c.Item1} {c.Item2}"));
+    public static string Cost(int wood, int stone, int hides = 0) =>
+        string.Join(", ", new[] { (wood, "madeira"), (stone, "pedra"), (hides, "peles") }.Where(c => c.Item1 > 0).Select(c => $"{c.Item1} {c.Item2}"));
 
     public static string Name(Season season) => season switch
     {
@@ -122,7 +145,7 @@ public static class Texts
 
     /// <summary>Estação e tempo de agora, como "Outono, chuva".</summary>
     public static string Sky(Colony colony) =>
-        $"{Name(colony.Season)}, {(colony.IsSnowing ? "neve" : colony.IsRaining ? "chuva" : colony.IsNight ? "noite" : "dia claro")}";
+        $"{Name(colony.Season)}, {(colony.IsSnowing ? "neve" : colony.IsRaining ? "chuva" : colony.IsNight ? "noite" : "sol")}";
 
     /// <summary>O que a pessoa está fazendo agora.</summary>
     public static string Activity(Colony colony, Person person)
@@ -144,6 +167,10 @@ public static class Texts
             OrderKind.Gather => person.Order.ForHome ? "Buscando madeira para a barraca" : Gathering(colony, person),
             OrderKind.Deposit => "Levando ao estoque",
             OrderKind.Build => person.Order.ForHome ? "Montando a própria barraca" : "Construindo",
+            OrderKind.Hunt when person.Cargo is not null => "Trazendo a caça",
+            OrderKind.Hunt => colony.Animals.FirstOrDefault(a => a.Id == person.Order.TargetId) is { } prey
+                ? $"Caçando: {Name(prey.Kind).ToLowerInvariant()}"
+                : "Caçando",
             OrderKind.Craft => colony.CraftJobs.FirstOrDefault(j => j.Id == person.Order.TargetId) is { } job
                 ? $"Fabricando: {Name(job.Kind).ToLowerInvariant()}"
                 : "Fabricando",
@@ -176,6 +203,7 @@ public static class Texts
         AlertKind.NotEnoughShelter => alert.Amount == 1
             ? "1 pessoa ainda sem barraca"
             : $"{alert.Amount} pessoas ainda sem barraca",
+        AlertKind.NotEnoughFirewood => $"Guarde {alert.Amount} de madeira para a fogueira da noite",
         AlertKind.ToolWorn => $"Quase quebrando: {Name(alert.Tool!.Value).ToLowerInvariant()}. Faça outra em Ferramentas",
         AlertKind.StorageFull => $"Estoque cheio: {Name(alert.Resource!.Value).ToLowerInvariant()}" +
             (colony.IsAvailable(BuildingKind.Storehouse) && colony.Buildings.All(b => b.Kind != BuildingKind.Storehouse)
@@ -228,6 +256,28 @@ public static class Texts
         EventKind.ToolBroke =>
             $"Quebrou na mão de {NameOf(colony, gameEvent.PersonId)}: {Name(gameEvent.Tool!.Value).ToLowerInvariant()}. " +
             (colony.IsCraftingKnown ? "Faça outra no botão Ferramentas." : "Sem ela, o trabalho fica mais lento e cansativo."),
+        EventKind.HuntingLearned =>
+            "O grupo aprendeu a caçar. A carne alimenta, e as peles viram roupa quente para o inverno. Faça uma lança em " +
+            "Ferramentas.",
+        EventKind.AnimalCaught =>
+            $"{NameOf(colony, gameEvent.PersonId)} pegou um {Name(gameEvent.Animal!.Value).ToLowerInvariant()}.",
+        EventKind.HunterHurt =>
+            $"O {Name(gameEvent.Animal!.Value).ToLowerInvariant()} feriu {NameOf(colony, gameEvent.PersonId)} e fugiu. " +
+            "Comida, água e calor recuperam a saúde.",
+        EventKind.SpeciesScarce =>
+            $"Restam só dois {Plural(gameEvent.Animal)}. Os moradores vão poupá-los para que se reproduzam.",
+        EventKind.SpeciesDoomed when colony.CountOf(gameEvent.Animal!.Value) == 0 =>
+            $"Acabaram os {Plural(gameEvent.Animal)} da ilha.",
+        EventKind.SpeciesDoomed => $"Resta um só {Name(gameEvent.Animal!.Value).ToLowerInvariant()}. A espécie não vai mais se reproduzir.",
+        EventKind.WolvesAnnounced =>
+            $"O grupo ouviu uivos na mata. À noite a fogueira afasta os lobos, mas agora gasta madeira: guarde " +
+            $"{colony.FirewoodPerNight} por noite e durma na barraca.",
+        EventKind.WolvesCame => "Lobos rondam o acampamento. Fique perto da fogueira ou dentro da barraca.",
+        EventKind.WolfBite =>
+            $"Um lobo mordeu {NameOf(colony, gameEvent.PersonId)}. À noite, quem está longe da fogueira e fora da barraca corre perigo.",
+        EventKind.WolfScared => $"{NameOf(colony, gameEvent.PersonId)} espantou um lobo com a lança.",
+        EventKind.WolfStole => $"Os lobos comeram {gameEvent.Amount} de comida do estoque. Mantenha a fogueira acesa com madeira.",
+        EventKind.FireWentOut => "A fogueira apagou por falta de madeira. Os lobos podem chegar perto.",
         EventKind.NodeDepleted => $"Esgotado por enquanto: {Name(gameEvent.Node!.Value).ToLowerInvariant()}.",
         _ => gameEvent.Kind.ToString(),
     };
@@ -293,6 +343,18 @@ public static class Texts
         ObjectiveKind.CraftRod => (
             "Faça uma vara de pesca",
             "Abra o botão Ferramentas e escolha Vara de pesca. O peixe ajuda quando faltam frutas."),
+        ObjectiveKind.GetFirewood => (
+            $"Guarde lenha para a noite: {objective.Progress} de {objective.Target}",
+            "A fogueira acesa afasta os lobos. Escolha a tarefa Madeira para alguém, ou clique em uma árvore."),
+        ObjectiveKind.CraftSpear => (
+            "Faça uma lança",
+            "Abra o botão Ferramentas e escolha Lança. Ela serve para caçar e espanta os lobos."),
+        ObjectiveKind.GoHunting => (
+            "Cace para ter carne e peles",
+            "Escolha a tarefa Caçar para alguém, ou clique em um animal. Não cace todos: eles precisam se reproduzir."),
+        ObjectiveKind.CraftCoat => (
+            $"Vista o grupo: {objective.Progress} de {objective.Target}",
+            "Abra o botão Ferramentas e escolha Roupa de pele. Quem a veste sente bem menos frio."),
         ObjectiveKind.GoFishing => (
             "Pesque na praia",
             "Escolha a tarefa Pescar para alguém, ou clique em um cardume perto da praia."),
@@ -309,6 +371,9 @@ public static class Texts
         CommandResult.NotEnoughWood => "Falta madeira no estoque.",
         CommandResult.NotEnoughStone => "Falta pedra no estoque.",
         CommandResult.NeedsWorkbench => "Precisa da bancada.",
+        CommandResult.NeedsWeapon => "Precisa de uma lança livre. A faca só serve para coelhos.",
+        CommandResult.NotEnoughHide => "Falta pele no estoque.",
+        CommandResult.EnoughAlready => "Todos já têm.",
         CommandResult.NeedsTool => "Precisa de uma vara ou rede de pesca livre.",
         CommandResult.QueueFull => "Já há três ferramentas na fila. Termine uma primeiro.",
         CommandResult.Unreachable => "Não há caminho até lá.",
@@ -321,6 +386,13 @@ public static class Texts
 
     public static string DescribeCell(Colony colony, GridPosition cell)
     {
+        if (colony.AnimalAt(cell) is { } animal)
+        {
+            return colony.IsPlentiful(animal.Kind) || animal.Kind == AnimalKind.Wolf
+                ? Name(animal.Kind)
+                : $"{Name(animal.Kind)}: um dos últimos da ilha";
+        }
+
         if (cell == colony.Camp)
         {
             return $"Acampamento: {StockText(colony)}";
@@ -374,6 +446,11 @@ public static class Texts
             Assignment.None => "Parado",
             Assignment.Build => colony.Buildings.All(b => b.IsComplete) ? "Sem obras" : "Parado",
             _ when person.Cargo is not null => "Esperando espaço no estoque",
+            Assignment.Hunt when !colony.Tools.Any(
+                t => t is { HolderId: null, Kind: ToolKind.Knife or ToolKind.Spear }) => "Sem faca ou lança livre",
+            Assignment.Hunt when colony.IsPlentiful(AnimalKind.Rabbit) || colony.IsPlentiful(AnimalKind.Boar) =>
+                IsFull(ResourceKind.Food) ? "Descansando: estoque cheio" : "Sem caça para as armas livres",
+            Assignment.Hunt => "Esperando os animais se reproduzirem",
             Assignment.Water when IsFull(ResourceKind.Water) => "Descansando: estoque cheio",
             Assignment.Food when IsFull(ResourceKind.Food) => "Descansando: estoque cheio",
             Assignment.Wood when IsFull(ResourceKind.Wood) => "Descansando: estoque cheio",

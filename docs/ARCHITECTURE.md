@@ -40,6 +40,8 @@ A simulação fica dentro de `Domain`, sem projeto próprio. Os comandos do joga
 
 As ferramentas são do grupo. Quem começa um trabalho reserva a melhor livre daquele tipo (`Tool.HolderId`) e a devolve quando muda de trabalho. `ToolRule` define a fonte ou a obra a que ela serve, o rendimento, o esforço, os usos e o custo. `CraftJob` é a fabricação em andamento, feita no acampamento ou na bancada.
 
+Animais são dados em `Colony.Animals`, sem Node próprio. Coelhos e javalis passeiam em volta de casa, e os lobos só existem durante a noite em que aparecem. Passos, fugas, nascimentos e o resultado da caça usam o mesmo sorteio estável do clima, a partir da semente e do minuto. A roupa de pele é uma ferramenta que fica com a pessoa.
+
 Balanceamento em `data/rules/survival.json`, incluindo o dia em que cada desafio começa. Situação inicial em `data/scenarios/*.json`.
 
 ### Regras do domínio
@@ -72,7 +74,7 @@ Ruas e rotas como grafos. Começar com caminhos simples e A*. Adicionar capacida
 Salvar versão do formato, semente/configuração do mundo, tempo, IDs e entidades, estoques, edifícios, redes, políticas, pesquisas, relações e eventos pendentes necessários. Criar migrações e backups. O formato é JSON com número de versão, e cada migração tem um teste.
 
 ### Formato atual
-Um arquivo JSON em `user://saves/partida.json`, com `version` e `game` (`ColonySnapshot`). A gravação usa um arquivo temporário e guarda o save anterior como `.bak`, lido quando o principal falha. O mapa e as regras vêm dos dados do jogo, não do save. A versão 2 trocou os abrigos coletivos por barracas com dono; saves da versão 1 são convertidos ao abrir. O clima não é salvo: chuva e estação saem do dia e da semente da partida. Um campo novo com valor padrão seguro, como o fôlego e a semente, não muda a versão. Ao abrir um save antigo, o cenário completa as fontes e as ferramentas que ainda não existiam. Ao mudar o formato, aumente `SaveFile.CurrentVersion` e converta as versões antigas.
+Um arquivo JSON em `user://saves/partida.json`, com `version` e `game` (`ColonySnapshot`). A gravação usa um arquivo temporário e guarda o save anterior como `.bak`, lido quando o principal falha. O mapa e as regras vêm dos dados do jogo, não do save. A versão 2 trocou os abrigos coletivos por barracas com dono; saves da versão 1 são convertidos ao abrir. O clima não é salvo: chuva e estação saem do dia e da semente da partida. Um campo novo com valor padrão seguro, como o fôlego e a semente, não muda a versão. Ao abrir um save antigo, o cenário completa as fontes, as ferramentas e os animais que ainda não existiam. Ao mudar o formato, aumente `SaveFile.CurrentVersion` e converta as versões antigas.
 
 ## Testes
 Unitários para economia, necessidades, produção, políticas e pesquisa; integração para cadeias e infraestrutura; testes de save/load; determinismo; desempenho com mapas e populações crescentes.

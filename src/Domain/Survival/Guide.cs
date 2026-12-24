@@ -23,6 +23,10 @@ public enum ObjectiveKind
     FinishWorkbench,
     CraftRod,
     GoFishing,
+    GetFirewood,
+    CraftSpear,
+    GoHunting,
+    CraftCoat,
 }
 
 /// <summary>Próximo passo sugerido, com o andamento quando ele é uma quantidade.</summary>
@@ -76,7 +80,12 @@ public static class Guide
                 ObjectiveKind.WoodForWarehouse, ObjectiveKind.PlaceWarehouse, ObjectiveKind.FinishWarehouse);
         }
 
-        if (colony.IsCraftingKnown && NextTool(colony) is { } step)
+        if (colony.AreWolvesKnown && !colony.IsNight && colony.Stock[ResourceKind.Wood] < colony.FirewoodPerNight)
+        {
+            return new Objective(ObjectiveKind.GetFirewood, colony.Stock[ResourceKind.Wood], colony.FirewoodPerNight);
+        }
+
+        if (colony.IsCraftingKnown && (NextTool(colony) ?? NextHunt(colony)) is { } step)
         {
             return step;
         }
@@ -131,6 +140,32 @@ public static class Guide
             && colony.People.All(p => p.Assignment != Assignment.Fish)
                 ? new Objective(ObjectiveKind.GoFishing)
                 : null;
+    }
+
+    /// <summary>Da primeira lança à roupa quente de todos.</summary>
+    private static Objective? NextHunt(Colony colony)
+    {
+        var dressed = colony.People.Count(p => p.IsAlive && colony.HasCoat(p));
+        var living = colony.People.Count(p => p.IsAlive);
+        if (!colony.IsHuntingKnown || dressed == living)
+        {
+            return null;
+        }
+
+        if (colony.Stock[ResourceKind.Hide] >= colony.Rules.Tools[ToolKind.Coat].HideCost)
+        {
+            return new Objective(ObjectiveKind.CraftCoat, dressed, living);
+        }
+
+        if (colony.Tools.All(t => t.Kind != ToolKind.Spear))
+        {
+            return ForTool(colony, ToolKind.Spear, ObjectiveKind.CraftSpear);
+        }
+
+        var hasPrey = colony.IsPlentiful(AnimalKind.Rabbit) || colony.IsPlentiful(AnimalKind.Boar);
+        return hasPrey && colony.Founder.Order?.Kind != OrderKind.Hunt && colony.People.All(p => p.Assignment != Assignment.Hunt)
+            ? new Objective(ObjectiveKind.GoHunting)
+            : null;
     }
 
     private static Objective ForTool(Colony colony, ToolKind kind, ObjectiveKind craft)

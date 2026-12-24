@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="20" viewBox="0 0 24 20"><defs><linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9674f"/><stop offset="1" stop-color="#9c3a2f"/></linearGradient></defs>
+<ellipse cx="13.50" cy="15.00" rx="8.50" ry="3.20" fill="#10221c" opacity="0.1"/>
+<ellipse cx="13.50" cy="15.00" rx="7.22" ry="2.72" fill="#10221c" opacity="0.1"/>
+<ellipse cx="13.50" cy="15.00" rx="5.53" ry="2.08" fill="#10221c" opacity="0.12"/>
+<polyline points="14.34,12.34 19.02,16.24" fill="none" stroke="#8d7f6a" stroke-width="3.4320000000000004" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="14.34,12.34 19.02,16.24" fill="none" stroke="#fbf5e6" stroke-width="2.34" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<ellipse cx="19.49" cy="15.46" rx="1.48" ry="1.48" fill="#fbf5e6" opacity="1"/>
+<ellipse cx="18.24" cy="17.02" rx="1.48" ry="1.48" fill="#fbf5e6" opacity="1"/>
+<ellipse cx="10.44" cy="8.44" rx="6.71" ry="5.77" fill="#5e1f1a" opacity="1"/>
+<ellipse cx="10.44" cy="8.44" rx="5.93" ry="4.99" fill="url(#g0)" opacity="1"/>
+<ellipse cx="8.57" cy="6.88" rx="2.03" ry="1.40" fill="#f2a48d" opacity="0.8"/>
+</svg>

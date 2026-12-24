@@ -51,11 +51,20 @@ public partial class ToolPanel : VBoxContainer
             var state = owned.Count == 0
                 ? "O grupo não tem"
                 : $"Tem {owned.Count}, resta {string.Join(" e ", owned.Select(t => $"{Math.Max(1, 100 * t.UsesLeft / rule.Uses)}%"))}";
-            card.Text = $"{Texts.Name(kind)}\n{Texts.Cost(rule.WoodCost, rule.StoneCost)}\n{state}" +
+            if (rule.IsClothing)
+            {
+                state = $"Vestidos: {owned.Count} de {colony.People.Count(p => p.IsAlive)}";
+            }
+
+            card.Visible = !NeedsHunting(kind) || colony.IsHuntingKnown;
+            card.Text = $"{Texts.Name(kind)}\n{Texts.Cost(rule.WoodCost, rule.StoneCost, rule.HideCost)}\n{state}" +
                 (problem is null ? "" : $"\n{problem}");
             card.Disabled = problem is not null;
         }
     }
+
+    /// <summary>Cartões que só aparecem quando o grupo aprende a caçar.</summary>
+    private static bool NeedsHunting(ToolKind kind) => kind is ToolKind.Knife or ToolKind.Spear or ToolKind.Coat;
 
     /// <summary>Faz pulsar o cartão que o passo atual pede.</summary>
     public void Highlight(ToolKind? next, Color glow)

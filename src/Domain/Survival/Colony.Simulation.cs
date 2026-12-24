@@ -29,6 +29,7 @@ public sealed partial class Colony
         UpdateWeather();
         ReturnTools();
         RegrowNodes();
+        UpdateAnimals();
         foreach (var person in _people)
         {
             if (person.IsAlive)
@@ -162,6 +163,7 @@ public sealed partial class Colony
                 person.SetOrder(null);
                 person.StepTarget = null;
                 person.IsTakingBreak = false;
+                DressPeople();
                 Report(new GameEvent(EventKind.PersonDied, Time.TotalMinutes, person.Id, person.DeathCause));
             }
         }
@@ -238,7 +240,7 @@ public sealed partial class Colony
         }
 
         // No tempo livre, termina a entrega que está fazendo antes de cuidar da barraca.
-        if (person is { Cargo: null, Order: { Kind: OrderKind.Gather, ForHome: false } }
+        if (person is { Cargo: null, Order: { Kind: OrderKind.Gather or OrderKind.Hunt, ForHome: false } }
             && ChooseFreeTimeWork(person) is { } better)
         {
             person.SetOrder(better);
@@ -309,6 +311,7 @@ public sealed partial class Colony
             Assignment.Wood => ChooseGathering(person, NodeKind.Tree),
             Assignment.Stone => ChooseGathering(person, NodeKind.Boulder),
             Assignment.Fish => ChooseGathering(person, NodeKind.FishSpot),
+            Assignment.Hunt => ChooseHunting(person),
             Assignment.Build => HelpNearestSite(person),
             _ => null,
         };
@@ -320,7 +323,7 @@ public sealed partial class Colony
     /// </summary>
     private void DropCargoWithoutRoom(Person person, ResourceKind wanted)
     {
-        if (person.Cargo is { } cargo && cargo.Resource != wanted && _stock[cargo.Resource] >= StorageCapacity)
+        if (person.Cargo is { } cargo && cargo.Resource != wanted && cargo.Hides == 0 && _stock[cargo.Resource] >= StorageCapacity)
         {
             person.Cargo = null;
         }
@@ -476,6 +479,7 @@ public sealed partial class Colony
         OrderKind.Build => Build(person, order),
         OrderKind.Rest => Rest(person, order),
         OrderKind.Craft => Craft(person, order),
+        OrderKind.Hunt => Hunt(person, order),
         _ => false,
     };
 
@@ -554,7 +558,11 @@ public sealed partial class Colony
         var travel = TravelTo(person, StoragePosition, 1);
         if (travel == Travel.Arrived)
         {
+            // A carne que não cabe no estoque estraga.
+            var isGame = cargo.Hides > 0;
+            AddToStock(ResourceKind.Hide, cargo.Hides);
             var left = cargo.Amount - AddToStock(cargo.Resource, cargo.Amount);
+            left = isGame ? 0 : left;
             person.Cargo = left > 0 ? cargo with { Amount = left } : null;
         }
 

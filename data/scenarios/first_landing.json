@@ -10,7 +10,20 @@
     "shore": { "x": 17, "y": 33 }
   },
   "stock": { "Water": 12, "Food": 12, "Wood": 0 },
-  "tools": [ { "kind": "Axe", "uses": 80 } ],
+  "tools": [ { "kind": "Axe", "uses": 80 }, { "kind": "Knife", "uses": 25 } ],
+  "animals": [
+    { "kind": "Rabbit", "position": { "x": 14, "y": 19 } },
+    { "kind": "Rabbit", "position": { "x": 10, "y": 23 } },
+    { "kind": "Rabbit", "position": { "x": 17, "y": 24 } },
+    { "kind": "Rabbit", "position": { "x": 28, "y": 23 } },
+    { "kind": "Rabbit", "position": { "x": 31, "y": 21 } },
+    { "kind": "Rabbit", "position": { "x": 21, "y": 29 } },
+    { "kind": "Boar", "position": { "x": 25, "y": 14 } },
+    { "kind": "Boar", "position": { "x": 27, "y": 16 } },
+    { "kind": "Boar", "position": { "x": 24, "y": 17 } },
+    { "kind": "Boar", "position": { "x": 14, "y": 25 } },
+    { "kind": "Boar", "position": { "x": 13, "y": 26 } }
+  ],
   "people": [
     { "name": "Fundador", "age": 32 },
     { "name": "Ana", "age": 27 },

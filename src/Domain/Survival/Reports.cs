@@ -16,6 +16,21 @@ public enum EventKind
     CraftingLearned,
     ToolCrafted,
     ToolBroke,
+    HuntingLearned,
+    AnimalCaught,
+    HunterHurt,
+
+    /// <summary>Resta só um casal da espécie.</summary>
+    SpeciesScarce,
+
+    /// <summary>A espécie não tem mais como se reproduzir.</summary>
+    SpeciesDoomed,
+    WolvesAnnounced,
+    WolvesCame,
+    WolfBite,
+    WolfScared,
+    WolfStole,
+    FireWentOut,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -27,7 +42,9 @@ public sealed record GameEvent(
     BuildingKind? Building = null,
     NodeKind? Node = null,
     Season? Season = null,
-    ToolKind? Tool = null);
+    ToolKind? Tool = null,
+    AnimalKind? Animal = null,
+    int Amount = 0);
 
 public enum AlertKind
 {
@@ -40,6 +57,9 @@ public enum AlertKind
 
     /// <summary>A única ferramenta de um tipo está perto de quebrar, e nenhuma outra está na fila.</summary>
     ToolWorn,
+
+    /// <summary>A madeira do estoque não mantém a fogueira acesa a noite toda.</summary>
+    NotEnoughFirewood,
 }
 
 /// <summary>Problema atual, calculado a partir do estado.</summary>
@@ -64,6 +84,9 @@ public enum CommandResult
     NotEnoughStone,
     NeedsWorkbench,
     NeedsTool,
+    NeedsWeapon,
+    NotEnoughHide,
+    EnoughAlready,
     QueueFull,
     Unreachable,
     NothingToDo,

@@ -32,6 +32,13 @@ public sealed record ColonySnapshot
 
     public int NextToolId { get; init; } = 1;
 
+    /// <summary>Nulo em saves anteriores à caça: a ilha recebe os animais do cenário.</summary>
+    public IReadOnlyList<AnimalSnapshot>? Animals { get; init; }
+
+    public int NextAnimalId { get; init; } = 1;
+
+    public int FireFuel { get; init; }
+
     public required IReadOnlyList<GameEvent> Events { get; init; }
 }
 
@@ -76,6 +83,10 @@ public sealed record PersonSnapshot
 }
 
 public sealed record ToolSnapshot(int Id, ToolKind Kind, int UsesLeft, int? HolderId = null);
+
+public sealed record AnimalSnapshot(
+    int Id, AnimalKind Kind, GridPosition Home, GridPosition Position, GridPosition? StepTarget = null,
+    int StepElapsed = 0, GridPosition? FleeTarget = null, bool IsLeaving = false);
 
 public sealed record CraftJobSnapshot(int Id, ToolKind Kind, int WorkDone);
 

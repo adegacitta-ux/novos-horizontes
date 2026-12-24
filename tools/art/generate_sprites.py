@@ -461,6 +461,107 @@ def workbench():
         s.save("workbench" if stage == 2 else f"workbench_work_{stage}")
 
 
+def animals():
+    """Bichos virados para a direita: parados (0) e correndo (1)."""
+    for frame in range(2):
+        run = frame == 1
+
+        s = Svg(36, 30, 17, 25)
+        s.shadow(9, 3.4, 1, 0)
+        fur = "#b08d6a"
+        lift = -2.5 if run else 0
+        for x, d in ((-5, -3.5), (4.5, 3.5)):
+            s.line([(x, -4 + lift), (x + (d if run else 0), -.4 + lift * .3)], shade(fur, -.3), 2.6)
+        s.ellipse(-8.2, -7 + lift, 2.6, 2.4, "#f7f1e8")
+        s.ellipse(-1, -6.4 + lift, 8 if run else 7, 5 if run else 5.6, s.grad(shade(fur, .18), shade(fur, -.2)))
+        for x, tilt in ((4.4, -3.4 if run else -1), (6.6, -2 if run else .8)):
+            s.line([(x, -13 + lift), (x + tilt, -20 + lift)], shade(fur, -.35), 3.4)
+            s.line([(x, -13 + lift), (x + tilt, -20 + lift)], fur, 2.4)
+            s.line([(x, -14 + lift), (x + tilt * .9, -19 + lift)], "#e6a9a0", .9)
+        s.ellipse(6.4, -11 + lift, 4.4, 4, s.grad(shade(fur, .2), shade(fur, -.12)))
+        s.ellipse(7.8, -11.8 + lift, .95, 1.1, "#1d1512")
+        s.ellipse(8.1, -12.2 + lift, .3, .3, "#ffffff")
+        s.ellipse(10.5, -10.6 + lift, .8, .7, "#c9766b")
+        s.save(f"rabbit_{frame}")
+
+        s = Svg(60, 44, 27, 36)
+        s.shadow(18, 6, 1, 0)
+        fur = "#6b4b38"
+        for x, tone, d in ((-9, -.45, 4), (8, -.45, -4), (-12, -.25, -5), (5, -.25, 5)):
+            s.line([(x, -9), (x + (d if run else 0), -1)], shade(fur, tone), 4)
+            s.line([(x + (d if run else 0), -1.6), (x + (d if run else 0) + 1, -.8)], "#2a1c15", 3.4)
+        s.path("M-18 -13 C-18 -24 -6 -27 4 -25 C11 -24 14 -18 13 -12 C10 -6 -14 -5 -18 -13 Z", s.grad(shade(fur, .16), shade(fur, -.3)), shade(fur, -.5), .8)
+        for i in range(11):
+            x = -15 + i * 2.3
+            y = -22.4 - 3.4 * math.sin(max(0, min(1, (x + 17) / 24)) * math.pi * .62)
+            s.line([(x + 1.5, y + 3), (x - .6, y - 1.6)], shade(fur, -.5), 1.5)
+        s.line([(-17.6, -16), (-21, -19), (-20, -22)], shade(fur, -.3), 1.5)
+        s.path("M8 -23 C15 -24 20 -17 26 -13 L25.4 -8.6 C19 -7 11 -7 8 -11 Z", s.grad(shade(fur, .22), shade(fur, -.2)), shade(fur, -.5), .8)
+        s.ellipse(25.8, -10.8, 1.9, 2.5, "#c48a78")
+        s.poly([(9, -21), (8, -28.5), (14, -22.6)], shade(fur, -.2), shade(fur, -.55), .7)
+        s.ellipse(17, -16, 1.1, 1.2, "#160f0b")
+        s.ellipse(17.4, -16.4, .35, .35, "#ffffff")
+        s.path("M20 -9.6 C21 -11.4 21.6 -13 21.4 -14.8", "none", "#fbf3e0", 1.8)
+        s.save(f"boar_{frame}")
+
+        s = Svg(68, 48, 31, 40)
+        s.shadow(18, 5.6, 1, 0)
+        fur = "#7d8590"
+        for x, tone, d in ((-9, -.45, 6), (9, -.45, -6), (-12, -.22, -6), (6, -.22, 7)):
+            s.line([(x, -14), (x + (d * .4 if run else -1), -7), (x + (d if run else 0), -1)], shade(fur, tone), 3.4)
+        s.path("M-14 -18 C-22 -20 -25 -14 -28 -9 C-23 -10 -18 -11 -14 -14 Z", s.grad(shade(fur, .1), shade(fur, -.3)), shade(fur, -.5), .7)
+        s.path("M-16 -17 C-14 -25 0 -24 9 -26 C14 -25 14 -16 11 -12 C4 -9 -6 -13 -13 -10 C-16 -11 -17 -14 -16 -17 Z", s.grad(shade(fur, .2), shade(fur, -.24)), shade(fur, -.5), .8)
+        s.path("M7 -26 C10 -33 18 -33 21 -29 L29 -25.4 L28 -22.4 C22 -20 17 -19 12 -16 Z", s.grad(shade(fur, .26), shade(fur, -.12)), shade(fur, -.5), .8)
+        s.path("M13 -20 C18 -21 23 -21.6 28 -22.6 L27 -21 C22 -18.6 17 -17.6 12 -15.4 Z", "#d9dde2")
+        for x in (11, 15.4):
+            s.poly([(x, -29.6), (x + .8, -37), (x + 5, -30.6)], shade(fur, -.2), shade(fur, -.55), .7)
+        s.ellipse(28.6, -24.4, 1.3, 1.1, "#1c1c20")
+        s.ellipse(20.4, -27, 1.5, 1.2, "#ffd447")
+        s.ellipse(20.7, -27, .6, .9, "#1c1c20")
+        s.save(f"wolf_{frame}")
+
+
+def hides():
+    """Peles esticadas, para o estoque, e o embrulho de carne."""
+    s = Svg(30, 22, 15, 17)
+    s.shadow(11, 4, 1.5, 0)
+    for i, c in enumerate(("#7b5639", "#a47a52", "#8f6846")):
+        y = -1 - i * 3.6
+        s.path(f"M-10 {y} C-7 {y - 5} 7 {y - 5} 10 {y} C7 {y + 4} -7 {y + 4} -10 {y} Z", s.grad(shade(c, .22), shade(c, -.2)), shade(c, -.5), .8)
+    s.line([(-3, -13), (-3.6, 2.4)], "#e6d6bd", 1.4)
+    s.save("hides")
+    s = Svg(24, 20, 12, 15)
+    s.shadow(8.5, 3.2, 1.5, 0)
+    meat(s, 0, -5, .78)
+    s.save("meat")
+
+
+def meat(s, x, y, k=1):
+    """Pernil com o osso à mostra."""
+    at = lambda a, b: (x + a * k, y + b * k)
+    s.line([at(3, 3), at(9, 8)], "#8d7f6a", 4.4 * k)
+    s.line([at(3, 3), at(9, 8)], "#fbf5e6", 3 * k)
+    s.ellipse(*at(9.6, 7), 1.9 * k, 1.9 * k, "#fbf5e6")
+    s.ellipse(*at(8, 9), 1.9 * k, 1.9 * k, "#fbf5e6")
+    s.ellipse(*at(-2, -2), 8.6 * k, 7.4 * k, "#5e1f1a")
+    s.ellipse(*at(-2, -2), 7.6 * k, 6.4 * k, s.grad("#d9674f", "#9c3a2f"))
+    s.ellipse(*at(-4.4, -4), 2.6 * k, 1.8 * k, "#f2a48d", .8)
+
+
+def embers():
+    s = Svg(32, 40, 16, 30)
+    for a in range(8):
+        x, y = math.cos(a * .785) * 10, math.sin(a * .785) * 5
+        s.ellipse(x, y + .8, 3, 2.1, "#5e5852")
+        s.ellipse(x, y, 2.8, 1.8, "#a09991")
+    s.ellipse(0, 0, 7, 3.4, "#3b3431")
+    s.line([(-6, 2), (6, -3)], "#2c211b", 3)
+    s.line([(-6, -3), (6, 2)], "#3a2b22", 3)
+    for x, y in ((-2, -1), (2.6, .6), (0, 1.4)):
+        s.ellipse(x, y, 1, .7, "#e8542a")
+    s.save("fire_out")
+
+
 def boat():
     """Barco a remo de proa para cima e à direita, o rumo da chegada."""
     s = Svg(136, 116, 62, 80)
@@ -501,6 +602,8 @@ POSES = [
     dict(front=(8.5, -21), back=(-7.5, -16), lean=.8, sit=True),
     dict(front=(9.5, -21), back=(5, -18), tool="rod", angle=-42),
     dict(front=(8.5, -25), back=(5, -20), tool="rod", angle=-72, lean=-1.2),
+    dict(front=(4, -24), back=(-3, -22), tool="spear", angle=8, lean=-1),
+    dict(front=(12, -20), back=(6, -20), tool="spear", angle=12, lean=2.4),
 ]
 
 
@@ -563,7 +666,15 @@ def person(s, look, pose, back):
            f"L5.6 -16.4 C3 -14.8 -3 -14.8 -5.6 -16.4 Z", s.grad(shade(shirt, .16), shade(shirt, -.2), True), shade(shirt, -.42), .7)
     s.line([(lean * .6 + 2.2, top + 8), (1.6, -20)], shade(shirt, -.3), .8, .7)
     s.line([(-5.4, -18.2), (0, -17), (5.4, -18.2)], "#4a3018", 2)
-    if not back:
+    if look.get("coat"):
+        # Colete de pele, com a borda felpuda.
+        fur, fluff = "#8a6442", "#e6d6bd"
+        s.path(f"M{lean - 7.4} {top + 1.2} C{lean - 4} {top - 2} {lean + 4} {top - 2} {lean + 7.4} {top + 1.2} "
+               f"L6.8 -13.6 C3 -12 -3 -12 -6.8 -13.6 Z", s.grad(shade(fur, .14), shade(fur, -.24), True), shade(fur, -.5), .7)
+        for i in range(8):
+            s.ellipse(-6.6 + i * 1.9, -13.4 + (1 if 1 < i < 6 else 0), 1.5, 1.3, fluff)
+            s.ellipse(lean - 6 + i * 1.72, top + (.2 if 1 < i < 6 else 1.4), 1.7, 1.5, fluff)
+    elif not back:
         s.ellipse(.6, -17.1, 1.3, 1.1, "#d9b45a")
         s.poly([(lean - 2.4, top - .4), (lean + 3, top - .4), (lean + .5, top + 4)], shade(skin, -.14))
     s.line([(lean, top + .5), (lean + .2, top - 3)], shade(skin, -.2), 4)
@@ -623,6 +734,11 @@ def tool(s, kind, hand, angle):
         s.line([at(-5, 0), at(26, 0)], "#5b3b20", 2)
         s.line([at(-5, 0), at(26, 0)], "#c79a5b", 1.1)
         return
+    if kind == "spear":
+        s.line([at(-16, 0), at(16, 0)], "#5b3b20", 2.4)
+        s.line([at(-16, 0), at(16, 0)], "#b98450", 1.4)
+        s.poly([at(15, -2.4), at(21.5, 0), at(15, 2.4)], "#c3cad0", "#434a51", .8)
+        return
     length = 11 if kind == "hammer" else 14
     s.line([at(-3, 0), at(length, 0)], "#5b3b20", 2.4)
     s.line([at(-3, 0), at(length, 0)], "#a8743f", 1.4)
@@ -642,6 +758,8 @@ def people():
         dict(skin="#a56b45", hair="#2b211c", shirt="#c04f43", pants="#5d4d36", eyes="#2a1a12", beard=True),
         dict(skin="#f0c6a2", hair="#d9a441", shirt="#7f58b5", pants="#4d5945", eyes="#2f5f9a", long=True),
     ]
+    # As mesmas pessoas com roupa de pele ficam nas linhas de baixo.
+    looks += [dict(look, coat=True, shirt=look["shirt"]) for look in looks]
     s = Svg(PERSON_W * 2 * len(POSES), PERSON_H * len(looks), 0, 0)
     for row, look in enumerate(looks):
         for col in range(2 * len(POSES)):
@@ -724,6 +842,30 @@ def icons():
         s.line([(6, -9), (8.4, 2.4)], "#e8f1f5", 1)
         s.path("M8.4 2.4 L8.4 6 C8.4 9.4 4 9 4.6 6", "none", "#c3ccd3", 1.6)
 
+    def knife(s):
+        s.line([(-8.5, 8.5), (-2.6, 2.6)], "#4e3018", 5)
+        s.line([(-8.5, 8.5), (-2.6, 2.6)], "#c98d4e", 3.2)
+        s.path("M-4 .6 L6 -9.4 C9.4 -9.6 9 -5 6.6 -2.4 L-.6 4 Z", s.grad("#eef2f5", "#929da7"), "#3b4249", 1.2)
+
+    def spear(s):
+        s.line([(-9.5, 9.5), (4, -4)], "#4e3018", 3.4)
+        s.line([(-9.5, 9.5), (4, -4)], "#d9a765", 2)
+        s.poly([(1.4, -3.4), (9.8, -9.8), (3.4, -1.4)], "#d3dade", "#3b4249", 1.2)
+        s.line([(.6, -2.6), (2.6, -.6)], "#c0503f", 2)
+
+    def coat(s):
+        s.path("M-4 -9 L-10 -4.6 L-7.4 1 L-5.6 -.4 L-6 9 L6 9 L5.6 -.4 L7.4 1 L10 -4.6 L4 -9 Z", s.grad("#a47a52", "#6d4b31"), "#3e2816", 1.2)
+        s.line([(0, -6), (0, 8)], "#3e2816", 1)
+        for x in (-4.8, -2.4, 0, 2.4, 4.8):
+            s.ellipse(x, 8.8, 1.7, 1.5, "#f0e3cd")
+            s.ellipse(x * .8, -8.4 + (1.4 - abs(x) * .3), 1.7, 1.5, "#f0e3cd")
+
+    def hide(s):
+        s.path("M-3 -9.6 L3 -9.6 L4 -6 L9.4 -7.6 L8 -1.6 L6 1 L9 7.6 L4 6.4 L0 9.8 L-4 6.4 L-9 7.6 L-6 1 L-8 -1.6 L-9.4 -7.6 L-4 -6 Z",
+               s.grad("#c0966a", "#825b3b"), "#46301d", 1.2)
+        s.path("M-3 -4 C-1 -2 1 -2 3 -4", "none", "#e3c8a2", 1.2)
+        s.path("M-2.6 2 C-1 4 1 4 2.6 2", "none", "#e3c8a2", 1.2)
+
     def net(s):
         s.line([(-10, 10), (-3, 3)], "#4e3018", 3.4)
         s.line([(-10, 10), (-3, 3)], "#d9a765", 2)
@@ -735,7 +877,8 @@ def icons():
             s.line([(3 - r, -3 + d), (3 + r, -3 + d)], "#e8f1f5", .9)
 
     for name, draw in dict(hammer=hammer, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
-                           rod=rod, net=net, fish=lambda s: fish(s, 0, 0, 1.12)).items():
+                           rod=rod, net=net, knife=knife, spear=spear, coat=coat, hide=hide, hunt=lambda s: meat(s, 0, 0, 1.02),
+                            fish=lambda s: fish(s, 0, 0, 1.12)).items():
         icon(name, draw)
 
 
@@ -772,6 +915,9 @@ if __name__ == "__main__":
     stones()
     fish_basket()
     workbench()
+    animals()
+    hides()
+    embers()
     boat()
     people()
     icons()

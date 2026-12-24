@@ -8,6 +8,11 @@ public enum ToolKind
     Basket,
     FishingRod,
     Net,
+    Knife,
+    Spear,
+
+    /// <summary>Roupa de pele. Não é usada em turnos: fica com a pessoa e não se gasta.</summary>
+    Coat,
 }
 
 /// <summary>Ferramenta do grupo. Quem começa um trabalho pega uma livre; ela se desgasta e um dia quebra.</summary>

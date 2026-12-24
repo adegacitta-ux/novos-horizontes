@@ -51,6 +51,16 @@ public sealed record GameRules
 
     public required IReadOnlyDictionary<ToolKind, ToolRule> Tools { get; init; }
 
+    /// <summary>Dia em que o grupo aprende a caçar e a costurar peles.</summary>
+    public required int HuntingDay { get; init; }
+
+    /// <summary>Frio que passa pela roupa de pele, em porcentagem.</summary>
+    public required int CoatColdPercent { get; init; }
+
+    public required IReadOnlyDictionary<AnimalKind, AnimalRule> Animals { get; init; }
+
+    public required WolfRule Wolves { get; init; }
+
     /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>
     public void Validate()
     {
@@ -59,8 +69,15 @@ public sealed record GameRules
         RequireAll(Nodes, nameof(Nodes));
         RequireAll(Tools, nameof(Tools));
         Require(
-            Tools.Values.All(t => t is { Power: > 0, Uses: > 0, WorkMinutes: > 0 } && (t.Node is not null) != t.ForBuilding),
+            Tools.Values.All(t => t is { Power: > 0, Uses: > 0, WorkMinutes: > 0 }
+                && new[] { t.Node is not null, t.ForBuilding, t.Prey.Count > 0, t.IsClothing }.Count(isUse => isUse) == 1),
             "Cada ferramenta precisa de força, usos e um único trabalho.");
+        RequireAll(Animals, nameof(Animals));
+        Require(Animals.Values.All(a => a.StepMinutes > 0), "StepMinutes deve ser positivo.");
+        Require(
+            Wolves is { MinutesPerWood: > 0, FireRadius: > 0 }
+                && (Wolves.ArrivalHour >= NightStartHour || Wolves.ArrivalHour < NightEndHour),
+            "Os lobos chegam à noite, e a lenha precisa durar.");
         RequireAll(Buildings, nameof(Buildings));
         Require(DaysPerYear > 0, "DaysPerYear deve ser positivo.");
         Require(MinutesPerStraightStep > 0, "MinutesPerStraightStep deve ser positivo.");
@@ -156,6 +173,9 @@ public sealed record SeasonRule
     public required int ColdPercent { get; init; }
 
     public required int HungerPercent { get; init; }
+
+    /// <summary>Chance de os lobos aparecerem em cada noite.</summary>
+    public required int WolfPercent { get; init; }
 }
 
 /// <summary>Fôlego: o trabalho gasta conforme o esforço da fonte ou da obra; parar e dormir recuperam.</summary>
@@ -233,12 +253,67 @@ public sealed record BuildingRule
     public int StorageBonus { get; init; }
 }
 
-/// <summary>Uma ferramenta serve a um tipo de fonte ou às obras.</summary>
+/// <summary>Uma espécie. Só as que têm <see cref="CatchMinutes"/> são caçadas.</summary>
+public sealed record AnimalRule
+{
+    /// <summary>Quantos cabem na ilha; zero para quem não nasce nela.</summary>
+    public int Capacity { get; init; }
+
+    /// <summary>Chance de nascer um filhote a cada amanhecer.</summary>
+    public int BirthPercent { get; init; }
+
+    /// <summary>Até quantas células de casa o animal passeia.</summary>
+    public int Range { get; init; }
+
+    public required int StepMinutes { get; init; }
+
+    /// <summary>Chance de dar um passo em cada minuto parado.</summary>
+    public int WanderPercent { get; init; }
+
+    public int CatchMinutes { get; init; }
+
+    public int CatchPercent { get; init; }
+
+    public int Effort { get; init; }
+
+    public int Meat { get; init; }
+
+    public int Hides { get; init; }
+
+    /// <summary>Saúde perdida por quem é ferido pelo animal.</summary>
+    public int Bite { get; init; }
+}
+
+/// <summary>Lobos à noite e a fogueira que os afasta.</summary>
+public sealed record WolfRule
+{
+    /// <summary>Dia da primeira visita, que é certa. O aviso chega ao meio-dia.</summary>
+    public required int FirstDay { get; init; }
+
+    public required int ArrivalHour { get; init; }
+
+    public required int PackSize { get; init; }
+
+    /// <summary>Células em volta do acampamento protegidas pela fogueira acesa.</summary>
+    public required int FireRadius { get; init; }
+
+    /// <summary>Quanto dura uma unidade de madeira na fogueira.</summary>
+    public required int MinutesPerWood { get; init; }
+
+    public required int FoodStolen { get; init; }
+}
+
+/// <summary>Uma ferramenta serve a um tipo de fonte, às obras ou à caça; a roupa só é vestida.</summary>
 public sealed record ToolRule
 {
     public NodeKind? Node { get; init; }
 
     public bool ForBuilding { get; init; }
+
+    /// <summary>Animais que ela enfrenta.</summary>
+    public IReadOnlyList<AnimalKind> Prey { get; init; } = [];
+
+    public bool IsClothing { get; init; }
 
     /// <summary>Rendimento por minuto; com as mãos é 1.</summary>
     public required int Power { get; init; }
@@ -251,6 +326,8 @@ public sealed record ToolRule
     public required int WoodCost { get; init; }
 
     public required int StoneCost { get; init; }
+
+    public int HideCost { get; init; }
 
     public required int WorkMinutes { get; init; }
 

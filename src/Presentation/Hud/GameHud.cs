@@ -114,7 +114,10 @@ public partial class GameHud : Control
         foreach (var (resource, item) in _stockItems)
         {
             item.Item.Visible = IsResourceShown(colony, resource);
-            item.Amount.Text = $"{colony.Stock[resource]}/{colony.StorageCapacity}";
+            // As peles são poucas; sem o limite, a barra cabe na tela.
+            item.Amount.Text = resource == ResourceKind.Hide
+                ? $"{colony.Stock[resource]}"
+                : $"{colony.Stock[resource]}/{colony.StorageCapacity}";
         }
 
         for (var i = 0; i < _speedButtons.Count; i++)
@@ -166,6 +169,7 @@ public partial class GameHud : Control
     {
         ResourceKind.Food => colony.IsNeedKnown(NeedKind.Food),
         ResourceKind.Wood => colony.IsAvailable(Assignment.Wood) || colony.Stock[resource] > 0,
+        ResourceKind.Hide => colony.IsHuntingKnown,
         ResourceKind.Stone => colony.IsAvailable(Assignment.Stone) || colony.Stock[resource] > 0,
         _ => true,
     };
@@ -238,6 +242,8 @@ public partial class GameHud : Control
         {
             ObjectiveKind.CraftAxe => ToolKind.Axe,
             ObjectiveKind.CraftRod => ToolKind.FishingRod,
+            ObjectiveKind.CraftSpear => ToolKind.Spear,
+            ObjectiveKind.CraftCoat => ToolKind.Coat,
             _ => null,
         };
         _tools.Modulate = nextTool is not null && !_tools.ButtonPressed ? new Color(glow, glow, glow) : Colors.White;
@@ -273,7 +279,7 @@ public partial class GameHud : Control
     private void AddTopBar()
     {
         var bar = new HBoxContainer();
-        bar.AddThemeConstantOverride("separation", 18);
+        bar.AddThemeConstantOverride("separation", 14);
         bar.AddChild(_clock);
         var speeds = new HBoxContainer();
         string[] names = ["Pausa", "Normal", "Rápido", "Muito rápido"];
@@ -288,7 +294,7 @@ public partial class GameHud : Control
 
         bar.AddChild(speeds);
         _stock.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _stock.AddThemeConstantOverride("separation", 18);
+        _stock.AddThemeConstantOverride("separation", 14);
         foreach (var resource in Enum.GetValues<ResourceKind>())
         {
             var item = new HBoxContainer { TooltipText = Texts.Name(resource) };

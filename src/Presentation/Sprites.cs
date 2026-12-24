@@ -67,6 +67,15 @@ public static class Sprites
         ["workbench"] = new(38, 40),
         ["workbench_work_0"] = new(38, 40),
         ["workbench_work_1"] = new(38, 40),
+        ["rabbit_0"] = new(17, 25),
+        ["rabbit_1"] = new(17, 25),
+        ["boar_0"] = new(27, 36),
+        ["boar_1"] = new(27, 36),
+        ["wolf_0"] = new(31, 40),
+        ["wolf_1"] = new(31, 40),
+        ["hides"] = new(15, 17),
+        ["meat"] = new(12, 15),
+        ["fire_out"] = new(16, 30),
         ["boat"] = new(62, 80),
         ["people"] = new(0, 0),
         ["grave"] = new(14, 24),
@@ -81,6 +90,11 @@ public static class Sprites
         ["icon_rod"] = new(12, 12),
         ["icon_net"] = new(12, 12),
         ["icon_fish"] = new(12, 12),
+        ["icon_knife"] = new(12, 12),
+        ["icon_spear"] = new(12, 12),
+        ["icon_coat"] = new(12, 12),
+        ["icon_hide"] = new(12, 12),
+        ["icon_hunt"] = new(12, 12),
         ["icon_demolish"] = new(12, 12),
     };
 
@@ -103,6 +117,7 @@ public static class Sprites
         ResourceKind.Water => Icon("water"),
         ResourceKind.Food => Icon("food"),
         ResourceKind.Stone => Icon("stone"),
+        ResourceKind.Hide => Icon("hide"),
         _ => Icon("wood"),
     };
 
