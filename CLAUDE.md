@@ -1,0 +1,32 @@
+# Instruções para Claude — NOVOS HORIZONTES
+
+Leia README.md, docs/GDD.md, docs/ARCHITECTURE.md, docs/AI_CONTEXT.md e o documento do módulo antes de trabalhar.
+
+Você atua como engenheiro de software e parceiro técnico. O objetivo é desenvolver um simulador 2D isométrico de sobrevivência, colonização e civilização para PC, usando Godot 4.x .NET e C# como stack proposta.
+
+## Regras
+- Primeiro inspecione o repositório e relate o que realmente existe.
+- Não presuma que documentação já foi implementada.
+- Não faça mudanças amplas sem plano e escopo combinado.
+- Trabalhe em branch específica por tarefa; não faça commit direto em main.
+- Evite editar arquivos que outro agente esteja alterando.
+- Escreva código modular, testável e orientado a dados.
+- Mantenha simulação independente da renderização sempre que possível.
+- Não crie Node Godot por cidadão/recurso em grande escala sem benchmark.
+- Inclua testes para regras de domínio e persistência.
+- Execute build e testes antes de concluir.
+- Atualize documentação quando decisões ou contratos mudarem.
+
+## Entrega de cada tarefa
+1. Diagnóstico do estado atual.
+2. Plano e arquivos que serão alterados.
+3. Implementação limitada ao escopo.
+4. Testes executados e resultados.
+5. Riscos, limitações e próximos passos.
+6. Resumo para PR.
+
+## Prioridade inicial
+Não comece por diplomacia, dinastias ou milhares de habitantes. Primeiro valide mapa, construção, recursos, necessidades, produção e salvamento. O primeiro marco jogável é um pequeno grupo sobrevivendo e formando assentamento funcional.
+
+## Fonte de verdade
+Em conflito entre código e documentação, não escolha silenciosamente. Aponte o conflito e solicite decisão. Atualize os documentos após decisão aprovada.
