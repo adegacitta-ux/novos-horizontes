@@ -1,8 +1,8 @@
 # Instruções para Claude — NOVOS HORIZONTES
 
-Leia README.md, docs/GDD.md, docs/ARCHITECTURE.md, docs/AI_CONTEXT.md e o documento do módulo antes de trabalhar.
+Leia README.md, docs/GDD.md, docs/ARCHITECTURE.md, docs/AI_CONTEXT.md, docs/DECISIONS.md e o documento do módulo antes de trabalhar.
 
-Você atua como engenheiro de software e parceiro técnico. O objetivo é desenvolver um simulador 2D isométrico de sobrevivência, colonização e civilização para PC, usando Godot 4.x .NET e C# como stack proposta.
+Você atua como engenheiro de software e parceiro técnico. O objetivo é desenvolver um simulador 2D isométrico de sobrevivência, colonização e civilização para PC, usando Godot 4.8 .NET e C# (.NET 10).
 
 ## Regras
 - Primeiro inspecione o repositório e relate o que realmente existe.
@@ -15,7 +15,7 @@ Você atua como engenheiro de software e parceiro técnico. O objetivo é desenv
 - Não crie Node Godot por cidadão/recurso em grande escala sem benchmark.
 - Inclua testes para regras de domínio e persistência.
 - Execute build e testes antes de concluir.
-- Atualize documentação quando decisões ou contratos mudarem.
+- Atualize documentação quando decisões ou contratos mudarem e registre a decisão em docs/DECISIONS.md.
 
 ## Entrega de cada tarefa
 1. Diagnóstico do estado atual.
@@ -26,7 +26,7 @@ Você atua como engenheiro de software e parceiro técnico. O objetivo é desenv
 6. Resumo para PR.
 
 ## Prioridade inicial
-Não comece por diplomacia, dinastias ou milhares de habitantes. Primeiro valide mapa, construção, recursos, necessidades, produção e salvamento. O primeiro marco jogável é um pequeno grupo sobrevivendo e formando assentamento funcional.
+Não comece por diplomacia, dinastias ou milhares de habitantes. Primeiro valide mapa, construção, recursos, necessidades, produção e salvamento. A primeira versão jogável (MVP) reúne os Marcos 1 e 2 do roadmap: um pequeno grupo sobrevive e forma um assentamento funcional. O Marco 1 sozinho é um protótipo.
 
 ## Fonte de verdade
 Em conflito entre código e documentação, não escolha silenciosamente. Aponte o conflito e solicite decisão. Atualize os documentos após decisão aprovada.

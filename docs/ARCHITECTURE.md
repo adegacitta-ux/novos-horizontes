@@ -30,7 +30,15 @@ Antes de mudar versões, confirmar compatibilidade da engine .NET, SDK, export t
 - `NovosHorizontes.csproj`: projeto do Godot, com a apresentação em `src/Presentation`.
 - `tests/Domain.Tests`: testes de domínio com xUnit, executados sem abrir a engine.
 
-As demais pastas de `src/` serão criadas quando houver código para elas.
+- `tests/Scenes`: testes que abrem a cena principal e simulam mouse e teclado.
+
+A simulação fica dentro de `Domain`, sem projeto próprio. Os comandos do jogador também ficam no domínio por enquanto; `Application` só será criada se eles crescerem. `Infrastructure` (salvar, carregar e migrar) será outro projeto em C# puro, criado com o salvamento.
+
+### Regras do domínio
+- Entidades têm identificadores permanentes.
+- O relógio avança em passos fixos, independentes dos quadros por segundo.
+- Sorteios usam uma semente guardada no salvamento.
+- A apresentação muda o estado do jogo apenas por comandos.
 
 ## Módulos
 World; Survival; Construction; Population; Society; Economy; Businesses; Technology; Infrastructure; Government; Diplomacy; Environment; Simulation.
@@ -53,10 +61,10 @@ O protótipo usa `TileMapLayer` com células de 64x32 e lê o terreno de `data/m
 Ruas e rotas como grafos. Começar com caminhos simples e A*. Adicionar capacidade, congestionamento, interseções e transporte público gradualmente. Usar fluxo agregado quando veículos individuais forem desnecessários.
 
 ## Persistência
-Salvar versão do formato, semente/configuração do mundo, tempo, IDs e entidades, estoques, edifícios, redes, políticas, pesquisas, relações e eventos pendentes necessários. Criar migrações e backups.
+Salvar versão do formato, semente/configuração do mundo, tempo, IDs e entidades, estoques, edifícios, redes, políticas, pesquisas, relações e eventos pendentes necessários. Criar migrações e backups. O formato é JSON com número de versão, e cada migração tem um teste.
 
 ## Testes
-Unitários para economia, necessidades, produção, políticas e pesquisa; integração para cadeias e infraestrutura; testes de save/load; determinismo quando aplicável; desempenho com mapas e populações crescentes.
+Unitários para economia, necessidades, produção, políticas e pesquisa; integração para cadeias e infraestrutura; testes de save/load; determinismo; desempenho com mapas e populações crescentes.
 
 ## Estrutura sugerida
 ```text
@@ -66,12 +74,12 @@ novos-horizontes/
   assets/
   data/
   scenes/{main,world,buildings,characters,ui}/
-  src/{Domain,Application,Simulation,Infrastructure,Presentation}/
+  src/{Domain,Application,Infrastructure,Presentation}/
   tests/
-  docs/{GDD,ARCHITECTURE,SOCIETY,ECONOMY,TECHNOLOGY,ROADMAP,AI_CONTEXT}.md
+  docs/{GDD,ARCHITECTURE,SOCIETY,ECONOMY,TECHNOLOGY,ROADMAP,AI_CONTEXT,DECISIONS}.md
   CLAUDE.md
   README.md
 ```
 
 ## Decisões pendentes
-Confirmar isométrico e estilo; benchmarks; formato de dados e salvamentos.
+Confirmar isométrico e estilo; desempenho no PC de referência; formato dos dados de recursos e construções.

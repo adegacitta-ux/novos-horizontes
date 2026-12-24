@@ -29,7 +29,7 @@ Antes: resumir objetivo, identificar módulos/arquivos, propor plano e critério
 Depois: implementar escopo combinado, executar testes/build, informar arquivos/decisões/testes/limitações, atualizar docs e abrir PR.
 
 ## Coordenação multi-IA
-GitHub é fonte única da verdade. Cada agente trabalha em branch própria com tarefas e arquivos delimitados. Evitar editar o mesmo arquivo simultaneamente. Integrar por PR, revisão e testes. Um coordenador mantém decisões e roadmap.
+GitHub é fonte única da verdade. Cada agente trabalha em branch própria com tarefas e arquivos delimitados. Evitar editar o mesmo arquivo simultaneamente. Integrar por PR, revisão e testes. Um coordenador mantém o roadmap e as decisões, registradas em docs/DECISIONS.md.
 
 ## Pendências
 Época inicial; estilo artístico; geração de mapas; tom/classificação; combate; campanha/sandbox.
