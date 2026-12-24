@@ -31,3 +31,11 @@ Não comece por diplomacia, dinastias ou milhares de habitantes. Primeiro valide
 
 ## Fonte de verdade
 Em conflito entre código e documentação, não escolha silenciosamente. Aponte o conflito e solicite decisão. Atualize os documentos após decisão aprovada.
+
+## Sistemas avançados e desempenho
+- Consulte `docs/PERFORMANCE_AND_FINANCIAL_SYSTEMS.md` antes de alterar simulação, eventos, memória, empresas, economia, bancos ou escalabilidade.
+- Trate memória seletiva, empresas semiautônomas, jornal periódico, bancos públicos/privados, dinheiro físico e bancário e controle indireto do jogador como decisões aprovadas.
+- Preserve `Colony.Tick()` determinístico e independente do FPS; frequências adicionais devem ser agendadas de forma determinística e testável.
+- Não implemente paralelismo complexo antes de profiling. Workers não podem modificar diretamente a árvore de cenas/UI.
+- Não descarte eventos importantes, transações, memórias marcantes ou consequências econômicas para cumprir orçamento de frame.
+- Valores de frequência, população-alvo e orçamento de CPU documentados como hipóteses devem ser medidos, não tratados como garantias.
