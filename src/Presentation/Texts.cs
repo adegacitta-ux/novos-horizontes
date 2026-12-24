@@ -87,6 +87,11 @@ public static class Texts
         }
 
         var cargo = person.Cargo is { } load ? $" ({load.Amount} {Name(load.Resource).ToLowerInvariant()})" : "";
+        if (person.IsTakingBreak)
+        {
+            return "Recuperando o fôlego" + cargo;
+        }
+
         var activity = person.Order?.Kind switch
         {
             OrderKind.Move => "Andando",
@@ -137,6 +142,9 @@ public static class Texts
         EventKind.BuildingCompleted when gameEvent.PersonId is not null =>
             $"{NameOf(colony, gameEvent.PersonId)} terminou a própria barraca.",
         EventKind.BuildingCompleted => $"Construção pronta: {Name(gameEvent.Building!.Value).ToLowerInvariant()}.",
+        EventKind.FirstBreak =>
+            $"{NameOf(colony, gameEvent.PersonId)} cansou e parou para descansar. O trabalho gasta o fôlego. " +
+            "Uma pausa recupera um pouco, e uma noite de sono recupera tudo.",
         EventKind.NodeDepleted => $"Esgotado por enquanto: {Name(gameEvent.Node!.Value).ToLowerInvariant()}.",
         _ => gameEvent.Kind.ToString(),
     };

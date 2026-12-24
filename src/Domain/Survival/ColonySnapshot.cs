@@ -1,3 +1,4 @@
+using NovosHorizontes.Domain.Rules;
 using NovosHorizontes.Domain.World;
 
 namespace NovosHorizontes.Domain.Survival;
@@ -43,6 +44,11 @@ public sealed record PersonSnapshot
     public required IReadOnlyDictionary<NeedKind, Need> Needs { get; init; }
 
     public required int Health { get; init; }
+
+    /// <summary>Saves anteriores ao cansaço não têm este campo: todos voltam descansados.</summary>
+    public int Energy { get; init; } = GameRules.Full;
+
+    public bool IsTakingBreak { get; init; }
 
     public NeedKind? DeathCause { get; init; }
 

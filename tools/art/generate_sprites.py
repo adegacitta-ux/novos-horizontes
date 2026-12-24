@@ -419,6 +419,7 @@ POSES = [
     dict(front=(5, -38), back=(8, -34), tool="axe", angle=-125),
     dict(front=(13, -21), back=(9, -19), tool="axe", angle=-12, lean=1.8),
     dict(front=(12, -13), back=(8.5, -11), lean=3.2),
+    dict(front=(8.5, -21), back=(-7.5, -16), lean=.8, sit=True),
 ]
 
 
@@ -427,6 +428,9 @@ def person(s, look, pose, back):
     shirt, skin, hair, pants = look["shirt"], look["skin"], look["hair"], look["pants"]
     step, lean = pose.get("step", 0), pose.get("lean", 0)
     bob = -.8 if step else abs(lean) * .4
+    sit = pose.get("sit", False)
+    if sit:
+        s.ay += 12
     long = look.get("long")
 
     def leg(side):
@@ -434,6 +438,14 @@ def person(s, look, pose, back):
         reach = step * side * 3.6
         lift = 2.2 if step == side else 0
         x = side * 2.7
+        if sit:
+            # No chão, com os joelhos dobrados à frente.
+            knee, foot = (x + 7.5, -22.5 - side), (x + 10.5, -14.5 + side)
+            tone = pants if side > 0 else shade(pants, -.22)
+            s.line([(x, -17), knee], shade(tone, -.3), 5.6)
+            s.line([(x, -17), knee, foot], tone, 4.6)
+            s.ellipse(foot[0] + 1.6, foot[1] + 1.2, 3.6, 2, "#4b3220")
+            return
         knee, foot = (x + reach * .55 + .7, -9.5 - lift * .5), (x + reach, -2.6 - lift)
         tone = pants if side > 0 else shade(pants, -.22)
         s.line([(x, -18), knee], shade(tone, -.3), 5.4)
@@ -455,7 +467,7 @@ def person(s, look, pose, back):
         s.ellipse(*hand, 2.1, 2.1, shade(skin, -.3))
         s.ellipse(*hand, 1.7, 1.7, shade(skin, .06))
 
-    s.shadow(9.5, 3.8, 1.5, 0)
+    s.shadow(9.5, 3.8, 1.5, -13 if sit else 0)
     top = -33 + bob
     front, rear = (lean + 5.6, top + 2.4), (lean - 5.4, top + 2.4)
     leg(-1)
@@ -538,7 +550,7 @@ def tool(s, kind, hand, angle):
 
 
 def people():
-    """Uma linha por pessoa; oito quadros de frente (POSES) e os mesmos oito de costas."""
+    """Uma linha por pessoa; os quadros de POSES vistos de frente e, depois, os mesmos de costas."""
     looks = [
         dict(skin="#dba27a", hair="#4a2f1d", shirt="#e0a02f", pants="#6a5238", eyes="#3d2a1a", hat="#c9a35d", beard=True),
         dict(skin="#e8b893", hair="#8e4a24", shirt="#3f82c4", pants="#4f5866", eyes="#2f6b46", long=True),

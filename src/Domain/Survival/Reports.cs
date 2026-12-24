@@ -8,6 +8,9 @@ public enum EventKind
     PersonDied,
     BuildingCompleted,
     NodeDepleted,
+
+    /// <summary>Alguém parou para descansar pela primeira vez; ensina o cansaço.</summary>
+    FirstBreak,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>

@@ -15,6 +15,9 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 | 2026-12-24 | Havendo corpo de bombeiros, ele sempre atende os incêndios; antes disso, os moradores são convocados | Escolha do Ronan |
 | 2026-12-24 | Amizades, rivalidades e casais simples antecipados do Marco 6 para o Marco 2 | Escolha do Ronan |
 | 2026-12-24 | Ferramentas entram no Marco 1B: as do barco, as feitas à mão com pedra e madeira e as da bancada (vara, rede, pá e serrote). Elas deixam o trabalho mais rápido e menos cansativo. Depois vêm oficina com artesão, ferraria com minério e carvão, e fábrica | Escolha do Ronan |
+| 2026-12-24 | Caça, com carne e pele, no Marco 1B; criação de galinhas e porcos no Marco 2; vacas chegam com o comércio, no Marco 3. Depois, famílias abrem granja, açougue, curtume e laticínio | Escolha do Ronan |
+| 2026-12-24 | O trabalho gasta fôlego: a pessoa sua, para sozinha para descansar e retoma o que fazia. Cansaço não mata | Escolha do Ronan; os valores estão em `data/rules/survival.json` |
+| 2026-12-24 | Dilemas em cada etapa, listados no GDD, e pessoas que se lembram das escolhas do jogador | Escolha do Ronan |
 | 2026-12-24 | Trilhas surgem sozinhas onde os habitantes mais passam, no Marco 2 | Escolha do Ronan |
 | 2026-12-24 | Cada habitante monta a própria barraca, no lugar dos abrigos coletivos, e o grupo se ajuda | Escolha do Ronan |
 | 2026-12-24 | O que é de todos fica em um armazém central, um por assentamento no Marco 1 | Escolha do Ronan |

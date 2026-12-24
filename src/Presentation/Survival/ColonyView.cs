@@ -20,7 +20,8 @@ public partial class ColonyView : Node2D
     private const int HammerFrame = 3;
     private const int AxeFrame = 5;
     private const int ReachFrame = 7;
-    private const int FramesPerSide = 8;
+    private const int SitFrame = 8;
+    private const int FramesPerSide = 9;
 
     /// <summary>Onde cada ajudante fica em volta de uma obra, para todos aparecerem trabalhando.</summary>
     private static readonly Vector2[] BuilderSpots = [new(-36, 12), new(36, 12), new(-14, 25), new(16, 25)];
@@ -213,7 +214,8 @@ public partial class ColonyView : Node2D
     /// <summary>A obra ou a fonte em que a pessoa já está trabalhando; nulo se ela anda ou descansa.</summary>
     private GridPosition? WorkTargetOf(Person person)
     {
-        if (Arrival is not null || !person.IsAlive || person.StepTarget is not null || person.Order is not { } order)
+        if (Arrival is not null || !person.IsAlive || person.StepTarget is not null || person.IsTakingBreak
+            || person.Order is not { } order)
         {
             return null;
         }
@@ -359,14 +361,14 @@ public partial class ColonyView : Node2D
         }
 
         var facing = _facing.GetValueOrDefault(person.Id, Vector2.Down);
-        var isBack = facing.Y < -0.1f && (work is null || facing.Y < -16f);
+        var isBack = !person.IsTakingBreak && facing.Y < -0.1f && (work is null || facing.Y < -16f);
         if (person.IsFounder && Arrival is null)
         {
             DrawSetTransform(at, 0f, new Vector2(1f, 0.5f));
             DrawArc(Vector2.Zero, 13f, 0, Mathf.Tau, 32, new Color("ffe27a"), 2f, true);
         }
 
-        var column = (work is not null ? WorkFrameOf(person) : StepFrameOf(direction)) + (isBack ? FramesPerSide : 0);
+        var column = (work is not null ? WorkFrameOf(person) : person.IsTakingBreak ? SitFrame : StepFrameOf(direction)) + (isBack ? FramesPerSide : 0);
         DrawSetTransform(at, 0f, new Vector2(facing.X < 0 ? -PersonScale : PersonScale, PersonScale));
         if (direction is null && work is null)
         {
@@ -387,7 +389,12 @@ public partial class ColonyView : Node2D
             DrawChips(at + new Vector2(facing.X < 0 ? -21 : 21, -17), StrokeOf(person));
         }
 
-        if (person.Cargo is { } cargo && Arrival is null && work is null)
+        if (person.Energy < _colony!.Rules.Energy.TiredBelow && Arrival is null)
+        {
+            DrawSweat(at + new Vector2(0, person.IsTakingBreak ? -32 : -45), person.Id);
+        }
+
+        if (person.Cargo is { } cargo && Arrival is null && work is null && !person.IsTakingBreak)
         {
             var sprite = cargo.Resource switch
             {
@@ -462,6 +469,20 @@ public partial class ColonyView : Node2D
 
             DrawLine(body + new Vector2(heading * -4f, 1), body + new Vector2(heading * 4f, 0), new Color("fbfbf7"), 3.4f, true);
             DrawCircle(body + new Vector2(heading * 5.5f, -0.4f), 1.2f, new Color("e8a33a"));
+        }
+    }
+
+    /// <summary>Gotas de suor que saltam da testa de quem está cansado.</summary>
+    private void DrawSweat(Vector2 forehead, int personId)
+    {
+        for (var i = 0; i < 4; i++)
+        {
+            var fall = (float)Mathf.PosMod((_clock * 0.9) + (i * 0.25) + (personId * 0.13), 1.0);
+            var side = i % 2 == 0 ? -1f : 1f;
+            var at = forehead + new Vector2(side * (7f + (fall * 7f)), (fall * fall * 20f) - (fall * 7f));
+            var color = new Color(0.62f, 0.88f, 1f, 1f - (fall * fall));
+            DrawCircle(at, 1.9f, color);
+            DrawColoredPolygon([at + new Vector2(-1.6f, -0.8f), at + new Vector2(0, -4.6f), at + new Vector2(1.6f, -0.8f)], color);
         }
     }
 
