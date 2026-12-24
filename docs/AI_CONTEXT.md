@@ -22,7 +22,7 @@ Godot 4.8 .NET e C# (.NET 10) para domínio/simulação. GDScript pode ser usado
 10. Atualizar documentação após decisões aprovadas.
 
 ## Estado
-Os Marcos 0 e 1 estão implementados: projeto Godot, mapa isométrico, testes, CI e o protótipo de sobrevivência (fundador, tarefas, necessidades, construção, tempo e salvamento). Os demais sistemas existem apenas na documentação.
+Os Marcos 0, 1 e 1B estão implementados, e o Marco 2 está em andamento: projeto Godot, mapa isométrico, testes, CI e o protótipo de sobrevivência (fundador, tarefas, necessidades, construção, tempo e salvamento). Os demais sistemas existem apenas na documentação.
 
 ## O que evitar
 Reclamações mais comuns de quem joga títulos parecidos. Conferir a cada versão se o trabalho feito cai em alguma delas e dizer no PR o que foi conferido.

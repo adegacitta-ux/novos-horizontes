@@ -23,6 +23,8 @@ func _run() -> void:
 	var bounds: Rect2 = world.Bounds
 
 	_check(terrain.get_used_cells().size() == 40 * 40, "todas as células são desenhadas")
+	_check(not clock.is_visible_in_tree(), "no menu inicial só a ilha aparece ao fundo")
+	await _press_button(main, "Nova partida")
 	_check(_button(main, "Começar") == null, "a chegada de barco vem antes da apresentação")
 	_check(not world.get_node("Cursor").visible, "o destaque da célula some durante a chegada")
 	await _tap(KEY_SPACE)
@@ -70,11 +72,58 @@ func _run() -> void:
 		await _press(_wheel(MOUSE_BUTTON_WHEEL_DOWN))
 	_check(is_equal_approx(camera.zoom.x, camera.MinZoom), "o zoom respeita o mínimo")
 
+	await _check_menu(main, clock)
 	await _check_sound(main)
 	await _check_detail(main, camera)
 
 	print("Falhas: %d" % _failures)
 	quit(1 if _failures > 0 else 0)
+
+
+func _check_menu(main: Node, clock: Label) -> void:
+	await _tap(KEY_1)
+	await _tap(KEY_ESCAPE)
+	_check(_button(main, "Voltar ao jogo") != null, "Esc abre o menu")
+	var stopped_at := clock.text
+	await _frames(120)
+	_check(clock.text == stopped_at, "o menu para o tempo")
+
+	await _press_button(main, "Salvar partida")
+	var first := _button_starting(main, "1. ")
+	var was_used := not first.text.contains("Espaço vazio")
+	await _click(_center(first))
+	if was_used:
+		_check(_button(main, "Gravar por cima") != null, "gravar por cima pede confirmação")
+		await _press_button(main, "Gravar por cima")
+	_check(_button(main, "Voltar ao jogo") == null, "salvar fecha o menu")
+
+	await _tap(KEY_ESCAPE)
+	await _press_button(main, "Salvar partida")
+	await _click(_center(_button_starting(main, "1. Dia ")))
+	_check(_button(main, "Gravar por cima") != null, "um espaço usado pede confirmação")
+	await _press_button(main, "Cancelar")
+	await _tap(KEY_ESCAPE)
+
+	await _press_button(main, "Opções")
+	var hud: Control = main.get_node("UI/Hud")
+	await _press_button(main, "Muito grande")
+	_check(hud.scale.x > 1.2, "o texto grande aumenta os painéis")
+	_check(hud.get_global_rect().is_equal_approx(root.get_visible_rect()), "os painéis continuam ocupando a tela")
+	await _click(_center(main.find_child("TextSize0", true, false)))
+	_check(is_equal_approx(hud.scale.x, 1.0), "o tamanho normal volta")
+	await _tap(KEY_ESCAPE)
+
+	await _press_button(main, "Carregar partida")
+	await _click(_center(main.find_child("Load_partida", true, false)))
+	_check(_button(main, "Carregar") != null, "trocar de partida pede confirmação")
+	await _press_button(main, "Carregar")
+	_check(main.find_child("Clock", true, false).is_visible_in_tree(), "a partida carregada abre")
+
+	await _tap(KEY_ESCAPE)
+	await _press_button(main, "Menu inicial")
+	_check(_button_starting(main, "Continuar") != null, "o menu inicial oferece continuar")
+	await _click(_center(_button_starting(main, "Continuar")))
+	_check(clock.is_visible_in_tree(), "Continuar abre a última partida")
 
 
 func _check_detail(main: Node, camera: Camera2D) -> void:
@@ -166,6 +215,25 @@ func _button(main: Node, text: String) -> Button:
 		if button.text == text and button.is_visible_in_tree():
 			return button
 	return null
+
+
+func _button_starting(main: Node, text: String) -> Button:
+	for button: Button in main.find_children("*", "Button", true, false):
+		if button.text.begins_with(text) and button.is_visible_in_tree():
+			return button
+	return null
+
+
+func _center(control: Control) -> Vector2:
+	return control.get_global_transform_with_canvas() * (control.size / 2.0)
+
+
+func _press_button(main: Node, text: String) -> void:
+	var button := _button(main, text)
+	_check(button != null, "o botão %s aparece" % text)
+	if button != null:
+		await _click(_center(button))
+		await _frames(2)
 
 
 func _click(position: Vector2) -> void:

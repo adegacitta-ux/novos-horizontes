@@ -12,6 +12,7 @@ public partial class GameHud : Control
     private const int VisibleEvents = 4;
     private const double ToastSeconds = 9;
     private const int IconSize = 17;
+    private const string ClickMeta = "avisa_clique";
 
     private readonly Label _clock = new() { Name = "Clock" };
     private readonly HBoxContainer _stock = new() { Alignment = BoxContainer.AlignmentMode.Center };
@@ -56,6 +57,8 @@ public partial class GameHud : Control
     private readonly List<Control> _panels = [];
     private readonly Label _caption = new() { HorizontalAlignment = HorizontalAlignment.Center };
     private Control _captionPanel = null!;
+    private readonly Label _help = new() { Text = Texts.Help, HorizontalAlignment = HorizontalAlignment.Center };
+    private float _scale = 1f;
     private GameEvent? _lastEvent;
     private double _toastLeft;
     private double _pulse;
@@ -72,9 +75,7 @@ public partial class GameHud : Control
 
     public event Action<Goal, PriorityLevel>? PriorityChosen;
 
-    public event Action? SaveChosen;
-
-    public event Action? LoadChosen;
+    public event Action? MenuChosen;
 
     /// <summary>Volume da música, volume dos sons e se está tudo silenciado.</summary>
     public event Action<float, float, bool>? SoundChanged;
@@ -83,6 +84,11 @@ public partial class GameHud : Control
     public event Action? Clicked;
 
     public bool IsDialogOpen => _dialog.Visible;
+
+    public MenuScreen Menu { get; } = new();
+
+    /// <summary>Se o menu ou uma mensagem espera uma resposta.</summary>
+    public bool IsBlocking => _dialog.Visible || Menu.Visible;
 
     /// <summary>Esconde os painéis e abre espaço para a legenda da chegada.</summary>
     public void StartArrival() => SetArrivalMode(true);
@@ -94,7 +100,7 @@ public partial class GameHud : Control
     public override void _Ready()
     {
         Theme = new Theme { DefaultFontSize = 13 };
-        SetAnchorsPreset(LayoutPreset.FullRect);
+        SetAnchorsPreset(LayoutPreset.TopLeft);
         MouseFilter = MouseFilterEnum.Ignore;
         AddTopBar();
         AddSidePanels();
@@ -103,6 +109,13 @@ public partial class GameHud : Control
         AddToast();
         AddCaption();
         AddDialog();
+        AddChild(Menu);
+
+        // As falhas ao salvar e abrir aparecem também com o menu aberto.
+        MoveChild(_toastPanel, -1);
+        Menu.SoundChanged += (music, effects, isMuted) => SoundChanged?.Invoke(music, effects, isMuted);
+        GetViewport().SizeChanged += FitToWindow;
+        FitToWindow();
 
         // Botões criados depois, como os das mensagens, também avisam.
         GetTree().NodeAdded += ListenToButton;
@@ -112,12 +125,46 @@ public partial class GameHud : Control
         }
     }
 
-    public override void _ExitTree() => GetTree().NodeAdded -= ListenToButton;
+    public override void _ExitTree()
+    {
+        GetTree().NodeAdded -= ListenToButton;
+        GetViewport().SizeChanged -= FitToWindow;
+    }
+
+    /// <summary>Aumenta texto e painéis juntos, sem mexer no mapa.</summary>
+    public void SetScale(float scale)
+    {
+        _scale = scale;
+
+        // Com o texto grande falta altura; as teclas continuam na página Controles do menu.
+        _help.Visible = scale < 1.2f;
+        FitToWindow();
+    }
+
+    private void FitToWindow()
+    {
+        Scale = Vector2.One * _scale;
+        Size = GetViewport().GetVisibleRect().Size / _scale;
+        Position = Vector2.Zero;
+    }
+
+    /// <summary>No menu inicial, só o mundo aparece atrás do menu.</summary>
+    public void SetTitleMode(bool isTitle)
+    {
+        foreach (var panel in _panels)
+        {
+            panel.Visible = !isTitle;
+        }
+
+        _toolFrame.Visible &= !isTitle;
+        _priorityFrame.Visible &= !isTitle;
+    }
 
     /// <summary>Mostra os volumes atuais no painel e no botão de som.</summary>
     public void ShowSound(float music, float effects, bool isMuted)
     {
         _soundPanel.Show(music, effects, isMuted);
+        Menu.ShowSound(music, effects, isMuted);
         SetIcon(_soundButton, isMuted ? "mute" : "sound");
     }
 
@@ -176,7 +223,7 @@ public partial class GameHud : Control
 
         // O painel cresce com o grupo até o limite da tela; depois disso, rola.
         var wanted = _people.GetCombinedMinimumSize();
-        var available = Size.Y - _peopleScroll.GlobalPosition.Y - 24;
+        var available = Size.Y - _peopleScroll.GlobalPosition.Y / _scale - 24;
         var isScrolling = wanted.Y > available;
         _peopleScroll.CustomMinimumSize = new Vector2(wanted.X + (isScrolling ? 14 : 0), Mathf.Min(wanted.Y, available));
         foreach (var row in _people.GetChildren().OfType<PersonRow>())
@@ -374,12 +421,10 @@ public partial class GameHud : Control
         }
 
         bar.AddChild(_stock);
-        var save = CreateButton("Salvar");
-        save.Pressed += () => SaveChosen?.Invoke();
-        bar.AddChild(save);
-        var load = CreateButton("Carregar");
-        load.Pressed += () => LoadChosen?.Invoke();
-        bar.AddChild(load);
+        var menu = CreateButton("Menu");
+        menu.TooltipText = "Salvar, carregar, opções e sair (Esc)";
+        menu.Pressed += () => MenuChosen?.Invoke();
+        bar.AddChild(menu);
         _soundButton.Name = "Sound";
         _soundButton.TooltipText = "Volume da música e dos sons";
         bar.AddChild(_soundButton);
@@ -448,10 +493,9 @@ public partial class GameHud : Control
         _buildBar.AddChild(_demolish);
         box.AddChild(_buildBar);
         box.AddChild(_cell);
-        var help = new Label { Text = Texts.Help, HorizontalAlignment = HorizontalAlignment.Center };
-        help.AddThemeFontSizeOverride("font_size", 11);
-        help.Modulate = new Color(1, 1, 1, 0.7f);
-        box.AddChild(help);
+        _help.AddThemeFontSizeOverride("font_size", 11);
+        _help.Modulate = new Color(1, 1, 1, 0.7f);
+        box.AddChild(_help);
         var panel = CreatePanel();
         panel.AddChild(box);
         panel.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
@@ -471,6 +515,12 @@ public partial class GameHud : Control
         _priorityFrame.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         _priorityFrame.Visible = false;
         column.AddChild(_priorityFrame);
+
+        // Quase opacos: com o texto grande, passam por cima dos painéis dos lados.
+        foreach (var frame in new[] { _toolFrame, _priorityFrame })
+        {
+            ((StyleBoxFlat)frame.GetThemeStylebox("panel")).BgColor = new Color(0.075f, 0.068f, 0.058f, 0.95f);
+        }
         column.AddChild(panel);
         _panels.Add(panel);
     }
@@ -491,8 +541,10 @@ public partial class GameHud : Control
 
     private void ListenToButton(Node node)
     {
-        if (node is BaseButton button && IsAncestorOf(button))
+        // Um botão que sai da tela e volta, como o de silenciar no menu, já está ligado.
+        if (node is BaseButton button && IsAncestorOf(button) && !button.HasMeta(ClickMeta))
         {
+            button.SetMeta(ClickMeta, true);
             button.Pressed += () => Clicked?.Invoke();
         }
     }
@@ -563,7 +615,7 @@ public partial class GameHud : Control
         return panel;
     }
 
-    private static PanelContainer CreatePanel()
+    internal static PanelContainer CreatePanel()
     {
         var style = new StyleBoxFlat { BgColor = new Color(0.075f, 0.068f, 0.058f, 0.74f) };
         style.SetCornerRadiusAll(2);
