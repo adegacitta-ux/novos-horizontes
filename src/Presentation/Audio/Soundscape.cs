@@ -207,7 +207,7 @@ public partial class Soundscape : Node
             case EventKind.ToolBroke:
                 Notify("break");
                 break;
-            case EventKind.BuildingCompleted or EventKind.ToolCrafted
+            case EventKind.BuildingCompleted or EventKind.ToolCrafted or EventKind.VisitorJoined or EventKind.LeavingGivenUp
                 or EventKind.BondFormed when happened.Bond != BondKind.Rivals:
                 Notify("success");
                 break;
@@ -215,7 +215,9 @@ public partial class Soundscape : Node
                 PlayMusic(SeasonMusic);
                 break;
             case EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
-                or EventKind.HuntingLearned or EventKind.WolvesAnnounced or EventKind.WinterNear or EventKind.MoodLearned or EventKind.SpeciesScarce or EventKind.SpeciesDoomed:
+                or EventKind.HuntingLearned or EventKind.WolvesAnnounced or EventKind.WinterNear or EventKind.MoodLearned
+                or EventKind.BoatSighted or EventKind.TrailFormed or EventKind.LeavingConsidered or EventKind.LeavingDecided or EventKind.ResidentLeft
+                or EventKind.SpeciesScarce or EventKind.SpeciesDoomed:
                 Notify("notice");
                 break;
         }

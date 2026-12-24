@@ -20,6 +20,9 @@ public enum MoodCause
     Homeless,
     Hurt,
     Grief,
+
+    /// <summary>Alguém querido foi embora.</summary>
+    Missing,
     Rival,
     CastawaysRefused,
     Rationing,

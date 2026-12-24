@@ -69,6 +69,10 @@ public sealed record GameRules
 
     public required MoodRule Mood { get; init; }
 
+    public required VisitRule Visits { get; init; }
+
+    public required TrailRule Trails { get; init; }
+
     /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>
     public void Validate()
     {
@@ -105,6 +109,20 @@ public sealed record GameRules
                 && Mood.StressedTimeOffBelow < Mood.LeisureByFireUntil
                 && Mood.TimeOffUntil <= Full,
             "A folga deve começar com pouco lazer e terminar com bastante.");
+        RequireAll(Visits.Weights, nameof(Visits.Weights));
+        Require(
+            Visits is { SailMinutes: > 0, StayDays: > 0, MaxParty: > 0, MinDaysBetween: > 0 }
+                && Visits.MinDaysBetween <= Visits.MaxDaysBetween
+                && Visits.WarnAfterMinutes > 0 && Visits.WarnAfterMinutes < Visits.LeaveAfterMinutes
+                && (Visits.ArrivalHour * 60) - Visits.SailMinutes >= NightEndHour * 60 && Visits.ArrivalHour < NightStartHour,
+            "Os barcos chegam de dia, e quem vai embora avisa antes.");
+        Require(
+            Trails is { SpeedPercent: >= 100, FadesBelow: > 0 } && Trails.FadesBelow < Trails.AppearsFrom
+                && Trails.AppearsFrom <= Trails.MaxWear,
+            "Uma trilha some com menos uso do que precisa para surgir.");
+        Require(
+            Settlement is { PeoplePerStorehouse: > 0, TripsPerWorker: > 0 },
+            "PeoplePerStorehouse e TripsPerWorker devem ser positivos.");
         Require(DaysPerYear > 0, "DaysPerYear deve ser positivo.");
         Require(MinutesPerStraightStep > 0, "MinutesPerStraightStep deve ser positivo.");
         Require(CarryCapacity > 0, "CarryCapacity deve ser positivo.");
@@ -428,6 +446,12 @@ public sealed record SettlementRule
     public required int PracticeMinutesPerPercent { get; init; }
 
     public required int MaxPracticePercent { get; init; }
+
+    /// <summary>Viagens que se espera de cada um; mais gente do que isso pede vai fazer outra coisa.</summary>
+    public required int TripsPerWorker { get; init; }
+
+    /// <summary>A cada tantos moradores, o grupo pode erguer mais um armazém.</summary>
+    public required int PeoplePerStorehouse { get; init; }
 }
 
 /// <summary>Humor, lazer e relações. O estresse caminha até <see cref="BaseStress"/> mais os pesos das causas.</summary>
@@ -505,5 +529,74 @@ public sealed record MoodRule
     /// <summary>Quanto ter um amigo no mesmo trabalho aumenta a vontade de escolhê-lo.</summary>
     public required int FriendWorkPercent { get; init; }
 
+    /// <summary>O mesmo para um rival; com 0, ela só entra no trabalho dele quando falta para o dia.</summary>
     public required int RivalWorkPercent { get; init; }
+}
+
+/// <summary>Barcos de passagem, visitantes e moradores que vão embora.</summary>
+public sealed record VisitRule
+{
+    /// <summary>Dia a partir do qual o primeiro barco aparece.</summary>
+    public required int FirstDay { get; init; }
+
+    public required int ArrivalHour { get; init; }
+
+    /// <summary>Tempo entre o barco ser avistado e chegar, e entre partir e sumir.</summary>
+    public required int SailMinutes { get; init; }
+
+    public required int StayDays { get; init; }
+
+    public required int MinDaysBetween { get; init; }
+
+    public required int MaxDaysBetween { get; init; }
+
+    /// <summary>Dias até alguém que já veio poder voltar.</summary>
+    public required int ReturnDays { get; init; }
+
+    public required int MaxParty { get; init; }
+
+    /// <summary>Com tantos moradores, ninguém mais quer ficar.</summary>
+    public required int MaxPeople { get; init; }
+
+    /// <summary>Soma das causas a partir da qual o visitante pede para ficar.</summary>
+    public required int StayFrom { get; init; }
+
+    /// <summary>Comida farta e pouca comida, em décimos de dia.</summary>
+    public required int PlentyOfFoodFrom { get; init; }
+
+    public required int LittleFoodBelow { get; init; }
+
+    /// <summary>Estresse médio abaixo do qual o grupo parece feliz.</summary>
+    public required int HappyBelow { get; init; }
+
+    /// <summary>Afinidade, boa ou ruim, que o visitante já percebe.</summary>
+    public required int NoticesAffinity { get; init; }
+
+    /// <summary>Peso de cada causa; os negativos afastam.</summary>
+    public required IReadOnlyDictionary<VisitCause, int> Weights { get; init; }
+
+    /// <summary>Tempo no limite do estresse até a pessoa avisar que pensa em partir.</summary>
+    public required int WarnAfterMinutes { get; init; }
+
+    /// <summary>Tempo no limite até ela decidir ir no próximo barco.</summary>
+    public required int LeaveAfterMinutes { get; init; }
+}
+
+/// <summary>Trilhas, medidas em passos dados sobre uma célula.</summary>
+public sealed record TrailRule
+{
+    public required int AppearsFrom { get; init; }
+
+    public required int FadesBelow { get; init; }
+
+    public required int MaxWear { get; init; }
+
+    /// <summary>Parte do desgaste que o mato recupera a cada dia.</summary>
+    public required int RegrowPercent { get; init; }
+
+    /// <summary>Velocidade na trilha, em relação ao chão comum.</summary>
+    public required int SpeedPercent { get; init; }
+
+    /// <summary>Células de trilha até o grupo comentar a novidade.</summary>
+    public required int NoticedFrom { get; init; }
 }

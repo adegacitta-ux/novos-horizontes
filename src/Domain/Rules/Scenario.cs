@@ -15,7 +15,7 @@ public sealed record Scenario
 
     public required GridPosition Camp { get; init; }
 
-    /// <summary>Caminho do barco na abertura; não afeta a simulação.</summary>
+    /// <summary>Caminho do barco na abertura e lugar dos barcos de passagem.</summary>
     public required ScenarioArrival Arrival { get; init; }
 
     public required IReadOnlyDictionary<ResourceKind, int> Stock { get; init; }
@@ -25,6 +25,9 @@ public sealed record Scenario
 
     /// <summary>Náufragos que pedem abrigo mais tarde e chegam pela mesma praia.</summary>
     public IReadOnlyList<ScenarioPerson> Castaways { get; init; } = [];
+
+    /// <summary>Quem pode aparecer de visita, na ordem em que chega pela primeira vez.</summary>
+    public IReadOnlyList<ScenarioPerson> Visitors { get; init; } = [];
 
     /// <summary>Ferramentas que vieram no barco, já gastas.</summary>
     public required IReadOnlyList<ScenarioTool> Tools { get; init; }
@@ -36,13 +39,20 @@ public sealed record Scenario
     public required IReadOnlyList<ScenarioNode> Nodes { get; init; }
 }
 
-/// <summary>De onde o barco vem (pode ser fora do mapa), onde para e onde o grupo desembarca.</summary>
-public sealed record ScenarioArrival(GridPosition Sea, GridPosition Mooring, GridPosition Shore);
+/// <summary>
+/// De onde o barco vem (pode ser fora do mapa), onde para e onde o grupo desembarca. Os barcos de passagem param ao
+/// lado, em <paramref name="VisitorMooring"/>, e deixam os visitantes em <paramref name="VisitorShore"/>.
+/// </summary>
+public sealed record ScenarioArrival(
+    GridPosition Sea, GridPosition Mooring, GridPosition Shore, GridPosition VisitorMooring, GridPosition VisitorShore);
 
 public sealed record ScenarioPerson(string Name, int Age)
 {
     /// <summary>Pontos percentuais acima ou abaixo do comum.</summary>
     public IReadOnlyDictionary<SkillKind, int> Aptitudes { get; init; } = new Dictionary<SkillKind, int>();
+
+    /// <summary>Uma frase sobre a pessoa, para o jogador saber quem está chegando.</summary>
+    public string? Story { get; init; }
 }
 
 public sealed record ScenarioTool(ToolKind Kind, int Uses);

@@ -34,7 +34,7 @@ public sealed partial class Colony
         : MoodLevel.Content;
 
     /// <summary>Quem tem humor: os moradores, depois que ele entra na partida.</summary>
-    public bool HasMood(Person person) => IsMoodKnown && person is { IsAlive: true, IsFounder: false };
+    public bool HasMood(Person person) => IsMoodKnown && person is { IsAlive: true, IsFounder: false, IsVisitor: false };
 
     /// <summary>O que pesa no humor agora, do que mais piora ao que mais alivia.</summary>
     public IReadOnlyList<MoodFactor> MoodFactorsOf(Person person)
@@ -76,6 +76,14 @@ public sealed partial class Colony
             }
         }
 
+        foreach (var gone in _departed.Where(p => p.DepartedAt is not null))
+        {
+            if (BondBetween(person, gone)?.Kind is BondKind.Friends or BondKind.Couple)
+            {
+                Add(MoodCause.Missing, Fading(rule.Weights[MoodCause.Missing], gone.DepartedAt!.Value), gone.Id);
+            }
+        }
+
         return [.. factors.OrderByDescending(f => f.Amount)];
 
         void Add(MoodCause cause, int amount, int? personId = null)
@@ -99,11 +107,11 @@ public sealed partial class Colony
 
     public Bond? BondBetween(Person one, Person other) => _bonds.Find(b => b.Has(one.Id) && b.Has(other.Id));
 
-    /// <summary>As relações de alguém com quem está vivo, da mais próxima à mais distante.</summary>
+    /// <summary>As relações de alguém com quem está vivo e aqui, da mais próxima à mais distante.</summary>
     public IReadOnlyList<Bond> BondsOf(Person person) =>
     [
         .. _bonds
-            .Where(b => b.Has(person.Id) && b.Kind != BondKind.None && _people.Exists(p => p.Id == b.Other(person.Id) && p.IsAlive))
+            .Where(b => b.Has(person.Id) && b.Kind != BondKind.None && _people.Concat(_visitors).Any(p => p.Id == b.Other(person.Id) && p.IsAlive))
             .OrderByDescending(b => b.Affinity),
     ];
 
@@ -199,11 +207,12 @@ public sealed partial class Colony
     /// <summary>Quem fica perto se conhece melhor, e mais depressa no lazer. O gênio dos dois decide para que lado.</summary>
     private void UpdateAffinity()
     {
-        for (var i = 0; i < _people.Count; i++)
+        var present = _people.Concat(_visitors.Where(v => !IsAboard(v))).ToList();
+        for (var i = 0; i < present.Count; i++)
         {
-            for (var j = i + 1; j < _people.Count; j++)
+            for (var j = i + 1; j < present.Count; j++)
             {
-                var (one, other) = (_people[i], _people[j]);
+                var (one, other) = (present[i], present[j]);
                 if (!one.IsAlive || !other.IsAlive || one.Position.DistanceTo(other.Position) > Rules.Mood.TogetherWithin)
                 {
                     continue;
@@ -227,7 +236,8 @@ public sealed partial class Colony
     }
 
     /// <summary>Afinidade a que dois gênios chegam com o tempo, sempre igual na mesma partida.</summary>
-    private int Temperament(Person one, Person other) => Roll(one.Id, AffinityRoll + other.Id, 100) switch
+    private int Temperament(Person one, Person other) => Roll(
+        Math.Min(one.Id, other.Id), AffinityRoll + Math.Max(one.Id, other.Id), 100) switch
     {
         var roll when roll < Rules.Mood.ClashPercent => -Rules.Mood.CoupleFrom,
         var roll when roll < 100 - Rules.Mood.GetAlongPercent => Rules.Mood.BondFrom / 2,
@@ -258,8 +268,8 @@ public sealed partial class Colony
 
     private BondKind NextKind(Bond bond)
     {
-        var (one, other) = (_people.Find(p => p.Id == bond.FirstId)!, _people.Find(p => p.Id == bond.SecondId)!);
-        if (!one.IsAlive || !other.IsAlive)
+        if (FindPerson(bond.FirstId) is not { IsAlive: true, DepartedAt: null } one
+            || FindPerson(bond.SecondId) is not { IsAlive: true, DepartedAt: null } other)
         {
             return bond.Kind;
         }
@@ -278,11 +288,11 @@ public sealed partial class Colony
 
     /// <summary>A família do fundador começa no Marco 2B; até lá ele não forma casal.</summary>
     private bool CanPair(Person person) =>
-        !person.IsFounder && AgeOf(person) >= Rules.Mood.AdultAge
+        person is { IsFounder: false, IsVisitor: false } && AgeOf(person) >= Rules.Mood.AdultAge
         && !_bonds.Exists(b => b.Kind == BondKind.Couple && b.Has(person.Id)
             && _people.Exists(p => p.Id == b.Other(person.Id) && p.IsAlive));
 
-    /// <summary>Amigos gostam de trabalhar juntos; rivais se evitam.</summary>
+    /// <summary>Amigos gostam de trabalhar juntos; rivais se evitam, a não ser quando falta para o dia.</summary>
     private int CompanyPercent(Person person, Goal goal)
     {
         var percent = 100;
@@ -291,7 +301,7 @@ public sealed partial class Colony
             percent = BondBetween(person, other)?.Kind switch
             {
                 BondKind.Friends or BondKind.Couple => percent * Rules.Mood.FriendWorkPercent / 100,
-                BondKind.Rivals => percent * Rules.Mood.RivalWorkPercent / 100,
+                BondKind.Rivals when !IsShort(goal) => percent * Rules.Mood.RivalWorkPercent / 100,
                 _ => percent,
             };
         }
@@ -299,7 +309,22 @@ public sealed partial class Colony
         return percent;
     }
 
+    /// <summary>Se a pessoa está parada, o rival que ocupa um trabalho em que ainda cabia mais alguém.</summary>
+    public Person? RivalAvoidedBy(Person person) => !IsSettlement || person.Choice is not null
+        ? null
+        : _people.Find(p => p != person && p.IsAlive && p.Choice is { } choice
+            && BondBetween(person, p)?.Kind == BondKind.Rivals && CompanyPercent(person, choice.Goal) == 0
+            && UrgencyOf(choice.Goal, isOnIt: false) > 0
+            && !HasEnoughHands(choice.Goal, _people.Count(o => o.IsAlive && o.Choice?.Goal == choice.Goal)));
+
+    private MoodCause? MainWorry(Person person) =>
+        MoodFactorsOf(person).FirstOrDefault(f => f.Amount >= HeavyCause)?.Cause;
+
     private IEnumerable<Alert> MoodWarnings() => _people
-        .Where(p => HasMood(p) && MoodOf(p) == MoodLevel.Stressed)
-        .Select(p => new Alert(AlertKind.PersonStressed, p.Id, Mood: MoodFactorsOf(p).FirstOrDefault(f => f.Amount >= HeavyCause)?.Cause));
+        .Where(p => HasMood(p) && (p.WantsToLeave || MoodOf(p) == MoodLevel.Stressed))
+        .Select(p => new Alert(
+            p.WantsToLeave ? AlertKind.PersonLeaving
+                : p.UnhappyMinutes >= Rules.Visits.WarnAfterMinutes ? AlertKind.PersonMayLeave
+                : AlertKind.PersonStressed,
+            p.Id, Mood: MainWorry(p)));
 }

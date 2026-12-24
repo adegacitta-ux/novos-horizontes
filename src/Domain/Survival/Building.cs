@@ -20,7 +20,7 @@ public sealed class Building
     public GridPosition Position { get; }
 
     /// <summary>Dono da barraca; nulo para o que é do grupo.</summary>
-    public int? OwnerId { get; }
+    public int? OwnerId { get; internal set; }
 
     public int WorkDone { get; internal set; }
 

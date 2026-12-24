@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dbjc6wuiepr33"
-path="res://.godot/imported/people.png-06d7343652c429fd79bda25a02ab8a50.ctex"
+uid="uid://ce0dvbii53xbt"
+path="res://.godot/imported/people_7.png-53dd00a141b03964b2577a11c878c7fe.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/people.png"
-dest_files=["res://.godot/imported/people.png-06d7343652c429fd79bda25a02ab8a50.ctex"]
+source_file="res://assets/sprites/people_7.png"
+dest_files=["res://.godot/imported/people_7.png-53dd00a141b03964b2577a11c878c7fe.ctex"]
 
 [params]
 

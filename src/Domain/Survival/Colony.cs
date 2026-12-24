@@ -151,6 +151,15 @@ public sealed partial class Colony
     public GridPosition StoragePosition =>
         _buildings.Find(b => b is { Kind: BuildingKind.Storehouse, IsComplete: true })?.Position ?? Camp;
 
+    /// <summary>O armazém pronto mais perto; o estoque é um só, mas a entrega pode ser em qualquer um.</summary>
+    private GridPosition StorageNear(GridPosition from) =>
+        _buildings.Where(b => b is { Kind: BuildingKind.Storehouse, IsComplete: true })
+            .MinBy(b => b.Position.DistanceTo(from))?.Position ?? Camp;
+
+    /// <summary>Quantas construções do tipo o grupo pode ter; o segundo armazém vem com o crescimento.</summary>
+    public int LimitOf(BuildingKind kind) =>
+        kind == BuildingKind.Storehouse ? 1 + (LivingCount / Rules.Settlement.PeoplePerStorehouse) : 1;
+
     public bool IsInfinite(ResourceNode node) => Rules.Nodes[node.Kind].Capacity == 0;
 
     public bool IsEmpty(ResourceNode node) => !IsInfinite(node) && node.Amount == 0;
@@ -282,7 +291,8 @@ public sealed partial class Colony
     public CommandResult DepositWithFounder() =>
         Founder.Cargo is null
             ? CommandResult.NothingToDo
-            : GiveFounderOrder(new Order(OrderKind.Deposit), StoragePosition, p => p.DistanceTo(StoragePosition) <= 1);
+            : GiveFounderOrder(
+                new Order(OrderKind.Deposit), StorageNear(Founder.Position), p => p.DistanceTo(StorageNear(Founder.Position)) <= 1);
 
     /// <summary>Trabalha na obra ou, se for a barraca do fundador, entra nela.</summary>
     public CommandResult UseBuildingWithFounder(int buildingId)
@@ -357,7 +367,7 @@ public sealed partial class Colony
             return CommandResult.NotAvailableYet;
         }
 
-        if (kind == BuildingKind.Tent ? TentOf(Founder) is not null : _buildings.Exists(b => b.Kind == kind))
+        if (kind == BuildingKind.Tent ? TentOf(Founder) is not null : _buildings.Count(b => b.Kind == kind) >= LimitOf(kind))
         {
             return CommandResult.AlreadyBuilt;
         }
@@ -448,7 +458,7 @@ public sealed partial class Colony
         }
 
         var start = Founder.StepTarget ?? Founder.Position;
-        if (Pathfinder.Find(Map, start, isGoal) is not { } path)
+        if (Pathfinder.Find(Map, start, isGoal, IsTrail) is not { } path)
         {
             return CommandResult.Unreachable;
         }

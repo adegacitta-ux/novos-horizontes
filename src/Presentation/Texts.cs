@@ -155,6 +155,55 @@ public static class Texts
         "O rosto ao lado de cada nome mostra o humor. Clique nele para ver as causas. Uma roda de conversa, com bancos, " +
         "descansa mais do que a fogueira.";
 
+    public static string VisitIntro(Colony colony)
+    {
+        var names = string.Join(" e ", colony.Visitors.Select(v => v.Name));
+        var isOne = colony.Visitors.Count == 1;
+        return $"A notícia de que há gente vivendo aqui se espalhou. {names} {(isOne ? "desembarcou" : "desembarcaram")} para conhecer o lugar.\n\n" +
+            $"Visitantes ficam {colony.Rules.Visits.StayDays} dias. Comem do estoque, não trabalham e dormem no barco. Reparam na comida guardada, " +
+            "no humor dos moradores, na roda de conversa e em quem os trata bem. Quem gostar vai pedir para ficar, e a decisão é sua.\n\n" +
+            "O barco também leva quem quer ir embora. Um morador infeliz por muito tempo avisa antes: ainda dá tempo de ajudar.";
+    }
+
+    /// <summary>Quem é o visitante e para que lado ele pende.</summary>
+    public static string VisitorMind(Colony colony, Person person) =>
+        $"{colony.StoryOf(person)}\n" + (person.IsBoarding ? "Vai partir no barco."
+            : colony.WouldStay(person) ? "Pelo que viu até agora, gostaria de ficar."
+            : "Pelo que viu até agora, seguiria viagem.");
+
+    public static string Describe(VisitFactor factor, Colony colony) => factor.Cause switch
+    {
+        VisitCause.GoodCompany => $"Boa conversa com {NameOf(colony, factor.PersonId)}",
+        VisitCause.BadCompany => $"Estranhou-se com {NameOf(colony, factor.PersonId)}",
+        VisitCause.PlentyOfFood => "Comida farta no estoque",
+        VisitCause.LittleFood => "Pouca comida guardada",
+        VisitCause.HappyPeople => "Gente de bem com a vida",
+        VisitCause.UnhappyPeople => "Gente cansada e tensa",
+        VisitCause.Circle => "Uma roda onde conversar",
+        VisitCause.Homeless => "Há moradores sem barraca",
+        VisitCause.RecentDeath => "Uma morte recente",
+        VisitCause.CastawaysHelped => "Aqui os náufragos tiveram ajuda",
+        VisitCause.CastawaysRefused => "Aqui os náufragos foram mandados embora",
+        VisitCause.Crowded => "Já há gente demais aqui",
+        VisitCause.WantsRoots => "Procura onde criar raízes",
+        VisitCause.LikesToTravel => "Gosta da vida no mar",
+        _ => factor.Cause.ToString(),
+    };
+
+    /// <summary>O que pesou para o visitante seguir viagem.</summary>
+    private static string Regret(VisitCause? cause) => cause switch
+    {
+        VisitCause.LittleFood => "Achou pouca a comida guardada.",
+        VisitCause.UnhappyPeople => "Achou o povo daqui cansado e tenso.",
+        VisitCause.BadCompany => "Não se entendeu com um dos moradores.",
+        VisitCause.Homeless => "Viu gente sem barraca e não quis arriscar.",
+        VisitCause.RecentDeath => "A morte recente pesou.",
+        VisitCause.CastawaysRefused => "Soube dos náufragos mandados embora.",
+        VisitCause.Crowded => "Achou que já há gente demais aqui.",
+        VisitCause.LikesToTravel => "Prefere a vida no mar, mas pode voltar.",
+        _ => "Faltou um bom motivo para ficar.",
+    };
+
     public static string Name(MoodLevel mood) => mood switch
     {
         MoodLevel.Content => "De bem com a vida",
@@ -173,6 +222,7 @@ public static class Texts
         MoodCause.Grief => $"Luto por {NameOf(colony, factor.PersonId)}",
         MoodCause.Rival => $"Não se dá com {NameOf(colony, factor.PersonId)}",
         MoodCause.Friend => $"Tem a amizade de {NameOf(colony, factor.PersonId)}",
+        MoodCause.Missing => $"Saudade de {NameOf(colony, factor.PersonId)}",
         MoodCause.Partner => $"Vive um amor com {NameOf(colony, factor.PersonId)}",
         _ => Name(factor.Cause),
     };
@@ -212,6 +262,7 @@ public static class Texts
         MoodCause.Homeless => "sem barraca pronta. Aumente Obras em Prioridades",
         MoodCause.Hurt => "saúde fraca. Comida, água e calor recuperam",
         MoodCause.Grief => "luto. O tempo e os amigos ajudam",
+        MoodCause.Missing => "saudade de quem partiu. O tempo e os amigos ajudam",
         MoodCause.CastawaysRefused => "a decisão sobre os náufragos. Vai passar com os dias",
         MoodCause.Rationing => "a comida repartida. Melhora no fim do inverno",
         _ => "o pior já passou, e o lazer está ajudando",
@@ -237,6 +288,18 @@ public static class Texts
         if (dead.Count > 0)
         {
             lines.Add($"Ficaram pelo caminho: {string.Join(", ", dead)}.");
+        }
+
+        var newcomers = colony.People.Count(p => colony.StoryOf(p) is not null);
+        if (newcomers > 0)
+        {
+            lines.Add(newcomers == 1 ? "Uma pessoa veio de fora e ficou." : $"{newcomers} pessoas vieram de fora e ficaram.");
+        }
+
+        var gone = colony.Departed.Where(p => colony.Events.Any(e => e.Kind == EventKind.ResidentLeft && e.PersonId == p.Id)).Select(p => p.Name).ToList();
+        if (gone.Count > 0)
+        {
+            lines.Add($"Foram embora: {string.Join(", ", gone)}.");
         }
 
         if (friends + couples > 0)
@@ -319,6 +382,11 @@ public static class Texts
     /// <summary>O que a pessoa está fazendo agora.</summary>
     public static string Activity(Colony colony, Person person)
     {
+        if (person.IsVisitor)
+        {
+            return person.IsBoarding ? "Vai para o barco" : colony.IsAboard(person) ? "De visita. Está no barco" : "De visita. Conhece o lugar";
+        }
+
         if (person.DeathCause is { } cause)
         {
             return $"Morreu de {Name(cause).ToLowerInvariant()}";
@@ -408,12 +476,19 @@ public static class Texts
             _ => "já há gente cuidando disso",
         },
         AlertKind.PersonStressed => $"{NameOf(colony, alert.PersonId)} está no limite: {Relief(alert.Mood, colony.LeisurePosition != colony.Camp)}",
+        AlertKind.PersonMayLeave =>
+            $"{NameOf(colony, alert.PersonId)} pensa em ir embora: {Relief(alert.Mood, colony.LeisurePosition != colony.Camp)}",
+        AlertKind.PersonLeaving =>
+            $"{NameOf(colony, alert.PersonId)} vai embora no próximo barco, se nada melhorar: " +
+            Relief(alert.Mood, colony.LeisurePosition != colony.Camp),
         AlertKind.PersonCold => $"{NameOf(colony, alert.PersonId)} passa frio: falta lenha ou roupa de pele",
         AlertKind.ToolWorn => $"Quase quebrando: {Name(alert.Tool!.Value).ToLowerInvariant()}. Faça outra em Ferramentas",
         AlertKind.StorageFull => $"Estoque cheio: {Name(alert.Resource!.Value).ToLowerInvariant()}" +
             (colony.IsAvailable(BuildingKind.Storehouse) && colony.Buildings.All(b => b.Kind != BuildingKind.Storehouse)
                 ? ". Construa o armazém"
-                : ""),
+                : colony.IsSettlement && colony.Buildings.Count(b => b.Kind == BuildingKind.Storehouse) < colony.LimitOf(BuildingKind.Storehouse)
+                    ? ". O grupo cresceu: já dá para fazer mais um armazém"
+                    : ""),
         _ => alert.Kind.ToString(),
     };
 
@@ -495,6 +570,24 @@ public static class Texts
             BondKind.Friends => "ficaram amigos.",
             _ => "não se suportam mais, e vão evitar trabalhar juntos.",
         },
+        EventKind.TrailFormed =>
+            "De tanto o grupo passar pelos mesmos lugares, surgiu uma trilha. Nela se anda mais depressa. Onde ninguém passa, o mato volta.",
+        EventKind.BoatSighted => "Um barco apareceu no horizonte e vem para cá.",
+        EventKind.BoatLanded when gameEvent.OtherId is not null =>
+            $"{NameOf(colony, gameEvent.PersonId)} e {NameOf(colony, gameEvent.OtherId)} desembarcaram para uma visita.",
+        EventKind.BoatLanded when gameEvent.PersonId is not null => $"{NameOf(colony, gameEvent.PersonId)} desembarcou para uma visita.",
+        EventKind.BoatLanded => "O barco parou na praia. Ele parte em alguns dias.",
+        EventKind.VisitorJoined => $"{NameOf(colony, gameEvent.PersonId)} agora mora aqui. Vai cuidar de ter onde dormir e depois ajudar no trabalho.",
+        EventKind.VisitorDeclined => $"{NameOf(colony, gameEvent.PersonId)} ouviu que não há lugar e vai seguir viagem.",
+        EventKind.VisitorLeft => $"{NameOf(colony, gameEvent.PersonId)} vai seguir viagem. {Regret(gameEvent.Visit)}",
+        EventKind.LeavingConsidered =>
+            $"{NameOf(colony, gameEvent.PersonId)} pensa em ir embora. Causa: {Relief(gameEvent.Mood, colony.LeisurePosition != colony.Camp)}.",
+        EventKind.LeavingDecided =>
+            $"{NameOf(colony, gameEvent.PersonId)} decidiu partir no próximo barco. Se as coisas melhorarem antes, ainda pode ficar.",
+        EventKind.LeavingGivenUp => $"{NameOf(colony, gameEvent.PersonId)} está melhor e desistiu de ir embora.",
+        EventKind.ResidentLeft when gameEvent.OtherId is not null =>
+            $"{NameOf(colony, gameEvent.PersonId)} foi embora com {NameOf(colony, gameEvent.OtherId)}.",
+        EventKind.ResidentLeft => $"{NameOf(colony, gameEvent.PersonId)} foi embora no barco. A barraca fica para quem precisar.",
         EventKind.DecisionMade => gameEvent.Choice switch
         {
             DilemmaChoice.Ration => "O grupo vai repartir a comida até o fim do inverno. O descanso rende menos.",
@@ -515,12 +608,23 @@ public static class Texts
             $"O inverno chegou. Há {colony.Stock[ResourceKind.Food]} de comida no estoque, e nenhuma fruta vai crescer por " +
             $"{colony.Rules.DaysPerSeason} dias.\n\nRepartir: todos comem bem menos, mas descansam mal e param mais vezes.\n" +
             "Comer bem: todos trabalham com força, e a comida acaba mais depressa.\n\nO que o grupo faz?",
+        DilemmaKind.NewResident when colony.Applicant is { } visitor => DescribeApplicant(visitor, colony),
         _ =>
             $"Dois náufragos chegaram à praia, famintos e feridos. Há {colony.Stock[ResourceKind.Food]} de comida no estoque.\n\n" +
             "Acolher: são mais dois para trabalhar, e mais duas bocas no inverno.\n" +
             $"Dar comida: eles recebem {colony.Rules.Dilemmas.FoodGift} de comida e seguem viagem.\n" +
             "Mandar embora: nada muda no estoque, mas o grupo vai se lembrar.\n\nO que você decide?",
     };
+
+    private static string DescribeApplicant(Person visitor, Colony colony)
+    {
+        var liked = colony.VisitFactorsOf(visitor).Where(f => f.Amount > 0).Take(3).Select(f => Describe(f, colony)).ToList();
+        var talent = colony.TalentOf(visitor) is { } skill ? $"Destaca-se por {Talent(skill)}." : "Faz um pouco de tudo.";
+        return $"{visitor.Name}, {colony.AgeOf(visitor)} anos, quer morar aqui.\n{colony.StoryOf(visitor)}\n\n" +
+            $"Do que gostou: {string.Join(", ", liked.Select(l => char.ToLowerInvariant(l[0]) + l[1..]))}.\n{talent}\n\n" +
+            "Aceitar: são mais duas mãos no trabalho, mais uma boca no inverno e mais alguém para se dar bem ou mal com os outros.\n" +
+            "Recusar: a vida segue como está, e quem fez amizade vai sentir falta.\n\nO que você decide?";
+    }
 
     public static string Name(DilemmaChoice choice) => choice switch
     {
@@ -529,6 +633,8 @@ public static class Texts
         DilemmaChoice.Welcome => "Acolher",
         DilemmaChoice.GiveFood => "Dar comida",
         DilemmaChoice.Refuse => "Mandar embora",
+        DilemmaChoice.AcceptVisitor => "Aceitar",
+        DilemmaChoice.DeclineVisitor => "Recusar",
         _ => choice.ToString(),
     };
 
@@ -731,6 +837,11 @@ public static class Texts
             return "De folga\nMotivo: precisa descansar a cabeça";
         }
 
+        if (colony.RivalAvoidedBy(person) is { } rival)
+        {
+            return $"Tempo livre\nMotivo: não quer trabalhar com {rival.Name}";
+        }
+
         return person.Assignment switch
         {
             Assignment.None when colony.IsSettlement => Enum.GetValues<Goal>().All(colony.IsMet)
@@ -768,5 +879,5 @@ public static class Texts
     };
 
     private static string NameOf(Colony colony, int? personId) =>
-        colony.People.FirstOrDefault(p => p.Id == personId)?.Name ?? "Alguém";
+        (personId is { } id ? colony.FindPerson(id)?.Name : null) ?? "Alguém";
 }

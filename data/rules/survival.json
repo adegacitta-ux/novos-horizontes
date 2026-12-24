@@ -59,14 +59,15 @@
     "weights": { "Water": 4, "Food": 4, "Wood": 3, "Stone": 1, "Hides": 2, "Works": 2 },
     "priorityPercent": { "Stopped": 0, "Low": 40, "Normal": 100, "High": 250 },
     "targetPercent": { "Stopped": 0, "Low": 50, "Normal": 100, "High": 150 },
-    "practiceMinutesPerPercent": 240, "maxPracticePercent": 25
+    "practiceMinutesPerPercent": 240, "maxPracticePercent": 25,
+    "tripsPerWorker": 2, "peoplePerStorehouse": 6
   },
   // Humor: o estresse, de 0 a 10000, vai aos poucos até baseStress mais o peso das causas; peso negativo alivia.
   "mood": {
     "startDay": 14, "baseStress": 4000, "changePerMinute": 5,
     "calmFrom": 2500, "tenseFrom": 5000, "stressedFrom": 7500, "needBelow": 2500, "memoryDays": 9,
     "weights": {
-      "Overwork": 4000, "Thirst": 2000, "Hunger": 2000, "Cold": 2000, "Homeless": 1000, "Hurt": 1500, "Grief": 2000,
+      "Overwork": 4000, "Thirst": 2000, "Hunger": 2000, "Cold": 2000, "Homeless": 1000, "Hurt": 1500, "Grief": 2000, "Missing": 1200,
       "Rival": 700, "CastawaysRefused": 1500, "Rationing": 1000, "Winter": 800,
       "Friend": -600, "Partner": -1000, "Rested": -1500, "CastawaysHelped": -800, "AteWell": -500
     },
@@ -74,8 +75,21 @@
     "leisureLossWorking": 8, "leisureByFire": 12, "leisureByFireUntil": 6000, "leisureByCircle": 30,
     "timeOffBelow": 2500, "stressedTimeOffBelow": 5000, "timeOffUntil": 8000,
     "togetherWithin": 3, "affinityNearby": 5, "affinityAtLeisure": 10, "clashPercent": 18, "getAlongPercent": 40, "friendsThatCount": 2,
-    "bondFrom": 3000, "coupleFrom": 9000, "adultAge": 18, "friendWorkPercent": 115, "rivalWorkPercent": 70
+    "bondFrom": 3000, "coupleFrom": 9000, "adultAge": 18, "friendWorkPercent": 150, "rivalWorkPercent": 0
   },
+  // Barcos de passagem: quem soma stayFrom ou mais nas causas pede para ficar. Tempos no limite do estresse em minutos.
+  "visits": {
+    "firstDay": 16, "arrivalHour": 9, "sailMinutes": 60, "stayDays": 2, "minDaysBetween": 3, "maxDaysBetween": 5, "returnDays": 12,
+    "maxParty": 2, "maxPeople": 12, "stayFrom": 5, "plentyOfFoodFrom": 20, "littleFoodBelow": 10, "happyBelow": 3500,
+    "noticesAffinity": 800, "warnAfterMinutes": 1080, "leaveAfterMinutes": 2160,
+    "weights": {
+      "PlentyOfFood": 2, "LittleFood": -3, "HappyPeople": 2, "UnhappyPeople": -3, "GoodCompany": 2, "BadCompany": -2,
+      "Circle": 1, "Homeless": -1, "RecentDeath": -2, "CastawaysHelped": 1, "CastawaysRefused": -2, "Crowded": -20,
+      "WantsRoots": 1, "LikesToTravel": -2
+    }
+  },
+  // Trilhas: passos sobre uma célula até o chão virar caminho, e quanto o mato recupera por dia.
+  "trails": { "appearsFrom": 30, "fadesBelow": 12, "maxWear": 150, "regrowPercent": 15, "speedPercent": 150, "noticedFrom": 6 },
   // Sem ferramenta o trabalho rende 1 por minuto; power diz quanto rende com ela.
   "craftingDay": 6,
   "tools": {

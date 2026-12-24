@@ -15,6 +15,7 @@ public partial class PersonRow : VBoxContainer
     private static readonly Color Empty = new("b5523c");
 
     private const int IconSize = 15;
+    private const int CrowdedFrom = 6;
 
     private readonly Dictionary<NeedKind, ProgressBar> _needs = [];
     private readonly Label _title = new();
@@ -24,17 +25,17 @@ public partial class PersonRow : VBoxContainer
     private readonly ProgressBar _health = CreateBar();
     private readonly ProgressBar _energy = CreateBar();
     private readonly OptionButton _task = new() { FocusMode = FocusModeEnum.None };
-    private readonly int _personId;
+    private readonly HBoxContainer _bars = new();
     private List<Assignment> _options = [];
 
     public PersonRow(Person person)
     {
-        _personId = person.Id;
+        PersonId = person.Id;
         var header = new HBoxContainer();
         _mood.Name = $"Mood{person.Id}";
         _mood.Flat = true;
         _mood.TooltipText = "Ver humor e relações";
-        _mood.Pressed += () => Chosen?.Invoke(_personId);
+        _mood.Pressed += () => Chosen?.Invoke(PersonId);
         header.AddChild(_mood);
         _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         header.AddChild(_title);
@@ -51,21 +52,22 @@ public partial class PersonRow : VBoxContainer
         _activity.Modulate = new Color(1, 1, 1, 0.75f);
         AddChild(_activity);
 
-        var bars = new HBoxContainer();
-        AddBar(bars, "Saúde", _health);
-        AddBar(bars, "Fôlego", _energy);
+        AddBar(_bars, "Saúde", _health);
+        AddBar(_bars, "Fôlego", _energy);
         foreach (var kind in Enum.GetValues<NeedKind>())
         {
             _needs[kind] = CreateBar();
-            AddBar(bars, Texts.Name(kind), _needs[kind]);
+            AddBar(_bars, Texts.Name(kind), _needs[kind]);
         }
 
-        AddChild(bars);
+        AddChild(_bars);
         AddThemeConstantOverride("separation", 1);
         AddChild(new HSeparator());
 
-        _task.ItemSelected += index => AssignmentChosen?.Invoke(_personId, _options[(int)index]);
+        _task.ItemSelected += index => AssignmentChosen?.Invoke(PersonId, _options[(int)index]);
     }
+
+    public int PersonId { get; }
 
     public event Action<int, Assignment>? AssignmentChosen;
 
@@ -74,18 +76,22 @@ public partial class PersonRow : VBoxContainer
 
     public void Refresh(Colony colony)
     {
-        var person = colony.People.First(p => p.Id == _personId);
+        var person = colony.FindPerson(PersonId)!;
         _title.Text = $"{person.Name}{(person.IsFounder ? " (você)" : "")}, {colony.AgeOf(person)} anos";
         _mood.Visible = colony.IsMoodKnown && person.IsAlive;
         if (_mood.Visible)
         {
-            GameHud.SetIcon(_mood, person.IsFounder ? Sprites.Icon("people") : Sprites.Icon(colony.MoodOf(person)), 18);
+            GameHud.SetIcon(_mood, person.IsFounder || person.IsVisitor ? Sprites.Icon("people") : Sprites.Icon(colony.MoodOf(person)), 18);
         }
 
         _activity.Text = Texts.Activity(colony, person);
 
         // Lugar fixo para o motivo, para o painel não pular quando ele aparece.
-        _activity.CustomMinimumSize = new Vector2(0, colony.IsSettlement && !person.IsFounder ? 36 : 0);
+        _activity.CustomMinimumSize = new Vector2(0, colony.IsSettlement && !person.IsFounder && !person.IsVisitor ? 36 : 0);
+
+        // Com muita gente, as barras só aparecem para quem precisa de atenção.
+        _bars.Visible = !person.IsVisitor && (person.IsFounder || colony.People.Count <= CrowdedFrom
+            || person.Health < GameRules.Full / 2 || Enum.GetValues<NeedKind>().Any(n => person.GetNeed(n).Value < GameRules.Full / 4));
         Modulate = person.IsAlive ? Colors.White : new Color(1, 1, 1, 0.5f);
         SetBar(_health, person.Health);
         SetBar(_energy, person.Energy);
@@ -103,7 +109,7 @@ public partial class PersonRow : VBoxContainer
             _talent.TooltipText = Texts.Skills(colony, person);
         }
 
-        _task.Visible = !person.IsFounder && !colony.IsSettlement;
+        _task.Visible = !person.IsFounder && !person.IsVisitor && !colony.IsSettlement;
         if (_task.Visible)
         {
             RefreshTasks(colony, person);

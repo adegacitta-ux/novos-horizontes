@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NovosHorizontes.Domain.Survival;
@@ -9,6 +10,9 @@ namespace NovosHorizontes.Presentation.Hud;
 public partial class PersonPanel : VBoxContainer
 {
     private const float BarWidth = 90f;
+
+    /// <summary>Leva o peso das causas da visita à escala das do humor.</summary>
+    private const int VisitWeight = 1000;
 
     private static readonly Color Worse = new("c0664d");
     private static readonly Color Better = new("8a9a6a");
@@ -60,18 +64,26 @@ public partial class PersonPanel : VBoxContainer
     public void Refresh(Colony colony, Person person)
     {
         _title.Text = $"{person.Name}, {colony.AgeOf(person)} anos";
-        _face.Visible = _causesColumn.Visible = colony.HasMood(person);
+        _face.Visible = colony.HasMood(person);
+        _causesColumn.Visible = !person.IsFounder;
+        ((Label)_causesColumn.GetChild(0)).Text = person.IsVisitor ? "O que acha do lugar" : "O que pesa no humor";
         var mood = colony.MoodOf(person);
         _face.Texture = Sprites.Icon(mood);
-        _effect.Text = person.IsFounder ? "O humor do fundador é o seu. As amizades dele contam."
+        _effect.Text = person.IsVisitor ? Texts.VisitorMind(colony, person)
+            : person.IsFounder ? "O humor do fundador é o seu. As amizades dele contam."
             : colony.HasMood(person) ? Texts.Describe(mood, colony.Rules.Mood.WorkPercent[mood]) : "";
         _skills.Text = Texts.Skills(colony, person);
 
-        var factors = colony.HasMood(person) ? colony.MoodFactorsOf(person).Where(f => Math.Abs(f.Amount) >= 100).ToList() : [];
+        // No humor, peso positivo piora; na visita, atrai. As barras mostram sempre o ruim em vermelho.
+        List<(string Text, int Harm)> factors = person.IsVisitor
+            ? [.. colony.VisitFactorsOf(person).Select(f => (Texts.Describe(f, colony), -f.Amount * VisitWeight))]
+            : colony.HasMood(person)
+                ? [.. colony.MoodFactorsOf(person).Where(f => Math.Abs(f.Amount) >= 100).Select(f => (Texts.Describe(f, colony), f.Amount))]
+                : [];
         var bonds = colony.BondsOf(person);
 
         // Só refaz as listas quando algo que se vê mudou.
-        var shown = $"{person.Id}:{string.Join(",", factors.Select(f => $"{f.Cause}{f.PersonId}{f.Amount / 100}"))}:{string.Join(",", bonds)}";
+        var shown = $"{person.Id}:{string.Join(",", factors.Select(f => $"{f.Text}{f.Harm / 100}"))}:{string.Join(",", bonds)}";
         if (shown == _shown)
         {
             return;
@@ -79,9 +91,9 @@ public partial class PersonPanel : VBoxContainer
 
         _shown = shown;
         Clear(_causes);
-        foreach (var factor in factors)
+        foreach (var (text, harm) in factors)
         {
-            AddCause(Texts.Describe(factor, colony), factor.Amount);
+            AddCause(text, harm, person.IsVisitor);
         }
 
         if (factors.Count == 0)
@@ -92,7 +104,7 @@ public partial class PersonPanel : VBoxContainer
         Clear(_bonds);
         foreach (var bond in bonds)
         {
-            var other = colony.People.First(p => p.Id == bond.Other(person.Id));
+            var other = colony.FindPerson(bond.Other(person.Id))!;
             var line = Small(new Label { Text = Texts.Describe(bond.Kind, other.Name) });
             line.AddThemeColorOverride("font_color", bond.Kind == BondKind.Rivals ? Worse : Better);
             _bonds.AddChild(line);
@@ -104,9 +116,18 @@ public partial class PersonPanel : VBoxContainer
         }
     }
 
-    private void AddCause(string text, int amount)
+    private void AddCause(string text, int amount, bool isVisitor)
     {
-        var row = new HBoxContainer { TooltipText = amount > 0 ? "Piora o humor" : "Melhora o humor" };
+        var row = new HBoxContainer
+        {
+            TooltipText = (amount > 0, isVisitor) switch
+            {
+                (true, true) => "Afasta",
+                (false, true) => "Atrai",
+                (true, false) => "Piora o humor",
+                _ => "Melhora o humor",
+            },
+        };
         var label = Small(new Label { Text = text });
         label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         row.AddChild(label);
