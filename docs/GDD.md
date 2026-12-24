@@ -49,6 +49,8 @@ A falta de espaço é um desafio do jogo. A expansão acontece em fases, cada um
 A ilha do começo vira o centro histórico, e um membro da família pode fundar a cidade seguinte.
 
 ## 5. Sociedade viva
+A sociedade é autônoma, mas não opaca: habitantes tomam decisões próprias dentro de regras compreensíveis, enquanto o jogador influencia o ambiente em que essas decisões acontecem. O jogador não distribui manualmente cada ação individual como regra permanente.
+
 Os habitantes têm humor e precisam de entretenimento para reduzir o estresse.
 
 Indivíduos podem ter ID persistente, nome, idade, ciclo de vida, necessidades, saúde, condição material, habilidades, educação, profissão, personalidade simplificada, relações, residência, emprego e histórico.
@@ -57,10 +59,17 @@ Indivíduos podem ter ID persistente, nome, idade, ciclo de vida, necessidades, 
 Amizade, romance, parceria, parentesco, rivalidade e relações profissionais. Relações evoluem por convivência, compatibilidade, eventos e decisões.
 
 ### Famílias e gerações
-Famílias crescem, mudam de residência, transmitem patrimônio e mantêm empresas. Crianças crescem, recebem educação e escolhem trajetórias. Herança e sucessão devem ter regras claras.
+Famílias são um eixo central da progressão de longo prazo. Elas crescem, mudam de residência, transmitem patrimônio, mantêm empresas e constroem reputação. Crianças crescem, recebem educação, desenvolvem aptidões e escolhem suas próprias trajetórias; podem assumir negócios familiares, fundar outros ou seguir profissões diferentes. Herança e sucessão devem ter regras claras, sem garantir que todo descendente siga a vontade da geração anterior.
+
+A passagem do tempo deve produzir mudanças visíveis entre gerações: novos adultos, envelhecimento, mortes, transmissão de patrimônio, transformação de empresas e memória de decisões passadas. O fundador não é eterno; a continuidade da sociedade e da família deve importar mais que a permanência de um único personagem.
+
+### Autonomia e influência do jogador
+Habitantes escolhem atividades e prioridades considerando necessidades, aptidões, humor, relações, localização, oportunidades, remuneração e políticas vigentes. Empresas decidem contratar, produzir, investir, expandir ou reduzir atividades conforme demanda, recursos, custos e expectativas. O jogador atua principalmente por políticas, incentivos, infraestrutura, oportunidades, investimentos e decisões econômicas; intervenções diretas são possíveis em situações relevantes, mas não devem ser necessárias para manter cada rotina funcionando.
+
+A autonomia precisa ser explicável: interfaces e registros devem indicar por que uma pessoa ou empresa tomou uma decisão e quais fatores mais pesaram. O jogador pode orientar sem controlar cada ação.
 
 ### Escala
-Usar atualização por eventos, períodos e níveis de detalhe. Pessoas próximas ou relevantes podem ter maior detalhe; grupos distantes podem ser agregados.
+Usar atualização por eventos, períodos e níveis de detalhe. Pessoas próximas ou relevantes podem ter maior detalhe; grupos distantes podem ser agregados, preservando resultados importantes para famílias, empresas e sociedade.
 
 ## 6. Empresas e economia
 Empresas surgem das necessidades da cidade: famílias se dedicam a atender uma demanda, como madeira, e desenvolvem seu comércio e sua indústria.
@@ -114,5 +123,8 @@ O clima e o ciclo de dia e noite afetam a sobrevivência. O grupo precisa se pro
 ## 11. Interface
 Painéis de população/famílias, produção/estoques, economia/empresas, saúde/saneamento, educação/pesquisa, infraestrutura/serviços, políticas/orçamento e comércio/diplomacia. Métricas devem explicar origem e tendência; alertas indicam causa, gravidade e respostas possíveis.
 
-## 12. Questões abertas
+## 12. Diretriz de dificuldade
+A dificuldade padrão é **equilibrada**. As decisões têm consequências reais, podem gerar perdas e crises e não precisam ter uma solução perfeita. Porém, as causas devem ser legíveis e a partida deve oferecer caminhos de recuperação por mudanças de prioridade, políticas, investimento, comércio, inovação ou reorganização. Evitar dificuldade artificial, punições sem aviso e colapsos inevitáveis causados por pequenas falhas.
+
+## 13. Questões abertas
 Época inicial; estilo artístico final; regras da sucessão (escolha do herdeiro, falta de herdeiro, morte precoce do fundador); mapas procedurais ou manuais; combate; modo campanha ou sandbox; classificação etária e tom.
