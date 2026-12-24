@@ -43,6 +43,10 @@ public sealed record ColonySnapshot
 
     public IReadOnlyList<Decision> Decisions { get; init; } = [];
 
+    public bool IsSettlement { get; init; }
+
+    public IReadOnlyDictionary<Goal, PriorityLevel> Priorities { get; init; } = new Dictionary<Goal, PriorityLevel>();
+
     public required IReadOnlyList<GameEvent> Events { get; init; }
 }
 
@@ -74,6 +78,13 @@ public sealed record PersonSnapshot
     public NeedKind? DeathCause { get; init; }
 
     public Assignment Assignment { get; init; }
+
+    public WorkChoice? Choice { get; init; }
+
+    /// <summary>Nulo em saves anteriores ao assentamento: a pessoa recebe as aptidões do cenário.</summary>
+    public IReadOnlyDictionary<SkillKind, int>? Aptitudes { get; init; }
+
+    public IReadOnlyDictionary<SkillKind, int> Practice { get; init; } = new Dictionary<SkillKind, int>();
 
     public Order? Order { get; init; }
 

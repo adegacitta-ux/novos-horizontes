@@ -52,6 +52,15 @@
     "hour": 10, "winterFoodDay": 10, "castawaysDay": 12, "rationHungerPercent": 120, "rationRestPercent": 60,
     "foodGift": 15, "castawayHealth": 5000, "castawayFood": 1500
   },
+  // Assentamento: metas por pessoa, peso de cada meta e o quanto a prioridade do jogador muda os dois.
+  "settlement": {
+    "startDay": 13, "decisionMinutes": 60, "refillBelowPercent": 80, "warnBelowTenthsOfDay": 15,
+    "reservePerPerson": { "Water": 10, "Food": 12, "Wood": 6, "Stone": 2, "Hide": 0 },
+    "weights": { "Water": 4, "Food": 4, "Wood": 3, "Stone": 1, "Hides": 2, "Works": 2 },
+    "priorityPercent": { "Stopped": 0, "Low": 40, "Normal": 100, "High": 250 },
+    "targetPercent": { "Stopped": 0, "Low": 50, "Normal": 100, "High": 150 },
+    "practiceMinutesPerPercent": 240, "maxPracticePercent": 25
+  },
   // Sem ferramenta o trabalho rende 1 por minuto; power diz quanto rende com ela.
   "craftingDay": 6,
   "tools": {

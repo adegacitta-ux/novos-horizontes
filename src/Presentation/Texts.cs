@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
 
@@ -85,6 +86,60 @@ public static class Texts
         Assignment.Hunt => "Caçar",
         _ => assignment.ToString(),
     };
+
+    public static string Name(Goal goal) => goal switch
+    {
+        Goal.Water => "Água",
+        Goal.Food => "Comida",
+        Goal.Wood => "Madeira",
+        Goal.Stone => "Pedra",
+        Goal.Hides => "Peles",
+        Goal.Works => "Obras",
+        _ => goal.ToString(),
+    };
+
+    public static string Name(PriorityLevel level) => level switch
+    {
+        PriorityLevel.Stopped => "Parar",
+        PriorityLevel.Low => "Baixa",
+        PriorityLevel.Normal => "Normal",
+        PriorityLevel.High => "Alta",
+        _ => level.ToString(),
+    };
+
+    public static string Name(SkillKind skill) => skill switch
+    {
+        SkillKind.Strength => "Força",
+        SkillKind.Handcraft => "Mãos habilidosas",
+        SkillKind.Nature => "Olho para a mata",
+        _ => skill.ToString(),
+    };
+
+    /// <summary>Nome curto da aptidão que se destaca em alguém.</summary>
+    public static string Talent(SkillKind skill) => skill switch
+    {
+        SkillKind.Strength => "força",
+        SkillKind.Handcraft => "mãos habilidosas",
+        _ => "olho para a mata",
+    };
+
+    /// <summary>As aptidões de uma pessoa e o que cada uma faz.</summary>
+    public static string Skills(Colony colony, Person person) => string.Join("\n", Enum.GetValues<SkillKind>().Select(s =>
+        $"{Name(s)} {colony.SkillPercent(person, s)}%: " + s switch
+        {
+            SkillKind.Strength => "água, madeira e pedra",
+            SkillKind.Handcraft => "obras e ferramentas",
+            _ => "frutas, pesca e caça",
+        })) + "\nO comum é 100%. A prática aumenta.";
+
+    public static string SettlementIntro(Colony colony) =>
+        $"O inverno passou, e {colony.People.Count(p => p.IsAlive)} pessoas continuam de pé. O acampamento virou um assentamento.\n\n" +
+        "Ninguém mais espera uma ordem sua para cada tarefa. Cada um escolhe o que fazer pelo que está faltando, pelo que " +
+        "faz melhor e pela distância, e o painel do grupo mostra o motivo.\n\n" +
+        "Você decide o que importa mais, no botão Prioridades, e continua no comando do fundador.";
+
+    /// <summary>Décimos de dia, como "1,5 dia".</summary>
+    private static string Days(int tenths) => tenths < 10 ? "menos de um dia" : $"{tenths / 10},{tenths % 10} dia";
 
     public static string Name(ToolKind tool) => tool switch
     {
@@ -178,7 +233,26 @@ public static class Texts
                 : colony.IsNight ? "Dormindo na barraca" : "Se aquecendo na barraca",
             _ => person.StepTarget is not null ? "Andando" : Idle(colony, person),
         };
-        return activity + cargo;
+        return activity + cargo + Reason(colony, person);
+    }
+
+    /// <summary>No assentamento, por que a pessoa escolheu esse trabalho.</summary>
+    private static string Reason(Colony colony, Person person)
+    {
+        if (person.Choice is not { } choice || colony.IsNight || person.Order is null or { ForHome: true } or { Kind: OrderKind.Rest })
+        {
+            return "";
+        }
+
+        var reason = choice.Reason switch
+        {
+            ChoiceReason.Shortage => $"{Name(choice.Goal).ToLowerInvariant()} para menos de um dia",
+            ChoiceReason.PlayerPriority => "prioridade alta",
+            ChoiceReason.Winter => "preparo para o inverno",
+            ChoiceReason.WorkToFinish => "há obra ou ferramenta para terminar",
+            _ => $"{Name(choice.Goal).ToLowerInvariant()} abaixo da meta",
+        };
+        return $"\nMotivo: {reason}{(choice.IsTalented ? ", e leva jeito" : "")}";
     }
 
     private static string Gathering(Colony colony, Person person)
@@ -209,6 +283,15 @@ public static class Texts
             ResourceKind.Food => $"Para o inverno: {alert.Amount} de {alert.Target} de comida",
             ResourceKind.Wood => $"Para o inverno: {alert.Amount} de {alert.Target} de lenha",
             _ => $"Para o inverno: {alert.Amount} de {alert.Target} com roupa de pele",
+        },
+        AlertKind.RunningOut => $"{Name(alert.Resource!.Value)} para {Days(alert.Amount)}: " + alert.Cause switch
+        {
+            ShortageCause.Stopped => "a prioridade está em Parar. Aumente em Prioridades",
+            ShortageCause.NoSource when alert.Resource == ResourceKind.Food =>
+                "não há frutas nem ferramenta livre para pescar ou caçar. Faça vara, rede ou lança",
+            ShortageCause.NoSource => "não há de onde tirar agora",
+            ShortageCause.NoWorkers => "todos estão em outro trabalho. Aumente em Prioridades",
+            _ => "já há gente cuidando disso",
         },
         AlertKind.PersonCold => $"{NameOf(colony, alert.PersonId)} passa frio: falta lenha ou roupa de pele",
         AlertKind.ToolWorn => $"Quase quebrando: {Name(alert.Tool!.Value).ToLowerInvariant()}. Faça outra em Ferramentas",
@@ -288,10 +371,12 @@ public static class Texts
         EventKind.WinterNear =>
             "O inverno chega amanhã. Sem lenha para a noite inteira ou roupa de pele, o grupo passa frio até dentro da " +
             "barraca. Veja em Situação o que ainda falta.",
+        EventKind.SettlementFounded => "O acampamento virou um assentamento. Agora cada morador escolhe o próprio trabalho, e você define as prioridades.",
         EventKind.DecisionMade => gameEvent.Choice switch
         {
             DilemmaChoice.Ration => "O grupo vai repartir a comida até o fim do inverno. O descanso rende menos.",
             DilemmaChoice.EatWell => "O grupo vai comer bem no inverno. Fique de olho no estoque.",
+            DilemmaChoice.Welcome when colony.IsSettlement => "Os náufragos foram acolhidos. Eles vão montar as próprias barracas e ajudar no trabalho.",
             DilemmaChoice.Welcome => "Os náufragos foram acolhidos. Dê uma tarefa a cada um no painel do grupo.",
             DilemmaChoice.GiveFood => "Os náufragos receberam comida e seguiram viagem, agradecidos.",
             _ => "Os náufragos foram mandados embora.",
@@ -325,7 +410,26 @@ public static class Texts
     };
 
     /// <summary>Título e instrução do passo que o jogo está ensinando.</summary>
-    public static (string Title, string HowTo) Describe(Objective objective) => objective.Kind switch
+    public static (string Title, string HowTo) Describe(Objective objective, bool isSettlement = false)
+    {
+        var (title, howTo) = Describe(objective);
+        return isSettlement ? (title, WithPriorities(howTo)) : (title, howTo);
+    }
+
+    /// <summary>No assentamento não há tarefa por pessoa: a instrução passa a falar das prioridades.</summary>
+    private static string WithPriorities(string howTo) =>
+        Regex.Replace(howTo, @"(?<verb>[Ee])scolha a tarefa (?<task>\w+) para (alguém|mais de uma pessoa)", match =>
+        {
+            var goal = match.Groups["task"].Value switch
+            {
+                "Construir" => "Obras",
+                "Pescar" or "Caçar" => "Comida",
+                var task => task,
+            };
+            return $"{(match.Groups["verb"].Value == "E" ? "A" : "a")}umente {goal} no botão Prioridades";
+        });
+
+    private static (string Title, string HowTo) Describe(Objective objective) => objective.Kind switch
     {
         ObjectiveKind.GetWater => (
             "Garanta água",
@@ -427,6 +531,7 @@ public static class Texts
         CommandResult.NothingToDo => "Não há nada para coletar aqui agora.",
         CommandResult.AlreadyBuilt => "O grupo já tem essa construção.",
         CommandResult.NotYours => "Esta barraca é de outra pessoa.",
+        CommandResult.ChoosesAlone => "Agora cada um escolhe o próprio trabalho. Use o botão Prioridades.",
         CommandResult.InvalidTarget => "Alvo inválido.",
         _ => result.ToString(),
     };
@@ -490,6 +595,9 @@ public static class Texts
 
         return person.Assignment switch
         {
+            Assignment.None when colony.IsSettlement => Enum.GetValues<Goal>().All(colony.IsMet)
+                ? "Tempo livre\nMotivo: as metas estão cumpridas"
+                : "Tempo livre\nMotivo: não há mais o que fazer pelas prioridades",
             Assignment.None => "Parado",
             Assignment.Build => colony.Buildings.All(b => b.IsComplete) ? "Sem obras" : "Parado",
             _ when person.Cargo is not null => "Esperando espaço no estoque",

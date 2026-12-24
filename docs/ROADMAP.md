@@ -24,7 +24,7 @@ Atribuição de trabalho; produção/consumo; moradias; população simplificada
 Também entram: avisos com antecedência, que dizem a causa e o que fazer; metas de estoque proporcionais à população; promessas do fundador, que mexem com a confiança e ficam na memória; visitantes, que passam uns dias e decidem se ficam; e pessoas e famílias que o jogador escolhe acompanhar.
 
 Com a sociedade formada, os animais deixam de atacar, mas a cidade precisa de formas de controlar as ameaças, ainda a definir.
-**Pronto quando:** assentamento produz recursos essenciais e cresce de forma controlável.
+**Pronto quando:** assentamento produz recursos essenciais e cresce de forma controlável; os moradores escolhem tarefas simples sozinhos, e o jogador entende e orienta as prioridades sem corrigir pessoa por pessoa.
 
 ## Marco 2B — Sucessão do fundador
 Versão simples, antecipada do Marco 6: o fundador forma família, envelhece e morre; o jogador passa a controlar um herdeiro, que continua a gestão da cidade. O herdeiro tem aptidões e relações próprias, e os moradores reagem à troca.
@@ -58,4 +58,4 @@ A cidade se expande para ilhas vizinhas e depois para o continente, conforme o G
 Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilidade, saves robustos e preparação para distribuição.
 
 ## Critério de avanço
-Cada marco exige testes, demonstração jogável, documentação atualizada e revisão de desempenho.
+Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho.

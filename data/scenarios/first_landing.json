@@ -25,14 +25,14 @@
     { "kind": "Boar", "position": { "x": 13, "y": 26 } }
   ],
   "people": [
-    { "name": "Fundador", "age": 32 },
-    { "name": "Ana", "age": 27 },
-    { "name": "Bento", "age": 41 },
-    { "name": "Clara", "age": 35 }
+    { "name": "Fundador", "age": 32, "aptitudes": { "Strength": 5, "Handcraft": 5, "Nature": 0 } },
+    { "name": "Ana", "age": 27, "aptitudes": { "Strength": -5, "Handcraft": 0, "Nature": 15 } },
+    { "name": "Bento", "age": 41, "aptitudes": { "Strength": 15, "Handcraft": 5, "Nature": -10 } },
+    { "name": "Clara", "age": 35, "aptitudes": { "Strength": -10, "Handcraft": 15, "Nature": 0 } }
   ],
   "castaways": [
-    { "name": "Davi", "age": 24 },
-    { "name": "Elisa", "age": 29 }
+    { "name": "Davi", "age": 24, "aptitudes": { "Strength": 15, "Handcraft": -10, "Nature": 5 } },
+    { "name": "Elisa", "age": 29, "aptitudes": { "Strength": 0, "Handcraft": 10, "Nature": 10 } }
   ],
   "nodes": [
     { "kind": "FreshWater", "position": { "x": 22, "y": 23 } },

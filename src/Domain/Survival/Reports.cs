@@ -35,6 +35,9 @@ public enum EventKind
 
     /// <summary>O inverno começa no dia seguinte.</summary>
     WinterNear,
+
+    /// <summary>O acampamento virou assentamento, e cada um passa a escolher o próprio trabalho.</summary>
+    SettlementFounded,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -71,6 +74,25 @@ public enum AlertKind
 
     /// <summary>Alguém esfriou e ainda dá tempo de agir.</summary>
     PersonCold,
+
+    /// <summary>No assentamento, o estoque vai acabar logo; a causa diz o que resolver.</summary>
+    RunningOut,
+}
+
+/// <summary>Por que um estoque está acabando.</summary>
+public enum ShortageCause
+{
+    /// <summary>O jogador mandou parar.</summary>
+    Stopped,
+
+    /// <summary>Não há fonte com alguma coisa para tirar, nem ferramenta livre para outra.</summary>
+    NoSource,
+
+    /// <summary>Todos estão ocupados com outra coisa.</summary>
+    NoWorkers,
+
+    /// <summary>Alguém já está cuidando disso.</summary>
+    BeingSolved,
 }
 
 /// <summary>Problema atual, calculado a partir do estado.</summary>
@@ -81,7 +103,8 @@ public sealed record Alert(
     ResourceKind? Resource = null,
     int Amount = 0,
     ToolKind? Tool = null,
-    int Target = 0)
+    int Target = 0,
+    ShortageCause? Cause = null)
 {
     public bool IsCritical => Kind is AlertKind.PersonInDanger or AlertKind.OutOfStock;
 }
@@ -105,5 +128,8 @@ public enum CommandResult
     NothingToDo,
     AlreadyBuilt,
     NotYours,
+
+    /// <summary>No assentamento, cada um escolhe o próprio trabalho.</summary>
+    ChoosesAlone,
     InvalidTarget,
 }

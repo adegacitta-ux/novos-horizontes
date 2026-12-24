@@ -192,14 +192,16 @@ public sealed partial class Colony
             return null;
         }
 
-        var prey = _animals
-            .Where(a => IsPlentiful(a.Kind) && FreeWeapon(person, a.Kind) is not null
-                && !_people.Exists(p => p != person && p.Order is { Kind: OrderKind.Hunt } o && o.TargetId == a.Id))
-            .OrderBy(a => a.Position.DistanceTo(person.Position))
-            .ThenBy(a => a.Id)
-            .FirstOrDefault();
-        return prey is null ? null : new Order(OrderKind.Hunt, TargetId: prey.Id);
+        return FindPrey(person) is { } prey ? new Order(OrderKind.Hunt, TargetId: prey.Id) : null;
     }
+
+    /// <summary>O animal mais perto que a pessoa pode caçar e que ninguém mais está caçando.</summary>
+    private Animal? FindPrey(Person person) => _animals
+        .Where(a => IsPlentiful(a.Kind) && FreeWeapon(person, a.Kind) is not null
+                && !_people.Exists(p => p != person && p.Order is { Kind: OrderKind.Hunt } o && o.TargetId == a.Id))
+        .OrderBy(a => a.Position.DistanceTo(person.Position))
+        .ThenBy(a => a.Id)
+        .FirstOrDefault();
 
     private bool Hunt(Person person, Order order)
     {
@@ -233,8 +235,13 @@ public sealed partial class Colony
             return false;
         }
 
-        if (!TryWork(person, rule.Effort * Rules.Tools[weapon.Kind].EffortPercent / 100)
-            || ++person.GatherProgress < rule.CatchMinutes)
+        if (!TryWork(person, rule.Effort * Rules.Tools[weapon.Kind].EffortPercent / 100))
+        {
+            return true;
+        }
+
+        person.GatherProgress += WorkIn(person, SkillKind.Nature, 1);
+        if (person.GatherProgress < rule.CatchMinutes)
         {
             return true;
         }

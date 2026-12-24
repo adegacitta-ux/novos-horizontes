@@ -55,12 +55,13 @@ public static class Guide
             return new Objective(ObjectiveKind.WarmUp);
         }
 
-        if (!IsSupplied(colony, NeedKind.Water, ResourceKind.Water, Assignment.Water))
+        // No assentamento, os moradores cuidam da água e da comida por conta própria.
+        if (!colony.IsSettlement && !IsSupplied(colony, NeedKind.Water, ResourceKind.Water, Assignment.Water))
         {
             return new Objective(ObjectiveKind.GetWater);
         }
 
-        if (colony.IsNeedKnown(NeedKind.Food)
+        if (!colony.IsSettlement && colony.IsNeedKnown(NeedKind.Food)
             && !IsSupplied(colony, NeedKind.Food, ResourceKind.Food, Assignment.Food))
         {
             return new Objective(ObjectiveKind.GetFood);
@@ -81,7 +82,7 @@ public static class Guide
                 ObjectiveKind.WoodForWarehouse, ObjectiveKind.PlaceWarehouse, ObjectiveKind.FinishWarehouse);
         }
 
-        if (colony.AreWolvesKnown && !colony.IsNight && colony.Stock[ResourceKind.Wood] < colony.FirewoodPerNight)
+        if (!colony.IsSettlement && colony.AreWolvesKnown && !colony.IsNight && colony.Stock[ResourceKind.Wood] < colony.FirewoodPerNight)
         {
             return new Objective(ObjectiveKind.GetFirewood, colony.Stock[ResourceKind.Wood], colony.FirewoodPerNight);
         }

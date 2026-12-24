@@ -99,7 +99,7 @@ public class WinterTests
     }
 
     /// <summary>Joga até a última hora do outono, com ou sem os preparativos.</summary>
-    private static Colony PlayUntilWinter(int seed, bool hasFirewood, bool hasCoats)
+    internal static Colony PlayUntilWinter(int seed, bool hasFirewood, bool hasCoats)
     {
         var colony = Colony.Start(TestGame.Rules, TestGame.Map, TestGame.Scenario, seed);
         colony.Assign(2, Assignment.Water);

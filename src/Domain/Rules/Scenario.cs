@@ -39,7 +39,11 @@ public sealed record Scenario
 /// <summary>De onde o barco vem (pode ser fora do mapa), onde para e onde o grupo desembarca.</summary>
 public sealed record ScenarioArrival(GridPosition Sea, GridPosition Mooring, GridPosition Shore);
 
-public sealed record ScenarioPerson(string Name, int Age);
+public sealed record ScenarioPerson(string Name, int Age)
+{
+    /// <summary>Pontos percentuais acima ou abaixo do comum.</summary>
+    public IReadOnlyDictionary<SkillKind, int> Aptitudes { get; init; } = new Dictionary<SkillKind, int>();
+}
 
 public sealed record ScenarioTool(ToolKind Kind, int Uses);
 

@@ -63,6 +63,8 @@ public sealed record GameRules
 
     public required DilemmaRule Dilemmas { get; init; }
 
+    public required SettlementRule Settlement { get; init; }
+
     /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>
     public void Validate()
     {
@@ -81,6 +83,13 @@ public sealed record GameRules
                 && (Wolves.ArrivalHour >= NightStartHour || Wolves.ArrivalHour < NightEndHour),
             "Os lobos chegam à noite, e a lenha precisa durar.");
         RequireAll(Buildings, nameof(Buildings));
+        RequireAll(Settlement.ReservePerPerson, nameof(Settlement.ReservePerPerson));
+        RequireAll(Settlement.Weights, nameof(Settlement.Weights));
+        RequireAll(Settlement.PriorityPercent, nameof(Settlement.PriorityPercent));
+        RequireAll(Settlement.TargetPercent, nameof(Settlement.TargetPercent));
+        Require(
+            Settlement is { DecisionMinutes: > 0, PracticeMinutesPerPercent: > 0 },
+            "DecisionMinutes e PracticeMinutesPerPercent devem ser positivos.");
         Require(DaysPerYear > 0, "DaysPerYear deve ser positivo.");
         Require(MinutesPerStraightStep > 0, "MinutesPerStraightStep deve ser positivo.");
         Require(CarryCapacity > 0, "CarryCapacity deve ser positivo.");
@@ -371,4 +380,37 @@ public sealed record ToolRule
     public required int Effort { get; init; }
 
     public bool NeedsWorkbench { get; init; }
+}
+
+/// <summary>Como os moradores do assentamento escolhem o próprio trabalho.</summary>
+public sealed record SettlementRule
+{
+    /// <summary>Dia em que o acampamento vira assentamento.</summary>
+    public required int StartDay { get; init; }
+
+    /// <summary>De quanto em quanto tempo cada morador reavalia o que está fazendo.</summary>
+    public required int DecisionMinutes { get; init; }
+
+    /// <summary>Parte da meta abaixo da qual alguém começa a repor o estoque.</summary>
+    public required int RefillBelowPercent { get; init; }
+
+    /// <summary>Avisa quando a água ou a comida duram menos do que isto, em décimos de dia.</summary>
+    public required int WarnBelowTenthsOfDay { get; init; }
+
+    /// <summary>Meta de estoque por pessoa.</summary>
+    public required IReadOnlyDictionary<ResourceKind, int> ReservePerPerson { get; init; }
+
+    /// <summary>Importância de cada meta quando faltam partes iguais.</summary>
+    public required IReadOnlyDictionary<Goal, int> Weights { get; init; }
+
+    /// <summary>Quanto a prioridade do jogador muda a chance de alguém escolher a meta.</summary>
+    public required IReadOnlyDictionary<PriorityLevel, int> PriorityPercent { get; init; }
+
+    /// <summary>Quanto a prioridade do jogador muda a meta de estoque.</summary>
+    public required IReadOnlyDictionary<PriorityLevel, int> TargetPercent { get; init; }
+
+    /// <summary>Minutos de trabalho que rendem um ponto percentual de aptidão.</summary>
+    public required int PracticeMinutesPerPercent { get; init; }
+
+    public required int MaxPracticePercent { get; init; }
 }

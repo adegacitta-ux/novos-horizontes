@@ -44,6 +44,9 @@ public partial class GameHud : Control
     private readonly Button _tools = CreateButton("Ferramentas", toggle: true);
     private readonly ToolPanel _toolPanel = new();
     private PanelContainer _toolFrame = null!;
+    private readonly Button _priorities = CreateButton("Prioridades", toggle: true);
+    private readonly PriorityPanel _priorityPanel = new();
+    private PanelContainer _priorityFrame = null!;
     private readonly Button _soundButton = CreateButton("", toggle: true);
     private readonly SoundPanel _soundPanel = new();
     private PanelContainer _soundFrame = null!;
@@ -66,6 +69,8 @@ public partial class GameHud : Control
     public event Action? DemolishChosen;
 
     public event Action<int, Assignment>? AssignmentChosen;
+
+    public event Action<Goal, PriorityLevel>? PriorityChosen;
 
     public event Action? SaveChosen;
 
@@ -121,11 +126,14 @@ public partial class GameHud : Control
     {
         ShowPeople(colony);
         _tools.ButtonPressed = false;
+        _priorities.ButtonPressed = false;
         _soundButton.ButtonPressed = false;
         _lastEvent = colony.Events.LastOrDefault();
         _toastLeft = 0;
         CloseDialog();
     }
+
+    public void OpenPriorities() => _priorities.ButtonPressed = true;
 
     private void ShowPeople(Colony colony)
     {
@@ -178,7 +186,7 @@ public partial class GameHud : Control
 
         RefreshBuildBar(colony, placing, demolishing);
         RefreshReports(colony);
-        RefreshGuide(Guide.Next(colony), delta);
+        RefreshGuide(Guide.Next(colony), colony.IsSettlement, delta);
 
         _toastLeft -= delta;
         _toastPanel.Visible = _toastLeft > 0 && !IsDialogOpen;
@@ -262,15 +270,22 @@ public partial class GameHud : Control
             _toolPanel.Refresh(colony);
         }
 
-        _buildBar.Visible = _tools.Visible || _demolish.Visible || _buildButtons.Values.Any(b => b.Visible);
+        _priorities.Visible = colony.IsSettlement;
+        _priorityFrame.Visible = _priorities.Visible && _priorities.ButtonPressed;
+        if (_priorityFrame.Visible)
+        {
+            _priorityPanel.Refresh(colony);
+        }
+
+        _buildBar.Visible = _priorities.Visible || _tools.Visible || _demolish.Visible || _buildButtons.Values.Any(b => b.Visible);
     }
 
-    private void RefreshGuide(Objective? objective, double delta)
+    private void RefreshGuide(Objective? objective, bool isSettlement, double delta)
     {
         _guide.Visible = objective is not null;
         if (objective is not null)
         {
-            (_objective.Text, _howTo.Text) = Texts.Describe(objective);
+            (_objective.Text, _howTo.Text) = Texts.Describe(objective, isSettlement);
         }
 
         // O botão que o passo pede pulsa, para ser fácil de achar.
@@ -418,6 +433,13 @@ public partial class GameHud : Control
             _buildBar.AddChild(button);
         }
 
+        SetIcon(_priorities, "priorities");
+        _buildBar.AddChild(_priorities);
+        _priorityPanel.PriorityChosen += (goal, level) => PriorityChosen?.Invoke(goal, level);
+
+        // Os dois painéis ocupam o mesmo lugar: abrir um fecha o outro.
+        _priorities.Toggled += isOpen => _tools.ButtonPressed &= !isOpen;
+        _tools.Toggled += isOpen => _priorities.ButtonPressed &= !isOpen;
         SetIcon(_tools, "axe");
         _buildBar.AddChild(_tools);
         _toolPanel.CraftChosen += kind => CraftChosen?.Invoke(kind);
@@ -444,6 +466,11 @@ public partial class GameHud : Control
         _toolFrame.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         _toolFrame.Visible = false;
         column.AddChild(_toolFrame);
+        _priorityFrame = CreatePanel();
+        _priorityFrame.AddChild(_priorityPanel);
+        _priorityFrame.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        _priorityFrame.Visible = false;
+        column.AddChild(_priorityFrame);
         column.AddChild(panel);
         _panels.Add(panel);
     }

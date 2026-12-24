@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><defs></defs>
+<polyline points="2.50,5.50 21.50,5.50" fill="none" stroke="#35393c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="2.50,5.50 21.50,5.50" fill="none" stroke="#a8afb5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<ellipse cx="16.00" cy="5.50" rx="3.30" ry="3.30" fill="#27282a" opacity="1"/>
+<ellipse cx="16.00" cy="5.50" rx="2.40" ry="2.40" fill="#998453" opacity="1"/>
+<polyline points="2.50,12.00 21.50,12.00" fill="none" stroke="#35393c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="2.50,12.00 21.50,12.00" fill="none" stroke="#a8afb5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<ellipse cx="8.00" cy="12.00" rx="3.30" ry="3.30" fill="#27282a" opacity="1"/>
+<ellipse cx="8.00" cy="12.00" rx="2.40" ry="2.40" fill="#747c64" opacity="1"/>
+<polyline points="2.50,18.50 21.50,18.50" fill="none" stroke="#35393c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="2.50,18.50 21.50,18.50" fill="none" stroke="#a8afb5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<ellipse cx="13.00" cy="18.50" rx="3.30" ry="3.30" fill="#27282a" opacity="1"/>
+<ellipse cx="13.00" cy="18.50" rx="2.40" ry="2.40" fill="#84554b" opacity="1"/>
+</svg>

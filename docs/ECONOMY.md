@@ -22,6 +22,8 @@ A economia nasce das necessidades da cidade. Quando falta algo, por exemplo made
 ### Quem cria negócios
 Os cidadãos são livres para criar o comércio ou a indústria que quiserem. O fundador e membros de sua família também podem ter negócios próprios. Quando a cidade precisa de uma atividade, políticas podem incentivar sua criação, sem obrigar ninguém.
 
+As empresas decidem o dia a dia por conta própria: contratar, produzir, investir, mudar preços, abrir ou fechar. O jogador influencia o ambiente econômico, e a interface explica as decisões importantes. Uma empresa mantém identidade, bens, dívidas e histórico quando muda de dono; o save não pode supor que o fundador será dono para sempre.
+
 ### Ideias a explorar
 Exemplos de direção, não requisitos fechados: grupos econômicos familiares que integram produção, indústria e comércio; franquias; monopólios; disputas de herança e separação de sócios; o jogador como dono, investidor ou concorrente das famílias empresariais.
 
