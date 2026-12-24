@@ -47,3 +47,14 @@ GitHub é fonte única da verdade. Cada agente trabalha em branch própria com t
 
 ## Pendências
 Época inicial; geração de mapas; classificação etária; combate; campanha/sandbox.
+
+## Decisões adicionais aprovadas em 2026-12-24
+- Memória dos habitantes é seletiva: acontecimentos relevantes, com memórias marcantes preservadas e detalhes secundários resumíveis.
+- Empresas são semiautônomas inicialmente, com decisões operacionais limitadas e explicáveis; autonomia cresce por fases.
+- Jornal periódico baseado exclusivamente em eventos reais da simulação.
+- Sistema bancário terá instituições públicas e privadas; dinheiro físico e bancário/digital coexistem; jogador influencia indiretamente por regulação e políticas.
+- Sistema financeiro exige distinção entre dinheiro físico, depósitos, empréstimos, dívidas, reservas e capital, com partidas dobradas.
+- Desempenho é transversal: scheduler determinístico, Simulation LOD, agregação, profiling e paralelismo somente quando medido e seguro.
+- Frequências, orçamento de CPU e populações de teste são hipóteses, não garantias.
+
+Consultar [docs/PERFORMANCE_AND_FINANCIAL_SYSTEMS.md](PERFORMANCE_AND_FINANCIAL_SYSTEMS.md) como especificação consolidada.
