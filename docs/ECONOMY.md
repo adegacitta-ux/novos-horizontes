@@ -19,6 +19,9 @@ Fundação, investimento, contratação, produção, venda, expansão, dívida, 
 ### Origem das empresas: demanda e famílias
 A economia nasce das necessidades da cidade. Quando falta algo, por exemplo madeira, algumas famílias passam a se dedicar a atender essa demanda. Com o tempo, a atividade pode virar comércio e depois indústria.
 
+### Quem cria negócios
+Os cidadãos são livres para criar o comércio ou a indústria que quiserem. O fundador e membros de sua família também podem ter negócios próprios. Quando a cidade precisa de uma atividade, políticas podem incentivar sua criação, sem obrigar ninguém.
+
 ### Ideias a explorar
 Exemplos de direção, não requisitos fechados: grupos econômicos familiares que integram produção, indústria e comércio; franquias; monopólios; disputas de herança e separação de sócios; o jogador como dono, investidor ou concorrente das famílias empresariais.
 

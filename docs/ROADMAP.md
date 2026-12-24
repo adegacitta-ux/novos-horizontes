@@ -29,7 +29,7 @@ Versão simples, antecipada do Marco 6: o fundador forma família, envelhece e m
 Fora deste marco: romance, herança de bens, genealogia profunda e dinastias completas.
 
 ## Marco 3 — Sociedade e economia
-Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias. O entretenimento também pode virar atividade comercial.
+Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias. O entretenimento também pode virar atividade comercial. O fundador e sua família também podem abrir negócios.
 **Pronto quando:** trabalho, produção e consumo formam ciclo coerente.
 
 ## Marco 4 — Infraestrutura e tecnologia
@@ -37,7 +37,7 @@ Problemas de água/saneamento; pesquisa; formação profissional e atração de 
 **Pronto quando:** pesquisa resolve problema observável e tem custos recorrentes.
 
 ## Marco 5 — Cidade e governo
-Serviços públicos, impostos, orçamento, políticas, indicadores sociais, eventos e crises. Os impostos surgem quando a sociedade precisa pagar educação, saneamento básico e saúde.
+Serviços públicos, impostos, orçamento, políticas, indicadores sociais, eventos e crises. Políticas podem incentivar comércios e indústrias de que a cidade precisa. A população pode pedir outra forma de governo se o fundador for ganancioso demais. Os impostos surgem quando a sociedade precisa pagar educação, saneamento básico e saúde.
 
 O saneamento inicial do Marco 4 é pago com trabalho e recursos da comunidade; a partir deste marco, os impostos passam a mantê-lo e ampliá-lo.
 
