@@ -15,7 +15,7 @@ Fundador controlado diretamente pelo jogador, com idade registrada; mapa pequeno
 **Pronto quando:** grupo inicial sobrevive por vários ciclos e o jogador entende causas de falha.
 
 ## Marco 1B — Clima, estações e perigos da noite
-Chuva e proteção contra ela; estações, com inverno mais frio, menos frutas e menos peixes; pesca; animais que ameaçam o grupo à noite; ferramentas, primeiro o machado velho e a faca que vieram no barco e se desgastam, depois as feitas de pedra e madeira, com pedra como novo recurso. Cada elemento entra aos poucos, com aviso.
+Chuva e proteção contra ela; estações, com inverno mais frio, menos frutas e menos peixes; pesca; animais que ameaçam o grupo à noite; ferramentas, primeiro o machado velho e a faca que vieram no barco e se desgastam, depois as feitas à mão no acampamento com pedra, que passa a ser um recurso, e madeira; uma bancada de trabalho libera vara de pesca, rede, pá e serrote. Cada elemento entra aos poucos, com aviso.
 **Pronto quando:** o grupo atravessa um ano inteiro se preparando para o inverno, e o jogador entende o efeito de cada estação.
 
 ## Marco 2 — Assentamento funcional

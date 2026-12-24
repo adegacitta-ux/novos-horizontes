@@ -14,7 +14,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 | 2026-12-24 | O controle direto dos moradores diminui aos poucos: tarefas individuais na sobrevivência, prioridades no assentamento e autonomia na cidade, influenciada por políticas e obras. O fundador ou herdeiro continua sob controle direto, e emergências permitem convocar as pessoas | Escolha do Ronan |
 | 2026-12-24 | Havendo corpo de bombeiros, ele sempre atende os incêndios; antes disso, os moradores são convocados | Escolha do Ronan |
 | 2026-12-24 | Amizades, rivalidades e casais simples antecipados do Marco 6 para o Marco 2 | Escolha do Ronan |
-| 2026-12-24 | Ferramentas entram no Marco 1B: as do barco e as de pedra e madeira, que deixam o trabalho mais rápido e menos cansativo. Vara, rede, pá, enxada, serrote e ferramentas de metal ficam para depois | Escolha do Ronan |
+| 2026-12-24 | Ferramentas entram no Marco 1B: as do barco, as feitas à mão com pedra e madeira e as da bancada (vara, rede, pá e serrote). Elas deixam o trabalho mais rápido e menos cansativo. Depois vêm oficina com artesão, ferraria com minério e carvão, e fábrica | Escolha do Ronan |
 | 2026-12-24 | Trilhas surgem sozinhas onde os habitantes mais passam, no Marco 2 | Escolha do Ronan |
 | 2026-12-24 | Cada habitante monta a própria barraca, no lugar dos abrigos coletivos, e o grupo se ajuda | Escolha do Ronan |
 | 2026-12-24 | O que é de todos fica em um armazém central, um por assentamento no Marco 1 | Escolha do Ronan |
