@@ -3,6 +3,11 @@
 ## Projeto
 NOVOS HORIZONTES é um simulador 2D isométrico para PC sobre sobrevivência, colonização, construção de cidades e civilização. O jogador começa em uma ilha/território desconhecido com poucos sobreviventes e desenvolve sociedade com população, famílias, empresas, ciência, governo, ambiente e diplomacia.
 
+## Decisões de design aprovadas
+- **Autonomia dos habitantes:** habitantes agem por conta própria; o jogador influencia por políticas, incentivos, oportunidades, infraestrutura e decisões econômicas. Evitar microgerenciamento como requisito de funcionamento.
+- **Gerações:** crianças crescem, recebem educação, escolhem trajetórias e podem assumir negócios e patrimônio familiar. Famílias e legado são centrais para a progressão de longo prazo.
+- **Dificuldade:** equilibrada. Decisões têm consequências reais, mas o jogo deve explicar causas e oferecer caminhos plausíveis de recuperação.
+
 ## Pilares
 Sociedade; Economia; Civilização; Ciência e Tecnologia; Diplomacia; Ambiente.
 
@@ -20,6 +25,9 @@ Godot 4.8 .NET e C# (.NET 10) para domínio/simulação. GDScript pode ser usado
 8. Não alterar arquivos de outro agente sem coordenar.
 9. Não fazer commit direto em main; trabalhar em branch e abrir PR.
 10. Atualizar documentação após decisões aprovadas.
+11. Projetar autonomia como decisões de domínio explicáveis, não como ordens individuais constantes.
+12. Preservar identidade e continuidade de pessoas, famílias, patrimônio e empresas entre gerações e saves.
+13. Balancear crises com consequências reais e rotas de recuperação; não usar punição arbitrária ou opaca.
 
 ## Estado
 Os Marcos 0 e 1 estão implementados: projeto Godot, mapa isométrico, testes, CI e o protótipo de sobrevivência (fundador, tarefas, necessidades, construção, tempo e salvamento). Os demais sistemas existem apenas na documentação.
