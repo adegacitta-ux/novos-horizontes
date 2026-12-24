@@ -191,6 +191,8 @@ public sealed partial class Colony
         Order = p.Order,
         Cargo = p.Cargo,
         GatherProgress = p.GatherProgress,
+        Refreshing = p.Refreshing,
+        StoringMinutes = p.StoringMinutes,
         Path = [.. p.Path],
         PathTarget = p.PathTarget,
     };
@@ -224,6 +226,8 @@ public sealed partial class Colony
             Order = saved.Order,
             Cargo = saved.Cargo,
             GatherProgress = saved.GatherProgress,
+            Refreshing = saved.Refreshing,
+            StoringMinutes = saved.StoringMinutes,
             Path = [.. saved.Path],
             PathTarget = saved.PathTarget,
         };

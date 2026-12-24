@@ -203,6 +203,8 @@ public partial class ColonyView : Node2D
         _seenSince.Clear();
         _facing.Clear();
         _offsets.Clear();
+        _standingSpots.Clear();
+        _shuffles.Clear();
         _animalLooksLeft.Clear();
         _lastWorkFrame.Clear();
         ForgetMotion();
@@ -471,26 +473,29 @@ public partial class ColonyView : Node2D
     /// <summary>Leva cada pessoa, sem saltos, ao lugar que ela ocupa em volta do que está fazendo.</summary>
     private void MoveToSpots(double delta)
     {
-        var step = 1f - Mathf.Exp(-9f * (float)delta);
+        foreach (var id in _standingSpots.Keys.Where(id => Present.All(p => p.Id != id)).ToList())
+        {
+            _standingSpots.Remove(id);
+        }
+
         foreach (var person in Present)
         {
             _seenSince.TryAdd(person.Id, _clock);
-            var spot = SpotOf(person);
-            _offsets[person.Id] = _offsets.TryGetValue(person.Id, out var current) ? current.Lerp(spot, step) : spot;
+            ApproachSpot(person, FreeSpotOf(person), delta);
         }
     }
 
     /// <summary>Deslocamento a partir do centro da célula em que a pessoa está.</summary>
     private Vector2 SpotOf(Person person)
     {
-        Vector2[] around = [new(22, 9), new(-24, 7), new(-15, -11), new(18, -11)];
+        Vector2[] around = [new(34, 14), new(-32, 16), new(-26, -18), new(30, -18)];
         var index = (person.Id - 1) % around.Length;
         if (IsOnBench(person))
         {
             return BenchSpotOf(person);
         }
 
-        if (WorkTargetOf(person) is not { } target)
+        if (PlaceOfWork(person) is not { } target)
         {
             if (_colony!.BuildingAt(person.Position) is { Kind: BuildingKind.Storehouse, IsComplete: true })
             {
@@ -498,7 +503,8 @@ public partial class ColonyView : Node2D
                 return new Vector2(-36 + (index * 24), 36 - (index % 2 * 5));
             }
 
-            return person.Position == _colony.Camp && person.StepTarget is null ? around[index] : around[index] / 3f;
+            return person.Position == _colony.Camp && person.StepTarget is null ? around[index]
+                : Lanes[person.Id % Lanes.Length];
         }
 
         var fromTarget = _toWorld(target) - _toWorld(person.Position);
@@ -523,7 +529,8 @@ public partial class ColonyView : Node2D
 
         return _colony!.NodeAt(target)?.Kind switch
         {
-            NodeKind.FreshWater => fromTarget * 0.8f,
+            // Na margem, com a água à frente.
+            NodeKind.FreshWater => fromTarget * 0.45f,
 
             // Quem pesca fica na areia, de frente para o mar.
             NodeKind.FishSpot => (fromTarget * 0.15f) + new Vector2(index % 2 == 0 ? -15 : 15, 0),
@@ -533,9 +540,15 @@ public partial class ColonyView : Node2D
     }
 
     /// <summary>A obra ou a fonte em que a pessoa já está trabalhando; nulo se ela anda ou descansa.</summary>
-    private GridPosition? WorkTargetOf(Person person)
+    private GridPosition? WorkTargetOf(Person person) =>
+        person.IsTakingBreak || person.Refreshing is not null || person.StoringMinutes > 0 || _shuffles.ContainsKey(person.Id)
+            ? null
+            : PlaceOfWork(person);
+
+    /// <summary>O mesmo lugar, também enquanto a pessoa se ajeita nele ou faz uma pausa.</summary>
+    private GridPosition? PlaceOfWork(Person person)
     {
-        if (Arrival is not null || !person.IsAlive || person.StepTarget is not null || person.IsTakingBreak
+        if (Arrival is not null || !person.IsAlive || person.StepTarget is not null
             || person.Order is not { } order)
         {
             return null;
@@ -705,6 +718,14 @@ public partial class ColonyView : Node2D
 
     private bool IsSitting(Person person) => Arrival is null && !person.IsFounder && _colony!.IsAtLeisure(person);
 
+    /// <summary>Senta para descansar, para comer, na roda e, sem barraca, para dormir.</summary>
+    private bool IsSeated(Person person) =>
+        person.IsTakingBreak || person.Refreshing is { Need: NeedKind.Food } || IsSitting(person) || IsDozing(person);
+
+    /// <summary>Quem passa a noite ao relento cochila sentado.</summary>
+    private bool IsDozing(Person person) => Arrival is null && _colony!.IsNight && person is { IsAlive: true, StepTarget: null, Refreshing: null }
+        && (person.Order?.Kind == OrderKind.Rest || (person.Order is null && !person.IsFounder));
+
     private void AddStoredGoods(List<(float Depth, Action Draw)> items)
     {
         var warehouses = _colony!.Buildings.Where(b => b is { Kind: BuildingKind.Storehouse, IsComplete: true }).ToList();
@@ -719,17 +740,28 @@ public partial class ColonyView : Node2D
         }
     }
 
+    /// <summary>Lugar de cada recurso guardado, em volta do armazém ou, antes dele, da fogueira.</summary>
+    private static (ResourceKind Resource, string Sprite, Vector2 Corner)[] GoodsCorners(bool isWarehouse) =>
+    [
+        (ResourceKind.Water, "barrel", isWarehouse ? new Vector2(-34, 9) : new Vector2(-48, 2)),
+        (ResourceKind.Food, "basket", isWarehouse ? new Vector2(-6, 23) : new Vector2(-40, 20)),
+        (ResourceKind.Wood, "logs", isWarehouse ? new Vector2(36, 10) : new Vector2(46, 0)),
+        (ResourceKind.Stone, "stones", isWarehouse ? new Vector2(18, 24) : new Vector2(38, 21)),
+        (ResourceKind.Hide, "hides", isWarehouse ? new Vector2(-30, 26) : new Vector2(0, 32)),
+    ];
+
+    /// <summary>Onde há volumes no chão, para ninguém ficar em cima deles.</summary>
+    private IEnumerable<Vector2> GoodsPlaces()
+    {
+        var warehouses = _colony!.Buildings.Where(b => b is { Kind: BuildingKind.Storehouse, IsComplete: true }).ToList();
+        var centers = warehouses.Count > 0 ? warehouses.Select(w => _toWorld(w.Position)) : [_toWorld(_colony.Camp)];
+        return centers.SelectMany(c => GoodsCorners(warehouses.Count > 0).Select(g => c + g.Corner + new Vector2(0, 5)));
+    }
+
     /// <summary>Até quatro volumes de cada recurso, conforme o estoque enche.</summary>
     private void AddGoods(List<(float Depth, Action Draw)> items, Vector2 center, bool isWarehouse)
     {
-        foreach (var (resource, sprite, corner) in new[]
-        {
-            (ResourceKind.Water, "barrel", isWarehouse ? new Vector2(-34, 9) : new Vector2(-48, 2)),
-            (ResourceKind.Food, "basket", isWarehouse ? new Vector2(-6, 23) : new Vector2(-40, 20)),
-            (ResourceKind.Wood, "logs", isWarehouse ? new Vector2(36, 10) : new Vector2(46, 0)),
-            (ResourceKind.Stone, "stones", isWarehouse ? new Vector2(18, 24) : new Vector2(38, 21)),
-            (ResourceKind.Hide, "hides", isWarehouse ? new Vector2(-30, 26) : new Vector2(0, 32)),
-        })
+        foreach (var (resource, sprite, corner) in GoodsCorners(isWarehouse))
         {
             var amount = _colony!.Stock[resource];
             var full = resource == ResourceKind.Hide ? 12 : _colony.StorageCapacity;
@@ -1019,19 +1051,19 @@ public partial class ColonyView : Node2D
         }
 
         var work = WorkTargetOf(person);
-        var isSitting = person.IsTakingBreak || IsSitting(person);
         var direction = work is { } target ? _toWorld(target) - at : DirectionOf(person);
+        var isSitting = direction is null && IsSeated(person);
         if (direction is { } looking)
         {
             _facing[person.Id] = looking;
         }
 
         var facing = _facing.GetValueOrDefault(person.Id, Vector2.Down);
-        if (!person.IsTakingBreak && isSitting)
+        if (isSitting && IsSitting(person))
         {
             facing = _toWorld(_colony!.LeisurePosition) - at;
         }
-        else if (work is null && direction is null && !isSitting && Arrival is null && ChatPartnerOf(person) is { } partner)
+        else if (work is null && direction is null && !isSitting && person.Refreshing is null && Arrival is null && ChatPartnerOf(person) is { } partner)
         {
             facing = partner - at;
         }
@@ -1051,26 +1083,34 @@ public partial class ColonyView : Node2D
         }
 
         var looksLeft = facing.X < 0;
-        var isCarrying = Arrival is null && work is null && !person.IsTakingBreak;
-        if (isCarrying && isBack)
-        {
-            DrawCargo(person, at, looksLeft, isBack);
-        }
+        var isStill = direction is null;
+        var pose = PoseOf(person, work is not null, !isStill, isSitting);
+        var frame = Sprites.PersonFrame(pose, _colony!.HasCoat(person), isBack);
 
         // Quem está parado respira.
         var side = looksLeft ? -1f : 1f;
-        var breath = direction is null && work is null ? 1f + (0.018f * Mathf.Sin((float)(_clock * 2.2) + person.Id)) : 1f;
-        DrawSetTransform(at, 0f, new Vector2(side, breath));
+        var breath = isStill ? 1f + (0.018f * Mathf.Sin((float)(_clock * 2.2) + person.Id)) : 1f;
+        var tint = new Color(1, 1, 1, OpacityOf(person));
         var sheet = Sprites.Get($"people_{LookOf(person)}").Texture;
-        var (region, rect) = Sprites.PersonFrame(
-            PoseOf(person, work is not null, direction is not null, isSitting), _colony!.HasCoat(person), isBack);
-        _casters.Add((sheet, rect, region, at, side));
-        DrawTextureRectRegion(sheet, rect, region, new Color(1, 1, 1, OpacityOf(person)));
-        DrawSetTransform(Vector2.Zero);
-        if (isCarrying && !isBack)
+        var held = HeldBy(person, work is not null, isStill, isSitting);
+        DrawBeside(person, at, side, isBack, work is not null, held);
+        DrawSetTransform(at, 0f, new Vector2(side, breath));
+
+        // Nos braços de quem está de costas, a carga fica atrás do corpo.
+        var isHidden = isBack && pose.StartsWith("carry", StringComparison.Ordinal);
+        if (held is not null && isHidden)
         {
-            DrawCargo(person, at, looksLeft, isBack);
+            DrawHeld(held, frame.Grip, isBack, at, side, tint);
         }
+
+        _casters.Add((sheet, frame.At, frame.Region, at, side));
+        DrawTextureRectRegion(sheet, frame.At, frame.Region, tint);
+        if (held is not null && !isHidden)
+        {
+            DrawHeld(held, frame.Grip, isBack, at, side, tint);
+        }
+
+        DrawSetTransform(Vector2.Zero);
 
         if (IsClose && work is not null && WorkFrameOf(person) is HammerFrame + 1 or AxeFrame + 1)
         {
@@ -1106,7 +1146,8 @@ public partial class ColonyView : Node2D
     /// <summary>Para onde a pessoa anda; nulo quando ela está parada.</summary>
     private Vector2? DirectionOf(Person person) => Arrival is not null
         ? Arrival.PersonAt(person.Id - 1).Direction
-        : person.StepTarget is { } target ? _toWorld(target) - _toWorld(person.Position) : null;
+        : person.StepTarget is { } target ? _toWorld(target) - _toWorld(person.Position)
+        : _shuffles.TryGetValue(person.Id, out var way) ? way : null;
 
     private int WorkFrameOf(Person person)
     {
@@ -1138,7 +1179,15 @@ public partial class ColonyView : Node2D
     }
 
     /// <summary>Andamento do golpe, de 0 a 1; cada pessoa bate no seu ritmo.</summary>
-    private float StrokeOf(Person person) => (float)Mathf.PosMod((_clock * 1.9) + (person.Id * 0.37), 1.0);
+    private float StrokeOf(Person person) => (float)Mathf.PosMod((_clock * StrokesPerSecond(person)) + (person.Id * 0.37), 1.0);
+
+    /// <summary>Encher o balde e colher com as mãos são gestos mais lentos que os golpes.</summary>
+    private double StrokesPerSecond(Person person) => person.Order switch
+    {
+        { Kind: OrderKind.Tend } => 0.8,
+        { Kind: OrderKind.Gather } => GatheredBy(person) switch { NodeKind.FreshWater => 0.45, NodeKind.BerryBush => 0.8, _ => 1.9 },
+        _ => 1.9,
+    };
 
     private void DrawSmoke(Vector2 fire)
     {

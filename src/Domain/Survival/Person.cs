@@ -12,6 +12,9 @@ public readonly record struct Need(int Value, int MinutesEmpty)
 /// <summary>O que a pessoa carrega; a caça traz também as peles, e a comida lembra de onde veio.</summary>
 public readonly record struct Cargo(ResourceKind Resource, int Amount, int Hides = 0, FoodSource? Source = null);
 
+/// <summary>Pausa curta para beber ou comer, com os minutos que faltam. O consumo já aconteceu, no começo dela.</summary>
+public readonly record struct Refreshment(NeedKind Need, int MinutesLeft);
+
 /// <summary>Um habitante. Só a <see cref="Colony"/> altera seu estado.</summary>
 public sealed class Person
 {
@@ -53,6 +56,12 @@ public sealed class Person
 
     /// <summary>Se parou para recuperar o fôlego. A ordem continua guardada e é retomada depois.</summary>
     public bool IsTakingBreak { get; internal set; }
+
+    /// <summary>O que parou um instante para fazer, beber ou comer; nulo se não parou.</summary>
+    public Refreshment? Refreshing { get; internal set; }
+
+    /// <summary>Há quantos minutos está diante do estoque guardando a carga.</summary>
+    public int StoringMinutes { get; internal set; }
 
     /// <summary>Necessidade que causou a morte; nulo enquanto vivo.</summary>
     public NeedKind? DeathCause { get; internal set; }
@@ -126,6 +135,7 @@ public sealed class Person
     {
         Order = order;
         GatherProgress = 0;
+        StoringMinutes = 0;
         ClearPath();
     }
 

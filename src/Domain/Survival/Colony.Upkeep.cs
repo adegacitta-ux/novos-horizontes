@@ -125,9 +125,8 @@ public sealed partial class Colony
     public GridPosition WorkPlaceOf(Building building) =>
         Rules.Buildings[building.Kind].Size > 1 ? GateOf(building) : building.Position;
 
-    /// <summary>Se a célula fica dentro de um cercado; quem anda por ali dá a volta.</summary>
-    private bool IsFenced(GridPosition cell) =>
-        _buildings.Exists(b => Rules.Buildings[b.Kind].Size > 1 && DistanceTo(b, cell) == 0);
+    /// <summary>Onde só se pisa por necessidade: a fogueira, os cercados, as construções e as obras.</summary>
+    private bool IsAvoided(GridPosition cell) => cell == Camp || BuildingAt(cell) is not null;
 
     /// <summary>Distância até a célula mais perto da construção.</summary>
     private int DistanceTo(Building building, GridPosition cell)

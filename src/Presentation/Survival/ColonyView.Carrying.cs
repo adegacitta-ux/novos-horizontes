@@ -1,0 +1,155 @@
+using System.Linq;
+using Godot;
+using NovosHorizontes.Domain.Survival;
+
+namespace NovosHorizontes.Presentation.Survival;
+
+/// <summary>O que as pessoas levam: madeira no ombro, balde e ferramenta pela mão, cesto nos braços. E as pausas para beber, comer e guardar.</summary>
+public partial class ColonyView
+{
+    /// <summary>O que a pessoa coleta ou vai coletar; nulo se a ordem é outra.</summary>
+    private NodeKind? GatheredBy(Person person) => person.Order is { Kind: OrderKind.Gather } order
+        ? _colony!.Nodes.FirstOrDefault(n => n.Id == order.TargetId)?.Kind
+        : null;
+
+    /// <summary>Balde de quem tem um; os outros levam a água em um cantil.</summary>
+    private string WaterVesselOf(Person person) =>
+        _colony!.ToolOf(person)?.Kind != ToolKind.Bucket ? "waterskin"
+        : person.Cargo is { Resource: ResourceKind.Water } ? "bucket_full" : "bucket_empty";
+
+    /// <summary>Nome do que a pessoa leva ao andar: a carga ou o que vai usar quando chegar. Nulo de mãos vazias.</summary>
+    private string? CarriedBy(Person person)
+    {
+        if (person.Cargo is { } cargo)
+        {
+            return cargo.Resource switch
+            {
+                ResourceKind.Water => WaterVesselOf(person),
+                ResourceKind.Food => cargo.Source switch
+                {
+                    FoodSource.Eggs => "eggs",
+                    FoodSource.Meat => "meat",
+                    FoodSource.Fish => "fish_basket",
+                    _ => "basket",
+                },
+                ResourceKind.Stone => "stones",
+                _ => "logs",
+            };
+        }
+
+        var tool = _colony!.ToolOf(person)?.Kind;
+        return person.Order?.Kind switch
+        {
+            OrderKind.Gather => GatheredBy(person) switch
+            {
+                NodeKind.FreshWater => WaterVesselOf(person),
+                NodeKind.BerryBush => "basket_empty",
+                NodeKind.Boulder => "hammer",
+                NodeKind.Tree when tool == ToolKind.Axe => "axe",
+                NodeKind.FishSpot => tool == ToolKind.FishingRod ? "rod" : "basket_empty",
+                _ => null,
+            },
+            OrderKind.Build or OrderKind.Repair or OrderKind.Craft => "hammer",
+            OrderKind.Hunt when tool == ToolKind.Spear => "spear",
+            OrderKind.Tend => "basket_empty",
+            _ => null,
+        };
+    }
+
+    /// <summary>Jeito de segurar cada coisa; é também o começo do nome das poses.</summary>
+    private static string GripOf(string item) => item switch
+    {
+        "logs" => "shoulder",
+        "bucket_full" or "bucket_empty" or "waterskin" or "axe" or "hammer" or "spear" or "rod" => "haul",
+        _ => "carry",
+    };
+
+    /// <summary>Pose de quem para um instante ou espera com a carga; nulo para as poses comuns.</summary>
+    private string? PausePoseOf(Person person, bool isSitting)
+    {
+        if (person.Refreshing is { } pause)
+        {
+            // Leva à boca, abaixa e repete.
+            var isAtMouth = Mathf.PosMod((_clock * 0.75) + (person.Id * 0.37), 1.0) < 0.55;
+            return $"{(isSitting ? "sit_" : "")}{(pause.Need == NeedKind.Water ? "drink" : "eat")}_{(isAtMouth ? 1 : 0)}";
+        }
+
+        if (isSitting || CarriedBy(person) is not { } item)
+        {
+            return null;
+        }
+
+        // Ao guardar, abaixa a carga até o chão.
+        return person.StoringMinutes > 0 ? person.StoringMinutes == 1 ? "dip_1" : "dip_0" : $"{GripOf(item)}_stand";
+    }
+
+    /// <summary>O que aparece preso à mão, ao ombro ou aos braços na pose escolhida.</summary>
+    private string? HeldBy(Person person, bool isWorking, bool isStill, bool isSitting)
+    {
+        if (Arrival is not null || !person.IsAlive || person.Refreshing is not null || (isStill && isSitting))
+        {
+            return null;
+        }
+
+        return !isWorking ? CarriedBy(person)
+            : GatheredBy(person) == NodeKind.FreshWater ? WaterVesselOf(person)
+            : person.Order?.Kind == OrderKind.Tend ? "basket_empty"
+            : null;
+    }
+
+    /// <summary>Desenha a coisa na mão. O desenho já está virado para o lado da pessoa.</summary>
+    private void DrawHeld(string item, Vector2 grip, bool isBack, Vector2 at, float side, Color tint)
+    {
+        var sheet = Sprites.Get("held").Texture;
+        var frame = Sprites.HeldFrame(item, isBack);
+        var place = new Rect2(frame.At.Position + grip, frame.At.Size);
+        _casters.Add((sheet, place, frame.Region, at, side));
+        DrawTextureRectRegion(sheet, place, frame.Region, tint);
+    }
+
+    /// <summary>O que a pessoa apoiou no chão ao lado: a carga de quem descansa ou bebe, e o que ela junta enquanto trabalha.</summary>
+    private void DrawBeside(Person person, Vector2 at, float side, bool isBack, bool isWorking, string? held)
+    {
+        if (Arrival is not null || person.StepTarget is not null || _shuffles.ContainsKey(person.Id))
+        {
+            return;
+        }
+
+        if (isWorking && GatheredBy(person) == NodeKind.FreshWater)
+        {
+            if (IsClose && StrokeOf(person) < 0.6f)
+            {
+                DrawRipple(at + new Vector2(side * 15f, isBack ? -9f : 6f), StrokeOf(person));
+            }
+
+            return;
+        }
+
+        var item = isWorking && person.Cargo is null ? GatheredBy(person) is NodeKind.BerryBush or NodeKind.FishSpot ? "basket_empty" : null
+            : isWorking || person.Cargo is not null || person.Order is not null ? CarriedBy(person) : null;
+        if (item is null || held is not null)
+        {
+            return;
+        }
+
+        var frame = Sprites.HeldFrame(item, isBack: false);
+        var ground = at + new Vector2(side * -15f, 3f);
+        DrawSetTransform(ground, 0f, new Vector2(side, 1f));
+        DrawTextureRectRegion(
+            Sprites.Get("held").Texture, new Rect2(frame.At.Position - new Vector2(0, frame.Drop), frame.At.Size), frame.Region);
+        DrawSetTransform(Vector2.Zero);
+    }
+
+    /// <summary>Ondas que se abrem onde o balde entra na água.</summary>
+    private void DrawRipple(Vector2 at, float stroke)
+    {
+        DrawSetTransform(at, 0f, new Vector2(1f, 0.5f));
+        for (var i = 0; i < 2; i++)
+        {
+            var open = Mathf.PosMod((stroke * 2.4f) + (i * 0.5f), 1f);
+            DrawArc(Vector2.Zero, 6f + (open * 9f), 0, Mathf.Tau, 20, new Color(0.85f, 0.93f, 0.95f, 0.55f * (1f - open)), 1f, true);
+        }
+
+        DrawSetTransform(Vector2.Zero);
+    }
+}
