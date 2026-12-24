@@ -12,6 +12,17 @@
     "tiredBelow": 5000, "restBelow": 2500, "restUntil": 6000,
     "walkingLoss": 4, "idleRecovery": 15, "restRecovery": 60, "sleepRecovery": 25
   },
+  // O ano tem quatro estações de três dias. No inverno a chuva vira neve.
+  "seasons": {
+    "Spring": { "rainPercent": 45, "berryGrowthPercent": 100, "coldPercent": 100, "hungerPercent": 100 },
+    "Summer": { "rainPercent": 25, "berryGrowthPercent": 100, "coldPercent": 80, "hungerPercent": 100 },
+    "Autumn": { "rainPercent": 60, "berryGrowthPercent": 40, "coldPercent": 120, "hungerPercent": 100 },
+    "Winter": { "rainPercent": 75, "berryGrowthPercent": 0, "coldPercent": 200, "hungerPercent": 200 }
+  },
+  "rain": {
+    "firstDay": 5, "minHours": 3, "maxHours": 7, "coldPerMinute": 22,
+    "warmUpPerMinute": 30, "warmUpBelow": 4000, "warmUntil": 9000, "minutesPerWaterUnit": 20
+  },
   // startDay: um desafio por vez, para o jogador aprender aos poucos.
   "needs": {
     "Water": { "startDay": 1, "lossPerMinute": 6, "restoredPerUnit": 2500, "consumeBelow": 6000 },

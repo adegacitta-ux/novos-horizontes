@@ -104,11 +104,11 @@ public partial class GameHud : Control
     public void Refresh(Colony colony, int speed, BuildingKind? placing, bool demolishing, double delta)
     {
         _clock.Text = $"Dia {colony.Time.Day}   {colony.Time.Hour:00}:{colony.Time.Minute / 10 * 10:00}" +
-            $"   {(colony.IsNight ? "Noite" : "Dia claro")}";
+            $"   {Texts.Sky(colony)}";
         foreach (var (resource, item) in _stockItems)
         {
             item.Item.Visible = IsResourceShown(colony, resource);
-            item.Amount.Text = $"{Texts.Name(resource)} {colony.Stock[resource]}/{colony.StorageCapacity}";
+            item.Amount.Text = $"{colony.Stock[resource]}/{colony.StorageCapacity}";
         }
 
         for (var i = 0; i < _speedButtons.Count; i++)
@@ -260,7 +260,7 @@ public partial class GameHud : Control
         _stock.AddThemeConstantOverride("separation", 18);
         foreach (var resource in Enum.GetValues<ResourceKind>())
         {
-            var item = new HBoxContainer();
+            var item = new HBoxContainer { TooltipText = Texts.Name(resource) };
             item.AddChild(new TextureRect
             {
                 Texture = Sprites.Icon(resource),

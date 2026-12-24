@@ -11,6 +11,8 @@ public enum EventKind
 
     /// <summary>Alguém parou para descansar pela primeira vez; ensina o cansaço.</summary>
     FirstBreak,
+    SeasonStarted,
+    RainStarted,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -20,7 +22,8 @@ public sealed record GameEvent(
     int? PersonId = null,
     NeedKind? Need = null,
     BuildingKind? Building = null,
-    NodeKind? Node = null);
+    NodeKind? Node = null,
+    Season? Season = null);
 
 public enum AlertKind
 {

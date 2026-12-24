@@ -8,10 +8,15 @@ namespace NovosHorizontes.Domain.Tests.Survival;
 /// <summary>Partidas inteiras com os números reais do jogo.</summary>
 public class SurvivalPlaythroughTests
 {
-    [Fact]
-    public void A_reasonable_player_keeps_everyone_alive_for_twenty_days()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void A_reasonable_player_keeps_everyone_alive_through_the_winter(int seed)
     {
-        var colony = TestGame.Start();
+        var colony = Colony.Start(TestGame.Rules, TestGame.Map, TestGame.Scenario, seed);
         PlayUntilDay(colony, 21);
 
         Assert.All(colony.People, p => Assert.True(p.IsAlive, $"{p.Name} morreu: {p.DeathCause}"));

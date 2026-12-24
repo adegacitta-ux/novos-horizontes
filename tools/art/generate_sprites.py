@@ -64,7 +64,7 @@ def iso(x, y, z=0):
     return ((x - y) * 32, (x + y) * 16 - z)
 
 
-def pine(name, seed, color):
+def pine(name, seed, color, snow=False):
     rng = random.Random(seed)
     s = Svg(56, 84, 26, 74)
     s.shadow(19, 8)
@@ -83,14 +83,26 @@ def pine(name, seed, color):
         s.poly([tip, *reversed(left)], s.grad(shade(c, .16), shade(c, -.22)))
         s.poly([tip, *[p for p in reversed(left) if p[0] <= -half * .15], (-half * .1, base - 2)], shade(c, .22), opacity=.45)
         s.line(left, shade(c, -.38), 1.1, .55)
+        if snow:
+            # Neve acumulada na metade de cima de cada camada.
+            cut = [(tip[0] + (p[0] - tip[0]) * (.62 if k % 2 else .48), tip[1] + (p[1] - tip[1]) * (.62 if k % 2 else .48)) for k, p in enumerate(left)]
+            s.poly([tip, *reversed(cut)], s.grad("#ffffff", "#d5e4ee"))
     s.save(name)
 
 
-def oak(name, seed, color):
+def oak(name, seed, color, bare=False):
     rng = random.Random(seed)
     s = Svg(76, 84, 36, 74)
     s.shadow(25, 10)
     s.path("M-5 2 C-3 -8 -4 -16 -8 -26 L-3 -24 L0 -32 L3 -23 L9 -28 C4 -16 3 -8 6 2 Z", s.grad("#93694a", "#543821", True))
+    if bare:
+        # Sem folhas, com neve sobre os galhos.
+        for points, width in ((((0, -22), (-2, -44), (-7, -60)), 4), (((-3, -28), (-15, -40), (-22, -53)), 3.2), (((3, -26), (15, -40), (21, -55)), 3.2),
+                              (((-2, -42), (8, -54), (9, -66)), 2.6), (((-15, -40), (-25, -42)), 2.2), (((15, -40), (26, -43)), 2.2), (((-2, -46), (-13, -58)), 2.2)):
+            s.line(points, "#54371f", width)
+            s.line([(x - .4, y - width * .45) for x, y in points], "#f4f9fc", width * .45, .95)
+        s.save(name)
+        return
     blobs = [(-17, -34, 13), (16, -33, 13), (0, -30, 14), (-11, -47, 14), (12, -47, 13), (0, -56, 12), (0, -43, 16)]
     for x, y, r in blobs:
         s.ellipse(x + 1.5, y + 3, r, r * .86, shade(color, -.34))
@@ -113,10 +125,9 @@ def stump():
     s.save("stump")
 
 
-def bush():
+def bush(name="bush", color="#4f9443", snow=False):
     s = Svg(52, 40, 25, 31)
     s.shadow(20, 7)
-    color = "#4f9443"
     blobs = [(-12, -7, 9), (12, -7, 9), (0, -6, 11), (-6, -15, 9), (7, -15, 9)]
     for x, y, r in blobs:
         s.ellipse(x + 1, y + 2, r, r * .85, shade(color, -.36))
@@ -126,7 +137,13 @@ def bush():
     for _ in range(20):
         x, y, r = rng.choice(blobs)
         s.ellipse(x + rng.uniform(-.6, .4) * r, y + rng.uniform(-.7, .1) * r, 1.8, 1.2, shade(color, .38), .65)
-    s.save("bush")
+    if snow:
+        for x, y, r in blobs[2:]:
+            s.ellipse(x - .5, y - r * .42, r * .82, r * .42, s.grad("#ffffff", "#d5e4ee"))
+    s.save(name)
+
+
+def berry():
     s = Svg(8, 8, 4, 4)
     s.ellipse(0, .3, 2.7, 2.7, "#8e1a35")
     s.ellipse(0, 0, 2.4, 2.4, "#de3350")
@@ -621,8 +638,15 @@ if __name__ == "__main__":
     pine("pine_a", 1, "#2f7a4b")
     pine("pine_b", 7, "#3a8550")
     oak("oak", 3, "#5a9a3f")
+    pine("pine_a_winter", 1, "#2f6a52", snow=True)
+    pine("pine_b_winter", 7, "#39755a", snow=True)
+    oak("oak_autumn", 3, "#cf7a2c")
+    oak("oak_winter", 3, "#5a9a3f", bare=True)
     stump()
     bush()
+    bush("bush_autumn", "#a98a35")
+    bush("bush_winter", "#5f7f5c", snow=True)
+    berry()
     rocks()
     ground_details()
     hut("storehouse", .47, 32, 60, "#9c6a43", "#8f5a43")

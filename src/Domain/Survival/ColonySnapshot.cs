@@ -8,6 +8,9 @@ public sealed record ColonySnapshot
 {
     public required string ScenarioId { get; init; }
 
+    /// <summary>Semente do clima; saves anteriores às estações usam zero.</summary>
+    public int Seed { get; init; }
+
     public required long Minute { get; init; }
 
     public required GridPosition Camp { get; init; }

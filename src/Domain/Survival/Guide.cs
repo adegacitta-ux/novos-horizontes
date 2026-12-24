@@ -12,6 +12,8 @@ public enum ObjectiveKind
     WoodForWarehouse,
     PlaceWarehouse,
     FinishWarehouse,
+    WarmUp,
+    StoreFoodForWinter,
 }
 
 /// <summary>Próximo passo sugerido, com o andamento quando ele é uma quantidade.</summary>
@@ -31,6 +33,14 @@ public static class Guide
             return null;
         }
 
+        var tent = colony.TentOf(colony.Founder);
+        if (tent is { IsComplete: true } && colony.IsNeedActive(NeedKind.Shelter)
+            && colony.Founder.GetNeed(NeedKind.Shelter).Value < colony.Rules.Rain.WarmUpBelow
+            && colony.Founder.Order?.Kind != OrderKind.Rest)
+        {
+            return new Objective(ObjectiveKind.WarmUp);
+        }
+
         if (!IsSupplied(colony, NeedKind.Water, ResourceKind.Water, Assignment.Water))
         {
             return new Objective(ObjectiveKind.GetWater);
@@ -42,7 +52,6 @@ public static class Guide
             return new Objective(ObjectiveKind.GetFood);
         }
 
-        var tent = colony.TentOf(colony.Founder);
         if (colony.IsAvailable(BuildingKind.Tent) && tent is not { IsComplete: true })
         {
             return ForBuilding(
@@ -51,10 +60,16 @@ public static class Guide
         }
 
         var warehouse = colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Storehouse);
-        return colony.IsAvailable(BuildingKind.Storehouse) && warehouse is not { IsComplete: true }
-            ? ForBuilding(
+        if (colony.IsAvailable(BuildingKind.Storehouse) && warehouse is not { IsComplete: true })
+        {
+            return ForBuilding(
                 colony, BuildingKind.Storehouse, warehouse,
-                ObjectiveKind.WoodForWarehouse, ObjectiveKind.PlaceWarehouse, ObjectiveKind.FinishWarehouse)
+                ObjectiveKind.WoodForWarehouse, ObjectiveKind.PlaceWarehouse, ObjectiveKind.FinishWarehouse);
+        }
+
+        var food = colony.Stock[ResourceKind.Food];
+        return colony.Season == Season.Autumn && food < colony.WinterFoodTarget
+            ? new Objective(ObjectiveKind.StoreFoodForWinter, food, colony.WinterFoodTarget)
             : null;
     }
 

@@ -18,6 +18,8 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 | 2026-12-24 | Caça, com carne e pele, no Marco 1B; criação de galinhas e porcos no Marco 2; vacas chegam com o comércio, no Marco 3. Depois, famílias abrem granja, açougue, curtume e laticínio | Escolha do Ronan |
 | 2026-12-24 | O trabalho gasta fôlego: a pessoa sua, para sozinha para descansar e retoma o que fazia. Cansaço não mata | Escolha do Ronan; os valores estão em `data/rules/survival.json` |
 | 2026-12-24 | Dilemas em cada etapa, listados no GDD, e pessoas que se lembram das escolhas do jogador | Escolha do Ronan |
+| 2026-12-24 | O Marco 1B é entregue em partes: chuva e estações na versão 0.4; depois ferramentas e pesca, caça e animais à noite | Escolha do Claude, para o Ronan poder opinar cedo |
+| 2026-12-24 | Quatro estações de três dias. A primeira chuva é certa no dia 5, e as outras saem da semente da partida. No inverno nenhuma fruta cresce, e o frio e a fome dobram | Clima foi escolha do Ronan; os valores são provisórios e estão em `data/rules/survival.json` |
 | 2026-12-24 | Trilhas surgem sozinhas onde os habitantes mais passam, no Marco 2 | Escolha do Ronan |
 | 2026-12-24 | Cada habitante monta a própria barraca, no lugar dos abrigos coletivos, e o grupo se ajuda | Escolha do Ronan |
 | 2026-12-24 | O que é de todos fica em um armazém central, um por assentamento no Marco 1 | Escolha do Ronan |

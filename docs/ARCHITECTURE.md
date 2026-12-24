@@ -70,7 +70,7 @@ Ruas e rotas como grafos. Começar com caminhos simples e A*. Adicionar capacida
 Salvar versão do formato, semente/configuração do mundo, tempo, IDs e entidades, estoques, edifícios, redes, políticas, pesquisas, relações e eventos pendentes necessários. Criar migrações e backups. O formato é JSON com número de versão, e cada migração tem um teste.
 
 ### Formato atual
-Um arquivo JSON em `user://saves/partida.json`, com `version` e `game` (`ColonySnapshot`). A gravação usa um arquivo temporário e guarda o save anterior como `.bak`, lido quando o principal falha. O mapa e as regras vêm dos dados do jogo, não do save. A versão 2 trocou os abrigos coletivos por barracas com dono; saves da versão 1 são convertidos ao abrir. Um campo novo com valor padrão seguro, como o fôlego, não muda a versão. Ao mudar o formato, aumente `SaveFile.CurrentVersion` e converta as versões antigas.
+Um arquivo JSON em `user://saves/partida.json`, com `version` e `game` (`ColonySnapshot`). A gravação usa um arquivo temporário e guarda o save anterior como `.bak`, lido quando o principal falha. O mapa e as regras vêm dos dados do jogo, não do save. A versão 2 trocou os abrigos coletivos por barracas com dono; saves da versão 1 são convertidos ao abrir. O clima não é salvo: chuva e estação saem do dia e da semente da partida. Um campo novo com valor padrão seguro, como o fôlego e a semente, não muda a versão. Ao mudar o formato, aumente `SaveFile.CurrentVersion` e converta as versões antigas.
 
 ## Testes
 Unitários para economia, necessidades, produção, políticas e pesquisa; integração para cadeias e infraestrutura; testes de save/load; determinismo; desempenho com mapas e populações crescentes.

@@ -25,6 +25,7 @@ public sealed partial class Colony
 
         Time = Time.Next();
         ReportChallenges();
+        UpdateWeather();
         RegrowNodes();
         foreach (var person in _people)
         {
@@ -62,8 +63,14 @@ public sealed partial class Colony
 
     private void RegrowNodes()
     {
+        var berriesGrow = Time.TotalMinutes % 100 < SeasonRule.BerryGrowthPercent;
         foreach (var node in _nodes)
         {
+            if (node.Kind == NodeKind.BerryBush && !berriesGrow)
+            {
+                continue;
+            }
+
             var rule = Rules.Nodes[node.Kind];
             if (rule.RegrowMinutes == 0 || node.Amount >= rule.Capacity)
             {
@@ -82,9 +89,12 @@ public sealed partial class Colony
         foreach (var kind in Enum.GetValues<NeedKind>().Where(IsNeedActive))
         {
             var rule = Rules.Needs[kind];
-            var change = kind != NeedKind.Shelter || (IsNight && !IsSheltered(person))
-                ? -rule.LossPerMinute
-                : rule.RecoveryPerMinute;
+            var change = kind switch
+            {
+                NeedKind.Shelter => WarmthChange(person),
+                NeedKind.Food => -(rule.LossPerMinute * SeasonRule.HungerPercent / 100),
+                _ => -rule.LossPerMinute,
+            };
             var need = person.GetNeed(kind);
             var value = Math.Clamp(need.Value + change, 0, GameRules.Full);
             if (value < rule.ConsumeBelow && kind != NeedKind.Shelter && TryConsume(person, ResourceFor(kind)))
@@ -177,9 +187,10 @@ public sealed partial class Colony
     }
 
     private bool IsSheltered(Person person) =>
-        person.Order is { Kind: OrderKind.Rest } order
-        && _buildings.Find(b => b.Id == order.TargetId) is { } shelter
-        && shelter.Position == person.Position;
+        person.StepTarget is null
+        && (person.Order is null || person.Order.Kind == OrderKind.Rest)
+        && TentOf(person) is { IsComplete: true } tent
+        && tent.Position == person.Position;
 
     private void Act(Person person)
     {
@@ -214,6 +225,12 @@ public sealed partial class Colony
 
         if (!person.IsFounder && IsNight && person.Order is { Kind: not (OrderKind.Rest or OrderKind.Move) })
         {
+            person.SetOrder(null);
+        }
+
+        if (!person.IsFounder && ShouldWarmUp(person) && person.Order is { Kind: not OrderKind.Rest })
+        {
+            person.IsTakingBreak = false;
             person.SetOrder(null);
         }
 
@@ -270,6 +287,11 @@ public sealed partial class Colony
         if (person.IsFounder)
         {
             return null;
+        }
+
+        if (ShouldWarmUp(person))
+        {
+            return new Order(OrderKind.Rest, TargetId: TentOf(person)!.Id);
         }
 
         if (ChooseFreeTimeWork(person) is { } own)
@@ -540,9 +562,11 @@ public sealed partial class Colony
             return false;
         }
 
-        // De dia a ordem termina na chegada; à noite, dura até amanhecer.
+        // De dia dura até a pessoa se aquecer; à noite, até amanhecer.
         var travel = TravelTo(person, shelter.Position, 0);
-        return travel == Travel.OnTheWay || (travel == Travel.Arrived && IsNight);
+        var isCold = IsNeedActive(NeedKind.Shelter)
+            && person.GetNeed(NeedKind.Shelter).Value < Rules.Rain.WarmUntil;
+        return travel == Travel.OnTheWay || (travel == Travel.Arrived && (IsNight || isCold));
     }
 
     private Travel TravelTo(Person person, GridPosition target, int reach)
