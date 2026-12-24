@@ -46,6 +46,10 @@
   },
   // A fogueira queima madeira do estoque à noite e mantém os lobos a mais de fireRadius células.
   "wolves": { "firstDay": 9, "arrivalHour": 21, "packSize": 2, "fireRadius": 5, "minutesPerWood": 100, "foodStolen": 10 },
+  "dilemmas": {
+    "hour": 10, "winterFoodDay": 10, "castawaysDay": 12, "rationHungerPercent": 120, "rationRestPercent": 60,
+    "foodGift": 15, "castawayHealth": 5000, "castawayFood": 1500
+  },
   // Sem ferramenta o trabalho rende 1 por minuto; power diz quanto rende com ela.
   "craftingDay": 6,
   "tools": {

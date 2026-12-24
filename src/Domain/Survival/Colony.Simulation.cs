@@ -30,6 +30,7 @@ public sealed partial class Colony
         ReturnTools();
         RegrowNodes();
         UpdateAnimals();
+        RaiseDilemmas();
         foreach (var person in _people)
         {
             if (person.IsAlive)
@@ -96,7 +97,7 @@ public sealed partial class Colony
             var change = kind switch
             {
                 NeedKind.Shelter => WarmthChange(person),
-                NeedKind.Food => -(rule.LossPerMinute * SeasonRule.HungerPercent / 100),
+                NeedKind.Food => -(rule.LossPerMinute * HungerPercent / 100),
                 _ => -rule.LossPerMinute,
             };
             var need = person.GetNeed(kind);
@@ -119,12 +120,16 @@ public sealed partial class Colony
         var change = person switch
         {
             { StepTarget: not null } => -rule.WalkingLoss,
-            { IsTakingBreak: true } => rule.RestRecovery,
-            _ when IsSheltered(person) => rule.SleepRecovery,
+            { IsTakingBreak: true } => WithRations(rule.RestRecovery),
+            _ when IsSheltered(person) => WithRations(rule.SleepRecovery),
             { Order: null } => rule.IdleRecovery,
             _ => 0,
         };
         person.Energy = Math.Clamp(person.Energy + change, 0, GameRules.Full);
+
+        // Quem come pouco descansa mal.
+        int WithRations(int recovery) =>
+            IsRationing ? recovery * Rules.Dilemmas.RationRestPercent / 100 : recovery;
     }
 
     /// <summary>Gasta fôlego em um minuto de trabalho. Sem fôlego, a pessoa para e descansa.</summary>

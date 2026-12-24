@@ -278,8 +278,40 @@ public static class Texts
         EventKind.WolfScared => $"{NameOf(colony, gameEvent.PersonId)} espantou um lobo com a lança.",
         EventKind.WolfStole => $"Os lobos comeram {gameEvent.Amount} de comida do estoque. Mantenha a fogueira acesa com madeira.",
         EventKind.FireWentOut => "A fogueira apagou por falta de madeira. Os lobos podem chegar perto.",
+        EventKind.DecisionMade => gameEvent.Choice switch
+        {
+            DilemmaChoice.Ration => "O grupo vai repartir a comida até o fim do inverno. O descanso rende menos.",
+            DilemmaChoice.EatWell => "O grupo vai comer bem no inverno. Fique de olho no estoque.",
+            DilemmaChoice.Welcome => "Os náufragos foram acolhidos. Dê uma tarefa a cada um no painel do grupo.",
+            DilemmaChoice.GiveFood => "Os náufragos receberam comida e seguiram viagem, agradecidos.",
+            _ => "Os náufragos foram mandados embora.",
+        },
         EventKind.NodeDepleted => $"Esgotado por enquanto: {Name(gameEvent.Node!.Value).ToLowerInvariant()}.",
         _ => gameEvent.Kind.ToString(),
+    };
+
+    /// <summary>A situação do dilema; as opções vêm nos botões.</summary>
+    public static string Describe(DilemmaKind dilemma, Colony colony) => dilemma switch
+    {
+        DilemmaKind.WinterFood =>
+            $"O inverno chegou. Há {colony.Stock[ResourceKind.Food]} de comida no estoque, e nenhuma fruta vai crescer por " +
+            $"{colony.Rules.DaysPerSeason} dias.\n\nRepartir: todos comem bem menos, mas descansam mal e param mais vezes.\n" +
+            "Comer bem: todos trabalham com força, e a comida acaba mais depressa.\n\nO que o grupo faz?",
+        _ =>
+            $"Dois náufragos chegaram à praia, famintos e feridos. Há {colony.Stock[ResourceKind.Food]} de comida no estoque.\n\n" +
+            "Acolher: são mais dois para trabalhar, e mais duas bocas no inverno.\n" +
+            $"Dar comida: eles recebem {colony.Rules.Dilemmas.FoodGift} de comida e seguem viagem.\n" +
+            "Mandar embora: nada muda no estoque, mas o grupo vai se lembrar.\n\nO que você decide?",
+    };
+
+    public static string Name(DilemmaChoice choice) => choice switch
+    {
+        DilemmaChoice.Ration => "Repartir a comida",
+        DilemmaChoice.EatWell => "Comer bem",
+        DilemmaChoice.Welcome => "Acolher",
+        DilemmaChoice.GiveFood => "Dar comida",
+        DilemmaChoice.Refuse => "Mandar embora",
+        _ => choice.ToString(),
     };
 
     /// <summary>Título e instrução do passo que o jogo está ensinando.</summary>
@@ -372,6 +404,7 @@ public static class Texts
         CommandResult.NotEnoughStone => "Falta pedra no estoque.",
         CommandResult.NeedsWorkbench => "Precisa da bancada.",
         CommandResult.NeedsWeapon => "Precisa de uma lança livre. A faca só serve para coelhos.",
+        CommandResult.NotEnoughFood => "Falta comida no estoque.",
         CommandResult.NotEnoughHide => "Falta pele no estoque.",
         CommandResult.EnoughAlready => "Todos já têm.",
         CommandResult.NeedsTool => "Precisa de uma vara ou rede de pesca livre.",

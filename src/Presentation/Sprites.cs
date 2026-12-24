@@ -47,6 +47,8 @@ public static class Sprites
         ["tent_1"] = new(38, 46),
         ["tent_2"] = new(38, 46),
         ["tent_3"] = new(38, 46),
+        ["tent_4"] = new(38, 46),
+        ["tent_5"] = new(38, 46),
         ["storehouse_work_0"] = new(56, 80),
         ["storehouse_work_1"] = new(56, 80),
         ["storehouse_work_2"] = new(56, 80),

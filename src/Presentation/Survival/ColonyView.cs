@@ -11,7 +11,7 @@ namespace NovosHorizontes.Presentation.Survival;
 /// <summary>Desenha rochas, fontes, construções e pessoas em um único Node. Não altera o domínio.</summary>
 public partial class ColonyView : Node2D
 {
-    private const int PeopleRows = 4;
+    private const int PeopleRows = 6;
     private const float PersonScale = 0.88f;
 
     /// <summary>Quadros de cada linha da folha de pessoas; os de costas vêm depois, na mesma ordem.</summary>

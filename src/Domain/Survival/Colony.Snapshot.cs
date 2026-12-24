@@ -52,6 +52,8 @@ public sealed partial class Colony
         ],
         NextAnimalId = _nextAnimalId,
         FireFuel = FireFuel,
+        PendingDilemma = PendingDilemma,
+        Decisions = [.. _decisions],
         Events = [.. _events],
     };
 
@@ -105,6 +107,9 @@ public sealed partial class Colony
         colony._tools.AddRange((snapshot.Tools ?? []).Select(
             t => new Tool(t.Id, t.Kind, t.UsesLeft) { HolderId = t.HolderId }));
         colony._craftJobs.AddRange(snapshot.CraftJobs.Select(j => new CraftJob(j.Id, j.Kind, j.WorkDone)));
+        colony._scenario = scenario;
+        colony.PendingDilemma = snapshot.PendingDilemma;
+        colony._decisions.AddRange(snapshot.Decisions);
         colony.FireFuel = snapshot.FireFuel;
         colony._nextAnimalId = snapshot.NextAnimalId;
         colony._animals.AddRange((snapshot.Animals ?? []).Select(a => new Animal(a.Id, a.Kind, a.Home, a.Position)

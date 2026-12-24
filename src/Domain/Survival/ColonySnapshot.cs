@@ -39,6 +39,10 @@ public sealed record ColonySnapshot
 
     public int FireFuel { get; init; }
 
+    public DilemmaKind? PendingDilemma { get; init; }
+
+    public IReadOnlyList<Decision> Decisions { get; init; } = [];
+
     public required IReadOnlyList<GameEvent> Events { get; init; }
 }
 

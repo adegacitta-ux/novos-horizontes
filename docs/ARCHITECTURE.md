@@ -42,6 +42,8 @@ As ferramentas são do grupo. Quem começa um trabalho reserva a melhor livre da
 
 Animais são dados em `Colony.Animals`, sem Node próprio. Coelhos e javalis passeiam em volta de casa, e os lobos só existem durante a noite em que aparecem. Passos, fugas, nascimentos e o resultado da caça usam o mesmo sorteio estável do clima, a partir da semente e do minuto. A roupa de pele é uma ferramenta que fica com a pessoa.
 
+Um dilema fica em `Colony.PendingDilemma` até o jogador responder com `Decide`. As respostas são guardadas em `Colony.Decisions`, para as pessoas se lembrarem delas quando houver humor e relações. A interface para o tempo enquanto pergunta.
+
 Balanceamento em `data/rules/survival.json`, incluindo o dia em que cada desafio começa. Situação inicial em `data/scenarios/*.json`.
 
 ### Regras do domínio

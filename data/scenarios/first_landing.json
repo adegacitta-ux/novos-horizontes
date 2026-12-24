@@ -30,6 +30,10 @@
     { "name": "Bento", "age": 41 },
     { "name": "Clara", "age": 35 }
   ],
+  "castaways": [
+    { "name": "Davi", "age": 24 },
+    { "name": "Elisa", "age": 29 }
+  ],
   "nodes": [
     { "kind": "FreshWater", "position": { "x": 22, "y": 23 } },
     { "kind": "FreshWater", "position": { "x": 23, "y": 23 } },
