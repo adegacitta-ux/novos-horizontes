@@ -20,6 +20,7 @@ public partial class PersonRow : VBoxContainer
     private readonly Label _title = new();
     private readonly Label _activity = new();
     private readonly ProgressBar _health = CreateBar();
+    private readonly ProgressBar _energy = CreateBar();
     private readonly OptionButton _task = new() { FocusMode = FocusModeEnum.None };
     private readonly int _personId;
     private List<Assignment> _options = [];
@@ -41,6 +42,7 @@ public partial class PersonRow : VBoxContainer
 
         var bars = new GridContainer { Columns = 4 };
         AddBar(bars, "Saúde", _health);
+        AddBar(bars, "Fôlego", _energy);
         foreach (var kind in Enum.GetValues<NeedKind>())
         {
             _needs[kind] = CreateBar();
@@ -63,6 +65,7 @@ public partial class PersonRow : VBoxContainer
         _activity.Text = Texts.Activity(colony, person);
         Modulate = person.IsAlive ? Colors.White : new Color(1, 1, 1, 0.5f);
         SetBar(_health, person.Health);
+        SetBar(_energy, person.Energy);
         foreach (var (kind, bar) in _needs)
         {
             // Um desafio só aparece depois de começar.

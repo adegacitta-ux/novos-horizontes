@@ -31,6 +31,7 @@ public sealed partial class Colony
             if (person.IsAlive)
             {
                 UpdateNeeds(person);
+                UpdateEnergy(person);
             }
 
             if (person.IsAlive)
@@ -97,6 +98,44 @@ public sealed partial class Colony
         UpdateHealth(person);
     }
 
+    /// <summary>Fôlego fora do trabalho; o esforço do trabalho é descontado em <see cref="TryWork"/>.</summary>
+    private void UpdateEnergy(Person person)
+    {
+        var rule = Rules.Energy;
+        var change = person switch
+        {
+            { StepTarget: not null } => -rule.WalkingLoss,
+            { IsTakingBreak: true } => rule.RestRecovery,
+            _ when IsSheltered(person) => rule.SleepRecovery,
+            { Order: null } => rule.IdleRecovery,
+            _ => 0,
+        };
+        person.Energy = Math.Clamp(person.Energy + change, 0, GameRules.Full);
+    }
+
+    /// <summary>Gasta fôlego em um minuto de trabalho. Sem fôlego, a pessoa para e descansa.</summary>
+    private bool TryWork(Person person, int effort)
+    {
+        if (person.Energy >= Rules.Energy.RestBelow)
+        {
+            person.Energy = Math.Max(0, person.Energy - effort);
+            return true;
+        }
+
+        person.IsTakingBreak = true;
+        if (!_events.Exists(e => e.Kind == EventKind.FirstBreak))
+        {
+            Report(new GameEvent(EventKind.FirstBreak, Time.TotalMinutes, person.Id));
+        }
+
+        return false;
+    }
+
+    /// <summary>A pausa acaba com o fôlego de volta, ao anoitecer ou quando o jogador move o fundador.</summary>
+    private bool IsBreakOver(Person person) =>
+        person.Energy >= Rules.Energy.RestUntil
+        || (person.IsFounder ? person.Order is null or { Kind: OrderKind.Move or OrderKind.Rest } : IsNight);
+
     private void UpdateHealth(Person person)
     {
         var empty = person.Needs.Where(n => n.Value.Value == 0).ToList();
@@ -109,6 +148,7 @@ public sealed partial class Colony
                 person.DeathCause = empty.MaxBy(n => n.Value.MinutesEmpty).Key;
                 person.SetOrder(null);
                 person.StepTarget = null;
+                person.IsTakingBreak = false;
                 Report(new GameEvent(EventKind.PersonDied, Time.TotalMinutes, person.Id, person.DeathCause));
             }
         }
@@ -157,8 +197,19 @@ public sealed partial class Colony
 
         if (person.IsFounder && _heading != default)
         {
+            person.IsTakingBreak = false;
             Steer(person);
             return;
+        }
+
+        if (person.IsTakingBreak)
+        {
+            if (!IsBreakOver(person))
+            {
+                return;
+            }
+
+            person.IsTakingBreak = false;
         }
 
         if (!person.IsFounder && IsNight && person.Order is { Kind: not (OrderKind.Rest or OrderKind.Move) })
@@ -419,6 +470,11 @@ public sealed partial class Colony
             return travel == Travel.OnTheWay;
         }
 
+        if (!TryWork(person, rule.Effort))
+        {
+            return true;
+        }
+
         if (++person.GatherProgress >= rule.MinutesPerUnit)
         {
             person.GatherProgress = 0;
@@ -460,6 +516,11 @@ public sealed partial class Colony
         if (travel != Travel.Arrived)
         {
             return travel == Travel.OnTheWay;
+        }
+
+        if (!TryWork(person, Rules.Buildings[site.Kind].Effort))
+        {
+            return true;
         }
 
         if (++site.WorkDone < Rules.Buildings[site.Kind].WorkMinutes)

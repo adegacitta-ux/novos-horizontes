@@ -31,6 +31,8 @@ public sealed record GameRules
 
     public required HealthRule Health { get; init; }
 
+    public required EnergyRule Energy { get; init; }
+
     public required IReadOnlyDictionary<NeedKind, NeedRule> Needs { get; init; }
 
     public required IReadOnlyDictionary<NodeKind, NodeRule> Nodes { get; init; }
@@ -55,6 +57,10 @@ public sealed record GameRules
         Require(
             Buildings[BuildingKind.Tent].WoodCost <= CarryCapacity,
             "Uma pessoa precisa conseguir carregar a madeira da própria barraca.");
+        Require(
+            Energy.RestBelow > 0 && Energy.RestBelow < Energy.TiredBelow && Energy.RestBelow < Energy.RestUntil
+                && Energy.RestUntil <= Full && Energy.RestRecovery > 0,
+            "A pausa deve começar com o cansaço e terminar com o fôlego recuperado.");
         Require(Nodes.Values.All(n => n.MinutesPerUnit > 0), "MinutesPerUnit deve ser positivo.");
         Require(Buildings.Values.All(b => b.WorkMinutes > 0), "WorkMinutes deve ser positivo.");
     }
@@ -88,6 +94,28 @@ public sealed record HealthRule
     public required int RecoverAbove { get; init; }
 }
 
+/// <summary>Fôlego: o trabalho gasta conforme o esforço da fonte ou da obra; parar e dormir recuperam.</summary>
+public sealed record EnergyRule
+{
+    /// <summary>Abaixo deste valor a pessoa mostra cansaço, mas continua trabalhando.</summary>
+    public required int TiredBelow { get; init; }
+
+    /// <summary>Abaixo deste valor a pessoa para o trabalho e descansa.</summary>
+    public required int RestBelow { get; init; }
+
+    /// <summary>A pausa termina ao chegar neste valor.</summary>
+    public required int RestUntil { get; init; }
+
+    public required int WalkingLoss { get; init; }
+
+    public required int IdleRecovery { get; init; }
+
+    public required int RestRecovery { get; init; }
+
+    /// <summary>Recuperação de quem dorme na própria barraca.</summary>
+    public required int SleepRecovery { get; init; }
+}
+
 public sealed record NeedRule
 {
     /// <summary>Dia em que o desafio começa. Antes disso, a necessidade não cai.</summary>
@@ -114,6 +142,9 @@ public sealed record NodeRule
 
     public required int MinutesPerUnit { get; init; }
 
+    /// <summary>Fôlego gasto por minuto de coleta.</summary>
+    public required int Effort { get; init; }
+
     /// <summary>Minutos para repor uma unidade; zero significa que não se renova.</summary>
     public required int RegrowMinutes { get; init; }
 }
@@ -126,6 +157,9 @@ public sealed record BuildingRule
     public required int WoodCost { get; init; }
 
     public required int WorkMinutes { get; init; }
+
+    /// <summary>Fôlego gasto por minuto de trabalho na obra.</summary>
+    public required int Effort { get; init; }
 
     public int StorageBonus { get; init; }
 }

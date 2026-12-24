@@ -42,6 +42,12 @@ public sealed class Person
 
     public int Health { get; internal set; } = GameRules.Full;
 
+    /// <summary>Fôlego, de 0 a <see cref="GameRules.Full"/>.</summary>
+    public int Energy { get; internal set; } = GameRules.Full;
+
+    /// <summary>Se parou para recuperar o fôlego. A ordem continua guardada e é retomada depois.</summary>
+    public bool IsTakingBreak { get; internal set; }
+
     /// <summary>Necessidade que causou a morte; nulo enquanto vivo.</summary>
     public NeedKind? DeathCause { get; internal set; }
 
