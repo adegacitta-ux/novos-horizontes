@@ -1,0 +1,52 @@
+using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.Survival;
+using NovosHorizontes.Domain.World;
+using NovosHorizontes.Infrastructure;
+
+namespace NovosHorizontes.Domain.Tests.Survival;
+
+/// <summary>Partidas montadas com os dados reais do jogo.</summary>
+internal static class TestGame
+{
+    public static GameRules Rules { get; } = GameJson.ParseRules(Read("rules", "survival.json"));
+
+    public static Scenario Scenario { get; } = GameJson.ParseScenario(Read("scenarios", "first_landing.json"));
+
+    public static WorldMap Map { get; } = WorldMapParser.Parse(Read("maps", Scenario.Map + ".txt"));
+
+    public static Colony Start(GameRules? rules = null) => Colony.Start(rules ?? Rules, Map, Scenario);
+
+    /// <summary>Partida com madeira e construções liberadas desde o início.</summary>
+    public static Colony StartWithWood(int wood = 40)
+    {
+        var rules = Rules with
+        {
+            Buildings = Rules.Buildings.ToDictionary(b => b.Key, b => b.Value with { AvailableDay = 1 }),
+        };
+        var stock = new Dictionary<ResourceKind, int>(Scenario.Stock) { [ResourceKind.Wood] = wood };
+        return Colony.Start(rules, Map, Scenario with { Stock = stock });
+    }
+
+    public static void RunMinutes(this Colony colony, int minutes)
+    {
+        for (var i = 0; i < minutes; i++)
+        {
+            colony.Tick();
+        }
+    }
+
+    public static void RunUntil(this Colony colony, Func<bool> condition, int limit = 5000)
+    {
+        for (var i = 0; !condition(); i++)
+        {
+            Assert.True(i < limit, "A condição não aconteceu a tempo.");
+            colony.Tick();
+        }
+    }
+
+    public static void RunUntilTime(this Colony colony, int day, int hour) =>
+        colony.RunUntil(() => colony.Time.Day == day && colony.Time.Hour == hour, 30 * GameTime.MinutesPerDay);
+
+    private static string Read(string folder, string file) =>
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, folder, file));
+}

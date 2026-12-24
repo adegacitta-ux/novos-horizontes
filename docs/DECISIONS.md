@@ -6,6 +6,8 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-24 | No Marco 1, a partida termina se o fundador morrer | Provisória: a sucessão só existe no Marco 2B |
+| 2026-12-24 | No Marco 1, o grupo consome do estoque comum à distância | Simplificação do protótipo; rever com a logística do Marco 2 |
 | 2026-12-24 | Clima, estações, pesca e animais à noite entram no Marco 1B, logo após o protótipo de sobrevivência | Escolha do Ronan pelo tema; etapa própria para os desafios entrarem aos poucos |
 | 2026-12-24 | Desafios entram aos poucos na partida, com aviso | Escolha do Ronan |
 | 2026-12-24 | O jogador controla a velocidade do tempo | Escolha do Ronan |

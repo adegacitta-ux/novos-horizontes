@@ -31,6 +31,9 @@ Instituições, leis, políticas públicas, saúde, educação, segurança, sane
 ### F — Relações externas
 Contato com outros assentamentos, importação/exportação, contratos, rotas, acordos científicos, diplomacia e competição.
 
+### Tudo evolui
+A cidade evolui por inteiro, não só nas construções: vestimentas, saúde e entretenimento também se modernizam com o tempo.
+
 ### Desafios graduais
 Os desafios entram aos poucos na partida, nunca todos no início. O jogo avisa antes de cada um e só então apresenta as ferramentas para enfrentá-lo.
 
@@ -84,7 +87,7 @@ Outras cidades possuem recursos, necessidades, capacidade produtiva, população
 Recursos renováveis e não renováveis, água, fertilidade, biodiversidade, clima, poluição e recuperação ambiental. Exploração excessiva tem consequências; tecnologias e políticas podem reduzir impactos.
 
 ### Clima, estações e noite
-O clima e o ciclo de dia e noite afetam a sobrevivência. O grupo precisa se proteger da chuva e do inverno. As estações mudam a oferta: em algumas há poucas frutas e menos peixes. À noite, animais podem ameaçar o grupo no início da partida. Com a sociedade formada eles já não atacam, mas a cidade precisa pensar em como controlar as ameaças.
+O clima e o ciclo de dia e noite afetam a sobrevivência. O grupo precisa se proteger da chuva e do inverno. As estações mudam a oferta: em algumas há poucas frutas e menos peixes. À noite, animais podem ameaçar o grupo no início da partida. Com a sociedade formada eles já não atacam, mas a cidade precisa pensar em como controlar as ameaças. Em uma fase avançada, ligada à pesquisa, isso pode incluir veterinários, zoológicos e redirecionamento dos animais.
 
 ## 11. Interface
 Painéis de população/famílias, produção/estoques, economia/empresas, saúde/saneamento, educação/pesquisa, infraestrutura/serviços, políticas/orçamento e comércio/diplomacia. Métricas devem explicar origem e tendência; alertas indicam causa, gravidade e respostas possíveis.

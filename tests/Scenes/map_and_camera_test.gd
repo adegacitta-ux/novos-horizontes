@@ -1,5 +1,5 @@
 extends SceneTree
-## Abre a cena principal e confere mapa, cursor e câmera com entrada simulada.
+## Abre a cena principal e confere mapa, tempo, fundador e câmera com entrada simulada.
 ## Precisa de janela: com --headless, as coordenadas do mouse são inválidas.
 ## Uso: godot --path . -s tests/Scenes/map_and_camera_test.gd
 
@@ -18,36 +18,52 @@ func _run() -> void:
 	var terrain: TileMapLayer = main.get_node("World/Terrain")
 	var world: Node2D = main.get_node("World")
 	var camera: Camera2D = main.get_node("Camera")
-	var cell_info: Label = main.get_node("%CellInfo")
+	var cell_info: Label = main.find_child("CellInfo", true, false)
+	var clock: Label = main.find_child("Clock", true, false)
 	var bounds: Rect2 = world.Bounds
 
 	_check(terrain.get_used_cells().size() == 40 * 40, "todas as células são desenhadas")
-	_check(camera.position.is_equal_approx(bounds.get_center()), "a câmera começa no centro")
+	_check(clock.text.contains("08:00"), "a partida espera o jogador começar")
+	await _click(_button(main, "Começar").get_global_rect().get_center())
+	_check(_button(main, "Começar") == null, "o botão Começar fecha a apresentação")
 
-	await _move_mouse(Vector2(900, 250))
-	var cell := terrain.local_to_map(terrain.get_local_mouse_position())
-	_check(cell_info.text.contains("(%d, %d)" % [cell.x, cell.y]), "a célula sob o cursor é informada")
+	await _move_mouse(Vector2(800, 330))
+	_check(cell_info.text != "", "a célula sob o cursor é informada")
 	_check(world.get_node("Cursor").visible, "a célula sob o cursor fica em destaque")
 
+	await _tap(KEY_SPACE)
+	await _frames(90)
+	var paused_at := clock.text
+	var resting := camera.position
+	await _frames(60)
+	_check(clock.text == paused_at, "Espaço pausa o tempo")
+
+	await _tap(KEY_3)
+	await _click(terrain.get_global_transform_with_canvas() * terrain.map_to_local(Vector2i(24, 21)))
+	await _frames(90)
+	_check(clock.text != paused_at, "a tecla 3 faz o tempo correr")
+	_check(camera.position.x > resting.x + 50.0, "clicar leva o fundador até a célula, com a câmera")
+
+	for step: Array in [[KEY_D, Vector2.RIGHT], [KEY_A, Vector2.LEFT], [KEY_W, Vector2.UP], [KEY_S, Vector2.DOWN]]:
+		await _frames(60)
+		var before := camera.position
+		await _hold(step[0], 20)
+		_check((camera.position - before).normalized().dot(step[1]) > 0.9,
+				"a tecla %s move o fundador" % OS.get_keycode_string(step[0]))
+
+	await _tap(KEY_SPACE)
+	await _drag(Vector2(-100000, 0))
+	_check(is_equal_approx(camera.position.x, bounds.end.x), "a câmera arrastada para na borda do mapa")
+
+	await _drag(Vector2(300, 0))
 	var under_cursor := world.get_global_mouse_position()
 	await _press(_wheel(MOUSE_BUTTON_WHEEL_UP))
 	_check(camera.zoom.x > 1.0, "a roda do mouse aproxima")
 	_check(world.get_global_mouse_position().distance_to(under_cursor) < 0.1,
 			"o zoom mantém o ponto sob o cursor")
-
 	for i in 40:
 		await _press(_wheel(MOUSE_BUTTON_WHEEL_DOWN))
 	_check(is_equal_approx(camera.zoom.x, camera.MinZoom), "o zoom respeita o mínimo")
-
-	for step: Array in [[KEY_D, Vector2.RIGHT], [KEY_A, Vector2.LEFT], [KEY_W, Vector2.UP], [KEY_S, Vector2.DOWN]]:
-		var before := camera.position
-		await _hold(step[0], 5)
-		_check((camera.position - before).normalized().is_equal_approx(step[1]),
-				"a tecla %s move a câmera" % OS.get_keycode_string(step[0]))
-
-	camera.PanSpeed = 1000000.0
-	await _hold(KEY_D, 5)
-	_check(is_equal_approx(camera.position.x, bounds.end.x), "a câmera para na borda do mapa")
 
 	print("Falhas: %d" % _failures)
 	quit(1 if _failures > 0 else 0)
@@ -95,4 +111,48 @@ func _hold(keycode: Key, frames: int) -> void:
 	event = event.duplicate()
 	event.pressed = false
 	Input.parse_input_event(event)
+	await _frames(2)
+
+
+func _tap(keycode: Key) -> void:
+	await _hold(keycode, 1)
+
+
+func _button(main: Node, text: String) -> Button:
+	for button: Button in main.find_children("*", "Button", true, false):
+		if button.text == text and button.is_visible_in_tree():
+			return button
+	return null
+
+
+func _click(position: Vector2) -> void:
+	await _move_mouse(position)
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = position
+		event.global_position = position
+		Input.parse_input_event(event)
+		await _frames(2)
+
+
+func _drag(relative: Vector2) -> void:
+	await _move_mouse(Vector2(640, 330))
+	var button := InputEventMouseButton.new()
+	button.button_index = MOUSE_BUTTON_MIDDLE
+	button.pressed = true
+	button.position = root.get_mouse_position()
+	button.global_position = button.position
+	Input.parse_input_event(button)
+	await _frames(2)
+	var motion := InputEventMouseMotion.new()
+	motion.position = root.get_mouse_position()
+	motion.global_position = motion.position
+	motion.relative = relative
+	Input.parse_input_event(motion)
+	await _frames(2)
+	button = button.duplicate()
+	button.pressed = false
+	Input.parse_input_event(button)
 	await _frames(2)

@@ -30,9 +30,19 @@ Requisitos: [Godot 4.8 .NET](https://godotengine.org/download) e [SDK do .NET 10
 3. Para rodar os testes de cena: `godot --path . -s tests/Scenes/map_and_camera_test.gd`.
 4. Para gerar a versão Windows: instale os modelos de exportação do Godot, crie a pasta `build/windows` e rode `godot --headless --export-release Windows`.
 
-Controles: WASD, setas ou arrastar com o botão do meio movem a câmera; a roda do mouse, + e - controlam o zoom.
+### Controles
+| Ação | Controle |
+| --- | --- |
+| Andar com o fundador | WASD ou setas |
+| Ir, coletar, trabalhar na obra ou entrar no abrigo | Clique esquerdo |
+| Cancelar construção ou demolição | Clique direito ou Esc |
+| Pausar | Espaço |
+| Velocidade normal, rápida e muito rápida | 1, 2 e 3 |
+| Zoom | Roda do mouse, + e - |
+| Arrastar a câmera | Botão do meio |
+| Salvar e carregar | F5 e F9 |
 
-**Estado atual:** Marco 0 do [roadmap](docs/ROADMAP.md). Há um mapa isométrico de protótipo com câmera, sem mecânicas de jogo.
+**Estado atual:** protótipo do Marco 1 do [roadmap](docs/ROADMAP.md). O jogador controla o fundador, distribui tarefas a três sobreviventes e enfrenta sede, fome e noites frias, um desafio por vez. Há coleta, estoque, construção, demolição, velocidade do tempo e salvamento. O visual é provisório.
 
 ## Princípios
 - Sistemas conectados: decisões em um sistema afetam outros.

@@ -33,7 +33,7 @@ Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados;
 **Pronto quando:** trabalho, produção e consumo formam ciclo coerente.
 
 ## Marco 4 — Infraestrutura e tecnologia
-Problemas de água/saneamento; pesquisa; formação profissional e atração de especialistas; construção/manutenção; efeitos sobre saúde e produtividade.
+Problemas de água/saneamento; pesquisa; formação profissional e atração de especialistas; construção/manutenção; efeitos sobre saúde e produtividade. Doenças precisam de diagnóstico e pesquisa de vacinas e curas, e afetam a produção.
 **Pronto quando:** pesquisa resolve problema observável e tem custos recorrentes.
 
 ## Marco 5 — Cidade e governo
@@ -46,7 +46,7 @@ Aprofunda a sucessão simples do Marco 2B para toda a população.
 Relacionamentos, casais, descendentes, envelhecimento, herança, sucessão, dinastias e empresas familiares.
 
 ## Marco 7 — Mundo externo
-Cidades independentes, comércio internacional, rotas, contratos, diplomacia e acordos científicos.
+Cidades independentes, comércio internacional, rotas, contratos, diplomacia e acordos científicos. O comércio traz navios mais pesados, caminhões maiores e pedidos de estação de trem, e engenheiros especialistas precisam resolver a logística.
 
 ## Marco 8 — Alpha e produto
 Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilidade, saves robustos e preparação para distribuição.

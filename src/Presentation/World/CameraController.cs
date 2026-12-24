@@ -2,14 +2,15 @@ using Godot;
 
 namespace NovosHorizontes.Presentation.World;
 
-/// <summary>Move a câmera por teclado ou arraste e aplica zoom em direção ao cursor.</summary>
+/// <summary>Segue o fundador, aceita arraste e aplica zoom em direção ao cursor.</summary>
 public partial class CameraController : Camera2D
 {
     private Rect2 _bounds;
+    private bool _isDetached;
 
-    /// <summary>Velocidade em pixels de tela por segundo.</summary>
+    /// <summary>Rapidez com que a câmera alcança o alvo; maior é mais rápido.</summary>
     [Export]
-    public float PanSpeed { get; set; } = 700f;
+    public float FollowSpeed { get; set; } = 6f;
 
     [Export]
     public float ZoomStep { get; set; } = 1.15f;
@@ -27,16 +28,23 @@ public partial class CameraController : Camera2D
         Position = bounds.GetCenter();
     }
 
-    public override void _Process(double delta)
+    /// <summary>Volta a seguir o alvo depois de um arraste.</summary>
+    public void Recenter() => _isDetached = false;
+
+    /// <summary>Aproxima a câmera do alvo, a menos que o jogador a tenha arrastado.</summary>
+    public void Follow(Vector2 target, double delta)
     {
-        var direction = Input.GetVector("camera_left", "camera_right", "camera_up", "camera_down");
-        MoveTo(Position + (direction * PanSpeed * (float)delta / Zoom.X));
+        if (!_isDetached)
+        {
+            MoveTo(Position.Lerp(target, 1f - Mathf.Exp(-FollowSpeed * (float)delta)));
+        }
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
         if (@event is InputEventMouseMotion motion && Input.IsActionPressed("camera_drag"))
         {
+            _isDetached = true;
             MoveTo(Position - (motion.Relative / Zoom.X));
         }
         else if (@event.IsActionPressed("camera_zoom_in"))

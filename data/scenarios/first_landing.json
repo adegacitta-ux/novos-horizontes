@@ -1,0 +1,31 @@
+{
+  "id": "first_landing",
+  "map": "prototype_island",
+  "startHour": 8,
+  "camp": { "x": 20, "y": 21 },
+  "stock": { "Water": 12, "Food": 12, "Wood": 0 },
+  "people": [
+    { "name": "Fundador", "age": 32 },
+    { "name": "Ana", "age": 27 },
+    { "name": "Bento", "age": 41 },
+    { "name": "Clara", "age": 35 }
+  ],
+  "nodes": [
+    { "kind": "FreshWater", "position": { "x": 22, "y": 23 } },
+    { "kind": "FreshWater", "position": { "x": 23, "y": 23 } },
+    { "kind": "FreshWater", "position": { "x": 24, "y": 23 } },
+    { "kind": "FreshWater", "position": { "x": 22, "y": 24 } },
+    { "kind": "FreshWater", "position": { "x": 24, "y": 24 } },
+    { "kind": "FreshWater", "position": { "x": 22, "y": 25 } },
+    { "kind": "FreshWater", "position": { "x": 23, "y": 25 } },
+    { "kind": "FreshWater", "position": { "x": 24, "y": 25 } },
+    { "kind": "BerryBush", "position": { "x": 16, "y": 19 } },
+    { "kind": "BerryBush", "position": { "x": 27, "y": 22 } },
+    { "kind": "BerryBush", "position": { "x": 13, "y": 21 } },
+    { "kind": "BerryBush", "position": { "x": 29, "y": 19 } },
+    { "kind": "BerryBush", "position": { "x": 24, "y": 28 } },
+    { "kind": "BerryBush", "position": { "x": 18, "y": 30 } },
+    { "kind": "BerryBush", "position": { "x": 28, "y": 25 } },
+    { "kind": "BerryBush", "position": { "x": 18, "y": 26 } }
+  ]
+}

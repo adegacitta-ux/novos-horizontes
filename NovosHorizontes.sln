@@ -5,6 +5,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NovosHorizontes", "NovosHor
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NovosHorizontes.Domain", "src\Domain\NovosHorizontes.Domain.csproj", "{5B0C7B5E-3C0F-4E0B-9B52-6F2B8C1D7A01}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NovosHorizontes.Infrastructure", "src\Infrastructure\NovosHorizontes.Infrastructure.csproj", "{5B0C7B5E-3C0F-4E0B-9B52-6F2B8C1D7A03}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NovosHorizontes.Domain.Tests", "tests\Domain.Tests\NovosHorizontes.Domain.Tests.csproj", "{5B0C7B5E-3C0F-4E0B-9B52-6F2B8C1D7A02}"
 EndProject
 Global
@@ -26,6 +28,12 @@ Global
 		{5B0C7B5E-3C0F-4E0B-9B52-6F2B8C1D7A01}.ExportDebug|Any CPU.Build.0 = Debug|Any CPU
 		{5B0C7B5E-3C0F-4E0B-9B52-6F2B8C1D7A01}.ExportRelease|Any CPU.ActiveCfg = Release|Any CPU
 		{5B0C7B5E-3C0F-4E0B-9B52-6F2B8C1D7A01}.ExportRelease|Any CPU.Build.0 = Release|Any CPU
+		{5B0C7B5E-3C0F-4E0B-9B52-6F2B8C1D7A03}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5B0C7B5E-3C0F-4E0B-9B52-6F2B8C1D7A03}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5B0C7B5E-3C0F-4E0B-9B52-6F2B8C1D7A03}.ExportDebug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5B0C7B5E-3C0F-4E0B-9B52-6F2B8C1D7A03}.ExportDebug|Any CPU.Build.0 = Debug|Any CPU
+		{5B0C7B5E-3C0F-4E0B-9B52-6F2B8C1D7A03}.ExportRelease|Any CPU.ActiveCfg = Release|Any CPU
+		{5B0C7B5E-3C0F-4E0B-9B52-6F2B8C1D7A03}.ExportRelease|Any CPU.Build.0 = Release|Any CPU
 		{5B0C7B5E-3C0F-4E0B-9B52-6F2B8C1D7A02}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{5B0C7B5E-3C0F-4E0B-9B52-6F2B8C1D7A02}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5B0C7B5E-3C0F-4E0B-9B52-6F2B8C1D7A02}.ExportDebug|Any CPU.ActiveCfg = Debug|Any CPU

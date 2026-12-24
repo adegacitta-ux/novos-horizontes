@@ -24,7 +24,7 @@ public partial class WorldView : Node2D
         _cursor = GetNode<Line2D>("Cursor");
     }
 
-    public void Show(WorldMap map)
+    public void Render(WorldMap map)
     {
         _map = map;
         _terrain.Clear();
@@ -43,9 +43,7 @@ public partial class WorldView : Node2D
             return;
         }
 
-        var cell = _terrain.LocalToMap(_terrain.GetLocalMousePosition());
-        var position = new GridPosition(cell.X, cell.Y);
-        GridPosition? hovered = _map.Contains(position) ? position : null;
+        var hovered = CellUnderMouse();
         if (hovered == _hovered)
         {
             return;
@@ -59,6 +57,25 @@ public partial class WorldView : Node2D
         }
 
         HoveredCellChanged?.Invoke(hovered);
+    }
+
+    /// <summary>Centro da célula em coordenadas do mundo.</summary>
+    public Vector2 ToWorld(GridPosition position) => _terrain.MapToLocal(ToCell(position));
+
+    /// <summary>Célula sob o cursor, ou nulo fora do mapa.</summary>
+    public GridPosition? CellUnderMouse() => CellAt(_terrain.GetLocalMousePosition());
+
+    /// <summary>Célula em um ponto da tela, ou nulo fora do mapa.</summary>
+    public GridPosition? CellAtScreen(Vector2 point) =>
+        CellAt(_terrain.GetGlobalTransformWithCanvas().AffineInverse() * point);
+
+    public void SetCursorColor(Color color) => _cursor.DefaultColor = color;
+
+    private GridPosition? CellAt(Vector2 local)
+    {
+        var cell = _terrain.LocalToMap(local);
+        var position = new GridPosition(cell.X, cell.Y);
+        return _map is not null && _map.Contains(position) ? position : null;
     }
 
     private Rect2 CalculateBounds(WorldMap map)

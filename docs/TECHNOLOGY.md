@@ -49,6 +49,12 @@ Captação/armazenamento de água; distribuição; drenagem e coleta de efluente
 
 Saneamento melhora a saúde e a qualidade de vida; mais saúde aumenta a produtividade e atrai habitantes e empresas.
 
+### Doenças
+Podem surgir doenças que a sociedade precisa diagnosticar. Vacinas e curas dependem de pesquisa e profissionais. Enquanto isso, a doença reduz a produção.
+
+### Logística
+Com o crescimento chegam navios mais pesados, caminhões maiores e pedidos de estação de trem. Engenheiros especialistas atuam na solução: portos, estradas e ferrovias compatíveis com a carga.
+
 ## Educação e profissionais
 Escolas e centros de formação aumentam habilidades. Universidades e laboratórios ampliam pesquisa. Profissionais podem ser escassos e disputados por empresas e governo.
 

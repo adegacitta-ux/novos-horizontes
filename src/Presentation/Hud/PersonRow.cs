@@ -1,0 +1,124 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.Survival;
+
+namespace NovosHorizontes.Presentation.Hud;
+
+/// <summary>Linha do painel do grupo: nome, atividade, necessidades e tarefa.</summary>
+public partial class PersonRow : VBoxContainer
+{
+    private static readonly Color Good = new("6fbf73");
+    private static readonly Color Low = new("e8b13a");
+    private static readonly Color Empty = new("e5533d");
+
+    private readonly Dictionary<NeedKind, ProgressBar> _needs = [];
+    private readonly Label _title = new();
+    private readonly Label _activity = new();
+    private readonly ProgressBar _health = CreateBar();
+    private readonly OptionButton _task = new() { FocusMode = FocusModeEnum.None };
+    private readonly int _personId;
+    private List<Assignment> _options = [];
+
+    public PersonRow(Person person)
+    {
+        _personId = person.Id;
+        var header = new HBoxContainer();
+        _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        header.AddChild(_title);
+        header.AddChild(_task);
+        AddChild(header);
+
+        _activity.AddThemeFontSizeOverride("font_size", 13);
+        _activity.Modulate = new Color(1, 1, 1, 0.75f);
+        AddChild(_activity);
+
+        var bars = new GridContainer { Columns = 4 };
+        AddBar(bars, "Saúde", _health);
+        foreach (var kind in Enum.GetValues<NeedKind>())
+        {
+            _needs[kind] = CreateBar();
+            AddBar(bars, Texts.Name(kind), _needs[kind]);
+        }
+
+        AddChild(bars);
+        AddChild(new HSeparator());
+
+        _task.Visible = !person.IsFounder;
+        _task.ItemSelected += index => AssignmentChosen?.Invoke(_personId, _options[(int)index]);
+    }
+
+    public event Action<int, Assignment>? AssignmentChosen;
+
+    public void Refresh(Colony colony)
+    {
+        var person = colony.People.First(p => p.Id == _personId);
+        _title.Text = $"{person.Name}, {colony.AgeOf(person)} anos";
+        _activity.Text = Texts.Activity(colony, person);
+        Modulate = person.IsAlive ? Colors.White : new Color(1, 1, 1, 0.5f);
+        SetBar(_health, person.Health);
+        foreach (var (kind, bar) in _needs)
+        {
+            // Um desafio só aparece depois de começar.
+            bar.Visible = colony.IsNeedActive(kind);
+            bar.GetParent().GetChild<Control>(bar.GetIndex() - 1).Visible = bar.Visible;
+            SetBar(bar, person.GetNeed(kind).Value);
+        }
+
+        if (!person.IsFounder)
+        {
+            RefreshTasks(colony, person);
+        }
+    }
+
+    private void RefreshTasks(Colony colony, Person person)
+    {
+        var options = Enum.GetValues<Assignment>().Where(colony.IsAvailable).ToList();
+        if (!options.SequenceEqual(_options))
+        {
+            _options = options;
+            _task.Clear();
+            foreach (var option in options)
+            {
+                _task.AddItem(Texts.Name(option));
+            }
+        }
+
+        _task.Disabled = !person.IsAlive;
+        var selected = options.IndexOf(person.Assignment);
+        if (_task.Selected != selected)
+        {
+            _task.Select(selected);
+        }
+    }
+
+    private static void AddBar(GridContainer bars, string text, ProgressBar bar)
+    {
+        var label = new Label { Text = text };
+        label.AddThemeFontSizeOverride("font_size", 12);
+        bars.AddChild(label);
+        bars.AddChild(bar);
+    }
+
+    private static ProgressBar CreateBar()
+    {
+        var bar = new ProgressBar
+        {
+            MaxValue = GameRules.Full,
+            ShowPercentage = false,
+            CustomMinimumSize = new Vector2(74, 8),
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+        };
+        bar.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = Good });
+        return bar;
+    }
+
+    private static void SetBar(ProgressBar bar, int value)
+    {
+        bar.Value = value;
+        ((StyleBoxFlat)bar.GetThemeStylebox("fill")).BgColor =
+            value < GameRules.Full / 5 ? Empty : value < GameRules.Full / 2 ? Low : Good;
+    }
+}
