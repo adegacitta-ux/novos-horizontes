@@ -74,3 +74,6 @@ Reúne os Marcos 1 e 2 do [roadmap](docs/ROADMAP.md): uma ilha pequena, grupo in
 
 ## Fora do primeiro protótipo
 Diplomacia complexa, árvores genealógicas profundas, casamentos e heranças completas, fusões empresariais, guerras em grande escala, milhares de agentes individuais, multiplayer e modding público. Esses sistemas devem ser considerados na arquitetura, mas não implementados antes de validar o núcleo.
+
+## Sistemas avançados e escalabilidade
+As decisões aprovadas sobre memória seletiva, empresas semiautônomas, jornal periódico, sistema bancário e desempenho estão consolidadas em [docs/PERFORMANCE_AND_FINANCIAL_SYSTEMS.md](docs/PERFORMANCE_AND_FINANCIAL_SYSTEMS.md). São diretrizes e planejamento; não devem ser confundidos com funcionalidades já implementadas.
