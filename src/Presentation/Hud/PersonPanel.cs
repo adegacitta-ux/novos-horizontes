@@ -73,10 +73,13 @@ public partial class PersonPanel : VBoxContainer
         AddChild(new HSeparator());
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", 22);
-        _causesColumn = Column("O que pesa no humor", _causes, 300);
+        _causesColumn = Column("O que pesa no humor", _causes, 250);
         columns.AddChild(_causesColumn);
-        columns.AddChild(Column("Relações", _bonds, 190));
-        columns.AddChild(Column("Aptidões", Small(_skills), 210));
+        var middle = new VBoxContainer();
+        middle.AddThemeConstantOverride("separation", 8);
+        middle.AddChild(Column("Relações", _bonds, 0));
+        middle.AddChild(Column("Aptidões", Small(_skills), 0));
+        columns.AddChild(middle);
         columns.AddChild(Column("O que não esquece", _memories, 270));
         AddChild(columns);
     }
@@ -210,7 +213,7 @@ public partial class PersonPanel : VBoxContainer
 
     private static VBoxContainer Column(string title, Control content, float width)
     {
-        var column = new VBoxContainer { CustomMinimumSize = new Vector2(width, 118) };
+        var column = new VBoxContainer { CustomMinimumSize = new Vector2(width, 0) };
         var label = new Label { Text = title };
         label.AddThemeColorOverride("font_color", new Color("d9bd78"));
         column.AddChild(label);

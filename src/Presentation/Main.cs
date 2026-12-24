@@ -599,7 +599,7 @@ public partial class Main : Node
         var lit = _colony.Buildings.Where(_colony.IsTorchLit).ToList();
         while (_torches.Count < lit.Count)
         {
-            var light = new Campfire { Reach = 0.62f };
+            var light = new Campfire { Reach = 0.5f, Strength = 0.32f };
             AddChild(light);
             _torches.Add(light);
         }

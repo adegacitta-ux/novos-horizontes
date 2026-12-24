@@ -13,7 +13,8 @@ public sealed partial class Colony
     public IReadOnlyList<Promise> Promises => _promises;
 
     /// <summary>Se a confiança já entrou na partida.</summary>
-    public bool IsTrustKnown => IsMoodKnown && Time.Day >= Rules.Trust.StartDay;
+    public bool IsTrustKnown => IsMoodKnown
+        && Time.TotalMinutes >= ((Rules.Trust.StartDay - 1L) * GameTime.MinutesPerDay) + (Rules.NightEndHour * 60);
 
     /// <summary>O pedido que espera resposta.</summary>
     public Promise? Request => _promises.LastOrDefault() is { State: PromiseState.Asked } asked ? asked : null;
@@ -147,13 +148,21 @@ public sealed partial class Colony
         }
     }
 
+    /// <summary>Quem pediu menos vezes fala primeiro; entre esses, quem está mais tenso.</summary>
+    private Person? NextAsker() => _people
+        .Where(p => HasMood(p) && !p.WantsToLeave)
+        .OrderBy(p => _promises.Count(r => r.PersonId == p.Id))
+        .ThenByDescending(p => p.Stress)
+        .ThenBy(p => p.Id)
+        .FirstOrDefault();
+
     /// <summary>Alguém pede algo que falta de verdade. Sem falta nenhuma, ninguém pede nada.</summary>
     private bool AskForPromise()
     {
         var rule = Rules.Trust;
         if (OpenPromise is not null || (_promises.Count > 0 && Time.Day - new GameTime(_promises[^1].Minute).Day < rule.DaysBetweenRequests)
             || NextRequest() is not { } request
-            || _people.Where(p => HasMood(p) && !p.WantsToLeave).MaxBy(p => p.Stress) is not { } asker)
+            || NextAsker() is not { } asker)
         {
             return false;
         }

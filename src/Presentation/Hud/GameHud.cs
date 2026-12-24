@@ -33,7 +33,10 @@ public partial class GameHud : Control
     {
         HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
     };
-    private readonly HBoxContainer _buildBar = new() { Alignment = BoxContainer.AlignmentMode.Center };
+    /// <summary>Largura máxima da barra de baixo; o que passa dela vai para a segunda linha.</summary>
+    private const float BuildBarWidth = 1000f;
+
+    private readonly HFlowContainer _buildBar = new() { Alignment = FlowContainer.AlignmentMode.Center };
     private readonly List<Button> _speedButtons = [];
     private readonly Dictionary<BuildingKind, Button> _buildButtons = [];
     private readonly Label _dialogText = new()
@@ -377,6 +380,9 @@ public partial class GameHud : Control
             _personPanel.Refresh(colony, shown);
         }
 
+        var buttons = _buildBar.GetChildren().OfType<Control>().Where(c => c.Visible).ToList();
+        _buildBar.CustomMinimumSize = new Vector2(
+            Math.Min(BuildBarWidth, buttons.Sum(b => b.GetCombinedMinimumSize().X + _buildBar.GetThemeConstant("h_separation"))), 0);
         _buildBar.Visible = _priorities.Visible || _tools.Visible || _demolish.Visible || _buildButtons.Values.Any(b => b.Visible);
     }
 
@@ -591,24 +597,27 @@ public partial class GameHud : Control
         AddChild(column);
         column.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         column.OffsetBottom = -10;
+
+        // Os painéis abrem à direita, para não cobrir a lista de moradores.
+        (column.OffsetLeft, column.OffsetRight) = (12, -12);
         _toolFrame = CreatePanel();
         _toolFrame.AddChild(_toolPanel);
-        _toolFrame.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        _toolFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         _toolFrame.Visible = false;
         column.AddChild(_toolFrame);
         _priorityFrame = CreatePanel();
         _priorityFrame.AddChild(_priorityPanel);
-        _priorityFrame.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        _priorityFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         _priorityFrame.Visible = false;
         column.AddChild(_priorityFrame);
         _chronicleFrame = CreatePanel();
         _chronicleFrame.AddChild(_chroniclePanel);
-        _chronicleFrame.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        _chronicleFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         _chronicleFrame.Visible = false;
         column.AddChild(_chronicleFrame);
         _personFrame = CreatePanel();
         _personFrame.AddChild(_personPanel);
-        _personFrame.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        _personFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         _personFrame.Visible = false;
         column.AddChild(_personFrame);
 

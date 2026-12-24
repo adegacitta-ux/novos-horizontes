@@ -20,11 +20,12 @@ Godot 4.8 .NET e C# (.NET 10) para domínio/simulação. GDScript pode ser usado
 8. Não alterar arquivos de outro agente sem coordenar.
 9. Não fazer commit direto em main; trabalhar em branch e abrir PR.
 10. Atualizar documentação após decisões aprovadas.
-11. Memória, crônica e jornal só contam fatos da simulação; nada é inventado.
-12. Não criar dinheiro, empresas ou bancos antes do Marco 3. As regras aprovadas estão em docs/ECONOMY.md.
+11. Capricho nos detalhes (regra do Ronan para o jogo inteiro): toda ação aparece na tela com o objeto certo, como o balde de quem busca água; nada flutua, ninguém fica sobreposto e ninguém atravessa construções. Conferir de perto, na tela, cada recurso novo.
+12. Memória, crônica e jornal só contam fatos da simulação; nada é inventado.
+13. Não criar dinheiro, empresas ou bancos antes do Marco 3. As regras aprovadas estão em docs/ECONOMY.md.
 
 ## Estado
-Os Marcos 0, 1 e 1B estão implementados, e o Marco 2 está em andamento: projeto Godot, mapa isométrico, testes, CI e o protótipo de sobrevivência (fundador, tarefas, necessidades, construção, tempo e salvamento). Os demais sistemas existem apenas na documentação.
+Os Marcos 0, 1 e 1B estão implementados, e a versão 0.15 completa as entregas do Marco 2: sobrevivência, trabalho por escolha própria, humor, relações, visitantes, criação de bichos, promessas e crônica. Os demais sistemas existem apenas na documentação.
 
 ## O que evitar
 Reclamações mais comuns de quem joga títulos parecidos. Conferir a cada versão se o trabalho feito cai em alguma delas e dizer no PR o que foi conferido.

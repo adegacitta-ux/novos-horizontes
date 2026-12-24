@@ -22,6 +22,8 @@ Cada morador guarda só os acontecimentos importantes, não cada ação do dia. 
 - Memórias antigas perdem força; resumi-las ou agrupá-las fica para depois do Marco 2. As marcantes, como casamento, nascimento, morte de alguém próximo e abertura ou falência de um negócio, nunca somem, nem ao salvar e abrir a partida.
 - A biografia mostra os acontecimentos em ordem.
 
+Estado na 0.15: chegadas, partidas, mortes, amizades, casais, brigas, escolhas do fundador, promessas, festas e o fim do inverno viram memória. Elas pesam no humor e na confiança. A biografia completa ainda não existe.
+
 Proposta: três tipos de memória, pessoal, profissional e social; as duas primeiras duram a vida toda, e as sociais ficam conforme a importância. As essenciais entram no Marco 2, as profissionais no Marco 3 e o legado das famílias no Marco 6.
 
 ## Famílias

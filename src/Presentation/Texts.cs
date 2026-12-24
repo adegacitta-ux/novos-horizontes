@@ -483,7 +483,7 @@ public static class Texts
             ChoiceReason.Shortage => $"{Name(choice.Goal).ToLowerInvariant()} para menos de um dia",
             ChoiceReason.PlayerPriority => "prioridade alta",
             ChoiceReason.Winter => "preparo para o inverno",
-            ChoiceReason.WorkToFinish => "há obra, conserto ou ferramenta para terminar",
+            ChoiceReason.WorkToFinish => "há obra ou conserto a fazer",
             ChoiceReason.AnimalsWaiting => "os bichos precisam de alguém",
             ChoiceReason.OwnWill => "não confia em você e escolheu por conta própria",
             _ => $"{Name(choice.Goal).ToLowerInvariant()} abaixo da meta",
@@ -493,7 +493,8 @@ public static class Texts
 
     private static string Gathering(Colony colony, Person person)
     {
-        var action = colony.Nodes.FirstOrDefault(n => n.Id == person.Order!.TargetId)?.Kind switch
+        var node = colony.Nodes.FirstOrDefault(n => n.Id == person.Order!.TargetId)?.Kind;
+        var action = node switch
         {
             NodeKind.FreshWater => "Buscando água",
             NodeKind.BerryBush => "Colhendo frutas",
@@ -502,7 +503,7 @@ public static class Texts
             NodeKind.FishSpot => "Pescando",
             _ => "Coletando",
         };
-        return colony.ToolOf(person) is { } tool ? $"{action} com {Name(tool.Kind).ToLowerInvariant()}" : action;
+        return colony.ToolOf(person) is { } tool && colony.Rules.Tools[tool.Kind].Node == node ? $"{action} com {Name(tool.Kind).ToLowerInvariant()}" : action;
     }
 
     public static string Describe(Alert alert, Colony colony) => alert.Kind switch
@@ -643,7 +644,7 @@ public static class Texts
         EventKind.BondFormed => $"{NameOf(colony, gameEvent.PersonId)} e {NameOf(colony, gameEvent.OtherId)} " + gameEvent.Bond switch
         {
             BondKind.Couple => "agora são um casal.",
-            BondKind.Friends => "ficaram amigos.",
+            BondKind.Friends => "fizeram amizade.",
             _ => "não se suportam mais, e vão evitar trabalhar juntos.",
         },
         EventKind.TrailFormed =>
@@ -808,8 +809,8 @@ public static class Texts
         "Tudo o que marca este lugar fica na Crônica. Clique no rosto de alguém para ver o que essa pessoa lembra e para acompanhar a vida dela.";
 
     public static string RootedText(Colony colony) =>
-        $"Dia {colony.Time.Day}. Vocês chegaram quatro, num barco à deriva. Hoje são {colony.People.Count(p => p.IsAlive)}.\n\n" +
-        "Há casa para todos, bichos no cercado, luz na noite e gente que confia em você. O acampamento de náufragos criou raízes.\n\n" +
+        $"Dia {colony.Time.Day}. Vocês chegaram em quatro, num barco à deriva. Hoje são {colony.People.Count(p => p.IsAlive)}.\n\n" +
+        "Há bichos no cercado, luz na noite e gente que confia em você. O acampamento de náufragos criou raízes.\n\n" +
         "As metas do assentamento estão cumpridas. A vida segue, e a crônica também.";
 
     /// <summary>A confiança da pessoa no fundador e o efeito dela.</summary>
@@ -841,9 +842,9 @@ public static class Texts
             ChronicleKind.Joined => $"{who} passou a morar aqui.",
             ChronicleKind.Left => entry.OtherId is null ? $"{who} foi embora no barco." : $"{who} foi embora com {NameOf(colony, entry.OtherId)}.",
             ChronicleKind.Died => $"{who} morreu" + (entry.Cause is { } cause ? $" de {Name(cause).ToLowerInvariant()}." : "."),
-            ChronicleKind.Friends => $"{who} e {NameOf(colony, entry.OtherId)} ficaram amigos.",
+            ChronicleKind.Friends => $"{who} e {NameOf(colony, entry.OtherId)} fizeram amizade.",
             ChronicleKind.Couple => $"{who} e {NameOf(colony, entry.OtherId)} viraram um casal.",
-            ChronicleKind.Rivals => $"{who} e {NameOf(colony, entry.OtherId)} romperam.",
+            ChronicleKind.Rivals => $"{who} e {NameOf(colony, entry.OtherId)} brigaram e não se falam.",
             ChronicleKind.FirstBuilding => entry.Building switch
             {
                 BuildingKind.Workbench or BuildingKind.Benches or BuildingKind.Torch => $"Ficou pronta a primeira {Name(entry.Building.Value).ToLowerInvariant()}.",
@@ -1151,6 +1152,11 @@ public static class Texts
         if (colony.IsNight)
         {
             return "Dormindo ao relento";
+        }
+
+        if (colony.IsFeasting)
+        {
+            return "Na festa";
         }
 
         if (person.IsTakingTimeOff)

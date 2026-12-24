@@ -6,6 +6,15 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-24 | Toda ação aparece na tela com o objeto certo, e ninguém fica sobreposto nem atravessa construção. Vale para o jogo inteiro | Pedido do Ronan: "seja detalhista, sou chato com isso nos jogos" |
+| 2026-12-24 | A crônica guarda só fatos da simulação, com identificador, minuto e participantes. As memórias dos moradores leem a mesma lista: umas perdem força, as marcantes nunca somem | Memória seletiva, aprovada pelo Ronan no Observatório |
+| 2026-12-24 | A confiança no fundador começa a contar no dia 23. Quem confia rende um pouco mais; quem desconfia ignora as prioridades do jogador, mas continua trabalhando | A promessa precisa de consequência, sem travar o assentamento |
+| 2026-12-24 | Quem pede a promessa é o morador, uma de cada vez e com prazo; recusar custa pouco, e quebrar custa caro | Escolha com efeito e sem cobrança repentina |
+| 2026-12-24 | Tochas a partir do dia 22, até quatro, cada uma com uma madeira por noite. Afastam os lobos dos cercados | Primeira forma de controlar a ameaça dos animais, pedida pelo Ronan |
+| 2026-12-24 | Os dilemas do roubo, da mata e do ritmo de trabalho entram na 0.15. O roubo só acontece com alguém tenso e desconfiado, e substitui a espera por famílias | Dilemas aprovados pelo Ronan; a causa aparece no jogo |
+| 2026-12-24 | Sete metas longas, em "Criar raízes", mostram que o assentamento se firmou. A partida continua depois delas | Faltava um objetivo depois do primeiro inverno |
+| 2026-12-24 | Com pouca gente, os visitantes tendem mais a ficar | Nas simulações, uma partida descuidada terminava com o fundador sozinho para sempre |
+| 2026-12-24 | Antes do assentamento, quem enche o estoque ajuda onde falta, e o quadro Próximo passo manda trocar a tarefa | O Ronan viu três pessoas paradas com a água cheia no primeiro dia |
 | 2026-12-24 | O jogo abre em uma tela própria: o barco chegando à ilha ao amanhecer, com o menu ao lado. Céu e mar são pintados por shader; ilha e barco vêm do Blender | Pedido do Ronan. A partida por trás não é desenhada |
 | 2026-12-24 | Os moradores falam em balões curtos, no máximo dois por vez, só sobre o que está acontecendo com eles, com um murmúrio sem palavras. As falas são apresentação: não mudam a partida nem o salvamento | O Ronan pediu uma versão simples para ter uma ideia; voz gravada fica para depois |
 | 2026-12-24 | As poses das pessoas ficam em folhas aparadas, com a posição de cada quadro em `data/sprites/people.json`; o passo segue a distância andada | Mais quadros sem ocupar mais memória, e os pés acompanham o chão |

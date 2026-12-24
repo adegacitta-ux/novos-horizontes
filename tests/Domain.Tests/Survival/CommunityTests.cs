@@ -109,6 +109,18 @@ public class CommunityTests
     }
 
     [Fact]
+    public void Someone_else_speaks_up_the_next_time()
+    {
+        var colony = Start(day: 40, change: s => s with
+        {
+            People = [.. s.People.Select(p => p with { Stress = p.Id == 2 ? 4000 : 1000, Trust = 60 })],
+            Promises = [new Promise(PromiseKind.FoodStore, 2, 10, 33, PromiseState.Kept, 30L * GameTime.MinutesPerDay)],
+        });
+        colony.RunUntil(() => colony.Request is not null, 5 * GameTime.MinutesPerDay);
+        Assert.NotEqual(2, colony.Request!.PersonId);
+    }
+
+    [Fact]
     public void Nobody_steals_in_a_calm_settlement()
     {
         var colony = Start(day: 30, change: s => s with { People = [.. s.People.Select(p => p with { Stress = 1000, Trust = 80 })] });
