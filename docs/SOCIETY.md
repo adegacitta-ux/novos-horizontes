@@ -46,3 +46,9 @@ Exemplos de direção, não requisitos fechados:
 Implementar apenas identidade/idade simplificadas, necessidades básicas, humor simples, profissão/atribuição de trabalho, grupos domésticos mínimos quando necessários, crescimento populacional controlado e, no Marco 2, amizades, rivalidades e casais simples. Descendentes de toda a população, genealogia profunda, herança e dinastias ficam para fases posteriores.
 
 Exceção: a família do fundador ganha uma sucessão simples no Marco 2B do roadmap, logo após o assentamento funcional.
+
+## Memória seletiva
+Aprovado: habitantes guardam memórias de acontecimentos relevantes, não cada ação cotidiana. Categorias iniciais: pessoal/familiar, profissional/econômica e social/comunitária. A relevância é individual; duas pessoas podem interpretar o mesmo evento de forma diferente. Memórias marcantes permanecem e memórias secundárias podem ser resumidas. A biografia preserva marcos importantes mesmo quando detalhes secundários são consolidados.
+
+## Mobilidade social
+Educação, aptidões, experiência, condição familiar e oportunidades de emprego influenciam trajetórias, sem determinar rigidamente o destino. Pessoas podem mudar de profissão e alcançar ocupações qualificadas. A implementação começa com qualificações e poucas profissões no Marco 4, ligada às necessidades reais de empresas e instituições.
