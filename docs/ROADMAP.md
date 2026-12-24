@@ -32,7 +32,7 @@ Problemas de água/saneamento; pesquisa; formação profissional; construção/m
 ## Marco 5 — Cidade e governo
 Serviços públicos, impostos, orçamento, políticas, indicadores sociais, eventos e crises. Os impostos surgem quando a sociedade precisa pagar educação, saneamento básico e saúde.
 
-Proposta a confirmar: o saneamento inicial do Marco 4 é pago com trabalho e recursos da comunidade; a partir deste marco, os impostos passam a mantê-lo e ampliá-lo.
+O saneamento inicial do Marco 4 é pago com trabalho e recursos da comunidade; a partir deste marco, os impostos passam a mantê-lo e ampliá-lo.
 
 ## Marco 6 — Famílias e gerações
 Aprofunda a sucessão simples do Marco 2B para toda a população.
