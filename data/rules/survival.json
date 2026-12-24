@@ -72,7 +72,8 @@
       "Overwork": 4000, "Thirst": 2000, "Hunger": 2000, "Cold": 2000, "Homeless": 1000, "Hurt": 1500, "Grief": 2000, "Missing": 1200,
       "Rival": 700, "CastawaysRefused": 1500, "Rationing": 1000, "Winter": 800,
       "Friend": -600, "Partner": -1000, "Rested": -1500, "CastawaysHelped": -800, "AteWell": -500,
-      "LeakyTent": 2200, "SameFood": 1000, "VariedFood": -500
+      "LeakyTent": 2200, "SameFood": 1000, "VariedFood": -500,
+      "WordKept": -500, "WordBroken": 700, "Feast": -900, "Punished": 1400, "Pushed": 900, "RestKept": -500, "ForestLost": 500
     },
     "workPercent": { "Content": 110, "Calm": 100, "Tense": 90, "Stressed": 75 },
     "leisureLossWorking": 8, "leisureByFire": 12, "leisureByFireUntil": 6000, "leisureByCircle": 30,
@@ -83,14 +84,34 @@
   // Barcos de passagem: quem soma stayFrom ou mais nas causas pede para ficar. Tempos no limite do estresse em minutos.
   "visits": {
     "firstDay": 16, "arrivalHour": 9, "sailMinutes": 60, "stayDays": 2, "minDaysBetween": 3, "maxDaysBetween": 5, "returnDays": 12,
-    "maxParty": 2, "maxPeople": 12, "stayFrom": 5, "plentyOfFoodFrom": 20, "littleFoodBelow": 10, "happyBelow": 3500,
+    "maxParty": 2, "maxPeople": 12, "fewPeopleUpTo": 3, "stayFrom": 5, "plentyOfFoodFrom": 20, "littleFoodBelow": 10, "happyBelow": 3500,
     "noticesAffinity": 800, "warnAfterMinutes": 720, "leaveAfterMinutes": 1500,
     "weights": {
       "PlentyOfFood": 2, "LittleFood": -3, "HappyPeople": 2, "UnhappyPeople": -3, "GoodCompany": 2, "BadCompany": -2,
       "Circle": 1, "Homeless": -1, "RecentDeath": -2, "CastawaysHelped": 1, "CastawaysRefused": -2, "Crowded": -20,
-      "WantsRoots": 1, "LikesToTravel": -2
+      "WantsRoots": 1, "LikesToTravel": -2, "FewPeople": 3
     }
   },
+  // O que cada um guarda da história: fatos com peso lastingFrom ou mais nunca somem.
+  "memory": { "capacity": 8, "lastingFrom": 70, "fadePerDay": 3 },
+  // Confiança no fundador, de 0 a 100. Quem desconfia ignora as prioridades; quem confia rende um pouco mais.
+  "trust": {
+    "startDay": 23, "distrustsBelow": 25, "trustsFrom": 70, "trustedWorkPercent": 108,
+    "dailyChange": { "Content": 1, "Calm": 0, "Tense": -1, "Stressed": -2 },
+    "keptForAll": 6, "keptForAsker": 18, "brokenForAll": -10, "brokenForAsker": -25, "refusedForAsker": -4,
+    "daysToKeep": 4, "daysBetweenRequests": 4, "foodPercent": 80,
+    "feastFoodPerPerson": 2, "feastLeisure": 2000, "feastMinutes": 240, "daysBetweenFeasts": 6
+  },
+  // Dilemas do assentamento; cada acordo vale por alguns dias, e o dilema pode voltar depois de repeatDays.
+  "community": {
+    "firstDay": 25, "daysBetween": 2, "repeatDays": 18,
+    "foodStolen": 12, "thiefFrom": 2500, "punishedTrust": 20, "forgivenTrust": 15, "sharedFoodPerPerson": 2,
+    "forestCutPercent": 35, "forestDays": 6, "forestTrust": 8, "spareWoodPercent": 65, "cutWoodPercent": 135,
+    "rhythmDays": 3, "pushWorkPercent": 125,
+    "trustChange": { "Punish": 2, "Forgive": -4, "OpenStore": 4, "SpareForest": 0, "CutForest": -2, "PushHarder": -4, "KeepRest": 4 }
+  },
+  // Cada tocha queima uma madeira por noite e mantém os lobos a mais de radius células.
+  "torches": { "max": 4, "radius": 3, "safeFrom": 3 },
   // Trilhas: passos sobre uma célula até o chão virar caminho, e quanto o mato recupera por dia.
   "trails": { "appearsFrom": 30, "fadesBelow": 12, "maxWear": 150, "regrowPercent": 15, "speedPercent": 150, "noticedFrom": 6 },
   // Desgaste de barracas, armazéns e cercas, de 100 a 0, e variedade da comida.
@@ -131,6 +152,7 @@
     "Workbench": { "availableDay": 7, "woodCost": 8, "stoneCost": 6, "workMinutes": 150, "effort": 25 },
     "Benches": { "availableDay": 14, "woodCost": 12, "workMinutes": 120, "effort": 20 },
     "HenHouse": { "availableDay": 18, "woodCost": 24, "workMinutes": 900, "effort": 22, "size": 2 },
-    "PigPen": { "availableDay": 21, "woodCost": 36, "stoneCost": 6, "workMinutes": 1400, "effort": 25, "size": 2 }
+    "PigPen": { "availableDay": 21, "woodCost": 36, "stoneCost": 6, "workMinutes": 1400, "effort": 25, "size": 2 },
+    "Torch": { "availableDay": 22, "woodCost": 4, "workMinutes": 60, "effort": 15 }
   }
 }

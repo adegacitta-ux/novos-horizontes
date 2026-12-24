@@ -118,6 +118,17 @@ public static class SpeechLines
             }
         }
 
+        if (colony.IsFeasting)
+        {
+            yield return "Passa mais um pedaço.";
+            yield return "Devia ser assim toda semana.";
+        }
+
+        if (colony.Distrusts(person))
+        {
+            yield return "Promessa não enche barriga.";
+        }
+
         yield return "Era disso que eu precisava.";
         yield return colony.IsFireLit ? "Nada como um bom fogo." : "Alguém acende esse fogo?";
     }

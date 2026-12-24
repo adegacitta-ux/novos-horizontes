@@ -40,6 +40,7 @@ public sealed partial class Colony
             Report(new GameEvent(EventKind.WolvesAnnounced, Time.TotalMinutes));
         }
 
+        LightTorches();
         FeedFire();
         if (Time.Hour == Rules.Wolves.ArrivalHour && Time.Minute == 0 && DoWolvesCome())
         {
@@ -177,7 +178,8 @@ public sealed partial class Colony
         }
     }
 
-    private bool IsProtected(GridPosition cell) => IsFireLit && cell.DistanceTo(Camp) <= Rules.Wolves.FireRadius;
+    private bool IsProtected(GridPosition cell) => (IsFireLit && cell.DistanceTo(Camp) <= Rules.Wolves.FireRadius)
+        || _buildings.Exists(b => cell.DistanceTo(b.Position) <= Rules.Torches.Radius && IsTorchLit(b));
 
     private void Attack(Animal wolf, Person victim)
     {

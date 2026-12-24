@@ -88,6 +88,8 @@ Os próximos sistemas autônomos seguem o mesmo desenho: poucos fatores que impo
 
 Crises precisam de causa reproduzível. Cada marco testa um cenário de pressão e também a recuperação.
 
+**O que existe (0.15).** `Chronicle.cs` define `ChronicleEntry` (id, tipo, minuto, pessoas, lugar e detalhes) e `Memory`. `Colony.Chronicle.cs` registra os fatos e calcula na hora as memórias de cada um (`MemoriesOf`), sem guardar cópias; o peso depende de quem participou e do tempo. `Colony.Promises.cs` cuida de confiança, pedidos, promessas e festas, e `Colony.Community.cs`, do roubo, da mata, do ritmo de trabalho e das tochas. Os textos nascem em `Texts.Describe(ChronicleEntry)`, na apresentação. Partidas da 0.14 abrem com uma crônica refeita a partir do que estava salvo. O jornal ainda não existe.
+
 ## População em escala
 - Agentes detalhados para habitantes próximos ou envolvidos em eventos.
 - Simulação simplificada para habitantes ativos distantes.

@@ -126,8 +126,8 @@ public class WinterTests
                 continue;
             }
 
-            // Sem preparo, ninguém corta mais madeira depois que as cinco construções ficam prontas.
-            if (!hasFirewood && colony.Buildings.Count(b => b.IsComplete) == 5)
+            // Sem preparo, ninguém corta madeira para o grupo depois que o armazém fica pronto.
+            if (!hasFirewood && colony.Buildings.Any(b => b is { Kind: BuildingKind.Storehouse, IsComplete: true }))
             {
                 colony.Assign(4, Assignment.Food);
             }

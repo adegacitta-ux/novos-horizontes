@@ -14,6 +14,10 @@ public partial class PriorityPanel : VBoxContainer
     /// <summary>A linha dos animais, que só aparece quando eles entram na partida.</summary>
     private readonly List<Control> _animalRow = [];
 
+    private readonly HBoxContainer _community = new();
+    private readonly Label _trust = new();
+    private readonly Button _feast = GameHud.CreateButton("");
+
     public PriorityPanel()
     {
         var help = new Label
@@ -65,12 +69,36 @@ public partial class PriorityPanel : VBoxContainer
         }
 
         AddChild(grid);
+        _community.AddThemeConstantOverride("separation", 14);
+        _trust.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _trust.AddThemeFontSizeOverride("font_size", 12);
+        _community.AddChild(_trust);
+        _feast.Name = "Feast";
+        _feast.Pressed += () => FeastChosen?.Invoke();
+        _community.AddChild(_feast);
+        AddChild(_community);
     }
 
     public event Action<Goal, PriorityLevel>? PriorityChosen;
 
+    public event Action? FeastChosen;
+
     public void Refresh(Colony colony)
     {
+        _community.Visible = colony.IsTrustKnown;
+        if (_community.Visible)
+        {
+            var doubters = colony.People.Where(colony.Distrusts).Select(p => p.Name).ToList();
+            _trust.Text = $"Confiança do grupo em você: {colony.AverageTrust} de 100." +
+                (doubters.Count > 0 ? $" Não seguem as prioridades: {string.Join(", ", doubters)}." : "");
+            var problem = colony.CanHoldFeast();
+            _feast.Text = colony.IsFeasting ? "Festa em andamento" : $"Fazer uma festa ({colony.FeastCost} de comida)";
+            _feast.Disabled = problem != CommandResult.Ok;
+            _feast.TooltipText = problem == CommandResult.EnoughAlready
+                ? $"Uma festa a cada {colony.Rules.Trust.DaysBetweenFeasts} dias."
+                : Texts.Describe(problem) ?? "Uma tarde de folga para todos na roda, com mesa farta.";
+        }
+
         foreach (var control in _animalRow)
         {
             control.Visible = colony.IsLivestockKnown;

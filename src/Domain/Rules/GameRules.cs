@@ -80,6 +80,14 @@ public sealed record GameRules
     /// <summary>Bichos de criação; a chave é a espécie já no cercado.</summary>
     public required IReadOnlyDictionary<AnimalKind, LivestockRule> Livestock { get; init; }
 
+    public required MemoryRule Memory { get; init; }
+
+    public required TrustRule Trust { get; init; }
+
+    public required CommunityRule Community { get; init; }
+
+    public required TorchRule Torches { get; init; }
+
     /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>
     public void Validate()
     {
@@ -137,6 +145,17 @@ public sealed record GameRules
             Livestock.ContainsKey(AnimalKind.Hen) && Livestock.All(l => l.Value is { Capacity: > 2, HungryDays: > 0, TendMinutes: > 0, CaptureMinutes: > 0 }
                 && Buildings[l.Value.Pen].Size > 1),
             "Cada bicho de criação precisa de um cercado com lugar para mais de um casal.");
+        Require(
+            Memory is { Capacity: > 0, FadePerDay: > 0, LastingFrom: > 0 and <= 100 },
+            "A memória guarda ao menos um fato e só o marcante para sempre.");
+        RequireAll(Trust.DailyChange, nameof(Trust.DailyChange));
+        Require(
+            Trust is { DistrustsBelow: > 0, TrustsFrom: < 100, DaysToKeep: > 0, FeastMinutes: > 0 } && Trust.DistrustsBelow < Trust.TrustsFrom,
+            "A confiança precisa ter um meio entre desconfiar e confiar, e as promessas, um prazo.");
+        Require(
+            Community is { ForestDays: > 0, RhythmDays: > 0, FoodStolen: > 0 } && Community.RepeatDays > Community.ForestDays,
+            "Um acordo termina antes de o mesmo dilema voltar.");
+        Require(Torches is { Max: > 0, Radius: > 0 } && Torches.SafeFrom <= Torches.Max, "SafeFrom não pode passar do máximo de tochas.");
         Require(Buildings.Values.All(b => b.Size > 0), "Size deve ser positivo.");
         Require(DaysPerYear > 0, "DaysPerYear deve ser positivo.");
         Require(MinutesPerStraightStep > 0, "MinutesPerStraightStep deve ser positivo.");
@@ -380,6 +399,108 @@ public sealed record DilemmaRule
     public required int CastawayFood { get; init; }
 }
 
+/// <summary>O que os moradores guardam da história. O peso de um fato vai de 0 a 100.</summary>
+public sealed record MemoryRule
+{
+    public required int Capacity { get; init; }
+
+    /// <summary>A partir deste peso, a lembrança nunca some.</summary>
+    public required int LastingFrom { get; init; }
+
+    public required int FadePerDay { get; init; }
+}
+
+/// <summary>Confiança no fundador, de 0 a 100, promessas e festas.</summary>
+public sealed record TrustRule
+{
+    public required int StartDay { get; init; }
+
+    /// <summary>Até este valor, a pessoa ignora as prioridades do jogador.</summary>
+    public required int DistrustsBelow { get; init; }
+
+    public required int TrustsFrom { get; init; }
+
+    public required int TrustedWorkPercent { get; init; }
+
+    public required IReadOnlyDictionary<MoodLevel, int> DailyChange { get; init; }
+
+    public required int KeptForAll { get; init; }
+
+    public required int KeptForAsker { get; init; }
+
+    public required int BrokenForAll { get; init; }
+
+    public required int BrokenForAsker { get; init; }
+
+    public required int RefusedForAsker { get; init; }
+
+    public required int DaysToKeep { get; init; }
+
+    public required int DaysBetweenRequests { get; init; }
+
+    /// <summary>Parte da reserva de comida que se pede para guardar, em porcentagem.</summary>
+    public required int FoodPercent { get; init; }
+
+    public required int FeastFoodPerPerson { get; init; }
+
+    public required int FeastLeisure { get; init; }
+
+    public required int FeastMinutes { get; init; }
+
+    public required int DaysBetweenFeasts { get; init; }
+}
+
+/// <summary>Dilemas de quem vive junto e por quanto tempo cada acordo vale.</summary>
+public sealed record CommunityRule
+{
+    public required int FirstDay { get; init; }
+
+    /// <summary>Folga entre um pedido ou dilema e o seguinte.</summary>
+    public required int DaysBetween { get; init; }
+
+    public required int RepeatDays { get; init; }
+
+    public required int FoodStolen { get; init; }
+
+    /// <summary>Estresse menos quarenta vezes a confiança; a partir daqui alguém rouba.</summary>
+    public required int ThiefFrom { get; init; }
+
+    public required int PunishedTrust { get; init; }
+
+    public required int ForgivenTrust { get; init; }
+
+    public required int SharedFoodPerPerson { get; init; }
+
+    /// <summary>Árvores já ralas para o dilema da mata, em porcentagem.</summary>
+    public required int ForestCutPercent { get; init; }
+
+    public required int ForestDays { get; init; }
+
+    public required int ForestTrust { get; init; }
+
+    public required int SpareWoodPercent { get; init; }
+
+    public required int CutWoodPercent { get; init; }
+
+    public required int RhythmDays { get; init; }
+
+    public required int PushWorkPercent { get; init; }
+
+    /// <summary>Mudança na confiança de todos; o que não está aqui não muda.</summary>
+    public required IReadOnlyDictionary<DilemmaChoice, int> TrustChange { get; init; }
+}
+
+/// <summary>Tochas: luz contra os lobos em volta do assentamento.</summary>
+public sealed record TorchRule
+{
+    public required int Max { get; init; }
+
+    public required int Radius { get; init; }
+
+    /// <summary>Tochas acesas para as noites serem seguras.</summary>
+    public required int SafeFrom { get; init; }
+}
+
 /// <summary>Lobos à noite e a fogueira que os afasta.</summary>
 public sealed record WolfRule
 {
@@ -575,6 +696,9 @@ public sealed record VisitRule
 
     /// <summary>Com tantos moradores, ninguém mais quer ficar.</summary>
     public required int MaxPeople { get; init; }
+
+    /// <summary>Com até este número de moradores, o lugar atrai quem quer ajudar.</summary>
+    public required int FewPeopleUpTo { get; init; }
 
     /// <summary>Soma das causas a partir da qual o visitante pede para ficar.</summary>
     public required int StayFrom { get; init; }

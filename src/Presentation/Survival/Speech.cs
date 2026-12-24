@@ -22,6 +22,7 @@ public partial class Speech : Control
     private static readonly Vector2 PanelMargin = new(330, 100);
 
     private const int FontSize = 14;
+    private const int NameSize = 13;
     private static readonly Vector2 Padding = new(9, 5);
     private static readonly Color Paper = new(0.90f, 0.86f, 0.76f, 0.95f);
     private static readonly Color Ink = new("2a241c");
@@ -98,6 +99,24 @@ public partial class Speech : Control
         return true;
     }
 
+    /// <summary>O nome de quem o jogador acompanha, logo acima da cabeça.</summary>
+    private void DrawFollowedNames(Font font)
+    {
+        foreach (var person in _colony!.People.Where(_colony.IsFollowed))
+        {
+            // Quem fala já está em evidência, e o balão ocupa o mesmo lugar.
+            if (_view!.HeadOf(person) is not { } head || _balloons.Any(b => b.Person == person))
+            {
+                continue;
+            }
+
+            var size = font.GetStringSize(person.Name, HorizontalAlignment.Left, -1, NameSize);
+            var at = ToScreen(head) - new Vector2(size.X / 2f, 5f);
+            DrawStringOutline(font, at, person.Name, HorizontalAlignment.Left, -1, NameSize, 4, new Color(0.08f, 0.07f, 0.05f, 0.85f));
+            DrawString(font, at, person.Name, HorizontalAlignment.Left, -1, NameSize, new Color("ecc873"));
+        }
+    }
+
     private Vector2 ToScreen(Vector2 world) => _view!.GetGlobalTransformWithCanvas() * world;
 
     public override void _Draw()
@@ -108,6 +127,7 @@ public partial class Speech : Control
         }
 
         var font = GetThemeDefaultFont();
+        DrawFollowedNames(font);
         var taken = new List<Rect2>();
         foreach (var (person, text, since) in _balloons)
         {

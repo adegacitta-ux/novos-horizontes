@@ -677,6 +677,26 @@ def fire_ring():
         tube([(.17 * math.cos(a), .17 * math.sin(a), .02), (.02 * math.cos(a), .02 * math.sin(a), .16)], [.026, .018], char, 8)
 
 
+def torch(stage=1):
+    """Tocha alta: um poste calçado com pedras e, no fim da obra, a cesta de ferro com lenha."""
+    rng = random.Random(23)
+    wood = material("#5d4a39", .4, 9, bump=.7)
+    tube([(0, 0, 0), (.015, 0, .55), (0, .01, 1.05 if stage else .7)], [.045, .04, .034], wood, 8)
+    for i in range(5):
+        angle = i * math.tau / 5
+        rock((math.cos(angle) * .1, math.sin(angle) * .1, .03), .065, (1, 1, .8), i + 3, "#67625b", None)
+    if stage == 0:
+        return
+    iron = material("#2f2b28", .3, 14, bump=.4)
+    for i in range(6):
+        angle = i * math.tau / 6
+        dx, dy = math.cos(angle), math.sin(angle)
+        tube([(dx * .03, dy * .03, 1.0), (dx * .09, dy * .09, 1.08), (dx * .1, dy * .1, 1.2)], .012, iron, 6)
+    for i in range(4):
+        angle = rng.uniform(0, math.tau)
+        tube([(-math.cos(angle) * .07, -math.sin(angle) * .07, 1.07), (math.cos(angle) * .07, math.sin(angle) * .07, 1.18)], .024, wood, 6)
+
+
 def flames():
     """Pinta três quadros de chama sobre a lenha."""
     from PIL import Image
@@ -697,6 +717,7 @@ def flames():
                     continue
                 k = min(1, heat * 1.5)
                 layer[y, x] = (255, int(70 + 165 * k ** 1.1), int(18 + 130 * max(0, k - .55) * 1.6), int(255 * min(1, heat * 3.2) ** 1.2))
+        Image.fromarray(layer).save(OUT / f"flame_{frame}.png")
         Image.alpha_composite(base, Image.fromarray(layer)).save(OUT / f"fire_{frame}.png")
 
 
@@ -860,7 +881,7 @@ SPRITES = {
     **{f"pig_{i}": (52, 40, 25, 32, lambda i=i: pig(i)) for i in range(2)},
     **{f"{name}_{part}": (140, 112, 70, 74, lambda p=is_pig, q=q: pen(p, q))
        for name, is_pig in (("hen_house", False), ("pig_pen", True)) for part, q in (("back", "back"), ("front", "front"), ("work_0", 0), ("work_1", 1))},
-    "eggs": (24, 20, 12, 15, eggs),
+    "eggs": (24, 20, 12, 15, eggs), "torch": (28, 64, 14, 56, torch), "torch_work": (28, 64, 14, 56, lambda: torch(0)),
     **{f"rabbit_{i}": (36, 30, 17, 25, lambda i=i: rabbit(i)) for i in range(2)},
 }
 
@@ -869,7 +890,7 @@ SPRITES |= {f"{name}_winter": SPRITES[name] for name in
             ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "logs", "stones", "stump", "grave", "boat",
              *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1",
              *(f"{name}_{part}" for name in ("hen_house", "pig_pen") for part in ("back", "front", "work_0", "work_1")),
-             "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b")}
+             "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work")}
 SPRITES["oak_winter"] = (76, 84, 36, 74, bare_oak)
 SPRITES["oak_autumn"] = (76, 84, 36, 74, lambda: oak(3, "#8a6432", 6500))
 SPRITES["bush_autumn"] = (52, 40, 25, 31, lambda: bush("#75683a"))

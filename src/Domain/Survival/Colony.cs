@@ -101,6 +101,7 @@ public sealed partial class Colony
             colony.AddNode(node);
         }
 
+        colony.Write(ChronicleKind.Arrival, 0);
         colony.AddTools(scenario);
         colony.AddAnimals(scenario);
 
@@ -158,7 +159,8 @@ public sealed partial class Colony
 
     /// <summary>Quantas construções do tipo o grupo pode ter; o segundo armazém vem com o crescimento.</summary>
     public int LimitOf(BuildingKind kind) =>
-        kind == BuildingKind.Storehouse ? 1 + (LivingCount / Rules.Settlement.PeoplePerStorehouse) : 1;
+        kind == BuildingKind.Storehouse ? 1 + (LivingCount / Rules.Settlement.PeoplePerStorehouse)
+        : kind == BuildingKind.Torch ? Rules.Torches.Max : 1;
 
     public bool IsInfinite(ResourceNode node) => Rules.Nodes[node.Kind].Capacity == 0;
 
@@ -170,10 +172,11 @@ public sealed partial class Colony
 
     /// <summary>Se o jogador já foi avisado do desafio.</summary>
     public bool IsNeedKnown(NeedKind need) =>
-        IsNeedActive(need) || Time.TotalMinutes >= NoticeMinute(need);
+        IsNeedActive(need) || Time.TotalMinutes >= NoticeMinute(need) || (need == NeedKind.Food && _headStart != HeadStart.None);
 
     public bool IsAvailable(BuildingKind kind) =>
-        Time.Day >= Rules.Buildings[kind].AvailableDay && (SpeciesOf(kind) is null || IsLivestockKnown);
+        (Time.Day >= Rules.Buildings[kind].AvailableDay || (kind == BuildingKind.Storehouse && _headStart == HeadStart.Storehouse))
+        && (SpeciesOf(kind) is null || IsLivestockKnown);
 
     /// <summary>As tarefas aparecem junto com os desafios que elas ajudam a resolver.</summary>
     public bool IsAvailable(Assignment assignment) => assignment switch
@@ -219,6 +222,7 @@ public sealed partial class Colony
             alerts.AddRange(MoodWarnings());
             alerts.AddRange(LivestockWarnings());
             alerts.AddRange(UpkeepWarnings());
+            alerts.AddRange(PromiseReminders());
         }
 
         var missing = living.Count(p => TentOf(p) is not { IsComplete: true });
@@ -516,5 +520,7 @@ public sealed partial class Colony
         {
             _events.RemoveAt(0);
         }
+
+        Remember(gameEvent);
     }
 }

@@ -46,6 +46,14 @@ public enum NodeKind
     FishSpot,
 }
 
+/// <summary>O que o grupo descobriu antes da hora, por ter enchido o estoque no primeiro dia.</summary>
+public enum HeadStart
+{
+    None,
+    Food,
+    Storehouse,
+}
+
 public enum BuildingKind
 {
     /// <summary>Barraca de uma pessoa.</summary>
@@ -65,6 +73,9 @@ public enum BuildingKind
 
     /// <summary>Chiqueiro cercado.</summary>
     PigPen,
+
+    /// <summary>Tocha: um ponto de luz que mantém os lobos longe à noite.</summary>
+    Torch,
 }
 
 /// <summary>Tarefa que o jogador dá a um habitante; ele escolhe sozinho onde cumpri-la.</summary>

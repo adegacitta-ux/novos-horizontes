@@ -210,6 +210,7 @@ public partial class Soundscape : Node
                 Notify("break");
                 break;
             case EventKind.BuildingCompleted or EventKind.ToolCrafted or EventKind.VisitorJoined or EventKind.LeavingGivenUp
+                or EventKind.PromiseKept or EventKind.FeastHeld or EventKind.MilestoneReached
                 or EventKind.AnimalPenned or EventKind.AnimalBorn
                 or EventKind.BondFormed when happened.Bond != BondKind.Rivals:
                 Notify("success");
@@ -221,6 +222,7 @@ public partial class Soundscape : Node
                 or EventKind.HuntingLearned or EventKind.WolvesAnnounced or EventKind.WinterNear or EventKind.MoodLearned
                 or EventKind.BoatSighted or EventKind.TrailFormed or EventKind.LeavingConsidered or EventKind.LeavingDecided or EventKind.ResidentLeft
                 or EventKind.UpkeepLearned or EventKind.BuildingWorn or EventKind.HensSighted or EventKind.AnimalEscaped
+                or EventKind.TrustLearned or EventKind.FoodStolen or EventKind.PromiseBroken or EventKind.TorchesOut
                 or EventKind.SpeciesScarce or EventKind.SpeciesDoomed:
                 Notify("notice");
                 break;

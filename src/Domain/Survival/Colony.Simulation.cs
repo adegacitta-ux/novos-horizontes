@@ -25,6 +25,7 @@ public sealed partial class Colony
 
         Time = Time.Next();
         ReportChallenges();
+        UpdateHeadStart();
         AnnounceCrafting();
         UpdateWeather();
         ReturnTools();
@@ -35,6 +36,8 @@ public sealed partial class Colony
         UpdateUpkeep();
         UpdateLivestock();
         UpdateMood();
+        UpdatePromises();
+        UpdateMilestones();
         RegrowGround();
         UpdateVisits();
         foreach (var person in _people)
@@ -57,11 +60,31 @@ public sealed partial class Colony
     private int StepMinutes(GridPosition from, GridPosition to) =>
         Math.Max(1, Pathfinder.StepCost(from, to) * Rules.MinutesPerStraightStep / 2);
 
+    private HeadStart _headStart;
+
+    /// <summary>
+    /// Com o estoque cheio, esperar pelo próximo desafio é tempo perdido: a água cheia traz o assunto da comida, e os
+    /// dois cheios mostram para que serve um armazém.
+    /// </summary>
+    private void UpdateHeadStart()
+    {
+        if (_headStart == HeadStart.None && !IsNeedKnown(NeedKind.Food) && _stock[ResourceKind.Water] >= StorageCapacity)
+        {
+            _headStart = HeadStart.Food;
+            Report(new GameEvent(EventKind.ChallengeAnnounced, Time.TotalMinutes, Need: NeedKind.Food));
+        }
+        else if (_headStart != HeadStart.Storehouse && Time.Day == 1 && IsNeedKnown(NeedKind.Food)
+            && _stock[ResourceKind.Water] >= StorageCapacity && _stock[ResourceKind.Food] >= StorageCapacity)
+        {
+            _headStart = HeadStart.Storehouse;
+        }
+    }
+
     private void ReportChallenges()
     {
         foreach (var need in Enum.GetValues<NeedKind>().Where(n => Rules.Needs[n].StartDay > 1))
         {
-            if (Time.TotalMinutes == NoticeMinute(need))
+            if (Time.TotalMinutes == NoticeMinute(need) && !(need == NeedKind.Food && _headStart != HeadStart.None))
             {
                 Report(new GameEvent(EventKind.ChallengeAnnounced, Time.TotalMinutes, Need: need));
             }
@@ -77,7 +100,7 @@ public sealed partial class Colony
         var percent = Time.TotalMinutes % 100;
         foreach (var node in _nodes)
         {
-            if ((node.Kind == NodeKind.BerryBush && percent >= SeasonRule.BerryGrowthPercent)
+            if (!IsRegrowing(node.Kind) || (node.Kind == NodeKind.BerryBush && percent >= SeasonRule.BerryGrowthPercent)
                 || (node.Kind == NodeKind.FishSpot && percent >= SeasonRule.FishGrowthPercent))
             {
                 continue;
@@ -315,7 +338,11 @@ public sealed partial class Colony
             return own;
         }
 
-        return person.Assignment switch
+        return OrderFrom(person, person.Assignment) ?? HelpElsewhere(person);
+    }
+
+    private Order? OrderFrom(Person person, Assignment assignment) =>
+        assignment switch
         {
             Assignment.Water => ChooseGathering(person, NodeKind.FreshWater),
             Assignment.Food => ChooseGathering(person, NodeKind.BerryBush),
@@ -327,7 +354,51 @@ public sealed partial class Colony
             Assignment.Tend => ChooseTending(person),
             _ => IsSettlement ? ChooseLeisure(person) : null,
         };
+
+    /// <summary>
+    /// Antes do assentamento, quem encheu o estoque da sua tarefa ajuda numa obra ou no que está mais vazio, e volta à
+    /// tarefa assim que houver espaço. A madeira que juntam assim só dá para o armazém: o resto é escolha do jogador,
+    /// porque é ela que decide como o grupo chega ao inverno.
+    /// </summary>
+    private Order? HelpElsewhere(Person person)
+    {
+        if (IsSettlement || ResourceOf(person.Assignment) is not { } own || _stock[own] < StorageCapacity)
+        {
+            return null;
+        }
+
+        var needsWood = !IsNeedActive(NeedKind.Shelter) && _stock[ResourceKind.Wood] < Rules.Buildings[BuildingKind.Storehouse].WoodCost;
+        return HelpNearestSite(person) ?? new[] { Assignment.Water, Assignment.Food, Assignment.Wood }
+            .Where(a => IsAvailable(a) && (a != Assignment.Wood || needsWood) && _stock[ResourceOf(a)!.Value] < StorageCapacity)
+            .OrderBy(a => _stock[ResourceOf(a)!.Value])
+            .Select(a => OrderFrom(person, a))
+            .FirstOrDefault(o => o is not null);
     }
+
+    /// <summary>Quantos cuidam de um estoque quase cheio enquanto a madeira ou a pedra está abaixo da metade.</summary>
+    public int CountToReassign()
+    {
+        var isMissing = !IsOver && !IsSettlement
+            && ((IsAvailable(Assignment.Wood) && _stock[ResourceKind.Wood] * 2 < StorageCapacity)
+                || (IsAvailable(Assignment.Stone) && _stock[ResourceKind.Stone] * 2 < StorageCapacity));
+        return !isMissing ? 0 : _people.Count(
+            p => p is { IsAlive: true, IsFounder: false } && ResourceOf(p.Assignment) is { } own && _stock[own] * 10 >= StorageCapacity * 9);
+    }
+
+    private static ResourceKind? ResourceOf(Assignment assignment) => assignment switch
+    {
+        Assignment.Water => ResourceKind.Water,
+        Assignment.Food or Assignment.Fish or Assignment.Hunt => ResourceKind.Food,
+        Assignment.Wood => ResourceKind.Wood,
+        Assignment.Stone => ResourceKind.Stone,
+        _ => null,
+    };
+
+    /// <summary>O estoque cheio que levou a pessoa a ajudar fora da sua tarefa; nulo quando ela está nela.</summary>
+    public ResourceKind? FullStockBehind(Person person) =>
+        !IsSettlement && !person.IsFounder && ResourceOf(person.Assignment) is { } own && _stock[own] >= StorageCapacity
+        && person.Order is { ForHome: false, Kind: OrderKind.Gather or OrderKind.Build or OrderKind.Craft or OrderKind.Repair }
+            ? own : null;
 
     /// <summary>
     /// Larga uma carga que não serve para o trabalho novo e não cabe no estoque. Sem isso, a pessoa ficaria
@@ -561,7 +632,7 @@ public sealed partial class Colony
             return true;
         }
 
-        person.GatherProgress += WorkIn(person, SkillOf(node.Kind), PowerOf(tool));
+        person.GatherProgress += WorkIn(person, SkillOf(node.Kind), PowerOf(tool), node.Kind);
         if (person.GatherProgress >= rule.MinutesPerUnit)
         {
             person.GatherProgress = 0;
