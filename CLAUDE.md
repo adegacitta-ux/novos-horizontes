@@ -4,6 +4,11 @@ Leia README.md, docs/GDD.md, docs/ARCHITECTURE.md, docs/AI_CONTEXT.md, docs/DECI
 
 Você atua como engenheiro de software e parceiro técnico. O objetivo é desenvolver um simulador 2D isométrico de sobrevivência, colonização e civilização para PC, usando Godot 4.8 .NET e C# (.NET 10).
 
+## Diretrizes de design já aprovadas
+- Habitantes são autônomos: decidem trabalho, relações, consumo, migração e iniciativas dentro de suas necessidades, capacidades, oportunidades e regras do mundo. O jogador influencia por políticas, incentivos, oportunidades e decisões econômicas; não transforme a experiência em microgerenciamento individual.
+- Gerações são centrais: crianças crescem, recebem educação, escolhem trajetórias e podem herdar patrimônio ou assumir negócios familiares. Preservar continuidade, genealogia e sucessão na arquitetura, implementando por etapas conforme o roadmap.
+- Dificuldade equilibrada: decisões devem ter consequências reais, legíveis e duradouras, mas devem existir caminhos plausíveis de recuperação. Evitar punições arbitrárias, espirais inevitáveis de derrota e sistemas que escondam a causa do problema.
+
 ## Regras
 - Primeiro inspecione o repositório e relate o que realmente existe.
 - Não presuma que documentação já foi implementada.
@@ -26,6 +31,8 @@ Você atua como engenheiro de software e parceiro técnico. O objetivo é desenv
 6. Resumo para PR.
 
 ## Prioridade inicial
+Não comece por diplomacia complexa, dinastias completas ou milhares de habitantes. A autonomia básica deve surgir cedo, enquanto relações familiares profundas e sucessões avançadas evoluem por marcos.
+
 Não comece por diplomacia, dinastias ou milhares de habitantes. Primeiro valide mapa, construção, recursos, necessidades, produção e salvamento. A primeira versão jogável (MVP) reúne os Marcos 1 e 2 do roadmap: um pequeno grupo sobrevive e forma um assentamento funcional. O Marco 1 sozinho é um protótipo.
 
 ## Fonte de verdade
