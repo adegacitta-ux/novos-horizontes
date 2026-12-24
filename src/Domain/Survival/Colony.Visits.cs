@@ -305,9 +305,15 @@ public sealed partial class Colony
         var rule = Rules.Visits;
         foreach (var person in _people.Where(HasMood))
         {
+            // Quem já decidiu não muda de ideia por um alívio passageiro, só quando volta a viver tranquilo.
             var before = person.UnhappyMinutes;
-            person.UnhappyMinutes = Math.Clamp(
-                before + (MoodOf(person) == MoodLevel.Stressed ? 1 : -2), 0, rule.LeaveAfterMinutes);
+            var change = MoodOf(person) switch
+            {
+                MoodLevel.Stressed => 1,
+                MoodLevel.Tense when person.WantsToLeave => 0,
+                _ => -2,
+            };
+            person.UnhappyMinutes = Math.Clamp(before + change, 0, rule.LeaveAfterMinutes);
             if (before < rule.WarnAfterMinutes && person.UnhappyMinutes == rule.WarnAfterMinutes && !person.WantsToLeave)
             {
                 Report(new GameEvent(EventKind.LeavingConsidered, Time.TotalMinutes, person.Id, Mood: MainWorry(person)));

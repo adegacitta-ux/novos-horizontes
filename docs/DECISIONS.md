@@ -6,6 +6,14 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-24 | As galinhas soltas aparecem no dia 18, e o chiqueiro é liberado no dia 21. Os bichos são pegos vivos; os porcos vêm de javalis, e só se a espécie não estiver ameaçada | Aprovado pelo Ronan (galinhas soltas, porcos do mato); um desafio por vez |
+| 2026-12-24 | Bichos de criação comem do estoque e precisam de trato diário. Depois de dois dias sem trato, um foge por dia, e dá para pegá-lo de novo | A criação é uma troca, e o erro tem saída |
+| 2026-12-24 | O grupo abate sozinho só o que passa do casal, quando o cercado enche ou, com ele pela metade, quando falta comida ou pele | Sem microgerenciamento e sem acabar com a criação |
+| 2026-12-24 | O cercado ocupa quatro células e tem porteira. Fora da luz da fogueira, os lobos podem levar um bicho; a cerca inteira segura seis em cada dez ataques | Dá peso ao lugar escolhido, com o risco avisado antes |
+| 2026-12-24 | A partir do dia 15, telhados e cercas se gastam com o tempo e a chuva, e o conserto usa madeira. Muito gastos, têm goteira ou deixam os bichos fugir | Antes disso sobrava trabalho e madeira depois que o grupo se equipava |
+| 2026-12-24 | A partir do dia 20, a variedade da comida pesa no humor | Dá sentido a pescar, caçar, colher e criar ao mesmo tempo |
+| 2026-12-24 | O limite do estresse baixou de 7500 para 6500, e quem decidiu partir só desiste quando volta a viver tranquilo. Ajusta os números da 0.13 | Na 0.13 ninguém chegava a ir embora, nem no descuido |
+| 2026-12-24 | O jogo registra a própria história a partir de fatos da simulação: primeiro uma crônica do assentamento, e um jornal quando houver cidade | Direção proposta pelo Ronan na pesquisa de 2026-12-24 |
 | 2026-12-24 | Os visitantes chegam a partir do dia 16, de barco, um ou dois por vez, e ficam dois dias. Quem gosta do lugar pede para morar, e o jogador decide | Aprovado pelo Ronan (visitantes antes de moradores); os números são provisórios |
 | 2026-12-24 | O grupo vai até 12 pessoas nesta etapa | A comida da ilha já fica no limite; galinhas e porcos vêm na 0.14 |
 | 2026-12-24 | Um morador infeliz por muito tempo avisa, depois decide partir e vai no próximo barco. Se melhorar antes, desiste; o parceiro pode ir junto | A perda é grave, mas nunca sem aviso nem sem saída |

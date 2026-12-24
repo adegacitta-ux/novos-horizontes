@@ -121,8 +121,11 @@ Recursos renováveis e não renováveis, água, fertilidade, biodiversidade, cli
 ### Clima, estações e noite
 O clima e o ciclo de dia e noite afetam a sobrevivência. O grupo precisa se proteger da chuva e do inverno. As estações mudam a oferta: em algumas há poucas frutas e menos peixes. À noite, animais podem ameaçar o grupo no início da partida. Com a sociedade formada eles já não atacam, mas a cidade precisa pensar em como controlar as ameaças. Em uma fase avançada, ligada à pesquisa, isso pode incluir veterinários, zoológicos e redirecionamento dos animais.
 
-## 11. Interface
+## 11. O jogo registra a própria história
+Direção proposta pelo Ronan: os acontecimentos históricos, a memória das famílias e, mais tarde, um jornal da cidade fazem parte central da experiência, para o jogador acompanhar a civilização ao longo de gerações. Tudo o que se conta vem de fatos da simulação, nunca de textos aleatórios. Começa pequeno, com uma crônica do assentamento; o jornal só chega quando houver cidade.
+
+## 12. Interface
 Painéis de população/famílias, produção/estoques, economia/empresas, saúde/saneamento, educação/pesquisa, infraestrutura/serviços, políticas/orçamento e comércio/diplomacia. Métricas devem explicar origem e tendência; alertas indicam causa, gravidade e respostas possíveis.
 
-## 12. Questões abertas
+## 13. Questões abertas
 Época inicial; regras da sucessão (escolha do herdeiro, falta de herdeiro, morte precoce do fundador); mapas procedurais ou manuais; combate; modo campanha ou sandbox; classificação etária.

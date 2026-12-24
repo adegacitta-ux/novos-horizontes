@@ -32,6 +32,8 @@ public sealed partial class Colony
         UpdateAnimals();
         RaiseDilemmas();
         UpdateSettlement();
+        UpdateUpkeep();
+        UpdateLivestock();
         UpdateMood();
         RegrowGround();
         UpdateVisits();
@@ -322,6 +324,7 @@ public sealed partial class Colony
             Assignment.Fish => ChooseGathering(person, NodeKind.FishSpot),
             Assignment.Hunt => ChooseHunting(person),
             Assignment.Build => HelpNearestSite(person),
+            Assignment.Tend => ChooseTending(person),
             _ => IsSettlement ? ChooseLeisure(person) : null,
         };
     }
@@ -393,7 +396,7 @@ public sealed partial class Colony
             }
 
             return found is not null;
-        }, IsTrail);
+        }, IsTrail, IsFenced);
         return found;
     }
 
@@ -415,11 +418,12 @@ public sealed partial class Colony
             : HelpNearestSite(person);
     }
 
-    /// <summary>Ajuda na obra mais perto ou, sem obras, na fabricação de ferramentas.</summary>
+    /// <summary>Ajuda na obra mais perto; sem obras, na fabricação de ferramentas e, por fim, nos consertos.</summary>
     private Order? HelpNearestSite(Person person) =>
-        Nearest(person, _buildings.Where(b => !b.IsComplete), b => b.Position) is { } site
+        Nearest(person, _buildings.Where(b => !b.IsComplete), WorkPlaceOf) is { } site
             ? new Order(OrderKind.Build, TargetId: site.Id)
-            : _craftJobs.Count > 0 ? new Order(OrderKind.Craft, TargetId: _craftJobs[0].Id) : null;
+            : _craftJobs.Count > 0 ? new Order(OrderKind.Craft, TargetId: _craftJobs[0].Id)
+            : FindRepair(person) is { } worn ? new Order(OrderKind.Repair, TargetId: worn.Id) : null;
 
     /// <summary>Próximo passo da própria barraca: juntar a madeira, escolher o lugar e montar.</summary>
     private Order? ChooseHomeWork(Person person)
@@ -491,7 +495,7 @@ public sealed partial class Colony
 
         bool HasSpace(GridPosition cell) =>
             cell.DistanceTo(Camp) >= 2 && !IsTrail(cell)
-            && _buildings.TrueForAll(b => b.Position.DistanceTo(cell) >= 2)
+            && _buildings.TrueForAll(b => DistanceTo(b, cell) >= 2)
             && _nodes.TrueForAll(n => n.Position.DistanceTo(cell) >= 2);
     }
 
@@ -505,6 +509,10 @@ public sealed partial class Colony
         OrderKind.Rest => Rest(person, order),
         OrderKind.Craft => Craft(person, order),
         OrderKind.Hunt => Hunt(person, order),
+        OrderKind.Repair => Repair(person, order),
+        OrderKind.Tend => Tend(person, order),
+        OrderKind.Capture => Capture(person, order),
+        OrderKind.Slaughter => Slaughter(person, order),
         _ => false,
     };
 
@@ -558,7 +566,7 @@ public sealed partial class Colony
         {
             person.GatherProgress = 0;
             Wear(tool, person);
-            person.Cargo = new Cargo(rule.Resource, (person.Cargo?.Amount ?? 0) + 1);
+            person.Cargo = new Cargo(rule.Resource, (person.Cargo?.Amount ?? 0) + 1, Source: SourceOf(node.Kind));
             if (!IsInfinite(node) && --node.Amount == 0)
             {
                 Report(new GameEvent(EventKind.NodeDepleted, Time.TotalMinutes, person.Id, Node: node.Kind));
@@ -567,6 +575,13 @@ public sealed partial class Colony
 
         return true;
     }
+
+    private static FoodSource? SourceOf(NodeKind node) => node switch
+    {
+        NodeKind.BerryBush => FoodSource.Fruit,
+        NodeKind.FishSpot => FoodSource.Fish,
+        _ => null,
+    };
 
     private int PowerOf(Tool? tool) => tool is null ? 1 : Rules.Tools[tool.Kind].Power;
 
@@ -584,7 +599,8 @@ public sealed partial class Colony
         if (travel == Travel.Arrived)
         {
             // A carne que não cabe no estoque estraga.
-            var isGame = cargo.Hides > 0;
+            var isGame = cargo.Source == FoodSource.Meat;
+            RememberFood(cargo.Source);
             AddToStock(ResourceKind.Hide, cargo.Hides);
             var left = cargo.Amount - AddToStock(cargo.Resource, cargo.Amount);
             left = isGame ? 0 : left;
@@ -601,7 +617,7 @@ public sealed partial class Colony
             return false;
         }
 
-        var travel = TravelTo(person, site.Position, 1);
+        var travel = TravelTo(person, WorkPlaceOf(site), 1);
         if (travel != Travel.Arrived)
         {
             return travel == Travel.OnTheWay;
@@ -653,7 +669,7 @@ public sealed partial class Colony
 
         if (person.PathTarget != target || person.Path.Count == 0)
         {
-            if (Pathfinder.Find(Map, person.Position, p => p.DistanceTo(target) <= reach, IsTrail) is not { } path)
+            if (Pathfinder.Find(Map, person.Position, p => p.DistanceTo(target) <= reach, IsTrail, IsFenced) is not { } path)
             {
                 return Travel.Blocked;
             }

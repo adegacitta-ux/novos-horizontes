@@ -69,6 +69,10 @@ Visitas e partidas ficam em `Colony.Visits.cs`. Os visitantes são `Person` em u
 
 As trilhas ficam em `Colony.Trails.cs`: cada passo gasta a célula, e o mato volta a cada dia. O `Pathfinder` prefere as trilhas, com pesos inteiros, e o tempo do passo é contado em centésimos de minuto. A apresentação só redesenha a textura das trilhas quando `TrailVersion` muda.
 
+A criação fica em `Colony.Livestock.cs`. Galinhas e porcos são `Animal`, como os do mato, com o cercado (`PenId`), quem os leva (`LeaderId`) e o dia em que nasceram; o javali pego vivo muda de espécie. `LivestockTasks` lista o que há para fazer, do mais urgente ao que pode esperar, e a meta Animais recebe uma pessoa por tarefa. Ovos, crias e fugas são resolvidos ao amanhecer. Os números estão em `livestock` e `husbandry`, em `data/rules/survival.json`.
+
+O desgaste das construções e a variedade da comida ficam em `Colony.Upkeep.cs`, com os números em `upkeep`. A carga lembra de onde veio a comida (`FoodSource`). Uma construção pode ocupar mais de uma célula (`Size`, a partir do canto de menor x e y): `BuildingAt` responde por todas, `GateOf` dá a porteira, e o `Pathfinder` faz as pessoas darem a volta. A apresentação desenha o cercado em duas partes, para os bichos ficarem entre elas.
+
 `HasEnoughHands` e `HasRoomFor` limitam quantos vão atrás da mesma meta e da mesma fonte, para o grupo maior não correr todo para o mesmo arbusto.
 
 Os próximos sistemas autônomos seguem o mesmo desenho: poucos fatores que importam no contexto, frequência limitada e motivo registrado. O jogador muda as condições por comandos, sem ordens contínuas da interface.

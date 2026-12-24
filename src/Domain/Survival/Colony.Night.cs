@@ -130,6 +130,17 @@ public sealed partial class Colony
                 wolf.IsLeaving = !StepTowards(wolf, p => p.DistanceTo(victim.Position) <= 1);
             }
         }
+        else if (ExposedPen(wolf) is { } pen)
+        {
+            if (DistanceTo(pen, wolf.Position) <= 1)
+            {
+                Raid(wolf, pen);
+            }
+            else
+            {
+                wolf.IsLeaving = !StepTowards(wolf, p => DistanceTo(pen, p) <= 1);
+            }
+        }
         else if (!IsFireLit && _stock[ResourceKind.Food] > 0)
         {
             if (wolf.Position.DistanceTo(StoragePosition) <= 1)

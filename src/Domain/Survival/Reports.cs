@@ -75,6 +75,22 @@ public enum EventKind
 
     /// <summary>Um morador foi embora; <c>OtherId</c> é o par que ele seguiu, se for o caso.</summary>
     ResidentLeft,
+
+    /// <summary>O tempo passa a gastar telhados e cercas.</summary>
+    UpkeepLearned,
+
+    /// <summary>Uma construção ficou tão gasta que falha.</summary>
+    BuildingWorn,
+
+    /// <summary>Galinhas soltas apareceram na ilha.</summary>
+    HensSighted,
+    AnimalPenned,
+    AnimalBorn,
+
+    /// <summary>Um bicho fugiu; a quantidade 1 quer dizer que foi pela cerca caída, e 0, por falta de trato.</summary>
+    AnimalEscaped,
+    AnimalSlaughtered,
+    WolfTookAnimal,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -127,6 +143,12 @@ public enum AlertKind
 
     /// <summary>Alguém vai embora no próximo barco, se nada melhorar.</summary>
     PersonLeaving,
+
+    /// <summary>Construções tão gastas que falham; a causa diz o que resolver.</summary>
+    BuildingsWorn,
+
+    /// <summary>Bichos sem trato hoje; a causa diz o que resolver.</summary>
+    AnimalsUntended,
 }
 
 /// <summary>Por que um estoque está acabando.</summary>
@@ -155,7 +177,8 @@ public sealed record Alert(
     ToolKind? Tool = null,
     int Target = 0,
     ShortageCause? Cause = null,
-    MoodCause? Mood = null)
+    MoodCause? Mood = null,
+    BuildingKind? Building = null)
 {
     public bool IsCritical => Kind is AlertKind.PersonInDanger or AlertKind.OutOfStock;
 }
@@ -169,6 +192,9 @@ public enum CommandResult
 
     /// <summary>Os bancos precisam de chão livre nos quatro lados da mesa.</summary>
     NeedsRoom,
+
+    /// <summary>O cercado precisa de chão livre diante da porteira.</summary>
+    NeedsGate,
     NotEnoughWood,
     NotEnoughStone,
     NotEnoughFood,
@@ -181,6 +207,13 @@ public enum CommandResult
     Unreachable,
     NothingToDo,
     AlreadyBuilt,
+
+    /// <summary>Falta um cercado com lugar para o bicho.</summary>
+    NeedsPen,
+
+    /// <summary>Não há bicho nenhum para criar por perto.</summary>
+    NoAnimals,
+    AlreadyTended,
     NotYours,
 
     /// <summary>No assentamento, cada um escolhe o próprio trabalho.</summary>
