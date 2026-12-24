@@ -1,0 +1,68 @@
+# Arquitetura técnica — NOVOS HORIZONTES
+
+## Stack proposta
+- Godot 4.x .NET, versão estável validada no início.
+- C# para domínio, simulação, economia, população e serviços.
+- GDScript quando simplificar cenas, protótipos ou integração.
+- Git/GitHub para versionamento.
+- Testes automatizados para regras de domínio.
+- Salvamentos locais versionados; avaliar SQLite apenas quando a escala justificar.
+
+Antes de fixar versões, confirmar compatibilidade da engine .NET, SDK, export templates e plugins.
+
+## Princípios
+- Separar simulação, apresentação e persistência.
+- Estado do jogo em modelos de domínio, não dependente da árvore de Nodes.
+- Regras testáveis sem abrir cenas.
+- IDs estáveis para entidades.
+- Evitar singletons globais excessivos e referências circulares.
+- Não criar um Node por cidadão/recurso/veículo em grande escala.
+- Medir antes de otimizar prematuramente.
+
+## Camadas
+1. **Presentation:** cenas Godot, câmera, mapa visual, UI, animações e feedback.
+2. **Application:** comandos/casos de uso como construir, demolir, atribuir trabalho, aprovar política, iniciar pesquisa e negociar.
+3. **Domain/Simulation:** entidades, regras, sistemas e eventos; C# puro sempre que possível.
+4. **Infrastructure:** salvar/carregar, serialização, relógio, geração de mundo e adaptadores da engine.
+
+## Módulos
+World; Survival; Construction; Population; Society; Economy; Businesses; Technology; Infrastructure; Government; Diplomacy; Environment; Simulation.
+
+## Simulação
+Adotar eventos e ticks de frequências diferentes. Renderização pode rodar a 60 FPS, mas sistemas não precisam atualizar no mesmo ritmo. Frequências finais devem ser definidas por testes. Exemplos: visual por frame; movimento próximo várias vezes por segundo; necessidades em intervalos curtos; produção/consumo por período; economia agregada por hora/dia; envelhecimento por evento.
+
+## População em escala
+- Agentes detalhados para habitantes próximos ou envolvidos em eventos.
+- Simulação simplificada para habitantes ativos distantes.
+- Agregação estatística para grupos pouco relevantes no momento.
+Preservar resultados importantes ao alternar níveis de detalhe.
+
+## Mapa
+Grid/chunks configuráveis; dados de terreno separados da representação; construções e redes por coordenadas/IDs; carregamento seletivo. Avaliar TileMapLayer, desenho em lote e instancing conforme benchmark.
+
+## Trânsito e logística
+Ruas e rotas como grafos. Começar com caminhos simples e A*. Adicionar capacidade, congestionamento, interseções e transporte público gradualmente. Usar fluxo agregado quando veículos individuais forem desnecessários.
+
+## Persistência
+Salvar versão do formato, semente/configuração do mundo, tempo, IDs e entidades, estoques, edifícios, redes, políticas, pesquisas, relações e eventos pendentes necessários. Criar migrações e backups.
+
+## Testes
+Unitários para economia, necessidades, produção, políticas e pesquisa; integração para cadeias e infraestrutura; testes de save/load; determinismo quando aplicável; desempenho com mapas e populações crescentes.
+
+## Estrutura sugerida
+```text
+novos-horizontes/
+  project.godot
+  addons/
+  assets/
+  data/
+  scenes/{main,world,buildings,characters,ui}/
+  src/{Domain,Application,Simulation,Infrastructure,Presentation}/
+  tests/
+  docs/{GDD,ARCHITECTURE,SOCIETY,ECONOMY,TECHNOLOGY,ROADMAP,AI_CONTEXT}.md
+  CLAUDE.md
+  README.md
+```
+
+## Decisões pendentes
+Confirmar isométrico e estilo; controle do fundador; versão Godot .NET; benchmarks; formato de dados e salvamentos.
