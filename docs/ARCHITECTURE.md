@@ -52,6 +52,17 @@ Balanceamento em `data/rules/survival.json`, incluindo o dia em que cada desafio
 - Sorteios usam uma semente guardada no salvamento.
 - A apresentação muda o estado do jogo apenas por comandos.
 
+## Autonomia e tomada de decisão
+A autonomia de habitantes e empresas deve ser implementada no domínio como sistemas de decisão determinísticos e testáveis, separados da apresentação. Cada decisão deve considerar apenas fatores relevantes ao contexto (necessidades, aptidões, relações, localização, recursos, preços, oportunidades, políticas e histórico), com prioridades e motivos registráveis para depuração e explicação na UI.
+
+O jogador altera condições e incentivos por comandos explícitos — políticas, infraestrutura, investimentos, oportunidades e decisões econômicas. Evitar acoplamento em que a UI precise emitir ordens individuais continuamente. Decisões autônomas devem respeitar limites de frequência e níveis de detalhe para não exigir atualização completa de toda a população a cada tick.
+
+### Gerações e continuidade
+IDs persistentes, relações familiares, idade, estado de vida, propriedade e sucessão precisam sobreviver a save/load e migrações. Crianças, envelhecimento, herança e sucessão serão adicionados em etapas; a arquitetura deve permitir que empresas e patrimônio continuem existindo quando seus proprietários mudarem. Não implementar genealogia profunda antes dos marcos definidos no roadmap.
+
+### Dificuldade e recuperação
+Regras de crise devem ter causas reproduzíveis e observáveis. Balanceamento deve evitar espirais de colapso sem saída; registrar indicadores e testar cenários de recuperação após escassez, dívida, doença ou falha de infraestrutura.
+
 ## Módulos
 World; Survival; Construction; Population; Society; Economy; Businesses; Technology; Infrastructure; Government; Diplomacy; Environment; Simulation.
 
