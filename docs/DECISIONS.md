@@ -24,7 +24,7 @@ Aprovadas com o plano em 2026-12-24 como ponto de partida, a confirmar jogando.
 
 | Tema | Proposta | Rever em |
 | --- | --- | --- |
-| Duração do ano | 12 dias por ano, com cerca de 3 minutos por dia | Marco 2B |
+| Duração do ano | 12 dias por ano, com 4 minutos por dia na velocidade normal; 40 anos levam 32 horas sem acelerar | Marco 2B |
 | População-alvo | 200 habitantes no Marco 2; 5.000 como meta de longo prazo | Marco 2 |
 | Ordens do jogador | O fundador recebe ordens diretas; os demais recebem prioridades e decidem como cumpri-las | Marco 2 |
 | Sucessão | Escolher entre os filhos adultos; sem herdeiro, um membro do grupo assume | Marco 2B |

@@ -24,7 +24,7 @@ public partial class WorldView : Node2D
         _cursor = GetNode<Line2D>("Cursor");
     }
 
-    public void Render(WorldMap map)
+    public void Show(WorldMap map)
     {
         _map = map;
         _terrain.Clear();

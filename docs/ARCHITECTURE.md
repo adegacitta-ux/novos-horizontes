@@ -32,7 +32,7 @@ Antes de mudar versões, confirmar compatibilidade da engine .NET, SDK, export t
 
 - `tests/Scenes`: testes que abrem a cena principal e simulam mouse e teclado.
 
-A simulação fica dentro de `Domain`, sem projeto próprio. `Application` (comandos do jogador) e `Infrastructure` (salvar, carregar e migrar) serão criadas quando houver código para elas.
+A simulação fica dentro de `Domain`, sem projeto próprio. Os comandos do jogador também ficam no domínio por enquanto; `Application` só será criada se eles crescerem. `Infrastructure` (salvar, carregar e migrar) será outro projeto em C# puro, criado com o salvamento.
 
 ### Regras do domínio
 - Entidades têm identificadores permanentes.
