@@ -38,3 +38,14 @@ Produção, consumo, estoques, emprego, desemprego, salários, preços, receita 
 
 ## MVP
 Recursos, produção, consumo, estoque e trabalhadores. Orçamento simples, receitas e custos entram no Marco 3 do roadmap, fora da primeira versão jogável. Adiar mercado financeiro e cadeias internacionais complexas.
+
+## Rastreabilidade econômica
+Distinguir quantidades produzidas, armazenadas, reservadas, em transporte, entregues, consumidas e perdidas. Começar com registros agregados por recurso e local, incluindo origem, destino e motivo. Relatórios devem apontar causas dos gargalos, não apenas sintomas. Rastreio individual de lotes só entra quando validade, qualidade ou propriedade justificarem.
+
+## Empresas semiautônomas
+Decisão aprovada: autonomia semiautônoma inicialmente, evoluindo por etapas. Empresas administram produção, estoque, contratação e preços dentro de limites. Investimentos de grande porte, filiais, fusões e aquisições exigem regras e maturidade econômica. Decisões importantes registram fatores e justificativa.
+
+## Sistema bancário
+Decisões aprovadas: bancos públicos e privados; dinheiro físico e bancário/digital coexistem; o jogador influencia indiretamente por leis, regulação, impostos e políticas. Depósitos não criam riqueza monetária por si só. Empréstimos registram ativo do banco e dívida do tomador. Operações utilizam partidas dobradas, saldos derivados e lançamentos auditáveis.
+
+O MVP financeiro é previsto para o Marco 3, condicionado à existência de contabilidade básica e agentes econômicos: depósitos/saques, contas, transferências, crédito empresarial simples, juros, pagamentos e inadimplência básica. Banco central, câmbio, mercado de capitais, seguros e sistema financeiro internacional ficam para fases posteriores. Ver [docs/PERFORMANCE_AND_FINANCIAL_SYSTEMS.md](PERFORMANCE_AND_FINANCIAL_SYSTEMS.md).
