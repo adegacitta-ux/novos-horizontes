@@ -17,6 +17,7 @@ public sealed class Person
 {
     internal const int DefaultStress = 2500;
     internal const int DefaultLeisure = 7000;
+    internal const int DefaultTrust = 50;
 
     internal Person(int id, string name, int startAge, bool isFounder, GridPosition position)
     {
@@ -98,6 +99,12 @@ public sealed class Person
 
     /// <summary>Minuto em que foi embora; nulo para quem está aqui.</summary>
     public long? DepartedAt { get; internal set; }
+
+    /// <summary>Confiança no fundador, de 0 a 100.</summary>
+    public int Trust { get; internal set; } = DefaultTrust;
+
+    /// <summary>Quando foi punido por roubar; nulo para quem nunca foi.</summary>
+    public long? PunishedAt { get; internal set; }
 
     public Order? Order { get; internal set; }
 

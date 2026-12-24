@@ -65,6 +65,9 @@ public enum BuildingKind
 
     /// <summary>Chiqueiro cercado.</summary>
     PigPen,
+
+    /// <summary>Tocha: um ponto de luz que mantém os lobos longe à noite.</summary>
+    Torch,
 }
 
 /// <summary>Tarefa que o jogador dá a um habitante; ele escolhe sozinho onde cumpri-la.</summary>

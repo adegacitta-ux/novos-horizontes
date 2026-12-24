@@ -161,7 +161,7 @@ public sealed partial class Colony
     private bool IsWorn(Tool tool) => tool.UsesLeft * 100 < Rules.Tools[tool.Kind].Uses * WornPercent;
 
     /// <summary>Trabalho feito em um minuto. A fração acumula no relógio, para a média ficar exata.</summary>
-    private int WorkIn(Person person, SkillKind skill, int power)
+    private int WorkIn(Person person, SkillKind skill, int power, NodeKind? source = null)
     {
         person.Practice[skill] = person.Practice.GetValueOrDefault(skill) + 1;
         if (!IsSettlement)
@@ -169,7 +169,8 @@ public sealed partial class Colony
             return power;
         }
 
-        var percent = (long)power * SkillPercent(person, skill) * MoodWorkPercent(person) / 100;
+        var percent = (long)power * SkillPercent(person, skill) * MoodWorkPercent(person) / 100
+            * PolicyPercent(source) / 100 * (Trusts(person) ? Rules.Trust.TrustedWorkPercent : 100) / 100;
         return (int)((Time.TotalMinutes * percent / 100) - ((Time.TotalMinutes - 1) * percent / 100));
     }
 
@@ -223,7 +224,7 @@ public sealed partial class Colony
             }
 
             // Quem já está no trabalho tende a continuar nele, para não ficar indo e voltando.
-            var score = (long)urgency * Rules.Settlement.Weights[goal] * Rules.Settlement.PriorityPercent[_priorities[goal]]
+            var score = (long)urgency * Rules.Settlement.Weights[goal] * Rules.Settlement.PriorityPercent[Distrusts(person) ? PriorityLevel.Normal : _priorities[goal]]
                 * SkillPercent(person, SkillOf(way.Assignment)) * (person.Choice?.Goal == goal ? 130 : 100)
                 / 100 * CompanyPercent(person, goal)
                 / ((1 + others) * (40 + way.Distance));
@@ -234,7 +235,7 @@ public sealed partial class Colony
         }
 
         return chosen is { } result
-            ? (new WorkChoice(result, ReasonFor(result), SkillPercent(person, SkillOf(work)) >= TalentPercent), work)
+            ? (new WorkChoice(result, ReasonFor(person, result), SkillPercent(person, SkillOf(work)) >= TalentPercent), work)
             : (null, Assignment.None);
     }
 
@@ -310,8 +311,9 @@ public sealed partial class Colony
         _ => false,
     };
 
-    private ChoiceReason ReasonFor(Goal goal) =>
+    private ChoiceReason ReasonFor(Person person, Goal goal) =>
         IsShort(goal) ? ChoiceReason.Shortage
+        : Distrusts(person) && _priorities.Values.Any(p => p is PriorityLevel.High or PriorityLevel.Low) ? ChoiceReason.OwnWill
         : _priorities[goal] == PriorityLevel.High ? ChoiceReason.PlayerPriority
         : goal == Goal.Works ? ChoiceReason.WorkToFinish
         : goal == Goal.Animals ? ChoiceReason.AnimalsWaiting

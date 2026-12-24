@@ -68,6 +68,15 @@ public sealed record ColonySnapshot
 
     public IReadOnlyDictionary<FoodSource, int> FoodDays { get; init; } = new Dictionary<FoodSource, int>();
 
+    /// <summary>Nulo em saves anteriores à crônica: ela é recontada pelo que ficou registrado.</summary>
+    public IReadOnlyList<ChronicleEntry>? Chronicle { get; init; }
+
+    public IReadOnlyList<Promise> Promises { get; init; } = [];
+
+    public IReadOnlyList<int> Followed { get; init; } = [];
+
+    public int? ThiefId { get; init; }
+
     public required IReadOnlyList<GameEvent> Events { get; init; }
 }
 
@@ -118,6 +127,10 @@ public sealed record PersonSnapshot
     public int UnhappyMinutes { get; init; }
 
     public long? DepartedAt { get; init; }
+
+    public int Trust { get; init; } = Person.DefaultTrust;
+
+    public long? PunishedAt { get; init; }
 
     public Assignment Assignment { get; init; }
 

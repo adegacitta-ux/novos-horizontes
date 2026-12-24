@@ -35,6 +35,8 @@ public sealed partial class Colony
         UpdateUpkeep();
         UpdateLivestock();
         UpdateMood();
+        UpdatePromises();
+        UpdateMilestones();
         RegrowGround();
         UpdateVisits();
         foreach (var person in _people)
@@ -77,7 +79,7 @@ public sealed partial class Colony
         var percent = Time.TotalMinutes % 100;
         foreach (var node in _nodes)
         {
-            if ((node.Kind == NodeKind.BerryBush && percent >= SeasonRule.BerryGrowthPercent)
+            if (!IsRegrowing(node.Kind) || (node.Kind == NodeKind.BerryBush && percent >= SeasonRule.BerryGrowthPercent)
                 || (node.Kind == NodeKind.FishSpot && percent >= SeasonRule.FishGrowthPercent))
             {
                 continue;
@@ -561,7 +563,7 @@ public sealed partial class Colony
             return true;
         }
 
-        person.GatherProgress += WorkIn(person, SkillOf(node.Kind), PowerOf(tool));
+        person.GatherProgress += WorkIn(person, SkillOf(node.Kind), PowerOf(tool), node.Kind);
         if (person.GatherProgress >= rule.MinutesPerUnit)
         {
             person.GatherProgress = 0;

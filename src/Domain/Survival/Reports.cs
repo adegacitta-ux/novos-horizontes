@@ -91,6 +91,23 @@ public enum EventKind
     AnimalEscaped,
     AnimalSlaughtered,
     WolfTookAnimal,
+
+    /// <summary>A confiança no fundador passa a contar.</summary>
+    TrustLearned,
+
+    /// <summary>Alguém pegou comida escondido; a causa diz o que pesava.</summary>
+    FoodStolen,
+    FeastHeld,
+
+    /// <summary>O fundador deu a palavra; a quantidade é o último dia do prazo.</summary>
+    PromiseMade,
+    PromiseKept,
+    PromiseBroken,
+    PromiseRefused,
+    MilestoneReached,
+
+    /// <summary>Faltou madeira para acender as tochas.</summary>
+    TorchesOut,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -109,7 +126,9 @@ public sealed record GameEvent(
     BondKind? Bond = null,
     int? OtherId = null,
     MoodCause? Mood = null,
-    VisitCause? Visit = null);
+    VisitCause? Visit = null,
+    PromiseKind? Promise = null,
+    MilestoneKind? Milestone = null);
 
 public enum AlertKind
 {
@@ -149,6 +168,9 @@ public enum AlertKind
 
     /// <summary>Bichos sem trato hoje; a causa diz o que resolver.</summary>
     AnimalsUntended,
+
+    /// <summary>Uma promessa em aberto, com o andamento e o último dia.</summary>
+    PromiseOpen,
 }
 
 /// <summary>Por que um estoque está acabando.</summary>
@@ -178,7 +200,9 @@ public sealed record Alert(
     int Target = 0,
     ShortageCause? Cause = null,
     MoodCause? Mood = null,
-    BuildingKind? Building = null)
+    BuildingKind? Building = null,
+    PromiseKind? Promise = null,
+    int LastDay = 0)
 {
     public bool IsCritical => Kind is AlertKind.PersonInDanger or AlertKind.OutOfStock;
 }
@@ -210,6 +234,12 @@ public enum CommandResult
 
     /// <summary>Falta um cercado com lugar para o bicho.</summary>
     NeedsPen,
+
+    /// <summary>A festa acontece na roda de conversa.</summary>
+    NeedsCircle,
+
+    /// <summary>Já é noite.</summary>
+    TooLate,
 
     /// <summary>Não há bicho nenhum para criar por perto.</summary>
     NoAnimals,

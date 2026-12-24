@@ -60,6 +60,9 @@ public enum ChoiceReason
 
     /// <summary>Os bichos precisam de alguém.</summary>
     AnimalsWaiting,
+
+    /// <summary>A pessoa não confia no fundador e ignora as prioridades dele.</summary>
+    OwnWill,
 }
 
 /// <summary>Escolha de trabalho de um morador, com o motivo que a interface mostra.</summary>

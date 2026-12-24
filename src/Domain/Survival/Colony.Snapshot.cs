@@ -44,6 +44,10 @@ public sealed partial class Colony
         IsMoodKnown = IsMoodKnown,
         Bonds = [.. _bonds],
         Priorities = new Dictionary<Goal, PriorityLevel>(_priorities),
+        Chronicle = [.. _chronicle],
+        Promises = [.. _promises],
+        Followed = [.. _followed],
+        ThiefId = _thiefId,
         Events = [.. _events],
     };
 
@@ -107,6 +111,18 @@ public sealed partial class Colony
         colony._scenario = scenario;
         colony.PendingDilemma = snapshot.PendingDilemma;
         colony._decisions.AddRange(snapshot.Decisions);
+        colony._promises.AddRange(snapshot.Promises);
+        colony._followed.UnionWith(snapshot.Followed);
+        colony._thiefId = snapshot.ThiefId;
+        if (snapshot.Chronicle is null)
+        {
+            colony.RebuildChronicle();
+        }
+        else
+        {
+            colony._chronicle.AddRange(snapshot.Chronicle);
+        }
+
         colony.FireFuel = snapshot.FireFuel;
         colony._nextAnimalId = snapshot.NextAnimalId;
         colony._animals.AddRange((snapshot.Animals ?? []).Select(a => new Animal(a.Id, a.Kind, a.Home, a.Position)
@@ -164,6 +180,8 @@ public sealed partial class Colony
         WantsToLeave = p.WantsToLeave,
         UnhappyMinutes = p.UnhappyMinutes,
         DepartedAt = p.DepartedAt,
+        Trust = p.Trust,
+        PunishedAt = p.PunishedAt,
         Assignment = p.Assignment,
         Choice = p.Choice,
         Aptitudes = p.Aptitudes,
@@ -195,6 +213,8 @@ public sealed partial class Colony
             WantsToLeave = saved.WantsToLeave,
             UnhappyMinutes = saved.UnhappyMinutes,
             DepartedAt = saved.DepartedAt,
+            Trust = saved.Trust,
+            PunishedAt = saved.PunishedAt,
             Assignment = saved.Assignment,
             Choice = saved.Choice,
             Aptitudes = saved.Aptitudes ?? AptitudesOf(scenario, saved.Name),
