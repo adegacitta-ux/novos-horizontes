@@ -19,6 +19,9 @@ public partial class WorldView : Node2D
     private const int TrailDetail = 8;
     private const float TrailRadius = 0.42f;
 
+    /// <summary>Pontos da textura da costa por célula.</summary>
+    private const int ShoreDetail = 6;
+
     private TileMapLayer _terrain = null!;
     private Line2D _cursor = null!;
     private Polygon2D _ground = null!;
@@ -183,6 +186,7 @@ public partial class WorldView : Node2D
         var noise = new FastNoiseLite { Seed = 7, Frequency = 0.02f, FractalOctaves = 4 };
         var material = (ShaderMaterial)_ground.Material;
         material.SetShaderParameter("cover", ImageTexture.CreateFromImage(cover));
+        material.SetShaderParameter("shore", PaintShore(map));
         material.SetShaderParameter("noise", ImageTexture.CreateFromImage(noise.GetSeamlessImage(256, 256)));
         material.SetShaderParameter("map_size", new Vector2(map.Width, map.Height));
         material.SetShaderParameter("origin", _terrain.MapToLocal(Vector2I.Zero));
@@ -193,6 +197,47 @@ public partial class WorldView : Node2D
             area.Position, new Vector2(area.End.X, area.Position.Y),
             area.End, new Vector2(area.Position.X, area.End.Y),
         ];
+    }
+
+    /// <summary>
+    /// Média de terra em dois anéis em volta de cada ponto, para o mar clarear perto da praia. Feita uma vez aqui,
+    /// poupa 16 leituras por ponto da tela a cada quadro.
+    /// </summary>
+    private static ImageTexture PaintShore(WorldMap map)
+    {
+        var image = Image.CreateEmpty(map.Width * ShoreDetail, map.Height * ShoreDetail, false, Image.Format.R8);
+        for (var y = 0; y < image.GetHeight(); y++)
+        {
+            for (var x = 0; x < image.GetWidth(); x++)
+            {
+                var cell = (new Vector2(x + 0.5f, y + 0.5f) / ShoreDetail) - new Vector2(0.5f, 0.5f);
+                var land = 0f;
+                for (var i = 0; i < 8; i++)
+                {
+                    var around = Vector2.Right.Rotated(i * Mathf.Pi / 4f);
+                    land += LandAt(cell + (around * 1.3f)) + LandAt(cell + (around * 2.8f));
+                }
+
+                image.SetPixel(x, y, new Color(land / 16f, 0, 0));
+            }
+        }
+
+        return ImageTexture.CreateFromImage(image);
+
+        // Suave entre os centros das células, como a placa de vídeo lê a textura do terreno.
+        float LandAt(Vector2 cell)
+        {
+            var corner = cell.Floor();
+            var part = cell - corner;
+            var (x, y) = ((int)corner.X, (int)corner.Y);
+            return Mathf.Lerp(
+                Mathf.Lerp(IsLand(x, y), IsLand(x + 1, y), part.X),
+                Mathf.Lerp(IsLand(x, y + 1), IsLand(x + 1, y + 1), part.X),
+                part.Y);
+        }
+
+        float IsLand(int x, int y) => map.GetTerrain(
+            new GridPosition(Math.Clamp(x, 0, map.Width - 1), Math.Clamp(y, 0, map.Height - 1))) == TerrainType.Water ? 0f : 1f;
     }
 
     private GridPosition? CellAt(Vector2 local)

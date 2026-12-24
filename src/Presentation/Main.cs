@@ -8,6 +8,7 @@ using NovosHorizontes.Infrastructure;
 using NovosHorizontes.Presentation.Audio;
 using NovosHorizontes.Presentation.Hud;
 using NovosHorizontes.Presentation.Survival;
+using NovosHorizontes.Presentation.Title;
 using NovosHorizontes.Presentation.World;
 
 namespace NovosHorizontes.Presentation;
@@ -35,6 +36,8 @@ public partial class Main : Node
     private Campfire _campfire = null!;
     private Weather _weather = null!;
     private GameHud _hud = null!;
+    private TitleScreen _title = null!;
+    private Speech _speech = null!;
     private Soundscape _sound = null!;
     private AudioSettings _audio = null!;
     private DisplaySettings _display = null!;
@@ -70,6 +73,8 @@ public partial class Main : Node
         _campfire = GetNode<Campfire>("Campfire");
         _weather = GetNode<Weather>("Sky/Weather");
         _hud = GetNode<GameHud>("UI/Hud");
+        _title = GetNode<TitleScreen>("UI/Title");
+        _speech = GetNode<Speech>("UI/Speech");
 
         var preferences = new Preferences();
         _audio = new AudioSettings(preferences);
@@ -77,6 +82,7 @@ public partial class Main : Node
         _hud.SetScale(_display.Scale);
         _sound = GetNode<Soundscape>("Sound");
         _view.Sounded += _sound.PlayAt;
+        _speech.Murmured += _sound.PlayAt;
         _hud.Clicked += _sound.PlayClick;
         _hud.SoundChanged += ChangeSound;
         _hud.ShowSound(_audio.Music, _audio.Effects, _audio.IsMuted);
@@ -117,12 +123,20 @@ public partial class Main : Node
             return;
         }
 
+        if (_title.Visible)
+        {
+            // Só o mar se ouve, sob a música.
+            _sound.Refresh(0f, 0f, 0f, _camera.Position, isArriving: true, delta);
+            return;
+        }
+
         SteerFounder();
         AdvanceTime(delta);
 
         AskDilemma();
 
         _view.Refresh((float)_pendingMinutes, _speed == 0 ? 0 : delta);
+        _speech.Refresh(_speed == 0 ? 0 : delta);
         _world.ShowTrails(_colony);
         _camera.Follow(_view.PositionOf(_colony.Founder), delta);
         var night = NightAt(_colony.Time);
@@ -269,26 +283,24 @@ public partial class Main : Node
         };
     }
 
-    /// <summary>Menu inicial, com a última partida ao fundo.</summary>
+    /// <summary>Tela de abertura. Uma partida nova fica parada por trás, sem ser desenhada.</summary>
     private void ShowTitle()
     {
-        Colony? backdrop = null;
-        if (_data.Saves.FirstOrDefault(s => s.Game is not null) is { } last)
-        {
-            try
-            {
-                backdrop = _data.Load(last.Name);
-            }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException)
-            {
-                GD.PushWarning(error.Message);
-            }
-        }
-
-        Show(backdrop is { IsOver: false } ? backdrop : _data.NewGame());
+        Show(_data.NewGame());
         _isPlaying = false;
+        SetWorldVisible(false);
+        _title.Open();
         _hud.SetTitleMode(true);
         _hud.Menu.OpenTitle();
+        _sound.PlayTitle();
+    }
+
+    private void SetWorldVisible(bool isVisible)
+    {
+        _world.Visible = isVisible;
+        _view.Visible = isVisible;
+        GetNode<CanvasItem>("Shadows").Visible = isVisible;
+        _speech.Visible = isVisible;
     }
 
     private void OpenMenu(Action page)
@@ -376,6 +388,8 @@ public partial class Main : Node
         _world.IsCursorEnabled = true;
         _hud.Menu.Close();
         _hud.FinishArrival();
+        _title.Close();
+        SetWorldVisible(true);
         _isPlaying = true;
         _colony = colony;
         _pendingMinutes = 0;
@@ -383,6 +397,7 @@ public partial class Main : Node
         _speedBeforePause = 1;
         SelectTool(null, demolish: false);
         _view.Show(colony, _data.Arrival, _data.Cast, _world.ToWorld);
+        _speech.Show(colony, _view);
         _world.ShowTrails(colony);
         _campfire.Position = _world.ToWorld(colony.Camp) + new Vector2(0, -8);
         _weather.Show(colony, _world);

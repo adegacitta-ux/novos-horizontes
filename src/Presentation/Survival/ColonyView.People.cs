@@ -1,0 +1,257 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NovosHorizontes.Domain.Survival;
+using NovosHorizontes.Domain.World;
+
+namespace NovosHorizontes.Presentation.Survival;
+
+/// <summary>Movimento das pessoas: escolhe a pose de cada instante a partir do que o domínio diz que elas fazem.</summary>
+public partial class ColonyView
+{
+    /// <summary>Distância que um passo inteiro cobre, e o máximo de passos por segundo, para ninguém correr demais no tempo acelerado.</summary>
+    private const float StridePixels = 50f;
+    private const float MaxStridesPerSecond = 2.3f;
+
+    /// <summary>Até onde duas pessoas paradas conversam.</summary>
+    private const float ChatDistance = 64f;
+
+    private const int MaxFootprints = 500;
+    private const double FootprintSeconds = 22;
+
+    private static readonly string[] Walk = [.. Enumerable.Range(0, 8).Select(i => $"walk_{i}")];
+    private static readonly string[] Carry = [.. Enumerable.Range(0, 8).Select(i => $"carry_{i}")];
+    private static readonly string[] Hammer = ["hammer_0", "hammer_1", "hammer_2", "hammer_3"];
+    private static readonly string[] Axe = ["axe_0", "axe_1", "axe_2", "axe_3"];
+    private static readonly string[] Reach = ["reach_0", "reach_1", "reach_2"];
+    private static readonly string[] Rod = ["rod_0", "rod_1", "rod_2"];
+    private static readonly string[] Spear = ["spear_0", "spear_1", "spear_2"];
+    private static readonly string[] Talk = ["talk_0", "talk_1"];
+    private static readonly string[] SitTalk = ["sit_talk_0", "sit_talk_1"];
+
+    /// <summary>Último lugar visto e andamento do passo, em passos inteiros.</summary>
+    private readonly Dictionary<int, (Vector2 At, float Strides)> _strides = [];
+    private readonly Queue<(Vector2 At, Vector2 Heading, double Time, bool IsSnow)> _footprints = [];
+
+    /// <summary>Pessoas paradas de pé neste quadro, que podem conversar com quem está ao lado.</summary>
+    private readonly List<(int Id, Vector2 At)> _standing = [];
+
+    /// <summary>Ponto logo acima da cabeça, para o balão de fala; nulo se a pessoa não aparece ou a câmera está longe.</summary>
+    public Vector2? HeadOf(Person person) => !IsClose || Arrival is not null || !person.IsAlive || IsInside(person)
+        ? null
+        : PositionOf(person) + _offsets.GetValueOrDefault(person.Id) - new Vector2(0, person.IsTakingBreak || IsSitting(person) ? 31 : 46);
+
+    /// <summary>Tom da voz conforme o desenho da pessoa: nas folhas ímpares ele é mais agudo.</summary>
+    public bool HasHighVoice(Person person) => LookOf(person) % 2 == 1;
+
+    private void ForgetMotion()
+    {
+        _strides.Clear();
+        _footprints.Clear();
+        _standing.Clear();
+    }
+
+    /// <summary>Avança o passo pela distância andada, para os pés acompanharem o chão, e deixa pegadas.</summary>
+    private void AdvanceStrides(double delta)
+    {
+        _standing.Clear();
+        while (_footprints.TryPeek(out var oldest) && (_clock - oldest.Time > FootprintSeconds || _footprints.Count > MaxFootprints))
+        {
+            _footprints.Dequeue();
+        }
+
+        foreach (var person in Present)
+        {
+            var at = PositionOf(person) + (Arrival is null ? _offsets.GetValueOrDefault(person.Id) : Vector2.Zero);
+            var (last, strides) = _strides.GetValueOrDefault(person.Id, (at, person.Id * 0.37f));
+            var moved = at - last;
+            var next = strides + Mathf.Min(moved.Length() / StridePixels, MaxStridesPerSecond * (float)delta);
+            _strides[person.Id] = (at, next);
+            if (!person.IsAlive || IsInside(person))
+            {
+                continue;
+            }
+
+            if (DirectionOf(person) is null)
+            {
+                if (WorkTargetOf(person) is null && !person.IsTakingBreak && !IsSitting(person))
+                {
+                    _standing.Add((person.Id, at));
+                }
+            }
+            else if (IsClose && Arrival is null && (int)(strides * 2f) != (int)(next * 2f) && GroundKeepsPrints(person.Position) is { } isSnow)
+            {
+                var heading = moved.Normalized();
+                var side = (int)(next * 2f) % 2 == 0 ? 2.2f : -2.2f;
+                _footprints.Enqueue((at + new Vector2(-heading.Y * side, heading.X * side * 0.5f), heading, _clock, isSnow));
+            }
+        }
+    }
+
+    /// <summary>Verdadeiro na neve, falso na areia e nulo onde o pé não marca.</summary>
+    private bool? GroundKeepsPrints(GridPosition cell) => _colony!.Season == Season.Winter
+        ? true
+        : _colony.Map.GetTerrain(cell) == TerrainType.Sand ? false : null;
+
+    private void DrawFootprints()
+    {
+        foreach (var (at, heading, time, isSnow) in _footprints)
+        {
+            if (!_screen.HasPoint(at))
+            {
+                continue;
+            }
+
+            var left = 1f - (float)((_clock - time) / FootprintSeconds);
+            var color = isSnow ? new Color(0.24f, 0.29f, 0.38f, 0.75f * left) : new Color(0.27f, 0.21f, 0.14f, 0.5f * left);
+            DrawSetTransform(at, heading.Angle(), new Vector2(1f, 0.62f));
+            DrawTextureRect(SoftDot, new Rect2(-3.4f, -2.2f, 6.8f, 4.4f), false, color);
+        }
+
+        DrawSetTransform(Vector2.Zero);
+    }
+
+    /// <param name="work">Se a pessoa já está no lugar do trabalho.</param>
+    /// <param name="isMoving">Se ela anda.</param>
+    private string PoseOf(Person person, bool work, bool isMoving, bool isSitting)
+    {
+        if (work)
+        {
+            return WorkPoseOf(person);
+        }
+
+        if (isMoving)
+        {
+            var frame = (int)(_strides.GetValueOrDefault(person.Id).Strides * 8f) % 8;
+            return (person.Cargo is not null && Arrival is null ? Carry : Walk)[frame];
+        }
+
+        // De longe os gestos não se veriam.
+        if (!IsClose)
+        {
+            return isSitting ? "sit" : "stand";
+        }
+
+        return isSitting ? SittingPoseOf(person) : StandingPoseOf(person);
+    }
+
+    /// <summary>Parte o golpe em quadros. O acerto cai no mesmo instante em que <see cref="WorkFrameOf"/> troca de quadro, junto com o som.</summary>
+    private string WorkPoseOf(Person person)
+    {
+        var stroke = StrokeOf(person);
+        switch (WorkFrameOf(person))
+        {
+            case HammerFrame or HammerFrame + 1:
+                return Hammer[SwingFrame(stroke)];
+            case AxeFrame or AxeFrame + 1:
+                return Axe[SwingFrame(stroke)];
+            case SpearFrame or SpearFrame + 1:
+                return Spear[stroke switch { < 0.1f => 1, < 0.54f => 0, < 0.6f => 1, _ => 2 }];
+            case FishFrame:
+                return Rod[0];
+            case FishFrame + 1:
+                var pull = Mathf.PosMod((_clock * 0.3) + (person.Id * 0.37), 1.0);
+                return Rod[pull is < 0.83 or > 0.97 ? 1 : 2];
+            case ReachFrame:
+                return Reach[stroke is > 0.08f and < 0.6f ? 0 : 1];
+            default:
+                return Reach[stroke < 0.94f ? 2 : 1];
+        }
+    }
+
+    /// <summary>Levanta devagar, segura um instante e desce de uma vez.</summary>
+    private static int SwingFrame(float stroke) => stroke switch
+    {
+        < 0.1f => 2,
+        < 0.2f => 1,
+        < 0.47f => 0,
+        < 0.51f => 1,
+        < 0.55f => 2,
+        _ => 3,
+    };
+
+    private string SittingPoseOf(Person person)
+    {
+        var roll = GestureRoll(person, 2.8);
+        if (person.IsTakingBreak)
+        {
+            return roll switch { < 6 => "sit_tired", < 9 => "sit_wipe", _ => "sit" };
+        }
+
+        if (IsSpeaking(person) && Present.Any(p => p != person && _colony!.IsAtLeisure(p)))
+        {
+            return SitTalk[(int)(_clock * 1.7) % 2];
+        }
+
+        return roll switch { < 5 => "sit_listen", < 7 => "sit_laugh", _ => "sit" };
+    }
+
+    private string StandingPoseOf(Person person)
+    {
+        if (Arrival is null && ChatPartnerOf(person) is not null && IsSpeaking(person))
+        {
+            return Talk[(int)(_clock * 1.7) % 2];
+        }
+
+        var isCold = _colony!.IsNight || _colony.IsRaining || _colony.Season == Season.Winter;
+        var roll = GestureRoll(person, 2.6);
+        if (Arrival is null && isCold && _colony.IsFireLit && person.Position.DistanceTo(_colony.Camp) <= 1)
+        {
+            return roll < 9 ? "warm" : "stand";
+        }
+
+        return roll switch { 0 => "stretch", 1 when !isCold => "wipe", 2 or 3 => "hips", < 7 => "look", _ => "stand" };
+    }
+
+    /// <summary>Sorteio estável de 0 a 11, que muda a cada <paramref name="seconds"/>; cada pessoa troca em um instante diferente.</summary>
+    private int GestureRoll(Person person, double seconds) =>
+        Sprites.Vary(person.Id, (int)((_clock / seconds) + (person.Id * 0.37)), 41, 12);
+
+    /// <summary>Cada um fala na sua vez.</summary>
+    private bool IsSpeaking(Person person) => Mathf.PosMod((_clock * 0.16) + (person.Id * 0.29), 1.0) <= 0.3;
+
+    /// <summary>Lugar da pessoa parada mais próxima, com quem esta conversa; nulo se não há ninguém por perto.</summary>
+    private Vector2? ChatPartnerOf(Person person)
+    {
+        if (!IsClose)
+        {
+            return null;
+        }
+
+        var at = _strides.GetValueOrDefault(person.Id).At;
+        Vector2? nearest = null;
+        var limit = ChatDistance;
+        foreach (var (id, other) in _standing)
+        {
+            var distance = at.DistanceTo(other);
+            if (id != person.Id && distance < limit)
+            {
+                (nearest, limit) = (other, distance);
+            }
+        }
+
+        return nearest;
+    }
+
+    /// <summary>Carga nas duas mãos, à frente do corpo; de costas, ela fica atrás da pessoa no desenho.</summary>
+    private void DrawCargo(Person person, Vector2 at, bool looksLeft, bool isBack)
+    {
+        if (person.Cargo is not { } cargo)
+        {
+            return;
+        }
+
+        var sprite = cargo.Resource switch
+        {
+            ResourceKind.Water => "barrel",
+            ResourceKind.Food when cargo.Source == FoodSource.Eggs => "eggs",
+            ResourceKind.Food when cargo.Source == FoodSource.Meat => "meat",
+            ResourceKind.Food => _colony!.ToolOf(person)?.Kind is ToolKind.FishingRod or ToolKind.Net ? "fish_basket" : "basket",
+            ResourceKind.Stone => "stones",
+            _ => "logs",
+        };
+        var bob = Mathf.Sin(_strides.GetValueOrDefault(person.Id).Strides * Mathf.Tau * 2f) * 0.6f;
+        DrawSprite(sprite, at + new Vector2(looksLeft ? -9 : 9, (isBack ? -19 : -13) + bob), 0.62f);
+    }
+}

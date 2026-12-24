@@ -64,6 +64,7 @@ public partial class GameHud : Control
     private float _scale = 1f;
     private GameEvent? _lastEvent;
     private double _toastLeft;
+    private int _nextRow;
     private double _pulse;
 
     public event Action<int>? SpeedChosen;
@@ -212,6 +213,7 @@ public partial class GameHud : Control
             row.AssignmentChosen += (id, assignment) => AssignmentChosen?.Invoke(id, assignment);
             row.Chosen += TogglePerson;
             _people.AddChild(row);
+            row.Refresh(colony);
         }
     }
 
@@ -243,9 +245,12 @@ public partial class GameHud : Control
         var available = Size.Y - _peopleScroll.GlobalPosition.Y / _scale - 24;
         var isScrolling = wanted.Y > available;
         _peopleScroll.CustomMinimumSize = new Vector2(wanted.X + (isScrolling ? 14 : 0), Mathf.Min(wanted.Y, available));
-        foreach (var row in _people.GetChildren().OfType<PersonRow>())
+
+        // Uma linha por quadro: cada uma se atualiza várias vezes por segundo, e o custo não cresce com o grupo.
+        if (_people.GetChildCount() > 0)
         {
-            row.Refresh(colony);
+            _nextRow = (_nextRow + 1) % _people.GetChildCount();
+            (_people.GetChild(_nextRow) as PersonRow)?.Refresh(colony);
         }
 
         RefreshBuildBar(colony, placing, demolishing);

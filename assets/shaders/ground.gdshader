@@ -6,6 +6,8 @@ uniform sampler2D cover : filter_linear, repeat_disable;
 uniform sampler2D noise : filter_linear, repeat_enable;
 // Chão batido pelos passos: 1 no meio da trilha, 0 na beira.
 uniform sampler2D trails : filter_linear, repeat_disable, hint_default_black;
+// Quanta terra há em volta de cada ponto, de 0 a 1.
+uniform sampler2D shore : filter_linear, repeat_disable;
 uniform vec2 map_size = vec2(40.0);
 // Centro da célula (0, 0).
 uniform vec2 origin;
@@ -53,13 +55,7 @@ void fragment() {
 	float grain = n(cell * 2.7 + 0.4) * 0.6 + n(cell.yx * 6.1) * 0.4;
 
 	// Água: mais clara perto da terra, com reflexos lentos.
-	float near = 0.0;
-	for (int i = 0; i < 8; i++) {
-		float angle = float(i) * 0.785398;
-		vec2 around = vec2(cos(angle), sin(angle));
-		near += cover_at(cell + bend + around * 1.3).r + cover_at(cell + bend + around * 2.8).r;
-	}
-	near /= 16.0;
+	float near = texture(shore, (cell + bend + 0.5) / map_size).r;
 	vec3 water = mix(DEEP, MIDDLE, smoothstep(0.0, 0.25, near + (broad - 0.5) * 0.25));
 	water = mix(water, SHALLOW, smoothstep(0.18, 0.6, near));
 	float swell = n(cell * 0.11 + vec2(TIME * 0.012, 0.0)) + n(cell * 0.16 - vec2(0.0, TIME * 0.015));
@@ -93,6 +89,12 @@ void fragment() {
 	// Na trilha ela fica pisada, e a terra aparece.
 	cover_snow *= 1.0 - path * 0.6;
 	land = mix(land, vec3(0.74, 0.78, 0.82) * (0.84 + 0.2 * fine + 0.12 * grain), min(cover_snow, 0.93) * step(0.001, snow));
+
+	// Sombra das nuvens, que atravessa a ilha devagar.
+	float cloud = n(cell * 0.014 + vec2(TIME * 0.0035, TIME * -0.0012)) * 0.7 + n(cell * 0.037 + vec2(TIME * 0.0052, 0.3)) * 0.3;
+	float shade = 1.0 - 0.2 * smoothstep(0.5, 0.66, cloud);
+	land *= shade;
+	water *= shade;
 
 	COLOR = vec4(mix(water, land, smoothstep(0.47, 0.52, c.r)), 1.0);
 }

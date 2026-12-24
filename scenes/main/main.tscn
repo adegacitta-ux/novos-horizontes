@@ -14,6 +14,8 @@
 
 [ext_resource type="Shader" path="res://assets/shaders/shadow_group.gdshader" id="10"]
 [ext_resource type="Shader" path="res://assets/shaders/shadow_shape.gdshader" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/title/title_screen.tscn" id="12"]
+[ext_resource type="Script" path="res://src/Presentation/Survival/Speech.cs" id="13"]
 
 [sub_resource type="ShaderMaterial" id="shadow_group"]
 shader = ExtResource("10")
@@ -60,6 +62,16 @@ mouse_filter = 2
 script = ExtResource("7")
 
 [node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Title" parent="UI" instance=ExtResource("12")]
+
+[node name="Speech" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("13")
 
 [node name="Hud" type="Control" parent="UI"]
 layout_mode = 3

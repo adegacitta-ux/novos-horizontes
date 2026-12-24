@@ -6,6 +6,10 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-24 | O jogo abre em uma tela própria: o barco chegando à ilha ao amanhecer, com o menu ao lado. Céu e mar são pintados por shader; ilha e barco vêm do Blender | Pedido do Ronan. A partida por trás não é desenhada |
+| 2026-12-24 | Os moradores falam em balões curtos, no máximo dois por vez, só sobre o que está acontecendo com eles, com um murmúrio sem palavras. As falas são apresentação: não mudam a partida nem o salvamento | O Ronan pediu uma versão simples para ter uma ideia; voz gravada fica para depois |
+| 2026-12-24 | As poses das pessoas ficam em folhas aparadas, com a posição de cada quadro em `data/sprites/people.json`; o passo segue a distância andada | Mais quadros sem ocupar mais memória, e os pés acompanham o chão |
+| 2026-12-24 | A claridade do mar perto da costa é calculada uma vez, em uma textura; as sombras e o capim são enviados em lotes por desenho; o painel atualiza uma pessoa por quadro | Medido com 14 moradores, para o jogo ficar leve com mais gente |
 | 2026-12-24 | Memória seletiva: cada morador guarda só os acontecimentos importantes, que influenciam biografia, relações e decisões. Os antigos podem ser resumidos, e os marcantes nunca somem | Aprovado pelo Ronan no Observatório, a pesquisa dele sobre jogos do gênero |
 | 2026-12-24 | Empresas semiautônomas: cuidam da própria operação e ganham independência conforme a sociedade se desenvolve. Toda decisão importante pode ser explicada ao jogador | Aprovado pelo Ronan no Observatório |
 | 2026-12-24 | O jornal sai em edições periódicas, com fatos da simulação escolhidos por importância. A primeira versão entra no Marco 3. Substitui, no prazo, "um jornal quando houver cidade" | Aprovado pelo Ronan no Observatório |

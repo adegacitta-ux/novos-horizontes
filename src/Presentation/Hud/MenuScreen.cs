@@ -11,8 +11,16 @@ public partial class MenuScreen : ColorRect
 {
     private const int ButtonWidth = 300;
 
+    private const string TitleFont = "res://assets/fonts/cinzel_600.woff2";
+
+    private static readonly Color Gold = new("e3d3a8");
+    private static readonly Color PauseVeil = new(0.02f, 0.03f, 0.04f, 0.62f);
+
     private readonly VBoxContainer _page = new() { CustomMinimumSize = new Vector2(460, 0) };
-    private readonly Label _title = new() { Text = "NOVOS HORIZONTES", HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly VBoxContainer _title = new();
+    private readonly CenterContainer _center = new();
+    private PanelContainer _panel = null!;
+    private Font _titleFont = null!;
     private readonly SoundPanel _sound = new("Menu");
     private readonly Stack<Action> _history = new();
     private Action _current = () => { };
@@ -21,10 +29,8 @@ public partial class MenuScreen : ColorRect
     public MenuScreen()
     {
         Name = "Menu";
-        Color = new Color(0.02f, 0.03f, 0.04f, 0.62f);
+        Color = PauseVeil;
         Visible = false;
-        _title.AddThemeFontSizeOverride("font_size", 38);
-        _title.AddThemeColorOverride("font_color", new Color("e3d3a8"));
         _page.AddThemeConstantOverride("separation", 8);
         _sound.Changed += (music, effects, isMuted) => SoundChanged?.Invoke(music, effects, isMuted);
     }
@@ -60,16 +66,49 @@ public partial class MenuScreen : ColorRect
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var center = new CenterContainer();
-        AddChild(center);
-        center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _titleFont = GD.Load<Font>(TitleFont);
+        BuildTitle();
+        AddChild(_center);
         var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 18);
+        column.AddThemeConstantOverride("separation", 26);
         column.AddChild(_title);
-        var panel = GameHud.CreatePanel();
-        panel.AddChild(_page);
-        column.AddChild(panel);
-        center.AddChild(column);
+        _panel = GameHud.CreatePanel();
+        _panel.AddChild(_page);
+        column.AddChild(_panel);
+        _center.AddChild(column);
+    }
+
+    /// <summary>O nome do jogo em duas linhas, com um fio dourado embaixo.</summary>
+    private void BuildTitle()
+    {
+        _title.AddThemeConstantOverride("separation", -8);
+        foreach (var (text, size, spacing) in new[] { ("NOVOS", 40, 19), ("HORIZONTES", 62, 3) })
+        {
+            var label = new Label { Text = text };
+            label.AddThemeFontOverride("font", new FontVariation { BaseFont = _titleFont, SpacingGlyph = spacing });
+            label.AddThemeFontSizeOverride("font_size", size);
+            label.AddThemeColorOverride("font_color", Gold);
+            label.AddThemeColorOverride("font_shadow_color", new Color(0, 0, 0, 0.55f));
+            label.AddThemeConstantOverride("shadow_offset_x", 0);
+            label.AddThemeConstantOverride("shadow_offset_y", 2);
+            label.AddThemeConstantOverride("shadow_outline_size", 6);
+            _title.AddChild(label);
+        }
+
+        _title.AddChild(new Control { CustomMinimumSize = new Vector2(0, 16) });
+        _title.AddChild(new ColorRect { Color = Gold with { A = 0.55f }, CustomMinimumSize = new Vector2(0, 1) });
+    }
+
+    /// <summary>Na abertura o menu fica à esquerda, sobre o mar; na pausa, no meio e sobre a partida escurecida.</summary>
+    private void Arrange()
+    {
+        Color = IsTitle ? Colors.Transparent : PauseVeil;
+        _title.Visible = IsTitle;
+        _center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        if (IsTitle)
+        {
+            _center.AnchorRight = 0.47f;
+        }
     }
 
     /// <summary>O painel de som não está na página quando ela fecha, e precisa sair junto com o menu.</summary>
@@ -131,7 +170,7 @@ public partial class MenuScreen : ColorRect
     private void Open(bool isTitle, Action page)
     {
         IsTitle = isTitle;
-        _title.Visible = isTitle;
+        Arrange();
         _history.Clear();
         _current = page;
         Visible = true;
@@ -148,21 +187,43 @@ public partial class MenuScreen : ColorRect
     private void ShowTitle()
     {
         Start(null);
+
+        // Sem moldura: os itens ficam direto sobre a cena.
+        _panel.SelfModulate = Colors.Transparent;
         var saves = Saves();
         if (saves.FirstOrDefault(s => s.Game is not null) is { } last)
         {
-            AddButton($"Continuar\n{DescribeSave(last)}", () => LoadChosen?.Invoke(last.Name));
+            AddTitleItem("Continuar", () => LoadChosen?.Invoke(last.Name));
+            var about = new Label { Text = $"   {DescribeSave(last)}", Modulate = new Color(1, 1, 1, 0.7f) };
+            about.AddThemeFontSizeOverride("font_size", 12);
+            _page.AddChild(about);
         }
 
-        AddButton("Nova partida", () => Go(ShowNewGame));
+        AddTitleItem("Nova partida", () => Go(ShowNewGame));
         if (saves.Count > 0)
         {
-            AddButton("Carregar partida", () => Go(ShowLoad));
+            AddTitleItem("Carregar partida", () => Go(ShowLoad));
         }
 
-        AddButton("Opções", () => Go(ShowOptions));
-        AddButton("Controles", () => Go(ShowControls));
-        AddButton("Sair", () => QuitChosen?.Invoke());
+        AddTitleItem("Opções", () => Go(ShowOptions));
+        AddTitleItem("Controles", () => Go(ShowControls));
+        AddTitleItem("Sair", () => QuitChosen?.Invoke());
+    }
+
+    private void AddTitleItem(string text, Action action)
+    {
+        var button = new Button { Text = text, Flat = true, FocusMode = FocusModeEnum.None, Alignment = HorizontalAlignment.Left };
+        button.AddThemeFontOverride("font", _titleFont);
+        button.AddThemeFontSizeOverride("font_size", 21);
+        button.AddThemeColorOverride("font_color", new Color("d8d0bf"));
+        button.AddThemeColorOverride("font_hover_color", new Color("ffd98a"));
+        button.AddThemeColorOverride("font_pressed_color", Gold);
+        button.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.35f));
+        button.AddThemeConstantOverride("outline_size", 4);
+        button.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+        button.MouseDefaultCursorShape = CursorShape.PointingHand;
+        button.Pressed += action;
+        _page.AddChild(button);
     }
 
     private void ShowNewGame()
@@ -328,6 +389,7 @@ public partial class MenuScreen : ColorRect
     private void Start(string? title)
     {
         Clear();
+        _panel.SelfModulate = Colors.White;
         if (title is null)
         {
             return;
