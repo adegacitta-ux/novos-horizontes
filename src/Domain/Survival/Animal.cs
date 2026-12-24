@@ -9,6 +9,12 @@ public enum AnimalKind
 
     /// <summary>Só aparece à noite, vindo da mata, e não é caçado.</summary>
     Wolf,
+
+    /// <summary>De criação: solta na ilha ou no galinheiro.</summary>
+    Hen,
+
+    /// <summary>Javali amansado no chiqueiro.</summary>
+    Pig,
 }
 
 /// <summary>Um animal solto na ilha. Só a <see cref="Colony"/> altera seu estado.</summary>
@@ -24,10 +30,10 @@ public sealed class Animal
 
     public int Id { get; }
 
-    public AnimalKind Kind { get; }
+    public AnimalKind Kind { get; internal set; }
 
     /// <summary>Centro da área onde vive; para o lobo, o ponto da mata de onde veio.</summary>
-    public GridPosition Home { get; }
+    public GridPosition Home { get; internal set; }
 
     public GridPosition Position { get; internal set; }
 
@@ -41,4 +47,13 @@ public sealed class Animal
 
     /// <summary>Se o lobo já fez o que veio fazer, ou se assustou, e está voltando para a mata.</summary>
     public bool IsLeaving { get; internal set; }
+
+    /// <summary>Cercado em que vive; nulo para quem está solto.</summary>
+    public int? PenId { get; internal set; }
+
+    /// <summary>Quem o leva amarrado para o cercado.</summary>
+    public int? LeaderId { get; internal set; }
+
+    /// <summary>Dia em que nasceu, para saber quando deixa de ser filhote.</summary>
+    public int BornDay { get; internal set; }
 }

@@ -81,6 +81,7 @@ public sealed partial class Colony
         AddIf(VisitCause.CastawaysHelped, _decisions.Exists(d => d.Choice is DilemmaChoice.Welcome or DilemmaChoice.GiveFood));
         AddIf(VisitCause.CastawaysRefused, _decisions.Exists(d => d.Choice == DilemmaChoice.Refuse));
         AddIf(VisitCause.Crowded, LivingCount >= rule.MaxPeople);
+        AddIf(VisitCause.FewPeople, LivingCount <= rule.FewPeopleUpTo);
         var nature = Roll(person.Id, VisitRoll, 3);
         AddIf(VisitCause.WantsRoots, nature == 0);
         AddIf(VisitCause.LikesToTravel, nature == 1);
@@ -219,6 +220,12 @@ public sealed partial class Colony
         var leaving = _people.Where(p => p is { IsAlive: true, WantsToLeave: true }).ToList();
         foreach (var person in leaving)
         {
+            // Quem seguiu o par neste mesmo barco já foi.
+            if (!_people.Contains(person))
+            {
+                continue;
+            }
+
             var partner = _people.Find(p => p != person && p.IsAlive && !p.IsFounder && BondBetween(person, p)?.Kind == BondKind.Couple);
             LeaveForGood(person, null);
             if (partner is not null && _people.Contains(partner))
@@ -305,9 +312,15 @@ public sealed partial class Colony
         var rule = Rules.Visits;
         foreach (var person in _people.Where(HasMood))
         {
+            // Quem já decidiu não muda de ideia por um alívio passageiro, só quando volta a viver tranquilo.
             var before = person.UnhappyMinutes;
-            person.UnhappyMinutes = Math.Clamp(
-                before + (MoodOf(person) == MoodLevel.Stressed ? 1 : -2), 0, rule.LeaveAfterMinutes);
+            var change = MoodOf(person) switch
+            {
+                MoodLevel.Stressed => 1,
+                MoodLevel.Tense when person.WantsToLeave => 0,
+                _ => -2,
+            };
+            person.UnhappyMinutes = Math.Clamp(before + change, 0, rule.LeaveAfterMinutes);
             if (before < rule.WarnAfterMinutes && person.UnhappyMinutes == rule.WarnAfterMinutes && !person.WantsToLeave)
             {
                 Report(new GameEvent(EventKind.LeavingConsidered, Time.TotalMinutes, person.Id, Mood: MainWorry(person)));

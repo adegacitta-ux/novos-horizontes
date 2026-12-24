@@ -20,9 +20,12 @@ Godot 4.8 .NET e C# (.NET 10) para domínio/simulação. GDScript pode ser usado
 8. Não alterar arquivos de outro agente sem coordenar.
 9. Não fazer commit direto em main; trabalhar em branch e abrir PR.
 10. Atualizar documentação após decisões aprovadas.
+11. Capricho nos detalhes (regra do Ronan para o jogo inteiro): toda ação aparece na tela com o objeto certo, como o balde de quem busca água; nada flutua, ninguém fica sobreposto e ninguém atravessa construções. Conferir de perto, na tela, cada recurso novo.
+12. Memória, crônica e jornal só contam fatos da simulação; nada é inventado.
+13. Não criar dinheiro, empresas ou bancos antes do Marco 3. As regras aprovadas estão em docs/ECONOMY.md.
 
 ## Estado
-Os Marcos 0, 1 e 1B estão implementados, e o Marco 2 está em andamento: projeto Godot, mapa isométrico, testes, CI e o protótipo de sobrevivência (fundador, tarefas, necessidades, construção, tempo e salvamento). Os demais sistemas existem apenas na documentação.
+Os Marcos 0, 1 e 1B estão implementados, e a versão 0.15 completa as entregas do Marco 2: sobrevivência, trabalho por escolha própria, humor, relações, visitantes, criação de bichos, promessas e crônica. Os demais sistemas existem apenas na documentação.
 
 ## O que evitar
 Reclamações mais comuns de quem joga títulos parecidos. Conferir a cada versão se o trabalho feito cai em alguma delas e dizer no PR o que foi conferido.
@@ -37,6 +40,12 @@ Reclamações mais comuns de quem joga títulos parecidos. Conferir a cada vers�
 8. **Os moradores tomam decisões burras.** Ninguém atravessa o mapa ignorando o que está perto; a escolha de fonte, estoque e tarefa considera a distância.
 9. **Há microgerenciamento demais.** O jogador orienta por prioridades e regras; corrigir pessoa por pessoa não pode ser necessário para a comunidade funcionar.
 10. **A dificuldade parece injusta.** Toda crise vem de escolhas ou de algo avisado antes, e tem saída.
+
+Critérios acrescentados a partir da segunda pesquisa do Ronan (2026-12-24):
+- **Todo aviso importante responde cinco perguntas:** o que aconteceu, qual a causa, quem é afetado, o que deve acontecer e o que pode ser feito. A solução sugerida precisa atacar a causa verdadeira.
+- **O jogador descobre para onde foi cada recurso.** Quando houver cadeias de produção, isso exige histórico de produção, consumo e perdas.
+- **A progressão não termina quando os prédios acabam.** Cada etapa traz problemas e oportunidades novos, vindos da própria sociedade.
+- **O desempenho é medido com população crescente,** e uma partida salva não pode se perder.
 
 ## Fluxo de trabalho
 Antes: resumir objetivo, identificar módulos/arquivos, propor plano e critérios de aceite, inspecionar estado real do repositório.

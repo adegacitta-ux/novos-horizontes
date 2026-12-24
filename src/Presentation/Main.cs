@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Godot;
@@ -8,6 +9,7 @@ using NovosHorizontes.Infrastructure;
 using NovosHorizontes.Presentation.Audio;
 using NovosHorizontes.Presentation.Hud;
 using NovosHorizontes.Presentation.Survival;
+using NovosHorizontes.Presentation.Title;
 using NovosHorizontes.Presentation.World;
 
 namespace NovosHorizontes.Presentation;
@@ -33,8 +35,11 @@ public partial class Main : Node
     private CameraController _camera = null!;
     private CanvasModulate _light = null!;
     private Campfire _campfire = null!;
+    private readonly List<Campfire> _torches = [];
     private Weather _weather = null!;
     private GameHud _hud = null!;
+    private TitleScreen _title = null!;
+    private Speech _speech = null!;
     private Soundscape _sound = null!;
     private AudioSettings _audio = null!;
     private DisplaySettings _display = null!;
@@ -70,6 +75,8 @@ public partial class Main : Node
         _campfire = GetNode<Campfire>("Campfire");
         _weather = GetNode<Weather>("Sky/Weather");
         _hud = GetNode<GameHud>("UI/Hud");
+        _title = GetNode<TitleScreen>("UI/Title");
+        _speech = GetNode<Speech>("UI/Speech");
 
         var preferences = new Preferences();
         _audio = new AudioSettings(preferences);
@@ -77,6 +84,7 @@ public partial class Main : Node
         _hud.SetScale(_display.Scale);
         _sound = GetNode<Soundscape>("Sound");
         _view.Sounded += _sound.PlayAt;
+        _speech.Murmured += _sound.PlayAt;
         _hud.Clicked += _sound.PlayClick;
         _hud.SoundChanged += ChangeSound;
         _hud.ShowSound(_audio.Music, _audio.Effects, _audio.IsMuted);
@@ -93,6 +101,15 @@ public partial class Main : Node
         _hud.DemolishChosen += () => SelectTool(null, !_demolishing);
         _hud.PriorityChosen += (goal, level) => Report(_colony.SetPriority(goal, level));
         _hud.AssignmentChosen += (id, assignment) => Report(_colony.Assign(id, assignment));
+        _hud.FeastChosen += () => Report(_colony.HoldFeast());
+        _hud.FollowToggled += id => Report(_colony.ToggleFollow(id));
+        _hud.FindChosen += id =>
+        {
+            if (_colony.FindPerson(id) is { } person)
+            {
+                _camera.ShowPlace(_view.PositionOf(person));
+            }
+        };
         _hud.MenuChosen += () => OpenMenu(_hud.Menu.OpenPause);
         ConnectMenu(_hud.Menu);
 
@@ -117,12 +134,20 @@ public partial class Main : Node
             return;
         }
 
+        if (_title.Visible)
+        {
+            // Só o mar se ouve, sob a música.
+            _sound.Refresh(0f, 0f, 0f, _camera.Position, isArriving: true, delta);
+            return;
+        }
+
         SteerFounder();
         AdvanceTime(delta);
 
         AskDilemma();
 
         _view.Refresh((float)_pendingMinutes, _speed == 0 ? 0 : delta);
+        _speech.Refresh(_speed == 0 ? 0 : delta);
         _world.ShowTrails(_colony);
         _camera.Follow(_view.PositionOf(_colony.Founder), delta);
         var night = NightAt(_colony.Time);
@@ -135,6 +160,7 @@ public partial class Main : Node
         var lowSun = Mathf.Pow(Mathf.Abs((2f * day) - 1f), 3f) * 0.75f;
         _light.Color = DayLight.Lerp(LowSunLight, lowSun).Lerp(RainLight, _weather.Strength).Lerp(NightLight, night);
         _campfire.Refresh(_colony.IsFireLit ? night : night * 0.12f, _weather.Snow, delta);
+        RefreshTorches(night, delta);
         _view.SetMarker(_isPlaying ? MarkerFor(Guide.Next(_colony)) : null, delta);
         RefreshCell();
         _hud.Refresh(_colony, _speed, _placing, _demolishing, delta);
@@ -269,26 +295,24 @@ public partial class Main : Node
         };
     }
 
-    /// <summary>Menu inicial, com a última partida ao fundo.</summary>
+    /// <summary>Tela de abertura. Uma partida nova fica parada por trás, sem ser desenhada.</summary>
     private void ShowTitle()
     {
-        Colony? backdrop = null;
-        if (_data.Saves.FirstOrDefault(s => s.Game is not null) is { } last)
-        {
-            try
-            {
-                backdrop = _data.Load(last.Name);
-            }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException)
-            {
-                GD.PushWarning(error.Message);
-            }
-        }
-
-        Show(backdrop is { IsOver: false } ? backdrop : _data.NewGame());
+        Show(_data.NewGame());
         _isPlaying = false;
+        SetWorldVisible(false);
+        _title.Open();
         _hud.SetTitleMode(true);
         _hud.Menu.OpenTitle();
+        _sound.PlayTitle();
+    }
+
+    private void SetWorldVisible(bool isVisible)
+    {
+        _world.Visible = isVisible;
+        _view.Visible = isVisible;
+        GetNode<CanvasItem>("Shadows").Visible = isVisible;
+        _speech.Visible = isVisible;
     }
 
     private void OpenMenu(Action page)
@@ -376,6 +400,8 @@ public partial class Main : Node
         _world.IsCursorEnabled = true;
         _hud.Menu.Close();
         _hud.FinishArrival();
+        _title.Close();
+        SetWorldVisible(true);
         _isPlaying = true;
         _colony = colony;
         _pendingMinutes = 0;
@@ -383,6 +409,7 @@ public partial class Main : Node
         _speedBeforePause = 1;
         SelectTool(null, demolish: false);
         _view.Show(colony, _data.Arrival, _data.Cast, _world.ToWorld);
+        _speech.Show(colony, _view);
         _world.ShowTrails(colony);
         _campfire.Position = _world.ToWorld(colony.Camp) + new Vector2(0, -8);
         _weather.Show(colony, _world);
@@ -407,6 +434,8 @@ public partial class Main : Node
         {
             _pendingMinutes--;
             var (wasSettlement, wasMoodKnown, hadVisitors) = (_colony.IsSettlement, _colony.IsMoodKnown, _colony.Visitors.Count > 0);
+            var wasLivestockKnown = _colony.IsLivestockKnown;
+            var (wasTrustKnown, wasRooted) = (_colony.IsTrustKnown, _colony.IsRooted);
             _colony.Tick();
             if (_colony.IsSettlement && !wasSettlement)
             {
@@ -417,6 +446,24 @@ public partial class Main : Node
             if (_colony.IsMoodKnown && !wasMoodKnown)
             {
                 PresentMood();
+                break;
+            }
+
+            if (_colony.IsLivestockKnown && !wasLivestockKnown)
+            {
+                PresentLivestock();
+                break;
+            }
+
+            if (_colony.IsTrustKnown && !wasTrustKnown)
+            {
+                Present(Texts.TrustIntro(_colony), "Abrir a crônica", _hud.OpenChronicle);
+                break;
+            }
+
+            if (_colony.IsRooted && !wasRooted)
+            {
+                Present(Texts.RootedText(_colony), "Ver a crônica", _hud.OpenChronicle);
                 break;
             }
 
@@ -437,6 +484,22 @@ public partial class Main : Node
         {
             ShowGameOver();
         }
+    }
+
+    /// <summary>Para o tempo e conta uma novidade grande, com um atalho para o lugar em que ela aparece.</summary>
+    private void Present(string text, string shortcut, Action open)
+    {
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        _hud.ShowDialog(
+            text,
+            (shortcut, () =>
+            {
+                open();
+                SetSpeed(speed);
+            }
+        ),
+            ("Continuar", () => SetSpeed(speed)));
     }
 
     /// <summary>Para o tempo e explica que agora cada morador escolhe o próprio trabalho.</summary>
@@ -470,6 +533,22 @@ public partial class Main : Node
                     _hud.TogglePerson(resident.Id);
                 }
 
+                SetSpeed(speed);
+            }
+        ),
+            ("Continuar", () => SetSpeed(speed)));
+    }
+
+    /// <summary>Para o tempo e explica a criação de bichos, com o galinheiro já na mão se der para pagar.</summary>
+    private void PresentLivestock()
+    {
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        _hud.ShowDialog(
+            Texts.LivestockIntro(_colony.Rules.Livestock[AnimalKind.Hen]),
+            ("Marcar o galinheiro", () =>
+            {
+                SelectTool(BuildingKind.HenHouse, demolish: false);
                 SetSpeed(speed);
             }
         ),
@@ -514,6 +593,28 @@ public partial class Main : Node
                 })))]);
     }
 
+    /// <summary>Uma luz menor que a da fogueira em cada tocha acesa.</summary>
+    private void RefreshTorches(float night, double delta)
+    {
+        var lit = _colony.Buildings.Where(_colony.IsTorchLit).ToList();
+        while (_torches.Count < lit.Count)
+        {
+            var light = new Campfire { Reach = 0.5f, Strength = 0.32f };
+            AddChild(light);
+            _torches.Add(light);
+        }
+
+        for (var i = 0; i < _torches.Count; i++)
+        {
+            if (i < lit.Count)
+            {
+                _torches[i].Position = _world.ToWorld(lit[i].Position) + new Vector2(0, -8);
+            }
+
+            _torches[i].Refresh(i < lit.Count ? night : 0f, _weather.Snow, delta);
+        }
+    }
+
     private void SteerFounder()
     {
         if (_hud.IsBlocking)
@@ -556,7 +657,7 @@ public partial class Main : Node
         }
         else if (_colony.AnimalAt(cell) is { Kind: not AnimalKind.Wolf } animal)
         {
-            Report(_colony.HuntWithFounder(animal.Id));
+            Report(_colony.PenFor(animal.Kind) is null ? _colony.HuntWithFounder(animal.Id) : _colony.CaptureWithFounder(animal.Id));
         }
         else if (_colony.CraftJobs.Count > 0 && cell == _colony.CraftPosition && _colony.Founder.Cargo is null)
         {
@@ -630,7 +731,8 @@ public partial class Main : Node
         ObjectiveKind.GetWater => Above(NearestLakeCenter(), 4),
         ObjectiveKind.GetFood or ObjectiveKind.StoreFoodForWinter => Above(NearestNode(NodeKind.BerryBush), 30),
         ObjectiveKind.WoodForTent or ObjectiveKind.WoodForWarehouse or ObjectiveKind.WoodForWorkbench or ObjectiveKind.GetFirewood
-            or ObjectiveKind.StoreWoodForWinter or ObjectiveKind.WoodForBenches =>
+            or ObjectiveKind.StoreWoodForWinter or ObjectiveKind.WoodForBenches or ObjectiveKind.WoodForHenHouse or ObjectiveKind.WoodForPigPen
+            or ObjectiveKind.WoodForTorch =>
              Above(NearestNode(NodeKind.Tree), 66),
         ObjectiveKind.FinishTent or ObjectiveKind.WarmUp => Above(_colony.TentOf(_colony.Founder)?.Position, 68),
         ObjectiveKind.FinishWarehouse => Above(
@@ -640,6 +742,12 @@ public partial class Main : Node
             _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Workbench)?.Position, 58),
         ObjectiveKind.FinishBenches => Above(
             _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Benches)?.Position, 58),
+        ObjectiveKind.FinishHenHouse => Above(
+            _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.HenHouse)?.Position, 46),
+        ObjectiveKind.FinishPigPen => Above(
+            _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.PigPen)?.Position, 46),
+        ObjectiveKind.FinishTorch => Above(
+            _colony.Buildings.FirstOrDefault(b => b is { Kind: BuildingKind.Torch, IsComplete: false })?.Position, 62),
         ObjectiveKind.FinishCraft => Above(_colony.CraftPosition, 58),
         ObjectiveKind.GoHunting => _colony.Animals
             .Where(a => a.Kind != AnimalKind.Wolf && _colony.IsPlentiful(a.Kind))

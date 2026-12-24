@@ -73,6 +73,21 @@ public sealed record GameRules
 
     public required TrailRule Trails { get; init; }
 
+    public required UpkeepRule Upkeep { get; init; }
+
+    public required HusbandryRule Husbandry { get; init; }
+
+    /// <summary>Bichos de criação; a chave é a espécie já no cercado.</summary>
+    public required IReadOnlyDictionary<AnimalKind, LivestockRule> Livestock { get; init; }
+
+    public required MemoryRule Memory { get; init; }
+
+    public required TrustRule Trust { get; init; }
+
+    public required CommunityRule Community { get; init; }
+
+    public required TorchRule Torches { get; init; }
+
     /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>
     public void Validate()
     {
@@ -123,6 +138,25 @@ public sealed record GameRules
         Require(
             Settlement is { PeoplePerStorehouse: > 0, TripsPerWorker: > 0 },
             "PeoplePerStorehouse e TripsPerWorker devem ser positivos.");
+        Require(
+            Upkeep is { WearPerDay: > 0, RepairMinutes: > 0, VarietyDays: > 0 } && Upkeep.LeaksBelow < Upkeep.RepairBelow && Upkeep.RepairBelow <= 100,
+            "O conserto precisa começar antes de a construção falhar.");
+        Require(
+            Livestock.ContainsKey(AnimalKind.Hen) && Livestock.All(l => l.Value is { Capacity: > 2, HungryDays: > 0, TendMinutes: > 0, CaptureMinutes: > 0 }
+                && Buildings[l.Value.Pen].Size > 1),
+            "Cada bicho de criação precisa de um cercado com lugar para mais de um casal.");
+        Require(
+            Memory is { Capacity: > 0, FadePerDay: > 0, LastingFrom: > 0 and <= 100 },
+            "A memória guarda ao menos um fato e só o marcante para sempre.");
+        RequireAll(Trust.DailyChange, nameof(Trust.DailyChange));
+        Require(
+            Trust is { DistrustsBelow: > 0, TrustsFrom: < 100, DaysToKeep: > 0, FeastMinutes: > 0 } && Trust.DistrustsBelow < Trust.TrustsFrom,
+            "A confiança precisa ter um meio entre desconfiar e confiar, e as promessas, um prazo.");
+        Require(
+            Community is { ForestDays: > 0, RhythmDays: > 0, FoodStolen: > 0 } && Community.RepeatDays > Community.ForestDays,
+            "Um acordo termina antes de o mesmo dilema voltar.");
+        Require(Torches is { Max: > 0, Radius: > 0 } && Torches.SafeFrom <= Torches.Max, "SafeFrom não pode passar do máximo de tochas.");
+        Require(Buildings.Values.All(b => b.Size > 0), "Size deve ser positivo.");
         Require(DaysPerYear > 0, "DaysPerYear deve ser positivo.");
         Require(MinutesPerStraightStep > 0, "MinutesPerStraightStep deve ser positivo.");
         Require(CarryCapacity > 0, "CarryCapacity deve ser positivo.");
@@ -305,6 +339,9 @@ public sealed record BuildingRule
     public required int Effort { get; init; }
 
     public int StorageBonus { get; init; }
+
+    /// <summary>Lado do quadrado que ela ocupa, em células; a posição é o canto de menor x e y.</summary>
+    public int Size { get; init; } = 1;
 }
 
 /// <summary>Uma espécie. Só as que têm <see cref="CatchMinutes"/> são caçadas.</summary>
@@ -360,6 +397,108 @@ public sealed record DilemmaRule
 
     /// <summary>Nível da fome com que os náufragos chegam.</summary>
     public required int CastawayFood { get; init; }
+}
+
+/// <summary>O que os moradores guardam da história. O peso de um fato vai de 0 a 100.</summary>
+public sealed record MemoryRule
+{
+    public required int Capacity { get; init; }
+
+    /// <summary>A partir deste peso, a lembrança nunca some.</summary>
+    public required int LastingFrom { get; init; }
+
+    public required int FadePerDay { get; init; }
+}
+
+/// <summary>Confiança no fundador, de 0 a 100, promessas e festas.</summary>
+public sealed record TrustRule
+{
+    public required int StartDay { get; init; }
+
+    /// <summary>Até este valor, a pessoa ignora as prioridades do jogador.</summary>
+    public required int DistrustsBelow { get; init; }
+
+    public required int TrustsFrom { get; init; }
+
+    public required int TrustedWorkPercent { get; init; }
+
+    public required IReadOnlyDictionary<MoodLevel, int> DailyChange { get; init; }
+
+    public required int KeptForAll { get; init; }
+
+    public required int KeptForAsker { get; init; }
+
+    public required int BrokenForAll { get; init; }
+
+    public required int BrokenForAsker { get; init; }
+
+    public required int RefusedForAsker { get; init; }
+
+    public required int DaysToKeep { get; init; }
+
+    public required int DaysBetweenRequests { get; init; }
+
+    /// <summary>Parte da reserva de comida que se pede para guardar, em porcentagem.</summary>
+    public required int FoodPercent { get; init; }
+
+    public required int FeastFoodPerPerson { get; init; }
+
+    public required int FeastLeisure { get; init; }
+
+    public required int FeastMinutes { get; init; }
+
+    public required int DaysBetweenFeasts { get; init; }
+}
+
+/// <summary>Dilemas de quem vive junto e por quanto tempo cada acordo vale.</summary>
+public sealed record CommunityRule
+{
+    public required int FirstDay { get; init; }
+
+    /// <summary>Folga entre um pedido ou dilema e o seguinte.</summary>
+    public required int DaysBetween { get; init; }
+
+    public required int RepeatDays { get; init; }
+
+    public required int FoodStolen { get; init; }
+
+    /// <summary>Estresse menos quarenta vezes a confiança; a partir daqui alguém rouba.</summary>
+    public required int ThiefFrom { get; init; }
+
+    public required int PunishedTrust { get; init; }
+
+    public required int ForgivenTrust { get; init; }
+
+    public required int SharedFoodPerPerson { get; init; }
+
+    /// <summary>Árvores já ralas para o dilema da mata, em porcentagem.</summary>
+    public required int ForestCutPercent { get; init; }
+
+    public required int ForestDays { get; init; }
+
+    public required int ForestTrust { get; init; }
+
+    public required int SpareWoodPercent { get; init; }
+
+    public required int CutWoodPercent { get; init; }
+
+    public required int RhythmDays { get; init; }
+
+    public required int PushWorkPercent { get; init; }
+
+    /// <summary>Mudança na confiança de todos; o que não está aqui não muda.</summary>
+    public required IReadOnlyDictionary<DilemmaChoice, int> TrustChange { get; init; }
+}
+
+/// <summary>Tochas: luz contra os lobos em volta do assentamento.</summary>
+public sealed record TorchRule
+{
+    public required int Max { get; init; }
+
+    public required int Radius { get; init; }
+
+    /// <summary>Tochas acesas para as noites serem seguras.</summary>
+    public required int SafeFrom { get; init; }
 }
 
 /// <summary>Lobos à noite e a fogueira que os afasta.</summary>
@@ -558,6 +697,9 @@ public sealed record VisitRule
     /// <summary>Com tantos moradores, ninguém mais quer ficar.</summary>
     public required int MaxPeople { get; init; }
 
+    /// <summary>Com até este número de moradores, o lugar atrai quem quer ajudar.</summary>
+    public required int FewPeopleUpTo { get; init; }
+
     /// <summary>Soma das causas a partir da qual o visitante pede para ficar.</summary>
     public required int StayFrom { get; init; }
 
@@ -599,4 +741,88 @@ public sealed record TrailRule
 
     /// <summary>Células de trilha até o grupo comentar a novidade.</summary>
     public required int NoticedFrom { get; init; }
+}
+
+/// <summary>Desgaste das construções, de 100 a 0, e variedade da comida.</summary>
+public sealed record UpkeepRule
+{
+    /// <summary>Dia em que o tempo passa a gastar as construções.</summary>
+    public required int StartDay { get; init; }
+
+    /// <summary>Desgaste mínimo por dia; o máximo é quase o dobro.</summary>
+    public required int WearPerDay { get; init; }
+
+    /// <summary>Desgaste a mais por hora de chuva ou neve.</summary>
+    public required int WearPerWetHour { get; init; }
+
+    public required int RepairBelow { get; init; }
+
+    /// <summary>Abaixo disto o telhado tem goteira, e a cerca cai.</summary>
+    public required int LeaksBelow { get; init; }
+
+    public required int WoodCost { get; init; }
+
+    public required int RepairMinutes { get; init; }
+
+    /// <summary>Dia em que a variedade da comida passa a contar no humor.</summary>
+    public required int VarietyDay { get; init; }
+
+    /// <summary>Por quantos dias um tipo de comida ainda é lembrado.</summary>
+    public required int VarietyDays { get; init; }
+
+    /// <summary>Tipos de comida que alegram.</summary>
+    public required int VariedFrom { get; init; }
+}
+
+/// <summary>O que vale para todos os bichos de criação.</summary>
+public sealed record HusbandryRule
+{
+    /// <summary>Fôlego gasto por minuto com eles.</summary>
+    public required int Effort { get; init; }
+
+    /// <summary>Chance de a cerca inteira segurar um lobo.</summary>
+    public required int FenceHoldsPercent { get; init; }
+}
+
+/// <summary>Uma espécie de criação.</summary>
+public sealed record LivestockRule
+{
+    public required int StartDay { get; init; }
+
+    public required BuildingKind Pen { get; init; }
+
+    /// <summary>Espécie do mato de onde ela vem, se houver.</summary>
+    public AnimalKind? Wild { get; init; }
+
+    public required int Capacity { get; init; }
+
+    public required int CaptureMinutes { get; init; }
+
+    public required int CapturePercent { get; init; }
+
+    public required int TendMinutes { get; init; }
+
+    /// <summary>Décimos de comida por bicho a cada dia.</summary>
+    public required int FeedTenths { get; init; }
+
+    /// <summary>No inverno não há pasto.</summary>
+    public required int WinterFeedPercent { get; init; }
+
+    /// <summary>Dias sem trato até um deles fugir.</summary>
+    public required int HungryDays { get; init; }
+
+    public required int GrowDays { get; init; }
+
+    public required int BirthPercent { get; init; }
+
+    /// <summary>Chance de cada adulto botar um ovo por dia.</summary>
+    public int EggsPercent { get; init; }
+
+    public int WinterEggsPercent { get; init; }
+
+    public required int SlaughterMinutes { get; init; }
+
+    public required int Meat { get; init; }
+
+    public int Hides { get; init; }
 }

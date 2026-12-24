@@ -1,0 +1,106 @@
+using NovosHorizontes.Domain.World;
+
+namespace NovosHorizontes.Domain.Survival;
+
+/// <summary>Tipos de fato da crônica. A ordem entra no arquivo salvo: tipos novos vão para o fim.</summary>
+public enum ChronicleKind
+{
+    Arrival,
+    SettlementFounded,
+    Joined,
+    Left,
+    Died,
+    Friends,
+    Couple,
+    Rivals,
+
+    /// <summary>A primeira construção de um tipo.</summary>
+    FirstBuilding,
+
+    /// <summary>Uma escolha do jogador em um dilema.</summary>
+    Choice,
+    PromiseMade,
+    PromiseKept,
+    PromiseBroken,
+    PromiseRefused,
+    WinterEndured,
+
+    /// <summary>O primeiro bicho de uma espécie no cercado.</summary>
+    FirstTamed,
+    Theft,
+    Feast,
+    Milestone,
+}
+
+/// <summary>
+/// Um fato que a crônica guarda para sempre. Só tem identificadores e o momento; a frase é escrita na hora de mostrar.
+/// </summary>
+public sealed record ChronicleEntry(
+    int Id,
+    ChronicleKind Kind,
+    long Minute,
+    int? PersonId = null,
+    int? OtherId = null,
+    GridPosition? Place = null,
+    BuildingKind? Building = null,
+    AnimalKind? Animal = null,
+    NeedKind? Cause = null,
+    DilemmaChoice? Choice = null,
+    PromiseKind? Promise = null,
+    MilestoneKind? Milestone = null)
+{
+    public bool Involves(int personId) => PersonId == personId || OtherId == personId;
+}
+
+/// <summary>O que um morador guarda de um fato. A mesma ocorrência pesa diferente para cada um.</summary>
+public sealed record Memory(ChronicleEntry Entry, int Weight, bool IsLasting);
+
+/// <summary>Metas longas, que mostram o assentamento criando raízes.</summary>
+public enum MilestoneKind
+{
+    FirstWinter,
+    FirstCouple,
+
+    /// <summary>Galinhas e porcos criados ao mesmo tempo.</summary>
+    Herds,
+
+    /// <summary>Tochas acesas em volta das casas.</summary>
+    SafeNights,
+    WordKept,
+    Trusted,
+    FullHouse,
+}
+
+public enum PromiseKind
+{
+    /// <summary>Encher o estoque de comida.</summary>
+    FoodStore,
+
+    /// <summary>Consertar tudo o que está gasto.</summary>
+    Repairs,
+
+    /// <summary>Vestir todos antes do inverno.</summary>
+    Coats,
+
+    /// <summary>Uma roda de conversa.</summary>
+    Circle,
+
+    /// <summary>Luz perto dos bichos, contra os lobos.</summary>
+    Torches,
+
+    /// <summary>Uma festa na roda.</summary>
+    Feast,
+}
+
+public enum PromiseState
+{
+    /// <summary>O pedido espera a resposta do jogador.</summary>
+    Asked,
+    Open,
+    Kept,
+    Broken,
+    Refused,
+}
+
+/// <summary>Um pedido de um morador e o que o fundador respondeu. Vale até o fim do último dia.</summary>
+public sealed record Promise(PromiseKind Kind, int PersonId, int Target, int LastDay, PromiseState State, long Minute);

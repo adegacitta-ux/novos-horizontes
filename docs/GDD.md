@@ -77,6 +77,11 @@ Empresas surgem das necessidades da cidade: famílias se dedicam a atender uma d
 
 Empresas têm proprietários, sócios, trabalhadores, instalações, estoque, receitas, custos, dívidas e reputação. No jogo completo: fundação, investimento, sociedade, expansão, aquisição, fusão, falência, recuperação, sucessão e concorrência. Separar empresa de seus proprietários para permitir continuidade e mudança de controle.
 
+As empresas são semiautônomas: cuidam da própria operação e ganham independência conforme a sociedade se desenvolve. O jogador influencia o ambiente e pode ver por que cada decisão importante foi tomada.
+
+### Dinheiro e bancos
+O dinheiro surge com a economia, no Marco 3, primeiro em moedas. Depois vêm os depósitos e, mais tarde, os pagamentos digitais. Bancos privados nascem da iniciativa de moradores, e o governo pode criar bancos públicos. Eles decidem suas operações; o jogador influencia por leis, impostos e políticas. Os detalhes estão no [ECONOMY](ECONOMY.md).
+
 ## 7. Ciência e tecnologia
 Tecnologia responde a necessidades ou oportunidades. O desenvolvimento exige:
 1. Problema/oportunidade identificável.
@@ -121,8 +126,24 @@ Recursos renováveis e não renováveis, água, fertilidade, biodiversidade, cli
 ### Clima, estações e noite
 O clima e o ciclo de dia e noite afetam a sobrevivência. O grupo precisa se proteger da chuva e do inverno. As estações mudam a oferta: em algumas há poucas frutas e menos peixes. À noite, animais podem ameaçar o grupo no início da partida. Com a sociedade formada eles já não atacam, mas a cidade precisa pensar em como controlar as ameaças. Em uma fase avançada, ligada à pesquisa, isso pode incluir veterinários, zoológicos e redirecionamento dos animais.
 
-## 11. Interface
+## 11. O jogo registra a própria história
+Direção proposta pelo Ronan: os acontecimentos históricos, a memória das famílias e, mais tarde, um jornal da cidade fazem parte central da experiência, para o jogador acompanhar a civilização ao longo de gerações. Tudo o que se conta vem de fatos da simulação, nunca de textos aleatórios. Começa pequeno, com uma crônica do assentamento; o jornal chega com a economia, no Marco 3.
+
+### Memória dos moradores
+Cada morador guarda só o que foi importante para ele, e isso pesa na biografia, nas relações e nas decisões. O mesmo acontecimento pode deixar lembranças diferentes: na mesma enchente, um perde a casa e outro, um parente. As regras estão no [SOCIETY](SOCIETY.md).
+
+### Crônica, confiança e promessas (Marco 2)
+O botão Crônica conta a história do assentamento por dia e mostra sete metas longas. O jogador pode acompanhar moradores: o nome aparece no mapa, e o que acontece com eles fica em destaque. O painel de cada um mostra o que a pessoa não esquece.
+
+Cada morador tem uma confiança no fundador, que vem do bem-estar, das escolhas e da palavra cumprida. De tempos em tempos alguém pede uma promessa com prazo: comida guardada, consertos, roupas, roda de conversa, tochas ou uma festa. Quem desconfia deixa de seguir as prioridades, e quem está tenso e desconfiado pode roubar comida.
+
+### Jornal
+Sai em edições periódicas, com os acontecimentos mais importantes do período. Cada notícia corresponde a um fato, não se repete e leva à pessoa, à empresa ou ao lugar de que fala. Previsão nunca aparece como fato, e as edições antigas continuam disponíveis.
+
+A explorar: seções de sociedade, economia, ciência, governo e ambiente; edições de retrospectiva; um arquivo histórico da cidade, com as primeiras empresas, as famílias fundadoras e as crises; imprensa independente, com interesses próprios.
+
+## 12. Interface
 Painéis de população/famílias, produção/estoques, economia/empresas, saúde/saneamento, educação/pesquisa, infraestrutura/serviços, políticas/orçamento e comércio/diplomacia. Métricas devem explicar origem e tendência; alertas indicam causa, gravidade e respostas possíveis.
 
-## 12. Questões abertas
+## 13. Questões abertas
 Época inicial; regras da sucessão (escolha do herdeiro, falta de herdeiro, morte precoce do fundador); mapas procedurais ou manuais; combate; modo campanha ou sandbox; classificação etária.

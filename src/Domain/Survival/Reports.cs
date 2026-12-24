@@ -75,6 +75,39 @@ public enum EventKind
 
     /// <summary>Um morador foi embora; <c>OtherId</c> é o par que ele seguiu, se for o caso.</summary>
     ResidentLeft,
+
+    /// <summary>O tempo passa a gastar telhados e cercas.</summary>
+    UpkeepLearned,
+
+    /// <summary>Uma construção ficou tão gasta que falha.</summary>
+    BuildingWorn,
+
+    /// <summary>Galinhas soltas apareceram na ilha.</summary>
+    HensSighted,
+    AnimalPenned,
+    AnimalBorn,
+
+    /// <summary>Um bicho fugiu; a quantidade 1 quer dizer que foi pela cerca caída, e 0, por falta de trato.</summary>
+    AnimalEscaped,
+    AnimalSlaughtered,
+    WolfTookAnimal,
+
+    /// <summary>A confiança no fundador passa a contar.</summary>
+    TrustLearned,
+
+    /// <summary>Alguém pegou comida escondido; a causa diz o que pesava.</summary>
+    FoodStolen,
+    FeastHeld,
+
+    /// <summary>O fundador deu a palavra; a quantidade é o último dia do prazo.</summary>
+    PromiseMade,
+    PromiseKept,
+    PromiseBroken,
+    PromiseRefused,
+    MilestoneReached,
+
+    /// <summary>Faltou madeira para acender as tochas.</summary>
+    TorchesOut,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -93,7 +126,9 @@ public sealed record GameEvent(
     BondKind? Bond = null,
     int? OtherId = null,
     MoodCause? Mood = null,
-    VisitCause? Visit = null);
+    VisitCause? Visit = null,
+    PromiseKind? Promise = null,
+    MilestoneKind? Milestone = null);
 
 public enum AlertKind
 {
@@ -127,6 +162,15 @@ public enum AlertKind
 
     /// <summary>Alguém vai embora no próximo barco, se nada melhorar.</summary>
     PersonLeaving,
+
+    /// <summary>Construções tão gastas que falham; a causa diz o que resolver.</summary>
+    BuildingsWorn,
+
+    /// <summary>Bichos sem trato hoje; a causa diz o que resolver.</summary>
+    AnimalsUntended,
+
+    /// <summary>Uma promessa em aberto, com o andamento e o último dia.</summary>
+    PromiseOpen,
 }
 
 /// <summary>Por que um estoque está acabando.</summary>
@@ -155,7 +199,10 @@ public sealed record Alert(
     ToolKind? Tool = null,
     int Target = 0,
     ShortageCause? Cause = null,
-    MoodCause? Mood = null)
+    MoodCause? Mood = null,
+    BuildingKind? Building = null,
+    PromiseKind? Promise = null,
+    int LastDay = 0)
 {
     public bool IsCritical => Kind is AlertKind.PersonInDanger or AlertKind.OutOfStock;
 }
@@ -169,6 +216,9 @@ public enum CommandResult
 
     /// <summary>Os bancos precisam de chão livre nos quatro lados da mesa.</summary>
     NeedsRoom,
+
+    /// <summary>O cercado precisa de chão livre diante da porteira.</summary>
+    NeedsGate,
     NotEnoughWood,
     NotEnoughStone,
     NotEnoughFood,
@@ -181,6 +231,19 @@ public enum CommandResult
     Unreachable,
     NothingToDo,
     AlreadyBuilt,
+
+    /// <summary>Falta um cercado com lugar para o bicho.</summary>
+    NeedsPen,
+
+    /// <summary>A festa acontece na roda de conversa.</summary>
+    NeedsCircle,
+
+    /// <summary>Já é noite.</summary>
+    TooLate,
+
+    /// <summary>Não há bicho nenhum para criar por perto.</summary>
+    NoAnimals,
+    AlreadyTended,
     NotYours,
 
     /// <summary>No assentamento, cada um escolhe o próprio trabalho.</summary>

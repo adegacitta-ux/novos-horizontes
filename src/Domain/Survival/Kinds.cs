@@ -9,6 +9,15 @@ public enum ResourceKind
     Hide,
 }
 
+/// <summary>De onde vem a comida; comer de tudo um pouco alegra.</summary>
+public enum FoodSource
+{
+    Fruit,
+    Fish,
+    Meat,
+    Eggs,
+}
+
 public enum NeedKind
 {
     Water,
@@ -37,6 +46,14 @@ public enum NodeKind
     FishSpot,
 }
 
+/// <summary>O que o grupo descobriu antes da hora, por ter enchido o estoque no primeiro dia.</summary>
+public enum HeadStart
+{
+    None,
+    Food,
+    Storehouse,
+}
+
 public enum BuildingKind
 {
     /// <summary>Barraca de uma pessoa.</summary>
@@ -50,6 +67,15 @@ public enum BuildingKind
 
     /// <summary>Roda de conversa: bancos onde o grupo descansa a cabeça.</summary>
     Benches,
+
+    /// <summary>Galinheiro cercado.</summary>
+    HenHouse,
+
+    /// <summary>Chiqueiro cercado.</summary>
+    PigPen,
+
+    /// <summary>Tocha: um ponto de luz que mantém os lobos longe à noite.</summary>
+    Torch,
 }
 
 /// <summary>Tarefa que o jogador dá a um habitante; ele escolhe sozinho onde cumpri-la.</summary>
@@ -63,6 +89,9 @@ public enum Assignment
     Stone,
     Fish,
     Hunt,
+
+    /// <summary>Tratar dos bichos, pegar os soltos e abater os que sobram.</summary>
+    Tend,
 }
 
 public enum OrderKind
@@ -74,6 +103,10 @@ public enum OrderKind
     Rest,
     Craft,
     Hunt,
+    Repair,
+    Tend,
+    Capture,
+    Slaughter,
 }
 
 /// <summary>Ação em andamento. <paramref name="TargetId"/> é a fonte, a construção, a fabricação ou o animal, conforme o tipo.

@@ -13,6 +13,18 @@ public enum DilemmaKind
 
     /// <summary>Um visitante quer morar aqui.</summary>
     NewResident,
+
+    /// <summary>Alguém pegou comida escondido.</summary>
+    Theft,
+
+    /// <summary>A mata perto do assentamento está acabando.</summary>
+    Forest,
+
+    /// <summary>Apertar o ritmo antes do inverno ou manter as folgas.</summary>
+    Rhythm,
+
+    /// <summary>Um morador pede uma promessa ao fundador.</summary>
+    Request,
 }
 
 public enum DilemmaChoice
@@ -24,6 +36,15 @@ public enum DilemmaChoice
     Refuse,
     AcceptVisitor,
     DeclineVisitor,
+    Punish,
+    Forgive,
+    OpenStore,
+    SpareForest,
+    CutForest,
+    PushHarder,
+    KeepRest,
+    MakePromise,
+    DeclinePromise,
 }
 
 /// <summary>Uma escolha do jogador. Fica guardada para as pessoas se lembrarem dela.</summary>
@@ -52,6 +73,10 @@ public sealed partial class Colony
     {
         DilemmaKind.WinterFood => [DilemmaChoice.Ration, DilemmaChoice.EatWell],
         DilemmaKind.NewResident => [DilemmaChoice.AcceptVisitor, DilemmaChoice.DeclineVisitor],
+        DilemmaKind.Theft => [DilemmaChoice.Punish, DilemmaChoice.Forgive, DilemmaChoice.OpenStore],
+        DilemmaKind.Forest => [DilemmaChoice.SpareForest, DilemmaChoice.CutForest],
+        DilemmaKind.Rhythm => [DilemmaChoice.PushHarder, DilemmaChoice.KeepRest],
+        DilemmaKind.Request => [DilemmaChoice.MakePromise, DilemmaChoice.DeclinePromise],
         _ => [DilemmaChoice.Welcome, DilemmaChoice.GiveFood, DilemmaChoice.Refuse],
     };
 
@@ -67,7 +92,13 @@ public sealed partial class Colony
             return CommandResult.InvalidTarget;
         }
 
-        return choice == DilemmaChoice.GiveFood && _stock[ResourceKind.Food] < Rules.Dilemmas.FoodGift
+        var cost = choice switch
+        {
+            DilemmaChoice.GiveFood => Rules.Dilemmas.FoodGift,
+            DilemmaChoice.OpenStore => SharedFoodCost,
+            _ => 0,
+        };
+        return _stock[ResourceKind.Food] < cost
             ? CommandResult.NotEnoughFood
             : CommandResult.Ok;
     }
@@ -88,6 +119,13 @@ public sealed partial class Colony
             return result;
         }
 
+        if (Request is { } request && PendingDilemma == DilemmaKind.Request)
+        {
+            PendingDilemma = null;
+            Settle(request, choice == DilemmaChoice.MakePromise ? PromiseState.Open : PromiseState.Refused);
+            return result;
+        }
+
         _decisions.Add(new Decision(PendingDilemma!.Value, choice, Time.TotalMinutes));
         PendingDilemma = null;
         Report(new GameEvent(EventKind.DecisionMade, Time.TotalMinutes, Choice: choice));
@@ -98,6 +136,10 @@ public sealed partial class Colony
         else if (choice == DilemmaChoice.Welcome)
         {
             WelcomeCastaways();
+        }
+        else
+        {
+            ApplyCommunityChoice(choice);
         }
 
         return CommandResult.Ok;
@@ -120,6 +162,10 @@ public sealed partial class Colony
         {
             PendingDilemma = DilemmaKind.Castaways;
         }
+        else
+        {
+            RaiseCommunityDilemmas();
+        }
 
         bool WasDecided(DilemmaKind kind) => _decisions.Exists(d => d.Dilemma == kind);
     }
@@ -135,6 +181,7 @@ public sealed partial class Colony
             person.Needs[NeedKind.Food] = new Need(Rules.Dilemmas.CastawayFood, 0);
             person.SetOrder(new Order(OrderKind.Move, Camp));
             _people.Add(person);
+            Remember(new GameEvent(EventKind.VisitorJoined, Time.TotalMinutes, person.Id));
         }
     }
 }

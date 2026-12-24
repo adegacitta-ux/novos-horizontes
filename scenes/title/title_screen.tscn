@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Presentation/Title/TitleScreen.cs" id="1"]
+[ext_resource type="Shader" path="res://assets/shaders/dawn.gdshader" id="2"]
+[ext_resource type="Shader" path="res://assets/shaders/reflection.gdshader" id="3"]
+[ext_resource type="Shader" path="res://assets/shaders/title_veil.gdshader" id="4"]
+[ext_resource type="Texture2D" path="res://assets/title/island.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/title/boat.png" id="6"]
+
+[sub_resource type="ShaderMaterial" id="sky"]
+shader = ExtResource("2")
+
+[sub_resource type="ShaderMaterial" id="island"]
+shader = ExtResource("3")
+shader_parameter/strength = 0.55
+
+[sub_resource type="ShaderMaterial" id="boat"]
+shader = ExtResource("3")
+shader_parameter/strength = 0.6
+
+[sub_resource type="ShaderMaterial" id="veil"]
+shader = ExtResource("4")
+
+[node name="Title" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Sky" type="ColorRect" parent="."]
+material = SubResource("sky")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="IslandReflection" type="TextureRect" parent="."]
+texture_filter = 4
+material = SubResource("island")
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+
+[node name="Island" type="TextureRect" parent="."]
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+
+[node name="Gulls" type="Control" parent="."]
+mouse_filter = 2
+
+[node name="BoatReflection" type="TextureRect" parent="."]
+texture_filter = 4
+material = SubResource("boat")
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+
+[node name="Boat" type="TextureRect" parent="."]
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+
+[node name="Veil" type="ColorRect" parent="."]
+material = SubResource("veil")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

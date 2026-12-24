@@ -37,6 +37,8 @@ public sealed record ColonySnapshot
 
     public int NextAnimalId { get; init; } = 1;
 
+    public HeadStart HeadStart { get; init; }
+
     public int FireFuel { get; init; }
 
     public DilemmaKind? PendingDilemma { get; init; }
@@ -63,6 +65,19 @@ public sealed record ColonySnapshot
     public IReadOnlyList<TrailCell> Ground { get; init; } = [];
 
     public bool IsFirstTrailKnown { get; init; }
+
+    public bool IsLivestockKnown { get; init; }
+
+    public IReadOnlyDictionary<FoodSource, int> FoodDays { get; init; } = new Dictionary<FoodSource, int>();
+
+    /// <summary>Nulo em saves anteriores à crônica: ela é recontada pelo que ficou registrado.</summary>
+    public IReadOnlyList<ChronicleEntry>? Chronicle { get; init; }
+
+    public IReadOnlyList<Promise> Promises { get; init; } = [];
+
+    public IReadOnlyList<int> Followed { get; init; } = [];
+
+    public int? ThiefId { get; init; }
 
     public required IReadOnlyList<GameEvent> Events { get; init; }
 }
@@ -115,6 +130,10 @@ public sealed record PersonSnapshot
 
     public long? DepartedAt { get; init; }
 
+    public int Trust { get; init; } = Person.DefaultTrust;
+
+    public long? PunishedAt { get; init; }
+
     public Assignment Assignment { get; init; }
 
     public WorkChoice? Choice { get; init; }
@@ -139,11 +158,12 @@ public sealed record ToolSnapshot(int Id, ToolKind Kind, int UsesLeft, int? Hold
 
 public sealed record AnimalSnapshot(
     int Id, AnimalKind Kind, GridPosition Home, GridPosition Position, GridPosition? StepTarget = null,
-    int StepElapsed = 0, GridPosition? FleeTarget = null, bool IsLeaving = false);
+    int StepElapsed = 0, GridPosition? FleeTarget = null, bool IsLeaving = false, int? PenId = null, int? LeaderId = null, int BornDay = 0);
 
 public sealed record CraftJobSnapshot(int Id, ToolKind Kind, int WorkDone);
 
 public sealed record NodeSnapshot(int Id, NodeKind Kind, GridPosition Position, int Amount, int RegrowProgress);
 
 public sealed record BuildingSnapshot(
-    int Id, BuildingKind Kind, GridPosition Position, int WorkDone, bool IsComplete, int? OwnerId = null);
+    int Id, BuildingKind Kind, GridPosition Position, int WorkDone, bool IsComplete, int? OwnerId = null, int Condition = 100,
+    int TendedDay = 0, int Eggs = 0);

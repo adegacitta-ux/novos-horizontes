@@ -40,6 +40,7 @@ public sealed partial class Colony
             Report(new GameEvent(EventKind.WolvesAnnounced, Time.TotalMinutes));
         }
 
+        LightTorches();
         FeedFire();
         if (Time.Hour == Rules.Wolves.ArrivalHour && Time.Minute == 0 && DoWolvesCome())
         {
@@ -130,6 +131,17 @@ public sealed partial class Colony
                 wolf.IsLeaving = !StepTowards(wolf, p => p.DistanceTo(victim.Position) <= 1);
             }
         }
+        else if (ExposedPen(wolf) is { } pen)
+        {
+            if (DistanceTo(pen, wolf.Position) <= 1)
+            {
+                Raid(wolf, pen);
+            }
+            else
+            {
+                wolf.IsLeaving = !StepTowards(wolf, p => DistanceTo(pen, p) <= 1);
+            }
+        }
         else if (!IsFireLit && _stock[ResourceKind.Food] > 0)
         {
             if (wolf.Position.DistanceTo(StoragePosition) <= 1)
@@ -166,7 +178,8 @@ public sealed partial class Colony
         }
     }
 
-    private bool IsProtected(GridPosition cell) => IsFireLit && cell.DistanceTo(Camp) <= Rules.Wolves.FireRadius;
+    private bool IsProtected(GridPosition cell) => (IsFireLit && cell.DistanceTo(Camp) <= Rules.Wolves.FireRadius)
+        || _buildings.Exists(b => cell.DistanceTo(b.Position) <= Rules.Torches.Radius && IsTorchLit(b));
 
     private void Attack(Animal wolf, Person victim)
     {

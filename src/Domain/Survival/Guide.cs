@@ -31,6 +31,19 @@ public enum ObjectiveKind
     WoodForBenches,
     PlaceBenches,
     FinishBenches,
+    WoodForHenHouse,
+    PlaceHenHouse,
+    FinishHenHouse,
+    WoodForPigPen,
+    PlacePigPen,
+    FinishPigPen,
+
+    WoodForTorch,
+    PlaceTorch,
+    FinishTorch,
+
+    /// <summary>Alguém cuida do que já está cheio enquanto falta madeira ou pedra.</summary>
+    ChangeTask,
 }
 
 /// <summary>Próximo passo sugerido, com o andamento quando ele é uma quantidade.</summary>
@@ -43,7 +56,10 @@ public sealed record Objective(ObjectiveKind Kind, int Progress = 0, int Target 
 public static class Guide
 {
     /// <summary>Nulo quando não há nada novo para ensinar.</summary>
-    public static Objective? Next(Colony colony)
+    public static Objective? Next(Colony colony) =>
+        NextStep(colony) ?? (colony.CountToReassign() is > 0 and var count ? new Objective(ObjectiveKind.ChangeTask, 0, count) : null);
+
+    private static Objective? NextStep(Colony colony)
     {
         if (colony.IsOver)
         {
@@ -91,6 +107,31 @@ public static class Guide
             return ForBuilding(
                 colony, BuildingKind.Benches, benches,
                 ObjectiveKind.WoodForBenches, ObjectiveKind.PlaceBenches, ObjectiveKind.FinishBenches);
+        }
+
+        var henHouse = colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.HenHouse);
+        if (colony.IsAvailable(BuildingKind.HenHouse) && henHouse is not { IsComplete: true })
+        {
+            return ForBuilding(
+                colony, BuildingKind.HenHouse, henHouse,
+                ObjectiveKind.WoodForHenHouse, ObjectiveKind.PlaceHenHouse, ObjectiveKind.FinishHenHouse);
+        }
+
+        var pigPen = colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.PigPen);
+        if (colony.IsAvailable(BuildingKind.PigPen) && pigPen is not { IsComplete: true })
+        {
+            return ForBuilding(
+                colony, BuildingKind.PigPen, pigPen,
+                ObjectiveKind.WoodForPigPen, ObjectiveKind.PlacePigPen, ObjectiveKind.FinishPigPen);
+        }
+
+        var torch = colony.Buildings.FirstOrDefault(b => b is { Kind: BuildingKind.Torch, IsComplete: false });
+        if (torch is not null || (colony.IsAvailable(BuildingKind.Torch) && colony.ExposedPens > 0
+            && colony.Buildings.Count(b => b.Kind == BuildingKind.Torch) < colony.LimitOf(BuildingKind.Torch)))
+        {
+            return ForBuilding(
+                colony, BuildingKind.Torch, torch,
+                ObjectiveKind.WoodForTorch, ObjectiveKind.PlaceTorch, ObjectiveKind.FinishTorch);
         }
 
         if (!colony.IsSettlement && colony.AreWolvesKnown && !colony.IsNight && colony.Stock[ResourceKind.Wood] < colony.FirewoodPerNight)

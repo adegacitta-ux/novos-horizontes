@@ -40,6 +40,13 @@ public partial class CameraController : Camera2D
         MoveTo(target);
     }
 
+    /// <summary>Mostra um lugar e fica nele até o fundador andar.</summary>
+    public void ShowPlace(Vector2 target)
+    {
+        _isDetached = true;
+        MoveTo(target);
+    }
+
     /// <summary>Volta a seguir o alvo depois de um arraste.</summary>
     public void Recenter() => _isDetached = false;
 

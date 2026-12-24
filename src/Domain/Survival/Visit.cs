@@ -31,6 +31,9 @@ public enum VisitCause
 
     /// <summary>A própria pessoa gosta de viajar.</summary>
     LikesToTravel,
+
+    /// <summary>Resta tão pouca gente que cada mão faz diferença.</summary>
+    FewPeople,
 }
 
 /// <summary>Peso de uma causa na vontade de ficar: positivo atrai, negativo afasta.</summary>
