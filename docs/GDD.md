@@ -44,6 +44,8 @@ Famílias crescem, mudam de residência, transmitem patrimônio e mantêm empres
 Usar atualização por eventos, períodos e níveis de detalhe. Pessoas próximas ou relevantes podem ter maior detalhe; grupos distantes podem ser agregados.
 
 ## 6. Empresas e economia
+Empresas surgem das necessidades da cidade: famílias se dedicam a atender uma demanda, como madeira, e desenvolvem seu comércio e sua indústria.
+
 Empresas têm proprietários, sócios, trabalhadores, instalações, estoque, receitas, custos, dívidas e reputação. No jogo completo: fundação, investimento, sociedade, expansão, aquisição, fusão, falência, recuperação, sucessão e concorrência. Separar empresa de seus proprietários para permitir continuidade e mudança de controle.
 
 ## 7. Ciência e tecnologia
@@ -63,6 +65,8 @@ Captação e armazenamento de água; distribuição; drenagem e coleta de efluen
 Outras áreas: agricultura, energia, materiais, construção, medicina, transporte, comunicação, indústria e ambiente.
 
 ## 8. Governo e políticas
+Os impostos surgem quando a sociedade cresce e precisa pagar educação, saneamento básico e saúde.
+
 Políticas tributárias, comerciais, educacionais, sanitárias, habitacionais, trabalhistas, ambientais e de segurança terão custos, efeitos e reações. Não existe opção universalmente perfeita: resultados dependem do contexto.
 
 ## 9. Diplomacia

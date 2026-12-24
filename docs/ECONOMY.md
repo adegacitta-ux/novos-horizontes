@@ -16,6 +16,12 @@ Cada recurso define unidade, armazenamento, origem, usos, perecibilidade e requi
 ## Empresas
 Fundação, investimento, contratação, produção, venda, expansão, dívida, falência, fusão e aquisição. Sócios possuem participações explícitas. Propriedade é separada da gestão diária.
 
+### Origem das empresas: demanda e famílias
+A economia nasce das necessidades da cidade. Quando falta algo, por exemplo madeira, algumas famílias passam a se dedicar a atender essa demanda. Com o tempo, a atividade pode virar comércio e depois indústria.
+
+## Impostos e serviços públicos
+A cidade começa sem impostos. Em determinado momento do crescimento, a sociedade precisa recolhê-los para pagar educação, saneamento básico e saúde.
+
 ## Comércio externo
 Outras cidades possuem oferta, procura, preços, capacidade produtiva e necessidades. Começar com contratos abstratos e rotas simples; depois adicionar risco logístico, tarifas, acordos e concorrência.
 
