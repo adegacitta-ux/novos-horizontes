@@ -1,0 +1,56 @@
+config_version=5
+
+[application]
+
+config/name="Novos Horizontes"
+config/version="0.0.1"
+run/main_scene="res://scenes/main/main.tscn"
+config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[dotnet]
+
+project/assembly_name="NovosHorizontes"
+
+[input]
+
+camera_left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":65), Object(InputEventKey,"device":-1,"physical_keycode":4194319)]
+}
+camera_right={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":68), Object(InputEventKey,"device":-1,"physical_keycode":4194321)]
+}
+camera_up={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":87), Object(InputEventKey,"device":-1,"physical_keycode":4194320)]
+}
+camera_down={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":83), Object(InputEventKey,"device":-1,"physical_keycode":4194322)]
+}
+camera_drag={
+"deadzone": 0.5,
+"events": [Object(InputEventMouseButton,"device":-1,"button_index":3)]
+}
+camera_zoom_in={
+"deadzone": 0.5,
+"events": [Object(InputEventMouseButton,"device":-1,"button_index":4), Object(InputEventKey,"device":-1,"physical_keycode":61), Object(InputEventKey,"device":-1,"physical_keycode":4194437)]
+}
+camera_zoom_out={
+"deadzone": 0.5,
+"events": [Object(InputEventMouseButton,"device":-1,"button_index":5), Object(InputEventKey,"device":-1,"physical_keycode":45), Object(InputEventKey,"device":-1,"physical_keycode":4194435)]
+}
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.16, 0.36, 0.5, 1)

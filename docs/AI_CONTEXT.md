@@ -6,8 +6,8 @@ NOVOS HORIZONTES é um simulador 2D isométrico para PC sobre sobrevivência, co
 ## Pilares
 Sociedade; Economia; Civilização; Ciência e Tecnologia; Diplomacia; Ambiente.
 
-## Stack proposta
-Godot 4.x .NET e C# para domínio/simulação. GDScript pode ser usado para cenas/integração quando fizer sentido. Validar versões e compatibilidade antes de iniciar.
+## Stack
+Godot 4.8 .NET e C# (.NET 10) para domínio/simulação. GDScript pode ser usado para cenas/integração quando fizer sentido.
 
 ## Regras obrigatórias
 1. Ler README.md, docs/GDD.md, docs/ARCHITECTURE.md e documentos do módulo antes de alterar arquitetura.
@@ -22,7 +22,7 @@ Godot 4.x .NET e C# para domínio/simulação. GDScript pode ser usado para cena
 10. Atualizar documentação após decisões aprovadas.
 
 ## Estado
-Este repositório começa com documentação de conceito/arquitetura. Não presumir código implementado.
+O Marco 0 está implementado: projeto Godot, domínio do mapa, mapa isométrico com câmera, testes e CI. Os demais sistemas existem apenas na documentação.
 
 ## Fluxo de trabalho
 Antes: resumir objetivo, identificar módulos/arquivos, propor plano e critérios de aceite, inspecionar estado real do repositório.
@@ -32,4 +32,4 @@ Depois: implementar escopo combinado, executar testes/build, informar arquivos/d
 GitHub é fonte única da verdade. Cada agente trabalha em branch própria com tarefas e arquivos delimitados. Evitar editar o mesmo arquivo simultaneamente. Integrar por PR, revisão e testes. Um coordenador mantém decisões e roadmap.
 
 ## Pendências
-Época inicial; estilo artístico; controle direto do fundador; geração de mapas; tom/classificação; combate; campanha/sandbox.
+Época inicial; estilo artístico; geração de mapas; tom/classificação; combate; campanha/sandbox.
