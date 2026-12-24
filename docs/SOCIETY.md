@@ -27,8 +27,12 @@ Envelhecimento e ciclo de vida consistentes. Herança considera regras legais, p
 ## Empresas e propriedade
 Empresa é entidade separada dos proprietários. Participações societárias explícitas: uma pessoa pode ter participação em várias empresas e uma empresa pode ter vários sócios. Fusões, aquisições e falências preservam histórico.
 
-## Autonomia
-Habitantes tomam decisões dentro de objetivos e restrições. Registrar fatores principais: renda, necessidade, oportunidade, relação e política local.
+## Autonomia — diretriz aprovada
+Habitantes são agentes autônomos. Tomam decisões sobre trabalho, consumo, deslocamento, relações, formação familiar, mudança de residência e iniciativas pessoais dentro das regras e possibilidades do mundo. O jogador não precisa atribuir manualmente cada tarefa ou relação.
+
+Fatores de decisão incluem necessidades, renda, aptidões, educação, humor, saúde, relações, localização, segurança, oportunidades, preços, condições de trabalho e políticas locais. A implementação começa simples e ganha profundidade por marcos.
+
+O jogador influencia sem controlar tudo: pode criar políticas, oferecer incentivos, investir em infraestrutura, abrir oportunidades, alterar impostos e tomar decisões econômicas. A interface deve explicar os fatores principais por trás de decisões relevantes, para que autonomia não pareça aleatoriedade.
 
 ## Ideias a explorar
 Exemplos de direção, não requisitos fechados:
@@ -38,7 +42,12 @@ Exemplos de direção, não requisitos fechados:
 - **Papel do jogador:** o mundo age sozinho; ele influencia por políticas, incentivos, oportunidades e decisões econômicas, sem controlar cada relação ou empresa.
 - **História emergente:** o passado do mundo nasce das interações, e o jogador pode perder o poder que construiu.
 
+## Gerações e legado — diretriz aprovada
+A progressão entre gerações é uma característica central, não um detalhe cosmético. Crianças crescem, recebem educação, desenvolvem aptidões e escolhem trajetórias. Podem assumir patrimônio e empresas da família, mas também seguir outros caminhos, fundar negócios próprios ou mudar de classe e ocupação. Famílias acumulam história, patrimônio, reputação e vínculos ao longo do tempo.
+
+A sucessão deve permitir continuidade e mudança: empresas não desaparecem automaticamente com a morte do fundador; herdeiros podem assumir, dividir, vender ou perder participações conforme regras futuras. Decisões e acontecimentos relevantes podem repercutir nas gerações seguintes.
+
 ## MVP
-Implementar apenas identidade/idade simplificadas, necessidades básicas, humor simples, profissão/atribuição de trabalho, grupos domésticos mínimos quando necessários, crescimento populacional controlado e, no Marco 2, amizades, rivalidades e casais simples. Descendentes de toda a população, genealogia profunda, herança e dinastias ficam para fases posteriores.
+Implementar apenas identidade/idade simplificadas, necessidades básicas, humor simples, profissão/atribuição de trabalho, grupos domésticos mínimos quando necessários, crescimento populacional controlado e, no Marco 2, amizades, rivalidades e casais simples. Descendentes de toda a população, genealogia profunda, herança detalhada e dinastias completas ficam para fases posteriores. A família do fundador ganha a primeira sucessão simplificada no Marco 2B.
 
 Exceção: a família do fundador ganha uma sucessão simples no Marco 2B do roadmap, logo após o assentamento funcional.
