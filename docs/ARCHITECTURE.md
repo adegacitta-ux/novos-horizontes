@@ -75,6 +75,15 @@ O desgaste das construções e a variedade da comida ficam em `Colony.Upkeep.cs`
 
 `HasEnoughHands` e `HasRoomFor` limitam quantos vão atrás da mesma meta e da mesma fonte, para o grupo maior não correr todo para o mesmo arbusto.
 
+### Acontecimentos, memória e jornal
+Direção para os próximos marcos. Hoje `GameEvent` já registra tipo, minuto e envolvidos, mas `Colony.Events` guarda só os cem últimos: memória e história não podem depender dessa lista.
+
+- Um acontecimento relevante tem identificador permanente, tipo, data, participantes e, quando houver, lugar. Crônica, memória, jornal e histórico das empresas leem o mesmo fato, cada um à sua maneira, sem conhecer uns aos outros.
+- O fato existe mesmo que nenhuma notícia fale dele. Textos são montados a partir dos fatos, com modelos escritos e sem IA generativa.
+- Memórias pessoais são salvas à parte do registro geral.
+- Não registrar cada ação de cada pessoa: filtrar, agrupar repetições e usar totais. O estado atual continua sendo o que se salva; a partida não é reconstruída a partir dos acontecimentos.
+- Proposta para o dinheiro, no Marco 3: todo valor sai de uma conta e entra em outra (partidas dobradas), e a interface nunca altera um saldo diretamente.
+
 Os próximos sistemas autônomos seguem o mesmo desenho: poucos fatores que importam no contexto, frequência limitada e motivo registrado. O jogador muda as condições por comandos, sem ordens contínuas da interface.
 
 Crises precisam de causa reproduzível. Cada marco testa um cenário de pressão e também a recuperação.
