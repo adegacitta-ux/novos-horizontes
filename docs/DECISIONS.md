@@ -6,6 +6,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-24 | Os dilemas dos náufragos e da comida no inverno entram no Marco 1B; o do roubo espera haver famílias. O jogo guarda as respostas, e as reações das pessoas vêm com o humor, no Marco 2 | O GDD já separava o dilema do roubo |
 | 2026-12-24 | Os animais perigosos da noite são lobos. A fogueira acesa os mantém longe e queima madeira do estoque; barraca e lança também protegem. A mordida fere, mas não mata sozinha | Ameaça que se resolve com preparo, sem tirar a partida do jogador de surpresa |
 | 2026-12-24 | Os moradores poupam o último casal de cada espécie; só o fundador, por ordem do jogador, pode extingui-la | O risco de esgotar a caça fica na mão do jogador |
 | 2026-12-24 | A carne conta como comida, e a que não cabe no estoque estraga. A roupa de pele não se gasta | Simplificação do protótipo; o preparo da carne vem com a criação de animais |

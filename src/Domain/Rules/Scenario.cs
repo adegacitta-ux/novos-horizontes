@@ -23,6 +23,9 @@ public sealed record Scenario
     /// <summary>A primeira pessoa é o fundador.</summary>
     public required IReadOnlyList<ScenarioPerson> People { get; init; }
 
+    /// <summary>Náufragos que pedem abrigo mais tarde e chegam pela mesma praia.</summary>
+    public IReadOnlyList<ScenarioPerson> Castaways { get; init; } = [];
+
     /// <summary>Ferramentas que vieram no barco, já gastas.</summary>
     public required IReadOnlyList<ScenarioTool> Tools { get; init; }
 

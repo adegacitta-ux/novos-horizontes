@@ -31,6 +31,7 @@ public enum EventKind
     WolfScared,
     WolfStole,
     FireWentOut,
+    DecisionMade,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -44,7 +45,8 @@ public sealed record GameEvent(
     Season? Season = null,
     ToolKind? Tool = null,
     AnimalKind? Animal = null,
-    int Amount = 0);
+    int Amount = 0,
+    DilemmaChoice? Choice = null);
 
 public enum AlertKind
 {
@@ -82,6 +84,7 @@ public enum CommandResult
     InvalidPlace,
     NotEnoughWood,
     NotEnoughStone,
+    NotEnoughFood,
     NeedsWorkbench,
     NeedsTool,
     NeedsWeapon,

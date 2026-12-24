@@ -84,6 +84,8 @@ public partial class Main : Node
         SteerFounder();
         AdvanceTime(delta);
 
+        AskDilemma();
+
         _view.Refresh((float)_pendingMinutes, _speed == 0 ? 0 : delta);
         _camera.Follow(_view.PositionOf(_colony.Founder), delta);
         var night = NightAt(_colony.Time);
@@ -249,6 +251,27 @@ public partial class Main : Node
         {
             ShowGameOver();
         }
+    }
+
+    /// <summary>Para o tempo e mostra o dilema que espera uma escolha.</summary>
+    private void AskDilemma()
+    {
+        if (_colony.PendingDilemma is not { } dilemma || _hud.IsDialogOpen || _colony.IsOver)
+        {
+            return;
+        }
+
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        _hud.ShowDialog(
+            Texts.Describe(dilemma, _colony),
+            [.. Colony.ChoicesOf(dilemma)
+                .Where(c => _colony.CanDecide(c) == CommandResult.Ok)
+                .Select(c => (Texts.Name(c), (Action)(() =>
+                {
+                    Report(_colony.Decide(c));
+                    SetSpeed(speed);
+                })))]);
     }
 
     private void SteerFounder()

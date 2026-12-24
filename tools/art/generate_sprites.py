@@ -353,7 +353,7 @@ def tent(name, trim):
 
 
 def camp():
-    for index, trim in enumerate(("#e0a02f", "#3f82c4", "#c04f43", "#7f58b5")):
+    for index, trim in enumerate(("#e0a02f", "#3f82c4", "#c04f43", "#7f58b5", "#4d9a78", "#d9774a")):
         tent(f"tent_{index}", trim)
     for frame in range(3):
         s = Svg(32, 40, 16, 30)
@@ -757,6 +757,8 @@ def people():
         dict(skin="#e8b893", hair="#8e4a24", shirt="#3f82c4", pants="#4f5866", eyes="#2f6b46", long=True),
         dict(skin="#a56b45", hair="#2b211c", shirt="#c04f43", pants="#5d4d36", eyes="#2a1a12", beard=True),
         dict(skin="#f0c6a2", hair="#d9a441", shirt="#7f58b5", pants="#4d5945", eyes="#2f5f9a", long=True),
+        dict(skin="#c98d63", hair="#1f1a1c", shirt="#4d9a78", pants="#6b5a45", eyes="#2b1d14"),
+        dict(skin="#8f5a3a", hair="#3a2219", shirt="#d9774a", pants="#55506a", eyes="#22160f", long=True),
     ]
     # As mesmas pessoas com roupa de pele ficam nas linhas de baixo.
     looks += [dict(look, coat=True, shirt=look["shirt"]) for look in looks]

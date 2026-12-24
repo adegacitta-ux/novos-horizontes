@@ -65,7 +65,8 @@ public sealed partial class Colony
     public static Colony Start(GameRules rules, WorldMap map, Scenario scenario, int seed = 0)
     {
         var colony = new Colony(
-            rules, map, scenario.Id, scenario.Camp, new GameTime(scenario.StartHour * 60), seed);
+            rules, map, scenario.Id, scenario.Camp, new GameTime(scenario.StartHour * 60), seed)
+        { _scenario = scenario };
         if (scenario.People.Count == 0)
         {
             throw new FormatException("O cenário precisa de ao menos uma pessoa.");

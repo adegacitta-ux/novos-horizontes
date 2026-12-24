@@ -61,6 +61,8 @@ public sealed record GameRules
 
     public required WolfRule Wolves { get; init; }
 
+    public required DilemmaRule Dilemmas { get; init; }
+
     /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>
     public void Validate()
     {
@@ -282,6 +284,30 @@ public sealed record AnimalRule
 
     /// <summary>Saúde perdida por quem é ferido pelo animal.</summary>
     public int Bite { get; init; }
+}
+
+/// <summary>Quando os dilemas aparecem e o preço de cada opção.</summary>
+public sealed record DilemmaRule
+{
+    public required int Hour { get; init; }
+
+    public required int WinterFoodDay { get; init; }
+
+    public required int CastawaysDay { get; init; }
+
+    /// <summary>Fome no inverno de quem divide a comida, no lugar da porcentagem da estação.</summary>
+    public required int RationHungerPercent { get; init; }
+
+    /// <summary>Quanto o descanso rende para quem come pouco.</summary>
+    public required int RationRestPercent { get; init; }
+
+    /// <summary>Comida dada aos náufragos que seguem viagem.</summary>
+    public required int FoodGift { get; init; }
+
+    public required int CastawayHealth { get; init; }
+
+    /// <summary>Nível da fome com que os náufragos chegam.</summary>
+    public required int CastawayFood { get; init; }
 }
 
 /// <summary>Lobos à noite e a fogueira que os afasta.</summary>

@@ -28,6 +28,10 @@ public partial class GameHud : Control
     private readonly Label _toast = new() { HorizontalAlignment = HorizontalAlignment.Center };
     private readonly Label _cell = new() { Name = "CellInfo", HorizontalAlignment = HorizontalAlignment.Center };
     private readonly VBoxContainer _people = new();
+    private readonly ScrollContainer _peopleScroll = new()
+    {
+        HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+    };
     private readonly HBoxContainer _buildBar = new() { Alignment = BoxContainer.AlignmentMode.Center };
     private readonly List<Button> _speedButtons = [];
     private readonly Dictionary<BuildingKind, Button> _buildButtons = [];
@@ -88,6 +92,15 @@ public partial class GameHud : Control
     /// <summary>Prepara os painéis para outra partida.</summary>
     public void Show(Colony colony)
     {
+        ShowPeople(colony);
+        _tools.ButtonPressed = false;
+        _lastEvent = colony.Events.LastOrDefault();
+        _toastLeft = 0;
+        CloseDialog();
+    }
+
+    private void ShowPeople(Colony colony)
+    {
         foreach (var child in _people.GetChildren())
         {
             _people.RemoveChild(child);
@@ -100,11 +113,6 @@ public partial class GameHud : Control
             row.AssignmentChosen += (id, assignment) => AssignmentChosen?.Invoke(id, assignment);
             _people.AddChild(row);
         }
-
-        _tools.ButtonPressed = false;
-        _lastEvent = colony.Events.LastOrDefault();
-        _toastLeft = 0;
-        CloseDialog();
     }
 
     public void Refresh(Colony colony, int speed, BuildingKind? placing, bool demolishing, double delta)
@@ -125,6 +133,16 @@ public partial class GameHud : Control
             _speedButtons[i].SetPressedNoSignal(i == speed);
         }
 
+        if (_people.GetChildCount() != colony.People.Count)
+        {
+            ShowPeople(colony);
+        }
+
+        // O painel cresce com o grupo até o limite da tela; depois disso, rola.
+        var wanted = _people.GetCombinedMinimumSize();
+        var available = Size.Y - _peopleScroll.GlobalPosition.Y - 24;
+        var isScrolling = wanted.Y > available;
+        _peopleScroll.CustomMinimumSize = new Vector2(wanted.X + (isScrolling ? 14 : 0), Mathf.Min(wanted.Y, available));
         foreach (var row in _people.GetChildren().OfType<PersonRow>())
         {
             row.Refresh(colony);
@@ -324,7 +342,8 @@ public partial class GameHud : Control
 
     private void AddSidePanels()
     {
-        var group = AddPanel(_people, LayoutPreset.TopLeft);
+        _peopleScroll.AddChild(_people);
+        var group = AddPanel(_peopleScroll, LayoutPreset.TopLeft);
         group.Position = new Vector2(12, 64);
         _panels.Add(group);
 
