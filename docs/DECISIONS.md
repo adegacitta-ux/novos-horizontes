@@ -6,6 +6,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+<<<<<<< HEAD
 | 2026-12-24 | Memória seletiva: cada morador guarda só os acontecimentos importantes, que influenciam biografia, relações e decisões. Os antigos podem ser resumidos, e os marcantes nunca somem | Aprovado pelo Ronan no Observatório, a pesquisa dele sobre jogos do gênero |
 | 2026-12-24 | Empresas semiautônomas: cuidam da própria operação e ganham independência conforme a sociedade se desenvolve. Toda decisão importante pode ser explicada ao jogador | Aprovado pelo Ronan no Observatório |
 | 2026-12-24 | O jornal sai em edições periódicas, com fatos da simulação escolhidos por importância. A primeira versão entra no Marco 3. Substitui, no prazo, "um jornal quando houver cidade" | Aprovado pelo Ronan no Observatório |
@@ -13,6 +14,8 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 | 2026-12-24 | O dinheiro começa físico; depósitos e pagamentos digitais vêm com a evolução. O saldo digital representa o mesmo dinheiro, não uma segunda moeda | Aprovado pelo Ronan no Observatório |
 | 2026-12-24 | O jogador influencia os bancos por leis, impostos e políticas, sem decidir cada empréstimo | Aprovado pelo Ronan no Observatório |
 | 2026-12-24 | O dinheiro só entra no Marco 3. O Observatório o previa já nos Marcos 1 e 2 | Ajuste aprovado pelo Ronan: o começo do jogo já ensina muita coisa |
+=======
+>>>>>>> origin/main
 | 2026-12-24 | As galinhas soltas aparecem no dia 18, e o chiqueiro é liberado no dia 21. Os bichos são pegos vivos; os porcos vêm de javalis, e só se a espécie não estiver ameaçada | Aprovado pelo Ronan (galinhas soltas, porcos do mato); um desafio por vez |
 | 2026-12-24 | Bichos de criação comem do estoque e precisam de trato diário. Depois de dois dias sem trato, um foge por dia, e dá para pegá-lo de novo | A criação é uma troca, e o erro tem saída |
 | 2026-12-24 | O grupo abate sozinho só o que passa do casal, quando o cercado enche ou, com ele pela metade, quando falta comida ou pele | Sem microgerenciamento e sem acabar com a criação |

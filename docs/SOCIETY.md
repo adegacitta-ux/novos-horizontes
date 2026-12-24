@@ -19,7 +19,7 @@ Tipos: familiar, amizade, romance, profissional, parceria e rivalidade. Relaçõ
 Cada morador guarda só os acontecimentos importantes, não cada ação do dia. As memórias influenciam a biografia, as relações e as decisões.
 
 - A importância depende da pessoa: o mesmo fato pode marcar um e não outro.
-- Memórias antigas podem ser resumidas ou agrupadas. As marcantes, como casamento, nascimento, morte de alguém próximo e abertura ou falência de um negócio, nunca somem, nem ao salvar e abrir a partida.
+- Memórias antigas perdem força; resumi-las ou agrupá-las fica para depois do Marco 2. As marcantes, como casamento, nascimento, morte de alguém próximo e abertura ou falência de um negócio, nunca somem, nem ao salvar e abrir a partida.
 - A biografia mostra os acontecimentos em ordem.
 
 Proposta: três tipos de memória, pessoal, profissional e social; as duas primeiras duram a vida toda, e as sociais ficam conforme a importância. As essenciais entram no Marco 2, as profissionais no Marco 3 e o legado das famílias no Marco 6.
