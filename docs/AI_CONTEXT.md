@@ -34,6 +34,9 @@ Reclamações mais comuns de quem joga títulos parecidos. Conferir a cada vers�
 5. **As escolhas têm pouco efeito.** As consequências são reais e voltam anos depois.
 6. **O combate é raso.** Fica para mais tarde e só entra se ficar bom.
 7. **Há esperas longas e lentidão com a cidade grande.** Manter o controle da velocidade do tempo, o detalhe conforme o zoom e medir o desempenho.
+8. **Os moradores tomam decisões burras.** Ninguém atravessa o mapa ignorando o que está perto; a escolha de fonte, estoque e tarefa considera a distância.
+9. **Há microgerenciamento demais.** O jogador orienta por prioridades e regras; corrigir pessoa por pessoa não pode ser necessário para a comunidade funcionar.
+10. **A dificuldade parece injusta.** Toda crise vem de escolhas ou de algo avisado antes, e tem saída.
 
 ## Fluxo de trabalho
 Antes: resumir objetivo, identificar módulos/arquivos, propor plano e critérios de aceite, inspecionar estado real do repositório.
