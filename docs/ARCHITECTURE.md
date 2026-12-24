@@ -1,14 +1,14 @@
 # Arquitetura técnica — NOVOS HORIZONTES
 
-## Stack proposta
-- Godot 4.x .NET, versão estável validada no início.
+## Stack
+- Godot 4.8 .NET com `Godot.NET.Sdk` 4.8.0 e SDK do .NET 10, fixados no Marco 0.
 - C# para domínio, simulação, economia, população e serviços.
 - GDScript quando simplificar cenas, protótipos ou integração.
 - Git/GitHub para versionamento.
 - Testes automatizados para regras de domínio.
 - Salvamentos locais versionados; avaliar SQLite apenas quando a escala justificar.
 
-Antes de fixar versões, confirmar compatibilidade da engine .NET, SDK, export templates e plugins.
+Antes de mudar versões, confirmar compatibilidade da engine .NET, SDK, export templates e plugins.
 
 ## Princípios
 - Separar simulação, apresentação e persistência.
@@ -25,6 +25,13 @@ Antes de fixar versões, confirmar compatibilidade da engine .NET, SDK, export t
 3. **Domain/Simulation:** entidades, regras, sistemas e eventos; C# puro sempre que possível.
 4. **Infrastructure:** salvar/carregar, serialização, relógio, geração de mundo e adaptadores da engine.
 
+### Projetos C#
+- `src/Domain/NovosHorizontes.Domain.csproj`: C# puro, sem referência ao Godot. O compilador garante a separação.
+- `NovosHorizontes.csproj`: projeto do Godot, com a apresentação em `src/Presentation`.
+- `tests/Domain.Tests`: testes de domínio com xUnit, executados sem abrir a engine.
+
+As demais pastas de `src/` serão criadas quando houver código para elas.
+
 ## Módulos
 World; Survival; Construction; Population; Society; Economy; Businesses; Technology; Infrastructure; Government; Diplomacy; Environment; Simulation.
 
@@ -39,6 +46,8 @@ Preservar resultados importantes ao alternar níveis de detalhe.
 
 ## Mapa
 Grid/chunks configuráveis; dados de terreno separados da representação; construções e redes por coordenadas/IDs; carregamento seletivo. Avaliar TileMapLayer, desenho em lote e instancing conforme benchmark.
+
+O protótipo usa `TileMapLayer` com células de 64x32 e lê o terreno de `data/maps/*.txt`, um caractere por célula. Mapas procedurais ou manuais continuam em aberto: o domínio recebe um `WorldMap` pronto, qualquer que seja a origem.
 
 ## Trânsito e logística
 Ruas e rotas como grafos. Começar com caminhos simples e A*. Adicionar capacidade, congestionamento, interseções e transporte público gradualmente. Usar fluxo agregado quando veículos individuais forem desnecessários.
@@ -65,4 +74,4 @@ novos-horizontes/
 ```
 
 ## Decisões pendentes
-Confirmar isométrico e estilo; controle do fundador; versão Godot .NET; benchmarks; formato de dados e salvamentos.
+Confirmar isométrico e estilo; benchmarks; formato de dados e salvamentos.
