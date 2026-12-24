@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
+using NovosHorizontes.Presentation.Audio;
 using NovosHorizontes.Presentation.Hud;
 using NovosHorizontes.Presentation.Survival;
 using NovosHorizontes.Presentation.World;
@@ -32,6 +33,8 @@ public partial class Main : Node
     private Campfire _campfire = null!;
     private Weather _weather = null!;
     private GameHud _hud = null!;
+    private Soundscape _sound = null!;
+    private AudioSettings _audio = null!;
     private Arrival? _arrival;
     private double _pendingMinutes;
     private int _speed;
@@ -55,6 +58,13 @@ public partial class Main : Node
         _campfire = GetNode<Campfire>("Campfire");
         _weather = GetNode<Weather>("Sky/Weather");
         _hud = GetNode<GameHud>("UI/Hud");
+
+        _audio = new AudioSettings();
+        _sound = GetNode<Soundscape>("Sound");
+        _view.Sounded += _sound.PlayAt;
+        _hud.Clicked += _sound.PlayClick;
+        _hud.SoundChanged += ChangeSound;
+        _hud.ShowSound(_audio.Music, _audio.Effects, _audio.IsMuted);
 
         _data = new GameData(ScenarioPath);
         _world.Render(_data.Map);
@@ -95,10 +105,18 @@ public partial class Main : Node
         _view.SetMarker(MarkerFor(Guide.Next(_colony)), delta);
         RefreshCell();
         _hud.Refresh(_colony, _speed, _placing, _demolishing, delta);
+        _sound.Refresh(night, _weather.Strength, _weather.Snow, _camera.Position, isArriving: false, delta);
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (@event.IsActionPressed("sound_mute"))
+        {
+            ChangeSound(_audio.Music, _audio.Effects, !_audio.IsMuted);
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         if (_hud.IsDialogOpen)
         {
             return;
@@ -187,6 +205,7 @@ public partial class Main : Node
         _campfire.Refresh(0f, 0f, 0);
         _camera.JumpTo(_arrival.Boat);
         _hud.StartArrival();
+        _sound.PlayArrival();
     }
 
     private void AdvanceArrival(Arrival arrival, double delta)
@@ -195,6 +214,7 @@ public partial class Main : Node
         _view.Refresh(0f, delta);
         _camera.Follow(arrival.IsSailing ? arrival.Boat : _view.PositionOf(_colony.Founder), delta);
         _hud.ShowCaption(Texts.ArrivalCaptions[arrival.IsSailing ? 0 : 1]);
+        _sound.Refresh(0f, 0f, 0f, _camera.Position, isArriving: true, delta);
         if (arrival.IsFinished(_colony.People.Count))
         {
             FinishArrival();
@@ -224,6 +244,7 @@ public partial class Main : Node
         _view.Show(colony, _data.Arrival.Mooring, _world.ToWorld);
         _campfire.Position = _world.ToWorld(colony.Camp) + new Vector2(0, -8);
         _weather.Show(colony, _world);
+        _sound.Show(colony, _world.ToWorld);
         _hud.Show(colony);
         _camera.JumpTo(_world.ToWorld(colony.Founder.Position));
         if (colony.IsOver)
@@ -477,6 +498,12 @@ public partial class Main : Node
             _hud.ShowToast("Não foi possível carregar a partida salva.");
             return false;
         }
+    }
+
+    private void ChangeSound(float music, float effects, bool isMuted)
+    {
+        _audio.Change(music, effects, isMuted);
+        _hud.ShowSound(_audio.Music, _audio.Effects, _audio.IsMuted);
     }
 
     private void ShowGameOver()

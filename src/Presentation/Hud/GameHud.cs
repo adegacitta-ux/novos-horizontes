@@ -44,6 +44,9 @@ public partial class GameHud : Control
     private readonly Button _tools = CreateButton("Ferramentas", toggle: true);
     private readonly ToolPanel _toolPanel = new();
     private PanelContainer _toolFrame = null!;
+    private readonly Button _soundButton = CreateButton("", toggle: true);
+    private readonly SoundPanel _soundPanel = new();
+    private PanelContainer _soundFrame = null!;
     private readonly Button _demolish = CreateButton("Demolir", toggle: true);
     private PanelContainer _toastPanel = null!;
     private Control _dialog = null!;
@@ -68,6 +71,12 @@ public partial class GameHud : Control
 
     public event Action? LoadChosen;
 
+    /// <summary>Volume da música, volume dos sons e se está tudo silenciado.</summary>
+    public event Action<float, float, bool>? SoundChanged;
+
+    /// <summary>Qualquer botão apertado.</summary>
+    public event Action? Clicked;
+
     public bool IsDialogOpen => _dialog.Visible;
 
     /// <summary>Esconde os painéis e abre espaço para a legenda da chegada.</summary>
@@ -84,9 +93,26 @@ public partial class GameHud : Control
         AddTopBar();
         AddSidePanels();
         AddBottomBar();
+        AddSoundPanel();
         AddToast();
         AddCaption();
         AddDialog();
+
+        // Botões criados depois, como os das mensagens, também avisam.
+        GetTree().NodeAdded += ListenToButton;
+        foreach (var button in FindChildren("*", nameof(BaseButton), true, false))
+        {
+            ListenToButton(button);
+        }
+    }
+
+    public override void _ExitTree() => GetTree().NodeAdded -= ListenToButton;
+
+    /// <summary>Mostra os volumes atuais no painel e no botão de som.</summary>
+    public void ShowSound(float music, float effects, bool isMuted)
+    {
+        _soundPanel.Show(music, effects, isMuted);
+        SetIcon(_soundButton, isMuted ? "mute" : "sound");
     }
 
     /// <summary>Prepara os painéis para outra partida.</summary>
@@ -94,6 +120,7 @@ public partial class GameHud : Control
     {
         ShowPeople(colony);
         _tools.ButtonPressed = false;
+        _soundButton.ButtonPressed = false;
         _lastEvent = colony.Events.LastOrDefault();
         _toastLeft = 0;
         CloseDialog();
@@ -297,7 +324,7 @@ public partial class GameHud : Control
     private void AddTopBar()
     {
         var bar = new HBoxContainer();
-        bar.AddThemeConstantOverride("separation", 14);
+        bar.AddThemeConstantOverride("separation", 10);
         bar.AddChild(_clock);
         var speeds = new HBoxContainer();
         string[] names = ["Pausa", "Normal", "Rápido", "Muito rápido"];
@@ -312,7 +339,7 @@ public partial class GameHud : Control
 
         bar.AddChild(speeds);
         _stock.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _stock.AddThemeConstantOverride("separation", 14);
+        _stock.AddThemeConstantOverride("separation", 10);
         foreach (var resource in Enum.GetValues<ResourceKind>())
         {
             var item = new HBoxContainer { TooltipText = Texts.Name(resource) };
@@ -337,6 +364,9 @@ public partial class GameHud : Control
         var load = CreateButton("Carregar");
         load.Pressed += () => LoadChosen?.Invoke();
         bar.AddChild(load);
+        _soundButton.Name = "Sound";
+        _soundButton.TooltipText = "Volume da música e dos sons";
+        bar.AddChild(_soundButton);
         _panels.Add(AddPanel(bar, LayoutPreset.TopWide));
     }
 
@@ -415,6 +445,28 @@ public partial class GameHud : Control
         column.AddChild(_toolFrame);
         column.AddChild(panel);
         _panels.Add(panel);
+    }
+
+    private void AddSoundPanel()
+    {
+        _soundPanel.Changed += (music, effects, isMuted) => SoundChanged?.Invoke(music, effects, isMuted);
+        _soundFrame = AddPanel(_soundPanel, LayoutPreset.TopRight);
+
+        // Opaco, porque abre por cima do painel de acontecimentos.
+        ((StyleBoxFlat)_soundFrame.GetThemeStylebox("panel")).BgColor = new Color(0.09f, 0.12f, 0.15f);
+        _soundFrame.GrowHorizontal = GrowDirection.Begin;
+        _soundFrame.OffsetTop = 58;
+        _soundFrame.OffsetRight = -12;
+        _soundFrame.Visible = false;
+        _soundButton.Toggled += isOpen => _soundFrame.Visible = isOpen;
+    }
+
+    private void ListenToButton(Node node)
+    {
+        if (node is BaseButton button && IsAncestorOf(button))
+        {
+            button.Pressed += () => Clicked?.Invoke();
+        }
     }
 
     private void AddToast()

@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://src/Presentation/World/Weather.cs" id="7"]
 [ext_resource type="Shader" path="res://assets/shaders/rain.gdshader" id="8"]
 
+[ext_resource type="Script" path="res://src/Presentation/Audio/Soundscape.cs" id="9"]
+
 [sub_resource type="ShaderMaterial" id="rain"]
 shader = ExtResource("8")
 
@@ -28,6 +30,9 @@ script = ExtResource("6")
 
 [node name="Camera" type="Camera2D" parent="."]
 script = ExtResource("3")
+
+[node name="Sound" type="Node" parent="."]
+script = ExtResource("9")
 
 [node name="Sky" type="CanvasLayer" parent="."]
 
