@@ -59,3 +59,16 @@ Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilida
 
 ## Critério de avanço
 Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho.
+
+## Sistemas transversais: eventos e desempenho
+Em todos os marcos, preservar simulação independente do FPS, IDs persistentes, eventos estruturados e testes de determinismo. Introduzir scheduler e níveis de detalhe progressivamente; medir CPU, memória, filas, GC, save/load e desempenho visual. Não aguardar o Marco 8 para iniciar profiling.
+
+- **Marco 1:** fundamentos de tick determinístico, dados separados da renderização e testes básicos.
+- **Marco 2:** memórias essenciais disparadas por eventos, dados individuais persistentes e perfis de carga com população crescente.
+- **Marco 3:** empresas semiautônomas, economia rastreável, contabilidade e primeiro banco/casa financeira; primeira versão do jornal periódico.
+- **Marco 4:** educação, qualificações, mobilidade profissional e pagamentos digitais conforme infraestrutura disponível.
+- **Marco 5:** bancos públicos e privados estruturados, regulação e finanças públicas.
+- **Marco 6:** patrimônio, dívidas, herança e sucessão empresarial/familiar.
+- **Marco 7:** relações financeiras entre cidades, comércio externo e instituições avançadas.
+
+As frequências de atualização, população suportada e orçamento de CPU são hipóteses sujeitas a benchmark, não promessas de desempenho. Critérios completos em [docs/PERFORMANCE_AND_FINANCIAL_SYSTEMS.md](PERFORMANCE_AND_FINANCIAL_SYSTEMS.md).
