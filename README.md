@@ -26,8 +26,9 @@ A identidade do jogo está na simulação de uma **sociedade viva**: pessoas tê
 Requisitos: [Godot 4.8 .NET](https://godotengine.org/download) e [SDK do .NET 10](https://dotnet.microsoft.com/download).
 
 1. Abra a pasta do repositório no Godot e pressione F5.
-2. Para rodar os testes: `dotnet test`.
-3. Para gerar a versão Windows: instale os modelos de exportação do Godot, crie a pasta `build/windows` e rode `godot --headless --export-release Windows`.
+2. Para rodar os testes de domínio: `dotnet test`.
+3. Para rodar os testes de cena: `godot --path . -s tests/Scenes/map_and_camera_test.gd`.
+4. Para gerar a versão Windows: instale os modelos de exportação do Godot, crie a pasta `build/windows` e rode `godot --headless --export-release Windows`.
 
 Controles: WASD, setas ou arrastar com o botão do meio movem a câmera; a roda do mouse, + e - controlam o zoom.
 
@@ -53,7 +54,7 @@ Controles: WASD, setas ou arrastar com o botão do meio movem a câmera; a roda 
 8. Rever políticas e preparar a cidade para o futuro.
 
 ## MVP
-Uma ilha pequena, grupo inicial de sobreviventes, recursos limitados, construção básica, necessidades de comida/água/abrigo, atribuição de trabalho, produção/consumo simples, crescimento populacional controlado e salvamento/carregamento.
+Reúne os Marcos 1 e 2 do [roadmap](docs/ROADMAP.md): uma ilha pequena, grupo inicial de sobreviventes, recursos limitados, construção básica, necessidades de comida/água/abrigo, atribuição de trabalho, produção/consumo simples, crescimento populacional controlado e salvamento/carregamento.
 
 ## Fora do primeiro protótipo
 Diplomacia complexa, árvores genealógicas profundas, casamentos e heranças completas, fusões empresariais, guerras em grande escala, milhares de agentes individuais, multiplayer e modding público. Esses sistemas devem ser considerados na arquitetura, mas não implementados antes de validar o núcleo.

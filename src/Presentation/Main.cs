@@ -20,7 +20,7 @@ public partial class Main : Node
 
         var world = GetNode<WorldView>("World");
         world.HoveredCellChanged += ShowCellInfo;
-        world.Show(_map);
+        world.Render(_map);
         GetNode<CameraController>("Camera").Frame(world.Bounds);
 
         ShowCellInfo(null);

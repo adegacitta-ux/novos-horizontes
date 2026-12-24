@@ -1,0 +1,32 @@
+# Registro de decisões
+
+Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, acrescente uma linha nova e cite a anterior. Os itens da seção "Propostas" ainda podem mudar sem novo registro.
+
+## Decididas
+
+| Data | Decisão | Motivo |
+| --- | --- | --- |
+| 2026-12-24 | Pull requests podem ser mesclados sem revisão do Ronan, com os testes aprovados | Escolha do Ronan |
+| 2026-12-24 | A primeira versão jogável reúne os Marcos 1 e 2; o Marco 1 sozinho é um protótipo | README, CLAUDE.md e roadmap divergiam |
+| 2026-12-24 | A simulação fica dentro de `src/Domain` | Um só projeto em C# puro; os documentos divergiam |
+| 2026-12-24 | Salvamento em JSON com número de versão | 20.000 pessoas simples ocupam 2,7 MB; SQLite não é necessário agora |
+| 2026-12-24 | Habitantes não são um Node cada um | Com 20.000 Nodes, o quadro levou 12,5 ms; com dados em C#, as regras e o envio das posições somaram 1,1 ms |
+| 2026-12-24 | Mapa feito à mão até o fim do Marco 2 | Mais simples de validar; o domínio aceita qualquer origem |
+| 2026-12-24 | O jogador controla o fundador, que envelhece e é sucedido pela família | Escolha do Ronan |
+| 2026-12-24 | Orçamento no Marco 3 e pesquisa no Marco 4 | Escolha do Ronan: seguir o roadmap |
+| 2026-12-24 | Godot 4.8 .NET e .NET 10 | Versões estáveis; o Godot 4.8 exige .NET 10. Não há exportação para navegador |
+
+As medições foram feitas em um servidor Linux sem placa de vídeo e não incluem o desenho na tela.
+
+## Propostas do plano técnico
+
+Aprovadas com o plano em 2026-12-24 como ponto de partida, a confirmar jogando.
+
+| Tema | Proposta | Rever em |
+| --- | --- | --- |
+| Duração do ano | 12 dias por ano, com cerca de 3 minutos por dia | Marco 2B |
+| População-alvo | 200 habitantes no Marco 2; 5.000 como meta de longo prazo | Marco 2 |
+| Ordens do jogador | O fundador recebe ordens diretas; os demais recebem prioridades e decidem como cumpri-las | Marco 2 |
+| Sucessão | Escolher entre os filhos adultos; sem herdeiro, um membro do grupo assume | Marco 2B |
+| Primeiras pesquisas | Pagas pela comunidade, antes de haver governo | Marco 4 |
+| PC de referência | O PC do Ronan | Fechamento do Marco 0 |
