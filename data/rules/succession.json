@@ -16,6 +16,8 @@
       "LikesHeir": 3, "DislikesHeir": -3, "LikedLeader": 1, "DislikedLeader": -1, "Capable": 1, "Inexperienced": -1,
       "Prepared": 1, "SuddenLoss": -1, "NotFamily": -2, "PassedOver": -3
     },
-    "stress": { "Supports": -800, "Accepts": 0, "Doubts": 1500 }
+    "stress": { "Supports": -800, "Accepts": 0, "Doubts": 1500 },
+    // Confiança inicial no novo líder, de 0 a 100: o ponto de partida, mais parte do que havia com o anterior.
+    "baseTrust": 50, "familyTrustPercent": 50, "trust": { "Supports": 10, "Accepts": 0, "Doubts": -15 }
   }
 }

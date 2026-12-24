@@ -36,6 +36,10 @@ public sealed record SuccessionRule
         RequireAll(WorkPercent, nameof(WorkPercent));
         RequireAll(Acceptance.Weights, nameof(Acceptance.Weights));
         RequireAll(Acceptance.Stress, nameof(Acceptance.Stress));
+        RequireAll(Acceptance.Trust, nameof(Acceptance.Trust));
+        Require(
+            Acceptance is { BaseTrust: >= 0 and <= 100, FamilyTrustPercent: >= 0 and <= 100 },
+            "BaseTrust e FamilyTrustPercent devem ir de 0 a 100.");
         Require(DaysPerYearOfLife > 0, "DaysPerYearOfLife deve ser positivo.");
         Require(
             YouthFrom > 0 && YouthFrom < AdultFrom && AdultFrom < ElderFrom && ElderFrom < MinLifespan
@@ -122,4 +126,13 @@ public sealed record AcceptanceRule
 
     /// <summary>O que cada reação soma ao estresse, no começo; a lembrança perde força com os dias.</summary>
     public required IReadOnlyDictionary<AcceptanceLevel, int> Stress { get; init; }
+
+    /// <summary>Confiança, de 0 a 100, em um líder que ninguém conhece.</summary>
+    public required int BaseTrust { get; init; }
+
+    /// <summary>Parte da confiança ou da desconfiança no líder anterior que passa para alguém da família.</summary>
+    public required int FamilyTrustPercent { get; init; }
+
+    /// <summary>O que cada reação soma à confiança inicial.</summary>
+    public required IReadOnlyDictionary<AcceptanceLevel, int> Trust { get; init; }
 }

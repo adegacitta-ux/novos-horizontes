@@ -47,10 +47,12 @@ public sealed record Witness(int AffinityToHeir, int AffinityToLeader, bool WasP
 /// <summary>Como cada morador recebe quem assume, com os motivos que a interface mostra.</summary>
 public static class Acceptance
 {
+    private static bool IsFamily(SuccessionKind kind) => kind is SuccessionKind.ChildSucceeds or SuccessionKind.RelativeSucceeds;
+
     /// <summary>As causas, da que mais aproxima à que mais afasta.</summary>
     public static IReadOnlyList<AcceptanceFactor> FactorsOf(AcceptanceRule rule, LeadershipChange change, Witness witness)
     {
-        var isFamily = change.Kind is SuccessionKind.ChildSucceeds or SuccessionKind.RelativeSucceeds;
+        var isFamily = IsFamily(change.Kind);
         var factors = new List<AcceptanceFactor>();
         AddIf(AcceptanceCause.LikesHeir, witness.AffinityToHeir >= rule.NoticesAffinity);
         AddIf(AcceptanceCause.DislikesHeir, witness.AffinityToHeir <= -rule.NoticesAffinity);
@@ -79,5 +81,15 @@ public static class Acceptance
         return total >= rule.SupportFrom ? AcceptanceLevel.Supports
             : total <= rule.DoubtBelow ? AcceptanceLevel.Doubts
             : AcceptanceLevel.Accepts;
+    }
+
+    /// <summary>
+    /// Confiança inicial de um morador em quem assume, de 0 a 100. A família leva parte do nome que o líder anterior
+    /// deixou, bom ou ruim; quem vem de fora começa do zero.
+    /// </summary>
+    public static int StartingTrust(AcceptanceRule rule, SuccessionKind kind, AcceptanceLevel level, int trustInFormerLeader)
+    {
+        var inherited = IsFamily(kind) ? (trustInFormerLeader - rule.BaseTrust) * rule.FamilyTrustPercent / 100 : 0;
+        return Math.Clamp(rule.BaseTrust + inherited + rule.Trust[level], 0, 100);
     }
 }

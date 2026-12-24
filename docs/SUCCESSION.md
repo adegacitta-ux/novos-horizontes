@@ -26,6 +26,8 @@ Os números de idade, filhos e reação são escolhas do Claude, a conferir joga
 
 **Reação.** Cada morador apoia, aceita ou desconfia, com motivos que a interface pode mostrar: gosta ou não do herdeiro, gostava ou não de quem morreu, herdeiro capaz, inexperiente, anunciado antes, perda repentina, fora da família, irmão preterido. A reação mexe com o estresse e perde força com os dias.
 
+**Confiança.** O novo líder começa em 50, mais 10 com quem apoia e menos 15 com quem desconfia. Alguém da família também leva metade da confiança ou da desconfiança que havia no líder anterior; quem é de fora, não. A promessa aberta passa a quem assume, com o mesmo prazo, e cumpri-la é a primeira chance de ganhar confiança.
+
 **Memória da família.** `FamilyHistory` guarda para sempre nascimentos, pais, uniões, mortes e quem governou, em que período e como assumiu. São só fatos, sem frases prontas: a crônica do assentamento (0.15) escreve o texto. O que cada líder fez sai das decisões tomadas no período dele. Herança de bens fica fora deste marco.
 
 ## Medido
@@ -45,6 +47,8 @@ O fundador, com 32 anos no desembarque, morre de velhice entre os dias 91 e 127.
 - `Colony.IsOver` só vale quando o plano é `Nobody`.
 - `Colony.AgeOf` usa o dia de nascimento. Partidas antigas precisam manter a idade do dia em que forem abertas, sem saltos.
 - `Person.DeathCause` é uma necessidade; falta a morte por velhice.
+- Na troca, `Person.Trust` recebe `Acceptance.StartingTrust`. `OpenPromise` continua aberta.
+- Nascimento, morte por velhice, união do fundador e troca de líder entram na crônica como valores novos no fim de `ChronicleKind`. As uniões e as mortes já estão nela: decidir se `FamilyHistory` guarda só o parentesco e os períodos de liderança.
 - `CanPair` libera o fundador; falta o modo de o jogador escolher o par.
 - `Colony.Events` guarda só cem fatos; a memória da família é salva à parte, inteira.
 - Salvar: `FamilyHistory`, herdeiro anunciado, regência e reações.
