@@ -6,6 +6,12 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-24 | Memória seletiva: habitantes registram acontecimentos pessoais, familiares, profissionais e sociais relevantes; memórias marcantes permanecem e detalhes secundários podem ser resumidos | Profundidade narrativa sem histórico ilimitado de ações |
+| 2026-12-24 | Empresas semiautônomas inicialmente, com autonomia operacional limitada e explicável, ampliada conforme a maturidade econômica | Reduz microgerenciamento sem tornar decisões empresariais arbitrárias |
+| 2026-12-24 | Jornal periódico baseado em acontecimentos reais da simulação | Dá visibilidade à história emergente; cadência semanal/mensal será validada |
+| 2026-12-24 | Sistema bancário terá instituições públicas e privadas | Permite diversidade institucional e competição |
+| 2026-12-24 | Dinheiro físico e bancário/digital coexistem; depósitos representam saldos e não uma segunda moeda independente | Permite evolução monetária sem duplicar patrimônio |
+| 2026-12-24 | Jogador influencia o sistema financeiro indiretamente por leis, regulação, impostos e políticas | Preserva autonomia das instituições e papel do governo |
 | 2026-12-24 | Os visitantes chegam a partir do dia 16, de barco, um ou dois por vez, e ficam dois dias. Quem gosta do lugar pede para morar, e o jogador decide | Aprovado pelo Ronan (visitantes antes de moradores); os números são provisórios |
 | 2026-12-24 | O grupo vai até 12 pessoas nesta etapa | A comida da ilha já fica no limite; galinhas e porcos vêm na 0.14 |
 | 2026-12-24 | Um morador infeliz por muito tempo avisa, depois decide partir e vai no próximo barco. Se melhorar antes, desiste; o parceiro pode ir junto | A perda é grave, mas nunca sem aviso nem sem saída |
