@@ -6,6 +6,13 @@ Um simulador 2D isométrico de sobrevivência, colonização e civilização. O 
 ## 2. Fantasia do jogador
 “Eu comecei com quase nada e ajudei uma sociedade a nascer, crescer, prosperar e deixar um legado.”
 
+### Público e tom
+O público é maduro, de 30 anos ou mais. Visual, textos, música e dilemas evitam o infantil.
+
+- **Visual:** construções detalhadas, figuras pequenas de proporções reais e terreno natural, no espírito de Age of Empires; luz e peso de Frostpunk, sobretudo à noite e no inverno. As referências são de estilo, e a arte é original. Tudo projeta sombra, que acompanha o sol e a fogueira.
+- **Narrativa:** à maneira de Hideo Kojima. Momentos de cinema, com câmera, silêncio e a música entrando na hora certa; escolhas que voltam anos depois; detalhes que surpreendem, como alguém que visita o túmulo de um amigo. O tema de fundo é o que deixamos para quem vem depois.
+- **Som:** o ambiente conta o lugar, a hora e o clima. A música marca os momentos importantes, em vez de tocar sem parar.
+
 ## 3. Ponto de partida
 O jogador chega a um território novo com um pequeno grupo de sobreviventes. Não há cidade funcional nem infraestrutura estabelecida. Existem recursos naturais, terreno, clima, fauna e locais para exploração. Época, contexto narrativo e cenário exato permanecem decisões abertas.
 
@@ -115,4 +122,4 @@ O clima e o ciclo de dia e noite afetam a sobrevivência. O grupo precisa se pro
 Painéis de população/famílias, produção/estoques, economia/empresas, saúde/saneamento, educação/pesquisa, infraestrutura/serviços, políticas/orçamento e comércio/diplomacia. Métricas devem explicar origem e tendência; alertas indicam causa, gravidade e respostas possíveis.
 
 ## 12. Questões abertas
-Época inicial; estilo artístico final; regras da sucessão (escolha do herdeiro, falta de herdeiro, morte precoce do fundador); mapas procedurais ou manuais; combate; modo campanha ou sandbox; classificação etária e tom.
+Época inicial; regras da sucessão (escolha do herdeiro, falta de herdeiro, morte precoce do fundador); mapas procedurais ou manuais; combate; modo campanha ou sandbox; classificação etária.

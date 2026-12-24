@@ -25,7 +25,7 @@ public static class Texts
 
     public const string Help =
         "WASD ou setas: andar   |   Clique: ir, coletar, construir   |   Espaço: pausar   |   1, 2, 3: velocidade\n" +
-        "Roda do mouse: zoom   |   Botão do meio: arrastar a câmera   |   F5: salvar   |   F9: carregar";
+        "Roda do mouse: zoom   |   Botão do meio: arrastar a câmera   |   F5: salvar   |   F9: carregar   |   M: silenciar";
 
     public static string Name(TerrainType terrain) => terrain switch
     {

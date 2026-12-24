@@ -98,6 +98,8 @@ public static class Sprites
         ["icon_hide"] = new(12, 12),
         ["icon_hunt"] = new(12, 12),
         ["icon_demolish"] = new(12, 12),
+        ["icon_sound"] = new(12, 12),
+        ["icon_mute"] = new(12, 12),
     };
 
     private static readonly Dictionary<string, Sprite> Loaded = [];

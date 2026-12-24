@@ -44,6 +44,8 @@ Animais são dados em `Colony.Animals`, sem Node próprio. Coelhos e javalis pas
 
 Um dilema fica em `Colony.PendingDilemma` até o jogador responder com `Decide`. As respostas são guardadas em `Colony.Decisions`, para as pessoas se lembrarem delas quando houver humor e relações. A interface para o tempo enquanto pergunta.
 
+`Soundscape` cuida do som: compara o estado da partida com o do quadro anterior e lê os acontecimentos novos, sem que o domínio saiba dele. Os golpes de trabalho vêm de `ColonyView.Sounded`, no quadro em que o desenho acerta. São dois canais, música e efeitos, com volumes em `AudioSettings`.
+
 Balanceamento em `data/rules/survival.json`, incluindo o dia em que cada desafio começa. Situação inicial em `data/scenarios/*.json`.
 
 ### Regras do domínio

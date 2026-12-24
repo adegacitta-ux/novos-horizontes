@@ -878,7 +878,20 @@ def icons():
             s.line([(3 + d, -3 - r), (3 + d, -3 + r)], "#e8f1f5", .9)
             s.line([(3 - r, -3 + d), (3 + r, -3 + d)], "#e8f1f5", .9)
 
-    for name, draw in dict(hammer=hammer, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
+    def speaker(s):
+        s.poly([(-9.6, -3.4), (-5.4, -3.4), (0, -8.4), (0, 8.4), (-5.4, 3.4), (-9.6, 3.4)], s.grad("#e9eef1", "#a3adb6"), "#3b4249", 1.3)
+
+    def sound(s):
+        speaker(s)
+        s.path("M3 -3.6 C5 -1.6 5 1.6 3 3.6", "none", "#e9eef1", 1.9)
+        s.path("M5.8 -6.6 C9.8 -3 9.8 3 5.8 6.6", "none", "#e9eef1", 1.9)
+
+    def mute(s):
+        speaker(s)
+        s.line([(3.4, -3.4), (10, 3.4)], "#f0614f", 2.4)
+        s.line([(10, -3.4), (3.4, 3.4)], "#f0614f", 2.4)
+
+    for name, draw in dict(hammer=hammer, sound=sound, mute=mute, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
                            rod=rod, net=net, knife=knife, spear=spear, coat=coat, hide=hide, hunt=lambda s: meat(s, 0, 0, 1.02),
                             fish=lambda s: fish(s, 0, 0, 1.12)).items():
         icon(name, draw)

@@ -70,8 +70,30 @@ func _run() -> void:
 		await _press(_wheel(MOUSE_BUTTON_WHEEL_DOWN))
 	_check(is_equal_approx(camera.zoom.x, camera.MinZoom), "o zoom respeita o mínimo")
 
+	await _check_sound(main)
+
 	print("Falhas: %d" % _failures)
 	quit(1 if _failures > 0 else 0)
+
+
+func _check_sound(main: Node) -> void:
+	_check(main.get_node("Sound/Music").playing, "a chegada começa com música")
+	_check(main.get_node("Sound/sea").playing, "o mar se ouve na ilha")
+	var was_muted := AudioServer.is_bus_mute(0)
+	await _tap(KEY_M)
+	_check(AudioServer.is_bus_mute(0) != was_muted, "a tecla M silencia tudo")
+	await _tap(KEY_M)
+	_check(AudioServer.is_bus_mute(0) == was_muted, "a tecla M devolve o som")
+
+	var slider: HSlider = main.find_child("MusicVolume", true, false)
+	var volume := slider.value
+	var bus := AudioServer.get_bus_index("Musica")
+	slider.value = 0.25
+	_check(is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(bus)), 0.25), "o controle muda o volume da música")
+	var saved := ConfigFile.new()
+	saved.load("user://preferencias.cfg")
+	_check(is_equal_approx(saved.get_value("som", "musica"), 0.25), "o volume fica guardado")
+	slider.value = volume
 
 
 func _check(condition: bool, description: String) -> void:

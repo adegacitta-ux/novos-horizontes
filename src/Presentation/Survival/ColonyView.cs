@@ -31,6 +31,7 @@ public partial class ColonyView : Node2D
     private static readonly Color Shade = new(0.06f, 0.13f, 0.11f, 0.3f);
 
     private readonly Dictionary<int, Vector2> _facing = [];
+    private readonly Dictionary<int, int> _lastWorkFrame = [];
     private readonly Dictionary<int, bool> _animalLooksLeft = [];
     private readonly Dictionary<int, Vector2> _offsets = [];
     private Colony? _colony;
@@ -43,6 +44,9 @@ public partial class ColonyView : Node2D
     private Vector2? _marker;
     private (BuildingKind Kind, GridPosition Cell, bool IsAllowed)? _ghost;
 
+    /// <summary>Nome e lugar do som de cada golpe ou gesto de trabalho, junto com o desenho.</summary>
+    public event Action<string, Vector2>? Sounded;
+
     /// <summary>Cena de chegada em andamento; enquanto existe, ela decide onde as pessoas aparecem.</summary>
     public Arrival? Arrival { get; set; }
 
@@ -54,6 +58,7 @@ public partial class ColonyView : Node2D
         _facing.Clear();
         _offsets.Clear();
         _animalLooksLeft.Clear();
+        _lastWorkFrame.Clear();
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         _rocks =
         [
@@ -76,6 +81,11 @@ public partial class ColonyView : Node2D
         _minuteFraction = minuteFraction;
         _clock += delta;
         MoveToSpots(delta);
+        if (delta > 0)
+        {
+            SoundWork();
+        }
+
         QueueRedraw();
     }
 
@@ -210,6 +220,41 @@ public partial class ColonyView : Node2D
         : new Vector2(
             Sprites.Vary(cell.X, cell.Y, 2, (2 * amount) + 1) - amount,
             (Sprites.Vary(cell.X, cell.Y, 3, (2 * amount) + 1) - amount) / 2f);
+
+    private void SoundWork()
+    {
+        foreach (var person in _colony!.People)
+        {
+            if (WorkTargetOf(person) is not { } target)
+            {
+                _lastWorkFrame.Remove(person.Id);
+                continue;
+            }
+
+            var frame = WorkFrameOf(person);
+            var isNew = _lastWorkFrame.TryGetValue(person.Id, out var last) && last != frame;
+            _lastWorkFrame[person.Id] = frame;
+            if (isNew && SoundOf(frame, _colony.NodeAt(target)?.Kind) is { } sound)
+            {
+                Sounded?.Invoke(sound, PositionOf(person));
+            }
+        }
+    }
+
+    /// <summary>Som do quadro em que o golpe acerta; nulo nos quadros de preparo.</summary>
+    private static string? SoundOf(int frame, NodeKind? target) => (frame, target) switch
+    {
+        (HammerFrame + 1, NodeKind.Boulder) => "stone",
+        (HammerFrame + 1, _) => "hammer",
+        (AxeFrame + 1, _) => "chop",
+        (SpearFrame + 1, _) => "strike",
+        (FishFrame + 1, _) => "splash",
+        (ReachFrame, NodeKind.FreshWater) => "water",
+        (ReachFrame, NodeKind.FishSpot) => "splash",
+        (ReachFrame, null) => "strike",
+        (ReachFrame, _) => "rustle",
+        _ => null,
+    };
 
     /// <summary>Leva cada pessoa, sem saltos, ao lugar que ela ocupa em volta do que está fazendo.</summary>
     private void MoveToSpots(double delta)
