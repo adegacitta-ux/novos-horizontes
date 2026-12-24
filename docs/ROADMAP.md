@@ -29,7 +29,7 @@ Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados;
 **Pronto quando:** trabalho, produção e consumo formam ciclo coerente.
 
 ## Marco 4 — Infraestrutura e tecnologia
-Problemas de água/saneamento; pesquisa; formação profissional; construção/manutenção; efeitos sobre saúde e produtividade.
+Problemas de água/saneamento; pesquisa; formação profissional e atração de especialistas; construção/manutenção; efeitos sobre saúde e produtividade.
 **Pronto quando:** pesquisa resolve problema observável e tem custos recorrentes.
 
 ## Marco 5 — Cidade e governo

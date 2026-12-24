@@ -64,6 +64,8 @@ Escolas e centros de formação aumentam habilidades. Universidades e laboratór
 
 A origem familiar não define a profissão: alguém de uma família de comerciantes pode estudar e virar cientista. Empresas podem financiar pesquisas e patentear invenções, conforme as regras econômicas.
 
+A cidade consegue especialistas, como médicos, engenheiros e profissionais de tecnologia, de duas formas: atraindo quem vem de fora ou educando os próprios moradores.
+
 ## Difusão
 Tecnologias circulam por comércio, acordos, migração de profissionais, pesquisa conjunta ou imitação. Uma cidade também pode licenciar uma tecnologia, importar equipamentos ou desenvolver uma solução concorrente. O conhecimento é um ativo econômico e diplomático.
 
