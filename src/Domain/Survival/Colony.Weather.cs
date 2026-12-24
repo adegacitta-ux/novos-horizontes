@@ -30,6 +30,27 @@ public sealed partial class Colony
         }
     }
 
+    /// <summary>Lenha para manter a fogueira acesa em todas as noites do inverno.</summary>
+    public int WinterWoodTarget => Math.Min(FirewoodPerNightIn(Season.Winter) * Rules.DaysPerSeason, StorageCapacity);
+
+    /// <summary>O que ainda falta para o inverno, com o que já há e o quanto é preciso.</summary>
+    private IEnumerable<Alert> WinterPreparations()
+    {
+        var living = _people.Where(p => p.IsAlive).ToList();
+        foreach (var (resource, ready, target) in new[]
+        {
+            (ResourceKind.Food, _stock[ResourceKind.Food], WinterFoodTarget),
+            (ResourceKind.Wood, _stock[ResourceKind.Wood], WinterWoodTarget),
+            (ResourceKind.Hide, living.Count(HasCoat), living.Count),
+        })
+        {
+            if (ready < target)
+            {
+                yield return new Alert(AlertKind.NotReadyForWinter, Resource: resource, Amount: ready, Target: target);
+            }
+        }
+    }
+
     public Season SeasonOf(int day) => (Season)((day - 1) / Rules.DaysPerSeason % Enum.GetValues<Season>().Length);
 
     private bool IsRainingAt(GameTime time)
@@ -67,6 +88,11 @@ public sealed partial class Colony
             Report(new GameEvent(EventKind.SeasonStarted, Time.TotalMinutes, Season: Season));
         }
 
+        if (Time is { Minute: 0, Hour: SeasonNoticeHour } && Season == Season.Autumn && SeasonOf(Time.Day + 1) == Season.Winter)
+        {
+            Report(new GameEvent(EventKind.WinterNear, Time.TotalMinutes));
+        }
+
         if (!IsRaining)
         {
             return;
@@ -90,7 +116,10 @@ public sealed partial class Colony
         var rule = Rules.Needs[NeedKind.Shelter];
         if (IsSheltered(person))
         {
-            return Rules.Rain.WarmUpPerMinute;
+            var drain = !IsNight || HasCoat(person) ? 0
+                : IsFireLit ? SeasonRule.TentColdWithFirePerMinute
+                : SeasonRule.TentColdPerMinute;
+            return drain > 0 ? -drain : Rules.Rain.WarmUpPerMinute;
         }
 
         var loss = (IsNight ? rule.LossPerMinute * SeasonRule.ColdPercent / 100 : 0)

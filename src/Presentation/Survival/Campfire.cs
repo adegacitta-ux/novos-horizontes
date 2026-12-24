@@ -23,7 +23,7 @@ public partial class Campfire : PointLight2D
             FillTo = new Vector2(1f, 0.5f),
             Gradient = gradient,
         };
-        Color = new Color("ffb05c");
+        Color = new Color("ff9a45");
     }
 
     /// <summary>Ajusta a luz; <paramref name="night"/> vai de 0, dia claro, a 1, noite fechada.</summary>
@@ -35,8 +35,8 @@ public partial class Campfire : PointLight2D
         var flicker = (Mathf.Sin(time * 9f) * 0.05f) + (Mathf.Sin(time * 15.7f) * 0.035f);
 
         // Achatada, para acompanhar o chão da projeção isométrica.
-        Scale = new Vector2(3.4f, 1.9f) * (1f + (flicker * 0.35f));
-        Energy = night * (1.75f + flicker) * (1f - (snow * 0.5f));
+        Scale = new Vector2(3.9f, 2.1f) * (1f + (flicker * 0.35f));
+        Energy = night * (1.9f + (flicker * 1.4f)) * (1f - (snow * 0.5f));
         Visible = night > 0.01f;
     }
 }

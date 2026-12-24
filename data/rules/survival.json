@@ -17,7 +17,9 @@
     "Spring": { "rainPercent": 45, "berryGrowthPercent": 100, "fishGrowthPercent": 100, "coldPercent": 100, "hungerPercent": 100, "wolfPercent": 35 },
     "Summer": { "rainPercent": 25, "berryGrowthPercent": 100, "fishGrowthPercent": 100, "coldPercent": 80, "hungerPercent": 100, "wolfPercent": 30 },
     "Autumn": { "rainPercent": 60, "berryGrowthPercent": 40, "fishGrowthPercent": 80, "coldPercent": 120, "hungerPercent": 100, "wolfPercent": 50 },
-    "Winter": { "rainPercent": 75, "berryGrowthPercent": 0, "fishGrowthPercent": 35, "coldPercent": 200, "hungerPercent": 200, "wolfPercent": 80 }
+    "Winter": { "rainPercent": 75, "berryGrowthPercent": 0, "fishGrowthPercent": 35, "coldPercent": 200, "hungerPercent": 300, "wolfPercent": 80,
+      // A barraca sozinha não segura o frio: é preciso lenha para a noite inteira ou roupa de pele.
+      "firewoodPercent": 200, "tentColdPerMinute": 35, "tentColdWithFirePerMinute": 15 }
   },
   "rain": {
     "firstDay": 5, "minHours": 3, "maxHours": 7, "coldPerMinute": 22,

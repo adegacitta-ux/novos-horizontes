@@ -96,6 +96,7 @@ public sealed record GameRules
         Require(
             Rain.MinHours > 0 && Rain.MinHours <= Rain.MaxHours && Rain.MaxHours <= 22 - NightEndHour,
             "A chuva precisa caber entre o amanhecer e a meia-noite.");
+        Require(Seasons.Values.All(s => s.FirewoodPercent > 0), "FirewoodPercent deve ser positivo.");
         Require(Rain.MinutesPerWaterUnit > 0, "MinutesPerWaterUnit deve ser positivo.");
         Require(Rain.WarmUpBelow < Rain.WarmUntil && Rain.WarmUntil <= Full, "WarmUntil deve passar de WarmUpBelow.");
         Require(
@@ -178,6 +179,15 @@ public sealed record SeasonRule
 
     /// <summary>Chance de os lobos aparecerem em cada noite.</summary>
     public required int WolfPercent { get; init; }
+
+    /// <summary>Lenha que a fogueira gasta por noite.</summary>
+    public int FirewoodPercent { get; init; } = 100;
+
+    /// <summary>Calor perdido por minuto da noite dentro da barraca por quem não tem roupa de pele.</summary>
+    public int TentColdPerMinute { get; init; }
+
+    /// <summary>O mesmo, com as brasas da fogueira acesa aquecendo as barracas.</summary>
+    public int TentColdWithFirePerMinute { get; init; }
 }
 
 /// <summary>Fôlego: o trabalho gasta conforme o esforço da fonte ou da obra; parar e dormir recuperam.</summary>

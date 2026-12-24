@@ -12,7 +12,14 @@ namespace NovosHorizontes.Presentation.Survival;
 public partial class ColonyView : Node2D
 {
     private const int PeopleRows = 6;
-    private const float PersonScale = 0.88f;
+    private const float PersonScale = 1f;
+
+    /// <summary>Aproximação da câmera abaixo da qual os detalhes miúdos somem, e a partir da qual surgem os de perto.</summary>
+    private const float FarZoom = 0.85f;
+    private const float NearZoom = 1.9f;
+
+    /// <summary>Folga em volta da tela, para sombras compridas e desenhos altos não sumirem na borda.</summary>
+    private const float ScreenMargin = 190f;
 
     /// <summary>Quadros de cada linha da folha de pessoas; os de costas vêm depois, na mesma ordem.</summary>
     private const int StandFrame = 0;
@@ -30,6 +37,21 @@ public partial class ColonyView : Node2D
 
     private static readonly Color Shade = new(0.06f, 0.13f, 0.11f, 0.3f);
 
+    /// <summary>Mancha redonda que some nas bordas, para fumaça e contato com o chão.</summary>
+    private static readonly GradientTexture2D SoftDot = new()
+    {
+        Width = 64,
+        Height = 64,
+        Fill = GradientTexture2D.FillEnum.Radial,
+        FillFrom = new Vector2(0.5f, 0.5f),
+        FillTo = new Vector2(1f, 0.5f),
+        Gradient = new Gradient
+        {
+            Offsets = [0f, 0.35f, 0.7f, 1f],
+            Colors = [Colors.White, new Color(1, 1, 1, 0.62f), new Color(1, 1, 1, 0.16f), new Color(1, 1, 1, 0)],
+        },
+    };
+
     private readonly Dictionary<int, Vector2> _facing = [];
     private readonly Dictionary<int, int> _lastWorkFrame = [];
     private readonly Dictionary<int, bool> _animalLooksLeft = [];
@@ -46,6 +68,106 @@ public partial class ColonyView : Node2D
 
     /// <summary>Nome e lugar do som de cada golpe ou gesto de trabalho, junto com o desenho.</summary>
     public event Action<string, Vector2>? Sounded;
+
+    /// <summary>Sombras projetadas, desenhadas abaixo de tudo; o grupo impede que uma escureça a outra.</summary>
+    private readonly List<(Texture2D Texture, Rect2 Rect, Rect2? Region, Vector2 Ground, float Side)> _casters = [];
+    private CanvasGroup _shadows = null!;
+    private Node2D _shapes = null!;
+    private float _night;
+    private Vector2 _sunShadow;
+    private float _zoom = 1f;
+    private Rect2 _screen;
+
+    public override void _Ready()
+    {
+        _shadows = GetNode<CanvasGroup>("../Shadows");
+        _shapes = _shadows.GetNode<Node2D>("Shapes");
+        _shapes.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+        _shapes.Draw += DrawShadows;
+    }
+
+    /// <summary>
+    /// Ajusta as sombras: <paramref name="day"/> vai de 0, amanhecer, a 1, anoitecer; <paramref name="overcast"/>,
+    /// de 0 a 1, as apaga na chuva.
+    /// </summary>
+    public void SetLight(float day, float night, float overcast)
+    {
+        _night = night;
+
+        // O sol cruza o céu pelo lado esquerdo da tela, o mesmo da luz dos desenhos.
+        var angle = Mathf.DegToRad(Mathf.Lerp(-22f, 44f, day));
+        var length = 0.55f + (1.5f * Mathf.Pow(Mathf.Abs((2f * day) - 1f), 1.6f));
+        _sunShadow = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle) * 0.6f) * length;
+        var strength = night < 0.5f ? 0.64f * (1f - (night * 2f)) * (1f - (overcast * 0.75f)) : 0.8f * ((night * 2f) - 1f);
+        _shadows.SelfModulate = new Color(1, 1, 1, strength);
+        _shapes.QueueRedraw();
+    }
+
+    /// <summary>
+    /// Direção da largura da sombra. Com a luz de lado, ela gira para atravessar a sombra, senão o desenho
+    /// inteiro viraria um risco.
+    /// </summary>
+    private static Vector2 ShadowBase(Vector2 cast)
+    {
+        var ground = (cast * new Vector2(1f, 2f)).Normalized();
+        var across = new Vector2(-ground.Y, ground.X * 0.5f) * Mathf.Sign(ground.X);
+        return Vector2.Right.Lerp(across, 1f - Mathf.SmoothStep(0.1f, 0.75f, Mathf.Abs(ground.Y)));
+    }
+
+    private void DrawShadows()
+    {
+        if (_colony is null)
+        {
+            return;
+        }
+
+        var fire = _toWorld(_colony.Camp);
+        var flicker = 1f + (0.07f * Mathf.Sin((float)_clock * 9f)) + (0.05f * Mathf.Sin((float)_clock * 15.7f));
+        foreach (var (texture, rect, region, ground, side) in _casters)
+        {
+            var cast = _sunShadow;
+            var color = new Color(0, 0, 0, 1);
+            if (_night >= 0.5f)
+            {
+                // À noite só a fogueira projeta sombra, para fora e cada vez mais fraca.
+                var away = (ground - fire) * new Vector2(1f, 2f);
+                var distance = away.Length();
+                if (distance is < 12f or > 330f || !_colony.IsFireLit)
+                {
+                    continue;
+                }
+
+                cast = away / distance * new Vector2(1f, 0.5f) * (0.75f + (distance / 260f)) * flicker;
+                color.A = 1f - (distance / 330f);
+            }
+
+            var width = rect.Size.X;
+            _shapes.DrawSetTransformMatrix(new Transform2D(ShadowBase(cast) * side, -cast, ground));
+            if (region is { } source)
+            {
+                _shapes.DrawTextureRectRegion(texture, rect, source, color);
+            }
+            else
+            {
+                _shapes.DrawTextureRect(texture, rect, false, color);
+            }
+
+            if (!IsClose)
+            {
+                continue;
+            }
+
+            // Contato com o chão.
+            _shapes.DrawSetTransform(ground, 0f, new Vector2(1f, 0.45f));
+            var reach = Mathf.Min(width * 0.3f, 22f);
+            _shapes.DrawTextureRect(SoftDot, new Rect2(-reach, -reach, reach * 2f, reach * 2f), false, color with { A = color.A * 0.55f });
+        }
+
+        _shapes.DrawSetTransform(Vector2.Zero);
+    }
+
+    /// <summary>Falso com a câmera longe, quando os detalhes miúdos não se veriam.</summary>
+    private bool IsClose => _zoom >= FarZoom;
 
     /// <summary>Cena de chegada em andamento; enquanto existe, ela decide onde as pessoas aparecem.</summary>
     public Arrival? Arrival { get; set; }
@@ -135,9 +257,17 @@ public partial class ColonyView : Node2D
             return;
         }
 
+        Sprites.IsSnowy = _colony.Season == Season.Winter;
+
+        // Só se desenha o que aparece na tela, e o detalhe acompanha a aproximação da câmera.
+        var toScreen = GetCanvasTransform();
+        _zoom = toScreen.Scale.X;
+        _screen = (toScreen.AffineInverse() * GetViewportRect()).Grow(ScreenMargin);
+
         // De trás para a frente, pela altura na tela.
+        _casters.Clear();
         var items = new List<(float Depth, Action Draw)>();
-        foreach (var (position, sprite) in _rocks)
+        foreach (var (position, sprite) in _rocks.Where(r => _screen.HasPoint(r.Position)))
         {
             items.Add((position.Y, () => DrawSprite(sprite, position)));
         }
@@ -150,7 +280,10 @@ public partial class ColonyView : Node2D
                 NodeKind.Boulder => 5,
                 _ => 0,
             });
-            items.Add((at.Y, () => DrawNode(node, at)));
+            if (_screen.HasPoint(at))
+            {
+                items.Add((at.Y, () => DrawNode(node, at)));
+            }
         }
 
         foreach (var building in _colony.Buildings)
@@ -193,9 +326,13 @@ public partial class ColonyView : Node2D
         if (Arrival is null && _colony.IsFireLit)
         {
             DrawSmoke(_toWorld(_colony.Camp));
+            if (_zoom >= NearZoom && _colony.IsNight)
+            {
+                DrawSparks(_toWorld(_colony.Camp));
+            }
         }
 
-        if (!_colony.IsNight && !_colony.IsRaining)
+        if (IsClose && !_colony.IsNight && !_colony.IsRaining)
         {
             DrawGulls();
         }
@@ -205,7 +342,7 @@ public partial class ColonyView : Node2D
             var tip = marker + new Vector2(0, -(Mathf.Abs(Mathf.Sin((float)_markerClock * 3f)) * 10f));
             DrawColoredPolygon(
                 [tip, tip + new Vector2(-11, -15), tip + new Vector2(-4, -15), tip + new Vector2(-4, -28), tip + new Vector2(4, -28), tip + new Vector2(4, -15), tip + new Vector2(11, -15)],
-                new Color("ffe27a"));
+                new Color("d9b25a"));
         }
 
         if (_ghost is { } ghost)
@@ -274,6 +411,12 @@ public partial class ColonyView : Node2D
         var index = (person.Id - 1) % around.Length;
         if (WorkTargetOf(person) is not { } target)
         {
+            if (person.Position == _colony!.StoragePosition && person.Position != _colony.Camp)
+            {
+                // Quem espera no armazém fica diante dele, e não sobre o telhado.
+                return new Vector2(-36 + (index * 24), 36 - (index % 2 * 5));
+            }
+
             return person.Position == _colony!.Camp && person.StepTarget is null ? around[index] : around[index] / 3f;
         }
 
@@ -375,7 +518,7 @@ public partial class ColonyView : Node2D
         if (node.Kind == NodeKind.BerryBush)
         {
             DrawSprite(ForSeason("bush"), at);
-            for (var i = 0; i < node.Amount; i++)
+            for (var i = 0; i < node.Amount && IsClose; i++)
             {
                 DrawSprite("berry", at + new Vector2(
                     Sprites.Vary(node.Id, i, 5, 29) - 14, -4 - Sprites.Vary(node.Id, i, 6, 14)));
@@ -415,6 +558,10 @@ public partial class ColonyView : Node2D
         };
         var sway = Mathf.Sin((float)(_clock * 1.1) + (at.X * 0.02f)) * 0.012f;
         DrawSprite(ForSeason(kind), at, variation * Mathf.Lerp(0.7f, 1f, fullness), Colors.White, sway);
+        if (kind == "oak" && _colony.Season == Season.Autumn && _zoom >= NearZoom)
+        {
+            DrawFallingLeaves(at, node.Id);
+        }
     }
 
     private void DrawAnimal(Animal animal, Vector2 at)
@@ -438,6 +585,7 @@ public partial class ColonyView : Node2D
         var breath = isMoving ? 1f : 1f + (0.025f * Mathf.Sin((float)(_clock * 2.4) + animal.Id));
         var sprite = Sprites.Get($"{animal.Kind.ToString().ToLowerInvariant()}_{frame}");
         DrawSetTransform(at - new Vector2(0, hop), 0f, new Vector2(side, breath));
+        _casters.Add((sprite.Texture, sprite.At(Vector2.Zero), null, at, side));
         var isNightWolf = animal.Kind == AnimalKind.Wolf && _colony!.IsNight;
 
         // Mais claro à noite, para o vulto do lobo se destacar da mata.
@@ -445,7 +593,7 @@ public partial class ColonyView : Node2D
         if (isNightWolf)
         {
             // Os olhos brilham no escuro.
-            DrawCircle(new Vector2(20.4f, -27), 2f, new Color(4f, 3.2f, 0.8f));
+            DrawCircle(new Vector2(21f, -20f), 1.1f, new Color(4f, 3.2f, 0.8f));
         }
 
         DrawSetTransform(Vector2.Zero);
@@ -462,6 +610,11 @@ public partial class ColonyView : Node2D
         }
 
         DrawSetTransform(Vector2.Zero);
+        if (!IsClose)
+        {
+            return;
+        }
+
         var count = Math.Min(5, (node.Amount + 1) / 2);
         for (var i = 0; i < count; i++)
         {
@@ -477,12 +630,12 @@ public partial class ColonyView : Node2D
         var jump = (float)Mathf.PosMod((_clock * 0.22) + (node.Id * 0.37), 1.0) * 5f;
         if (count > 0 && jump < 1f)
         {
-            DrawSprite("icon_fish", at + new Vector2(12f - (jump * 24f), -Mathf.Sin(jump * Mathf.Pi) * 20f), 0.6f, Colors.White, 0.7f - (jump * 1.4f));
+            DrawSprite("fish", at + new Vector2(12f - (jump * 24f), -Mathf.Sin(jump * Mathf.Pi) * 20f), 0.75f, Colors.White, 0.7f - (jump * 1.4f));
         }
     }
 
     /// <summary>Linha e boia da vara, ou a rede aberta sobre o cardume.</summary>
-    private void DrawFishing(Person person, Vector2 at, Vector2 water, float side)
+    private void DrawFishing(Person person, Vector2 at, Vector2 water, float side, bool isBack)
     {
         if (_colony!.ToolOf(person)?.Kind == ToolKind.Net)
         {
@@ -505,15 +658,24 @@ public partial class ColonyView : Node2D
         }
 
         var isPulling = IsPulling(person);
-        var tip = at + (new Vector2(side * (isPulling ? 16.5f : 28.8f), isPulling ? -49.7f : -38.4f) * PersonScale);
+
+        // Ponta da vara nos quadros de pesca de people.png, de frente e de costas.
+        var reach = (isBack, isPulling) switch
+        {
+            (false, false) => new Vector2(16f, -34f),
+            (false, true) => new Vector2(8.5f, -48f),
+            (true, false) => new Vector2(21.5f, -58f),
+            (true, true) => new Vector2(13.5f, -58f),
+        };
+        var tip = at + (reach * new Vector2(side, 1f) * PersonScale);
         var floater = water + new Vector2(0, (isPulling ? -9f : 0f) + (Mathf.Sin((float)(_clock * 3)) * 1.2f));
         var middle = tip.Lerp(floater, 0.5f) + new Vector2(0, isPulling ? 0f : 9f);
-        DrawPolyline([tip, middle, floater], new Color(1, 1, 1, 0.8f), 1f, true);
-        DrawCircle(floater, 2.6f, new Color("fbfbf7"));
-        DrawCircle(floater - new Vector2(0, 1.2f), 2f, new Color("d8402f"));
+        DrawPolyline([tip, middle, floater], new Color(0.9f, 0.9f, 0.86f, 0.55f), 0.5f, true);
+        DrawCircle(floater, 2f, new Color("d9d5c8"));
+        DrawCircle(floater - new Vector2(0, 1f), 1.5f, new Color("a8452f"));
         if (isPulling)
         {
-            DrawSprite("icon_fish", floater + new Vector2(0, 6), 0.55f, Colors.White, 1.2f);
+            DrawSprite("fish", floater + new Vector2(0, 6), 0.7f, Colors.White, 1.2f);
         }
     }
 
@@ -569,23 +731,13 @@ public partial class ColonyView : Node2D
     private void DrawOccupied(Vector2 at)
     {
         var flicker = 1f + (0.08f * Mathf.Sin((float)(_clock * 5) + at.X));
-        DrawColoredPolygon(
-            [at + new Vector2(-6, -29), at + new Vector2(6, 10), at + new Vector2(17, 4.5f)],
-            new Color(2.3f * flicker, 1.15f * flicker, 0.3f, 0.85f));
-        if (!_colony!.IsNight)
-        {
-            return;
-        }
 
-        for (var i = 0; i < 3; i++)
-        {
-            var rise = (float)Mathf.PosMod((_clock * 0.35) + (i / 3.0), 1.0);
-            var size = 3f + (rise * 4f);
-            var corner = at + new Vector2(4 + (rise * 12f) + (Mathf.Sin(rise * 6f) * 2f), -40 - (rise * 26f));
-            DrawPolyline(
-                [corner, corner + new Vector2(size, 0), corner + new Vector2(0, size), corner + new Vector2(size, size)],
-                new Color(3f, 3f, 3f, Mathf.Sin(rise * Mathf.Pi)), 1.6f, true);
-        }
+        // Perto da fogueira a luz dela já soma verde; ali o brilho é mais vermelho, para não sair amarelo.
+        var green = Mathf.Lerp(0.34f, 0.72f, Mathf.Clamp(at.DistanceTo(_toWorld(_colony!.Camp)) / 300f, 0f, 1f));
+        var glow = new Color(1.5f * flicker, green * flicker, 0.18f, _colony!.IsNight ? 0.8f : 0.22f);
+        DrawPolygon(
+            [at + new Vector2(13, -20), at + new Vector2(10, 9), at + new Vector2(20, 3)],
+            [glow with { A = glow.A * 0.15f }, glow, glow with { A = glow.A * 0.7f }]);
     }
 
     private void DrawPerson(Person person, Vector2 at)
@@ -608,7 +760,7 @@ public partial class ColonyView : Node2D
         if (person.IsFounder && Arrival is null)
         {
             DrawSetTransform(at, 0f, new Vector2(1f, 0.5f));
-            DrawArc(Vector2.Zero, 13f, 0, Mathf.Tau, 32, new Color("ffe27a"), 2f, true);
+            DrawArc(Vector2.Zero, 13f, 0, Mathf.Tau, 32, new Color(0.85f, 0.74f, 0.45f, 0.7f), 1.3f, true);
         }
 
         var column = (work is not null ? WorkFrameOf(person) : person.IsTakingBreak ? SitFrame : StepFrameOf(direction)) + (isBack ? FramesPerSide : 0);
@@ -623,21 +775,27 @@ public partial class ColonyView : Node2D
         var region = new Rect2(
             new Vector2(column, ((person.Id - 1) % PeopleRows) + (_colony!.HasCoat(person) ? PeopleRows : 0)) * Sprites.PersonSize * Sprite.ImportScale,
             Sprites.PersonSize * Sprite.ImportScale);
+        _casters.Add((Sprites.Get("people").Texture, new Rect2(-Sprites.PersonAnchor, Sprites.PersonSize), region, at, facing.X < 0 ? -1f : 1f));
         DrawTextureRectRegion(
             Sprites.Get("people").Texture, new Rect2(-Sprites.PersonAnchor, Sprites.PersonSize), region,
             new Color(1, 1, 1, OpacityOf(person)));
         DrawSetTransform(Vector2.Zero);
-        if (work is not null && column % FramesPerSide is HammerFrame + 1 or AxeFrame + 1)
+        if (IsClose && work is not null && column % FramesPerSide is HammerFrame + 1 or AxeFrame + 1)
         {
             DrawChips(at + new Vector2(facing.X < 0 ? -21 : 21, -17), StrokeOf(person));
         }
 
         if (work is { } spot && _colony!.NodeAt(spot)?.Kind == NodeKind.FishSpot)
         {
-            DrawFishing(person, at, _toWorld(spot), facing.X < 0 ? -1f : 1f);
+            DrawFishing(person, at, _toWorld(spot), facing.X < 0 ? -1f : 1f, isBack);
         }
 
-        if (person.Energy < _colony!.Rules.Energy.TiredBelow && Arrival is null)
+        if (_zoom >= NearZoom && _colony!.Season == Season.Winter)
+        {
+            DrawBreath(at + new Vector2(facing.X < 0 ? -5 : 5, person.IsTakingBreak ? -22 : -41), facing.X < 0 ? -1f : 1f, person.Id);
+        }
+
+        if (IsClose && person.Energy < _colony!.Rules.Energy.TiredBelow && Arrival is null)
         {
             DrawSweat(at + new Vector2(0, person.IsTakingBreak ? -32 : -45), person.Id);
         }
@@ -655,7 +813,7 @@ public partial class ColonyView : Node2D
             DrawSprite(sprite, at + new Vector2(facing.X < 0 ? -9 : 9, isBack ? -15 : -10), 0.62f);
         }
 
-        if (person.Health < GameRules.Full)
+        if (person.Health < GameRules.Full * 6 / 10)
         {
             DrawBar(at + new Vector2(-10, -56), 20f, (float)person.Health / GameRules.Full, new Color("e5533d"));
         }
@@ -708,7 +866,48 @@ public partial class ColonyView : Node2D
         {
             var rise = (float)Mathf.PosMod((_clock * 0.16) + (i / 6.0), 1.0);
             var drift = new Vector2((rise * 16f) + (Mathf.Sin((rise * 7f) + i) * 3f), -26f - (rise * 62f));
-            DrawCircle(fire + drift, 2.5f + (rise * 6f), new Color(0.86f, 0.86f, 0.84f, 0.26f * (1f - rise)));
+            var size = 7f + (rise * 20f);
+            DrawTextureRect(SoftDot, new Rect2(fire + drift - (Vector2.One * size), Vector2.One * size * 2f), false, new Color(0.62f, 0.61f, 0.58f, 0.34f * (1f - rise)));
+        }
+    }
+
+    /// <summary>Fagulhas que sobem da fogueira à noite, vistas de perto.</summary>
+    private void DrawSparks(Vector2 fire)
+    {
+        for (var i = 0; i < 9; i++)
+        {
+            var rise = (float)Mathf.PosMod((_clock * (0.35 + (i * 0.03))) + (i * 0.37), 1.0);
+            var at = fire + new Vector2((Mathf.Sin((rise * 6f) + (i * 2.1f)) * (3f + (rise * 7f))) + (rise * 6f), -12f - (rise * 46f));
+            DrawCircle(at, 0.7f * (1.2f - rise), new Color(1.9f, 0.6f, 0.15f, 1f - rise));
+        }
+    }
+
+    /// <summary>Vapor da respiração no frio, em sopros espaçados.</summary>
+    private void DrawBreath(Vector2 mouth, float side, int personId)
+    {
+        var puff = (float)Mathf.PosMod((_clock * 0.4) + (personId * 0.29), 1.0) * 2f;
+        if (puff >= 1f)
+        {
+            return;
+        }
+
+        var size = 1.5f + (puff * 4.5f);
+        DrawTextureRect(
+            SoftDot, new Rect2(mouth + new Vector2(side * puff * 9f, -puff * 3f) - (Vector2.One * size), Vector2.One * size * 2f), false,
+            new Color(0.93f, 0.95f, 1f, 0.5f * (1f - puff)));
+    }
+
+    /// <summary>Folhas que se soltam dos carvalhos no outono.</summary>
+    private void DrawFallingLeaves(Vector2 tree, int treeId)
+    {
+        for (var i = 0; i < 3; i++)
+        {
+            var fall = (float)Mathf.PosMod((_clock * 0.13) + (i * 0.33) + (treeId * 0.17), 1.0);
+            var at = tree + new Vector2(
+                Sprites.Vary(treeId, i, 8, 41) - 20 + (Mathf.Sin((fall * 11f) + i) * 5f), Mathf.Lerp(-38f, 5f, fall));
+            DrawSetTransform(at, Mathf.Sin((fall * 14f) + i), Vector2.One);
+            DrawRect(new Rect2(-1.2f, -0.6f, 2.4f, 1.2f), new Color(0.6f, 0.4f, 0.2f, Mathf.Min(1f, (1f - fall) * 5f)));
+            DrawSetTransform(Vector2.Zero);
         }
     }
 
@@ -726,13 +925,12 @@ public partial class ColonyView : Node2D
             DrawCircle(ground, 3f, Shade);
             foreach (var side in new[] { -1f, 1f })
             {
-                Vector2[] wing = [body, body + new Vector2(side * 6f, -3f - flap), body + new Vector2(side * 13f, -flap * 0.4f)];
-                DrawPolyline(wing, new Color("fbfbf7"), 2.6f, true);
-                DrawLine(wing[1].Lerp(wing[2], 0.6f), wing[2], new Color("4a4f55"), 2.4f, true);
+                Vector2[] wing = [body, body + new Vector2(side * 3.6f, -1.6f - (flap * 0.6f)), body + new Vector2(side * 8f, -flap * 0.3f)];
+                DrawPolyline(wing, new Color("c9c9c2"), 1.3f, true);
+                DrawLine(wing[1].Lerp(wing[2], 0.6f), wing[2], new Color("4a4a48"), 1.2f, true);
             }
 
-            DrawLine(body + new Vector2(heading * -4f, 1), body + new Vector2(heading * 4f, 0), new Color("fbfbf7"), 3.4f, true);
-            DrawCircle(body + new Vector2(heading * 5.5f, -0.4f), 1.2f, new Color("e8a33a"));
+            DrawLine(body + new Vector2(heading * -2.6f, 0.6f), body + new Vector2(heading * 2.8f, 0), new Color("d6d5cd"), 1.8f, true);
         }
     }
 
@@ -774,5 +972,10 @@ public partial class ColonyView : Node2D
         DrawSetTransform(ground, rotation);
         DrawTextureRect(sprite.Texture, sprite.At(Vector2.Zero, scale), false, color);
         DrawSetTransform(Vector2.Zero);
+        if (color.A >= 1f && !name.StartsWith("icon", StringComparison.Ordinal) && !name.StartsWith("fire", StringComparison.Ordinal)
+            && name is not ("berry" or "boat" or "fish"))
+        {
+            _casters.Add((sprite.Texture, sprite.At(Vector2.Zero, scale), null, ground, 1f));
+        }
     }
 }

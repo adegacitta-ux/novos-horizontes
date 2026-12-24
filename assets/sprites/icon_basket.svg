@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><defs><linearGradient id="g0" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e3b46c"/><stop offset="1" stop-color="#9c6d33"/></linearGradient></defs>
-<path transform="translate(12 12)" d="M-7.6 -2 C-6 -13 6 -13 7.6 -2" fill="none" stroke="#8a5a28" stroke-width="2" stroke-linecap="round"/>
-<path transform="translate(12 12)" d="M-9 -2 L-6.4 8 C-3 9.8 3 9.8 6.4 8 L9 -2 Z" fill="url(#g0)" stroke="#5f3f18" stroke-width="1.2" stroke-linecap="round"/>
-<polyline points="4.40,13.20 12.00,14.40 19.60,13.20" fill="none" stroke="#7d5526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<polyline points="4.40,16.60 12.00,17.80 19.60,16.60" fill="none" stroke="#7d5526" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<polyline points="8.00,11.00 8.80,20.40" fill="none" stroke="#7d5526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<polyline points="12.00,11.00 12.00,20.40" fill="none" stroke="#7d5526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<polyline points="16.00,11.00 15.20,20.40" fill="none" stroke="#7d5526" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
-<ellipse cx="12.00" cy="10.00" rx="9.00" ry="2.60" fill="#7d5526" opacity="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><defs><linearGradient id="g0" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ba9967"/><stop offset="1" stop-color="#725c40"/></linearGradient></defs>
+<path transform="translate(12 12)" d="M-7.6 -2 C-6 -13 6 -13 7.6 -2" fill="none" stroke="#644d35" stroke-width="2" stroke-linecap="round"/>
+<path transform="translate(12 12)" d="M-9 -2 L-6.4 8 C-3 9.8 3 9.8 6.4 8 L9 -2 Z" fill="url(#g0)" stroke="#443522" stroke-width="1.2" stroke-linecap="round"/>
+<polyline points="4.40,13.20 12.00,14.40 19.60,13.20" fill="none" stroke="#5b4832" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="4.40,16.60 12.00,17.80 19.60,16.60" fill="none" stroke="#5b4832" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="8.00,11.00 8.80,20.40" fill="none" stroke="#5b4832" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="12.00,11.00 12.00,20.40" fill="none" stroke="#5b4832" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="16.00,11.00 15.20,20.40" fill="none" stroke="#5b4832" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<ellipse cx="12.00" cy="10.00" rx="9.00" ry="2.60" fill="#5b4832" opacity="1"/>
 </svg>

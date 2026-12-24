@@ -69,7 +69,7 @@ Preservar resultados importantes ao alternar níveis de detalhe.
 ## Mapa
 Grid/chunks configuráveis; dados de terreno separados da representação; construções e redes por coordenadas/IDs; carregamento seletivo. Avaliar TileMapLayer, desenho em lote e instancing conforme benchmark.
 
-O protótipo lê o terreno de `data/maps/*.txt`, um caractere por célula. Um `TileMapLayer` invisível, com células de 64x32, só converte coordenadas; quem pinta terra e água é `assets/shaders/ground.gdshader`, em um único polígono, a partir de uma textura com um pixel por célula. Pessoas, construções e fontes são desenhadas por um só Node, `ColonyView`. Mapas procedurais ou manuais continuam em aberto: o domínio recebe um `WorldMap` pronto, qualquer que seja a origem.
+O protótipo lê o terreno de `data/maps/*.txt`, um caractere por célula. Um `TileMapLayer` invisível, com células de 64x32, só converte coordenadas; quem pinta terra e água é `assets/shaders/ground.gdshader`, em um único polígono, a partir de uma textura com um pixel por célula. Pessoas, construções e fontes são desenhadas por um só Node, `ColonyView`, que só desenha o que aparece na tela e ajusta o detalhe ao zoom. As sombras saem dos mesmos desenhos, deitados conforme o sol ou a fogueira, em um grupo à parte (`Shadows`). Mapas procedurais ou manuais continuam em aberto: o domínio recebe um `WorldMap` pronto, qualquer que seja a origem.
 
 ## Trânsito e logística
 Ruas e rotas como grafos. Começar com caminhos simples e A*. Adicionar capacidade, congestionamento, interseções e transporte público gradualmente. Usar fluxo agregado quando veículos individuais forem desnecessários.

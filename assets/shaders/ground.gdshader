@@ -11,14 +11,15 @@ uniform vec2 origin;
 uniform float autumn = 0.0;
 uniform float snow = 0.0;
 
-const vec3 DEEP = vec3(0.075, 0.27, 0.40);
-const vec3 MIDDLE = vec3(0.11, 0.43, 0.56);
-const vec3 SHALLOW = vec3(0.30, 0.71, 0.73);
-const vec3 SAND = vec3(0.90, 0.79, 0.56);
-const vec3 GRASS_DARK = vec3(0.35, 0.53, 0.25);
-const vec3 GRASS_LIGHT = vec3(0.55, 0.70, 0.34);
-const vec3 FOREST = vec3(0.24, 0.40, 0.21);
-const vec3 ROCK = vec3(0.56, 0.53, 0.48);
+const vec3 DEEP = vec3(0.045, 0.135, 0.18);
+const vec3 MIDDLE = vec3(0.075, 0.215, 0.26);
+const vec3 SHALLOW = vec3(0.19, 0.36, 0.36);
+const vec3 SAND = vec3(0.60, 0.53, 0.41);
+const vec3 GRASS_DARK = vec3(0.25, 0.295, 0.15);
+const vec3 GRASS_LIGHT = vec3(0.41, 0.425, 0.225);
+const vec3 FOREST = vec3(0.155, 0.17, 0.095);
+const vec3 ROCK = vec3(0.37, 0.355, 0.33);
+const vec3 DIRT = vec3(0.31, 0.25, 0.17);
 
 varying vec2 pos;
 
@@ -45,6 +46,8 @@ void fragment() {
 	float broad = n(cell * 0.021);
 	float medium = n(cell * 0.09 + 0.2);
 	float fine = n(cell * 0.55);
+	// Grão miúdo: folhas, terra e cascalho, visível só de perto.
+	float grain = n(cell * 2.7 + 0.4) * 0.6 + n(cell.yx * 6.1) * 0.4;
 
 	// Água: mais clara perto da terra, com reflexos lentos.
 	float near = 0.0;
@@ -57,27 +60,29 @@ void fragment() {
 	vec3 water = mix(DEEP, MIDDLE, smoothstep(0.0, 0.25, near + (broad - 0.5) * 0.25));
 	water = mix(water, SHALLOW, smoothstep(0.18, 0.6, near));
 	float swell = n(cell * 0.11 + vec2(TIME * 0.012, 0.0)) + n(cell * 0.16 - vec2(0.0, TIME * 0.015));
-	water += (swell - 1.0) * 0.16;
+	water += (swell - 1.0) * 0.10;
 	water += smoothstep(0.022, 0.0, abs(swell - 1.06)) * 0.05;
 	float tide = 0.30 + 0.07 * sin(TIME * 0.9 + medium * 9.0);
 	float foam = smoothstep(0.05, 0.0, abs(c.r - tide)) * 0.5 + smoothstep(0.045, 0.0, abs(c.r - 0.44)) * 0.75;
-	water = mix(water, vec3(0.94, 0.98, 0.97), foam * smoothstep(0.32, 0.55, fine + 0.12));
+	water = mix(water, vec3(0.66, 0.72, 0.70), foam * 0.8 * smoothstep(0.32, 0.55, fine + 0.12));
 
 	// Terra: areia, molhada junto à água, e por cima grama, mata e rocha.
-	vec3 land = SAND * (0.90 + 0.13 * medium + 0.12 * (fine - 0.5));
+	vec3 land = SAND * (0.90 + 0.13 * medium + 0.12 * (fine - 0.5)) * (0.8 + 0.4 * grain);
 	land *= mix(0.76, 1.0, smoothstep(0.5, 0.74, c.r));
 	vec3 grass = mix(GRASS_DARK, GRASS_LIGHT, smoothstep(0.3, 0.7, broad * 0.6 + medium * 0.4));
-	grass = mix(grass, vec3(0.66, 0.56, 0.28), autumn * (0.35 + 0.45 * medium));
-	grass *= 0.91 + 0.24 * (fine - 0.3);
+	grass = mix(grass, vec3(0.42, 0.33, 0.17), autumn * (0.35 + 0.45 * medium));
+	grass = mix(grass, DIRT, smoothstep(0.56, 0.72, n(cell * 0.13 + 0.55) + (grain - 0.5) * 0.35) * 0.5);
+	grass *= 0.88 + 0.4 * (fine - 0.3);
+	grass *= 0.62 + 0.78 * grain;
 	grass = mix(grass, FOREST * (0.85 + 0.35 * fine), smoothstep(0.25, 0.8, c.a) * 0.8);
 	float green = smoothstep(0.44, 0.56, c.g + (fine - 0.5) * 0.35);
 	land = mix(land * mix(1.0, 0.86, smoothstep(0.25, 0.45, c.g)), grass, green);
-	vec3 rock = ROCK * (0.78 + 0.45 * fine) * (0.9 + 0.2 * medium);
+	vec3 rock = ROCK * (0.55 + 0.45 * fine + 0.45 * grain) * (0.9 + 0.2 * medium);
 	land = mix(land, rock, smoothstep(0.4, 0.62, c.b + (fine - 0.5) * 0.5));
 
 	// A neve cobre primeiro as manchas altas do ruído e poupa a beira da água.
 	float cover_snow = smoothstep(1.0 - snow, 1.25 - snow, medium * 0.6 + fine * 0.4 + 0.2) * smoothstep(0.55, 0.85, c.r);
-	land = mix(land, vec3(0.90, 0.94, 0.97) * (0.90 + 0.14 * fine), min(cover_snow, 0.93) * step(0.001, snow));
+	land = mix(land, vec3(0.74, 0.78, 0.82) * (0.84 + 0.2 * fine + 0.12 * grain), min(cover_snow, 0.93) * step(0.001, snow));
 
 	COLOR = vec4(mix(water, land, smoothstep(0.47, 0.52, c.r)), 1.0);
 }

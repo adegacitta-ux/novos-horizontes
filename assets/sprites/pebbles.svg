@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="14" viewBox="0 0 24 14"><defs><linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc7bb"/><stop offset="1" stop-color="#918a80"/></linearGradient><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc7bb"/><stop offset="1" stop-color="#918a80"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc7bb"/><stop offset="1" stop-color="#918a80"/></linearGradient></defs>
-<ellipse cx="7.60" cy="9.90" rx="3.60" ry="1.98" fill="#5a4d3a" opacity="0.35"/>
-<ellipse cx="7.00" cy="9.00" rx="3.60" ry="2.23" fill="url(#g0)" opacity="1"/>
-<ellipse cx="14.60" cy="7.90" rx="2.70" ry="1.49" fill="#5a4d3a" opacity="0.35"/>
-<ellipse cx="14.00" cy="7.00" rx="2.70" ry="1.67" fill="url(#g1)" opacity="1"/>
-<ellipse cx="18.60" cy="11.40" rx="2.20" ry="1.21" fill="#5a4d3a" opacity="0.35"/>
-<ellipse cx="18.00" cy="10.50" rx="2.20" ry="1.36" fill="url(#g2)" opacity="1"/>
-</svg>

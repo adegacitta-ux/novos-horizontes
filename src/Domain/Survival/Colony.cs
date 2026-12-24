@@ -218,6 +218,17 @@ public sealed partial class Colony
             }
         }
 
+        if (Season == Season.Autumn)
+        {
+            alerts.AddRange(WinterPreparations());
+        }
+
+        foreach (var person in living.Where(p => Season == Season.Winter
+            && p.GetNeed(NeedKind.Shelter).Value is > 0 and var warmth && warmth < Rules.Rain.WarmUpBelow))
+        {
+            alerts.Add(new Alert(AlertKind.PersonCold, person.Id));
+        }
+
         if (AreWolvesKnown && !IsNight && _stock[ResourceKind.Wood] < FirewoodPerNight)
         {
             alerts.Add(new Alert(AlertKind.NotEnoughFirewood, Amount: FirewoodPerNight));

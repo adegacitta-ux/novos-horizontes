@@ -20,7 +20,7 @@ A identidade do jogo está na simulação de uma **sociedade viva**: pessoas tê
 - Linguagem principal: C# (.NET 10) para simulação e sistemas de domínio.
 - GDScript: cenas, integração e protótipos quando simplificar o trabalho.
 - Salvamentos locais versionados.
-- Arte: 2D legível, modular e escalável; pixel art ainda é decisão aberta.
+- Arte: 2D legível, modular e escalável; desenhos feitos a partir de modelos 3D, em tons de terra.
 
 ## Como executar
 Requisitos: [Godot 4.8 .NET](https://godotengine.org/download) e [SDK do .NET 10](https://dotnet.microsoft.com/download).
@@ -43,9 +43,9 @@ Requisitos: [Godot 4.8 .NET](https://godotengine.org/download) e [SDK do .NET 10
 | Salvar e carregar | F5 e F9 |
 | Silenciar e devolver o som | M |
 
-**Estado atual:** protótipo dos Marcos 1 e 1B do [roadmap](docs/ROADMAP.md). O jogador controla o fundador, distribui tarefas a três sobreviventes e enfrenta sede, fome e noites frias, um desafio por vez. A partida abre com o grupo chegando de barco. O quadro **Próximo passo** e a seta no mapa ensinam o que fazer a cada desafio. Cada habitante monta a própria barraca no tempo livre, o grupo se ajuda nas obras, e o que é de todos fica em um armazém central. O trabalho cansa: eles suam, param para recuperar o fôlego e dormem nas barracas à noite. O ano tem quatro estações de três dias, com chuva, neve e um inverno sem frutas. O machado velho do barco se desgasta; com pedra e madeira o grupo faz ferramentas à mão e, depois, na bancada, que libera a pesca. Coelhos e javalis vivem na mata: a caça dá carne e peles para roupas quentes, e quem caça demais fica sem eles. À noite, lobos rondam o acampamento, e a fogueira que os afasta gasta madeira. No inverno surgem os primeiros dilemas: repartir a comida e acolher náufragos. O mar, o clima, a fogueira e o trabalho têm som, e a música marca os momentos importantes; o botão no canto da tela ajusta os volumes. Há coleta, estoque, construção, demolição, velocidade do tempo e salvamento.
+**Estado atual:** protótipo dos Marcos 1 e 1B do [roadmap](docs/ROADMAP.md). O jogador controla o fundador, distribui tarefas a três sobreviventes e enfrenta sede, fome e noites frias, um desafio por vez. A partida abre com o grupo chegando de barco. O quadro **Próximo passo** e a seta no mapa ensinam o que fazer a cada desafio. Cada habitante monta a própria barraca no tempo livre, o grupo se ajuda nas obras, e o que é de todos fica em um armazém central. O trabalho cansa: eles suam, param para recuperar o fôlego e dormem nas barracas à noite. O ano tem quatro estações de três dias, com chuva, neve e um inverno sem frutas, que cobra de quem não guardou comida e lenha nem fez roupas de pele. O machado velho do barco se desgasta; com pedra e madeira o grupo faz ferramentas à mão e, depois, na bancada, que libera a pesca. Coelhos e javalis vivem na mata: a caça dá carne e peles para roupas quentes, e quem caça demais fica sem eles. À noite, lobos rondam o acampamento, e a fogueira que os afasta gasta madeira. No inverno surgem os primeiros dilemas: repartir a comida e acolher náufragos. O mar, o clima, a fogueira e o trabalho têm som, e a música marca os momentos importantes; o botão no canto da tela ajusta os volumes. Há coleta, estoque, construção, demolição, velocidade do tempo e salvamento.
 
-Os desenhos são SVGs gerados por `python3 tools/art/generate_sprites.py`. Depois de criar um desenho novo, abra o projeto no Godot e importe o arquivo com escala 4 e mipmaps, como os outros.
+Os desenhos do mundo são modelos 3D originais, montados por `tools/art/render_scenery.py` e `tools/art/render_people.py` e gravados em PNG; eles precisam dos pacotes `bpy` (Blender) e `pillow`. Os ícones são SVGs de `python3 tools/art/generate_icons.py`. Depois de criar um desenho novo, abra o projeto no Godot e importe o PNG com mipmaps, ou o SVG com escala 4 e mipmaps, como os outros.
 
 Os sons e as músicas de `assets/audio` são originais, calculados por `python3 tools/audio/generate_audio.py`, que precisa de numpy e ffmpeg.
 

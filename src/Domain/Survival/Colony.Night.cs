@@ -20,13 +20,18 @@ public sealed partial class Colony
     public bool IsFireLit => !NeedsFirewood || FireFuel > 0;
 
     /// <summary>Madeira para manter a fogueira acesa por uma noite.</summary>
-    public int FirewoodPerNight =>
-        (int)Math.Ceiling((24 - Rules.NightStartHour + Rules.NightEndHour) * 60.0 / Rules.Wolves.MinutesPerWood);
+    public int FirewoodPerNight => FirewoodPerNightIn(Season);
 
     private bool NeedsFirewood => IsNight && Time.TotalMinutes >= WolfNoticeMinute;
 
     /// <summary>O aviso chega ao meio-dia da primeira noite com lobos.</summary>
     private long WolfNoticeMinute => ((Rules.Wolves.FirstDay - 1L) * GameTime.MinutesPerDay) + (GameTime.MinutesPerDay / 2);
+
+    private int MinutesPerWoodIn(Season season) =>
+        Math.Max(1, Rules.Wolves.MinutesPerWood * 100 / Rules.Seasons[season].FirewoodPercent);
+
+    private int FirewoodPerNightIn(Season season) =>
+        (int)Math.Ceiling((24 - Rules.NightStartHour + Rules.NightEndHour) * 60.0 / MinutesPerWoodIn(season));
 
     private void UpdateNight()
     {
@@ -59,7 +64,7 @@ public sealed partial class Colony
         if (FireFuel == 0 && _stock[ResourceKind.Wood] > 0)
         {
             _stock[ResourceKind.Wood]--;
-            FireFuel = Rules.Wolves.MinutesPerWood;
+            FireFuel = MinutesPerWoodIn(Season);
         }
 
         // Avisa quando a lenha acaba ou quando a noite já começa sem ela.

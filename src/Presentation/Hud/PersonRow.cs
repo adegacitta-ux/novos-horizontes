@@ -10,11 +10,11 @@ namespace NovosHorizontes.Presentation.Hud;
 /// <summary>Linha do painel do grupo: nome, atividade, necessidades e tarefa.</summary>
 public partial class PersonRow : VBoxContainer
 {
-    private static readonly Color Good = new("6fbf73");
-    private static readonly Color Low = new("e8b13a");
-    private static readonly Color Empty = new("e5533d");
+    private static readonly Color Good = new("8a9a6a");
+    private static readonly Color Low = new("c79a45");
+    private static readonly Color Empty = new("b5523c");
 
-    private const int IconSize = 20;
+    private const int IconSize = 15;
 
     private readonly Dictionary<NeedKind, ProgressBar> _needs = [];
     private readonly Label _title = new();
@@ -36,11 +36,11 @@ public partial class PersonRow : VBoxContainer
         header.AddChild(_task);
         AddChild(header);
 
-        _activity.AddThemeFontSizeOverride("font_size", 13);
+        _activity.AddThemeFontSizeOverride("font_size", 11);
         _activity.Modulate = new Color(1, 1, 1, 0.75f);
         AddChild(_activity);
 
-        var bars = new GridContainer { Columns = 4 };
+        var bars = new HBoxContainer();
         AddBar(bars, "Saúde", _health);
         AddBar(bars, "Fôlego", _energy);
         foreach (var kind in Enum.GetValues<NeedKind>())
@@ -50,6 +50,7 @@ public partial class PersonRow : VBoxContainer
         }
 
         AddChild(bars);
+        AddThemeConstantOverride("separation", 1);
         AddChild(new HSeparator());
 
         _task.Visible = !person.IsFounder;
@@ -69,8 +70,7 @@ public partial class PersonRow : VBoxContainer
         foreach (var (kind, bar) in _needs)
         {
             // Um desafio só aparece depois de começar.
-            bar.Visible = colony.IsNeedActive(kind);
-            bar.GetParent().GetChild<Control>(bar.GetIndex() - 1).Visible = bar.Visible;
+            bar.GetParent<Control>().Visible = colony.IsNeedActive(kind);
             SetBar(bar, person.GetNeed(kind).Value);
         }
 
@@ -124,12 +124,16 @@ public partial class PersonRow : VBoxContainer
         _task.GetPopup().SetItemIconMaxWidth(_task.ItemCount - 1, IconSize);
     }
 
-    private static void AddBar(GridContainer bars, string text, ProgressBar bar)
+    private static void AddBar(HBoxContainer bars, string text, ProgressBar bar)
     {
         var label = new Label { Text = text };
-        label.AddThemeFontSizeOverride("font_size", 12);
-        bars.AddChild(label);
-        bars.AddChild(bar);
+        label.AddThemeFontSizeOverride("font_size", 10);
+        label.Modulate = new Color(1, 1, 1, 0.6f);
+        var column = new VBoxContainer();
+        column.AddThemeConstantOverride("separation", 0);
+        column.AddChild(label);
+        column.AddChild(bar);
+        bars.AddChild(column);
     }
 
     private static ProgressBar CreateBar()
@@ -138,7 +142,7 @@ public partial class PersonRow : VBoxContainer
         {
             MaxValue = GameRules.Full,
             ShowPercentage = false,
-            CustomMinimumSize = new Vector2(74, 8),
+            CustomMinimumSize = new Vector2(41, 4),
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
         };
         bar.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = Good });

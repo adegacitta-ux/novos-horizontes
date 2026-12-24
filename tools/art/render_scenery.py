@@ -1,0 +1,701 @@
+#!/usr/bin/env python3
+"""Desenha a mata, as rochas, as construções e o estoque em 3D e grava os PNGs de assets/sprites.
+
+Uso: python3 tools/art/render_scenery.py [nomes...]. Precisa do pacote bpy (Blender).
+"""
+from blender_kit import *
+
+
+def cards(points, mat, rng, size, tones):
+    """Folhas: um losango por ponto, com direção própria."""
+    vertices, faces, colors = [], [], []
+    for (p, out), tone in zip(points, tones):
+        n = (out + Vector([rng.gauss(0, .5) for _ in range(3)])).normalized()
+        a = n.orthogonal().normalized()
+        a.rotate(__import__("mathutils").Quaternion(n, rng.uniform(0, math.tau)))
+        b = n.cross(a)
+        s = size * rng.uniform(.7, 1.3)
+        k = len(vertices)
+        vertices += [p - a * s, p - b * s * .55, p + a * s, p + b * s * .55]
+        faces.append((k, k + 1, k + 2, k + 3))
+        colors += [tone] * 4
+    return mesh(vertices, faces, mat, colors)
+
+
+def bark(color="#5d4a39"):
+    return material(color, .35, 9, bump=.7, stretch=(4, 4, .8))
+
+
+def pine(seed, color, width=.42, height=1.72):
+    rng = random.Random(seed)
+    tube([(0, 0, 0), (.01, 0, .5), (0, .01, height * .97)], [.055, .042, .006], bark())
+    needles = material(color, .3, 5, bump=0, use_tone=True)
+    vertices, faces, tones = [], [], []
+    whorls = 30
+    for i in range(whorls):
+        t = i / (whorls - 1)
+        z = .3 + (height - .36) * t
+        reach = width * (1 - t) ** .82 * rng.uniform(.82, 1.12) + .03
+        for k in range(15 if t < .7 else 9):
+            if rng.random() < .1:
+                continue
+            w = math.tau * (k + rng.uniform(-.3, .3)) / (15 if t < .7 else 9) + i * .7
+            long = reach * rng.uniform(.72, 1.12)
+            out = Vector((math.cos(w), math.sin(w), 0))
+            side = Vector((-out.y, out.x, 0))
+            steps = 15
+            for j in range(steps):
+                u = (j + rng.random()) / steps
+                p = out * long * u + Vector((0, 0, z + .05 * u - (.12 * (1 - t) + .04) * u * u))
+                for s in (-1, 1):
+                    n = rng.uniform(.055, .095) * (1.15 - .6 * u)
+                    tip = p + (out * .8 + side * s * .8 + Vector((0, 0, rng.uniform(-.5, .1)))).normalized() * n
+                    q = p + out * .034
+                    a = len(vertices)
+                    vertices += [p, q, tip]
+                    faces.append((a, a + 1, a + 2))
+                    # As pontas novas são mais claras; perto do tronco fica escuro.
+                    v = (.42 + .75 * u) * rng.uniform(.8, 1.2)
+                    tones += [(v, v, v)] * 3
+    mesh(vertices, faces, needles, tones)
+
+
+def oak(seed, color, count=9500, blobs=None, trunk=True, size=.032):
+    rng = random.Random(seed)
+    blobs = blobs or [((-.27, -.1, .98), .27), ((.27, .08, 1.0), .27), ((0, -.02, 1.32), .29), ((-.13, .16, 1.2), .25), ((.14, -.2, 1.16), .26),
+                      ((.05, .24, .92), .22), ((-.12, -.28, .93), .22)]
+    if trunk:
+        wood = bark("#66523f")
+        tube([(0, 0, -.01), (.0, .0, .12), (.02, .01, .42), (-.01, 0, .75)], [.105, .068, .055, .04], wood)
+        for c, r in blobs:
+            c = Vector(c)
+            tube([(.01, 0, .42), c * .5 + Vector((0, 0, .32)), c], [.034, .024, .008], wood)
+    points, tones = [], []
+    middle = sum((Vector(c) for c, _ in blobs), Vector()) / len(blobs)
+    for _ in range(count):
+        c, r = rng.choice(blobs)
+        out = Vector([rng.gauss(0, 1) for _ in range(3)]).normalized()
+        d = rng.uniform(.55, 1.08)
+        gap = noise.noise(out * 2.2 + Vector(c) * 5)
+        if gap < -.22:
+            continue
+        p = Vector(c) + out * r * d * Vector((1, 1, .82)).length / 1.62
+        points.append((p, (out + (p - middle).normalized() + Vector((0, 0, .5))).normalized()))
+        v = (.45 + .55 * (d - .5) / .55) * rng.uniform(.75, 1.25)
+        warm = rng.uniform(.9, 1.12)
+        tones.append((v * warm, v, v * .92))
+    cards(points, material(color, .25, 4, bump=0, use_tone=True), rng, size, tones)
+
+
+def bare_oak():
+    rng = random.Random(5)
+    wood = bark("#584a3d")
+
+    def branch(start, way, long, thick, level):
+        middle = start + way * long * .5 + Vector([rng.uniform(-.03, .03) for _ in range(3)])
+        end = start + way * long
+        tube([start, middle, end], [thick, thick * .8, thick * .55], wood, 7)
+        if level:
+            for _ in range(3 if level > 1 else 4):
+                turn = (way + Vector([rng.gauss(0, .55) for _ in range(3)]) + Vector((0, 0, .15))).normalized()
+                branch(start.lerp(end, rng.uniform(.6, 1)), turn, long * rng.uniform(.6, .8), thick * .5, level - 1)
+
+    tube([(0, 0, -.01), (0, 0, .12), (.02, .01, .45)], [.105, .068, .055], wood)
+    for k in range(4):
+        a = math.tau * k / 4 + .5
+        branch(Vector((.02, .01, .42)), Vector((math.cos(a) * .6, math.sin(a) * .6, .85)).normalized(), .42, .042, 3)
+
+
+def bush(color="#66783f"):
+    oak(4, color, 3600, [((-.17, -.1, .13), .15), ((.17, .1, .13), .15), ((0, 0, .2), .19), ((-.08, .12, .14), .14), ((.1, -.12, .15), .14)], False, .026)
+
+
+def stump():
+    tube([(0, 0, -.01), (0, 0, .05), (.005, 0, .15)], [.12, .085, .078], bark(), 14)
+    tube([(.005, 0, .148), (.005, 0, .156)], .07, material("#b79a6e", .3, 14, stretch=(1, 1, 1)), 14)
+
+
+STONE = dict(vary=.32, scale=7, bump=.6)
+
+
+def rock(center, radius, squash, seed, color="#7d7972", moss="#5a6238"):
+    """Bloco lascado: corta uma esfera por planos aleatórios e depois quebra a superfície."""
+    rng = random.Random(seed)
+    thing = ball(center, 1, material(color, **STONE, top=moss), detail=5)
+    planes = [(Vector([rng.gauss(0, 1) for _ in range(3)]).normalized(), rng.uniform(.55, .86)) for _ in range(15)]
+    for v in thing.data.vertices:
+        p = v.co.normalized()
+        for n, d in planes:
+            over = p.dot(n) - d
+            if over > 0:
+                p -= n * over
+        p *= 1 + .07 * noise.noise(p * 4 + Vector((seed, 0, 0))) + .03 * noise.noise(p * 11)
+        v.co = Vector([p[i] * squash[i] * radius for i in range(3)])
+    thing.data.polygons.foreach_set("use_smooth", [False] * len(thing.data.polygons))
+    return thing
+
+
+def rock_large():
+    rock((-.1, .02, .28), .46, (.85, .8, 1.35), 3)
+    rock((.25, .02, .2), .36, (.9, 1, 1.1), 8)
+    rock((.22, -.32, .08), .25, (1, .9, .75), 5)
+    rock((-.33, -.25, .05), .2, (1, 1, .7), 11)
+
+
+def rock_small():
+    rock((-.08, 0, .13), .3, (1, .9, .95), 21)
+    rock((.2, .06, .07), .2, (1, 1, .85), 22)
+    rock((.05, -.25, .03), .12, (1, 1, .8), 23)
+
+
+TRIMS = ["#8f733c", "#4c5f6e", "#7a463b", "#5d4f61", "#54644f", "#8a5d42"]
+
+
+def cloth(grid, mat, thick=.008):
+    """Pano a partir de uma grade de pontos."""
+    rows, cols = len(grid), len(grid[0])
+    thing = mesh([p for row in grid for p in row],
+                 [(r * cols + c, r * cols + c + 1, (r + 1) * cols + c + 1, (r + 1) * cols + c) for r in range(rows - 1) for c in range(cols - 1)],
+                 mat, smooth=True)
+    solid = thing.modifiers.new("s", "SOLIDIFY")
+    solid.thickness = thick
+    return thing
+
+
+def bundle(at, mat, rope):
+    """Lona dobrada e amarrada."""
+    x, y, z = at
+    for i in range(4):
+        ball((x, y, z + .03 + i * .034), .16 - i * .008, mat, (1.15, .72, .17), .12, i + 3)
+    tube([(x - .05, y - .14, z), (x - .05, y - .1, z + .16), (x - .05, y + .1, z + .16), (x - .05, y + .14, z)], .008, rope, 6)
+
+
+def tent(index, stage=3):
+    """
+    Lona de vela sobre uma cumeeira de galhos, presa por cordas; a entrada olha para a direita.
+    Etapas 0 a 2 são a obra: estacas e material no chão, armação e um dos lados coberto.
+    """
+    rng = random.Random(index)
+    canvas = material("#b0a182", .16, 4, bump=.3)
+    wood, rope = material("#5f4933", .3, 10), material("#8d7c5c", .2, 20)
+    length, half, top = .43, .4, .86
+    sag = lambda u: .055 * math.sin(math.pi * u)
+    if stage < 3:
+        ball((0, 0, -.01), .5, material("#6d5b42", .3, 9, bump=.5), (1, .95, .05), .3, 7)
+    if stage == 0:
+        for i, (x, y) in enumerate(((.0, .06), (.03, .14), (-.03, .22), (.02, -.02))):
+            tube([(x - .4, y, .03), (x + .4, y + .03, .03 + .012 * i)], [.018, .013], wood)
+        for x in (-.4, .4):
+            for side in (-1, 1):
+                tube([(x * 1.15, side * .46, -.01), (x * 1.18, side * .48, .13)], .014, wood, 6)
+    if stage < 2:
+        bundle((.12, -.3, 0), canvas, rope)
+    if stage == 0:
+        return
+    for side in (-1, 1) if stage == 3 else (1,) if stage == 2 else ():
+        grid = []
+        for i in range(15):
+            u = i / 14
+            x = -length + 2 * length * u
+            row = []
+            for j in range(13):
+                v = j / 12
+                z = (top - sag(u)) * (1 - v) + .015
+                y = side * (half * v + .0)
+                # A lona cede entre as estacas e enruga perto do chão.
+                dip = .045 * math.sin(math.pi * v) * (.6 + .4 * math.sin(math.pi * u))
+                fold = .013 * v * math.sin(u * 19 + index * 2 + side) + .012 * noise.noise(Vector((x * 5, v * 4, index * 3 + side)))
+                row.append(Vector((x * (1 + .05 * v), y - side * (dip - fold), z - dip * .4)))
+            grid.append(row)
+        cloth(grid, canvas)
+    # Fundo fechado e abas da entrada, uma delas presa para o lado.
+    if stage > 1:
+        back = [[Vector((-length + .01, y * v, (top - .01) * (1 - v) + .01)) for y in (-half, 0, half)] for v in (0, .5, 1)]
+        cloth(back, canvas)
+    for side, open_at in ((-1, .1), (1, .78)) if stage == 3 else ():
+        grid = []
+        for i in range(9):
+            v = i / 8
+            edge = half * v * side
+            row = []
+            for j in range(7):
+                w = j / 6
+                y = edge + (edge * open_at * -1 + edge * 0) * w if side == 1 else edge * (1 - w * (1 - open_at * 0))
+                y = edge * (1 - w * (.94 if side == -1 else .34))
+                row.append(Vector((length * 1.0 + .012 * math.sin(w * 9 + index) + .02 * v, y, top * (1 - v) + .015)))
+            grid.append(row)
+        cloth(grid, canvas)
+    if stage == 3:
+        mesh([(length - .12, -half * .78, .01), (length - .12, half * .78, .01), (length - .12, 0, top * .78)], [(0, 1, 2)], material("#17120d", 0, 1, bump=0))
+    # Cumeeira, forquilhas e estacas.
+    tube([(-length - .1, 0, top + .01), (0, 0, top - .035), (length + .12, 0, top + .015)], .017, wood)
+    for x in (-length - .015, length + .035):
+        tube([(x, -.13, -.01), (x, .035, top + .09)], [.02, .013], wood)
+        tube([(x + .01, .13, -.01), (x + .01, -.035, top + .09)], [.02, .013], wood)
+    for x in (-.4, .4):
+        for side in (-1, 1):
+            tube([(x * 1.08, side * .02, top), (x * 1.15, side * .54, .02)], .005, rope, 5)
+            tube([(x * 1.15, side * .54, -.01), (x * 1.18, side * .56, .06)], .012, wood, 6)
+    if stage < 3:
+        return
+    # Remendos e um pano com a cor de quem mora ali.
+    trim = material(TRIMS[index], .3, 8, bump=.3)
+    grid = []
+    for i in range(9):
+        u = -.36 + .72 * i / 8 * .42
+        row = []
+        for j in range(8):
+            v = j / 7 * .36
+            row.append(Vector((u, -(half * v) + .045 * math.sin(math.pi * v) * .9 - .017, (top - sag((u + length) / (2 * length))) * (1 - v) + .024 - .018 * math.sin(math.pi * v) + (.015 * math.sin(i * 1.4) if j == 7 else 0))))
+        grid.append(row)
+    cloth(grid, trim, .008)
+
+
+def plank_wall(start, end, z0, z1, rng, wood, tilt_gable=None, n=9, uneven=.012):
+    """Tábuas verticais de tons e alturas um pouco diferentes."""
+    start, end = Vector(start), Vector(end)
+    along = end - start
+    for i in range(n):
+        c = start + along * ((i + .5) / n)
+        top = z1 + (tilt_gable(((i + .5) / n)) if tilt_gable else 0) + rng.uniform(-uneven, uneven / 2)
+        w = along.length / n
+        box((c.x, c.y, (z0 + top) / 2), (w * .93, .035 + rng.uniform(0, .012), top - z0), rng.choice(wood), math.atan2(along.y, along.x))
+
+
+def storehouse_works(stage, k, wall, ridge, rng, wood, beam):
+    """Piso, esteios, tábuas que sobem e armação do telhado."""
+    pale = [material(c, .3, 7, bump=.5, stretch=(.7, 6, 6)) for c in ("#8d7453", "#7f6748", "#98805d")]
+    for i in range(8):
+        box((0, -k + .055 + i * .113, .075), (2 * k, .106, .03), pale[i % 3])
+    top = .08 + (wall - .08) * min(stage, 3) / 3
+    for x in (-k, k):
+        for y in (-k, k):
+            box((x, y, wall / 2), (.075, .075, wall + (0 if stage > 2 else rng.uniform(.03, .09))), beam)
+    if stage:
+        ragged = 0 if stage > 2 else .05
+        for start, end in (((-k, k, 0), (k, k, 0)), ((-k, -k, 0), (-k, k, 0)), ((-k, -k, 0), (k, -k, 0)), ((k, -k, 0), (k, k, 0))):
+            gable = (lambda t: (ridge - wall - .03) * (1 - abs(2 * t - 1))) if stage == 5 and start[0] == end[0] else None
+            for part in ((0, .33), (.62, 1)) if start == (-k, -k, 0) and end == (k, -k, 0) else ((0, 1),):
+                # O vão da porta fica aberto até o fim da obra.
+                a, b = Vector(start).lerp(Vector(end), part[0]), Vector(start).lerp(Vector(end), part[1])
+                plank_wall(a, b, .07, top - rng.uniform(0, ragged), rng, wood, gable, max(3, round(9 * (part[1] - part[0]))), .012 + ragged)
+    if stage >= 3:
+        for y in (-k, k):
+            box((0, y, wall), (2 * k + .1, .06, .06), beam)
+        for x in (-k, k):
+            box((x, 0, wall + .012), (.05, 2 * k + .14, .06), beam)
+    if stage >= 4:
+        box((0, 0, ridge), (2 * k + .22, .06, .06), beam)
+        for i in range(6):
+            x = -k - .05 + (2 * k + .1) * i / 5
+            for side in (-1, 1):
+                foot = Vector((x, side * .56, wall - .11))
+                head = Vector((x, 0, ridge + .03))
+                box((foot + head) / 2, ((head - foot).length, .04, .05), beam, tilt=head - foot)
+    if stage in (0, 1, 2):
+        # Tábuas à espera, no chão ao lado do vão.
+        for i in range(4):
+            box((-.1 + rng.uniform(-.03, .03), -k - .13 - (i % 2) * .1, .03 + (i // 2) * .035), (.62, .09, .03), pale[i % 3], rng.uniform(-.06, .06))
+    else:
+        # Escada de mão encostada na parede da direita.
+        for y in (-.09, .09):
+            tube([(k + .32, y - .1, 0), (k + .05, y - .1, wall + .22)], .016, pale[0], 8)
+        for i in range(7):
+            u = (i + .7) / 7.4
+            tube([(k + .32 - .27 * u, -.2, (wall + .22) * u), (k + .32 - .27 * u, 0, (wall + .22) * u)], .011, pale[1], 6)
+
+
+def storehouse(stage=6):
+    """Armazém; etapas 0 a 5 são a obra: esteios, paredes em três alturas, caibros e meio telhado."""
+    rng = random.Random(3)
+    wood = [material(c, .35, 6, bump=.6, stretch=(6, 6, .7)) for c in ("#73604a", "#665541", "#7e6a50", "#5b4c3c", "#6d5c4c")]
+    beam = material("#4d3d2d", .3, 8, bump=.5)
+    k, wall, ridge = .45, .74, 1.36
+    for x, y in [(a, b) for a in np.linspace(-k, k, 7) for b in (-k, k)] + [(a, b) for b in np.linspace(-k, k, 7) for a in (-k, k)]:
+        rock((x * 1.04, y * 1.04, .035), .095, (1, 1, .75), rng.randrange(99), "#75716a")
+    if stage < 6:
+        storehouse_works(stage, k, wall, ridge, rng, wood, beam)
+    else:
+        plank_wall((-k, -k, 0), (k, -k, 0), .07, wall, rng, wood)
+        plank_wall((k, -k, 0), (k, k, 0), .07, wall, rng, wood, lambda t: (ridge - wall - .03) * (1 - abs(2 * t - 1)))
+        box((0, 0, .4), (k * 1.9, k * 1.9, .66), beam)
+        for x in (-k, k):
+            for y in (-k, k):
+                box((x, y, wall / 2 + .02), (.075, .075, wall), beam)
+        box((k + .015, 0, wall), (.05, 2 * k + .06, .06), beam)
+        # Porta na parede da esquerda, com travessas e ferragem.
+        door = [material("#54402d", .3, 7, bump=.5, stretch=(6, 6, .7)), material("#4b3827", .3, 7, bump=.5, stretch=(6, 6, .7))]
+        for i in range(4):
+            box((-.135 + i * .085, -k - .035, .345), (.08, .03, .55), door[i % 2])
+        for z in (.18, .5):
+            box((-.008, -k - .056, z), (.34, .02, .05), beam)
+        box((-.008, -k - .03, .645), (.42, .06, .05), beam)
+        ball((.11, -k - .07, .34), .016, material("#2d2b29", .1, 5, .5))
+        # Janela do sótão.
+        box((k + .03, 0, .98), (.03, .15, .16), material("#1a1410", 0, 1))
+        box((k + .045, 0, 1.065), (.03, .2, .03), beam)
+    if stage < 5:
+        return
+    # Telhas de madeira, uma a uma.
+    shingles = [material(c, .3, 7, bump=.5, stretch=(1, 5, 1), top=t) for c, t in
+                (("#5d5247", None), ("#6b5e50", None), ("#50473e", None), ("#665746", None), ("#5a5140", "#5c6440"))]
+    eave, over = .58, .54
+    slope = Vector((0, eave, -(ridge - wall) * eave / k))
+    for side in (-1, 1) if stage == 6 else (-1,):
+        rows, cols = 9, 13
+        for r in range(rows) if stage == 6 else range(5, rows):
+            for c in range(cols):
+                t = (r + .5) / rows
+                p = Vector(((c + .5 + (r % 2) * .5 - .25) / cols * 2 * over - over + rng.uniform(-.006, .006), side * slope.y * t, ridge + .05 + slope.z * t))
+                shingle = box(p, (.078 + rng.uniform(-.004, .004), slope.length / rows * 1.5, .016), rng.choice(shingles), soft=.004)
+                shingle.rotation_euler = (side * math.atan2(slope.z, slope.y) + side * .07 + rng.uniform(-.02, .02), 0, rng.uniform(-.03, .03))
+    if stage < 6:
+        return
+    tube([(-over - .02, 0, ridge + .075), (0, 0, ridge + .06), (over + .02, 0, ridge + .075)], .03, beam)
+    for side in (-1, 1):
+        box((over + .005, side * eave / 2, ridge + .02 + slope.z / 2), (slope.length, .03, .055), beam, tilt=(0, side * slope.y, slope.z))
+
+
+def workbench(stage=2):
+    """Bancada; etapas 0 e 1 são a obra: material no chão e pés com metade do tampo."""
+    wood = [material(c, .3, 7, bump=.5, stretch=(.7, 6, 6)) for c in ("#7c6447", "#6d573e", "#866d4e")]
+    dark, iron = material("#4d3d2d", .3, 8), material("#565b60", .25, 9, .5)
+    if stage == 0:
+        for i in range(4):
+            box((.02 * (i % 2), -.24 + i * .14, .03), (.86, .12, .045), wood[i % 3], .05 * (-1) ** i)
+        for i in range(3):
+            box((-.05, -.12 + i * .1, .075), (.42, .055, .055), dark, .3 + .1 * i)
+        return
+    for x in (-.34, .34):
+        for y in (-.2, .2):
+            box((x, y, .2), (.055, .055, .4), dark)
+        box((x, 0, .12), (.04, .4, .04), dark)
+    for i in range(4 if stage == 2 else 2):
+        box((0, .205 - i * .135, .42), (.86, .125, .045), wood[i % 3])
+    if stage == 1:
+        for i in range(2):
+            box((.03 * i, -.36 - i * .05, .03 + i * .04), (.8, .12, .04), wood[i], .04)
+        return
+    box((-.17, -.03, .455), (.2, .022, .02), wood[2], .5)
+    box((-.09, .012, .465), (.045, .09, .04), iron, .5)
+    rock((.2, .02, .47), .075, (1.2, .9, .5), 4, "#8a867e")
+    tube([(.02, -.14, .455), (.17, -.17, .455)], .012, dark)
+    box((.2, -.175, .455), (.08, .03, .012), iron, -.2)
+    tube([(.42, -.32, 0), (.36, -.12, .95)], [.014, .009], dark)
+
+
+def barrel():
+    staves = material("#6f5438", .35, 7, bump=.5, stretch=(5, 5, .8))
+    tube([(0, 0, 0), (0, 0, .1), (0, 0, .2), (0, 0, .3), (0, 0, .36)], [.105, .128, .135, .125, .108], staves, 20, False)
+    for z, r in ((.07, .124), (.28, .13)):
+        tube([(0, 0, z - .014), (0, 0, z + .014)], r + .004, material("#3f3d3b", .3, 8, .5), 20, False)
+    tube([(0, 0, .32), (0, 0, .325)], .104, material("#2f5560", .2, 4, .08, bump=0), 20)
+
+
+def basket(has_fruit=True):
+    weave = material("#8a6c42", .35, 26, bump=.8, stretch=(1, 1, 4))
+    tube([(0, 0, 0), (0, 0, .08), (0, 0, .17)], [.09, .12, .14], weave, 18)
+    tube([(.14 * math.cos(a), .14 * math.sin(a), .17) for a in np.linspace(0, math.tau, 19)], .014, weave, 6)
+    rng = random.Random(2)
+    for i in range(34 if has_fruit else 0):
+        a, r = rng.uniform(0, math.tau), .115 * math.sqrt(rng.random())
+        ball((r * math.cos(a), r * math.sin(a), .185 + (.115 - r) * .35), .024, material(rng.choice(["#6f1d28", "#84242f", "#5a1822"]), .2, 6, .35, bump=0), detail=2)
+
+
+def logs():
+    b, rng = bark("#5f4c3a"), random.Random(1)
+    ends = material("#a58a63", .3, 16)
+    for x, z in ((-.14, .07), (.0, .07), (.14, .07), (-.07, .19), (.07, .19)):
+        d = rng.uniform(-.03, .03)
+        tube([(x, -.26 + d, z), (x, .24 + d, z)], [.068, .062], b, 12)
+        tube([(x, -.264 + d, z), (x, -.258 + d, z)], .056, ends, 12)
+
+
+def stones():
+    for i, (x, y, z, r) in enumerate(((-.12, 0, .05, .11), (.1, -.05, .05, .12), (0, .12, .05, .1), (.0, -.14, .04, .08), (.0, .0, .15, .1))):
+        rock((x, y, z), r, (1, 1, .8), 30 + i, "#817d75", None)
+
+
+def hides():
+    for i, c in enumerate(("#5e4633", "#7d6347", "#6b513a")):
+        ball((0, 0, .03 + i * .05), .19 - i * .01, material(c, .3, 40, bump=.9), (1, .8, .18), .25, i)
+    tube([(.02, -.15, .02), (.0, -.13, .14), (0, 0, .19), (0, .13, .14)], .008, material("#a08f6f", .1, 9), 6)
+
+
+def boar(frame):
+    fur, dark = material("#4a3a2e", .35, 30, bump=1.0, stretch=(1, 4, 4)), material("#2c221b", .3, 25, bump=.6)
+    # O bicho olha para a direita da tela.
+    f, s = Vector((.7071, .7071, 0)), Vector((.7071, -.7071, 0))
+    at = lambda a, b, z: f * a + s * b + Vector((0, 0, z))
+    tube([at(-.36, 0, .32), at(-.28, 0, .33), at(-.1, 0, .35), at(.1, 0, .37), at(.24, 0, .34), at(.36, 0, .27), at(.47, 0, .21), at(.52, 0, .19)],
+         [.05, .13, .155, .17, .14, .09, .05, .04], fur, 16)
+    for i in range(46):
+        t = i / 45
+        a = -.27 + .5 * t
+        z = .47 + .06 * math.sin(math.pi * min(1, t * .8 + .15))
+        mesh([at(a - .02, 0, z - .03), at(a + .02, .01, z - .03), at(a - .035, 0, z + .035)], [(0, 1, 2)], dark)
+    for a, b, d in ((-.24, .08, -.1), (-.2, -.08, .09), (.14, .08, .1), (.17, -.08, -.09)):
+        d *= frame
+        tube([at(a, b, .27), at(a + d * .5, b, .13), at(a + d, b, 0)], [.05, .028, .022], dark, 8)
+    for b in (-.055, .055):
+        mesh([at(.24, b, .42), at(.3, b * 1.6, .4), at(.24, b * 1.9, .5)], [(0, 1, 2)], dark)
+        tube([at(.44, b * .7, .19), at(.48, b * 1.1, .21), at(.485, b * 1.1, .245)], [.01, .008, .002], material("#c9bea3", .1, 5), 6)
+    ball(at(.35, .062, .31), .011, material("#0c0a09", 0, 1, .2))
+    tube([at(-.36, 0, .33), at(-.42, .02, .26), at(-.41, .03, .2)], [.01, .007, .012], dark, 6)
+
+
+def wolf(frame):
+    coat, dark, pale = material("#6a645b", .15, 9, bump=.45, stretch=(1, 2.5, 2.5)), material("#3d3934", .3, 14, bump=.5), material("#968d7e", .2, 14, bump=.4)
+    f, s = Vector((.7071, .7071, 0)), Vector((.7071, -.7071, 0))
+    at = lambda a, b, z: f * a + s * b + Vector((0, 0, z))
+    # Cabeça baixa e pescoço grosso, de quem espreita.
+    tube([at(-.4, 0, .43), at(-.32, 0, .45), at(-.12, 0, .44), at(.08, 0, .46), at(.22, 0, .5), at(.33, 0, .52), at(.4, 0, .52)],
+         [.05, .1, (.09, .1), (.115, .14), (.11, .13), .095, .07], coat, 16)
+    ball(at(.4, 0, .53), .08, coat, (1.05, 1.05, .9), .1, 2)
+    tube([at(.43, 0, .51), at(.52, 0, .485), at(.58, 0, .475)], [.05, .036, .024], coat, 10)
+    ball(at(.59, 0, .485), .016, material("#141210", 0, 1, .4, bump=0), detail=2)
+    tube([at(.42, .0, .47), at(.54, 0, .45)], [.04, .02], pale, 8)
+    ball(at(.14, 0, .38), .1, pale, (1, .9, .8), .2, 4)
+    for b in (-.045, .045):
+        mesh([at(.36, b * .5, .58), at(.41, b * 1.5, .57), at(.35, b * 1.5, .68), at(.33, b, .57)], [(0, 1, 2), (1, 3, 2), (3, 0, 2)], dark)
+        ball(at(.465, b * 1.05, .535), .01, material("#c79a3a", 0, 1, .2, bump=0), detail=2)
+    # Pelo eriçado no lombo.
+    for i in range(54):
+        t = i / 53
+        a = -.3 + .58 * t
+        z = .53 + .08 * t
+        mesh([at(a - .02, 0, z - .03), at(a + .025, .012, z - .03), at(a - .04, 0, z + .032)], [(0, 1, 2)], dark)
+    for a, b, d, high in ((-.31, .07, -.17, .4), (-.29, -.07, .16, .4), (.16, .075, .19, .38), (.19, -.075, -.16, .38)):
+        d *= frame
+        back = -.05 if a < 0 else .02
+        tube([at(a + .02, b, high), at(a + d * .45 - back, b, .23), at(a + d * .8 + back, b, .12), at(a + d, b, .015)], [(.055, .085), .045, .026, .023], coat, 10)
+        ball(at(a + d + .02, b, .018), .026, dark, (1.3, 1.1, .7), detail=2)
+    tube([at(-.39, 0, .44), at(-.47, .0, .38 + .08 * frame), at(-.55, .0, .27 + .16 * frame), at(-.59, 0, .2 + .2 * frame)], [.03, .05, .045, .008], dark, 10)
+
+
+def rabbit(frame):
+    fur, pale = material("#7d6a54", .3, 40, bump=.8), material("#b8ab98", .2, 30, bump=.6)
+    f, s = Vector((.7071, .7071, 0)), Vector((.7071, -.7071, 0))
+    up = .05 * frame
+    at = lambda a, b, z: f * a + s * b + Vector((0, 0, z + up))
+    tube([at(-.13, 0, .08), at(-.08, 0, .1), at(0, 0, .1), at(.07, 0, .11), at(.1, 0, .12)], [.03, .08, .075, .05, .03], fur, 12)
+    ball(at(.12, 0, .16), .045, fur, (1.1, 1.1, .95))
+    for b in (-.02, .02):
+        tube([at(.1, b, .19), at(.08 - .03 * frame, b * 1.3, .25), at(.05 - .06 * frame, b * 1.4, .3 - .03 * frame)], [.01, .016, .004], fur, 6)
+        tube([at(.06, b * 1.8, .08), at(.08 + .07 * frame, b * 1.8, .0)], [.016, .011], fur, 6)
+        tube([at(-.07, b * 2.6, .07), at(-.05 - .08 * frame, b * 2.6, .0)], [.035, .014], fur, 6)
+    ball(at(-.15, 0, .1), .026, pale)
+    ball(at(.145, .032, .17), .007, material("#0c0a09", 0, 1, .2))
+
+
+def tuft(seed, color, flower=None):
+    """Touceira de capim; flower acrescenta poucas flores miúdas."""
+    rng = random.Random(seed)
+    vertices, faces, tones = [], [], []
+    for _ in range(46):
+        a, r = rng.uniform(0, math.tau), .12 * math.sqrt(rng.random())
+        foot = Vector((r * math.cos(a), r * math.sin(a), 0))
+        lean = Vector((math.cos(a), math.sin(a), 0)) * rng.uniform(.02, .11) + Vector((.02, .02, 0))
+        tall, k = rng.uniform(.06, .19), len(vertices)
+        side = Vector((.7071, .7071, 0)) * .009
+        vertices += [foot - side, foot + side, foot + lean * .4 + Vector((0, 0, tall * .65)) + side * .6, foot + lean + Vector((0, 0, tall))]
+        faces.append((k, k + 1, k + 2, k + 3))
+        v = rng.uniform(.7, 1.3)
+        tones += [(v * .5,) * 3, (v * .5,) * 3, (v,) * 3, (v * 1.25,) * 3]
+    mesh(vertices, faces, material(color, .15, 3, bump=0, use_tone=True), tones)
+    if flower:
+        for _ in range(5):
+            a, r = rng.uniform(0, math.tau), .13 * math.sqrt(rng.random())
+            ball((r * math.cos(a), r * math.sin(a), rng.uniform(.1, .17)), .015, material(flower, .1, 3, bump=0), (1, 1, .6), detail=2)
+
+
+def berry():
+    fruit = material("#7a1f2c", .2, 6, .35, bump=0)
+    for x, y, z in ((-.03, .0, .02), (.03, .01, .015), (.0, -.03, .05)):
+        ball((x, y, z), .026, fruit, detail=2)
+
+
+def fish():
+    """Peixe inteiro, virado para a esquerda da tela."""
+    f = Vector((-.7071, -.7071, 0))
+    at = lambda a, z: f * a + Vector((0, 0, z))
+    scales, dark = material("#7d8b8f", .3, 30, .35, bump=.5), material("#465459", .3, 20, .4, bump=.3)
+    tube([at(-.16, 0), at(-.08, .005), at(.02, .01), at(.12, .005), at(.19, -.005)], [(.008, .02), (.018, .042), (.028, .062), (.026, .052), (.008, .012)], scales, 14)
+    mesh([at(-.14, 0), at(-.24, .07), at(-.21, 0), at(-.24, -.07)], [(0, 1, 2), (0, 2, 3)], dark)
+    mesh([at(.06, .06), at(-.02, .105), at(-.07, .035)], [(0, 1, 2)], dark)
+    ball(at(.14, .012) + Vector((.7071, -.7071, 0)) * .024, .008, material("#0d0f10", 0, 1, .2, bump=0), detail=2)
+
+
+def fish_basket():
+    basket(False)
+    scales, dark = material("#7d8b8f", .3, 30, .35, bump=.5), material("#465459", .3, 20, .4)
+    for x, y, a in ((-.04, -.03, .3), (.05, -.02, 1.2), (.0, .05, -.5)):
+        w = Vector((math.cos(a), math.sin(a), 0))
+        c = Vector((x, y, .19))
+        tube([c - w * .11 + Vector((0, 0, .02)), c - w * .04 + Vector((0, 0, .02)), c + w * .05, c + w * .12], [.008, .03, .034, .006], scales, 10)
+        n = Vector((-w.y, w.x, 0))
+        mesh([c - w * .1 + Vector((0, 0, .02)), c - w * .16 + n * .04 + Vector((0, 0, .04)), c - w * .16 - n * .04 + Vector((0, 0, .03))], [(0, 1, 2)], dark)
+
+
+def meat():
+    """Quarto de caça com o osso à mostra, sobre um pedaço de couro."""
+    ball((0, 0, .015), .15, material("#6b513a", .3, 14, bump=.6), (1.1, .8, .12), .2, 4)
+    ball((-.02, 0, .07), .085, material("#7c3a30", .3, 12, .55, bump=.4), (1.25, .85, .8), .15, 2)
+    tube([(.05, 0, .07), (.17, .01, .08)], .016, material("#c4b698", .15, 10, .7), 8)
+    ball((.18, .01, .08), .025, material("#c4b698", .15, 10, .7), (1, 1.2, 1), detail=2)
+
+
+def grave():
+    """Terra mexida coberta de pedras e uma cruz de galhos amarrados."""
+    ball((0, 0, 0), .24, material("#584736", .35, 12, bump=.8), (1, .62, .3), .25, 2)
+    rng = random.Random(6)
+    for i in range(13):
+        a, r = math.tau * i / 9, .2 if i < 9 else .09
+        rock((r * math.cos(a), r * .62 * math.sin(a), .05 if i < 9 else .09), rng.uniform(.045, .062), (1, 1, .8), 80 + i, "#77726a")
+    wood = material("#6b553c", .35, 10, bump=.6)
+    tube([(-.17, 0, 0), (-.175, .005, .28), (-.165, 0, .55)], [.022, .019, .015], wood)
+    tube([(-.17, -.15, .4), (-.15, 0, .405), (-.165, .15, .42)], [.014, .017, .013], wood)
+    ball((-.158, 0, .405), .027, material("#8d7c5c", .3, 30, bump=.8), (1, 1, .9))
+
+
+def boat():
+    """Barco a remo e vela de proa para cima e à direita, o rumo da chegada."""
+    rng = random.Random(4)
+    strakes = [material(c, .35, 6, bump=.6, stretch=(6, .7, 6)) for c in ("#5f4a36", "#6d553d", "#554230", "#665039", "#74593f")]
+    beam, rope = material("#46372a", .3, 8, bump=.5), material("#8d7c5c", .2, 20)
+    stern, prow = -1.15, 1.3
+
+    def rib(t, v):
+        """Ponto do casco: t vai da popa à proa, e v, da água à borda."""
+        y = stern + (prow - stern) * t
+        wide = .43 * (math.sin(math.pi * min(1, .3 + t * .72)) ** .75 if t < 1 else 0) * (1 - max(0, t - .72) ** 1.3 * 3.6)
+        rim = .3 + .2 * max(0, t - .45) ** 2 * 3 + .1 * max(0, .25 - t) * 2
+        return Vector((max(.012, wide * (.62 + .38 * v ** .7)), y + .1 * v * (t > .97), -.03 + (rim + .03) * v))
+
+    steps, planks = 26, 5
+    for side in (-1, 1):
+        for p in range(planks):
+            low, high = p / planks, (p + 1.12) / planks
+            grid = [[Vector((side * (q.x + .012 * (1 - k)), q.y, q.z)) for q in (rib(i / steps, min(1, low + (high - low) * k)) for i in range(steps + 1))] for k in (0, 1)]
+            cloth(grid, strakes[p], .022)
+        tube([Vector((side * q.x, q.y, q.z + .012)) for q in (rib(i / steps, 1) for i in range(steps + 1))], .024, beam, 8)
+    # Popa reta, quilha da proa, fundo, cavernas e bancos.
+    back = [rib(0, v) for v in (0, .5, 1)]
+    mesh([Vector((q.x * sx, q.y, q.z)) for sx in (-1, 1) for q in back], [(0, 1, 4, 3), (1, 2, 5, 4)], material("#5a4734", .35, 6, bump=.5, stretch=(.7, 6, 6)))
+    tube([(0, prow - .02, -.03), (0, prow + .07, .3), (0, prow + .1, .56)], [.035, .03, .025], beam)
+    for i in range(9):
+        t = .06 + i * .1
+        q = rib(t, .1)
+        box((0, q.y, .06), (q.x * 1.86, .22, .025), strakes[i % 5])
+    for t in (.16, .36, .56, .76):
+        q = rib(t, .72)
+        box((0, q.y, q.z), (q.x * 1.98, .13, .03), strakes[4])
+    # Mastro, verga e vela remendada, meio recolhida.
+    mast = .28
+    tube([(0, mast, .04), (0, mast, 1.72)], [.034, .02], beam)
+    tube([(.02, mast - .5, 1.33), (.03, mast + .62, 1.68)], .017, beam)
+    canvas = material("#a99a7c", .2, 5, bump=.35)
+    grid = []
+    for i in range(16):
+        v = i / 15
+        row = []
+        for j in range(16):
+            u = j / 15
+            y = mast - .5 + 1.12 * u + .1 * v * (1 - u)
+            high = 1.33 + .35 * u
+            z = high - v * (high - .62)
+            belly = .2 * math.sin(math.pi * u) * math.sin(math.pi * min(1, v * .9 + .1)) + .012 * math.sin(u * 23 + v * 3)
+            row.append(Vector((.03 + belly, y, z)))
+        grid.append(row)
+    cloth(grid, canvas, .008)
+    patch = [[grid[r][c] + Vector((.012, 0, 0)) for c in range(9, 13)] for r in range(8, 12)]
+    cloth(patch, material("#8b7653", .25, 9, bump=.4), .006)
+    for y, foot in ((mast + .02, prow), (mast, -.75)):
+        tube([(0, y, 1.68), (0, foot, .42)], .006, rope, 5)
+    # Carga da viagem: baú, barril, saco e remos.
+    box((.05, -.93, .2), (.34, .24, .2), material("#54402d", .3, 7, bump=.5))
+    for y in (-1.0, -.86):
+        box((.05, y, .2), (.35, .025, .21), material("#3f3d3b", .3, 8, .5))
+    ball((-.2, .75, .2), .13, material("#92805f", .2, 14, bump=.5), (1, 1, 1.1), .15, 3)
+    for side in (-1, 1):
+        tube([(side * .3, -.7, .33), (side * .26, .55, .36)], .014, strakes[4], 8)
+        box((side * .305, -.82, .325), (.07, .3, .015), strakes[4])
+
+
+def pebbles():
+    for i, (x, y, r) in enumerate(((-.07, -.03, .05), (.05, .04, .038), (.07, -.07, .03))):
+        rock((x, y, .008), r, (1, 1, .6), 50 + i, "#77726a", None)
+
+
+def fire_ring():
+    """Pedras e lenha queimada; as chamas são pintadas por cima."""
+    for i in range(9):
+        a = math.tau * i / 9
+        rock((.23 * math.cos(a), .23 * math.sin(a), .03), .062, (1, 1, .85), 60 + i, "#67625b", None)
+    ball((0, 0, 0), .17, material("#1d1916", .4, 20, bump=.8), (1, 1, .18), .2)
+    char = material("#2b221b", .5, 12, bump=.8)
+    for a in (.3, 1.4, 2.5, 3.6, 4.7, 5.8):
+        tube([(.17 * math.cos(a), .17 * math.sin(a), .02), (.02 * math.cos(a), .02 * math.sin(a), .16)], [.026, .018], char, 8)
+
+
+def flames():
+    """Pinta três quadros de chama sobre a lenha."""
+    from PIL import Image
+    base = Image.open(OUT / "fire_out.png")
+    w, h = base.size
+    for frame in range(3):
+        layer = np.zeros((h, w, 4), np.uint8)
+        for y in range(h):
+            up = (117 - y) / 104
+            if not 0 <= up <= 1:
+                continue
+            for x in range(w):
+                wave = noise.noise(Vector((frame * 7.3, up * 2.6 - frame * 1.9, 1))) * .5 * up
+                u = (x - w / 2) / 34 + wave
+                tongue = noise.noise(Vector((u * 2.6, up * 2.2 - frame * 2.1, frame * 3.7)))
+                heat = 1.05 - abs(u) * (1.05 + 1.1 * up) - up * .95 - max(0, .16 - up) * 6 * (.35 + abs(u)) + tongue * .75 * (.35 + up)
+                if heat <= 0:
+                    continue
+                k = min(1, heat * 1.5)
+                layer[y, x] = (255, int(70 + 165 * k ** 1.1), int(18 + 130 * max(0, k - .55) * 1.6), int(255 * min(1, heat * 3.2) ** 1.2))
+        Image.alpha_composite(base, Image.fromarray(layer)).save(OUT / f"fire_{frame}.png")
+
+
+SPRITES = {
+    "tuft_a": (20, 16, 10, 12, lambda: tuft(1, "#59623a")), "tuft_b": (20, 16, 10, 12, lambda: tuft(2, "#6d6b41")),
+    "flowers_a": (24, 18, 12, 13, lambda: tuft(3, "#5c653c", "#b9b3a0")), "flowers_b": (24, 18, 12, 13, lambda: tuft(4, "#656840", "#a68f4a")),
+    "pebbles": (24, 14, 12, 9, pebbles), "fire_out": (32, 40, 16, 30, fire_ring),
+    "pine_a": (56, 84, 26, 74, lambda: pine(1, "#4b6a45")), "pine_b": (56, 84, 26, 74, lambda: pine(7, "#567048", .4, 1.6)),
+    "oak": (76, 84, 36, 74, lambda: oak(3, "#74853f")), "bush": (52, 40, 25, 31, bush), "stump": (28, 20, 13, 13, stump),
+    "rock_large": (84, 76, 41, 60, rock_large), "rock_small": (68, 48, 33, 34, rock_small),
+    **{f"tent_{i}": (80, 66, 40, 46, lambda i=i: tent(i)) for i in range(6)},
+    "storehouse": (112, 108, 56, 80, storehouse), "workbench": (76, 60, 38, 40, workbench),
+    "barrel": (20, 24, 10, 20, barrel), "basket": (24, 20, 12, 15, basket), "logs": (34, 28, 17, 18, logs), "stones": (30, 22, 15, 17, stones),
+    "hides": (30, 22, 15, 17, hides),
+    **{f"boar_{i}": (60, 44, 27, 36, lambda i=i: boar(i)) for i in range(2)},
+    **{f"wolf_{i}": (72, 56, 33, 46, lambda i=i: wolf(i)) for i in range(2)},
+    **{f"storehouse_work_{i}": (112, 108, 56, 80, lambda i=i: storehouse(i)) for i in range(6)},
+    **{f"tent_work_{i}": (80, 66, 40, 46, lambda i=i: tent(0, i)) for i in range(3)},
+    **{f"workbench_work_{i}": (76, 60, 38, 40, lambda i=i: workbench(i)) for i in range(2)},
+    "berry": (8, 8, 4, 5, berry), "fish": (28, 16, 14, 8, fish), "grave": (36, 40, 17, 29, grave),
+    "fish_basket": (24, 20, 12, 15, fish_basket), "meat": (24, 20, 12, 15, meat), "boat": (136, 124, 62, 88, boat),
+    **{f"rabbit_{i}": (36, 30, 17, 25, lambda i=i: rabbit(i)) for i in range(2)},
+}
+
+# No inverno, a neve cobre o que olha para cima, e o carvalho perde as folhas.
+SPRITES |= {f"{name}_winter": SPRITES[name] for name in
+            ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "logs", "stones", "stump", "grave", "boat",
+             *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1")}
+SPRITES["oak_winter"] = (76, 84, 36, 74, bare_oak)
+SPRITES["oak_autumn"] = (76, 84, 36, 74, lambda: oak(3, "#8a6432", 6500))
+SPRITES["bush_autumn"] = (52, 40, 25, 31, lambda: bush("#75683a"))
+
+if __name__ == "__main__":
+    for name in sys.argv[1:] or SPRITES:
+        *frame, draw = SPRITES[name]
+        reset()
+        WINTER["on"] = name.endswith("_winter")
+        draw()
+        render(OUT / f"{name}.png", *frame)
+        if name == "fire_out":
+            flames()

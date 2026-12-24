@@ -4,10 +4,10 @@ using NovosHorizontes.Domain.Survival;
 
 namespace NovosHorizontes.Presentation;
 
-/// <summary>Um desenho e o ponto dele que fica no chão, em pixels do SVG original.</summary>
+/// <summary>Um desenho e o ponto dele que fica no chão, em pixels do jogo.</summary>
 public sealed record Sprite(Texture2D Texture, Vector2 Anchor)
 {
-    /// <summary>Resolução da importação dos SVGs, para o zoom continuar nítido.</summary>
+    /// <summary>Pontos do arquivo por pixel do jogo, para o zoom continuar nítido.</summary>
     public const float ImportScale = 4f;
 
     public Vector2 Size => Texture.GetSize() / ImportScale;
@@ -15,7 +15,7 @@ public sealed record Sprite(Texture2D Texture, Vector2 Anchor)
     public Rect2 At(Vector2 ground, float scale = 1f) => new(ground - (Anchor * scale), Size * scale);
 }
 
-/// <summary>Desenhos de assets/sprites, gerados por tools/art/generate_sprites.py.</summary>
+/// <summary>Desenhos de assets/sprites, gerados pelos programas de tools/art.</summary>
 public static class Sprites
 {
     public static readonly Vector2 PersonSize = new(54, 64);
@@ -34,7 +34,7 @@ public static class Sprites
         ["bush_winter"] = new(25, 31),
         ["stump"] = new(13, 13),
         ["bush"] = new(25, 31),
-        ["berry"] = new(4, 4),
+        ["berry"] = new(4, 5),
         ["rock_large"] = new(41, 60),
         ["rock_small"] = new(33, 34),
         ["tuft_a"] = new(10, 12),
@@ -43,21 +43,21 @@ public static class Sprites
         ["flowers_b"] = new(12, 13),
         ["pebbles"] = new(12, 9),
         ["storehouse"] = new(56, 80),
-        ["tent_0"] = new(38, 46),
-        ["tent_1"] = new(38, 46),
-        ["tent_2"] = new(38, 46),
-        ["tent_3"] = new(38, 46),
-        ["tent_4"] = new(38, 46),
-        ["tent_5"] = new(38, 46),
+        ["tent_0"] = new(40, 46),
+        ["tent_1"] = new(40, 46),
+        ["tent_2"] = new(40, 46),
+        ["tent_3"] = new(40, 46),
+        ["tent_4"] = new(40, 46),
+        ["tent_5"] = new(40, 46),
         ["storehouse_work_0"] = new(56, 80),
         ["storehouse_work_1"] = new(56, 80),
         ["storehouse_work_2"] = new(56, 80),
         ["storehouse_work_3"] = new(56, 80),
         ["storehouse_work_4"] = new(56, 80),
         ["storehouse_work_5"] = new(56, 80),
-        ["tent_work_0"] = new(38, 46),
-        ["tent_work_1"] = new(38, 46),
-        ["tent_work_2"] = new(38, 46),
+        ["tent_work_0"] = new(40, 46),
+        ["tent_work_1"] = new(40, 46),
+        ["tent_work_2"] = new(40, 46),
         ["fire_0"] = new(16, 30),
         ["fire_1"] = new(16, 30),
         ["fire_2"] = new(16, 30),
@@ -73,14 +73,15 @@ public static class Sprites
         ["rabbit_1"] = new(17, 25),
         ["boar_0"] = new(27, 36),
         ["boar_1"] = new(27, 36),
-        ["wolf_0"] = new(31, 40),
-        ["wolf_1"] = new(31, 40),
+        ["wolf_0"] = new(33, 46),
+        ["wolf_1"] = new(33, 46),
         ["hides"] = new(15, 17),
+        ["fish"] = new(14, 8),
         ["meat"] = new(12, 15),
         ["fire_out"] = new(16, 30),
-        ["boat"] = new(62, 80),
+        ["boat"] = new(62, 88),
         ["people"] = new(0, 0),
-        ["grave"] = new(14, 24),
+        ["grave"] = new(17, 29),
         ["icon_hammer"] = new(12, 12),
         ["icon_water"] = new(12, 12),
         ["icon_food"] = new(12, 12),
@@ -103,17 +104,28 @@ public static class Sprites
     };
 
     private static readonly Dictionary<string, Sprite> Loaded = [];
+    private static readonly Dictionary<string, Sprite> LoadedSnowy = [];
+
+    /// <summary>Se os desenhos com neve substituem os comuns, quando existem.</summary>
+    public static bool IsSnowy { get; set; }
 
     public static Sprite Get(string name)
     {
-        if (!Loaded.TryGetValue(name, out var sprite))
+        var loaded = IsSnowy ? LoadedSnowy : Loaded;
+        if (!loaded.TryGetValue(name, out var sprite))
         {
-            sprite = new Sprite(GD.Load<Texture2D>($"res://assets/sprites/{name}.svg"), Anchors[name]);
-            Loaded[name] = sprite;
+            var snowy = $"{name}_winter";
+            var file = IsSnowy && ResourceLoader.Exists(PathOf(snowy)) ? snowy : name;
+            sprite = new Sprite(GD.Load<Texture2D>(PathOf(file)), Anchors[name]);
+            loaded[name] = sprite;
         }
 
         return sprite;
     }
+
+    /// <summary>Os desenhos do mundo vêm de modelos 3D, em PNG; os ícones são SVG.</summary>
+    private static string PathOf(string name) =>
+        $"res://assets/sprites/{name}.{(name.StartsWith("icon_", System.StringComparison.Ordinal) ? "svg" : "png")}";
 
     /// <summary>Desenho de um recurso, igual no estoque e nas tarefas.</summary>
     public static Texture2D Icon(ResourceKind resource) => resource switch
