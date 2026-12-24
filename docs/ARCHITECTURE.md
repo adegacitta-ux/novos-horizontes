@@ -115,3 +115,13 @@ novos-horizontes/
 
 ## Decisões pendentes
 Confirmar isométrico e estilo; desempenho no PC de referência; formato dos dados de recursos e construções.
+
+## Scheduler, eventos e escalabilidade
+A simulação permanece independente do FPS e preserva o contrato determinístico de `Colony.Tick()`. Um scheduler distribui atualizações por sistema e entidade em frequências adequadas, com agenda determinística, prioridades, prazos máximos e métricas de atraso. Reavaliações devem ser distribuídas entre ticks para evitar picos.
+
+Usar Simulation LOD detalhado, simplificado e agregado. Distância da câmera é apenas um dos critérios; relevância, emergência e eventos pendentes também contam. Agregação deve preservar IDs, identidade, relações, memória e resultados importantes. Paralelizar somente tarefas independentes identificadas por profiling; workers não acessam a árvore de cenas nem a UI e retornam resultados por filas para aplicação controlada.
+
+Eventos estruturados conectam sistemas, mas não é necessário adotar event sourcing completo. Estado atual persistido e histórico de eventos relevantes são suficientes nesta fase. A apresentação consome eventos e dados; não define a verdade do domínio.
+
+## Contabilidade e instituições financeiras
+Operações financeiras devem ser atômicas, testáveis e baseadas em lançamentos de partidas dobradas. Saldos são derivados de lançamentos válidos. Separar dinheiro físico, depósitos, crédito a receber, dívidas, reservas e capital. Ver [docs/PERFORMANCE_AND_FINANCIAL_SYSTEMS.md](PERFORMANCE_AND_FINANCIAL_SYSTEMS.md).
