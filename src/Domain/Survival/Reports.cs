@@ -49,6 +49,7 @@ public enum CommandResult
     NotEnoughWood,
     Unreachable,
     NothingToDo,
-    ShelterFull,
+    AlreadyBuilt,
+    NotYours,
     InvalidTarget,
 }

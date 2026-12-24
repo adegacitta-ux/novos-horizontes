@@ -166,6 +166,13 @@ public sealed partial class Colony
             person.SetOrder(null);
         }
 
+        // No tempo livre, termina a entrega que está fazendo antes de cuidar da barraca.
+        if (person is { Cargo: null, Order: { Kind: OrderKind.Gather, ForHome: false } }
+            && ChooseFreeTimeWork(person) is { } better)
+        {
+            person.SetOrder(better);
+        }
+
         if (person.Order is null)
         {
             person.SetOrder(ChooseOrder(person));
@@ -199,15 +206,11 @@ public sealed partial class Colony
 
     private Order? ChooseOrder(Person person)
     {
-        if (IsNight && (IsNeedActive(NeedKind.Shelter) || !person.IsFounder))
+        if (IsNight)
         {
-            var shelter = _buildings
-                .Where(b => FreeBeds(b, person) > 0)
-                .OrderBy(b => b.Position.DistanceTo(person.Position))
-                .FirstOrDefault();
-            if (shelter is not null)
+            if (TentOf(person) is { IsComplete: true } tent)
             {
-                return new Order(OrderKind.Rest, TargetId: shelter.Id);
+                return new Order(OrderKind.Rest, TargetId: tent.Id);
             }
 
             return person.IsFounder || person.Position == Camp ? null : new Order(OrderKind.Move, Camp);
@@ -218,20 +221,36 @@ public sealed partial class Colony
             return null;
         }
 
+        if (ChooseFreeTimeWork(person) is { } own)
+        {
+            return own;
+        }
+
         return person.Assignment switch
         {
             Assignment.Water => ChooseGathering(person, ResourceKind.Water),
             Assignment.Food => ChooseGathering(person, ResourceKind.Food),
             Assignment.Wood => ChooseGathering(person, ResourceKind.Wood),
-            Assignment.Build => Nearest(person, _buildings.Where(b => !b.IsComplete), b => b.Position) is { } site
-                ? new Order(OrderKind.Build, TargetId: site.Id)
-                : null,
+            Assignment.Build => HelpNearestSite(person),
             _ => null,
         };
     }
 
+    /// <summary>
+    /// Larga uma carga que não serve para o trabalho novo e não cabe no estoque. Sem isso, a pessoa ficaria
+    /// parada até sobrar espaço.
+    /// </summary>
+    private void DropCargoWithoutRoom(Person person, ResourceKind wanted)
+    {
+        if (person.Cargo is { } cargo && cargo.Resource != wanted && _stock[cargo.Resource] >= StorageCapacity)
+        {
+            person.Cargo = null;
+        }
+    }
+
     private Order? ChooseGathering(Person person, ResourceKind resource)
     {
+        DropCargoWithoutRoom(person, resource);
         if (person.Cargo is { } cargo && (cargo.Resource != resource || cargo.Amount >= Rules.CarryCapacity))
         {
             return _stock[cargo.Resource] < StorageCapacity ? new Order(OrderKind.Deposit) : null;
@@ -277,27 +296,82 @@ public sealed partial class Colony
         return found;
     }
 
-    /// <summary>Lugares livres para a pessoa. Os demais deixam um lugar para o fundador, se ele ainda não tem.</summary>
-    private int FreeBeds(Building building, Person person)
+    /// <summary>
+    /// O que a pessoa faz por iniciativa própria no tempo livre: primeiro a sua barraca, depois ajuda nas obras
+    /// dos outros e do grupo. Nulo quando não é hora ou não há o que fazer.
+    /// </summary>
+    private Order? ChooseFreeTimeWork(Person person)
     {
-        if (!building.IsComplete)
+        if (person.IsFounder || (person.Assignment != Assignment.None && Time.Hour < Rules.FreeTimeHour))
         {
-            return 0;
+            return null;
         }
 
-        var free = Beds(building) - _people.Count(p => p != person && RestsIn(p, building));
-        if (person.IsFounder || Founder.Order?.Kind == OrderKind.Rest)
+        return IsAvailable(BuildingKind.Tent) && TentOf(person) is not { IsComplete: true }
+            ? ChooseHomeWork(person)
+            : HelpNearestSite(person);
+    }
+
+    private Order? HelpNearestSite(Person person) =>
+        Nearest(person, _buildings.Where(b => !b.IsComplete), b => b.Position) is { } site
+            ? new Order(OrderKind.Build, TargetId: site.Id)
+            : null;
+
+    /// <summary>Próximo passo da própria barraca: juntar a madeira, escolher o lugar e montar.</summary>
+    private Order? ChooseHomeWork(Person person)
+    {
+        if (TentOf(person) is { } site)
         {
-            return free;
+            return new Order(OrderKind.Build, TargetId: site.Id, ForHome: true);
         }
 
-        var totalFree = _buildings.Where(b => b.IsComplete).Sum(Beds)
-            - _people.Count(p => p != person && p.Order?.Kind == OrderKind.Rest);
-        return totalFree > 1 ? free : 0;
+        var cost = Rules.Buildings[BuildingKind.Tent].WoodCost;
+        if (person.Cargo is { } cargo && cargo.Resource != ResourceKind.Wood)
+        {
+            if (_stock[cargo.Resource] < StorageCapacity)
+            {
+                return new Order(OrderKind.Deposit);
+            }
 
-        int Beds(Building b) => Rules.Buildings[b.Kind].ShelterCapacity;
-        static bool RestsIn(Person p, Building b) =>
-            p.Order is { Kind: OrderKind.Rest } order && order.TargetId == b.Id;
+            DropCargoWithoutRoom(person, ResourceKind.Wood);
+        }
+        else if (person.Cargo?.Amount >= cost && ChooseHomeCell() is { } cell)
+        {
+            var left = person.Cargo.Value.Amount - cost;
+            person.Cargo = left > 0 ? new Cargo(ResourceKind.Wood, left) : null;
+            var tent = new Building(_nextBuildingId++, BuildingKind.Tent, cell, person.Id);
+            _buildings.Add(tent);
+            return new Order(OrderKind.Build, TargetId: tent.Id, ForHome: true);
+        }
+
+        var trees = _nodes.Where(n => Rules.Nodes[n.Kind].Resource == ResourceKind.Wood && !IsEmpty(n));
+        return person.Cargo?.Amount >= cost || Nearest(person, trees, n => n.Position) is not { } tree
+            ? null
+            : new Order(OrderKind.Gather, TargetId: tree.Id, ForHome: true);
+    }
+
+    /// <summary>Lugar livre mais perto do acampamento, com espaço em volta quando possível.</summary>
+    private GridPosition? ChooseHomeCell()
+    {
+        var free = Map.Positions()
+            .Where(IsFree)
+            .OrderBy(c => HasSpace(c) ? 0 : 1)
+            .ThenBy(c => c.DistanceTo(Camp))
+            .ThenBy(c => Math.Abs(c.X - Camp.X) + Math.Abs(c.Y - Camp.Y));
+        foreach (var cell in free)
+        {
+            if (Pathfinder.Find(Map, Camp, p => p == cell) is not null)
+            {
+                return cell;
+            }
+        }
+
+        return null;
+
+        bool HasSpace(GridPosition cell) =>
+            cell.DistanceTo(Camp) >= 2
+            && _buildings.TrueForAll(b => b.Position.DistanceTo(cell) >= 2)
+            && _nodes.TrueForAll(n => n.Position.DistanceTo(cell) >= 2);
     }
 
     /// <summary>Executa um minuto da ordem. Devolve falso quando ela terminou ou não pode continuar.</summary>
@@ -319,8 +393,15 @@ public sealed partial class Colony
         }
 
         var rule = Rules.Nodes[node.Kind];
+        if (order.ForHome && person.Cargo is { Resource: ResourceKind.Wood } wood
+            && wood.Amount >= Rules.Buildings[BuildingKind.Tent].WoodCost)
+        {
+            return false;
+        }
+
+        DropCargoWithoutRoom(person, rule.Resource);
         if (person.Cargo is { } cargo
-            && (cargo.Resource != rule.Resource || cargo.Amount >= Rules.CarryCapacity || IsEmpty(node)))
+            && (cargo.Resource != rule.Resource || cargo.Amount >= Rules.CarryCapacity || (IsEmpty(node) && !order.ForHome)))
         {
             // Com o estoque cheio, a carga fica com a pessoa e a ordem termina.
             var delivery = Deposit(person);
@@ -358,12 +439,7 @@ public sealed partial class Colony
             return Travel.Arrived;
         }
 
-        var storehouse = _buildings
-            .Where(b => b.IsComplete && Rules.Buildings[b.Kind].StorageBonus > 0)
-            .Select(b => b.Position)
-            .Append(Camp)
-            .MinBy(p => p.DistanceTo(person.Position));
-        var travel = TravelTo(person, storehouse, 1);
+        var travel = TravelTo(person, StoragePosition, 1);
         if (travel == Travel.Arrived)
         {
             var left = cargo.Amount - AddToStock(cargo.Resource, cargo.Amount);
@@ -392,7 +468,7 @@ public sealed partial class Colony
         }
 
         site.IsComplete = true;
-        Report(new GameEvent(EventKind.BuildingCompleted, Time.TotalMinutes, Building: site.Kind));
+        Report(new GameEvent(EventKind.BuildingCompleted, Time.TotalMinutes, site.OwnerId, Building: site.Kind));
         return false;
     }
 

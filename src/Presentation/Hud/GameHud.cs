@@ -9,12 +9,21 @@ namespace NovosHorizontes.Presentation.Hud;
 /// <summary>Painéis do jogo. Mostra o estado e avisa quando o jogador pede algo.</summary>
 public partial class GameHud : Control
 {
-    private const int VisibleEvents = 6;
+    private const int VisibleEvents = 4;
     private const double ToastSeconds = 9;
+    private const int IconSize = 22;
 
     private readonly Label _clock = new() { Name = "Clock" };
-    private readonly Label _stock = new();
-    private readonly Label _alerts = new();
+    private readonly HBoxContainer _stock = new() { Alignment = BoxContainer.AlignmentMode.Center };
+    private readonly Dictionary<ResourceKind, (Control Item, Label Amount)> _stockItems = [];
+    private readonly Label _objective = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private readonly Label _howTo = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private readonly VBoxContainer _guide = new();
+    private readonly Label _alerts = new()
+    {
+        AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        CustomMinimumSize = new Vector2(290, 0),
+    };
     private readonly Label _events = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly Label _toast = new() { HorizontalAlignment = HorizontalAlignment.Center };
     private readonly Label _cell = new() { Name = "CellInfo", HorizontalAlignment = HorizontalAlignment.Center };
@@ -31,8 +40,12 @@ public partial class GameHud : Control
     private readonly Button _demolish = CreateButton("Demolir", toggle: true);
     private PanelContainer _toastPanel = null!;
     private Control _dialog = null!;
+    private readonly List<Control> _panels = [];
+    private readonly Label _caption = new() { HorizontalAlignment = HorizontalAlignment.Center };
+    private Control _captionPanel = null!;
     private GameEvent? _lastEvent;
     private double _toastLeft;
+    private double _pulse;
 
     public event Action<int>? SpeedChosen;
 
@@ -48,6 +61,13 @@ public partial class GameHud : Control
 
     public bool IsDialogOpen => _dialog.Visible;
 
+    /// <summary>Esconde os painéis e abre espaço para a legenda da chegada.</summary>
+    public void StartArrival() => SetArrivalMode(true);
+
+    public void FinishArrival() => SetArrivalMode(false);
+
+    public void ShowCaption(string text) => _caption.Text = text;
+
     public override void _Ready()
     {
         SetAnchorsPreset(LayoutPreset.FullRect);
@@ -56,6 +76,7 @@ public partial class GameHud : Control
         AddSidePanels();
         AddBottomBar();
         AddToast();
+        AddCaption();
         AddDialog();
     }
 
@@ -84,9 +105,12 @@ public partial class GameHud : Control
     {
         _clock.Text = $"Dia {colony.Time.Day}   {colony.Time.Hour:00}:{colony.Time.Minute / 10 * 10:00}" +
             $"   {(colony.IsNight ? "Noite" : "Dia claro")}";
-        _stock.Text = string.Join("     ", colony.Stock
-            .Where(s => IsResourceShown(colony, s.Key))
-            .Select(s => $"{Texts.Name(s.Key)} {s.Value}/{colony.StorageCapacity}"));
+        foreach (var (resource, item) in _stockItems)
+        {
+            item.Item.Visible = IsResourceShown(colony, resource);
+            item.Amount.Text = $"{Texts.Name(resource)} {colony.Stock[resource]}/{colony.StorageCapacity}";
+        }
+
         for (var i = 0; i < _speedButtons.Count; i++)
         {
             _speedButtons[i].SetPressedNoSignal(i == speed);
@@ -99,6 +123,7 @@ public partial class GameHud : Control
 
         RefreshBuildBar(colony, placing, demolishing);
         RefreshReports(colony);
+        RefreshGuide(Guide.Next(colony), delta);
 
         _toastLeft -= delta;
         _toastPanel.Visible = _toastLeft > 0 && !IsDialogOpen;
@@ -148,20 +173,44 @@ public partial class GameHud : Control
         }
     }
 
+    private static bool HasBuilt(Colony colony, BuildingKind kind) => kind == BuildingKind.Tent
+        ? colony.TentOf(colony.Founder) is not null
+        : colony.Buildings.Any(b => b.Kind == kind);
+
     private void RefreshBuildBar(Colony colony, BuildingKind? placing, bool demolishing)
     {
         foreach (var (kind, button) in _buildButtons)
         {
             var cost = colony.Rules.Buildings[kind].WoodCost;
-            button.Visible = colony.IsAvailable(kind);
-            button.Text = $"{Texts.Name(kind)} ({cost} madeira)";
+            var missing = cost - colony.Stock[ResourceKind.Wood];
+            button.Visible = colony.IsAvailable(kind) && !HasBuilt(colony, kind);
+            button.Text = $"{(kind == BuildingKind.Tent ? "Sua barraca" : "Armazém central")} ({cost} madeira{(missing > 0 ? $", faltam {missing}" : "")})";
             button.Disabled = colony.Stock[ResourceKind.Wood] < cost && placing != kind;
             button.SetPressedNoSignal(placing == kind);
         }
 
         _demolish.Visible = colony.Buildings.Count > 0;
         _demolish.SetPressedNoSignal(demolishing);
-        _buildBar.Visible = _buildButtons.Values.Any(b => b.Visible);
+        _buildBar.Visible = _demolish.Visible || _buildButtons.Values.Any(b => b.Visible);
+    }
+
+    private void RefreshGuide(Objective? objective, double delta)
+    {
+        _guide.Visible = objective is not null;
+        if (objective is not null)
+        {
+            (_objective.Text, _howTo.Text) = Texts.Describe(objective);
+        }
+
+        // O botão que o passo pede pulsa, para ser fácil de achar.
+        _pulse += delta;
+        var glow = 1f + (0.45f * Mathf.Abs(Mathf.Sin((float)_pulse * 3f)));
+        foreach (var (kind, button) in _buildButtons)
+        {
+            var isNext = (kind, objective?.Kind) is
+                (BuildingKind.Tent, ObjectiveKind.PlaceTent) or (BuildingKind.Storehouse, ObjectiveKind.PlaceWarehouse);
+            button.Modulate = isNext ? new Color(glow, glow, glow) : Colors.White;
+        }
     }
 
     private void RefreshReports(Colony colony)
@@ -208,7 +257,24 @@ public partial class GameHud : Control
 
         bar.AddChild(speeds);
         _stock.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _stock.HorizontalAlignment = HorizontalAlignment.Center;
+        _stock.AddThemeConstantOverride("separation", 18);
+        foreach (var resource in Enum.GetValues<ResourceKind>())
+        {
+            var item = new HBoxContainer();
+            item.AddChild(new TextureRect
+            {
+                Texture = Sprites.Icon(resource),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                CustomMinimumSize = new Vector2(IconSize, IconSize),
+                TextureFilter = TextureFilterEnum.LinearWithMipmaps,
+            });
+            var amount = new Label();
+            item.AddChild(amount);
+            _stock.AddChild(item);
+            _stockItems[resource] = (item, amount);
+        }
+
         bar.AddChild(_stock);
         var save = CreateButton("Salvar");
         save.Pressed += () => SaveChosen?.Invoke();
@@ -216,15 +282,28 @@ public partial class GameHud : Control
         var load = CreateButton("Carregar");
         load.Pressed += () => LoadChosen?.Invoke();
         bar.AddChild(load);
-        AddPanel(bar, LayoutPreset.TopWide);
+        _panels.Add(AddPanel(bar, LayoutPreset.TopWide));
     }
 
     private void AddSidePanels()
     {
         var group = AddPanel(_people, LayoutPreset.TopLeft);
         group.Position = new Vector2(12, 64);
+        _panels.Add(group);
 
         var reports = new VBoxContainer { CustomMinimumSize = new Vector2(290, 0) };
+        var next = new Label { Text = "Próximo passo" };
+        next.AddThemeFontSizeOverride("font_size", 13);
+        next.Modulate = new Color(1, 1, 1, 0.7f);
+        _guide.AddChild(next);
+        _objective.AddThemeColorOverride("font_color", new Color("ffe27a"));
+        _objective.CustomMinimumSize = new Vector2(290, 0);
+        _guide.AddChild(_objective);
+        _howTo.AddThemeFontSizeOverride("font_size", 14);
+        _howTo.CustomMinimumSize = new Vector2(290, 0);
+        _guide.AddChild(_howTo);
+        _guide.AddChild(new HSeparator());
+        reports.AddChild(_guide);
         reports.AddChild(new Label { Text = "Situação" });
         reports.AddChild(_alerts);
         reports.AddChild(new HSeparator());
@@ -237,6 +316,7 @@ public partial class GameHud : Control
         panel.GrowHorizontal = GrowDirection.Begin;
         panel.OffsetTop = 64;
         panel.OffsetRight = -12;
+        _panels.Add(panel);
     }
 
     private void AddBottomBar()
@@ -245,11 +325,13 @@ public partial class GameHud : Control
         foreach (var kind in Enum.GetValues<BuildingKind>())
         {
             var button = CreateButton("", toggle: true);
+            SetIcon(button, "hammer");
             button.Pressed += () => BuildChosen?.Invoke(kind);
             _buildButtons[kind] = button;
             _buildBar.AddChild(button);
         }
 
+        SetIcon(_demolish, "demolish");
         _demolish.Pressed += () => DemolishChosen?.Invoke();
         _buildBar.AddChild(_demolish);
         box.AddChild(_buildBar);
@@ -258,10 +340,17 @@ public partial class GameHud : Control
         help.AddThemeFontSizeOverride("font_size", 12);
         help.Modulate = new Color(1, 1, 1, 0.7f);
         box.AddChild(help);
-        var panel = AddPanel(box, LayoutPreset.CenterBottom);
-        panel.GrowHorizontal = GrowDirection.Both;
-        panel.GrowVertical = GrowDirection.Begin;
-        panel.OffsetBottom = -10;
+        var panel = CreatePanel();
+        panel.AddChild(box);
+        panel.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+
+        // A coluna encosta o painel embaixo e o deixa encolher quando os botões somem.
+        var column = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.End, MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(column);
+        column.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        column.OffsetBottom = -10;
+        column.AddChild(panel);
+        _panels.Add(panel);
     }
 
     private void AddToast()
@@ -273,6 +362,33 @@ public partial class GameHud : Control
         _toastPanel.OffsetTop = 72;
         _toastPanel.MouseFilter = MouseFilterEnum.Ignore;
         _toastPanel.Visible = false;
+    }
+
+    private void SetArrivalMode(bool isArriving)
+    {
+        foreach (var panel in _panels)
+        {
+            panel.Visible = !isArriving;
+        }
+
+        _captionPanel.Visible = isArriving;
+    }
+
+    private void AddCaption()
+    {
+        var box = new VBoxContainer();
+        _caption.AddThemeFontSizeOverride("font_size", 20);
+        box.AddChild(_caption);
+        var skip = new Label { Text = Texts.SkipArrival, HorizontalAlignment = HorizontalAlignment.Center };
+        skip.AddThemeFontSizeOverride("font_size", 13);
+        skip.Modulate = new Color(1, 1, 1, 0.65f);
+        box.AddChild(skip);
+        _captionPanel = AddPanel(box, LayoutPreset.CenterBottom);
+        _captionPanel.GrowHorizontal = GrowDirection.Both;
+        _captionPanel.GrowVertical = GrowDirection.Begin;
+        _captionPanel.OffsetBottom = -28;
+        _captionPanel.MouseFilter = MouseFilterEnum.Ignore;
+        _captionPanel.Visible = false;
     }
 
     private void AddDialog()
@@ -323,6 +439,13 @@ public partial class GameHud : Control
         button.AddThemeStyleboxOverride("hover_pressed", CreateButtonStyle(new Color("38937e")));
         button.AddThemeStyleboxOverride("disabled", CreateButtonStyle(new Color("1d262d")));
         return button;
+    }
+
+    private static void SetIcon(Button button, string icon)
+    {
+        button.Icon = Sprites.Icon(icon);
+        button.AddThemeConstantOverride("icon_max_width", IconSize);
+        button.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
     }
 
     private static StyleBoxFlat CreateButtonStyle(Color color)

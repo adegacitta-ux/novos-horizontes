@@ -24,6 +24,8 @@ public sealed class GameData
 
     public WorldMap Map { get; }
 
+    public ScenarioArrival Arrival => _scenario.Arrival;
+
     public bool HasSave => _save.Exists;
 
     public Colony NewGame() => Colony.Start(_rules, Map, _scenario);

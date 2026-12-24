@@ -52,6 +52,7 @@ public sealed class SaveFileTests : IDisposable
     [InlineData("null")]
     [InlineData("{}")]
     [InlineData("{ \"version\": 1, \"game\": {} }")]
+    [InlineData("{ \"version\": 2, \"game\": {} }")]
     [InlineData("{ \"version\": 99, \"game\": {} }")]
     public void Parse_rejects_files_it_cannot_understand(string json) =>
         Assert.Throws<FormatException>(() => SaveFile.Parse(json));
@@ -67,4 +68,23 @@ public sealed class SaveFileTests : IDisposable
     [Fact]
     public void Incomplete_rules_are_rejected() =>
         Assert.Throws<FormatException>(() => GameJson.ParseRules("{ \"daysPerYear\": 1 }"));
+
+    [Fact]
+    public void Version_1_shelters_become_tents()
+    {
+        var colony = TestGame.StartWithWood();
+        colony.Place(BuildingKind.Tent, new(18, 21));
+        colony.UseBuildingWithFounder(1);
+        colony.RunUntil(() => colony.Buildings[0].IsComplete);
+        var version1 = SaveFile.Serialize(colony.ToSnapshot())
+            .Replace("\"version\":2", "\"version\":1")
+            .Replace(",\"ownerId\":1", "")
+            .Replace("\"Tent\"", "\"Shelter\"");
+        Assert.DoesNotContain("ownerId", version1);
+
+        var loaded = Colony.FromSnapshot(TestGame.Rules, TestGame.Map, SaveFile.Parse(version1));
+
+        Assert.True(loaded.TentOf(loaded.Founder) is { IsComplete: true });
+        Assert.Contains(loaded.Events, e => e.Building == BuildingKind.Tent);
+    }
 }

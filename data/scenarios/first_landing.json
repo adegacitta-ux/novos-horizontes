@@ -3,6 +3,12 @@
   "map": "prototype_island",
   "startHour": 8,
   "camp": { "x": 20, "y": 21 },
+  // Chegada de barco: de onde ele vem, onde para e onde o grupo pisa na ilha.
+  "arrival": {
+    "sea": { "x": 17, "y": 48 },
+    "mooring": { "x": 17, "y": 35 },
+    "shore": { "x": 17, "y": 33 }
+  },
   "stock": { "Water": 12, "Food": 12, "Wood": 0 },
   "people": [
     { "name": "Fundador", "age": 32 },

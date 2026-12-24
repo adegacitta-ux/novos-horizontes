@@ -15,6 +15,9 @@ public sealed record Scenario
 
     public required GridPosition Camp { get; init; }
 
+    /// <summary>Caminho do barco na abertura; não afeta a simulação.</summary>
+    public required ScenarioArrival Arrival { get; init; }
+
     public required IReadOnlyDictionary<ResourceKind, int> Stock { get; init; }
 
     /// <summary>A primeira pessoa é o fundador.</summary>
@@ -23,6 +26,9 @@ public sealed record Scenario
     /// <summary>Fontes além das árvores, que ocupam toda célula de floresta.</summary>
     public required IReadOnlyList<ScenarioNode> Nodes { get; init; }
 }
+
+/// <summary>De onde o barco vem (pode ser fora do mapa), onde para e onde o grupo desembarca.</summary>
+public sealed record ScenarioArrival(GridPosition Sea, GridPosition Mooring, GridPosition Shore);
 
 public sealed record ScenarioPerson(string Name, int Age);
 

@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+using Godot;
+using NovosHorizontes.Domain.Survival;
+
+namespace NovosHorizontes.Presentation;
+
+/// <summary>Um desenho e o ponto dele que fica no chão, em pixels do SVG original.</summary>
+public sealed record Sprite(Texture2D Texture, Vector2 Anchor)
+{
+    /// <summary>Resolução da importação dos SVGs, para o zoom continuar nítido.</summary>
+    public const float ImportScale = 4f;
+
+    public Vector2 Size => Texture.GetSize() / ImportScale;
+
+    public Rect2 At(Vector2 ground, float scale = 1f) => new(ground - (Anchor * scale), Size * scale);
+}
+
+/// <summary>Desenhos de assets/sprites, gerados por tools/art/generate_sprites.py.</summary>
+public static class Sprites
+{
+    public static readonly Vector2 PersonSize = new(54, 64);
+    public static readonly Vector2 PersonAnchor = new(20, 58);
+
+    private static readonly Dictionary<string, Vector2> Anchors = new()
+    {
+        ["pine_a"] = new(26, 74),
+        ["pine_b"] = new(26, 74),
+        ["oak"] = new(36, 74),
+        ["stump"] = new(13, 13),
+        ["bush"] = new(25, 31),
+        ["berry"] = new(4, 4),
+        ["rock_large"] = new(41, 60),
+        ["rock_small"] = new(33, 34),
+        ["tuft_a"] = new(10, 12),
+        ["tuft_b"] = new(10, 12),
+        ["flowers_a"] = new(12, 13),
+        ["flowers_b"] = new(12, 13),
+        ["pebbles"] = new(12, 9),
+        ["storehouse"] = new(56, 80),
+        ["tent_0"] = new(38, 46),
+        ["tent_1"] = new(38, 46),
+        ["tent_2"] = new(38, 46),
+        ["tent_3"] = new(38, 46),
+        ["storehouse_work_0"] = new(56, 80),
+        ["storehouse_work_1"] = new(56, 80),
+        ["storehouse_work_2"] = new(56, 80),
+        ["storehouse_work_3"] = new(56, 80),
+        ["storehouse_work_4"] = new(56, 80),
+        ["storehouse_work_5"] = new(56, 80),
+        ["tent_work_0"] = new(38, 46),
+        ["tent_work_1"] = new(38, 46),
+        ["tent_work_2"] = new(38, 46),
+        ["fire_0"] = new(16, 30),
+        ["fire_1"] = new(16, 30),
+        ["fire_2"] = new(16, 30),
+        ["barrel"] = new(10, 20),
+        ["basket"] = new(12, 15),
+        ["logs"] = new(17, 18),
+        ["boat"] = new(62, 80),
+        ["people"] = new(0, 0),
+        ["grave"] = new(14, 24),
+        ["icon_hammer"] = new(12, 12),
+        ["icon_water"] = new(12, 12),
+        ["icon_food"] = new(12, 12),
+        ["icon_wood"] = new(12, 12),
+        ["icon_demolish"] = new(12, 12),
+    };
+
+    private static readonly Dictionary<string, Sprite> Loaded = [];
+
+    public static Sprite Get(string name)
+    {
+        if (!Loaded.TryGetValue(name, out var sprite))
+        {
+            sprite = new Sprite(GD.Load<Texture2D>($"res://assets/sprites/{name}.svg"), Anchors[name]);
+            Loaded[name] = sprite;
+        }
+
+        return sprite;
+    }
+
+    /// <summary>Desenho de um recurso, igual no estoque e nas tarefas.</summary>
+    public static Texture2D Icon(ResourceKind resource) => resource switch
+    {
+        ResourceKind.Water => Icon("water"),
+        ResourceKind.Food => Icon("food"),
+        _ => Icon("wood"),
+    };
+
+    public static Texture2D Icon(string name) => Get($"icon_{name}").Texture;
+
+    /// <summary>Número estável para variar os desenhos por posição, de 0 a <paramref name="count"/> - 1.</summary>
+    public static int Vary(int x, int y, int salt, int count)
+    {
+        var hash = unchecked((uint)((x * 73856093) ^ (y * 19349663) ^ (salt * 83492791)));
+        hash = unchecked((hash ^ (hash >> 13)) * 1274126177u);
+        return (int)((hash ^ (hash >> 16)) % (uint)count);
+    }
+}

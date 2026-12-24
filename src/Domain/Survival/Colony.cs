@@ -114,6 +114,14 @@ public sealed partial class Colony
 
     public Building? BuildingAt(GridPosition position) => _buildings.Find(b => b.Position == position);
 
+    /// <summary>A barraca da pessoa, pronta ou em obra.</summary>
+    public Building? TentOf(Person person) =>
+        _buildings.Find(b => b.Kind == BuildingKind.Tent && b.OwnerId == person.Id);
+
+    /// <summary>Onde o grupo guarda o que divide: o armazém central ou, antes dele, o acampamento.</summary>
+    public GridPosition StoragePosition =>
+        _buildings.Find(b => b is { Kind: BuildingKind.Storehouse, IsComplete: true })?.Position ?? Camp;
+
     public bool IsInfinite(ResourceNode node) => Rules.Nodes[node.Kind].Capacity == 0;
 
     public bool IsEmpty(ResourceNode node) => !IsInfinite(node) && node.Amount == 0;
@@ -162,7 +170,7 @@ public sealed partial class Colony
             }
         }
 
-        var missing = living.Count - _buildings.Where(b => b.IsComplete).Sum(b => Rules.Buildings[b.Kind].ShelterCapacity);
+        var missing = living.Count(p => TentOf(p) is not { IsComplete: true });
         if (IsNeedKnown(NeedKind.Shelter) && missing > 0)
         {
             alerts.Add(new Alert(AlertKind.NotEnoughShelter, Need: NeedKind.Shelter, Amount: missing));
@@ -207,9 +215,9 @@ public sealed partial class Colony
     public CommandResult DepositWithFounder() =>
         Founder.Cargo is null
             ? CommandResult.NothingToDo
-            : GiveFounderOrder(new Order(OrderKind.Deposit), Camp, p => p == Camp);
+            : GiveFounderOrder(new Order(OrderKind.Deposit), StoragePosition, p => p.DistanceTo(StoragePosition) <= 1);
 
-    /// <summary>Trabalha na obra ou, se for um abrigo pronto, entra nele.</summary>
+    /// <summary>Trabalha na obra ou, se for a barraca do fundador, entra nela.</summary>
     public CommandResult UseBuildingWithFounder(int buildingId)
     {
         if (_buildings.Find(b => b.Id == buildingId) is not { } building)
@@ -224,13 +232,13 @@ public sealed partial class Colony
                 p => p.DistanceTo(building.Position) <= 1);
         }
 
-        if (Rules.Buildings[building.Kind].ShelterCapacity == 0)
+        if (building.Kind != BuildingKind.Tent)
         {
             return MoveFounder(building.Position);
         }
 
-        return FreeBeds(building, Founder) == 0
-            ? CommandResult.ShelterFull
+        return building.OwnerId != Founder.Id
+            ? CommandResult.NotYours
             : GiveFounderOrder(
                 new Order(OrderKind.Rest, TargetId: buildingId), building.Position, p => p == building.Position);
     }
@@ -277,10 +285,12 @@ public sealed partial class Colony
             return CommandResult.NotAvailableYet;
         }
 
-        var free = Map.Contains(cell)
-            && Map.GetTerrain(cell) is TerrainType.Grass or TerrainType.Sand
-            && cell != Camp && NodeAt(cell) is null && BuildingAt(cell) is null;
-        if (!free || Pathfinder.Find(Map, Camp, p => p == cell) is null)
+        if (kind == BuildingKind.Tent ? TentOf(Founder) is not null : _buildings.Exists(b => b.Kind == kind))
+        {
+            return CommandResult.AlreadyBuilt;
+        }
+
+        if (!IsFree(cell) || Pathfinder.Find(Map, Camp, p => p == cell) is null)
         {
             return CommandResult.InvalidPlace;
         }
@@ -290,14 +300,15 @@ public sealed partial class Colony
             : CommandResult.Ok;
     }
 
-    /// <summary>Paga o custo e abre a obra.</summary>
+    /// <summary>Paga o custo e abre a obra. Barracas marcadas pelo jogador são do fundador.</summary>
     public CommandResult Place(BuildingKind kind, GridPosition cell)
     {
         var result = CanPlace(kind, cell);
         if (result == CommandResult.Ok)
         {
             _stock[ResourceKind.Wood] -= Rules.Buildings[kind].WoodCost;
-            _buildings.Add(new Building(_nextBuildingId++, kind, cell));
+            _buildings.Add(new Building(
+                _nextBuildingId++, kind, cell, kind == BuildingKind.Tent ? Founder.Id : null));
         }
 
         return result;
@@ -328,6 +339,11 @@ public sealed partial class Colony
 
         return CommandResult.Ok;
     }
+
+    private bool IsFree(GridPosition cell) =>
+        Map.Contains(cell)
+        && Map.GetTerrain(cell) is TerrainType.Grass or TerrainType.Sand
+        && cell != Camp && NodeAt(cell) is null && BuildingAt(cell) is null;
 
     private static ResourceKind ResourceFor(NeedKind need) => need switch
     {

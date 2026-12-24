@@ -1,0 +1,75 @@
+shader_type canvas_item;
+// Pinta o terreno inteiro a partir de uma textura com um pixel por célula, com bordas naturais e água animada.
+
+// r: terra firme; g: vegetação; b: rocha; a: floresta.
+uniform sampler2D cover : filter_linear, repeat_disable;
+uniform sampler2D noise : filter_linear, repeat_enable;
+uniform vec2 map_size = vec2(40.0);
+// Centro da célula (0, 0).
+uniform vec2 origin;
+
+const vec3 DEEP = vec3(0.075, 0.27, 0.40);
+const vec3 MIDDLE = vec3(0.11, 0.43, 0.56);
+const vec3 SHALLOW = vec3(0.30, 0.71, 0.73);
+const vec3 SAND = vec3(0.90, 0.79, 0.56);
+const vec3 GRASS_DARK = vec3(0.35, 0.53, 0.25);
+const vec3 GRASS_LIGHT = vec3(0.55, 0.70, 0.34);
+const vec3 FOREST = vec3(0.24, 0.40, 0.21);
+const vec3 ROCK = vec3(0.56, 0.53, 0.48);
+
+varying vec2 pos;
+
+void vertex() {
+	pos = VERTEX;
+}
+
+float n(vec2 p) {
+	return texture(noise, p).r;
+}
+
+vec4 cover_at(vec2 cell) {
+	return texture(cover, (cell + 0.5) / map_size);
+}
+
+void fragment() {
+	vec2 d = pos - origin;
+	vec2 cell = vec2(d.x / 64.0 + d.y / 32.0, d.y / 32.0 - d.x / 64.0);
+
+	vec2 bend = (vec2(n(cell * 0.045), n(cell * 0.045 + 0.37)) - 0.5) * 0.9;
+	bend += (vec2(n(cell * 0.16 + 0.11), n(cell * 0.16 + 0.63)) - 0.5) * 0.35;
+	vec4 c = cover_at(cell + bend);
+
+	float broad = n(cell * 0.021);
+	float medium = n(cell * 0.09 + 0.2);
+	float fine = n(cell * 0.55);
+
+	// Água: mais clara perto da terra, com reflexos lentos.
+	float near = 0.0;
+	for (int i = 0; i < 8; i++) {
+		float angle = float(i) * 0.785398;
+		vec2 around = vec2(cos(angle), sin(angle));
+		near += cover_at(cell + bend + around * 1.3).r + cover_at(cell + bend + around * 2.8).r;
+	}
+	near /= 16.0;
+	vec3 water = mix(DEEP, MIDDLE, smoothstep(0.0, 0.25, near + (broad - 0.5) * 0.25));
+	water = mix(water, SHALLOW, smoothstep(0.18, 0.6, near));
+	float swell = n(cell * 0.11 + vec2(TIME * 0.012, 0.0)) + n(cell * 0.16 - vec2(0.0, TIME * 0.015));
+	water += (swell - 1.0) * 0.16;
+	water += smoothstep(0.022, 0.0, abs(swell - 1.06)) * 0.05;
+	float tide = 0.30 + 0.07 * sin(TIME * 0.9 + medium * 9.0);
+	float foam = smoothstep(0.05, 0.0, abs(c.r - tide)) * 0.5 + smoothstep(0.045, 0.0, abs(c.r - 0.44)) * 0.75;
+	water = mix(water, vec3(0.94, 0.98, 0.97), foam * smoothstep(0.32, 0.55, fine + 0.12));
+
+	// Terra: areia, molhada junto à água, e por cima grama, mata e rocha.
+	vec3 land = SAND * (0.90 + 0.13 * medium + 0.12 * (fine - 0.5));
+	land *= mix(0.76, 1.0, smoothstep(0.5, 0.74, c.r));
+	vec3 grass = mix(GRASS_DARK, GRASS_LIGHT, smoothstep(0.3, 0.7, broad * 0.6 + medium * 0.4));
+	grass *= 0.91 + 0.24 * (fine - 0.3);
+	grass = mix(grass, FOREST * (0.85 + 0.35 * fine), smoothstep(0.25, 0.8, c.a) * 0.8);
+	float green = smoothstep(0.44, 0.56, c.g + (fine - 0.5) * 0.35);
+	land = mix(land * mix(1.0, 0.86, smoothstep(0.25, 0.45, c.g)), grass, green);
+	vec3 rock = ROCK * (0.78 + 0.45 * fine) * (0.9 + 0.2 * medium);
+	land = mix(land, rock, smoothstep(0.4, 0.62, c.b + (fine - 0.5) * 0.5));
+
+	COLOR = vec4(mix(water, land, smoothstep(0.47, 0.52, c.r)), 1.0);
+}

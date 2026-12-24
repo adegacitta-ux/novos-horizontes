@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="40" viewBox="0 0 32 40"><defs></defs>
+<ellipse cx="26.00" cy="30.80" rx="3.00" ry="2.10" fill="#5e5852" opacity="1"/>
+<ellipse cx="26.00" cy="30.00" rx="2.80" ry="1.80" fill="#a09991" opacity="1"/>
+<ellipse cx="23.07" cy="34.33" rx="3.00" ry="2.10" fill="#5e5852" opacity="1"/>
+<ellipse cx="23.07" cy="33.53" rx="2.80" ry="1.80" fill="#a09991" opacity="1"/>
+<ellipse cx="16.01" cy="35.80" rx="3.00" ry="2.10" fill="#5e5852" opacity="1"/>
+<ellipse cx="16.01" cy="35.00" rx="2.80" ry="1.80" fill="#a09991" opacity="1"/>
+<ellipse cx="8.94" cy="34.34" rx="3.00" ry="2.10" fill="#5e5852" opacity="1"/>
+<ellipse cx="8.94" cy="33.54" rx="2.80" ry="1.80" fill="#a09991" opacity="1"/>
+<ellipse cx="6.00" cy="30.81" rx="3.00" ry="2.10" fill="#5e5852" opacity="1"/>
+<ellipse cx="6.00" cy="30.01" rx="2.80" ry="1.80" fill="#a09991" opacity="1"/>
+<ellipse cx="8.91" cy="27.27" rx="3.00" ry="2.10" fill="#5e5852" opacity="1"/>
+<ellipse cx="8.91" cy="26.47" rx="2.80" ry="1.80" fill="#a09991" opacity="1"/>
+<ellipse cx="15.98" cy="25.80" rx="3.00" ry="2.10" fill="#5e5852" opacity="1"/>
+<ellipse cx="15.98" cy="25.00" rx="2.80" ry="1.80" fill="#a09991" opacity="1"/>
+<ellipse cx="23.05" cy="27.25" rx="3.00" ry="2.10" fill="#5e5852" opacity="1"/>
+<ellipse cx="23.05" cy="26.45" rx="2.80" ry="1.80" fill="#a09991" opacity="1"/>
+<polyline points="10.00,32.00 22.00,27.00" fill="none" stroke="#5a3b22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="10.00,27.00 22.00,32.00" fill="none" stroke="#74502f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path transform="translate(16 30)" d="M-7 -2 C-8 -9.0 -2 -11.0 0 -20 C2 -12.0 8 -8.0 7 -2 C3.5 2 -3.5 2 -7 -2 Z" fill="#f0642a"/>
+<path transform="translate(16 30)" d="M-5 -2 C-6 -6.3 -2 -7.700000000000001 0 -14 C2 -8.4 6 -5.6000000000000005 5 -2 C2.5 2 -2.5 2 -5 -2 Z" fill="#fba53a"/>
+<path transform="translate(16 30)" d="M-3 -2 C-4 -3.15 -2 -3.8500000000000005 0 -7 C2 -4.2 4 -2.8000000000000003 3 -2 C1.5 2 -1.5 2 -3 -2 Z" fill="#ffe791"/>
+</svg>

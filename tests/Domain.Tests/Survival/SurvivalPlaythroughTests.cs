@@ -19,7 +19,7 @@ public class SurvivalPlaythroughTests
     }
 
     [Fact]
-    public void Ignoring_shelter_eventually_kills_from_cold()
+    public void Founder_without_a_tent_eventually_dies_of_cold()
     {
         var colony = TestGame.Start();
         colony.Assign(2, Assignment.Water);
@@ -71,20 +71,15 @@ public class SurvivalPlaythroughTests
             {
                 colony.Assign(3, Assignment.Food);
             }
-            else if (colony.Time is { Day: 3, Hour: 6, Minute: 0 })
+            else if (colony.Time is { Day: 2, Hour: 6, Minute: 0 })
             {
                 colony.Assign(4, Assignment.Wood);
             }
 
-            var shelters = colony.Buildings.Count;
-            if (shelters < 2
-                && colony.Place(BuildingKind.Shelter, new(19 + (shelters * 2), 20)) == CommandResult.Ok)
+            if (colony.Place(BuildingKind.Tent, new(18, 21)) == CommandResult.Ok
+                || colony.Place(BuildingKind.Storehouse, new(20, 18)) == CommandResult.Ok)
             {
                 colony.UseBuildingWithFounder(colony.Buildings[^1].Id);
-            }
-            else if (colony.Founder.Order is null && colony.Buildings.FirstOrDefault(b => !b.IsComplete) is { } site)
-            {
-                colony.UseBuildingWithFounder(site.Id);
             }
         }
     }

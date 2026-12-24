@@ -37,7 +37,7 @@ public sealed partial class Colony
         Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress))],
         Buildings =
         [
-            .. _buildings.Select(b => new BuildingSnapshot(b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete)),
+            .. _buildings.Select(b => new BuildingSnapshot(b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete, b.OwnerId)),
         ],
         Events = [.. _events],
     };
@@ -81,7 +81,7 @@ public sealed partial class Colony
         colony._nodes.AddRange(snapshot.Nodes.Select(
             n => new ResourceNode(n.Id, n.Kind, n.Position, n.Amount) { RegrowProgress = n.RegrowProgress }));
         colony._buildings.AddRange(snapshot.Buildings.Select(
-            b => new Building(b.Id, b.Kind, b.Position) { WorkDone = b.WorkDone, IsComplete = b.IsComplete }));
+            b => new Building(b.Id, b.Kind, b.Position, b.OwnerId) { WorkDone = b.WorkDone, IsComplete = b.IsComplete }));
         colony._events.AddRange(snapshot.Events);
         return colony;
     }

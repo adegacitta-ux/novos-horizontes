@@ -4,11 +4,18 @@ using NovosHorizontes.Domain.World;
 
 namespace NovosHorizontes.Presentation.World;
 
-/// <summary>Desenha o mapa do domínio e informa qual célula está sob o cursor.</summary>
+/// <summary>
+/// Desenha o mapa do domínio e informa qual célula está sob o cursor. O TileMapLayer fica invisível e serve
+/// só para converter coordenadas; quem pinta o terreno é o shader do nó Ground.
+/// </summary>
 public partial class WorldView : Node2D
 {
+    /// <summary>Mar desenhado além do mapa, para a borda nunca aparecer.</summary>
+    private const float SeaMargin = 2400f;
+
     private TileMapLayer _terrain = null!;
     private Line2D _cursor = null!;
+    private Polygon2D _ground = null!;
     private WorldMap? _map;
     private GridPosition? _hovered;
 
@@ -18,10 +25,14 @@ public partial class WorldView : Node2D
     /// <summary>Área do mapa em coordenadas globais.</summary>
     public Rect2 Bounds { get; private set; }
 
+    /// <summary>Se a célula sob o cursor fica em destaque.</summary>
+    public bool IsCursorEnabled { get; set; } = true;
+
     public override void _Ready()
     {
         _terrain = GetNode<TileMapLayer>("Terrain");
         _cursor = GetNode<Line2D>("Cursor");
+        _ground = GetNode<Polygon2D>("Ground");
     }
 
     public void Render(WorldMap map)
@@ -30,10 +41,12 @@ public partial class WorldView : Node2D
         _terrain.Clear();
         foreach (var position in map.Positions())
         {
-            _terrain.SetCell(ToCell(position), 0, AtlasCoords(map.GetTerrain(position)));
+            _terrain.SetCell(ToCell(position), 0, Vector2I.Zero);
         }
 
         Bounds = CalculateBounds(map);
+        PaintGround(map);
+        GetNode<GroundDetails>("Details").Show(map, ToWorld);
     }
 
     public override void _Process(double delta)
@@ -44,13 +57,13 @@ public partial class WorldView : Node2D
         }
 
         var hovered = CellUnderMouse();
+        _cursor.Visible = IsCursorEnabled && hovered is not null;
         if (hovered == _hovered)
         {
             return;
         }
 
         _hovered = hovered;
-        _cursor.Visible = hovered is not null;
         if (hovered is { } current)
         {
             _cursor.Position = _terrain.MapToLocal(ToCell(current));
@@ -71,6 +84,36 @@ public partial class WorldView : Node2D
 
     public void SetCursorColor(Color color) => _cursor.DefaultColor = color;
 
+    private void PaintGround(WorldMap map)
+    {
+        var cover = Image.CreateEmpty(map.Width, map.Height, false, Image.Format.Rgba8);
+        foreach (var position in map.Positions())
+        {
+            var terrain = map.GetTerrain(position);
+            var isGreen = terrain is TerrainType.Grass or TerrainType.Forest or TerrainType.Rock;
+            cover.SetPixel(position.X, position.Y, new Color(
+                terrain == TerrainType.Water ? 0f : 1f,
+                isGreen ? 1f : 0f,
+                terrain == TerrainType.Rock ? 1f : 0f,
+                terrain == TerrainType.Forest ? 1f : 0f));
+        }
+
+        // Semente fixa: a ilha tem sempre a mesma aparência.
+        var noise = new FastNoiseLite { Seed = 7, Frequency = 0.02f, FractalOctaves = 4 };
+        var material = (ShaderMaterial)_ground.Material;
+        material.SetShaderParameter("cover", ImageTexture.CreateFromImage(cover));
+        material.SetShaderParameter("noise", ImageTexture.CreateFromImage(noise.GetSeamlessImage(256, 256)));
+        material.SetShaderParameter("map_size", new Vector2(map.Width, map.Height));
+        material.SetShaderParameter("origin", _terrain.MapToLocal(Vector2I.Zero));
+
+        var area = Bounds.Grow(SeaMargin);
+        _ground.Polygon =
+        [
+            area.Position, new Vector2(area.End.X, area.Position.Y),
+            area.End, new Vector2(area.Position.X, area.End.Y),
+        ];
+    }
+
     private GridPosition? CellAt(Vector2 local)
     {
         var cell = _terrain.LocalToMap(local);
@@ -90,14 +133,4 @@ public partial class WorldView : Node2D
     }
 
     private static Vector2I ToCell(GridPosition position) => new(position.X, position.Y);
-
-    private static Vector2I AtlasCoords(TerrainType terrain) => terrain switch
-    {
-        TerrainType.Water => new Vector2I(0, 0),
-        TerrainType.Sand => new Vector2I(1, 0),
-        TerrainType.Grass => new Vector2I(2, 0),
-        TerrainType.Forest => new Vector2I(3, 0),
-        TerrainType.Rock => new Vector2I(4, 0),
-        _ => throw new ArgumentOutOfRangeException(nameof(terrain), terrain, "Terreno sem imagem."),
-    };
 }

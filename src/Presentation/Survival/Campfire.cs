@@ -1,0 +1,41 @@
+using Godot;
+
+namespace NovosHorizontes.Presentation.Survival;
+
+/// <summary>Luz da fogueira: ilumina o entorno à noite e oscila como fogo.</summary>
+public partial class Campfire : PointLight2D
+{
+    private double _clock;
+
+    public override void _Ready()
+    {
+        var gradient = new Gradient
+        {
+            Offsets = [0f, 0.25f, 0.6f, 1f],
+            Colors = [Colors.White, new Color(0.62f, 0.62f, 0.62f), new Color(0.18f, 0.18f, 0.18f), Colors.Black],
+        };
+        Texture = new GradientTexture2D
+        {
+            Width = 256,
+            Height = 256,
+            Fill = GradientTexture2D.FillEnum.Radial,
+            FillFrom = new Vector2(0.5f, 0.5f),
+            FillTo = new Vector2(1f, 0.5f),
+            Gradient = gradient,
+        };
+        Color = new Color("ffb05c");
+    }
+
+    /// <summary>Ajusta a luz; <paramref name="night"/> vai de 0, dia claro, a 1, noite fechada.</summary>
+    public void Refresh(float night, double delta)
+    {
+        _clock += delta;
+        var time = (float)_clock;
+        var flicker = (Mathf.Sin(time * 9f) * 0.05f) + (Mathf.Sin(time * 15.7f) * 0.035f);
+
+        // Achatada, para acompanhar o chão da projeção isométrica.
+        Scale = new Vector2(3.4f, 1.9f) * (1f + (flicker * 0.35f));
+        Energy = night * (1.75f + flicker);
+        Visible = night > 0.01f;
+    }
+}

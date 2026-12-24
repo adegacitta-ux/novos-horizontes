@@ -12,6 +12,10 @@ public partial class CameraController : Camera2D
     [Export]
     public float FollowSpeed { get; set; } = 6f;
 
+    /// <summary>Aproximação no início da partida.</summary>
+    [Export]
+    public float StartZoom { get; set; } = 1.5f;
+
     [Export]
     public float ZoomStep { get; set; } = 1.15f;
 
@@ -26,6 +30,14 @@ public partial class CameraController : Camera2D
     {
         _bounds = bounds;
         Position = bounds.GetCenter();
+        Zoom = new Vector2(StartZoom, StartZoom);
+    }
+
+    /// <summary>Vai direto ao alvo e passa a segui-lo.</summary>
+    public void JumpTo(Vector2 target)
+    {
+        _isDetached = false;
+        MoveTo(target);
     }
 
     /// <summary>Volta a seguir o alvo depois de um arraste.</summary>

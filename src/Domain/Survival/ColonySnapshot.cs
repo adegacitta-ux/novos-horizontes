@@ -62,4 +62,4 @@ public sealed record PersonSnapshot
 public sealed record NodeSnapshot(int Id, NodeKind Kind, GridPosition Position, int Amount, int RegrowProgress);
 
 public sealed record BuildingSnapshot(
-    int Id, BuildingKind Kind, GridPosition Position, int WorkDone, bool IsComplete);
+    int Id, BuildingKind Kind, GridPosition Position, int WorkDone, bool IsComplete, int? OwnerId = null);

@@ -23,7 +23,10 @@ public enum NodeKind
 
 public enum BuildingKind
 {
-    Shelter,
+    /// <summary>Barraca de uma pessoa.</summary>
+    Tent,
+
+    /// <summary>Armazém central, onde fica o que o grupo divide.</summary>
     Storehouse,
 }
 
@@ -46,5 +49,7 @@ public enum OrderKind
     Rest,
 }
 
-/// <summary>Ação em andamento. <paramref name="TargetId"/> é a fonte ou a construção, conforme o tipo.</summary>
-public sealed record Order(OrderKind Kind, World.GridPosition? Cell = null, int? TargetId = null);
+/// <summary>Ação em andamento. <paramref name="TargetId"/> é a fonte ou a construção, conforme o tipo.
+/// <paramref name="ForHome"/> marca o trabalho por conta própria, na barraca de quem o faz.</summary>
+public sealed record Order(
+    OrderKind Kind, World.GridPosition? Cell = null, int? TargetId = null, bool ForHome = false);
