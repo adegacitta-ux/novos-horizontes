@@ -37,7 +37,7 @@ Problemas de água/saneamento; pesquisa; formação profissional e atração de 
 **Pronto quando:** pesquisa resolve problema observável e tem custos recorrentes.
 
 ## Marco 5 — Cidade e governo
-Serviços públicos, impostos, orçamento, políticas, indicadores sociais, eventos e crises. Políticas podem incentivar comércios e indústrias de que a cidade precisa. Os impostos surgem quando a sociedade precisa pagar educação, saneamento básico e saúde.
+Serviços públicos, impostos, orçamento, políticas, indicadores sociais, eventos e crises. Políticas podem incentivar comércios e indústrias de que a cidade precisa. A população pode pedir outra forma de governo se o fundador for ganancioso demais. Os impostos surgem quando a sociedade precisa pagar educação, saneamento básico e saúde.
 
 O saneamento inicial do Marco 4 é pago com trabalho e recursos da comunidade; a partir deste marco, os impostos passam a mantê-lo e ampliá-lo.
 
