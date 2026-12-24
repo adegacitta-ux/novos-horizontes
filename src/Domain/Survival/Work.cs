@@ -24,8 +24,11 @@ public enum Goal
     /// <summary>Peles para as roupas que faltam.</summary>
     Hides,
 
-    /// <summary>Construções e fabricação de ferramentas.</summary>
+    /// <summary>Construções, consertos e fabricação de ferramentas.</summary>
     Works,
+
+    /// <summary>Galinhas e porcos.</summary>
+    Animals,
 }
 
 public enum PriorityLevel
@@ -54,6 +57,9 @@ public enum ChoiceReason
 
     /// <summary>Há obra ou ferramenta para terminar.</summary>
     WorkToFinish,
+
+    /// <summary>Os bichos precisam de alguém.</summary>
+    AnimalsWaiting,
 }
 
 /// <summary>Escolha de trabalho de um morador, com o motivo que a interface mostra.</summary>

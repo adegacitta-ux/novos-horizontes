@@ -143,6 +143,16 @@ def icons():
             s.line([(x, -1), (x * .8, 8.4)], "#7d5526", .9)
         s.ellipse(0, -2, 9, 2.6, "#7d5526")
 
+    def animals(s):
+        """Galinha de perfil."""
+        for x in (-1.6, 1.6):
+            s.line([(x, 6), (x, 10)], "#c9a24a", 1.5)
+        s.path("M-10 -5 C-8 -1 -5 -1 -2 -1 C1 -1 2 -4 2.6 -7 C3 -9.6 7 -9.6 7.4 -6.6 C7.6 -4 7 4 0 7 C-6 8 -10 2 -10 -5 Z", s.grad("#c0703f", "#7d3f22"), "#2b2f33", 1.2)
+        s.path("M7.4 -6.4 L10.6 -5 L7.3 -4 Z", "#d9b25a", "#2b2f33", .7)
+        s.path("M3 -8.6 C2.6 -11.6 5 -11 5 -10 C5.6 -11.8 8 -10.6 6.8 -8.6 Z", "#b5382c", "#2b2f33", .7)
+        s.ellipse(5.4, -6.4, .9, .9, "#2b2f33")
+        s.path("M-6 1 C-3 4 1 3 2.4 0", "none", "#5b2c17", 1.2)
+
     def rod(s):
         s.line([(-9, 9.5), (6, -9)], "#4e3018", 3)
         s.line([(-9, 9.5), (6, -9)], "#d9a765", 1.7)
@@ -223,7 +233,7 @@ def icons():
     moods = dict(
         mood_content=mood("#8fae6b", (-1, .7, 1.2), (0, 0)), mood_calm=mood("#b9b08a", (0, .3, .4), (0, 0)),
         mood_tense=mood("#d0a04c", (.4, 0, 0), (-.3, .9)), mood_stressed=mood("#b5523c", (1.6, .2, -.4), (-.8, 1.4)))
-    for name, draw in (moods | dict(people=people, priorities=priorities, hammer=hammer, sound=sound, mute=mute, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
+    for name, draw in (moods | dict(people=people, animals=animals, priorities=priorities, hammer=hammer, sound=sound, mute=mute, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
                            rod=rod, net=net, knife=knife, spear=spear, coat=coat, hide=hide, hunt=lambda s: meat(s, 0, 0, 1.02),
                             fish=lambda s: fish(s, 0, 0, 1.12))).items():
         icon(name, draw)

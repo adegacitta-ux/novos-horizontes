@@ -71,6 +71,15 @@ public partial class ColonyView : Node2D
     private double _clock;
     private double _markerClock;
     private Vector2? _marker;
+    /// <summary>Do centro da célula do fundo ao meio do cercado, que ocupa quatro.</summary>
+    private static readonly Vector2 PenCenter = new(0, 16);
+
+    /// <summary>Ao longo da cerca da frente, a partir da porteira, para quem constrói não se amontoar.</summary>
+    private static readonly Vector2[] FenceSpots = [new(4, 0), new(-26, -16), new(26, 12), new(-50, -26)];
+
+    /// <summary>Quanto a cerca da frente fica adiante da célula do fundo.</summary>
+    private const float PenFrontDepth = 31.9f;
+
     private (BuildingKind Kind, GridPosition Cell, bool IsAllowed)? _ghost;
 
     /// <summary>Nome e lugar do som de cada golpe ou gesto de trabalho, junto com o desenho.</summary>
@@ -300,6 +309,12 @@ public partial class ColonyView : Node2D
         foreach (var building in _colony.Buildings)
         {
             var at = _toWorld(building.Position);
+            if (PenSpriteOf(building.Kind) is { } pen)
+            {
+                AddPen(building, pen, at, items);
+                continue;
+            }
+
             items.Add((at.Y, () => DrawBuilding(building, at)));
             if (building is { Kind: BuildingKind.Benches, IsComplete: true })
             {
@@ -329,6 +344,19 @@ public partial class ColonyView : Node2D
         foreach (var animal in _colony.Animals)
         {
             var at = PositionOf(animal);
+            if (_colony.Buildings.FirstOrDefault(b => b.Id == animal.PenId) is { } pen)
+            {
+                // De noite os bichos dormem na casinha, que fica na célula do fundo.
+                if (_colony.IsNight || (animal.Position == pen.Position && animal.StepTarget is null))
+                {
+                    continue;
+                }
+
+                at += new Vector2((animal.Id % 3 * 7) - 7, (animal.Id % 2 * 5) - 9);
+                items.Add((Math.Min(at.Y, _toWorld(pen.Position).Y + PenFrontDepth - 1f), () => DrawAnimal(animal, at)));
+                continue;
+            }
+
             items.Add((at.Y, () => DrawAnimal(animal, at)));
         }
 
@@ -367,8 +395,16 @@ public partial class ColonyView : Node2D
 
         if (_ghost is { } ghost)
         {
-            DrawSprite(SpriteFor(ghost.Kind, _colony.Founder.Id), _toWorld(ghost.Cell), 1f,
-                ghost.IsAllowed ? new Color(0.75f, 1f, 0.75f, 0.65f) : new Color(1f, 0.45f, 0.4f, 0.55f));
+            var tint = ghost.IsAllowed ? new Color(0.75f, 1f, 0.75f, 0.65f) : new Color(1f, 0.45f, 0.4f, 0.55f);
+            if (PenSpriteOf(ghost.Kind) is { } pen)
+            {
+                DrawSprite($"{pen}_back", _toWorld(ghost.Cell) + PenCenter, 1f, tint);
+                DrawSprite($"{pen}_front", _toWorld(ghost.Cell) + PenCenter, 1f, tint);
+            }
+            else
+            {
+                DrawSprite(SpriteFor(ghost.Kind, _colony.Founder.Id), _toWorld(ghost.Cell), 1f, tint);
+            }
         }
     }
 
@@ -391,7 +427,8 @@ public partial class ColonyView : Node2D
             var frame = WorkFrameOf(person);
             var isNew = _lastWorkFrame.TryGetValue(person.Id, out var last) && last != frame;
             _lastWorkFrame[person.Id] = frame;
-            if (isNew && SoundOf(frame, _colony.NodeAt(target)?.Kind) is { } sound)
+            var isTending = person.Order!.Kind is OrderKind.Tend or OrderKind.Capture;
+            if (isNew && (isTending ? frame == ReachFrame ? "rustle" : null : SoundOf(frame, _colony.NodeAt(target)?.Kind)) is { } sound)
             {
                 Sounded?.Invoke(sound, PositionOf(person));
             }
@@ -447,12 +484,21 @@ public partial class ColonyView : Node2D
         }
 
         var fromTarget = _toWorld(target) - _toWorld(person.Position);
-        if (person.Order!.Kind is OrderKind.Build or OrderKind.Craft)
+        if (_colony!.BuildingAt(target) is { } site && PenSpriteOf(site.Kind) is not null)
+        {
+            // Diante da porteira, do lado de fora.
+            var gate = _toWorld(new GridPosition(target.X, target.Y + 1)) - _toWorld(person.Position);
+            return gate + (person.Order!.Kind is OrderKind.Build or OrderKind.Repair
+                ? FenceSpots[index]
+                : new Vector2((index * 9) - 14, (index % 2 * 6) - 6));
+        }
+
+        if (person.Order!.Kind is OrderKind.Build or OrderKind.Craft or OrderKind.Repair)
         {
             return fromTarget + BuilderSpots[index];
         }
 
-        if (person.Order.Kind == OrderKind.Hunt)
+        if (person.Order.Kind is OrderKind.Hunt or OrderKind.Capture)
         {
             return fromTarget + new Vector2(fromTarget.X > 0 ? -34 : 34, 5);
         }
@@ -479,14 +525,67 @@ public partial class ColonyView : Node2D
 
         var target = order.Kind switch
         {
-            OrderKind.Build => _colony!.Buildings.FirstOrDefault(b => b.Id == order.TargetId)?.Position,
+            OrderKind.Build or OrderKind.Repair => WorkCellOf(order.TargetId),
+            OrderKind.Tend or OrderKind.Slaughter when person.Cargo is null => WorkCellOf(order.TargetId),
             OrderKind.Gather => _colony!.Nodes.FirstOrDefault(n => n.Id == order.TargetId)?.Position,
             OrderKind.Craft => _colony!.CraftPosition,
-            OrderKind.Hunt when person.Cargo is null =>
-                _colony!.Animals.FirstOrDefault(a => a.Id == order.TargetId && a.StepTarget is null && a.FleeTarget is null)?.Position,
+            OrderKind.Hunt or OrderKind.Capture when person.Cargo is null => _colony!.Animals.FirstOrDefault(
+                a => a.Id == order.TargetId && a is { StepTarget: null, FleeTarget: null, LeaderId: null })?.Position,
             _ => null,
         };
         return target is { } cell && person.Position.DistanceTo(cell) <= 1 ? cell : null;
+    }
+
+    /// <summary>A célula de uma construção em que se trabalha; no cercado, a que fica atrás da porteira.</summary>
+    private GridPosition? WorkCellOf(int? buildingId) =>
+        _colony!.Buildings.FirstOrDefault(b => b.Id == buildingId) is not { } building ? null
+        : PenSpriteOf(building.Kind) is null ? building.Position
+        : _colony.GateOf(building) is var gate ? new GridPosition(gate.X, gate.Y - 1) : null;
+
+    /// <summary>Nome dos desenhos de um cercado; nulo para as construções de uma célula.</summary>
+    private static string? PenSpriteOf(BuildingKind kind) => kind switch
+    {
+        BuildingKind.HenHouse => "hen_house",
+        BuildingKind.PigPen => "pig_pen",
+        _ => null,
+    };
+
+    /// <summary>O fundo do cercado fica atrás dos bichos, e a cerca da frente, diante deles.</summary>
+    private void AddPen(Building pen, string sprite, Vector2 at, List<(float Depth, Action Draw)> items)
+    {
+        var center = at + PenCenter;
+        if (pen.IsComplete)
+        {
+            items.Add((at.Y + 4f, () => DrawSprite($"{sprite}_back", center, 1f, WearOf(pen))));
+            items.Add((at.Y + PenFrontDepth, () =>
+            {
+                DrawSprite($"{sprite}_front", center, 1f, WearOf(pen));
+                DrawRepairSign(pen, center - new Vector2(0, 62));
+            }
+            ));
+            return;
+        }
+
+        var progress = (float)pen.WorkDone / _colony!.Rules.Buildings[pen.Kind].WorkMinutes;
+        items.Add((at.Y + 8f, () =>
+        {
+            DrawSprite($"{sprite}_work_{(progress < 0.5f ? 0 : 1)}", center);
+            DrawSprite("icon_hammer", center + new Vector2(-27, -68), 0.7f);
+            DrawBar(center + new Vector2(-16, -70), 36f, progress, new Color("f2d15c"));
+        }
+        ));
+    }
+
+    /// <summary>A madeira escurece conforme se gasta.</summary>
+    private Color WearOf(Building building) =>
+        new Color(0.62f, 0.58f, 0.54f).Lerp(Colors.White, Mathf.Clamp(building.Condition / (float)_colony!.Rules.Upkeep.RepairBelow, 0f, 1f));
+
+    private void DrawRepairSign(Building building, Vector2 at)
+    {
+        if (_colony!.IsLeaking(building))
+        {
+            DrawSprite("icon_hammer", at, 0.8f);
+        }
     }
 
     private string SpriteFor(BuildingKind kind, int? ownerId) => kind == BuildingKind.Tent
@@ -700,16 +799,33 @@ public partial class ColonyView : Node2D
         var stride = Mathf.Abs(Mathf.Sin((float)(_clock * 9) + animal.Id));
         var frame = isMoving && stride > 0.5f ? 1 : 0;
         var hop = isMoving ? stride * (animal.Kind == AnimalKind.Rabbit ? 6f : 1.5f) : 0f;
+        if (animal.Kind == AnimalKind.Hen && !isMoving)
+        {
+            // Parada, a galinha cisca de tempos em tempos.
+            var pecking = Mathf.PosMod((_clock * 0.35) + (animal.Id * 0.41), 1.0);
+            frame = pecking < 0.35 && Mathf.PosMod(_clock * 3, 1.0) < 0.6 ? 1 : 0;
+        }
+
+        var name = animal.Kind == AnimalKind.Hen && animal.Id % 3 == 0 ? "hen_pale" : animal.Kind.ToString().ToLowerInvariant();
+        var size = _colony!.IsYoung(animal) ? 0.6f : 1f;
 
         // Parado, o bicho respira.
         var breath = isMoving ? 1f : 1f + (0.025f * Mathf.Sin((float)(_clock * 2.4) + animal.Id));
-        var sprite = Sprites.Get($"{animal.Kind.ToString().ToLowerInvariant()}_{frame}");
+        var sprite = Sprites.Get($"{name}_{frame}");
+        if (_colony.People.FirstOrDefault(p => p.Id == animal.LeaderId) is { } leader)
+        {
+            // A corda de quem o leva para o cercado.
+            var hand = PositionOf(leader) + _offsets.GetValueOrDefault(leader.Id) - new Vector2(0, 20);
+            var neck = at + new Vector2(side * 8f * size, -12f);
+            DrawPolyline([hand, hand.Lerp(neck, 0.5f) + new Vector2(0, 5), neck], new Color("8a7350"), 1.1f, true);
+        }
+
         DrawSetTransform(at - new Vector2(0, hop), 0f, new Vector2(side, breath));
-        _casters.Add((sprite.Texture, sprite.At(Vector2.Zero), null, at, side));
-        var isNightWolf = animal.Kind == AnimalKind.Wolf && _colony!.IsNight;
+        _casters.Add((sprite.Texture, sprite.At(Vector2.Zero, size), null, at, side));
+        var isNightWolf = animal.Kind == AnimalKind.Wolf && _colony.IsNight;
 
         // Mais claro à noite, para o vulto do lobo se destacar da mata.
-        DrawTextureRect(sprite.Texture, sprite.At(Vector2.Zero), false, isNightWolf ? new Color(1.7f, 1.7f, 1.7f) : Colors.White);
+        DrawTextureRect(sprite.Texture, sprite.At(Vector2.Zero, size), false, isNightWolf ? new Color(1.7f, 1.7f, 1.7f) : Colors.White);
         if (isNightWolf)
         {
             // Os olhos brilham no escuro.
@@ -806,7 +922,8 @@ public partial class ColonyView : Node2D
     {
         if (building.IsComplete)
         {
-            DrawSprite(SpriteFor(building.Kind, building.OwnerId), at);
+            DrawSprite(SpriteFor(building.Kind, building.OwnerId), at, 1f, WearOf(building));
+            DrawRepairSign(building, at - new Vector2(0, building.Kind == BuildingKind.Storehouse ? 90 : 52));
             if (_colony!.People.FirstOrDefault(p => p.Id == building.OwnerId) is { } owner && IsInsideTent(owner))
             {
                 DrawOccupied(at);
@@ -945,7 +1062,8 @@ public partial class ColonyView : Node2D
             var sprite = cargo.Resource switch
             {
                 ResourceKind.Water => "barrel",
-                ResourceKind.Food when cargo.Hides > 0 => "meat",
+                ResourceKind.Food when cargo.Source == FoodSource.Eggs => "eggs",
+                ResourceKind.Food when cargo.Source == FoodSource.Meat => "meat",
                 ResourceKind.Food => _colony!.ToolOf(person)?.Kind is ToolKind.FishingRod or ToolKind.Net ? "fish_basket" : "basket",
                 ResourceKind.Stone => "stones",
                 _ => "logs",
@@ -987,8 +1105,13 @@ public partial class ColonyView : Node2D
             return held == ToolKind.Spear ? SpearFrame + (isStriking ? 1 : 0) : isStriking ? ReachFrame : StandFrame;
         }
 
+        if (person.Order.Kind is OrderKind.Tend or OrderKind.Capture or OrderKind.Slaughter)
+        {
+            return StrokeOf(person) < 0.6f ? ReachFrame : StandFrame;
+        }
+
         // Sem machado, a madeira é juntada com as mãos.
-        var tool = person.Order!.Kind is OrderKind.Build or OrderKind.Craft
+        var tool = person.Order!.Kind is OrderKind.Build or OrderKind.Craft or OrderKind.Repair
             || _colony.Nodes.FirstOrDefault(n => n.Id == person.Order.TargetId)?.Kind == NodeKind.Boulder
                 ? HammerFrame
                 : held == ToolKind.Axe ? AxeFrame : ReachFrame;

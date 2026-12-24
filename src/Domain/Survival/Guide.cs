@@ -31,6 +31,12 @@ public enum ObjectiveKind
     WoodForBenches,
     PlaceBenches,
     FinishBenches,
+    WoodForHenHouse,
+    PlaceHenHouse,
+    FinishHenHouse,
+    WoodForPigPen,
+    PlacePigPen,
+    FinishPigPen,
 }
 
 /// <summary>Próximo passo sugerido, com o andamento quando ele é uma quantidade.</summary>
@@ -91,6 +97,22 @@ public static class Guide
             return ForBuilding(
                 colony, BuildingKind.Benches, benches,
                 ObjectiveKind.WoodForBenches, ObjectiveKind.PlaceBenches, ObjectiveKind.FinishBenches);
+        }
+
+        var henHouse = colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.HenHouse);
+        if (colony.IsAvailable(BuildingKind.HenHouse) && henHouse is not { IsComplete: true })
+        {
+            return ForBuilding(
+                colony, BuildingKind.HenHouse, henHouse,
+                ObjectiveKind.WoodForHenHouse, ObjectiveKind.PlaceHenHouse, ObjectiveKind.FinishHenHouse);
+        }
+
+        var pigPen = colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.PigPen);
+        if (colony.IsAvailable(BuildingKind.PigPen) && pigPen is not { IsComplete: true })
+        {
+            return ForBuilding(
+                colony, BuildingKind.PigPen, pigPen,
+                ObjectiveKind.WoodForPigPen, ObjectiveKind.PlacePigPen, ObjectiveKind.FinishPigPen);
         }
 
         if (!colony.IsSettlement && colony.AreWolvesKnown && !colony.IsNight && colony.Stock[ResourceKind.Wood] < colony.FirewoodPerNight)

@@ -49,14 +49,14 @@ public sealed partial class Colony
     /// <summary>Quanto o grupo já tem para a meta.</summary>
     public int ProgressOf(Goal goal) => goal switch
     {
-        Goal.Works => 0,
+        Goal.Works or Goal.Animals => 0,
         _ => _stock[ResourceOf(goal)],
     };
 
     /// <summary>Quanto o grupo quer ter: cresce com a população, com a estação e com a prioridade.</summary>
     public int TargetOf(Goal goal)
     {
-        if (goal == Goal.Works)
+        if (goal is Goal.Works or Goal.Animals)
         {
             return 0;
         }
@@ -119,7 +119,7 @@ public sealed partial class Colony
 
     private static SkillKind SkillOf(Assignment assignment) => assignment switch
     {
-        Assignment.Food or Assignment.Fish or Assignment.Hunt => SkillKind.Nature,
+        Assignment.Food or Assignment.Fish or Assignment.Hunt or Assignment.Tend => SkillKind.Nature,
         Assignment.Build => SkillKind.Handcraft,
         _ => SkillKind.Strength,
     };
@@ -177,7 +177,7 @@ public sealed partial class Colony
     private void ReconsiderWork(Person person)
     {
         if (!IsSettlement || person.IsFounder || IsNight || person.IsTakingTimeOff
-            || person.Order is { Kind: OrderKind.Rest or OrderKind.Hunt } or { ForHome: true })
+            || person.Order is { Kind: OrderKind.Rest or OrderKind.Hunt or OrderKind.Tend or OrderKind.Capture or OrderKind.Slaughter } or { ForHome: true })
         {
             return;
         }
@@ -240,8 +240,9 @@ public sealed partial class Colony
 
     /// <summary>Se os que já estão na meta a completam em poucas viagens. Quando falta para o dia, todos ajudam.</summary>
     private bool HasEnoughHands(Goal goal, int workers) =>
-        goal != Goal.Works && !IsShort(goal)
-        && workers * Rules.CarryCapacity * Rules.Settlement.TripsPerWorker >= TargetOf(goal) - ProgressOf(goal);
+        goal == Goal.Animals ? workers >= LivestockTasks().Count
+        : goal != Goal.Works ? !IsShort(goal) && workers * Rules.CarryCapacity * Rules.Settlement.TripsPerWorker >= TargetOf(goal) - ProgressOf(goal)
+        : _craftJobs.Count == 0 && _buildings.TrueForAll(b => b.IsComplete) && workers >= _buildings.Count(NeedsRepair);
 
     /// <summary>No tempo livre, a pessoa guarda o que carrega e senta no seu lugar na roda.</summary>
     private Order? ChooseLeisure(Person person)
@@ -282,7 +283,16 @@ public sealed partial class Colony
 
         if (goal == Goal.Works)
         {
-            return _craftJobs.Count > 0 || _buildings.Exists(b => !b.IsComplete) ? 100 : 0;
+            return _craftJobs.Count > 0 || _buildings.Exists(b => !b.IsComplete) ? 100
+                : _stock[ResourceKind.Wood] < Rules.Upkeep.WoodCost ? 0
+                : _buildings.Exists(IsLeaking) ? 90 : _buildings.Exists(NeedsRepair) ? 50 : 0;
+        }
+
+        if (goal == Goal.Animals)
+        {
+            // O trato é todo dia e vem antes de pegar ou abater.
+            var tasks = IsLivestockKnown ? LivestockTasks() : [];
+            return tasks.Exists(t => t.Kind == OrderKind.Tend) ? 100 : tasks.Count > 0 ? 50 : 0;
         }
 
         // Só vale começar quando falta uma parte razoável; quem já começou vai até completar. No outono e com as
@@ -304,6 +314,7 @@ public sealed partial class Colony
         IsShort(goal) ? ChoiceReason.Shortage
         : _priorities[goal] == PriorityLevel.High ? ChoiceReason.PlayerPriority
         : goal == Goal.Works ? ChoiceReason.WorkToFinish
+        : goal == Goal.Animals ? ChoiceReason.AnimalsWaiting
         : Season == Season.Autumn && goal is Goal.Food or Goal.Wood or Goal.Hides ? ChoiceReason.Winter
         : ChoiceReason.BelowTarget;
 
@@ -318,6 +329,7 @@ public sealed partial class Colony
             {
                 Assignment.Build => (0, 0d),
                 Assignment.Hunt => HuntingCost(person, goal),
+                Assignment.Tend => FindLivestockTask(person) is { } task && PlaceOf(task) is { } place ? (place.DistanceTo(person.Position), 0d) : null,
                 Assignment.Food => GatheringCost(person, NodeKind.BerryBush),
                 Assignment.Fish => GatheringCost(person, NodeKind.FishSpot),
                 Assignment.Wood => GatheringCost(person, NodeKind.Tree),
@@ -347,6 +359,7 @@ public sealed partial class Colony
         Goal.Wood => [Assignment.Wood],
         Goal.Stone => [Assignment.Stone],
         Goal.Hides => [Assignment.Hunt],
+        Goal.Animals => [Assignment.Tend],
         _ => [Assignment.Build],
     };
 

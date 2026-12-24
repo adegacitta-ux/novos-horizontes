@@ -141,7 +141,7 @@ public sealed partial class Colony
 
     public ResourceNode? NodeAt(GridPosition position) => _nodes.Find(n => n.Position == position);
 
-    public Building? BuildingAt(GridPosition position) => _buildings.Find(b => b.Position == position);
+    public Building? BuildingAt(GridPosition position) => _buildings.Find(b => DistanceTo(b, position) == 0);
 
     /// <summary>A barraca da pessoa, pronta ou em obra.</summary>
     public Building? TentOf(Person person) =>
@@ -172,7 +172,8 @@ public sealed partial class Colony
     public bool IsNeedKnown(NeedKind need) =>
         IsNeedActive(need) || Time.TotalMinutes >= NoticeMinute(need);
 
-    public bool IsAvailable(BuildingKind kind) => Time.Day >= Rules.Buildings[kind].AvailableDay;
+    public bool IsAvailable(BuildingKind kind) =>
+        Time.Day >= Rules.Buildings[kind].AvailableDay && (SpeciesOf(kind) is null || IsLivestockKnown);
 
     /// <summary>As tarefas aparecem junto com os desafios que elas ajudam a resolver.</summary>
     public bool IsAvailable(Assignment assignment) => assignment switch
@@ -182,6 +183,7 @@ public sealed partial class Colony
         Assignment.Stone => IsCraftingKnown,
         Assignment.Hunt => IsHuntingKnown,
         Assignment.Fish => HasWorkbench || _tools.Exists(t => Rules.Tools[t.Kind].Node == NodeKind.FishSpot),
+        Assignment.Tend => IsLivestockKnown,
         _ => true,
     };
 
@@ -215,6 +217,8 @@ public sealed partial class Colony
         {
             alerts.AddRange(ShortageWarnings());
             alerts.AddRange(MoodWarnings());
+            alerts.AddRange(LivestockWarnings());
+            alerts.AddRange(UpkeepWarnings());
         }
 
         var missing = living.Count(p => TentOf(p) is not { IsComplete: true });
@@ -305,8 +309,20 @@ public sealed partial class Colony
         if (!building.IsComplete)
         {
             return GiveFounderOrder(
-                new Order(OrderKind.Build, TargetId: buildingId), building.Position,
-                p => p.DistanceTo(building.Position) <= 1);
+                new Order(OrderKind.Build, TargetId: buildingId), WorkPlaceOf(building),
+                p => p.DistanceTo(WorkPlaceOf(building)) <= 1);
+        }
+
+        if (NeedsRepair(building) && _stock[ResourceKind.Wood] >= Rules.Upkeep.WoodCost)
+        {
+            return GiveFounderOrder(
+                new Order(OrderKind.Repair, TargetId: buildingId), WorkPlaceOf(building),
+                p => p.DistanceTo(WorkPlaceOf(building)) <= 1);
+        }
+
+        if (SpeciesOf(building.Kind) is not null)
+        {
+            return TendWithFounder(buildingId);
         }
 
         if (building.Kind != BuildingKind.Tent)
@@ -372,7 +388,9 @@ public sealed partial class Colony
             return CommandResult.AlreadyBuilt;
         }
 
-        if (!IsFree(cell) || Pathfinder.Find(Map, Camp, p => p == cell) is null)
+        var size = Rules.Buildings[kind].Size;
+        var ground = Enumerable.Range(0, size * size).Select(i => new GridPosition(cell.X + (i % size), cell.Y + (i / size)));
+        if (!ground.All(IsFree) || Pathfinder.Find(Map, Camp, p => p == cell) is null)
         {
             return CommandResult.InvalidPlace;
         }
@@ -380,6 +398,11 @@ public sealed partial class Colony
         if (kind == BuildingKind.Benches && !BenchSeats.Take(4).All(s => IsFree(new GridPosition(cell.X + s.X, cell.Y + s.Y))))
         {
             return CommandResult.NeedsRoom;
+        }
+
+        if (size > 1 && !IsFree(GateAt(cell, size)))
+        {
+            return CommandResult.NeedsGate;
         }
 
         return CheckMaterials(Rules.Buildings[kind].WoodCost, Rules.Buildings[kind].StoneCost, 0);
@@ -415,11 +438,16 @@ public sealed partial class Colony
 
         var rule = Rules.Buildings[building.Kind];
         var refund = building.IsComplete ? Rules.DemolitionRefundPercent : 100;
+        foreach (var animal in AnimalsIn(building).ToList())
+        {
+            (animal.PenId, animal.Home) = (null, animal.Position);
+        }
+
         _buildings.Remove(building);
         AddToStock(ResourceKind.Wood, rule.WoodCost * refund / 100);
         AddToStock(ResourceKind.Stone, rule.StoneCost * refund / 100);
         foreach (var person in _people.Where(
-            p => p.Order is { Kind: OrderKind.Build or OrderKind.Rest } order && order.TargetId == buildingId))
+            p => p.Order is { Kind: OrderKind.Build or OrderKind.Rest or OrderKind.Repair or OrderKind.Tend or OrderKind.Slaughter } order && order.TargetId == buildingId))
         {
             person.SetOrder(null);
         }
@@ -430,7 +458,8 @@ public sealed partial class Colony
     private bool IsFree(GridPosition cell) =>
         Map.Contains(cell)
         && Map.GetTerrain(cell) is TerrainType.Grass or TerrainType.Sand
-        && cell != Camp && NodeAt(cell) is null && BuildingAt(cell) is null;
+        && cell != Camp && NodeAt(cell) is null && BuildingAt(cell) is null
+        && !_buildings.Exists(b => Rules.Buildings[b.Kind].Size > 1 && GateOf(b) == cell);
 
     private static ResourceKind ResourceFor(NeedKind need) => need switch
     {
@@ -458,13 +487,13 @@ public sealed partial class Colony
         }
 
         var start = Founder.StepTarget ?? Founder.Position;
-        if (Pathfinder.Find(Map, start, isGoal, IsTrail) is not { } path)
+        if (Pathfinder.Find(Map, start, isGoal, IsTrail, IsFenced) is not { } path)
         {
             return CommandResult.Unreachable;
         }
 
         Founder.SetOrder(order);
-        if (order.Kind is not (OrderKind.Gather or OrderKind.Hunt))
+        if (order.Kind is not (OrderKind.Gather or OrderKind.Hunt or OrderKind.Capture))
         {
             Founder.Path = path;
             Founder.PathTarget = target;

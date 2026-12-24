@@ -1,0 +1,158 @@
+using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.World;
+
+namespace NovosHorizontes.Domain.Survival;
+
+/// <summary>Desgaste das construções e variedade da comida: o que mantém um lugar bom de morar.</summary>
+public sealed partial class Colony
+{
+    /// <summary>Último dia em que cada tipo de comida chegou ao estoque.</summary>
+    private readonly Dictionary<FoodSource, int> _foodDays = [];
+
+    /// <summary>Se o tempo já começou a gastar as construções.</summary>
+    public bool IsUpkeepKnown => IsSettlement && Time.Day >= Rules.Upkeep.StartDay;
+
+    /// <summary>Se a construção precisa de conserto, e alguém vai cuidar dela.</summary>
+    public bool NeedsRepair(Building building) => building.IsComplete && building.Condition < Rules.Upkeep.RepairBelow;
+
+    /// <summary>Se está tão gasta que deixa de cumprir o seu papel: telhado com goteira, cerca caída.</summary>
+    public bool IsLeaking(Building building) => building.IsComplete && building.Condition < Rules.Upkeep.LeaksBelow;
+
+    /// <summary>Se a variedade da comida já conta no humor.</summary>
+    public bool IsVarietyKnown => IsMoodKnown && Time.Day >= Rules.Upkeep.VarietyDay;
+
+    /// <summary>Tipos de comida que chegaram ao estoque nos últimos dias.</summary>
+    public IReadOnlyList<FoodSource> RecentFoods =>
+        [.. _foodDays.Where(f => Time.Day - f.Value < Rules.Upkeep.VarietyDays).Select(f => f.Key).Order()];
+
+    private bool Wears(Building building) => building.IsComplete && building.Kind is not (BuildingKind.Workbench or BuildingKind.Benches);
+
+    private void UpdateUpkeep()
+    {
+        if (!IsUpkeepKnown)
+        {
+            return;
+        }
+
+        var rule = Rules.Upkeep;
+        if (Time.Minute == 0 && Time.Hour == Rules.NightEndHour)
+        {
+            if (Time.Day == rule.StartDay)
+            {
+                Report(new GameEvent(EventKind.UpkeepLearned, Time.TotalMinutes));
+            }
+
+            foreach (var building in _buildings.Where(Wears))
+            {
+                // Um pouco a mais ou a menos, para não gastarem todas no mesmo dia.
+                Damage(building, rule.WearPerDay + Roll(Time.Day, 2900 + building.Id, rule.WearPerDay));
+            }
+        }
+
+        if (!IsRaining || Time.Minute != 0)
+        {
+            return;
+        }
+
+        foreach (var building in _buildings.Where(Wears))
+        {
+            Damage(building, rule.WearPerWetHour);
+            if (building.Kind == BuildingKind.Storehouse && IsLeaking(building) && _stock[ResourceKind.Food] > 0)
+            {
+                _stock[ResourceKind.Food]--;
+            }
+        }
+    }
+
+    private void Damage(Building building, int amount)
+    {
+        var wasLeaking = IsLeaking(building);
+        building.Condition = Math.Max(0, building.Condition - amount);
+        if (IsLeaking(building) && !wasLeaking)
+        {
+            Report(new GameEvent(EventKind.BuildingWorn, Time.TotalMinutes, building.OwnerId, Building: building.Kind));
+        }
+    }
+
+    /// <summary>A construção mais gasta que ninguém está consertando; a própria barraca vem antes.</summary>
+    private Building? FindRepair(Person person) => _stock[ResourceKind.Wood] < Rules.Upkeep.WoodCost
+        ? null
+        : _buildings
+            .Where(b => NeedsRepair(b) && !_people.Exists(p => p != person && p.Order is { Kind: OrderKind.Repair } o && o.TargetId == b.Id))
+            .OrderBy(b => b.OwnerId == person.Id ? 0 : 1)
+            .ThenBy(b => b.Condition)
+            .ThenBy(b => b.Id)
+            .FirstOrDefault();
+
+    private bool Repair(Person person, Order order)
+    {
+        if (_buildings.Find(b => b.Id == order.TargetId) is not { IsComplete: true } building
+            || building.Condition >= 100 || _stock[ResourceKind.Wood] < Rules.Upkeep.WoodCost)
+        {
+            return false;
+        }
+
+        var travel = TravelTo(person, WorkPlaceOf(building), 1);
+        if (travel != Travel.Arrived)
+        {
+            return travel == Travel.OnTheWay;
+        }
+
+        var tool = TakeTool(person, t => t.ForBuilding);
+        if (!TryWork(person, EffortWith(tool, Rules.Buildings[building.Kind].Effort)))
+        {
+            return true;
+        }
+
+        if (Time.TotalMinutes % BuildMinutesPerUse == 0)
+        {
+            Wear(tool, person);
+        }
+
+        person.GatherProgress += WorkIn(person, SkillKind.Handcraft, PowerOf(tool));
+        if (person.GatherProgress < Rules.Upkeep.RepairMinutes)
+        {
+            return true;
+        }
+
+        person.GatherProgress = 0;
+        _stock[ResourceKind.Wood] -= Rules.Upkeep.WoodCost;
+        building.Condition = 100;
+        return false;
+    }
+
+    /// <summary>De onde se trabalha em uma construção: a porteira do cercado ou ela mesma.</summary>
+    public GridPosition WorkPlaceOf(Building building) =>
+        Rules.Buildings[building.Kind].Size > 1 ? GateOf(building) : building.Position;
+
+    /// <summary>Se a célula fica dentro de um cercado; quem anda por ali dá a volta.</summary>
+    private bool IsFenced(GridPosition cell) =>
+        _buildings.Exists(b => Rules.Buildings[b.Kind].Size > 1 && DistanceTo(b, cell) == 0);
+
+    /// <summary>Distância até a célula mais perto da construção.</summary>
+    private int DistanceTo(Building building, GridPosition cell)
+    {
+        var last = Rules.Buildings[building.Kind].Size - 1;
+        return cell.DistanceTo(new GridPosition(
+            Math.Clamp(cell.X, building.Position.X, building.Position.X + last),
+            Math.Clamp(cell.Y, building.Position.Y, building.Position.Y + last)));
+    }
+
+    private void RememberFood(FoodSource? source)
+    {
+        if (source is { } food)
+        {
+            _foodDays[food] = Time.Day;
+        }
+    }
+
+    private IEnumerable<Alert> UpkeepWarnings() => _buildings
+        .Where(IsLeaking)
+        .GroupBy(b => b.Kind)
+        .Select(g => new Alert(
+            AlertKind.BuildingsWorn, Building: g.Key, Amount: g.Count(),
+            Cause: _priorities[Goal.Works] == PriorityLevel.Stopped ? ShortageCause.Stopped
+                : _stock[ResourceKind.Wood] < Rules.Upkeep.WoodCost ? ShortageCause.NoSource
+                : WorkersOn(Goal.Works) > 0 ? ShortageCause.BeingSolved
+                : ShortageCause.NoWorkers));
+}
