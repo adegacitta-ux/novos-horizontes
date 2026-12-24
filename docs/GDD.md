@@ -6,6 +6,9 @@ Um simulador 2D isométrico de sobrevivência, colonização e civilização. O 
 ## 2. Fantasia do jogador
 “Eu comecei com quase nada e ajudei uma sociedade a nascer, crescer, prosperar e deixar um legado.”
 
+### Dificuldade
+Equilibrada por padrão. Erros custam vidas, recursos e confiança, mas com esforço dá para se recuperar. Toda crise tem causa visível, aviso antes e uma saída.
+
 ### Público e tom
 O público é maduro, de 30 anos ou mais. Visual, textos, música e dilemas evitam o infantil.
 

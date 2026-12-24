@@ -27,6 +27,7 @@ public enum ObjectiveKind
     CraftSpear,
     GoHunting,
     CraftCoat,
+    StoreWoodForWinter,
 }
 
 /// <summary>Próximo passo sugerido, com o andamento quando ele é uma quantidade.</summary>
@@ -90,9 +91,15 @@ public static class Guide
             return step;
         }
 
+        if (colony.Season != Season.Autumn)
+        {
+            return null;
+        }
+
         var food = colony.Stock[ResourceKind.Food];
-        return colony.Season == Season.Autumn && food < colony.WinterFoodTarget
-            ? new Objective(ObjectiveKind.StoreFoodForWinter, food, colony.WinterFoodTarget)
+        var wood = colony.Stock[ResourceKind.Wood];
+        return food < colony.WinterFoodTarget ? new Objective(ObjectiveKind.StoreFoodForWinter, food, colony.WinterFoodTarget)
+            : wood < colony.WinterWoodTarget ? new Objective(ObjectiveKind.StoreWoodForWinter, wood, colony.WinterWoodTarget)
             : null;
     }
 

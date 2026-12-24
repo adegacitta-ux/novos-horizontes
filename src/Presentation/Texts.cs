@@ -197,13 +197,20 @@ public static class Texts
 
     public static string Describe(Alert alert, Colony colony) => alert.Kind switch
     {
-        AlertKind.PersonInDanger => $"{NameOf(colony, alert.PersonId)} perde saúde: {Danger(alert.Need)}",
+        AlertKind.PersonInDanger => $"{NameOf(colony, alert.PersonId)} perde saúde: {Danger(colony, alert.PersonId, alert.Need)}",
         AlertKind.OutOfStock => $"Acabou: {Name(alert.Resource!.Value).ToLowerInvariant()}",
         AlertKind.LowStock => $"Estoque baixo: {Name(alert.Resource!.Value).ToLowerInvariant()} ({alert.Amount})",
         AlertKind.NotEnoughShelter => alert.Amount == 1
             ? "1 pessoa ainda sem barraca"
             : $"{alert.Amount} pessoas ainda sem barraca",
         AlertKind.NotEnoughFirewood => $"Guarde {alert.Amount} de madeira para a fogueira da noite",
+        AlertKind.NotReadyForWinter => alert.Resource switch
+        {
+            ResourceKind.Food => $"Para o inverno: {alert.Amount} de {alert.Target} de comida",
+            ResourceKind.Wood => $"Para o inverno: {alert.Amount} de {alert.Target} de lenha",
+            _ => $"Para o inverno: {alert.Amount} de {alert.Target} com roupa de pele",
+        },
+        AlertKind.PersonCold => $"{NameOf(colony, alert.PersonId)} passa frio: falta lenha ou roupa de pele",
         AlertKind.ToolWorn => $"Quase quebrando: {Name(alert.Tool!.Value).ToLowerInvariant()}. Faça outra em Ferramentas",
         AlertKind.StorageFull => $"Estoque cheio: {Name(alert.Resource!.Value).ToLowerInvariant()}" +
             (colony.IsAvailable(BuildingKind.Storehouse) && colony.Buildings.All(b => b.Kind != BuildingKind.Storehouse)
@@ -231,15 +238,15 @@ public static class Texts
         },
         EventKind.PersonDied =>
             $"{NameOf(colony, gameEvent.PersonId)} morreu de {Name(gameEvent.Need!.Value).ToLowerInvariant()}: " +
-            $"{Danger(gameEvent.Need)}.",
+            $"{Danger(colony, gameEvent.PersonId, gameEvent.Need)}.",
         EventKind.BuildingCompleted when gameEvent.PersonId is not null =>
             $"{NameOf(colony, gameEvent.PersonId)} terminou a própria barraca.",
         EventKind.BuildingCompleted => $"Construção pronta: {Name(gameEvent.Building!.Value).ToLowerInvariant()}.",
         EventKind.SeasonStarted => gameEvent.Season switch
         {
             Season.Summer => "Chegou o verão: chove menos, e as noites são mais amenas.",
-            Season.Autumn => "Chegou o outono: as frutas crescem devagar. O inverno vem depois, então encha o armazém de comida.",
-            Season.Winter => "Chegou o inverno: nenhuma fruta cresce, há menos peixe, e o frio e a fome dobram.",
+            Season.Autumn => "Chegou o outono: as frutas crescem devagar. O inverno vem depois: guarde comida e lenha, e faça roupas de pele.",
+            Season.Winter => "Chegou o inverno: nenhuma fruta cresce, há menos peixe, e a fome triplica. A barraca sozinha não segura o frio: mantenha a fogueira acesa a noite toda.",
             _ => "Chegou a primavera: a neve derrete, e as frutas voltam a crescer.",
         },
         EventKind.RainStarted => gameEvent.Season == Season.Winter
@@ -277,7 +284,10 @@ public static class Texts
             $"Um lobo mordeu {NameOf(colony, gameEvent.PersonId)}. À noite, quem está longe da fogueira e fora da barraca corre perigo.",
         EventKind.WolfScared => $"{NameOf(colony, gameEvent.PersonId)} espantou um lobo com a lança.",
         EventKind.WolfStole => $"Os lobos comeram {gameEvent.Amount} de comida do estoque. Mantenha a fogueira acesa com madeira.",
-        EventKind.FireWentOut => "A fogueira apagou por falta de madeira. Os lobos podem chegar perto.",
+        EventKind.FireWentOut => "A fogueira apagou por falta de madeira. Os lobos podem chegar perto, e as barracas esfriam.",
+        EventKind.WinterNear =>
+            "O inverno chega amanhã. Sem lenha para a noite inteira ou roupa de pele, o grupo passa frio até dentro da " +
+            "barraca. Veja em Situação o que ainda falta.",
         EventKind.DecisionMade => gameEvent.Choice switch
         {
             DilemmaChoice.Ration => "O grupo vai repartir a comida até o fim do inverno. O descanso rende menos.",
@@ -350,6 +360,10 @@ public static class Texts
             $"Guarde comida para o inverno: {objective.Progress} de {objective.Target}",
             "No inverno nenhuma fruta cresce. Escolha a tarefa Comida para mais de uma pessoa enquanto é outono. " +
             "Pescar também ajuda."),
+        ObjectiveKind.StoreWoodForWinter => (
+            $"Guarde lenha para o inverno: {objective.Progress} de {objective.Target}",
+            "No frio a fogueira gasta o dobro, e são as brasas dela que aquecem as barracas. Escolha a tarefa Madeira " +
+            "para mais de uma pessoa."),
         ObjectiveKind.GetStone => (
             $"Junte pedra para uma ferramenta: {objective.Progress} de {objective.Target}",
             "Clique em uma pedra na beira das rochas, ou escolha a tarefa Pedra para alguém."),
@@ -497,10 +511,12 @@ public static class Texts
         bool IsFull(ResourceKind resource) => colony.Stock[resource] >= colony.StorageCapacity;
     }
 
-    private static string Danger(NeedKind? need) => need switch
+    private static string Danger(Colony colony, int? personId, NeedKind? need) => need switch
     {
         NeedKind.Water => "faltou água no estoque",
         NeedKind.Food => "faltou comida no estoque",
+        NeedKind.Shelter when colony.Buildings.Any(b => b.IsComplete && b.Kind == BuildingKind.Tent && b.OwnerId == personId) =>
+            "passou frio, e faltou lenha na fogueira ou roupa de pele",
         NeedKind.Shelter => "passou noites frias sem barraca",
         _ => "necessidade não atendida",
     };

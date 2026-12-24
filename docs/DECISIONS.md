@@ -21,6 +21,8 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 | 2026-12-24 | Os desenhos do mundo vêm de modelos 3D feitos por programa no Blender e gravados em PNG; só os ícones são SVG. O terreno é pintado por shader | O Ronan aprovou a amostra do visual adulto. Mantém o jogo em 2D, leve, com luz e proporções reais |
 | 2026-12-24 | O detalhe acompanha o zoom: de longe somem capim, frutas, suor e lascas; de perto surgem folhas caindo, fagulhas e a respiração no frio. O que está fora da tela não é desenhado | Pedido do Ronan, para poupar processamento. Com o mapa inteiro na tela, os desenhos enviados à placa de vídeo caíram de 1.228 para 393 |
 | 2026-12-24 | A silhueta das sombras usa a cor, e não a transparência, para guardar o quanto escurece | No modo de compatibilidade a transparência do grupo só tem quatro níveis, e as bordas saíam em degraus |
+| 2026-12-24 | Dificuldade padrão equilibrada: erros custam vidas, recursos e confiança, mas dá para se recuperar | Escolha do Ronan |
+| 2026-12-24 | No inverno a barraca não basta: sem roupa de pele perde-se calor à noite, menos com a fogueira acesa, que gasta o dobro de lenha. O quadro Situação mostra no outono o que falta, e o aviso chega um dia antes | Nas simulações o inverno não custava nada. Agora quem se prepara passa bem, quem não junta lenha nem roupa perde saúde e se recupera, e quem também para de buscar comida pode perder o grupo |
 | 2026-12-24 | Dez reclamações comuns em jogos parecidos são conferidas a cada versão, em `docs/AI_CONTEXT.md` | Pedido do Ronan |
 | 2026-12-24 | Entram no Marco 2 os avisos com antecedência, as metas de estoque, as promessas do fundador, os visitantes e as pessoas acompanhadas; no Marco 2B, o herdeiro com aptidões e relações próprias | O Ronan aprovou as seis sugestões da matriz de jogos de referência |
 | 2026-12-24 | A partida abre com o grupo chegando de barco | Escolha do Ronan |
@@ -34,7 +36,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 | 2026-12-24 | O trabalho gasta fôlego: a pessoa sua, para sozinha para descansar e retoma o que fazia. Cansaço não mata | Escolha do Ronan; os valores estão em `data/rules/survival.json` |
 | 2026-12-24 | Dilemas em cada etapa, listados no GDD, e pessoas que se lembram das escolhas do jogador | Escolha do Ronan |
 | 2026-12-24 | O Marco 1B é entregue em partes: chuva e estações na versão 0.4; depois ferramentas e pesca, caça e animais à noite | Escolha do Claude, para o Ronan poder opinar cedo |
-| 2026-12-24 | Quatro estações de três dias. A primeira chuva é certa no dia 5, e as outras saem da semente da partida. No inverno nenhuma fruta cresce, e o frio e a fome dobram | Clima foi escolha do Ronan; os valores são provisórios e estão em `data/rules/survival.json` |
+| 2026-12-24 | Quatro estações de três dias. A primeira chuva é certa no dia 5, e as outras saem da semente da partida. No inverno nenhuma fruta cresce, o frio dobra e a fome triplica | Clima foi escolha do Ronan; os valores são provisórios e estão em `data/rules/survival.json` |
 | 2026-12-24 | Trilhas surgem sozinhas onde os habitantes mais passam, no Marco 2 | Escolha do Ronan |
 | 2026-12-24 | Cada habitante monta a própria barraca, no lugar dos abrigos coletivos, e o grupo se ajuda | Escolha do Ronan |
 | 2026-12-24 | O que é de todos fica em um armazém central, um por assentamento no Marco 1 | Escolha do Ronan |

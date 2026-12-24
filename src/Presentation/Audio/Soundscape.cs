@@ -214,7 +214,7 @@ public partial class Soundscape : Node
                 PlayMusic(SeasonMusic);
                 break;
             case EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
-                or EventKind.HuntingLearned or EventKind.WolvesAnnounced or EventKind.SpeciesScarce or EventKind.SpeciesDoomed:
+                or EventKind.HuntingLearned or EventKind.WolvesAnnounced or EventKind.WinterNear or EventKind.SpeciesScarce or EventKind.SpeciesDoomed:
                 Notify("notice");
                 break;
         }

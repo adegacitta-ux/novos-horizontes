@@ -32,6 +32,9 @@ public enum EventKind
     WolfStole,
     FireWentOut,
     DecisionMade,
+
+    /// <summary>O inverno começa no dia seguinte.</summary>
+    WinterNear,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -62,6 +65,12 @@ public enum AlertKind
 
     /// <summary>A madeira do estoque não mantém a fogueira acesa a noite toda.</summary>
     NotEnoughFirewood,
+
+    /// <summary>No outono, algo ainda falta para atravessar o inverno; pele quer dizer roupa quente.</summary>
+    NotReadyForWinter,
+
+    /// <summary>Alguém esfriou e ainda dá tempo de agir.</summary>
+    PersonCold,
 }
 
 /// <summary>Problema atual, calculado a partir do estado.</summary>
@@ -71,7 +80,8 @@ public sealed record Alert(
     NeedKind? Need = null,
     ResourceKind? Resource = null,
     int Amount = 0,
-    ToolKind? Tool = null)
+    ToolKind? Tool = null,
+    int Target = 0)
 {
     public bool IsCritical => Kind is AlertKind.PersonInDanger or AlertKind.OutOfStock;
 }
