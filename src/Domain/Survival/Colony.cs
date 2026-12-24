@@ -85,7 +85,10 @@ public sealed partial class Colony
         foreach (var person in scenario.People)
         {
             var id = colony._people.Count + 1;
-            colony._people.Add(new Person(id, person.Name, person.Age, id == 1, scenario.Camp));
+            colony._people.Add(new Person(id, person.Name, person.Age, id == 1, scenario.Camp)
+            {
+                Aptitudes = person.Aptitudes,
+            });
         }
 
         foreach (var node in SourcesOf(map, scenario))
@@ -193,10 +196,15 @@ public sealed partial class Colony
             {
                 alerts.Add(new Alert(AlertKind.OutOfStock, Need: need, Resource: resource));
             }
-            else if (_stock[resource] * 2 < DailyConsumption(need) * living.Count)
+            else if (!IsSettlement && _stock[resource] * 2 < DailyConsumption(need) * living.Count)
             {
                 alerts.Add(new Alert(AlertKind.LowStock, Need: need, Resource: resource, Amount: _stock[resource]));
             }
+        }
+
+        if (IsSettlement)
+        {
+            alerts.AddRange(ShortageWarnings());
         }
 
         var missing = living.Count(p => TentOf(p) is not { IsComplete: true });
@@ -210,7 +218,7 @@ public sealed partial class Colony
             alerts.Add(new Alert(AlertKind.StorageFull, Resource: resource, Amount: amount));
         }
 
-        foreach (var tool in _tools.Where(t => IsCraftingKnown && !Rules.Tools[t.Kind].IsClothing && t.UsesLeft * 100 < Rules.Tools[t.Kind].Uses * WornPercent))
+        foreach (var tool in _tools.Where(t => IsCraftingKnown && !Rules.Tools[t.Kind].IsClothing && IsWorn(t)))
         {
             if (_tools.Count(t => t.Kind == tool.Kind) == 1 && !_craftJobs.Exists(j => j.Kind == tool.Kind))
             {
@@ -311,6 +319,11 @@ public sealed partial class Colony
         if (_people.Find(p => p.Id == personId) is not { IsAlive: true, IsFounder: false } person)
         {
             return CommandResult.InvalidTarget;
+        }
+
+        if (IsSettlement)
+        {
+            return CommandResult.ChoosesAlone;
         }
 
         if (!IsAvailable(assignment))

@@ -121,6 +121,7 @@ public sealed partial class Colony
             {
                 Health = Rules.Dilemmas.CastawayHealth,
                 Energy = GameRules.Full / 2,
+                Aptitudes = castaway.Aptitudes,
             };
             person.Needs[NeedKind.Food] = new Need(Rules.Dilemmas.CastawayFood, 0);
             person.SetOrder(new Order(OrderKind.Move, Camp));

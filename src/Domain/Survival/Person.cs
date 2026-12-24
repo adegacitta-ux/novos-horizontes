@@ -56,6 +56,15 @@ public sealed class Person
 
     public Assignment Assignment { get; internal set; }
 
+    /// <summary>No assentamento, o que a pessoa escolheu fazer e por quê; nulo no tempo livre.</summary>
+    public WorkChoice? Choice { get; internal set; }
+
+    /// <summary>Aptidões que a pessoa trouxe, em pontos percentuais acima ou abaixo do comum.</summary>
+    public IReadOnlyDictionary<SkillKind, int> Aptitudes { get; internal init; } = new Dictionary<SkillKind, int>();
+
+    /// <summary>Minutos já trabalhados com cada aptidão.</summary>
+    internal Dictionary<SkillKind, int> Practice { get; init; } = [];
+
     public Order? Order { get; internal set; }
 
     public Cargo? Cargo { get; internal set; }

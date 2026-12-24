@@ -77,6 +77,7 @@ public partial class Main : Node
         _hud.BuildChosen += kind => SelectTool(_placing == kind ? null : kind, demolish: false);
         _hud.CraftChosen += kind => Report(_colony.Craft(kind));
         _hud.DemolishChosen += () => SelectTool(null, !_demolishing);
+        _hud.PriorityChosen += (goal, level) => Report(_colony.SetPriority(goal, level));
         _hud.AssignmentChosen += (id, assignment) => Report(_colony.Assign(id, assignment));
         _hud.SaveChosen += Save;
         _hud.LoadChosen += () => Load();
@@ -271,7 +272,13 @@ public partial class Main : Node
         for (var i = 0; i < MaxMinutesPerFrame && _pendingMinutes >= 1; i++)
         {
             _pendingMinutes--;
+            var wasSettlement = _colony.IsSettlement;
             _colony.Tick();
+            if (_colony.IsSettlement && !wasSettlement)
+            {
+                PresentSettlement();
+                break;
+            }
         }
 
         _pendingMinutes = Math.Min(_pendingMinutes, 1);
@@ -279,6 +286,22 @@ public partial class Main : Node
         {
             ShowGameOver();
         }
+    }
+
+    /// <summary>Para o tempo e explica que agora cada morador escolhe o próprio trabalho.</summary>
+    private void PresentSettlement()
+    {
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        _hud.ShowDialog(
+            Texts.SettlementIntro(_colony),
+            ("Ver prioridades", () =>
+            {
+                _hud.OpenPriorities();
+                SetSpeed(speed);
+            }
+        ),
+            ("Continuar", () => SetSpeed(speed)));
     }
 
     /// <summary>Para o tempo e mostra o dilema que espera uma escolha.</summary>

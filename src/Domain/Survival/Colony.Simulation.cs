@@ -31,6 +31,7 @@ public sealed partial class Colony
         RegrowNodes();
         UpdateAnimals();
         RaiseDilemmas();
+        UpdateSettlement();
         foreach (var person in _people)
         {
             if (person.IsAlive)
@@ -244,6 +245,8 @@ public sealed partial class Colony
             person.SetOrder(null);
         }
 
+        ReconsiderWork(person);
+
         // No tempo livre, termina a entrega que está fazendo antes de cuidar da barraca.
         if (person is { Cargo: null, Order: { Kind: OrderKind.Gather or OrderKind.Hunt, ForHome: false } }
             && ChooseFreeTimeWork(person) is { } better)
@@ -318,7 +321,7 @@ public sealed partial class Colony
             Assignment.Fish => ChooseGathering(person, NodeKind.FishSpot),
             Assignment.Hunt => ChooseHunting(person),
             Assignment.Build => HelpNearestSite(person),
-            _ => null,
+            _ => IsSettlement ? ChooseLeisure(person) : null,
         };
     }
 
@@ -390,13 +393,15 @@ public sealed partial class Colony
     /// </summary>
     private Order? ChooseFreeTimeWork(Person person)
     {
-        if (person.IsFounder || (person.Assignment != Assignment.None && Time.Hour < Rules.FreeTimeHour))
+        var isHomeless = IsAvailable(BuildingKind.Tent) && TentOf(person) is not { IsComplete: true };
+        if (person.IsFounder
+            || (person.Assignment != Assignment.None && Time.Hour < Rules.FreeTimeHour && !(IsSettlement && isHomeless)))
         {
             return null;
         }
 
-        return IsAvailable(BuildingKind.Tent) && TentOf(person) is not { IsComplete: true }
-            ? ChooseHomeWork(person)
+        return isHomeless ? ChooseHomeWork(person)
+            : _priorities[Goal.Works] == PriorityLevel.Stopped ? null
             : HelpNearestSite(person);
     }
 
@@ -533,7 +538,7 @@ public sealed partial class Colony
             return true;
         }
 
-        person.GatherProgress += PowerOf(tool);
+        person.GatherProgress += WorkIn(person, SkillOf(node.Kind), PowerOf(tool));
         if (person.GatherProgress >= rule.MinutesPerUnit)
         {
             person.GatherProgress = 0;
@@ -598,7 +603,7 @@ public sealed partial class Colony
             Wear(tool, person);
         }
 
-        site.WorkDone = Math.Min(site.WorkDone + PowerOf(tool), Rules.Buildings[site.Kind].WorkMinutes);
+        site.WorkDone = Math.Min(site.WorkDone + WorkIn(person, SkillKind.Handcraft, PowerOf(tool)), Rules.Buildings[site.Kind].WorkMinutes);
         if (site.WorkDone < Rules.Buildings[site.Kind].WorkMinutes)
         {
             return true;

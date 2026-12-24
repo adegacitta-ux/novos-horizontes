@@ -19,6 +19,7 @@ public partial class PersonRow : VBoxContainer
     private readonly Dictionary<NeedKind, ProgressBar> _needs = [];
     private readonly Label _title = new();
     private readonly Label _activity = new();
+    private readonly Label _talent = new();
     private readonly ProgressBar _health = CreateBar();
     private readonly ProgressBar _energy = CreateBar();
     private readonly OptionButton _task = new() { FocusMode = FocusModeEnum.None };
@@ -34,6 +35,10 @@ public partial class PersonRow : VBoxContainer
         _task.AddThemeConstantOverride("icon_max_width", IconSize);
         _task.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         header.AddChild(_task);
+        _talent.AddThemeFontSizeOverride("font_size", 11);
+        _talent.AddThemeColorOverride("font_color", new Color("d9bd78"));
+        _talent.MouseFilter = MouseFilterEnum.Stop;
+        header.AddChild(_talent);
         AddChild(header);
 
         _activity.AddThemeFontSizeOverride("font_size", 11);
@@ -53,7 +58,6 @@ public partial class PersonRow : VBoxContainer
         AddThemeConstantOverride("separation", 1);
         AddChild(new HSeparator());
 
-        _task.Visible = !person.IsFounder;
         _task.ItemSelected += index => AssignmentChosen?.Invoke(_personId, _options[(int)index]);
     }
 
@@ -64,6 +68,9 @@ public partial class PersonRow : VBoxContainer
         var person = colony.People.First(p => p.Id == _personId);
         _title.Text = $"{person.Name}, {colony.AgeOf(person)} anos";
         _activity.Text = Texts.Activity(colony, person);
+
+        // Lugar fixo para o motivo, para o painel não pular quando ele aparece.
+        _activity.CustomMinimumSize = new Vector2(0, colony.IsSettlement && !person.IsFounder ? 36 : 0);
         Modulate = person.IsAlive ? Colors.White : new Color(1, 1, 1, 0.5f);
         SetBar(_health, person.Health);
         SetBar(_energy, person.Energy);
@@ -74,7 +81,15 @@ public partial class PersonRow : VBoxContainer
             SetBar(bar, person.GetNeed(kind).Value);
         }
 
-        if (!person.IsFounder)
+        _talent.Visible = colony.IsSettlement && person.IsAlive;
+        if (_talent.Visible)
+        {
+            _talent.Text = colony.TalentOf(person) is { } talent ? Texts.Talent(talent) : "";
+            _talent.TooltipText = Texts.Skills(colony, person);
+        }
+
+        _task.Visible = !person.IsFounder && !colony.IsSettlement;
+        if (_task.Visible)
         {
             RefreshTasks(colony, person);
         }

@@ -30,6 +30,9 @@ public sealed partial class Colony
                 IsTakingBreak = p.IsTakingBreak,
                 DeathCause = p.DeathCause,
                 Assignment = p.Assignment,
+                Choice = p.Choice,
+                Aptitudes = p.Aptitudes,
+                Practice = new Dictionary<SkillKind, int>(p.Practice),
                 Order = p.Order,
                 Cargo = p.Cargo,
                 GatherProgress = p.GatherProgress,
@@ -54,6 +57,8 @@ public sealed partial class Colony
         FireFuel = FireFuel,
         PendingDilemma = PendingDilemma,
         Decisions = [.. _decisions],
+        IsSettlement = IsSettlement,
+        Priorities = new Dictionary<Goal, PriorityLevel>(_priorities),
         Events = [.. _events],
     };
 
@@ -67,10 +72,16 @@ public sealed partial class Colony
         var colony = new Colony(rules, map, snapshot.ScenarioId, snapshot.Camp, new GameTime(snapshot.Minute), snapshot.Seed)
         {
             _nextBuildingId = snapshot.NextBuildingId,
+            IsSettlement = snapshot.IsSettlement,
         };
         foreach (var (resource, amount) in snapshot.Stock)
         {
             colony._stock[resource] = amount;
+        }
+
+        foreach (var (goal, level) in snapshot.Priorities)
+        {
+            colony._priorities[goal] = level;
         }
 
         foreach (var saved in snapshot.People)
@@ -84,6 +95,9 @@ public sealed partial class Colony
                 IsTakingBreak = saved.IsTakingBreak,
                 DeathCause = saved.DeathCause,
                 Assignment = saved.Assignment,
+                Choice = saved.Choice,
+                Aptitudes = saved.Aptitudes ?? AptitudesOf(scenario, saved.Name),
+                Practice = new Dictionary<SkillKind, int>(saved.Practice),
                 Order = saved.Order,
                 Cargo = saved.Cargo,
                 GatherProgress = saved.GatherProgress,
@@ -163,4 +177,8 @@ public sealed partial class Colony
             }
         }
     }
+
+    private static IReadOnlyDictionary<SkillKind, int> AptitudesOf(Scenario? scenario, string name) =>
+        scenario?.People.Concat(scenario.Castaways).FirstOrDefault(p => p.Name == name)?.Aptitudes
+        ?? new Dictionary<SkillKind, int>();
 }

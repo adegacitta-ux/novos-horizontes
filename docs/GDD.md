@@ -27,7 +27,7 @@ O jogador controla diretamente o fundador: move-o pela ilha e, com ele, coleta, 
 Encontrar água e alimento; construir abrigo e armazenagem; coletar recursos; gerir saúde, cansaço e riscos ambientais.
 
 ### B — Assentamento
-Construir moradias e produção; atribuir tarefas; organizar estoques; atrair habitantes; estabelecer regras comunitárias.
+Construir moradias e produção; definir prioridades, enquanto cada morador escolhe o próprio trabalho; organizar estoques; atrair habitantes; estabelecer regras comunitárias.
 
 ### C — Vila e economia
 Agricultura, pesca, criação, artesanato, lojas, oficinas, empresas, cadeias produtivas, salários, preços, impostos e orçamento.

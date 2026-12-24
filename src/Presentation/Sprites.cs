@@ -83,6 +83,7 @@ public static class Sprites
         ["people"] = new(0, 0),
         ["grave"] = new(17, 29),
         ["icon_hammer"] = new(12, 12),
+        ["icon_priorities"] = new(12, 12),
         ["icon_water"] = new(12, 12),
         ["icon_food"] = new(12, 12),
         ["icon_wood"] = new(12, 12),

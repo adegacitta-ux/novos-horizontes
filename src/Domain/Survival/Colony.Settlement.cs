@@ -1,0 +1,387 @@
+using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.World;
+
+namespace NovosHorizontes.Domain.Survival;
+
+/// <summary>
+/// O assentamento: depois do primeiro inverno, o jogador define prioridades e cada morador escolhe o próprio
+/// trabalho pela falta no estoque, pela aptidão, por quem já está nele e pela distância.
+/// </summary>
+public sealed partial class Colony
+{
+    private const int IdleDecisionMinutes = 10;
+
+    /// <summary>A partir desta porcentagem, a pessoa é considerada talentosa.</summary>
+    private const int TalentPercent = 115;
+
+    /// <summary>Lugares em volta da fogueira, em relação a ela.</summary>
+    private static readonly GridPosition[] Seats =
+        [new(2, 0), new(0, 2), new(-2, 0), new(1, -2), new(2, 2), new(-1, 2), new(-2, -1), new(1, 1)];
+
+    private readonly Dictionary<Goal, PriorityLevel> _priorities =
+        Enum.GetValues<Goal>().ToDictionary(goal => goal, _ => PriorityLevel.Normal);
+
+    /// <summary>Se o acampamento já virou assentamento e os moradores escolhem o próprio trabalho.</summary>
+    public bool IsSettlement { get; private set; }
+
+    public IReadOnlyDictionary<Goal, PriorityLevel> Priorities => _priorities;
+
+    public CommandResult SetPriority(Goal goal, PriorityLevel level)
+    {
+        if (IsOver)
+        {
+            return CommandResult.GameOver;
+        }
+
+        if (!IsSettlement)
+        {
+            return CommandResult.NotAvailableYet;
+        }
+
+        _priorities[goal] = level;
+        return CommandResult.Ok;
+    }
+
+    /// <summary>Quanto o grupo já tem para a meta.</summary>
+    public int ProgressOf(Goal goal) => goal switch
+    {
+        Goal.Works => 0,
+        _ => _stock[ResourceOf(goal)],
+    };
+
+    /// <summary>Quanto o grupo quer ter: cresce com a população, com a estação e com a prioridade.</summary>
+    public int TargetOf(Goal goal)
+    {
+        var living = _people.Count(p => p.IsAlive);
+        if (goal == Goal.Works)
+        {
+            return 0;
+        }
+
+        if (goal == Goal.Hides)
+        {
+            var missing = _people.Count(p => p.IsAlive && !HasCoat(p)) - _craftJobs.Count(j => j.Kind == ToolKind.Coat);
+            return Math.Max(0, missing) * Rules.Tools[ToolKind.Coat].HideCost;
+        }
+
+        var reserve = Rules.Settlement.ReservePerPerson[ResourceOf(goal)] * living;
+        var target = (goal, Season) switch
+        {
+            (Goal.Food, Season.Autumn) => Math.Max(reserve, WinterFoodTarget),
+            (Goal.Wood, Season.Autumn) => reserve + WinterWoodTarget,
+            (Goal.Wood, Season.Winter) => Math.Max(reserve, WinterWoodTarget),
+            _ => reserve,
+        };
+        return Math.Min(target * Rules.Settlement.TargetPercent[_priorities[goal]] / 100, StorageCapacity);
+    }
+
+    /// <summary>Se o estoque está perto da meta e não há obra parada.</summary>
+    public bool IsMet(Goal goal) => UrgencyOf(goal, isOnIt: false) == 0 && _priorities[goal] != PriorityLevel.Stopped;
+
+    public int WorkersOn(Goal goal) => _people.Count(p => p.IsAlive && p.Choice?.Goal == goal);
+
+    /// <summary>Rendimento da pessoa: 100 é o comum. Soma o que ela já trouxe e o que aprendeu trabalhando.</summary>
+    public int SkillPercent(Person person, SkillKind skill) =>
+        100 + person.Aptitudes.GetValueOrDefault(skill)
+        + Math.Min(
+            Rules.Settlement.MaxPracticePercent,
+            person.Practice.GetValueOrDefault(skill) / Rules.Settlement.PracticeMinutesPerPercent);
+
+    /// <summary>A maior aptidão, se for um talento.</summary>
+    public SkillKind? TalentOf(Person person)
+    {
+        var best = Enum.GetValues<SkillKind>().MaxBy(s => SkillPercent(person, s));
+        return SkillPercent(person, best) >= TalentPercent ? best : null;
+    }
+
+    /// <summary>Para quantos décimos de dia o estoque basta.</summary>
+    private int TenthsOfDaysLeft(NeedKind need) => (int)(10 * _stock[ResourceFor(need)]
+        / (DailyConsumption(need) * SeasonHunger(need) * Math.Max(1, _people.Count(p => p.IsAlive))));
+
+    private double SeasonHunger(NeedKind need) => need == NeedKind.Food ? HungerPercent / 100.0 : 1;
+
+    private static ResourceKind ResourceOf(Goal goal) => goal switch
+    {
+        Goal.Water => ResourceKind.Water,
+        Goal.Food => ResourceKind.Food,
+        Goal.Wood => ResourceKind.Wood,
+        Goal.Stone => ResourceKind.Stone,
+        Goal.Hides => ResourceKind.Hide,
+        _ => throw new ArgumentOutOfRangeException(nameof(goal), goal, "Meta sem recurso."),
+    };
+
+    private static SkillKind SkillOf(NodeKind node) =>
+        node is NodeKind.BerryBush or NodeKind.FishSpot ? SkillKind.Nature : SkillKind.Strength;
+
+    private static SkillKind SkillOf(Assignment assignment) => assignment switch
+    {
+        Assignment.Food or Assignment.Fish or Assignment.Hunt => SkillKind.Nature,
+        Assignment.Build => SkillKind.Handcraft,
+        _ => SkillKind.Strength,
+    };
+
+    private void UpdateSettlement()
+    {
+        if (!IsSettlement && Time.Day >= Rules.Settlement.StartDay && Time.Hour >= Rules.NightEndHour)
+        {
+            IsSettlement = true;
+            foreach (var person in _people)
+            {
+                person.Assignment = Assignment.None;
+            }
+
+            Report(new GameEvent(EventKind.SettlementFounded, Time.TotalMinutes));
+        }
+
+        if (IsSettlement && Time.Minute == 0 && !IsNight && _priorities[Goal.Works] != PriorityLevel.Stopped)
+        {
+            QueueReplacements();
+        }
+    }
+
+    /// <summary>Costura as roupas que faltam e refaz a última ferramenta de um tipo antes de ela quebrar.</summary>
+    private void QueueReplacements()
+    {
+        var kinds = _tools
+            .GroupBy(t => t.Kind)
+            .Where(g => !Rules.Tools[g.Key].IsClothing && g.All(IsWorn) && !_craftJobs.Exists(j => j.Kind == g.Key))
+            .Select(g => g.Key)
+            .Append(ToolKind.Coat)
+            .ToList();
+        foreach (var kind in kinds.Where(k => CanCraft(k) == CommandResult.Ok))
+        {
+            StartCraft(kind);
+        }
+    }
+
+    private bool IsWorn(Tool tool) => tool.UsesLeft * 100 < Rules.Tools[tool.Kind].Uses * WornPercent;
+
+    /// <summary>Trabalho feito em um minuto. A fração acumula no relógio, para a média ficar exata.</summary>
+    private int WorkIn(Person person, SkillKind skill, int power)
+    {
+        person.Practice[skill] = person.Practice.GetValueOrDefault(skill) + 1;
+        if (!IsSettlement)
+        {
+            return power;
+        }
+
+        var percent = (long)power * SkillPercent(person, skill);
+        return (int)((Time.TotalMinutes * percent / 100) - ((Time.TotalMinutes - 1) * percent / 100));
+    }
+
+    /// <summary>Reavalia o trabalho a cada hora, em minutos diferentes por pessoa, ou quando ela fica sem nada.</summary>
+    private void ReconsiderWork(Person person)
+    {
+        if (!IsSettlement || person.IsFounder || IsNight
+            || person.Order is { Kind: OrderKind.Rest or OrderKind.Hunt } or { ForHome: true })
+        {
+            return;
+        }
+
+        var interval = person.Choice is null || person.Order is null ? IdleDecisionMinutes : Rules.Settlement.DecisionMinutes;
+        if ((Time.TotalMinutes + (person.Id * 7)) % interval != 0)
+        {
+            return;
+        }
+
+        var (choice, assignment) = ChooseWork(person);
+        person.Choice = choice;
+        if (assignment != person.Assignment)
+        {
+            person.Assignment = assignment;
+            person.SetOrder(null);
+        }
+    }
+
+    private (WorkChoice? Choice, Assignment Assignment) ChooseWork(Person person)
+    {
+        // Quem não tem barraca cuida dela primeiro.
+        if (TentOf(person) is not { IsComplete: true })
+        {
+            return (null, Assignment.None);
+        }
+
+        Goal? chosen = null;
+        var work = Assignment.None;
+        var best = 0L;
+        foreach (var goal in Enum.GetValues<Goal>())
+        {
+            var urgency = UrgencyOf(goal, person.Choice?.Goal == goal);
+            if (urgency == 0 || BestWay(person, goal) is not { } way)
+            {
+                continue;
+            }
+
+            // Quem já está no trabalho tende a continuar nele, para não ficar indo e voltando.
+            var others = _people.Count(p => p != person && p.IsAlive && p.Choice?.Goal == goal);
+            var score = (long)urgency * Rules.Settlement.Weights[goal] * Rules.Settlement.PriorityPercent[_priorities[goal]]
+                * SkillPercent(person, SkillOf(way.Assignment)) * (person.Choice?.Goal == goal ? 130 : 100)
+                / ((1 + others) * (40 + way.Distance));
+            if (score > best)
+            {
+                (chosen, work, best) = (goal, way.Assignment, score);
+            }
+        }
+
+        return chosen is { } result
+            ? (new WorkChoice(result, ReasonFor(result), SkillPercent(person, SkillOf(work)) >= TalentPercent), work)
+            : (null, Assignment.None);
+    }
+
+    /// <summary>No tempo livre, a pessoa guarda o que carrega e senta no seu lugar em volta da fogueira.</summary>
+    private Order? ChooseLeisure(Person person)
+    {
+        if (person.Cargo is { } cargo && _stock[cargo.Resource] < StorageCapacity)
+        {
+            return new Order(OrderKind.Deposit);
+        }
+
+        for (var i = 0; i < Seats.Length; i++)
+        {
+            var offset = Seats[(person.Id + i) % Seats.Length];
+            var seat = new GridPosition(Camp.X + offset.X, Camp.Y + offset.Y);
+            if (seat == person.Position)
+            {
+                return null;
+            }
+
+            if (Pathfinder.IsWalkable(Map, seat) && BuildingAt(seat) is null && NodeAt(seat) is null
+                && !_people.Exists(p => p != person && p.IsAlive && (p.Position == seat || p.Order?.Cell == seat)))
+            {
+                return new Order(OrderKind.Move, seat);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>De 0, nada a fazer, a 100, estoque vazio; passa disso quando falta para o dia.</summary>
+    private int UrgencyOf(Goal goal, bool isOnIt)
+    {
+        if (_priorities[goal] == PriorityLevel.Stopped)
+        {
+            return 0;
+        }
+
+        if (goal == Goal.Works)
+        {
+            return _craftJobs.Count > 0 || _buildings.Exists(b => !b.IsComplete) ? 100 : 0;
+        }
+
+        // Só vale começar quando falta uma parte razoável; quem já começou vai até completar. No outono e com as
+        // peles, qualquer falta conta.
+        var (stock, target) = (ProgressOf(goal), TargetOf(goal));
+        var startsBelow = isOnIt || goal == Goal.Hides || Season == Season.Autumn ? target : target * Rules.Settlement.RefillBelowPercent / 100;
+        return stock >= startsBelow ? 0 : (100 * (target - stock) / target) + (IsShort(goal) ? 150 : 0);
+    }
+
+    private bool IsShort(Goal goal) => goal switch
+    {
+        Goal.Water => TenthsOfDaysLeft(NeedKind.Water) < 10,
+        Goal.Food => TenthsOfDaysLeft(NeedKind.Food) < 10,
+        Goal.Wood => AreWolvesKnown && _stock[ResourceKind.Wood] < FirewoodPerNight,
+        _ => false,
+    };
+
+    private ChoiceReason ReasonFor(Goal goal) =>
+        IsShort(goal) ? ChoiceReason.Shortage
+        : _priorities[goal] == PriorityLevel.High ? ChoiceReason.PlayerPriority
+        : goal == Goal.Works ? ChoiceReason.WorkToFinish
+        : Season == Season.Autumn && goal is Goal.Food or Goal.Wood or Goal.Hides ? ChoiceReason.Winter
+        : ChoiceReason.BelowTarget;
+
+    /// <summary>O jeito mais rápido de a pessoa atender à meta: colher, pescar ou caçar, por exemplo.</summary>
+    private (Assignment Assignment, int Distance)? BestWay(Person person, Goal goal)
+    {
+        (Assignment Assignment, int Distance)? best = null;
+        var fastest = double.MaxValue;
+        foreach (var assignment in WaysTo(goal).Where(IsAvailable))
+        {
+            var way = assignment switch
+            {
+                Assignment.Build => (0, 0d),
+                Assignment.Hunt => HuntingCost(person, goal),
+                Assignment.Food => GatheringCost(person, NodeKind.BerryBush),
+                Assignment.Fish => GatheringCost(person, NodeKind.FishSpot),
+                Assignment.Wood => GatheringCost(person, NodeKind.Tree),
+                Assignment.Stone => GatheringCost(person, NodeKind.Boulder),
+                _ => GatheringCost(person, NodeKind.FreshWater),
+            };
+            if (way is not { } found)
+            {
+                continue;
+            }
+
+            // Trocar de fonte só vale a pena por uma boa diferença.
+            var minutes = assignment == person.Assignment ? found.Item2 * 0.75 : found.Item2;
+            if (minutes < fastest)
+            {
+                (best, fastest) = ((assignment, found.Item1), minutes);
+            }
+        }
+
+        return best;
+    }
+
+    private static Assignment[] WaysTo(Goal goal) => goal switch
+    {
+        Goal.Water => [Assignment.Water],
+        Goal.Food => [Assignment.Food, Assignment.Fish, Assignment.Hunt],
+        Goal.Wood => [Assignment.Wood],
+        Goal.Stone => [Assignment.Stone],
+        Goal.Hides => [Assignment.Hunt],
+        _ => [Assignment.Build],
+    };
+
+    /// <summary>Distância total, em células, e minutos por unidade, com a ferramenta que está livre.</summary>
+    private (int Distance, double Minutes)? GatheringCost(Person person, NodeKind kind)
+    {
+        var rule = Rules.Nodes[kind];
+        var power = _tools
+            .Where(t => (t.HolderId is null || t.HolderId == person.Id) && Rules.Tools[t.Kind].Node == kind)
+            .Select(t => Rules.Tools[t.Kind].Power)
+            .DefaultIfEmpty(rule.RequiresTool ? 0 : 1)
+            .Max();
+        var sources = _nodes.Where(n => n.Kind == kind && !IsEmpty(n)).ToList();
+        if (power == 0 || sources.Count == 0)
+        {
+            return null;
+        }
+
+        var distance = sources.Min(n => n.Position.DistanceTo(person.Position) + n.Position.DistanceTo(StoragePosition));
+        return (distance, ((double)rule.MinutesPerUnit / power) + ((double)distance * Rules.MinutesPerStraightStep / Rules.CarryCapacity));
+    }
+
+    private (int Distance, double Minutes)? HuntingCost(Person person, Goal goal)
+    {
+        if (FindPrey(person) is not { } animal)
+        {
+            return null;
+        }
+
+        var rule = Rules.Animals[animal.Kind];
+        var power = Rules.Tools[FreeWeapon(person, animal.Kind)!.Kind].Power;
+        var distance = animal.Position.DistanceTo(person.Position) + animal.Position.DistanceTo(StoragePosition);
+        var minutes = (rule.CatchMinutes * 100.0 / (rule.CatchPercent * power)) + (distance * Rules.MinutesPerStraightStep);
+        return (distance, minutes / Math.Max(1, goal == Goal.Hides ? rule.Hides : rule.Meat));
+    }
+
+    /// <summary>Avisa antes de a água ou a comida acabarem, com a causa que o jogador pode resolver.</summary>
+    private IEnumerable<Alert> ShortageWarnings()
+    {
+        foreach (var (need, goal) in new[] { (NeedKind.Water, Goal.Water), (NeedKind.Food, Goal.Food) })
+        {
+            var left = TenthsOfDaysLeft(need);
+            if (_stock[ResourceFor(need)] == 0 || left >= Rules.Settlement.WarnBelowTenthsOfDay)
+            {
+                continue;
+            }
+
+            var cause = _priorities[goal] == PriorityLevel.Stopped ? ShortageCause.Stopped
+                : WorkersOn(goal) > 0 ? ShortageCause.BeingSolved
+                : !_people.Exists(p => p.IsAlive && !p.IsFounder && BestWay(p, goal) is not null) ? ShortageCause.NoSource
+                : ShortageCause.NoWorkers;
+            yield return new Alert(AlertKind.RunningOut, Need: need, Resource: ResourceFor(need), Amount: left, Cause: cause);
+        }
+    }
+}

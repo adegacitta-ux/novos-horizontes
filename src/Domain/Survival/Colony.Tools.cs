@@ -83,14 +83,19 @@ public sealed partial class Colony
         var result = CanCraft(kind);
         if (result == CommandResult.Ok)
         {
-            _stock[ResourceKind.Wood] -= Rules.Tools[kind].WoodCost;
-            _stock[ResourceKind.Stone] -= Rules.Tools[kind].StoneCost;
-            _stock[ResourceKind.Hide] -= Rules.Tools[kind].HideCost;
-            _craftJobs.Add(new CraftJob(_nextToolId++, kind, 0));
+            StartCraft(kind);
             CraftWithFounder();
         }
 
         return result;
+    }
+
+    private void StartCraft(ToolKind kind)
+    {
+        _stock[ResourceKind.Wood] -= Rules.Tools[kind].WoodCost;
+        _stock[ResourceKind.Stone] -= Rules.Tools[kind].StoneCost;
+        _stock[ResourceKind.Hide] -= Rules.Tools[kind].HideCost;
+        _craftJobs.Add(new CraftJob(_nextToolId++, kind, 0));
     }
 
     /// <summary>Leva o fundador para a fabricação mais antiga.</summary>
@@ -128,7 +133,13 @@ public sealed partial class Colony
         }
 
         var rule = Rules.Tools[job.Kind];
-        if (!TryWork(person, rule.Effort) || ++job.WorkDone < rule.WorkMinutes)
+        if (!TryWork(person, rule.Effort))
+        {
+            return true;
+        }
+
+        job.WorkDone = Math.Min(job.WorkDone + WorkIn(person, SkillKind.Handcraft, 1), rule.WorkMinutes);
+        if (job.WorkDone < rule.WorkMinutes)
         {
             return true;
         }

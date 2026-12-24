@@ -196,7 +196,14 @@ def icons():
         s.line([(3.4, -3.4), (10, 3.4)], "#f0614f", 2.4)
         s.line([(10, -3.4), (3.4, 3.4)], "#f0614f", 2.4)
 
-    for name, draw in dict(hammer=hammer, sound=sound, mute=mute, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
+    def priorities(s):
+        for y, x, color in ((-6.5, 4, "#c9a24a"), (0, -4, "#8a9a6a"), (6.5, 1, "#b5523c")):
+            s.line([(-9.5, y), (9.5, y)], "#3b4249", 3.2)
+            s.line([(-9.5, y), (9.5, y)], "#c3ccd3", 1.7)
+            s.ellipse(x, y, 3.3, 3.3, "#2b2f33")
+            s.ellipse(x, y, 2.4, 2.4, color)
+
+    for name, draw in dict(priorities=priorities, hammer=hammer, sound=sound, mute=mute, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
                            rod=rod, net=net, knife=knife, spear=spear, coat=coat, hide=hide, hunt=lambda s: meat(s, 0, 0, 1.02),
                             fish=lambda s: fish(s, 0, 0, 1.12)).items():
         icon(name, draw)

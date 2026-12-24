@@ -60,6 +60,13 @@ World; Survival; Construction; Population; Society; Economy; Businesses; Technol
 ## Simulação
 Adotar eventos e ticks de frequências diferentes. Renderização pode rodar a 60 FPS, mas sistemas não precisam atualizar no mesmo ritmo. Frequências finais devem ser definidas por testes. Exemplos: visual por frame; movimento próximo várias vezes por segundo; necessidades em intervalos curtos; produção/consumo por período; economia agregada por hora/dia; envelhecimento por evento.
 
+## Decisões dos moradores
+A escolha de trabalho fica no domínio (`Colony.Settlement.cs`), é determinística e testada sem a interface. Cada morador reavalia a cada hora de jogo, em minutos diferentes, para não recalcular todos no mesmo tick. A nota de cada meta soma a falta no estoque, o peso da meta, a prioridade do jogador, a aptidão, quem já está nela e a distância. O motivo principal vai junto com a escolha (`WorkChoice`), entra no save e aparece no painel do grupo.
+
+Os próximos sistemas autônomos seguem o mesmo desenho: poucos fatores que importam no contexto, frequência limitada e motivo registrado. O jogador muda as condições por comandos, sem ordens contínuas da interface.
+
+Crises precisam de causa reproduzível. Cada marco testa um cenário de pressão e também a recuperação.
+
 ## População em escala
 - Agentes detalhados para habitantes próximos ou envolvidos em eventos.
 - Simulação simplificada para habitantes ativos distantes.
