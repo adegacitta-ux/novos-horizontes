@@ -1,0 +1,388 @@
+using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.World;
+
+namespace NovosHorizontes.Domain.Survival;
+
+/// <summary>
+/// Estado da partida e os comandos do jogador. A simulação avança em <see cref="Tick"/>, um minuto por vez,
+/// sem acaso: o mesmo estado com os mesmos comandos dá sempre o mesmo resultado.
+/// </summary>
+public sealed partial class Colony
+{
+    private const int MaxEvents = 100;
+
+    private readonly List<Person> _people = [];
+    private readonly List<ResourceNode> _nodes = [];
+    private readonly List<Building> _buildings = [];
+    private readonly Dictionary<ResourceKind, int> _stock =
+        Enum.GetValues<ResourceKind>().ToDictionary(kind => kind, _ => 0);
+    private readonly List<GameEvent> _events = [];
+    private int _nextBuildingId = 1;
+
+    private Colony(GameRules rules, WorldMap map, string scenarioId, GridPosition camp, GameTime time)
+    {
+        rules.Validate();
+        Rules = rules;
+        Map = map;
+        ScenarioId = scenarioId;
+        Camp = camp;
+        Time = time;
+    }
+
+    public GameRules Rules { get; }
+
+    public WorldMap Map { get; }
+
+    public string ScenarioId { get; }
+
+    /// <summary>Acampamento inicial, onde o grupo guarda recursos.</summary>
+    public GridPosition Camp { get; }
+
+    public GameTime Time { get; private set; }
+
+    public IReadOnlyList<Person> People => _people;
+
+    public IReadOnlyList<ResourceNode> Nodes => _nodes;
+
+    public IReadOnlyList<Building> Buildings => _buildings;
+
+    public IReadOnlyDictionary<ResourceKind, int> Stock => _stock;
+
+    /// <summary>Fatos recentes, do mais antigo ao mais novo.</summary>
+    public IReadOnlyList<GameEvent> Events => _events;
+
+    public Person Founder => _people[0];
+
+    /// <summary>A partida termina com a morte do fundador, até a sucessão existir no Marco 2B.</summary>
+    public bool IsOver => !Founder.IsAlive;
+
+    public bool IsNight => Time.Hour >= Rules.NightStartHour || Time.Hour < Rules.NightEndHour;
+
+    public int StorageCapacity =>
+        Rules.BaseStorage + _buildings.Where(b => b.IsComplete).Sum(b => Rules.Buildings[b.Kind].StorageBonus);
+
+    public static Colony Start(GameRules rules, WorldMap map, Scenario scenario)
+    {
+        var colony = new Colony(
+            rules, map, scenario.Id, scenario.Camp, new GameTime(scenario.StartHour * 60));
+        if (scenario.People.Count == 0)
+        {
+            throw new FormatException("O cenário precisa de ao menos uma pessoa.");
+        }
+
+        if (!Pathfinder.IsWalkable(map, scenario.Camp))
+        {
+            throw new FormatException("O acampamento precisa ficar em terra firme.");
+        }
+
+        foreach (var (resource, amount) in scenario.Stock)
+        {
+            colony._stock[resource] = amount;
+        }
+
+        foreach (var person in scenario.People)
+        {
+            var id = colony._people.Count + 1;
+            colony._people.Add(new Person(id, person.Name, person.Age, id == 1, scenario.Camp));
+        }
+
+        var trees = map.Positions()
+            .Where(p => map.GetTerrain(p) == TerrainType.Forest)
+            .Select(p => new ScenarioNode(NodeKind.Tree, p));
+        foreach (var node in scenario.Nodes.Concat(trees))
+        {
+            if (!map.Contains(node.Position) || colony.NodeAt(node.Position) is not null)
+            {
+                throw new FormatException($"Fonte fora do mapa ou repetida em {node.Position}.");
+            }
+
+            colony._nodes.Add(new ResourceNode(
+                colony._nodes.Count + 1, node.Kind, node.Position, rules.Nodes[node.Kind].Capacity));
+        }
+
+        foreach (var need in Enum.GetValues<NeedKind>().Where(colony.IsNeedActive))
+        {
+            colony.Report(new GameEvent(EventKind.ChallengeStarted, colony.Time.TotalMinutes, Need: need));
+        }
+
+        return colony;
+    }
+
+    public int AgeOf(Person person) => person.StartAge + ((Time.Day - 1) / Rules.DaysPerYear);
+
+    public ResourceNode? NodeAt(GridPosition position) => _nodes.Find(n => n.Position == position);
+
+    public Building? BuildingAt(GridPosition position) => _buildings.Find(b => b.Position == position);
+
+    public bool IsInfinite(ResourceNode node) => Rules.Nodes[node.Kind].Capacity == 0;
+
+    public bool IsEmpty(ResourceNode node) => !IsInfinite(node) && node.Amount == 0;
+
+    /// <summary>Se o desafio já começou. Cada um começa ao amanhecer do seu dia.</summary>
+    public bool IsNeedActive(NeedKind need) =>
+        Rules.Needs[need].StartDay == 1 || Time.TotalMinutes >= StartMinute(need);
+
+    /// <summary>Se o jogador já foi avisado do desafio.</summary>
+    public bool IsNeedKnown(NeedKind need) =>
+        IsNeedActive(need) || Time.TotalMinutes >= NoticeMinute(need);
+
+    public bool IsAvailable(BuildingKind kind) => Time.Day >= Rules.Buildings[kind].AvailableDay;
+
+    /// <summary>As tarefas aparecem junto com os desafios que elas ajudam a resolver.</summary>
+    public bool IsAvailable(Assignment assignment) => assignment switch
+    {
+        Assignment.Food => IsNeedKnown(NeedKind.Food),
+        Assignment.Wood or Assignment.Build => Enum.GetValues<BuildingKind>().Any(IsAvailable),
+        _ => true,
+    };
+
+    /// <summary>Problemas atuais, dos mais graves aos menos graves.</summary>
+    public IReadOnlyList<Alert> GetAlerts()
+    {
+        var alerts = new List<Alert>();
+        var living = _people.Where(p => p.IsAlive).ToList();
+        foreach (var person in living)
+        {
+            foreach (var need in Enum.GetValues<NeedKind>().Where(n => person.GetNeed(n).Value == 0))
+            {
+                alerts.Add(new Alert(AlertKind.PersonInDanger, person.Id, need));
+            }
+        }
+
+        foreach (var need in new[] { NeedKind.Water, NeedKind.Food }.Where(IsNeedActive))
+        {
+            var resource = ResourceFor(need);
+            if (_stock[resource] == 0)
+            {
+                alerts.Add(new Alert(AlertKind.OutOfStock, Need: need, Resource: resource));
+            }
+            else if (_stock[resource] * 2 < DailyConsumption(need) * living.Count)
+            {
+                alerts.Add(new Alert(AlertKind.LowStock, Need: need, Resource: resource, Amount: _stock[resource]));
+            }
+        }
+
+        var missing = living.Count - _buildings.Where(b => b.IsComplete).Sum(b => Rules.Buildings[b.Kind].ShelterCapacity);
+        if (IsNeedKnown(NeedKind.Shelter) && missing > 0)
+        {
+            alerts.Add(new Alert(AlertKind.NotEnoughShelter, Need: NeedKind.Shelter, Amount: missing));
+        }
+
+        foreach (var (resource, amount) in _stock.Where(s => s.Value >= StorageCapacity))
+        {
+            alerts.Add(new Alert(AlertKind.StorageFull, Resource: resource, Amount: amount));
+        }
+
+        return [.. alerts.OrderBy(a => a.IsCritical ? 0 : 1)];
+    }
+
+    /// <summary>Anda na direção informada enquanto ela for mantida; (0, 0) para. Substitui a ordem atual.</summary>
+    public void SteerFounder(int dx, int dy)
+    {
+        _heading = new GridPosition(Math.Sign(dx), Math.Sign(dy));
+        if (_heading != default && !IsOver)
+        {
+            Founder.SetOrder(null);
+        }
+    }
+
+    public CommandResult MoveFounder(GridPosition cell) =>
+        !Pathfinder.IsWalkable(Map, cell)
+            ? CommandResult.Unreachable
+            : GiveFounderOrder(new Order(OrderKind.Move, cell), cell, p => p == cell);
+
+    public CommandResult GatherWithFounder(int nodeId)
+    {
+        if (_nodes.Find(n => n.Id == nodeId) is not { } node)
+        {
+            return CommandResult.InvalidTarget;
+        }
+
+        return IsEmpty(node)
+            ? CommandResult.NothingToDo
+            : GiveFounderOrder(
+                new Order(OrderKind.Gather, TargetId: nodeId), node.Position, p => p.DistanceTo(node.Position) <= 1);
+    }
+
+    public CommandResult DepositWithFounder() =>
+        Founder.Cargo is null
+            ? CommandResult.NothingToDo
+            : GiveFounderOrder(new Order(OrderKind.Deposit), Camp, p => p == Camp);
+
+    /// <summary>Trabalha na obra ou, se for um abrigo pronto, entra nele.</summary>
+    public CommandResult UseBuildingWithFounder(int buildingId)
+    {
+        if (_buildings.Find(b => b.Id == buildingId) is not { } building)
+        {
+            return CommandResult.InvalidTarget;
+        }
+
+        if (!building.IsComplete)
+        {
+            return GiveFounderOrder(
+                new Order(OrderKind.Build, TargetId: buildingId), building.Position,
+                p => p.DistanceTo(building.Position) <= 1);
+        }
+
+        if (Rules.Buildings[building.Kind].ShelterCapacity == 0)
+        {
+            return MoveFounder(building.Position);
+        }
+
+        return FreeBeds(building, Founder) == 0
+            ? CommandResult.ShelterFull
+            : GiveFounderOrder(
+                new Order(OrderKind.Rest, TargetId: buildingId), building.Position, p => p == building.Position);
+    }
+
+    public CommandResult Assign(int personId, Assignment assignment)
+    {
+        if (IsOver)
+        {
+            return CommandResult.GameOver;
+        }
+
+        if (_people.Find(p => p.Id == personId) is not { IsAlive: true, IsFounder: false } person)
+        {
+            return CommandResult.InvalidTarget;
+        }
+
+        if (!IsAvailable(assignment))
+        {
+            return CommandResult.NotAvailableYet;
+        }
+
+        if (person.Assignment != assignment)
+        {
+            person.Assignment = assignment;
+            if (person.Order?.Kind != OrderKind.Rest)
+            {
+                person.SetOrder(null);
+            }
+        }
+
+        return CommandResult.Ok;
+    }
+
+    /// <summary>Verifica se a construção pode ser colocada, sem alterar nada.</summary>
+    public CommandResult CanPlace(BuildingKind kind, GridPosition cell)
+    {
+        if (IsOver)
+        {
+            return CommandResult.GameOver;
+        }
+
+        if (!IsAvailable(kind))
+        {
+            return CommandResult.NotAvailableYet;
+        }
+
+        var free = Map.Contains(cell)
+            && Map.GetTerrain(cell) is TerrainType.Grass or TerrainType.Sand
+            && cell != Camp && NodeAt(cell) is null && BuildingAt(cell) is null;
+        if (!free || Pathfinder.Find(Map, Camp, p => p == cell) is null)
+        {
+            return CommandResult.InvalidPlace;
+        }
+
+        return _stock[ResourceKind.Wood] < Rules.Buildings[kind].WoodCost
+            ? CommandResult.NotEnoughWood
+            : CommandResult.Ok;
+    }
+
+    /// <summary>Paga o custo e abre a obra.</summary>
+    public CommandResult Place(BuildingKind kind, GridPosition cell)
+    {
+        var result = CanPlace(kind, cell);
+        if (result == CommandResult.Ok)
+        {
+            _stock[ResourceKind.Wood] -= Rules.Buildings[kind].WoodCost;
+            _buildings.Add(new Building(_nextBuildingId++, kind, cell));
+        }
+
+        return result;
+    }
+
+    /// <summary>Remove a construção. Obras devolvem o custo inteiro; prontas, só uma parte.</summary>
+    public CommandResult Demolish(int buildingId)
+    {
+        if (IsOver)
+        {
+            return CommandResult.GameOver;
+        }
+
+        if (_buildings.Find(b => b.Id == buildingId) is not { } building)
+        {
+            return CommandResult.InvalidTarget;
+        }
+
+        var cost = Rules.Buildings[building.Kind].WoodCost;
+        var refund = building.IsComplete ? cost * Rules.DemolitionRefundPercent / 100 : cost;
+        _buildings.Remove(building);
+        AddToStock(ResourceKind.Wood, refund);
+        foreach (var person in _people.Where(
+            p => p.Order is { Kind: OrderKind.Build or OrderKind.Rest } order && order.TargetId == buildingId))
+        {
+            person.SetOrder(null);
+        }
+
+        return CommandResult.Ok;
+    }
+
+    private static ResourceKind ResourceFor(NeedKind need) => need switch
+    {
+        NeedKind.Water => ResourceKind.Water,
+        NeedKind.Food => ResourceKind.Food,
+        _ => throw new ArgumentOutOfRangeException(nameof(need), need, "Necessidade sem recurso."),
+    };
+
+    private long StartMinute(NeedKind need) =>
+        ((Rules.Needs[need].StartDay - 1L) * GameTime.MinutesPerDay) + (Rules.NightEndHour * 60);
+
+    /// <summary>O aviso chega ao meio-dia da véspera.</summary>
+    private long NoticeMinute(NeedKind need) =>
+        ((Rules.Needs[need].StartDay - 2L) * GameTime.MinutesPerDay) + (GameTime.MinutesPerDay / 2);
+
+    /// <summary>Unidades que uma pessoa consome por dia.</summary>
+    private double DailyConsumption(NeedKind need) =>
+        (double)Rules.Needs[need].LossPerMinute * GameTime.MinutesPerDay / Rules.Needs[need].RestoredPerUnit;
+
+    private CommandResult GiveFounderOrder(Order order, GridPosition target, Func<GridPosition, bool> isGoal)
+    {
+        if (IsOver)
+        {
+            return CommandResult.GameOver;
+        }
+
+        var start = Founder.StepTarget ?? Founder.Position;
+        if (Pathfinder.Find(Map, start, isGoal) is not { } path)
+        {
+            return CommandResult.Unreachable;
+        }
+
+        Founder.SetOrder(order);
+        if (order.Kind != OrderKind.Gather)
+        {
+            Founder.Path = path;
+            Founder.PathTarget = target;
+        }
+
+        return CommandResult.Ok;
+    }
+
+    private int AddToStock(ResourceKind resource, int amount)
+    {
+        var added = Math.Clamp(StorageCapacity - _stock[resource], 0, amount);
+        _stock[resource] += added;
+        return added;
+    }
+
+    private void Report(GameEvent gameEvent)
+    {
+        _events.Add(gameEvent);
+        if (_events.Count > MaxEvents)
+        {
+            _events.RemoveAt(0);
+        }
+    }
+}

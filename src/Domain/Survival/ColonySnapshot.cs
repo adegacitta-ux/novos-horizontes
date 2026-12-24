@@ -1,0 +1,65 @@
+using NovosHorizontes.Domain.World;
+
+namespace NovosHorizontes.Domain.Survival;
+
+/// <summary>Cópia do estado de uma partida, para salvar e carregar. Regras e mapa vêm dos dados do jogo.</summary>
+public sealed record ColonySnapshot
+{
+    public required string ScenarioId { get; init; }
+
+    public required long Minute { get; init; }
+
+    public required GridPosition Camp { get; init; }
+
+    public required int NextBuildingId { get; init; }
+
+    public required IReadOnlyDictionary<ResourceKind, int> Stock { get; init; }
+
+    public required IReadOnlyList<PersonSnapshot> People { get; init; }
+
+    public required IReadOnlyList<NodeSnapshot> Nodes { get; init; }
+
+    public required IReadOnlyList<BuildingSnapshot> Buildings { get; init; }
+
+    public required IReadOnlyList<GameEvent> Events { get; init; }
+}
+
+public sealed record PersonSnapshot
+{
+    public required int Id { get; init; }
+
+    public required string Name { get; init; }
+
+    public required int StartAge { get; init; }
+
+    public required bool IsFounder { get; init; }
+
+    public required GridPosition Position { get; init; }
+
+    public GridPosition? StepTarget { get; init; }
+
+    public int StepElapsed { get; init; }
+
+    public required IReadOnlyDictionary<NeedKind, Need> Needs { get; init; }
+
+    public required int Health { get; init; }
+
+    public NeedKind? DeathCause { get; init; }
+
+    public Assignment Assignment { get; init; }
+
+    public Order? Order { get; init; }
+
+    public Cargo? Cargo { get; init; }
+
+    public int GatherProgress { get; init; }
+
+    public IReadOnlyList<GridPosition> Path { get; init; } = [];
+
+    public GridPosition? PathTarget { get; init; }
+}
+
+public sealed record NodeSnapshot(int Id, NodeKind Kind, GridPosition Position, int Amount, int RegrowProgress);
+
+public sealed record BuildingSnapshot(
+    int Id, BuildingKind Kind, GridPosition Position, int WorkDone, bool IsComplete);

@@ -1,0 +1,80 @@
+using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.World;
+
+namespace NovosHorizontes.Domain.Survival;
+
+/// <summary>Nível de uma necessidade e há quantos minutos ela está zerada.</summary>
+public readonly record struct Need(int Value, int MinutesEmpty)
+{
+    public static readonly Need Satisfied = new(GameRules.Full, 0);
+}
+
+public readonly record struct Cargo(ResourceKind Resource, int Amount);
+
+/// <summary>Um habitante. Só a <see cref="Colony"/> altera seu estado.</summary>
+public sealed class Person
+{
+    internal Person(int id, string name, int startAge, bool isFounder, GridPosition position)
+    {
+        Id = id;
+        Name = name;
+        StartAge = startAge;
+        IsFounder = isFounder;
+        Position = position;
+        Needs = Enum.GetValues<NeedKind>().ToDictionary(kind => kind, _ => Need.Satisfied);
+    }
+
+    public int Id { get; }
+
+    public string Name { get; }
+
+    /// <summary>Idade em anos no início da partida.</summary>
+    public int StartAge { get; }
+
+    public bool IsFounder { get; }
+
+    public GridPosition Position { get; internal set; }
+
+    /// <summary>Célula vizinha para onde está andando, se houver.</summary>
+    public GridPosition? StepTarget { get; internal set; }
+
+    public int StepElapsed { get; internal set; }
+
+    public int Health { get; internal set; } = GameRules.Full;
+
+    /// <summary>Necessidade que causou a morte; nulo enquanto vivo.</summary>
+    public NeedKind? DeathCause { get; internal set; }
+
+    public bool IsAlive => DeathCause is null;
+
+    public Assignment Assignment { get; internal set; }
+
+    public Order? Order { get; internal set; }
+
+    public Cargo? Cargo { get; internal set; }
+
+    internal Dictionary<NeedKind, Need> Needs { get; }
+
+    /// <summary>Minutos já gastos na unidade que está coletando.</summary>
+    internal int GatherProgress { get; set; }
+
+    internal List<GridPosition> Path { get; set; } = [];
+
+    /// <summary>Destino para o qual <see cref="Path"/> foi calculado.</summary>
+    internal GridPosition? PathTarget { get; set; }
+
+    public Need GetNeed(NeedKind kind) => Needs[kind];
+
+    internal void SetOrder(Order? order)
+    {
+        Order = order;
+        GatherProgress = 0;
+        ClearPath();
+    }
+
+    internal void ClearPath()
+    {
+        Path = [];
+        PathTarget = null;
+    }
+}

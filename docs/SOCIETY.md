@@ -9,6 +9,9 @@ Cada pessoa deve ter ID estável, nome, idade, estado de vida, residência, ocup
 ## Humor, estresse e entretenimento
 Os habitantes têm humor e acumulam estresse. Precisam de entretenimento para reduzi-lo. O jogador deve conseguir ver o que está afetando o humor de cada habitante. Uma versão simples entra no Marco 2 do roadmap; as causas do estresse e os efeitos do humor baixo serão definidos nessa etapa.
 
+## Capacidades e trabalho
+As pessoas têm capacidades diferentes, inclusive de inteligência, e a cidade precisa tanto de trabalho braçal quanto intelectual. Proposta a confirmar: representar isso como aptidões, por exemplo força, raciocínio e habilidade manual, que a educação desenvolve.
+
 ## Relações
 Tipos: familiar, amizade, romance, profissional, parceria e rivalidade. Relações possuem intensidade, histórico e contexto. Eventos sociais devem ser explicáveis e baseados em convivência, compatibilidade, interesses e circunstâncias.
 

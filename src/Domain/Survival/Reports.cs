@@ -1,0 +1,54 @@
+namespace NovosHorizontes.Domain.Survival;
+
+public enum EventKind
+{
+    /// <summary>Um desafio começa no dia seguinte.</summary>
+    ChallengeAnnounced,
+    ChallengeStarted,
+    PersonDied,
+    BuildingCompleted,
+    NodeDepleted,
+}
+
+/// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
+public sealed record GameEvent(
+    EventKind Kind,
+    long Minute,
+    int? PersonId = null,
+    NeedKind? Need = null,
+    BuildingKind? Building = null,
+    NodeKind? Node = null);
+
+public enum AlertKind
+{
+    /// <summary>Uma necessidade de alguém zerou e a saúde está caindo.</summary>
+    PersonInDanger,
+    OutOfStock,
+    LowStock,
+    NotEnoughShelter,
+    StorageFull,
+}
+
+/// <summary>Problema atual, calculado a partir do estado.</summary>
+public sealed record Alert(
+    AlertKind Kind,
+    int? PersonId = null,
+    NeedKind? Need = null,
+    ResourceKind? Resource = null,
+    int Amount = 0)
+{
+    public bool IsCritical => Kind is AlertKind.PersonInDanger or AlertKind.OutOfStock;
+}
+
+public enum CommandResult
+{
+    Ok,
+    GameOver,
+    NotAvailableYet,
+    InvalidPlace,
+    NotEnoughWood,
+    Unreachable,
+    NothingToDo,
+    ShelterFull,
+    InvalidTarget,
+}

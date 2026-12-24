@@ -1,0 +1,111 @@
+using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.World;
+
+namespace NovosHorizontes.Domain.Survival;
+
+public sealed partial class Colony
+{
+    public ColonySnapshot ToSnapshot() => new()
+    {
+        ScenarioId = ScenarioId,
+        Minute = Time.TotalMinutes,
+        Camp = Camp,
+        NextBuildingId = _nextBuildingId,
+        Stock = new Dictionary<ResourceKind, int>(_stock),
+        People =
+        [
+            .. _people.Select(p => new PersonSnapshot
+            {
+                Id = p.Id,
+                Name = p.Name,
+                StartAge = p.StartAge,
+                IsFounder = p.IsFounder,
+                Position = p.Position,
+                StepTarget = p.StepTarget,
+                StepElapsed = p.StepElapsed,
+                Needs = new Dictionary<NeedKind, Need>(p.Needs),
+                Health = p.Health,
+                DeathCause = p.DeathCause,
+                Assignment = p.Assignment,
+                Order = p.Order,
+                Cargo = p.Cargo,
+                GatherProgress = p.GatherProgress,
+                Path = [.. p.Path],
+                PathTarget = p.PathTarget,
+            }),
+        ],
+        Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress))],
+        Buildings =
+        [
+            .. _buildings.Select(b => new BuildingSnapshot(b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete)),
+        ],
+        Events = [.. _events],
+    };
+
+    /// <summary>Recria a partida. Lança <see cref="FormatException"/> se o estado não servir para o mapa.</summary>
+    public static Colony FromSnapshot(GameRules rules, WorldMap map, ColonySnapshot snapshot)
+    {
+        Validate(map, snapshot);
+        var colony = new Colony(rules, map, snapshot.ScenarioId, snapshot.Camp, new GameTime(snapshot.Minute))
+        {
+            _nextBuildingId = snapshot.NextBuildingId,
+        };
+        foreach (var (resource, amount) in snapshot.Stock)
+        {
+            colony._stock[resource] = amount;
+        }
+
+        foreach (var saved in snapshot.People)
+        {
+            var person = new Person(saved.Id, saved.Name, saved.StartAge, saved.IsFounder, saved.Position)
+            {
+                StepTarget = saved.StepTarget,
+                StepElapsed = saved.StepElapsed,
+                Health = saved.Health,
+                DeathCause = saved.DeathCause,
+                Assignment = saved.Assignment,
+                Order = saved.Order,
+                Cargo = saved.Cargo,
+                GatherProgress = saved.GatherProgress,
+                Path = [.. saved.Path],
+                PathTarget = saved.PathTarget,
+            };
+            foreach (var (kind, need) in saved.Needs)
+            {
+                person.Needs[kind] = need;
+            }
+
+            colony._people.Add(person);
+        }
+
+        colony._nodes.AddRange(snapshot.Nodes.Select(
+            n => new ResourceNode(n.Id, n.Kind, n.Position, n.Amount) { RegrowProgress = n.RegrowProgress }));
+        colony._buildings.AddRange(snapshot.Buildings.Select(
+            b => new Building(b.Id, b.Kind, b.Position) { WorkDone = b.WorkDone, IsComplete = b.IsComplete }));
+        colony._events.AddRange(snapshot.Events);
+        return colony;
+    }
+
+    private static void Validate(WorldMap map, ColonySnapshot snapshot)
+    {
+        Require(snapshot.Minute >= 0, "tempo negativo");
+        Require(snapshot.People.Count > 0 && snapshot.People[0].IsFounder, "falta o fundador");
+        Require(snapshot.Stock.Values.All(amount => amount >= 0), "estoque negativo");
+        Require(
+            snapshot.People.Select(p => p.Position).Append(snapshot.Camp)
+                .All(p => Pathfinder.IsWalkable(map, p)),
+            "alguém está fora da terra firme");
+        Require(
+            snapshot.Nodes.Select(n => n.Position).Concat(snapshot.Buildings.Select(b => b.Position))
+                .All(map.Contains),
+            "há algo fora do mapa");
+
+        static void Require(bool condition, string problem)
+        {
+            if (!condition)
+            {
+                throw new FormatException($"Partida salva inválida: {problem}.");
+            }
+        }
+    }
+}

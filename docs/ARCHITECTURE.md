@@ -32,7 +32,11 @@ Antes de mudar versões, confirmar compatibilidade da engine .NET, SDK, export t
 
 - `tests/Scenes`: testes que abrem a cena principal e simulam mouse e teclado.
 
-A simulação fica dentro de `Domain`, sem projeto próprio. Os comandos do jogador também ficam no domínio por enquanto; `Application` só será criada se eles crescerem. `Infrastructure` (salvar, carregar e migrar) será outro projeto em C# puro, criado com o salvamento.
+A simulação fica dentro de `Domain`, sem projeto próprio. Os comandos do jogador também ficam no domínio por enquanto; `Application` só será criada se eles crescerem. `Infrastructure` lê os dados e salva a partida, em outro projeto C# puro.
+
+`Colony` reúne o estado da partida e os comandos do jogador. A simulação avança em `Colony.Tick()`, um minuto de jogo por vez e sem sorteios: o mesmo estado com os mesmos comandos dá o mesmo resultado. A apresentação só lê o estado e chama comandos; `Main` converte tempo real em minutos conforme a velocidade escolhida.
+
+Balanceamento em `data/rules/survival.json`, incluindo o dia em que cada desafio começa. Situação inicial em `data/scenarios/*.json`.
 
 ### Regras do domínio
 - Entidades têm identificadores permanentes.
@@ -62,6 +66,9 @@ Ruas e rotas como grafos. Começar com caminhos simples e A*. Adicionar capacida
 
 ## Persistência
 Salvar versão do formato, semente/configuração do mundo, tempo, IDs e entidades, estoques, edifícios, redes, políticas, pesquisas, relações e eventos pendentes necessários. Criar migrações e backups. O formato é JSON com número de versão, e cada migração tem um teste.
+
+### Formato atual
+Um arquivo JSON em `user://saves/partida.json`, com `version` e `game` (`ColonySnapshot`). A gravação usa um arquivo temporário e guarda o save anterior como `.bak`, lido quando o principal falha. O mapa e as regras vêm dos dados do jogo, não do save. Ao mudar o formato, aumente `SaveFile.CurrentVersion` e converta as versões antigas.
 
 ## Testes
 Unitários para economia, necessidades, produção, políticas e pesquisa; integração para cadeias e infraestrutura; testes de save/load; determinismo; desempenho com mapas e populações crescentes.
