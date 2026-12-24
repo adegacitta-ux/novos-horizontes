@@ -31,6 +31,12 @@ Instituições, leis, políticas públicas, saúde, educação, segurança, sane
 ### F — Relações externas
 Contato com outros assentamentos, importação/exportação, contratos, rotas, acordos científicos, diplomacia e competição.
 
+### Desafios graduais
+Os desafios entram aos poucos na partida, nunca todos no início. O jogo avisa antes de cada um e só então apresenta as ferramentas para enfrentá-lo.
+
+### Tempo
+O jogador controla a velocidade do tempo: pode pausar, jogar na velocidade normal ou acelerar.
+
 ## 5. Sociedade viva
 Os habitantes têm humor e precisam de entretenimento para reduzir o estresse.
 
