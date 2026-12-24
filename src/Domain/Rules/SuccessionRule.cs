@@ -1,0 +1,125 @@
+using NovosHorizontes.Domain.Succession;
+
+namespace NovosHorizontes.Domain.Rules;
+
+/// <summary>Ciclo de vida e sucessão, lidos de <c>data/rules/succession.json</c>. Idades em anos; prazos em dias.</summary>
+public sealed record SuccessionRule
+{
+    /// <summary>Dias de jogo que somam um ano de vida; não muda o ano do calendário.</summary>
+    public required int DaysPerYearOfLife { get; init; }
+
+    public required int YouthFrom { get; init; }
+
+    public required int AdultFrom { get; init; }
+
+    public required int ElderFrom { get; init; }
+
+    public required int MinLifespan { get; init; }
+
+    public required int MaxLifespan { get; init; }
+
+    /// <summary>Dias entre o aviso de que alguém está no fim da vida e a morte.</summary>
+    public required int FarewellDays { get; init; }
+
+    /// <summary>Rendimento no trabalho em cada fase da vida.</summary>
+    public required IReadOnlyDictionary<LifeStage, int> WorkPercent { get; init; }
+
+    public required BirthRule Births { get; init; }
+
+    public required HeredityRule Heredity { get; init; }
+
+    public required AcceptanceRule Acceptance { get; init; }
+
+    /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>
+    public void Validate()
+    {
+        RequireAll(WorkPercent, nameof(WorkPercent));
+        RequireAll(Acceptance.Weights, nameof(Acceptance.Weights));
+        RequireAll(Acceptance.Stress, nameof(Acceptance.Stress));
+        Require(DaysPerYearOfLife > 0, "DaysPerYearOfLife deve ser positivo.");
+        Require(
+            YouthFrom > 0 && YouthFrom < AdultFrom && AdultFrom < ElderFrom && ElderFrom < MinLifespan
+                && MinLifespan <= MaxLifespan,
+            "As fases da vida devem vir em ordem e terminar antes da morte por velhice.");
+        Require(
+            FarewellDays > 0 && FarewellDays <= (MinLifespan - ElderFrom) * DaysPerYearOfLife,
+            "O aviso do fim da vida deve caber na velhice.");
+        Require(
+            Births.MaxParentAge >= AdultFrom && Births is { MaxChildren: > 0, CoupleDays: >= 0, DaysBetween: > 0 }
+                && Births.ChancePercent is > 0 and <= 100,
+            "As regras de nascimento não permitem filhos.");
+        Require(
+            Heredity.MaxDeviation >= 0 && Heredity.MinAptitude < Heredity.MaxAptitude,
+            "Os limites das aptidões estão trocados.");
+        Require(Acceptance.DoubtBelow < Acceptance.SupportFrom, "DoubtBelow deve ser menor do que SupportFrom.");
+    }
+
+    private static void RequireAll<TKey, TValue>(IReadOnlyDictionary<TKey, TValue> values, string name)
+        where TKey : struct, Enum
+    {
+        foreach (var key in Enum.GetValues<TKey>())
+        {
+            Require(values.ContainsKey(key), $"{name}: falta {key}.");
+        }
+    }
+
+    private static void Require(bool condition, string message)
+    {
+        if (!condition)
+        {
+            throw new FormatException($"Regras de sucessão inválidas. {message}");
+        }
+    }
+}
+
+public sealed record BirthRule
+{
+    public required int MaxParentAge { get; init; }
+
+    public required int MaxChildren { get; init; }
+
+    /// <summary>Dias juntos antes do primeiro filho.</summary>
+    public required int CoupleDays { get; init; }
+
+    public required int DaysBetween { get; init; }
+
+    /// <summary>Chance em cada dia em que nada impede.</summary>
+    public required int ChancePercent { get; init; }
+}
+
+/// <summary>Aptidões dos filhos, em pontos percentuais.</summary>
+public sealed record HeredityRule
+{
+    /// <summary>Até quanto o filho foge da média dos pais.</summary>
+    public required int MaxDeviation { get; init; }
+
+    /// <summary>Quanto o talento próprio soma a uma das aptidões.</summary>
+    public required int Gift { get; init; }
+
+    public required int MinAptitude { get; init; }
+
+    public required int MaxAptitude { get; init; }
+}
+
+/// <summary>Como os moradores recebem quem assume.</summary>
+public sealed record AcceptanceRule
+{
+    /// <summary>Afinidade, boa ou ruim, que pesa na opinião.</summary>
+    public required int NoticesAffinity { get; init; }
+
+    /// <summary>Melhor aptidão, com a prática, que faz alguém parecer capaz.</summary>
+    public required int CapableFrom { get; init; }
+
+    public required int InexperiencedBelow { get; init; }
+
+    public required int SupportFrom { get; init; }
+
+    /// <summary>Quem soma isto ou menos desconfia.</summary>
+    public required int DoubtBelow { get; init; }
+
+    /// <summary>Peso de cada causa; os negativos afastam.</summary>
+    public required IReadOnlyDictionary<AcceptanceCause, int> Weights { get; init; }
+
+    /// <summary>O que cada reação soma ao estresse, no começo; a lembrança perde força com os dias.</summary>
+    public required IReadOnlyDictionary<AcceptanceLevel, int> Stress { get; init; }
+}

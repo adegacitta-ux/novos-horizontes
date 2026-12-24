@@ -1,0 +1,92 @@
+using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.Survival;
+
+namespace NovosHorizontes.Domain.Succession;
+
+/// <summary>O que impede um casal de ter um filho agora; a interface diz ao jogador o que falta.</summary>
+public enum BirthObstacle
+{
+    None,
+    TooYoung,
+    TooOld,
+    EnoughChildren,
+
+    /// <summary>O casal é recente ou o último filho acabou de nascer.</summary>
+    TooSoon,
+    NoHome,
+    LittleFood,
+}
+
+/// <summary>Situação de um casal em um dia.</summary>
+public sealed record CoupleStatus(
+    int FirstId, int SecondId, int FirstAge, int SecondAge, int CoupleSinceDay, int Children, int? LastBirthDay,
+    bool HasHome, bool HasFood);
+
+/// <summary>Nascimentos e o que os filhos herdam.</summary>
+public sealed class Offspring(SuccessionRule rule, int seed)
+{
+    private const int BirthRoll = 7200;
+    private const int DeviationRoll = 7300;
+    private const int GiftRoll = 7400;
+
+    /// <summary>O primeiro impedimento, dos que não têm mais jeito aos que o jogador pode resolver.</summary>
+    public BirthObstacle ObstacleFor(CoupleStatus couple, int day)
+    {
+        if (Math.Max(couple.FirstAge, couple.SecondAge) > rule.Births.MaxParentAge)
+        {
+            return BirthObstacle.TooOld;
+        }
+
+        if (couple.Children >= rule.Births.MaxChildren)
+        {
+            return BirthObstacle.EnoughChildren;
+        }
+
+        if (Math.Min(couple.FirstAge, couple.SecondAge) < rule.AdultFrom)
+        {
+            return BirthObstacle.TooYoung;
+        }
+
+        if (!couple.HasHome)
+        {
+            return BirthObstacle.NoHome;
+        }
+
+        if (!couple.HasFood)
+        {
+            return BirthObstacle.LittleFood;
+        }
+
+        return day - couple.CoupleSinceDay < rule.Births.CoupleDays
+            || (couple.LastBirthDay is { } last && day - last < rule.Births.DaysBetween)
+            ? BirthObstacle.TooSoon
+            : BirthObstacle.None;
+    }
+
+    /// <summary>Se nasce um filho do casal neste dia; deve ser perguntado uma vez por dia.</summary>
+    public bool IsBornOn(CoupleStatus couple, int day) =>
+        ObstacleFor(couple, day) == BirthObstacle.None
+        && SeededRoll.Next(
+            seed, day, BirthRoll + (Math.Min(couple.FirstId, couple.SecondId) * 1009) + Math.Max(couple.FirstId, couple.SecondId), 100)
+            < rule.Births.ChancePercent;
+
+    /// <summary>
+    /// Aptidões de nascença do filho: a média dos pais, um desvio em cada uma e um talento próprio. A prática dos pais
+    /// não passa adiante.
+    /// </summary>
+    public IReadOnlyDictionary<SkillKind, int> AptitudesFor(
+        int childId, IReadOnlyDictionary<SkillKind, int> one, IReadOnlyDictionary<SkillKind, int> other)
+    {
+        var skills = Enum.GetValues<SkillKind>();
+        var gift = skills[SeededRoll.Next(seed, childId, GiftRoll, skills.Length)];
+        var spread = rule.Heredity.MaxDeviation;
+        return skills.ToDictionary(skill => skill, skill =>
+        {
+            var average = (one.GetValueOrDefault(skill) + other.GetValueOrDefault(skill)) / 2;
+            var deviation = SeededRoll.Next(seed, childId, DeviationRoll + (int)skill, (2 * spread) + 1) - spread;
+            return Math.Clamp(
+                average + deviation + (skill == gift ? rule.Heredity.Gift : 0),
+                rule.Heredity.MinAptitude, rule.Heredity.MaxAptitude);
+        });
+    }
+}

@@ -6,6 +6,8 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-24 | As pessoas envelhecem um ano por estação de três dias; o ano do calendário continua com doze dias. Entra com a sucessão, no Marco 2B | Escolha do Ronan: ver os filhos crescerem sem esperas longas |
+| 2026-12-24 | Se o fundador morrer sem filho adulto, alguém do grupo assume, com perda de confiança, e um filho menor pode assumir ao crescer. Substitui, no Marco 2B, o fim da partida com a morte do fundador | Escolha do Ronan: o erro custa caro, mas dá para se recuperar |
 | 2026-12-24 | Os visitantes chegam a partir do dia 16, de barco, um ou dois por vez, e ficam dois dias. Quem gosta do lugar pede para morar, e o jogador decide | Aprovado pelo Ronan (visitantes antes de moradores); os números são provisórios |
 | 2026-12-24 | O grupo vai até 12 pessoas nesta etapa | A comida da ilha já fica no limite; galinhas e porcos vêm na 0.14 |
 | 2026-12-24 | Um morador infeliz por muito tempo avisa, depois decide partir e vai no próximo barco. Se melhorar antes, desiste; o parceiro pode ir junto | A perda é grave, mas nunca sem aviso nem sem saída |

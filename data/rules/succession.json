@@ -1,0 +1,21 @@
+{
+  // Marco 2B, ainda sem ligação com a partida. Idades em anos de vida; prazos em dias de jogo.
+  // Cada estação de três dias soma um ano de vida; o ano do calendário continua com doze dias.
+  "daysPerYearOfLife": 3,
+  "youthFrom": 12, "adultFrom": 18, "elderFrom": 60,
+  // A velhice dura até uma idade sorteada para cada pessoa. O aviso chega farewellDays antes.
+  "minLifespan": 62, "maxLifespan": 74, "farewellDays": 3,
+  "workPercent": { "Child": 0, "Youth": 50, "Adult": 100, "Elder": 75 },
+  "births": { "maxParentAge": 45, "maxChildren": 3, "coupleDays": 3, "daysBetween": 6, "chancePercent": 20 },
+  // Aptidão do filho: média dos pais, um desvio para mais ou para menos e um talento só dele.
+  "heredity": { "maxDeviation": 10, "gift": 10, "minAptitude": -20, "maxAptitude": 30 },
+  // Quem soma supportFrom ou mais apoia; doubtBelow ou menos desconfia; os outros aceitam.
+  "acceptance": {
+    "noticesAffinity": 3000, "capableFrom": 15, "inexperiencedBelow": 22, "supportFrom": 2, "doubtBelow": -2,
+    "weights": {
+      "LikesHeir": 3, "DislikesHeir": -3, "LikedLeader": 1, "DislikedLeader": -1, "Capable": 1, "Inexperienced": -1,
+      "Prepared": 1, "SuddenLoss": -1, "NotFamily": -2, "PassedOver": -3
+    },
+    "stress": { "Supports": -800, "Accepts": 0, "Doubts": 1500 }
+  }
+}
