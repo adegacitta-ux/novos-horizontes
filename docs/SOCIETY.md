@@ -6,11 +6,17 @@ Criar uma sociedade simulada em que pessoas tenham trajetórias próprias, estab
 ## Indivíduos
 Cada pessoa deve ter ID estável, nome, idade, estado de vida, residência, ocupação, habilidades, educação, saúde, necessidades e histórico. Personalidade começa com poucos traços úteis, não dezenas de atributos sem impacto.
 
+## Humor, estresse e entretenimento
+Os habitantes têm humor e acumulam estresse. Precisam de entretenimento para reduzi-lo. O jogador deve conseguir ver o que está afetando o humor de cada habitante. Uma versão simples entra no Marco 2 do roadmap; as causas do estresse e os efeitos do humor baixo serão definidos nessa etapa.
+
 ## Relações
 Tipos: familiar, amizade, romance, profissional, parceria e rivalidade. Relações possuem intensidade, histórico e contexto. Eventos sociais devem ser explicáveis e baseados em convivência, compatibilidade, interesses e circunstâncias.
 
 ## Famílias
 Famílias agrupam parentes e podem ter residência, patrimônio e identidade. Casais podem formar unidades familiares; filhos crescem; adultos podem formar novos núcleos.
+
+## Crescimento da população
+A população cresce por nascimentos ou pela chegada de novos moradores, e diminui por mortes ou por pessoas que vão embora. Chegadas e partidas entram no Marco 2 do roadmap; nascimentos começam com a família do fundador, no Marco 2B, e se estendem a toda a população no Marco 6.
 
 ## Gerações e herança
 Envelhecimento e ciclo de vida consistentes. Herança considera regras legais, propriedade e sucessão. Empresas sobrevivem à morte de fundadores e podem mudar de controle.
@@ -21,5 +27,15 @@ Empresa é entidade separada dos proprietários. Participações societárias ex
 ## Autonomia
 Habitantes tomam decisões dentro de objetivos e restrições. Registrar fatores principais: renda, necessidade, oportunidade, relação e política local.
 
+## Ideias a explorar
+Exemplos de direção, não requisitos fechados:
+- **Pessoas:** história própria, preferências, condição financeira e objetivos pessoais.
+- **Famílias:** necessidades próprias, mudança de bairro, árvore genealógica e história ao longo das gerações.
+- **Dinastias:** patrimônio, empresas, reputação, influência econômica e política, casamentos entre famílias e disputas de sucessão.
+- **Papel do jogador:** o mundo age sozinho; ele influencia por políticas, incentivos, oportunidades e decisões econômicas, sem controlar cada relação ou empresa.
+- **História emergente:** o passado do mundo nasce das interações, e o jogador pode perder o poder que construiu.
+
 ## MVP
-Implementar apenas identidade/idade simplificadas, necessidades básicas, profissão/atribuição de trabalho, grupos domésticos mínimos quando necessários e crescimento populacional controlado. Romance, descendentes, genealogia profunda, herança e dinastias ficam para fases posteriores.
+Implementar apenas identidade/idade simplificadas, necessidades básicas, humor simples, profissão/atribuição de trabalho, grupos domésticos mínimos quando necessários e crescimento populacional controlado. Romance, descendentes, genealogia profunda, herança e dinastias ficam para fases posteriores.
+
+Exceção: a família do fundador ganha uma sucessão simples no Marco 2B do roadmap, logo após o assentamento funcional.

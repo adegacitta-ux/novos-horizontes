@@ -9,6 +9,9 @@ Um simulador 2D isométrico de sobrevivência, colonização e civilização. O 
 ## 3. Ponto de partida
 O jogador chega a um território novo com um pequeno grupo de sobreviventes. Não há cidade funcional nem infraestrutura estabelecida. Existem recursos naturais, terreno, clima, fauna e locais para exploração. Época, contexto narrativo e cenário exato permanecem decisões abertas.
 
+### Controle do fundador e sucessão
+O jogador controla diretamente o fundador: move-o pela ilha e, com ele, coleta, constrói e orienta o grupo. O fundador envelhece e morre; a família dá sequência à gestão da cidade, e o jogador passa a controlar um herdeiro. A idade existe desde o Marco 1; a morte por velhice e a sucessão entram no Marco 2B do roadmap.
+
 ## 4. Progressão macro
 ### A — Sobrevivência
 Encontrar água e alimento; construir abrigo e armazenagem; coletar recursos; gerir saúde, cansaço e riscos ambientais.
@@ -28,7 +31,15 @@ Instituições, leis, políticas públicas, saúde, educação, segurança, sane
 ### F — Relações externas
 Contato com outros assentamentos, importação/exportação, contratos, rotas, acordos científicos, diplomacia e competição.
 
+### Desafios graduais
+Os desafios entram aos poucos na partida, nunca todos no início. O jogo avisa antes de cada um e só então apresenta as ferramentas para enfrentá-lo.
+
+### Tempo
+O jogador controla a velocidade do tempo: pode pausar, jogar na velocidade normal ou acelerar.
+
 ## 5. Sociedade viva
+Os habitantes têm humor e precisam de entretenimento para reduzir o estresse.
+
 Indivíduos podem ter ID persistente, nome, idade, ciclo de vida, necessidades, saúde, condição material, habilidades, educação, profissão, personalidade simplificada, relações, residência, emprego e histórico.
 
 ### Relacionamentos
@@ -41,6 +52,8 @@ Famílias crescem, mudam de residência, transmitem patrimônio e mantêm empres
 Usar atualização por eventos, períodos e níveis de detalhe. Pessoas próximas ou relevantes podem ter maior detalhe; grupos distantes podem ser agregados.
 
 ## 6. Empresas e economia
+Empresas surgem das necessidades da cidade: famílias se dedicam a atender uma demanda, como madeira, e desenvolvem seu comércio e sua indústria.
+
 Empresas têm proprietários, sócios, trabalhadores, instalações, estoque, receitas, custos, dívidas e reputação. No jogo completo: fundação, investimento, sociedade, expansão, aquisição, fusão, falência, recuperação, sucessão e concorrência. Separar empresa de seus proprietários para permitir continuidade e mudança de controle.
 
 ## 7. Ciência e tecnologia
@@ -60,6 +73,8 @@ Captação e armazenamento de água; distribuição; drenagem e coleta de efluen
 Outras áreas: agricultura, energia, materiais, construção, medicina, transporte, comunicação, indústria e ambiente.
 
 ## 8. Governo e políticas
+Os impostos surgem quando a sociedade cresce e precisa pagar educação, saneamento básico e saúde.
+
 Políticas tributárias, comerciais, educacionais, sanitárias, habitacionais, trabalhistas, ambientais e de segurança terão custos, efeitos e reações. Não existe opção universalmente perfeita: resultados dependem do contexto.
 
 ## 9. Diplomacia
@@ -68,8 +83,11 @@ Outras cidades possuem recursos, necessidades, capacidade produtiva, população
 ## 10. Ambiente
 Recursos renováveis e não renováveis, água, fertilidade, biodiversidade, clima, poluição e recuperação ambiental. Exploração excessiva tem consequências; tecnologias e políticas podem reduzir impactos.
 
+### Clima, estações e noite
+O clima e o ciclo de dia e noite afetam a sobrevivência. O grupo precisa se proteger da chuva e do inverno. As estações mudam a oferta: em algumas há poucas frutas e menos peixes. À noite, animais podem ameaçar o grupo no início da partida. Com a sociedade formada eles já não atacam, mas a cidade precisa pensar em como controlar as ameaças.
+
 ## 11. Interface
 Painéis de população/famílias, produção/estoques, economia/empresas, saúde/saneamento, educação/pesquisa, infraestrutura/serviços, políticas/orçamento e comércio/diplomacia. Métricas devem explicar origem e tendência; alertas indicam causa, gravidade e respostas possíveis.
 
 ## 12. Questões abertas
-Época inicial; estilo artístico final; controle direto do fundador; mapas procedurais ou manuais; combate; modo campanha ou sandbox; classificação etária e tom.
+Época inicial; estilo artístico final; regras da sucessão (escolha do herdeiro, falta de herdeiro, morte precoce do fundador); mapas procedurais ou manuais; combate; modo campanha ou sandbox; classificação etária e tom.

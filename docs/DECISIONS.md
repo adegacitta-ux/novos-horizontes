@@ -6,6 +6,10 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-24 | Clima, estações, pesca e animais à noite entram no Marco 1B, logo após o protótipo de sobrevivência | Escolha do Ronan pelo tema; etapa própria para os desafios entrarem aos poucos |
+| 2026-12-24 | Desafios entram aos poucos na partida, com aviso | Escolha do Ronan |
+| 2026-12-24 | O jogador controla a velocidade do tempo | Escolha do Ronan |
+| 2026-12-24 | A população muda por nascimentos, chegadas, partidas e mortes | Escolha do Ronan |
 | 2026-12-24 | Pull requests podem ser mesclados sem revisão do Ronan, com os testes aprovados | Escolha do Ronan |
 | 2026-12-24 | A primeira versão jogável reúne os Marcos 1 e 2; o Marco 1 sozinho é um protótipo | README, CLAUDE.md e roadmap divergiam |
 | 2026-12-24 | A simulação fica dentro de `src/Domain` | Um só projeto em C# puro; os documentos divergiam |

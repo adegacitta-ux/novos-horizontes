@@ -3,30 +3,46 @@
 ## Regra
 Roadmap orientado a marcos verificáveis. Estimar datas apenas quando equipe, disponibilidade e experiência forem conhecidas.
 
+## Regra dos desafios
+Em todos os marcos, cada novo sistema entra aos poucos na partida, com aviso ao jogador. Os sistemas são desenvolvidos de forma independente, mas precisam afetar uns aos outros.
+
 ## Marco 0 — Pré-produção técnica
 Confirmar plataforma e Godot .NET; criar repositório/estrutura; convenções e testes; cena vazia e build; protótipo de grid/isométrico e câmera.
 **Pronto quando:** projeto compila, abre, versiona e roda no PC de referência.
 
 ## Marco 1 — Protótipo de sobrevivência
-Mapa pequeno; recursos coletáveis; estoque; necessidades de comida/água/abrigo; construção/demolição básica; relógio; save/load.
+Fundador controlado diretamente pelo jogador, com idade registrada; mapa pequeno; recursos coletáveis; estoque; necessidades de comida/água/abrigo; construção/demolição básica; relógio; save/load.
 **Pronto quando:** grupo inicial sobrevive por vários ciclos e o jogador entende causas de falha.
 
+## Marco 1B — Clima, estações e perigos da noite
+Chuva e proteção contra ela; estações, com inverno mais frio, menos frutas e menos peixes; pesca; animais que ameaçam o grupo à noite. Cada elemento entra aos poucos, com aviso.
+**Pronto quando:** o grupo atravessa um ano inteiro se preparando para o inverno, e o jogador entende o efeito de cada estação.
+
 ## Marco 2 — Assentamento funcional
-Atribuição de trabalho; produção/consumo; moradias; população simplificada; caminhos/logística; alertas e indicadores.
+Atribuição de trabalho; produção/consumo; moradias; população simplificada; humor e estresse simples, com uma primeira opção de entretenimento; chegada e partida de moradores; caminhos/logística; alertas e indicadores. Com a sociedade formada, os animais deixam de atacar, mas a cidade precisa de formas de controlar as ameaças, ainda a definir.
 **Pronto quando:** assentamento produz recursos essenciais e cresce de forma controlável.
 
+## Marco 2B — Sucessão do fundador
+Versão simples, antecipada do Marco 6: o fundador forma família, envelhece e morre; o jogador passa a controlar um herdeiro, que continua a gestão da cidade.
+**Pronto quando:** o jogador atravessa uma troca de geração, inclusive com save/load, sem perder o assentamento.
+
+Fora deste marco: romance, herança de bens, genealogia profunda e dinastias completas.
+
 ## Marco 3 — Sociedade e economia
-Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local.
+Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias. O entretenimento também pode virar atividade comercial.
 **Pronto quando:** trabalho, produção e consumo formam ciclo coerente.
 
 ## Marco 4 — Infraestrutura e tecnologia
-Problemas de água/saneamento; pesquisa; formação profissional; construção/manutenção; efeitos sobre saúde e produtividade.
+Problemas de água/saneamento; pesquisa; formação profissional e atração de especialistas; construção/manutenção; efeitos sobre saúde e produtividade.
 **Pronto quando:** pesquisa resolve problema observável e tem custos recorrentes.
 
 ## Marco 5 — Cidade e governo
-Serviços públicos, impostos, orçamento, políticas, indicadores sociais, eventos e crises.
+Serviços públicos, impostos, orçamento, políticas, indicadores sociais, eventos e crises. Os impostos surgem quando a sociedade precisa pagar educação, saneamento básico e saúde.
+
+O saneamento inicial do Marco 4 é pago com trabalho e recursos da comunidade; a partir deste marco, os impostos passam a mantê-lo e ampliá-lo.
 
 ## Marco 6 — Famílias e gerações
+Aprofunda a sucessão simples do Marco 2B para toda a população.
 Relacionamentos, casais, descendentes, envelhecimento, herança, sucessão, dinastias e empresas familiares.
 
 ## Marco 7 — Mundo externo
