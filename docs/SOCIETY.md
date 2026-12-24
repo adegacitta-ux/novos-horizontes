@@ -23,3 +23,5 @@ Habitantes tomam decisões dentro de objetivos e restrições. Registrar fatores
 
 ## MVP
 Implementar apenas identidade/idade simplificadas, necessidades básicas, profissão/atribuição de trabalho, grupos domésticos mínimos quando necessários e crescimento populacional controlado. Romance, descendentes, genealogia profunda, herança e dinastias ficam para fases posteriores.
+
+Exceção: a família do fundador ganha uma sucessão simples no Marco 2B do roadmap, logo após o assentamento funcional.

@@ -8,12 +8,18 @@ Confirmar plataforma e Godot .NET; criar repositório/estrutura; convenções e 
 **Pronto quando:** projeto compila, abre, versiona e roda no PC de referência.
 
 ## Marco 1 — Protótipo de sobrevivência
-Mapa pequeno; recursos coletáveis; estoque; necessidades de comida/água/abrigo; construção/demolição básica; relógio; save/load.
+Fundador controlado diretamente pelo jogador, com idade registrada; mapa pequeno; recursos coletáveis; estoque; necessidades de comida/água/abrigo; construção/demolição básica; relógio; save/load.
 **Pronto quando:** grupo inicial sobrevive por vários ciclos e o jogador entende causas de falha.
 
 ## Marco 2 — Assentamento funcional
 Atribuição de trabalho; produção/consumo; moradias; população simplificada; caminhos/logística; alertas e indicadores.
 **Pronto quando:** assentamento produz recursos essenciais e cresce de forma controlável.
+
+## Marco 2B — Sucessão do fundador
+Versão simples, antecipada do Marco 6: o fundador forma família, envelhece e morre; o jogador passa a controlar um herdeiro, que continua a gestão da cidade.
+**Pronto quando:** o jogador atravessa uma troca de geração, inclusive com save/load, sem perder o assentamento.
+
+Fora deste marco: romance, herança de bens, genealogia profunda e dinastias completas.
 
 ## Marco 3 — Sociedade e economia
 Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local.
@@ -27,6 +33,7 @@ Problemas de água/saneamento; pesquisa; formação profissional; construção/m
 Serviços públicos, impostos, orçamento, políticas, indicadores sociais, eventos e crises.
 
 ## Marco 6 — Famílias e gerações
+Aprofunda a sucessão simples do Marco 2B para toda a população.
 Relacionamentos, casais, descendentes, envelhecimento, herança, sucessão, dinastias e empresas familiares.
 
 ## Marco 7 — Mundo externo

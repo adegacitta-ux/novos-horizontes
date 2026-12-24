@@ -27,4 +27,4 @@ Escolas e centros de formação aumentam habilidades. Universidades e laboratór
 Tecnologias circulam por comércio, acordos, migração de profissionais, pesquisa conjunta ou imitação.
 
 ## MVP
-Implementar uma única cadeia simples, como captação e distribuição de água, para validar pesquisa → produção → construção → manutenção.
+Entra no Marco 4 do roadmap, fora da primeira versão jogável. Implementar uma única cadeia simples, como captação e distribuição de água, para validar pesquisa → produção → construção → manutenção.
