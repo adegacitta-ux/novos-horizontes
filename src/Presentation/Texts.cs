@@ -42,6 +42,7 @@ public static class Texts
         ResourceKind.Water => "Água",
         ResourceKind.Food => "Comida",
         ResourceKind.Wood => "Madeira",
+        ResourceKind.Stone => "Pedra",
         _ => resource.ToString(),
     };
 
@@ -58,6 +59,8 @@ public static class Texts
         NodeKind.FreshWater => "Água doce",
         NodeKind.BerryBush => "Arbusto de frutas",
         NodeKind.Tree => "Árvore",
+        NodeKind.Boulder => "Pedras",
+        NodeKind.FishSpot => "Cardume",
         _ => node.ToString(),
     };
 
@@ -65,6 +68,7 @@ public static class Texts
     {
         BuildingKind.Tent => "Barraca",
         BuildingKind.Storehouse => "Armazém",
+        BuildingKind.Workbench => "Bancada",
         _ => building.ToString(),
     };
 
@@ -75,8 +79,37 @@ public static class Texts
         Assignment.Food => "Comida",
         Assignment.Wood => "Madeira",
         Assignment.Build => "Construir",
+        Assignment.Stone => "Pedra",
+        Assignment.Fish => "Pescar",
         _ => assignment.ToString(),
     };
+
+    public static string Name(ToolKind tool) => tool switch
+    {
+        ToolKind.Axe => "Machado",
+        ToolKind.Hammer => "Martelo",
+        ToolKind.Bucket => "Balde",
+        ToolKind.Basket => "Cesto",
+        ToolKind.FishingRod => "Vara de pesca",
+        ToolKind.Net => "Rede de pesca",
+        _ => tool.ToString(),
+    };
+
+    /// <summary>Para que serve a ferramenta.</summary>
+    public static string Use(ToolKind tool) => tool switch
+    {
+        ToolKind.Axe => "Corta madeira duas vezes mais rápido, com menos cansaço.",
+        ToolKind.Hammer => "Constrói duas vezes mais rápido, com menos cansaço.",
+        ToolKind.Bucket => "Busca água duas vezes mais rápido, com menos cansaço.",
+        ToolKind.Basket => "Colhe frutas duas vezes mais rápido, com menos cansaço.",
+        ToolKind.FishingRod => "Permite pescar na beira do mar.",
+        ToolKind.Net => "Pesca duas vezes mais rápido do que a vara, mas cansa mais.",
+        _ => "",
+    };
+
+    /// <summary>Custo como "2 madeira, 3 pedra".</summary>
+    public static string Cost(int wood, int stone) =>
+        string.Join(", ", new[] { (wood, "madeira"), (stone, "pedra") }.Where(c => c.Item1 > 0).Select(c => $"{c.Item1} {c.Item2}"));
 
     public static string Name(Season season) => season switch
     {
@@ -108,14 +141,31 @@ public static class Texts
         var activity = person.Order?.Kind switch
         {
             OrderKind.Move => "Andando",
-            OrderKind.Gather => person.Order.ForHome ? "Buscando madeira para a barraca" : "Coletando",
+            OrderKind.Gather => person.Order.ForHome ? "Buscando madeira para a barraca" : Gathering(colony, person),
             OrderKind.Deposit => "Levando ao estoque",
             OrderKind.Build => person.Order.ForHome ? "Montando a própria barraca" : "Construindo",
+            OrderKind.Craft => colony.CraftJobs.FirstOrDefault(j => j.Id == person.Order.TargetId) is { } job
+                ? $"Fabricando: {Name(job.Kind).ToLowerInvariant()}"
+                : "Fabricando",
             OrderKind.Rest => person.StepTarget is not null ? "Indo para a barraca"
                 : colony.IsNight ? "Dormindo na barraca" : "Se aquecendo na barraca",
             _ => person.StepTarget is not null ? "Andando" : Idle(colony, person),
         };
         return activity + cargo;
+    }
+
+    private static string Gathering(Colony colony, Person person)
+    {
+        var action = colony.Nodes.FirstOrDefault(n => n.Id == person.Order!.TargetId)?.Kind switch
+        {
+            NodeKind.FreshWater => "Buscando água",
+            NodeKind.BerryBush => "Colhendo frutas",
+            NodeKind.Tree => "Cortando madeira",
+            NodeKind.Boulder => "Quebrando pedra",
+            NodeKind.FishSpot => "Pescando",
+            _ => "Coletando",
+        };
+        return colony.ToolOf(person) is { } tool ? $"{action} com {Name(tool.Kind).ToLowerInvariant()}" : action;
     }
 
     public static string Describe(Alert alert, Colony colony) => alert.Kind switch
@@ -126,6 +176,7 @@ public static class Texts
         AlertKind.NotEnoughShelter => alert.Amount == 1
             ? "1 pessoa ainda sem barraca"
             : $"{alert.Amount} pessoas ainda sem barraca",
+        AlertKind.ToolWorn => $"Quase quebrando: {Name(alert.Tool!.Value).ToLowerInvariant()}. Faça outra em Ferramentas",
         AlertKind.StorageFull => $"Estoque cheio: {Name(alert.Resource!.Value).ToLowerInvariant()}" +
             (colony.IsAvailable(BuildingKind.Storehouse) && colony.Buildings.All(b => b.Kind != BuildingKind.Storehouse)
                 ? ". Construa o armazém"
@@ -160,7 +211,7 @@ public static class Texts
         {
             Season.Summer => "Chegou o verão: chove menos, e as noites são mais amenas.",
             Season.Autumn => "Chegou o outono: as frutas crescem devagar. O inverno vem depois, então encha o armazém de comida.",
-            Season.Winter => "Chegou o inverno: nenhuma fruta cresce, e o frio e a fome dobram.",
+            Season.Winter => "Chegou o inverno: nenhuma fruta cresce, há menos peixe, e o frio e a fome dobram.",
             _ => "Chegou a primavera: a neve derrete, e as frutas voltam a crescer.",
         },
         EventKind.RainStarted => gameEvent.Season == Season.Winter
@@ -170,6 +221,13 @@ public static class Texts
         EventKind.FirstBreak =>
             $"{NameOf(colony, gameEvent.PersonId)} cansou e parou para descansar. O trabalho gasta o fôlego. " +
             "Uma pausa recupera um pouco, e uma noite de sono recupera tudo.",
+        EventKind.CraftingLearned =>
+            "O grupo aprendeu a fazer ferramentas de madeira e pedra. O machado do barco está velho: junte pedra e " +
+            "abra o botão Ferramentas.",
+        EventKind.ToolCrafted => $"Ferramenta pronta: {Name(gameEvent.Tool!.Value).ToLowerInvariant()}. {Use(gameEvent.Tool.Value)}",
+        EventKind.ToolBroke =>
+            $"Quebrou na mão de {NameOf(colony, gameEvent.PersonId)}: {Name(gameEvent.Tool!.Value).ToLowerInvariant()}. " +
+            (colony.IsCraftingKnown ? "Faça outra no botão Ferramentas." : "Sem ela, o trabalho fica mais lento e cansativo."),
         EventKind.NodeDepleted => $"Esgotado por enquanto: {Name(gameEvent.Node!.Value).ToLowerInvariant()}.",
         _ => gameEvent.Kind.ToString(),
     };
@@ -208,7 +266,36 @@ public static class Texts
             "Ele está com frio. Clique na sua barraca para ele entrar e se aquecer."),
         ObjectiveKind.StoreFoodForWinter => (
             $"Guarde comida para o inverno: {objective.Progress} de {objective.Target}",
-            "No inverno nenhuma fruta cresce. Escolha a tarefa Comida para mais de uma pessoa enquanto é outono."),
+            "No inverno nenhuma fruta cresce. Escolha a tarefa Comida para mais de uma pessoa enquanto é outono. " +
+            "Pescar também ajuda."),
+        ObjectiveKind.GetStone => (
+            $"Junte pedra para uma ferramenta: {objective.Progress} de {objective.Target}",
+            "Clique em uma pedra na beira das rochas, ou escolha a tarefa Pedra para alguém."),
+        ObjectiveKind.CraftAxe => (
+            "Faça um machado novo",
+            "Abra o botão Ferramentas, embaixo, e escolha Machado. Com ele a madeira rende o dobro."),
+        ObjectiveKind.FinishCraft => (
+            $"Termine a ferramenta: {Percent(objective)}%",
+            "Clique no lugar da fabricação para o fundador trabalhar nela. No fim do dia, o grupo ajuda."),
+        ObjectiveKind.StoneForWorkbench => (
+            $"Junte pedra para a bancada: {objective.Progress} de {objective.Target}",
+            "Na bancada o grupo faz ferramentas melhores, como a vara de pesca. Clique em uma pedra, ou escolha a " +
+            "tarefa Pedra para alguém."),
+        ObjectiveKind.WoodForWorkbench => (
+            $"Junte madeira para a bancada: {objective.Progress} de {objective.Target}",
+            "Clique em uma árvore, ou escolha a tarefa Madeira para alguém."),
+        ObjectiveKind.PlaceWorkbench => (
+            "Construa a bancada",
+            "Clique no botão Bancada, embaixo, e depois em um lugar livre no chão."),
+        ObjectiveKind.FinishWorkbench => (
+            $"Termine a bancada: {Percent(objective)}%",
+            "Clique na obra, ou escolha a tarefa Construir para alguém."),
+        ObjectiveKind.CraftRod => (
+            "Faça uma vara de pesca",
+            "Abra o botão Ferramentas e escolha Vara de pesca. O peixe ajuda quando faltam frutas."),
+        ObjectiveKind.GoFishing => (
+            "Pesque na praia",
+            "Escolha a tarefa Pescar para alguém, ou clique em um cardume perto da praia."),
         _ => (objective.Kind.ToString(), ""),
     };
 
@@ -220,6 +307,10 @@ public static class Texts
         CommandResult.NotAvailableYet => "Ainda não disponível.",
         CommandResult.InvalidPlace => "Não dá para construir aqui.",
         CommandResult.NotEnoughWood => "Falta madeira no estoque.",
+        CommandResult.NotEnoughStone => "Falta pedra no estoque.",
+        CommandResult.NeedsWorkbench => "Precisa da bancada.",
+        CommandResult.NeedsTool => "Precisa de uma vara ou rede de pesca livre.",
+        CommandResult.QueueFull => "Já há três ferramentas na fila. Termine uma primeiro.",
         CommandResult.Unreachable => "Não há caminho até lá.",
         CommandResult.NothingToDo => "Não há nada para coletar aqui agora.",
         CommandResult.AlreadyBuilt => "O grupo já tem essa construção.",
@@ -286,6 +377,10 @@ public static class Texts
             Assignment.Water when IsFull(ResourceKind.Water) => "Descansando: estoque cheio",
             Assignment.Food when IsFull(ResourceKind.Food) => "Descansando: estoque cheio",
             Assignment.Wood when IsFull(ResourceKind.Wood) => "Descansando: estoque cheio",
+            Assignment.Stone when IsFull(ResourceKind.Stone) => "Descansando: estoque cheio",
+            Assignment.Fish when IsFull(ResourceKind.Food) => "Descansando: estoque cheio",
+            Assignment.Fish when !colony.Tools.Any(t => t is { HolderId: null, Kind: ToolKind.FishingRod or ToolKind.Net }) =>
+                "Sem vara ou rede livre",
             _ => "Sem fonte disponível",
         };
 

@@ -87,19 +87,17 @@ public sealed partial class Colony
             colony._people.Add(new Person(id, person.Name, person.Age, id == 1, scenario.Camp));
         }
 
-        var trees = map.Positions()
-            .Where(p => map.GetTerrain(p) == TerrainType.Forest)
-            .Select(p => new ScenarioNode(NodeKind.Tree, p));
-        foreach (var node in scenario.Nodes.Concat(trees))
+        foreach (var node in SourcesOf(map, scenario))
         {
             if (!map.Contains(node.Position) || colony.NodeAt(node.Position) is not null)
             {
                 throw new FormatException($"Fonte fora do mapa ou repetida em {node.Position}.");
             }
 
-            colony._nodes.Add(new ResourceNode(
-                colony._nodes.Count + 1, node.Kind, node.Position, rules.Nodes[node.Kind].Capacity));
+            colony.AddNode(node);
         }
+
+        colony.AddTools(scenario);
 
         foreach (var need in Enum.GetValues<NeedKind>().Where(colony.IsNeedActive))
         {
@@ -107,6 +105,31 @@ public sealed partial class Colony
         }
 
         return colony;
+    }
+
+    /// <summary>Todas as fontes de uma partida nova: as do cenário e as que o terreno define.</summary>
+    private static IEnumerable<ScenarioNode> SourcesOf(WorldMap map, Scenario scenario) =>
+        scenario.Nodes
+            .Concat(map.Positions()
+                .Where(p => map.GetTerrain(p) == TerrainType.Forest)
+                .Select(p => new ScenarioNode(NodeKind.Tree, p)))
+            .Concat(map.Positions()
+                .Where(p => map.GetTerrain(p) == TerrainType.Rock && IsReachable(map, p))
+                .Select(p => new ScenarioNode(NodeKind.Boulder, p)));
+
+    private static bool IsReachable(WorldMap map, GridPosition cell) =>
+        Pathfinder.IsWalkable(map, cell with { X = cell.X - 1 }) || Pathfinder.IsWalkable(map, cell with { X = cell.X + 1 })
+        || Pathfinder.IsWalkable(map, cell with { Y = cell.Y - 1 }) || Pathfinder.IsWalkable(map, cell with { Y = cell.Y + 1 });
+
+    private void AddNode(ScenarioNode node) => _nodes.Add(new ResourceNode(
+        _nodes.Select(n => n.Id).DefaultIfEmpty(0).Max() + 1, node.Kind, node.Position, Rules.Nodes[node.Kind].Capacity));
+
+    private void AddTools(Scenario scenario)
+    {
+        foreach (var tool in scenario.Tools)
+        {
+            _tools.Add(new Tool(_nextToolId++, tool.Kind, tool.Uses));
+        }
     }
 
     public int AgeOf(Person person) => person.StartAge + ((Time.Day - 1) / Rules.DaysPerYear);
@@ -142,6 +165,8 @@ public sealed partial class Colony
     {
         Assignment.Food => IsNeedKnown(NeedKind.Food),
         Assignment.Wood or Assignment.Build => Enum.GetValues<BuildingKind>().Any(IsAvailable),
+        Assignment.Stone => IsCraftingKnown,
+        Assignment.Fish => HasWorkbench || _tools.Exists(t => Rules.Tools[t.Kind].Node == NodeKind.FishSpot),
         _ => true,
     };
 
@@ -182,6 +207,14 @@ public sealed partial class Colony
             alerts.Add(new Alert(AlertKind.StorageFull, Resource: resource, Amount: amount));
         }
 
+        foreach (var tool in _tools.Where(t => IsCraftingKnown && t.UsesLeft * 100 < Rules.Tools[t.Kind].Uses * WornPercent))
+        {
+            if (_tools.Count(t => t.Kind == tool.Kind) == 1 && !_craftJobs.Exists(j => j.Kind == tool.Kind))
+            {
+                alerts.Add(new Alert(AlertKind.ToolWorn, Tool: tool.Kind, Amount: tool.UsesLeft));
+            }
+        }
+
         return [.. alerts.OrderBy(a => a.IsCritical ? 0 : 1)];
     }
 
@@ -205,6 +238,11 @@ public sealed partial class Colony
         if (_nodes.Find(n => n.Id == nodeId) is not { } node)
         {
             return CommandResult.InvalidTarget;
+        }
+
+        if (Rules.Nodes[node.Kind].RequiresTool && !HasFreeTool(Founder, node.Kind))
+        {
+            return CommandResult.NeedsTool;
         }
 
         return IsEmpty(node)
@@ -296,9 +334,7 @@ public sealed partial class Colony
             return CommandResult.InvalidPlace;
         }
 
-        return _stock[ResourceKind.Wood] < Rules.Buildings[kind].WoodCost
-            ? CommandResult.NotEnoughWood
-            : CommandResult.Ok;
+        return CheckMaterials(Rules.Buildings[kind].WoodCost, Rules.Buildings[kind].StoneCost);
     }
 
     /// <summary>Paga o custo e abre a obra. Barracas marcadas pelo jogador são do fundador.</summary>
@@ -308,6 +344,7 @@ public sealed partial class Colony
         if (result == CommandResult.Ok)
         {
             _stock[ResourceKind.Wood] -= Rules.Buildings[kind].WoodCost;
+            _stock[ResourceKind.Stone] -= Rules.Buildings[kind].StoneCost;
             _buildings.Add(new Building(
                 _nextBuildingId++, kind, cell, kind == BuildingKind.Tent ? Founder.Id : null));
         }
@@ -328,10 +365,11 @@ public sealed partial class Colony
             return CommandResult.InvalidTarget;
         }
 
-        var cost = Rules.Buildings[building.Kind].WoodCost;
-        var refund = building.IsComplete ? cost * Rules.DemolitionRefundPercent / 100 : cost;
+        var rule = Rules.Buildings[building.Kind];
+        var refund = building.IsComplete ? Rules.DemolitionRefundPercent : 100;
         _buildings.Remove(building);
-        AddToStock(ResourceKind.Wood, refund);
+        AddToStock(ResourceKind.Wood, rule.WoodCost * refund / 100);
+        AddToStock(ResourceKind.Stone, rule.StoneCost * refund / 100);
         foreach (var person in _people.Where(
             p => p.Order is { Kind: OrderKind.Build or OrderKind.Rest } order && order.TargetId == buildingId))
         {

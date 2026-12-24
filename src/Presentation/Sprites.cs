@@ -62,6 +62,11 @@ public static class Sprites
         ["barrel"] = new(10, 20),
         ["basket"] = new(12, 15),
         ["logs"] = new(17, 18),
+        ["stones"] = new(15, 17),
+        ["fish_basket"] = new(12, 15),
+        ["workbench"] = new(38, 40),
+        ["workbench_work_0"] = new(38, 40),
+        ["workbench_work_1"] = new(38, 40),
         ["boat"] = new(62, 80),
         ["people"] = new(0, 0),
         ["grave"] = new(14, 24),
@@ -69,6 +74,13 @@ public static class Sprites
         ["icon_water"] = new(12, 12),
         ["icon_food"] = new(12, 12),
         ["icon_wood"] = new(12, 12),
+        ["icon_stone"] = new(12, 12),
+        ["icon_axe"] = new(12, 12),
+        ["icon_bucket"] = new(12, 12),
+        ["icon_basket"] = new(12, 12),
+        ["icon_rod"] = new(12, 12),
+        ["icon_net"] = new(12, 12),
+        ["icon_fish"] = new(12, 12),
         ["icon_demolish"] = new(12, 12),
     };
 
@@ -90,7 +102,14 @@ public static class Sprites
     {
         ResourceKind.Water => Icon("water"),
         ResourceKind.Food => Icon("food"),
+        ResourceKind.Stone => Icon("stone"),
         _ => Icon("wood"),
+    };
+
+    public static Texture2D Icon(ToolKind tool) => tool switch
+    {
+        ToolKind.FishingRod => Icon("rod"),
+        _ => Icon(tool.ToString().ToLowerInvariant()),
     };
 
     public static Texture2D Icon(string name) => Get($"icon_{name}").Texture;

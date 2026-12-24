@@ -23,7 +23,10 @@ public sealed record Scenario
     /// <summary>A primeira pessoa é o fundador.</summary>
     public required IReadOnlyList<ScenarioPerson> People { get; init; }
 
-    /// <summary>Fontes além das árvores, que ocupam toda célula de floresta.</summary>
+    /// <summary>Ferramentas que vieram no barco, já gastas.</summary>
+    public required IReadOnlyList<ScenarioTool> Tools { get; init; }
+
+    /// <summary>Fontes além das árvores, em toda célula de floresta, e das pedras, na beira das rochas.</summary>
     public required IReadOnlyList<ScenarioNode> Nodes { get; init; }
 }
 
@@ -31,5 +34,7 @@ public sealed record Scenario
 public sealed record ScenarioArrival(GridPosition Sea, GridPosition Mooring, GridPosition Shore);
 
 public sealed record ScenarioPerson(string Name, int Age);
+
+public sealed record ScenarioTool(ToolKind Kind, int Uses);
 
 public sealed record ScenarioNode(NodeKind Kind, GridPosition Position);

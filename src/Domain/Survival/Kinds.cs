@@ -5,6 +5,7 @@ public enum ResourceKind
     Water,
     Food,
     Wood,
+    Stone,
 }
 
 public enum NeedKind
@@ -27,6 +28,12 @@ public enum NodeKind
     FreshWater,
     BerryBush,
     Tree,
+
+    /// <summary>Beira das rochas do mapa, de onde se tira pedra.</summary>
+    Boulder,
+
+    /// <summary>Cardume perto da praia; só com vara ou rede.</summary>
+    FishSpot,
 }
 
 public enum BuildingKind
@@ -36,6 +43,9 @@ public enum BuildingKind
 
     /// <summary>Armazém central, onde fica o que o grupo divide.</summary>
     Storehouse,
+
+    /// <summary>Bancada onde o grupo faz as ferramentas mais difíceis.</summary>
+    Workbench,
 }
 
 /// <summary>Tarefa que o jogador dá a um habitante; ele escolhe sozinho onde cumpri-la.</summary>
@@ -46,6 +56,8 @@ public enum Assignment
     Food,
     Wood,
     Build,
+    Stone,
+    Fish,
 }
 
 public enum OrderKind
@@ -55,9 +67,10 @@ public enum OrderKind
     Deposit,
     Build,
     Rest,
+    Craft,
 }
 
-/// <summary>Ação em andamento. <paramref name="TargetId"/> é a fonte ou a construção, conforme o tipo.
+/// <summary>Ação em andamento. <paramref name="TargetId"/> é a fonte, a construção ou a fabricação, conforme o tipo.
 /// <paramref name="ForHome"/> marca o trabalho por conta própria, na barraca de quem o faz.</summary>
 public sealed record Order(
     OrderKind Kind, World.GridPosition? Cell = null, int? TargetId = null, bool ForHome = false);

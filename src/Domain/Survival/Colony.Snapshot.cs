@@ -42,11 +42,17 @@ public sealed partial class Colony
         [
             .. _buildings.Select(b => new BuildingSnapshot(b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete, b.OwnerId)),
         ],
+        Tools = [.. _tools.Select(t => new ToolSnapshot(t.Id, t.Kind, t.UsesLeft, t.HolderId))],
+        CraftJobs = [.. _craftJobs.Select(j => new CraftJobSnapshot(j.Id, j.Kind, j.WorkDone))],
+        NextToolId = _nextToolId,
         Events = [.. _events],
     };
 
-    /// <summary>Recria a partida. Lança <see cref="FormatException"/> se o estado não servir para o mapa.</summary>
-    public static Colony FromSnapshot(GameRules rules, WorldMap map, ColonySnapshot snapshot)
+    /// <summary>
+    /// Recria a partida. Lança <see cref="FormatException"/> se o estado não servir para o mapa. O cenário completa
+    /// saves antigos com as fontes e as ferramentas que ainda não existiam.
+    /// </summary>
+    public static Colony FromSnapshot(GameRules rules, WorldMap map, ColonySnapshot snapshot, Scenario? scenario = null)
     {
         Validate(map, snapshot);
         var colony = new Colony(rules, map, snapshot.ScenarioId, snapshot.Camp, new GameTime(snapshot.Minute), snapshot.Seed)
@@ -88,6 +94,23 @@ public sealed partial class Colony
         colony._buildings.AddRange(snapshot.Buildings.Select(
             b => new Building(b.Id, b.Kind, b.Position, b.OwnerId) { WorkDone = b.WorkDone, IsComplete = b.IsComplete }));
         colony._events.AddRange(snapshot.Events);
+        colony._nextToolId = snapshot.NextToolId;
+        colony._tools.AddRange((snapshot.Tools ?? []).Select(
+            t => new Tool(t.Id, t.Kind, t.UsesLeft) { HolderId = t.HolderId }));
+        colony._craftJobs.AddRange(snapshot.CraftJobs.Select(j => new CraftJob(j.Id, j.Kind, j.WorkDone)));
+        if (scenario is not null)
+        {
+            foreach (var node in SourcesOf(map, scenario).Where(n => colony.NodeAt(n.Position) is null).ToList())
+            {
+                colony.AddNode(node);
+            }
+
+            if (snapshot.Tools is null)
+            {
+                colony.AddTools(scenario);
+            }
+        }
+
         return colony;
     }
 

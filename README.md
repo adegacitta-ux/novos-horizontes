@@ -34,7 +34,7 @@ Requisitos: [Godot 4.8 .NET](https://godotengine.org/download) e [SDK do .NET 10
 | Ação | Controle |
 | --- | --- |
 | Andar com o fundador | WASD ou setas |
-| Ir, coletar, trabalhar na obra ou entrar na sua barraca | Clique esquerdo |
+| Ir, coletar, trabalhar na obra, fabricar ou entrar na sua barraca | Clique esquerdo |
 | Cancelar construção ou demolição | Clique direito ou Esc |
 | Pausar | Espaço |
 | Velocidade normal, rápida e muito rápida | 1, 2 e 3 |
@@ -42,7 +42,7 @@ Requisitos: [Godot 4.8 .NET](https://godotengine.org/download) e [SDK do .NET 10
 | Arrastar a câmera | Botão do meio |
 | Salvar e carregar | F5 e F9 |
 
-**Estado atual:** protótipo do Marco 1 do [roadmap](docs/ROADMAP.md). O jogador controla o fundador, distribui tarefas a três sobreviventes e enfrenta sede, fome e noites frias, um desafio por vez. A partida abre com o grupo chegando de barco. O quadro **Próximo passo** e a seta no mapa ensinam o que fazer a cada desafio. Cada habitante monta a própria barraca no tempo livre, o grupo se ajuda nas obras, e o que é de todos fica em um armazém central. O trabalho cansa: eles suam, param para recuperar o fôlego e dormem nas barracas à noite. O ano tem quatro estações de três dias, com chuva, neve e um inverno sem frutas. Há coleta, estoque, construção, demolição, velocidade do tempo e salvamento.
+**Estado atual:** protótipo do Marco 1 do [roadmap](docs/ROADMAP.md). O jogador controla o fundador, distribui tarefas a três sobreviventes e enfrenta sede, fome e noites frias, um desafio por vez. A partida abre com o grupo chegando de barco. O quadro **Próximo passo** e a seta no mapa ensinam o que fazer a cada desafio. Cada habitante monta a própria barraca no tempo livre, o grupo se ajuda nas obras, e o que é de todos fica em um armazém central. O trabalho cansa: eles suam, param para recuperar o fôlego e dormem nas barracas à noite. O ano tem quatro estações de três dias, com chuva, neve e um inverno sem frutas. O machado velho do barco se desgasta; com pedra e madeira o grupo faz ferramentas à mão e, depois, na bancada, que libera a pesca. Há coleta, estoque, construção, demolição, velocidade do tempo e salvamento.
 
 Os desenhos são SVGs gerados por `python3 tools/art/generate_sprites.py`. Depois de criar um desenho novo, abra o projeto no Godot e importe o arquivo com escala 4 e mipmaps, como os outros.
 

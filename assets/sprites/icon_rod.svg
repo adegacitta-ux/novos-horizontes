@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><defs></defs>
+<polyline points="3.00,21.50 18.00,3.00" fill="none" stroke="#4e3018" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="3.00,21.50 18.00,3.00" fill="none" stroke="#d9a765" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="18.00,3.00 20.40,14.40" fill="none" stroke="#e8f1f5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path transform="translate(12 12)" d="M8.4 2.4 L8.4 6 C8.4 9.4 4 9 4.6 6" fill="none" stroke="#c3ccd3" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

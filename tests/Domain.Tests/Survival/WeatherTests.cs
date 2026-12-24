@@ -147,7 +147,7 @@ public class WeatherTests
             }
         }
 
-        Assert.All(colony.People, p => Assert.True(colony.TentOf(p) is { IsComplete: true }));
+        Assert.All(colony.People, p => Assert.True(colony.TentOf(p) is { IsComplete: true }, p.Name));
         return colony;
     }
 }

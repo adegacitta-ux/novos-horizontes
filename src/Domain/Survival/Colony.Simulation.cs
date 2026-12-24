@@ -25,7 +25,9 @@ public sealed partial class Colony
 
         Time = Time.Next();
         ReportChallenges();
+        AnnounceCrafting();
         UpdateWeather();
+        ReturnTools();
         RegrowNodes();
         foreach (var person in _people)
         {
@@ -63,10 +65,11 @@ public sealed partial class Colony
 
     private void RegrowNodes()
     {
-        var berriesGrow = Time.TotalMinutes % 100 < SeasonRule.BerryGrowthPercent;
+        var percent = Time.TotalMinutes % 100;
         foreach (var node in _nodes)
         {
-            if (node.Kind == NodeKind.BerryBush && !berriesGrow)
+            if ((node.Kind == NodeKind.BerryBush && percent >= SeasonRule.BerryGrowthPercent)
+                || (node.Kind == NodeKind.FishSpot && percent >= SeasonRule.FishGrowthPercent))
             {
                 continue;
             }
@@ -301,9 +304,11 @@ public sealed partial class Colony
 
         return person.Assignment switch
         {
-            Assignment.Water => ChooseGathering(person, ResourceKind.Water),
-            Assignment.Food => ChooseGathering(person, ResourceKind.Food),
-            Assignment.Wood => ChooseGathering(person, ResourceKind.Wood),
+            Assignment.Water => ChooseGathering(person, NodeKind.FreshWater),
+            Assignment.Food => ChooseGathering(person, NodeKind.BerryBush),
+            Assignment.Wood => ChooseGathering(person, NodeKind.Tree),
+            Assignment.Stone => ChooseGathering(person, NodeKind.Boulder),
+            Assignment.Fish => ChooseGathering(person, NodeKind.FishSpot),
             Assignment.Build => HelpNearestSite(person),
             _ => null,
         };
@@ -321,8 +326,9 @@ public sealed partial class Colony
         }
     }
 
-    private Order? ChooseGathering(Person person, ResourceKind resource)
+    private Order? ChooseGathering(Person person, NodeKind kind)
     {
+        var resource = Rules.Nodes[kind].Resource;
         DropCargoWithoutRoom(person, resource);
         if (person.Cargo is { } cargo && (cargo.Resource != resource || cargo.Amount >= Rules.CarryCapacity))
         {
@@ -334,7 +340,8 @@ public sealed partial class Colony
             return null;
         }
 
-        var sources = _nodes.Where(n => Rules.Nodes[n.Kind].Resource == resource && !IsEmpty(n));
+        var canGather = !Rules.Nodes[kind].RequiresTool || HasFreeTool(person, kind);
+        var sources = _nodes.Where(n => n.Kind == kind && canGather && !IsEmpty(n));
         if (Nearest(person, sources, n => n.Position) is { } node)
         {
             return new Order(OrderKind.Gather, TargetId: node.Id);
@@ -385,10 +392,11 @@ public sealed partial class Colony
             : HelpNearestSite(person);
     }
 
+    /// <summary>Ajuda na obra mais perto ou, sem obras, na fabricação de ferramentas.</summary>
     private Order? HelpNearestSite(Person person) =>
         Nearest(person, _buildings.Where(b => !b.IsComplete), b => b.Position) is { } site
             ? new Order(OrderKind.Build, TargetId: site.Id)
-            : null;
+            : _craftJobs.Count > 0 ? new Order(OrderKind.Craft, TargetId: _craftJobs[0].Id) : null;
 
     /// <summary>Próximo passo da própria barraca: juntar a madeira, escolher o lugar e montar.</summary>
     private Order? ChooseHomeWork(Person person)
@@ -412,15 +420,27 @@ public sealed partial class Colony
         {
             var left = person.Cargo.Value.Amount - cost;
             person.Cargo = left > 0 ? new Cargo(ResourceKind.Wood, left) : null;
-            var tent = new Building(_nextBuildingId++, BuildingKind.Tent, cell, person.Id);
-            _buildings.Add(tent);
-            return new Order(OrderKind.Build, TargetId: tent.Id, ForHome: true);
+            return StartHome(person, cell);
+        }
+        else if (person.Cargo is null && StoragePosition != Camp && _stock[ResourceKind.Wood] >= cost
+            && ChooseHomeCell() is { } sharedCell)
+        {
+            // Com o armazém pronto, a madeira do grupo também serve para as barracas.
+            _stock[ResourceKind.Wood] -= cost;
+            return StartHome(person, sharedCell);
         }
 
         var trees = _nodes.Where(n => Rules.Nodes[n.Kind].Resource == ResourceKind.Wood && !IsEmpty(n));
         return person.Cargo?.Amount >= cost || Nearest(person, trees, n => n.Position) is not { } tree
             ? null
             : new Order(OrderKind.Gather, TargetId: tree.Id, ForHome: true);
+    }
+
+    private Order StartHome(Person person, GridPosition cell)
+    {
+        var tent = new Building(_nextBuildingId++, BuildingKind.Tent, cell, person.Id);
+        _buildings.Add(tent);
+        return new Order(OrderKind.Build, TargetId: tent.Id, ForHome: true);
     }
 
     /// <summary>Lugar livre mais perto do acampamento, com espaço em volta quando possível.</summary>
@@ -455,6 +475,7 @@ public sealed partial class Colony
         OrderKind.Deposit => Deposit(person) == Travel.OnTheWay,
         OrderKind.Build => Build(person, order),
         OrderKind.Rest => Rest(person, order),
+        OrderKind.Craft => Craft(person, order),
         _ => false,
     };
 
@@ -492,14 +513,22 @@ public sealed partial class Colony
             return travel == Travel.OnTheWay;
         }
 
-        if (!TryWork(person, rule.Effort))
+        var tool = TakeTool(person, t => t.Node == node.Kind);
+        if (tool is null && rule.RequiresTool)
+        {
+            return false;
+        }
+
+        if (!TryWork(person, EffortWith(tool, rule.Effort)))
         {
             return true;
         }
 
-        if (++person.GatherProgress >= rule.MinutesPerUnit)
+        person.GatherProgress += PowerOf(tool);
+        if (person.GatherProgress >= rule.MinutesPerUnit)
         {
             person.GatherProgress = 0;
+            Wear(tool, person);
             person.Cargo = new Cargo(rule.Resource, (person.Cargo?.Amount ?? 0) + 1);
             if (!IsInfinite(node) && --node.Amount == 0)
             {
@@ -509,6 +538,11 @@ public sealed partial class Colony
 
         return true;
     }
+
+    private int PowerOf(Tool? tool) => tool is null ? 1 : Rules.Tools[tool.Kind].Power;
+
+    private int EffortWith(Tool? tool, int effort) =>
+        tool is null ? effort : effort * Rules.Tools[tool.Kind].EffortPercent / 100;
 
     private Travel Deposit(Person person)
     {
@@ -540,12 +574,19 @@ public sealed partial class Colony
             return travel == Travel.OnTheWay;
         }
 
-        if (!TryWork(person, Rules.Buildings[site.Kind].Effort))
+        var tool = TakeTool(person, t => t.ForBuilding);
+        if (!TryWork(person, EffortWith(tool, Rules.Buildings[site.Kind].Effort)))
         {
             return true;
         }
 
-        if (++site.WorkDone < Rules.Buildings[site.Kind].WorkMinutes)
+        if (Time.TotalMinutes % BuildMinutesPerUse == 0)
+        {
+            Wear(tool, person);
+        }
+
+        site.WorkDone = Math.Min(site.WorkDone + PowerOf(tool), Rules.Buildings[site.Kind].WorkMinutes);
+        if (site.WorkDone < Rules.Buildings[site.Kind].WorkMinutes)
         {
             return true;
         }

@@ -46,12 +46,21 @@ public sealed record GameRules
 
     public required IReadOnlyDictionary<BuildingKind, BuildingRule> Buildings { get; init; }
 
+    /// <summary>Dia em que o grupo aprende a fabricar ferramentas.</summary>
+    public required int CraftingDay { get; init; }
+
+    public required IReadOnlyDictionary<ToolKind, ToolRule> Tools { get; init; }
+
     /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>
     public void Validate()
     {
         RequireAll(Needs, nameof(Needs));
         RequireAll(Seasons, nameof(Seasons));
         RequireAll(Nodes, nameof(Nodes));
+        RequireAll(Tools, nameof(Tools));
+        Require(
+            Tools.Values.All(t => t is { Power: > 0, Uses: > 0, WorkMinutes: > 0 } && (t.Node is not null) != t.ForBuilding),
+            "Cada ferramenta precisa de força, usos e um único trabalho.");
         RequireAll(Buildings, nameof(Buildings));
         Require(DaysPerYear > 0, "DaysPerYear deve ser positivo.");
         Require(MinutesPerStraightStep > 0, "MinutesPerStraightStep deve ser positivo.");
@@ -141,6 +150,9 @@ public sealed record SeasonRule
     /// <summary>Ritmo de crescimento das frutas, de 0 a 100.</summary>
     public required int BerryGrowthPercent { get; init; }
 
+    /// <summary>Ritmo com que os cardumes se refazem, de 0 a 100.</summary>
+    public required int FishGrowthPercent { get; init; }
+
     public required int ColdPercent { get; init; }
 
     public required int HungerPercent { get; init; }
@@ -194,6 +206,9 @@ public sealed record NodeRule
 
     public required int MinutesPerUnit { get; init; }
 
+    /// <summary>Se é impossível coletar com as mãos.</summary>
+    public bool RequiresTool { get; init; }
+
     /// <summary>Fôlego gasto por minuto de coleta.</summary>
     public required int Effort { get; init; }
 
@@ -208,10 +223,39 @@ public sealed record BuildingRule
 
     public required int WoodCost { get; init; }
 
+    public int StoneCost { get; init; }
+
     public required int WorkMinutes { get; init; }
 
     /// <summary>Fôlego gasto por minuto de trabalho na obra.</summary>
     public required int Effort { get; init; }
 
     public int StorageBonus { get; init; }
+}
+
+/// <summary>Uma ferramenta serve a um tipo de fonte ou às obras.</summary>
+public sealed record ToolRule
+{
+    public NodeKind? Node { get; init; }
+
+    public bool ForBuilding { get; init; }
+
+    /// <summary>Rendimento por minuto; com as mãos é 1.</summary>
+    public required int Power { get; init; }
+
+    /// <summary>Esforço do trabalho com ela, em relação ao feito com as mãos.</summary>
+    public required int EffortPercent { get; init; }
+
+    public required int Uses { get; init; }
+
+    public required int WoodCost { get; init; }
+
+    public required int StoneCost { get; init; }
+
+    public required int WorkMinutes { get; init; }
+
+    /// <summary>Fôlego gasto por minuto para fabricá-la.</summary>
+    public required int Effort { get; init; }
+
+    public bool NeedsWorkbench { get; init; }
 }
