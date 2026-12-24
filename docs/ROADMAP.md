@@ -1,5 +1,10 @@
 # Roadmap de desenvolvimento
 
+## Diretrizes aprovadas
+- **Autonomia:** desde os primeiros marcos com população, habitantes tomam decisões simples sem ordens individuais constantes; o jogador orienta por prioridades, políticas, incentivos e condições do assentamento.
+- **Gerações:** a família do fundador tem sucessão simplificada no Marco 2B; relações, descendentes e herança da população se aprofundam no Marco 6.
+- **Dificuldade:** padrão equilibrado, com consequências reais e caminhos de recuperação. Cada marco deve testar não apenas falhas, mas também a capacidade de a comunidade se recuperar.
+
 ## Regra
 Roadmap orientado a marcos verificáveis. Estimar datas apenas quando equipe, disponibilidade e experiência forem conhecidas.
 
@@ -12,7 +17,7 @@ Confirmar plataforma e Godot .NET; criar repositório/estrutura; convenções e 
 
 ## Marco 1 — Protótipo de sobrevivência
 Fundador controlado diretamente pelo jogador, com idade registrada; mapa pequeno; recursos coletáveis; estoque; necessidades de comida/água/abrigo; construção/demolição básica; relógio; save/load.
-**Pronto quando:** grupo inicial sobrevive por vários ciclos e o jogador entende causas de falha.
+**Pronto quando:** grupo inicial sobrevive por vários ciclos, o jogador entende causas de falha e as consequências das decisões iniciais são compreensíveis, sem depender de tentativa e erro cego.
 
 ## Marco 1B — Clima, estações e perigos da noite
 Chuva e proteção contra ela; estações, com inverno mais frio, menos frutas e menos peixes; pesca; animais que ameaçam o grupo à noite; ferramentas, primeiro o machado velho e a faca que vieram no barco e se desgastam, depois as feitas à mão no acampamento com pedra, que passa a ser um recurso, e madeira; uma bancada de trabalho libera vara de pesca, rede, pá e serrote; caça de porcos selvagens e outros animais, com carne e pele, que vira roupa quente para o inverno, e o risco de esgotá-los. Cada elemento entra aos poucos, com aviso.
@@ -20,17 +25,17 @@ Chuva e proteção contra ela; estações, com inverno mais frio, menos frutas e
 
 ## Marco 2 — Assentamento funcional
 Atribuição de trabalho; produção/consumo; moradias; população simplificada; humor e estresse simples, com uma primeira opção de entretenimento; chegada e partida de moradores; criação de galinhas e porcos, com ovos, carne, cercas e reprodução; relacionamentos simples, em que quem trabalha e convive junto vira amigo ou rival, e das amizades podem nascer casais; prioridades do assentamento, que cada morador atende conforme suas aptidões e seu humor; caminhos/logística, com trilhas que surgem sozinhas onde os habitantes mais passam; alertas e indicadores. Com a sociedade formada, os animais deixam de atacar, mas a cidade precisa de formas de controlar as ameaças, ainda a definir.
-**Pronto quando:** assentamento produz recursos essenciais e cresce de forma controlável.
+**Pronto quando:** assentamento produz recursos essenciais e cresce de forma controlável; moradores atendem necessidades e escolhem tarefas simples autonomamente, e o jogador consegue entender e orientar suas prioridades sem microgerenciar cada pessoa.
 
 ## Marco 2B — Sucessão do fundador
 Versão simples, antecipada do Marco 6: o fundador forma família, envelhece e morre; o jogador passa a controlar um herdeiro, que continua a gestão da cidade.
-**Pronto quando:** o jogador atravessa uma troca de geração, inclusive com save/load, sem perder o assentamento.
+**Pronto quando:** o jogador atravessa uma troca de geração, inclusive com save/load, sem perder o assentamento; o herdeiro pode assumir a continuidade, e a sucessão é explicada de forma clara.
 
 Fora deste marco: herança de bens, genealogia profunda e dinastias completas.
 
 ## Marco 3 — Sociedade e economia
 Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias. O entretenimento também pode virar atividade comercial. O fundador e sua família também podem abrir negócios.
-**Pronto quando:** trabalho, produção e consumo formam ciclo coerente.
+**Pronto quando:** trabalho, produção e consumo formam ciclo coerente; empresas básicas reagem à demanda e às condições econômicas sem exigir ordens contínuas do jogador.
 
 ## Marco 4 — Infraestrutura e tecnologia
 Problemas de água/saneamento; pesquisa; formação profissional e atração de especialistas; construção/manutenção; efeitos sobre saúde e produtividade. Doenças precisam de diagnóstico e pesquisa de vacinas e curas, e afetam a produção.
@@ -52,6 +57,9 @@ A cidade se expande para ilhas vizinhas e depois para o continente, conforme o G
 
 ## Marco 8 — Alpha e produto
 Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilidade, saves robustos e preparação para distribuição.
+
+## Critério de dificuldade equilibrada
+Cada marco deve incluir cenários de pressão e recuperação: escassez, perda de produção, doença, dívida ou falha de infraestrutura não devem ser triviais, mas precisam ter causas identificáveis e alternativas plausíveis de resposta. O jogador pode sofrer perdas permanentes e mudanças de trajetória; evitar que um erro pequeno provoque colapso inevitável sem aviso ou possibilidade de reação.
 
 ## Critério de avanço
 Cada marco exige testes, demonstração jogável, documentação atualizada e revisão de desempenho.
