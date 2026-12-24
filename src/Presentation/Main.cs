@@ -422,6 +422,7 @@ public partial class Main : Node
         {
             _pendingMinutes--;
             var (wasSettlement, wasMoodKnown, hadVisitors) = (_colony.IsSettlement, _colony.IsMoodKnown, _colony.Visitors.Count > 0);
+            var wasLivestockKnown = _colony.IsLivestockKnown;
             _colony.Tick();
             if (_colony.IsSettlement && !wasSettlement)
             {
@@ -432,6 +433,12 @@ public partial class Main : Node
             if (_colony.IsMoodKnown && !wasMoodKnown)
             {
                 PresentMood();
+                break;
+            }
+
+            if (_colony.IsLivestockKnown && !wasLivestockKnown)
+            {
+                PresentLivestock();
                 break;
             }
 
@@ -485,6 +492,22 @@ public partial class Main : Node
                     _hud.TogglePerson(resident.Id);
                 }
 
+                SetSpeed(speed);
+            }
+        ),
+            ("Continuar", () => SetSpeed(speed)));
+    }
+
+    /// <summary>Para o tempo e explica a criação de bichos, com o galinheiro já na mão se der para pagar.</summary>
+    private void PresentLivestock()
+    {
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        _hud.ShowDialog(
+            Texts.LivestockIntro(_colony.Rules.Livestock[AnimalKind.Hen]),
+            ("Marcar o galinheiro", () =>
+            {
+                SelectTool(BuildingKind.HenHouse, demolish: false);
                 SetSpeed(speed);
             }
         ),
@@ -571,7 +594,7 @@ public partial class Main : Node
         }
         else if (_colony.AnimalAt(cell) is { Kind: not AnimalKind.Wolf } animal)
         {
-            Report(_colony.HuntWithFounder(animal.Id));
+            Report(_colony.PenFor(animal.Kind) is null ? _colony.HuntWithFounder(animal.Id) : _colony.CaptureWithFounder(animal.Id));
         }
         else if (_colony.CraftJobs.Count > 0 && cell == _colony.CraftPosition && _colony.Founder.Cargo is null)
         {
@@ -645,7 +668,7 @@ public partial class Main : Node
         ObjectiveKind.GetWater => Above(NearestLakeCenter(), 4),
         ObjectiveKind.GetFood or ObjectiveKind.StoreFoodForWinter => Above(NearestNode(NodeKind.BerryBush), 30),
         ObjectiveKind.WoodForTent or ObjectiveKind.WoodForWarehouse or ObjectiveKind.WoodForWorkbench or ObjectiveKind.GetFirewood
-            or ObjectiveKind.StoreWoodForWinter or ObjectiveKind.WoodForBenches =>
+            or ObjectiveKind.StoreWoodForWinter or ObjectiveKind.WoodForBenches or ObjectiveKind.WoodForHenHouse or ObjectiveKind.WoodForPigPen =>
              Above(NearestNode(NodeKind.Tree), 66),
         ObjectiveKind.FinishTent or ObjectiveKind.WarmUp => Above(_colony.TentOf(_colony.Founder)?.Position, 68),
         ObjectiveKind.FinishWarehouse => Above(
@@ -655,6 +678,10 @@ public partial class Main : Node
             _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Workbench)?.Position, 58),
         ObjectiveKind.FinishBenches => Above(
             _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Benches)?.Position, 58),
+        ObjectiveKind.FinishHenHouse => Above(
+            _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.HenHouse)?.Position, 46),
+        ObjectiveKind.FinishPigPen => Above(
+            _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.PigPen)?.Position, 46),
         ObjectiveKind.FinishCraft => Above(_colony.CraftPosition, 58),
         ObjectiveKind.GoHunting => _colony.Animals
             .Where(a => a.Kind != AnimalKind.Wolf && _colony.IsPlentiful(a.Kind))

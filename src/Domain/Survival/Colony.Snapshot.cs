@@ -20,10 +20,13 @@ public sealed partial class Colony
         NextBoatDay = _nextBoatDay,
         Ground = [.. _ground.Values],
         IsFirstTrailKnown = _isFirstTrailKnown,
+        IsLivestockKnown = IsLivestockKnown,
+        FoodDays = new Dictionary<FoodSource, int>(_foodDays),
         Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress))],
         Buildings =
         [
-            .. _buildings.Select(b => new BuildingSnapshot(b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete, b.OwnerId)),
+            .. _buildings.Select(b => new BuildingSnapshot(
+                b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete, b.OwnerId, b.Condition, b.TendedDay, b.Eggs)),
         ],
         Tools = [.. _tools.Select(t => new ToolSnapshot(t.Id, t.Kind, t.UsesLeft, t.HolderId))],
         CraftJobs = [.. _craftJobs.Select(j => new CraftJobSnapshot(j.Id, j.Kind, j.WorkDone))],
@@ -31,7 +34,7 @@ public sealed partial class Colony
         Animals =
         [
             .. _animals.Select(a => new AnimalSnapshot(
-                a.Id, a.Kind, a.Home, a.Position, a.StepTarget, a.StepElapsed, a.FleeTarget, a.IsLeaving)),
+                a.Id, a.Kind, a.Home, a.Position, a.StepTarget, a.StepElapsed, a.FleeTarget, a.IsLeaving, a.PenId, a.LeaderId, a.BornDay)),
         ],
         NextAnimalId = _nextAnimalId,
         FireFuel = FireFuel,
@@ -59,7 +62,13 @@ public sealed partial class Colony
             Boat = snapshot.Boat,
             _nextBoatDay = snapshot.NextBoatDay,
             _isFirstTrailKnown = snapshot.IsFirstTrailKnown,
+            IsLivestockKnown = snapshot.IsLivestockKnown,
         };
+        foreach (var (food, day) in snapshot.FoodDays)
+        {
+            colony._foodDays[food] = day;
+        }
+
         foreach (var (resource, amount) in snapshot.Stock)
         {
             colony._stock[resource] = amount;
@@ -81,7 +90,14 @@ public sealed partial class Colony
         colony._nodes.AddRange(snapshot.Nodes.Select(
             n => new ResourceNode(n.Id, n.Kind, n.Position, n.Amount) { RegrowProgress = n.RegrowProgress }));
         colony._buildings.AddRange(snapshot.Buildings.Select(
-            b => new Building(b.Id, b.Kind, b.Position, b.OwnerId) { WorkDone = b.WorkDone, IsComplete = b.IsComplete }));
+            b => new Building(b.Id, b.Kind, b.Position, b.OwnerId)
+            {
+                WorkDone = b.WorkDone,
+                IsComplete = b.IsComplete,
+                Condition = b.Condition,
+                TendedDay = b.TendedDay,
+                Eggs = b.Eggs,
+            }));
         colony._bonds.AddRange(snapshot.Bonds);
         colony._events.AddRange(snapshot.Events);
         colony._nextToolId = snapshot.NextToolId;
@@ -99,6 +115,9 @@ public sealed partial class Colony
             StepElapsed = a.StepElapsed,
             FleeTarget = a.FleeTarget,
             IsLeaving = a.IsLeaving,
+            PenId = a.PenId,
+            LeaderId = a.LeaderId,
+            BornDay = a.BornDay,
         }));
         if (scenario is not null)
         {

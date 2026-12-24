@@ -73,6 +73,13 @@ public sealed record GameRules
 
     public required TrailRule Trails { get; init; }
 
+    public required UpkeepRule Upkeep { get; init; }
+
+    public required HusbandryRule Husbandry { get; init; }
+
+    /// <summary>Bichos de criação; a chave é a espécie já no cercado.</summary>
+    public required IReadOnlyDictionary<AnimalKind, LivestockRule> Livestock { get; init; }
+
     /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>
     public void Validate()
     {
@@ -123,6 +130,14 @@ public sealed record GameRules
         Require(
             Settlement is { PeoplePerStorehouse: > 0, TripsPerWorker: > 0 },
             "PeoplePerStorehouse e TripsPerWorker devem ser positivos.");
+        Require(
+            Upkeep is { WearPerDay: > 0, RepairMinutes: > 0, VarietyDays: > 0 } && Upkeep.LeaksBelow < Upkeep.RepairBelow && Upkeep.RepairBelow <= 100,
+            "O conserto precisa começar antes de a construção falhar.");
+        Require(
+            Livestock.ContainsKey(AnimalKind.Hen) && Livestock.All(l => l.Value is { Capacity: > 2, HungryDays: > 0, TendMinutes: > 0, CaptureMinutes: > 0 }
+                && Buildings[l.Value.Pen].Size > 1),
+            "Cada bicho de criação precisa de um cercado com lugar para mais de um casal.");
+        Require(Buildings.Values.All(b => b.Size > 0), "Size deve ser positivo.");
         Require(DaysPerYear > 0, "DaysPerYear deve ser positivo.");
         Require(MinutesPerStraightStep > 0, "MinutesPerStraightStep deve ser positivo.");
         Require(CarryCapacity > 0, "CarryCapacity deve ser positivo.");
@@ -305,6 +320,9 @@ public sealed record BuildingRule
     public required int Effort { get; init; }
 
     public int StorageBonus { get; init; }
+
+    /// <summary>Lado do quadrado que ela ocupa, em células; a posição é o canto de menor x e y.</summary>
+    public int Size { get; init; } = 1;
 }
 
 /// <summary>Uma espécie. Só as que têm <see cref="CatchMinutes"/> são caçadas.</summary>
@@ -599,4 +617,88 @@ public sealed record TrailRule
 
     /// <summary>Células de trilha até o grupo comentar a novidade.</summary>
     public required int NoticedFrom { get; init; }
+}
+
+/// <summary>Desgaste das construções, de 100 a 0, e variedade da comida.</summary>
+public sealed record UpkeepRule
+{
+    /// <summary>Dia em que o tempo passa a gastar as construções.</summary>
+    public required int StartDay { get; init; }
+
+    /// <summary>Desgaste mínimo por dia; o máximo é quase o dobro.</summary>
+    public required int WearPerDay { get; init; }
+
+    /// <summary>Desgaste a mais por hora de chuva ou neve.</summary>
+    public required int WearPerWetHour { get; init; }
+
+    public required int RepairBelow { get; init; }
+
+    /// <summary>Abaixo disto o telhado tem goteira, e a cerca cai.</summary>
+    public required int LeaksBelow { get; init; }
+
+    public required int WoodCost { get; init; }
+
+    public required int RepairMinutes { get; init; }
+
+    /// <summary>Dia em que a variedade da comida passa a contar no humor.</summary>
+    public required int VarietyDay { get; init; }
+
+    /// <summary>Por quantos dias um tipo de comida ainda é lembrado.</summary>
+    public required int VarietyDays { get; init; }
+
+    /// <summary>Tipos de comida que alegram.</summary>
+    public required int VariedFrom { get; init; }
+}
+
+/// <summary>O que vale para todos os bichos de criação.</summary>
+public sealed record HusbandryRule
+{
+    /// <summary>Fôlego gasto por minuto com eles.</summary>
+    public required int Effort { get; init; }
+
+    /// <summary>Chance de a cerca inteira segurar um lobo.</summary>
+    public required int FenceHoldsPercent { get; init; }
+}
+
+/// <summary>Uma espécie de criação.</summary>
+public sealed record LivestockRule
+{
+    public required int StartDay { get; init; }
+
+    public required BuildingKind Pen { get; init; }
+
+    /// <summary>Espécie do mato de onde ela vem, se houver.</summary>
+    public AnimalKind? Wild { get; init; }
+
+    public required int Capacity { get; init; }
+
+    public required int CaptureMinutes { get; init; }
+
+    public required int CapturePercent { get; init; }
+
+    public required int TendMinutes { get; init; }
+
+    /// <summary>Décimos de comida por bicho a cada dia.</summary>
+    public required int FeedTenths { get; init; }
+
+    /// <summary>No inverno não há pasto.</summary>
+    public required int WinterFeedPercent { get; init; }
+
+    /// <summary>Dias sem trato até um deles fugir.</summary>
+    public required int HungryDays { get; init; }
+
+    public required int GrowDays { get; init; }
+
+    public required int BirthPercent { get; init; }
+
+    /// <summary>Chance de cada adulto botar um ovo por dia.</summary>
+    public int EggsPercent { get; init; }
+
+    public int WinterEggsPercent { get; init; }
+
+    public required int SlaughterMinutes { get; init; }
+
+    public required int Meat { get; init; }
+
+    public int Hides { get; init; }
 }

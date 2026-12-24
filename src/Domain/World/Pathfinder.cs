@@ -10,6 +10,9 @@ public static class Pathfinder
     private const int GroundWeight = 3;
     private const int TrailWeight = 2;
 
+    /// <summary>Entrar onde se deve evitar custa como uma volta de várias células.</summary>
+    private const int AvoidedWeight = 30;
+
     private static readonly GridPosition[] Directions =
     [
         new(1, 0), new(0, 1), new(-1, 0), new(0, -1),
@@ -30,10 +33,12 @@ public static class Pathfinder
 
     /// <summary>
     /// Células do caminho mais curto até a primeira que satisfaz <paramref name="isGoal"/>, sem a origem.
-    /// Nulo quando nenhuma é alcançável. Com <paramref name="isTrail"/>, prefere as trilhas, em que se anda mais depressa.
+    /// Nulo quando nenhuma é alcançável. Com <paramref name="isTrail"/>, prefere as trilhas, em que se anda mais depressa;
+    /// com <paramref name="isAvoided"/>, dá a volta pelos cercados quando pode.
     /// </summary>
     public static List<GridPosition>? Find(
-        WorldMap map, GridPosition start, Func<GridPosition, bool> isGoal, Func<GridPosition, bool>? isTrail = null)
+        WorldMap map, GridPosition start, Func<GridPosition, bool> isGoal, Func<GridPosition, bool>? isTrail = null,
+        Func<GridPosition, bool>? isAvoided = null)
     {
         var costs = new Dictionary<GridPosition, int> { [start] = 0 };
         var previous = new Dictionary<GridPosition, GridPosition>();
@@ -62,7 +67,8 @@ public static class Pathfinder
                 }
 
                 var isOnTrail = isTrail is not null && isTrail(current) && isTrail(next);
-                var cost = priority.Cost + (StepCost(current, next) * (isOnTrail ? TrailWeight : GroundWeight));
+                var cost = priority.Cost + (StepCost(current, next) * (isOnTrail ? TrailWeight
+                    : isAvoided is not null && isAvoided(next) ? AvoidedWeight : GroundWeight));
                 if (!costs.TryGetValue(next, out var known) || cost < known)
                 {
                     costs[next] = cost;

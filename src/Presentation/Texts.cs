@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using NovosHorizontes.Domain.Rules;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
 
@@ -81,6 +82,8 @@ public static class Texts
         BuildingKind.Storehouse => "Armazém",
         BuildingKind.Workbench => "Bancada",
         BuildingKind.Benches => "Roda de conversa",
+        BuildingKind.HenHouse => "Galinheiro",
+        BuildingKind.PigPen => "Chiqueiro",
         _ => building.ToString(),
     };
 
@@ -94,6 +97,7 @@ public static class Texts
         Assignment.Stone => "Pedra",
         Assignment.Fish => "Pescar",
         Assignment.Hunt => "Caçar",
+        Assignment.Tend => "Animais",
         _ => assignment.ToString(),
     };
 
@@ -105,6 +109,7 @@ public static class Texts
         Goal.Stone => "Pedra",
         Goal.Hides => "Peles",
         Goal.Works => "Obras",
+        Goal.Animals => "Animais",
         _ => goal.ToString(),
     };
 
@@ -139,7 +144,7 @@ public static class Texts
         {
             SkillKind.Strength => "água, madeira e pedra",
             SkillKind.Handcraft => "obras e ferramentas",
-            _ => "frutas, pesca e caça",
+            _ => "frutas, pesca, caça e bichos",
         })) + "\nO comum é 100%. A prática aumenta.";
 
     public static string SettlementIntro(Colony colony) =>
@@ -154,6 +159,12 @@ public static class Texts
         "trabalho. Lazer e amigos aliviam, e a convivência cria amizades, rivalidades e casais.\n\n" +
         "O rosto ao lado de cada nome mostra o humor. Clique nele para ver as causas. Uma roda de conversa, com bancos, " +
         "descansa mais do que a fogueira.";
+
+    public static string LivestockIntro(LivestockRule hens) =>
+        "Alguém ouviu cacarejos na mata. São galinhas soltas, de algum naufrágio.\n\n" +
+        "Com um galinheiro, o grupo pega as galinhas vivas e passa a ter ovos, crias e carne sem depender da mata. Em troca, " +
+        "elas comem do estoque e precisam de trato todo dia. Se ninguém cuida, elas fogem em " + $"{hens.HungryDays + 1} dias.\n\n" +
+        "Faça o cercado perto da fogueira. Os lobos atacam o que fica fora da luz dela.";
 
     public static string VisitIntro(Colony colony)
     {
@@ -241,6 +252,9 @@ public static class Texts
         MoodCause.Rested => "Lazer em dia",
         MoodCause.CastawaysHelped => "Orgulho de ter ajudado os náufragos",
         MoodCause.AteWell => "Um inverno de mesa farta",
+        MoodCause.LeakyTent => "Goteira na barraca",
+        MoodCause.SameFood => "Sempre a mesma comida",
+        MoodCause.VariedFood => "Mesa variada",
         _ => cause.ToString(),
     };
 
@@ -264,6 +278,8 @@ public static class Texts
         MoodCause.Grief => "luto. O tempo e os amigos ajudam",
         MoodCause.Missing => "saudade de quem partiu. O tempo e os amigos ajudam",
         MoodCause.CastawaysRefused => "a decisão sobre os náufragos. Vai passar com os dias",
+        MoodCause.LeakyTent => "goteira na barraca. Aumente Obras em Prioridades e guarde madeira para o conserto",
+        MoodCause.SameFood => "sempre a mesma comida. Varie entre frutas, peixe, carne e ovos",
         MoodCause.Rationing => "a comida repartida. Melhora no fim do inverno",
         _ => "o pior já passou, e o lazer está ajudando",
     };
@@ -337,6 +353,8 @@ public static class Texts
         AnimalKind.Rabbit => "Coelho",
         AnimalKind.Boar => "Javali",
         AnimalKind.Wolf => "Lobo",
+        AnimalKind.Hen => "Galinha",
+        AnimalKind.Pig => "Porco",
         _ => animal.ToString(),
     };
 
@@ -408,6 +426,12 @@ public static class Texts
             OrderKind.Hunt => colony.Animals.FirstOrDefault(a => a.Id == person.Order.TargetId) is { } prey
                 ? $"Caçando: {Name(prey.Kind).ToLowerInvariant()}"
                 : "Caçando",
+            OrderKind.Repair => "Consertando: " + (BuildingIn(colony, person.Order.TargetId) is { } worn ? LowerFirst(BuildingName(colony, worn)) : "obra"),
+            OrderKind.Tend => $"Tratando dos bichos: {PenName(colony, person.Order.TargetId)}",
+            OrderKind.Slaughter => $"Abatendo um bicho: {PenName(colony, person.Order.TargetId)}",
+            OrderKind.Capture => colony.Animals.FirstOrDefault(a => a.Id == person.Order.TargetId) is { } caught
+                ? $"{(caught.LeaderId is null ? "Pegando vivo" : "Levando ao cercado")}: {Name(caught.Kind).ToLowerInvariant()}"
+                : "Pegando um bicho",
             OrderKind.Craft => colony.CraftJobs.FirstOrDefault(j => j.Id == person.Order.TargetId) is { } job
                 ? $"Fabricando: {Name(job.Kind).ToLowerInvariant()}"
                 : "Fabricando",
@@ -417,6 +441,22 @@ public static class Texts
         };
         return activity + cargo + Reason(colony, person);
     }
+
+    private static string LowerFirst(string text) => char.ToLowerInvariant(text[0]) + text[1..];
+
+    private static Building? BuildingIn(Colony colony, int? id) => colony.Buildings.FirstOrDefault(b => b.Id == id);
+
+    private static string PenName(Colony colony, int? id) =>
+        BuildingIn(colony, id) is { } pen ? Name(pen.Kind).ToLowerInvariant() : "cercado";
+
+    /// <summary>"o galinheiro", "a barraca de Ana".</summary>
+    private static string WithArticle(Colony colony, GameEvent gameEvent) => gameEvent.Building switch
+    {
+        BuildingKind.Tent when gameEvent.PersonId == colony.Founder.Id => "A sua barraca",
+        BuildingKind.Tent => $"A barraca de {NameOf(colony, gameEvent.PersonId)}",
+        { } kind => $"O {Name(kind).ToLowerInvariant()}",
+        _ => "Uma construção",
+    };
 
     /// <summary>No assentamento, por que a pessoa escolheu esse trabalho.</summary>
     private static string Reason(Colony colony, Person person)
@@ -431,7 +471,8 @@ public static class Texts
             ChoiceReason.Shortage => $"{Name(choice.Goal).ToLowerInvariant()} para menos de um dia",
             ChoiceReason.PlayerPriority => "prioridade alta",
             ChoiceReason.Winter => "preparo para o inverno",
-            ChoiceReason.WorkToFinish => "há obra ou ferramenta para terminar",
+            ChoiceReason.WorkToFinish => "há obra, conserto ou ferramenta para terminar",
+            ChoiceReason.AnimalsWaiting => "os bichos precisam de alguém",
             _ => $"{Name(choice.Goal).ToLowerInvariant()} abaixo da meta",
         };
         return $"\nMotivo: {reason}{(choice.IsTalented ? ", e leva jeito" : "")}";
@@ -481,6 +522,25 @@ public static class Texts
         AlertKind.PersonLeaving =>
             $"{NameOf(colony, alert.PersonId)} vai embora no próximo barco, se nada melhorar: " +
             Relief(alert.Mood, colony.LeisurePosition != colony.Camp),
+        AlertKind.BuildingsWorn => alert.Building switch
+        {
+            BuildingKind.Tent => $"{(alert.Amount == 1 ? "1 barraca" : $"{alert.Amount} barracas")} com goteira: quem mora ali se estressa. ",
+            BuildingKind.Storehouse => "O armazém tem goteira: a comida estraga na chuva. ",
+            _ => $"Cerca caída ({Name(alert.Building!.Value).ToLowerInvariant()}): os bichos fogem. ",
+        } + alert.Cause switch
+        {
+            ShortageCause.Stopped => "Obras está em Parar. Aumente em Prioridades",
+            ShortageCause.NoSource => $"Falta madeira: cada conserto usa {colony.Rules.Upkeep.WoodCost}",
+            ShortageCause.NoWorkers => "Ninguém livre para o conserto. Aumente Obras em Prioridades",
+            _ => "Já há gente consertando",
+        },
+        AlertKind.AnimalsUntended => $"Bichos sem trato hoje ({Name(alert.Building!.Value).ToLowerInvariant()}). Sem trato, eles fogem. " + alert.Cause switch
+        {
+            ShortageCause.Stopped => "Animais está em Parar. Aumente em Prioridades",
+            ShortageCause.NoSource => $"Falta comida: eles comem {alert.Amount} por dia",
+            ShortageCause.NoWorkers => "Ninguém livre. Aumente Animais em Prioridades",
+            _ => "Já há gente indo",
+        },
         AlertKind.PersonCold => $"{NameOf(colony, alert.PersonId)} passa frio: falta lenha ou roupa de pele",
         AlertKind.ToolWorn => $"Quase quebrando: {Name(alert.Tool!.Value).ToLowerInvariant()}. Faça outra em Ferramentas",
         AlertKind.StorageFull => $"Estoque cheio: {Name(alert.Resource!.Value).ToLowerInvariant()}" +
@@ -588,6 +648,29 @@ public static class Texts
         EventKind.ResidentLeft when gameEvent.OtherId is not null =>
             $"{NameOf(colony, gameEvent.PersonId)} foi embora com {NameOf(colony, gameEvent.OtherId)}.",
         EventKind.ResidentLeft => $"{NameOf(colony, gameEvent.PersonId)} foi embora no barco. A barraca fica para quem precisar.",
+        EventKind.UpkeepLearned =>
+            "A chuva e o tempo começam a gastar telhados e cercas. Os moradores consertam por conta própria, dentro de Obras, " +
+            "e cada conserto usa madeira.",
+        EventKind.BuildingWorn => WithArticle(colony, gameEvent) + " precisa de conserto: " + gameEvent.Building switch
+        {
+            BuildingKind.Tent => "a goteira estressa quem dorme ali.",
+            BuildingKind.Storehouse => "com a goteira, a comida estraga na chuva.",
+            _ => "a cerca caiu, e os bichos podem fugir.",
+        },
+        EventKind.HensSighted => "Há galinhas soltas na mata, de algum naufrágio. Com um galinheiro dá para criá-las.",
+        EventKind.AnimalPenned =>
+            $"{NameOf(colony, gameEvent.PersonId)} trouxe {(gameEvent.Animal == AnimalKind.Hen ? "uma galinha" : "um porco")} " +
+            $"para o {Name(gameEvent.Building!.Value).ToLowerInvariant()}.",
+        EventKind.AnimalBorn => gameEvent.Animal == AnimalKind.Hen ? "Nasceu um pintinho no galinheiro." : "Nasceu um leitão no chiqueiro.",
+        EventKind.AnimalEscaped =>
+            $"{(gameEvent.Animal == AnimalKind.Hen ? "Uma galinha" : "Um porco")} fugiu: " +
+            (gameEvent.Amount == 1 ? "a cerca está caída. Falta conserto." : "faltou trato por dias seguidos. Dá para pegar de novo."),
+        EventKind.AnimalSlaughtered =>
+            $"{NameOf(colony, gameEvent.PersonId)} abateu {(gameEvent.Animal == AnimalKind.Hen ? "uma galinha" : "um porco")}: " +
+            $"{gameEvent.Amount} de comida.",
+        EventKind.WolfTookAnimal =>
+            $"Um lobo pulou a cerca e levou {(gameEvent.Animal == AnimalKind.Hen ? "uma galinha" : "um porco")}. " +
+            $"O {Name(gameEvent.Building!.Value).ToLowerInvariant()} fica fora da luz da fogueira.",
         EventKind.DecisionMade => gameEvent.Choice switch
         {
             DilemmaChoice.Ration => "O grupo vai repartir a comida até o fim do inverno. O descanso rende menos.",
@@ -621,7 +704,7 @@ public static class Texts
         var liked = colony.VisitFactorsOf(visitor).Where(f => f.Amount > 0).Take(3).Select(f => Describe(f, colony)).ToList();
         var talent = colony.TalentOf(visitor) is { } skill ? $"Destaca-se por {Talent(skill)}." : "Faz um pouco de tudo.";
         return $"{visitor.Name}, {colony.AgeOf(visitor)} anos, quer morar aqui.\n{colony.StoryOf(visitor)}\n\n" +
-            $"Do que gostou: {string.Join(", ", liked.Select(l => char.ToLowerInvariant(l[0]) + l[1..]))}.\n{talent}\n\n" +
+            $"Do que gostou: {string.Join(", ", liked.Select(LowerFirst))}.\n{talent}\n\n" +
             "Aceitar: são mais duas mãos no trabalho, mais uma boca no inverno e mais alguém para se dar bem ou mal com os outros.\n" +
             "Recusar: a vida segue como está, e quem fez amizade vai sentir falta.\n\nO que você decide?";
     }
@@ -728,6 +811,25 @@ public static class Texts
         ObjectiveKind.FinishBenches => (
             $"Termine a roda de conversa: {Percent(objective)}%",
             "Clique na obra, ou escolha a tarefa Construir para alguém."),
+        ObjectiveKind.WoodForHenHouse => (
+            $"Junte madeira para o galinheiro: {objective.Progress} de {objective.Target}",
+            "Galinhas dão ovos todo dia. Clique em uma árvore, ou escolha a tarefa Madeira para alguém."),
+        ObjectiveKind.PlaceHenHouse => (
+            "Construa o galinheiro",
+            "Clique no botão Galinheiro, embaixo, e depois em um lugar livre perto da fogueira. Ele ocupa quatro quadrados."),
+        ObjectiveKind.FinishHenHouse => (
+            $"Termine o galinheiro: {Percent(objective)}%",
+            "Clique na obra, ou escolha a tarefa Construir para alguém. Depois o grupo vai atrás das galinhas."),
+        ObjectiveKind.WoodForPigPen => (
+            $"Junte madeira para o chiqueiro: {objective.Progress} de {objective.Target}",
+            "Um javali pego vivo vira porco de criação: come mais que as galinhas, mas dá muita carne e couro. Clique em uma " +
+            "árvore, ou escolha a tarefa Madeira para alguém."),
+        ObjectiveKind.PlacePigPen => (
+            "Construa o chiqueiro",
+            "Clique no botão Chiqueiro, embaixo, e depois em um lugar livre perto da fogueira. Ele ocupa quatro quadrados."),
+        ObjectiveKind.FinishPigPen => (
+            $"Termine o chiqueiro: {Percent(objective)}%",
+            "Clique na obra, ou escolha a tarefa Construir para alguém. Depois o grupo pega um casal de javalis."),
         ObjectiveKind.CraftRod => (
             "Faça uma vara de pesca",
             "Abra o botão Ferramentas e escolha Vara de pesca. O peixe ajuda quando faltam frutas."),
@@ -757,6 +859,10 @@ public static class Texts
         CommandResult.NotAvailableYet => "Ainda não disponível.",
         CommandResult.InvalidPlace => "Não dá para construir aqui.",
         CommandResult.NeedsRoom => "Os bancos precisam de chão livre nos quatro lados.",
+        CommandResult.NeedsGate => "Precisa de chão livre diante da porteira.",
+        CommandResult.NeedsPen => "Precisa de um cercado pronto com lugar.",
+        CommandResult.NoAnimals => "Não há bicho para criar por perto agora.",
+        CommandResult.AlreadyTended => "Estes bichos já foram tratados hoje.",
         CommandResult.NotEnoughWood => "Falta madeira no estoque.",
         CommandResult.NotEnoughStone => "Falta pedra no estoque.",
         CommandResult.NeedsWorkbench => "Precisa da bancada.",
@@ -779,6 +885,11 @@ public static class Texts
     {
         if (colony.AnimalAt(cell) is { } animal)
         {
+            if (colony.PenFor(animal.Kind) is not null)
+            {
+                return $"{Name(animal.Kind)}{(animal.Kind == AnimalKind.Hen ? " solta" : " solto")}: clique para pegar";
+            }
+
             return colony.IsPlentiful(animal.Kind) || animal.Kind == AnimalKind.Wolf
                 ? Name(animal.Kind)
                 : $"{Name(animal.Kind)}: um dos últimos da ilha";
@@ -793,7 +904,10 @@ public static class Texts
         {
             var rule = colony.Rules.Buildings[building.Kind];
             return building.IsComplete
-                ? building.Kind == BuildingKind.Storehouse ? $"Armazém: {StockText(colony)}" : BuildingName(colony, building)
+                ? (building.Kind == BuildingKind.Storehouse ? $"Armazém: {StockText(colony)}"
+                    : colony.SpeciesOf(building.Kind) is not null ? PenText(colony, building)
+                    : BuildingName(colony, building))
+                    + (colony.NeedsRepair(building) ? $". Gasto: {building.Condition}%, precisa de conserto" : "")
                 : $"{BuildingName(colony, building)} em obra: {100 * building.WorkDone / rule.WorkMinutes}%";
         }
 
@@ -805,6 +919,23 @@ public static class Texts
         }
 
         return Name(colony.Map.GetTerrain(cell));
+    }
+
+    /// <summary>Quantos bichos há, o que comem e o que falta fazer hoje.</summary>
+    private static string PenText(Colony colony, Building pen)
+    {
+        var animals = colony.AnimalsIn(pen).ToList();
+        if (animals.Count == 0)
+        {
+            return $"{Name(pen.Kind)} vazio: clique para o fundador pegar um bicho vivo";
+        }
+
+        var young = animals.Count(colony.IsYoung);
+        return $"{Name(pen.Kind)}: {animals.Count} de {colony.Rules.Livestock[animals[0].Kind].Capacity}" +
+            (young > 0 ? $", com {young} {(young == 1 ? "filhote" : "filhotes")}" : "") +
+            $". Comem {colony.FeedFor(pen)} por dia. " +
+            (colony.IsTended(pen) ? "Já tratados hoje" : "Clique para tratar deles") +
+            (colony.IsNearFire(pen.Position) ? "" : ". Fora da luz da fogueira: os lobos alcançam");
     }
 
     private static string BuildingName(Colony colony, Building building) =>

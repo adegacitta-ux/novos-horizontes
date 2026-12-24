@@ -34,6 +34,13 @@ public enum MoodCause
     Rested,
     CastawaysHelped,
     AteWell,
+
+    /// <summary>A própria barraca tem goteira.</summary>
+    LeakyTent,
+
+    /// <summary>Sempre a mesma comida.</summary>
+    SameFood,
+    VariedFood,
 }
 
 /// <summary>Peso de uma causa no estresse: positivo piora, negativo alivia.</summary>

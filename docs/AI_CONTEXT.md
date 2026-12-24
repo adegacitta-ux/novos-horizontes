@@ -38,6 +38,12 @@ Reclamações mais comuns de quem joga títulos parecidos. Conferir a cada vers�
 9. **Há microgerenciamento demais.** O jogador orienta por prioridades e regras; corrigir pessoa por pessoa não pode ser necessário para a comunidade funcionar.
 10. **A dificuldade parece injusta.** Toda crise vem de escolhas ou de algo avisado antes, e tem saída.
 
+Critérios acrescentados a partir da segunda pesquisa do Ronan (2026-12-24):
+- **Todo aviso importante responde cinco perguntas:** o que aconteceu, qual a causa, quem é afetado, o que deve acontecer e o que pode ser feito. A solução sugerida precisa atacar a causa verdadeira.
+- **O jogador descobre para onde foi cada recurso.** Quando houver cadeias de produção, isso exige histórico de produção, consumo e perdas.
+- **A progressão não termina quando os prédios acabam.** Cada etapa traz problemas e oportunidades novos, vindos da própria sociedade.
+- **O desempenho é medido com população crescente,** e uma partida salva não pode se perder.
+
 ## Fluxo de trabalho
 Antes: resumir objetivo, identificar módulos/arquivos, propor plano e critérios de aceite, inspecionar estado real do repositório.
 Depois: implementar escopo combinado, executar testes/build, informar arquivos/decisões/testes/limitações, atualizar docs e abrir PR.

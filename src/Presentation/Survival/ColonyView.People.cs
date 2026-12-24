@@ -245,7 +245,8 @@ public partial class ColonyView
         var sprite = cargo.Resource switch
         {
             ResourceKind.Water => "barrel",
-            ResourceKind.Food when cargo.Hides > 0 => "meat",
+            ResourceKind.Food when cargo.Source == FoodSource.Eggs => "eggs",
+            ResourceKind.Food when cargo.Source == FoodSource.Meat => "meat",
             ResourceKind.Food => _colony!.ToolOf(person)?.Kind is ToolKind.FishingRod or ToolKind.Net ? "fish_basket" : "basket",
             ResourceKind.Stone => "stones",
             _ => "logs",

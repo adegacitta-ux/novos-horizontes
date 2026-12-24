@@ -51,6 +51,9 @@ public sealed partial class Colony
         AddIf(MoodCause.Hurt, person.Health < GameRules.Full / 2);
         AddIf(MoodCause.Rationing, IsRationing);
         AddIf(MoodCause.Winter, Season == Season.Winter);
+        AddIf(MoodCause.LeakyTent, TentOf(person) is { } tent && IsLeaking(tent));
+        AddIf(MoodCause.SameFood, IsVarietyKnown && RecentFoods.Count == 1);
+        AddIf(MoodCause.VariedFood, IsVarietyKnown && RecentFoods.Count >= Rules.Upkeep.VariedFrom);
         AddMemory(MoodCause.CastawaysRefused, DilemmaChoice.Refuse);
         AddMemory(MoodCause.CastawaysHelped, DilemmaChoice.Welcome);
         AddMemory(MoodCause.CastawaysHelped, DilemmaChoice.GiveFood);
