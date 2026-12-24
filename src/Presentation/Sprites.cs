@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json;
 using Godot;
 using NovosHorizontes.Domain.Survival;
 
@@ -18,8 +19,7 @@ public sealed record Sprite(Texture2D Texture, Vector2 Anchor)
 /// <summary>Desenhos de assets/sprites, gerados pelos programas de tools/art.</summary>
 public static class Sprites
 {
-    public static readonly Vector2 PersonSize = new(54, 64);
-    public static readonly Vector2 PersonAnchor = new(20, 58);
+    private const string PeopleLayout = "res://data/sprites/people.json";
 
     private static readonly Dictionary<string, Vector2> Anchors = new()
     {
@@ -127,6 +127,7 @@ public static class Sprites
         ["icon_mute"] = new(12, 12),
     };
 
+    private static readonly Dictionary<(string Pose, bool HasCoat, bool IsBack), (Rect2 Region, Rect2 At)> PersonFrames = LoadPersonFrames();
     private static readonly Dictionary<string, Sprite> Loaded = [];
     private static readonly Dictionary<string, Sprite> LoadedSnowy = [];
 
@@ -145,6 +146,27 @@ public static class Sprites
         }
 
         return sprite;
+    }
+
+    /// <summary>Pedaço das folhas people_N.png com a pose, e onde desenhá-lo em relação ao chão, em pixels do jogo.</summary>
+    public static (Rect2 Region, Rect2 At) PersonFrame(string pose, bool hasCoat, bool isBack) => PersonFrames[(pose, hasCoat, isBack)];
+
+    /// <summary>Lê a arrumação das folhas; o arquivo traz lugar, tamanho e ponto do chão de cada quadro, em pontos da imagem.</summary>
+    private static Dictionary<(string Pose, bool HasCoat, bool IsBack), (Rect2 Region, Rect2 At)> LoadPersonFrames()
+    {
+        var frames = new Dictionary<(string, bool, bool), (Rect2, Rect2)>();
+        foreach (var (key, box) in JsonSerializer.Deserialize<Dictionary<string, float[]>>(FileAccess.GetFileAsString(PeopleLayout))!)
+        {
+            var hasCoat = key.StartsWith("coat_", System.StringComparison.Ordinal);
+            var name = hasCoat ? key["coat_".Length..] : key;
+            var isBack = name.StartsWith("back_", System.StringComparison.Ordinal);
+            var size = new Vector2(box[2], box[3]);
+            frames[(isBack ? name["back_".Length..] : name, hasCoat, isBack)] = (
+                new Rect2(new Vector2(box[0], box[1]), size),
+                new Rect2(-new Vector2(box[4], box[5]) / Sprite.ImportScale, size / Sprite.ImportScale));
+        }
+
+        return frames;
     }
 
     /// <summary>Os desenhos do mundo vêm de modelos 3D, em PNG; os ícones são SVG.</summary>

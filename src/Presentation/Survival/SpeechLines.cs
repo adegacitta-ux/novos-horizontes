@@ -1,0 +1,118 @@
+using System.Collections.Generic;
+using System.Linq;
+using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.Survival;
+
+namespace NovosHorizontes.Presentation.Survival;
+
+/// <summary>O que cada morador diria agora. Só fala do que está mesmo acontecendo com ele.</summary>
+public static class SpeechLines
+{
+    /// <summary>Abaixo disso, a necessidade vira assunto.</summary>
+    private const int Low = GameRules.Full * 4 / 10;
+
+    /// <summary>As falas possíveis e se o assunto é urgente, para passar na frente dos outros.</summary>
+    public static (bool IsUrgent, IReadOnlyList<string> Lines) For(Colony colony, Person person)
+    {
+        if (IsLow(colony, person, NeedKind.Water))
+        {
+            return (true, ["Que sede.", "Preciso de água.", "A boca está seca."]);
+        }
+
+        if (IsLow(colony, person, NeedKind.Food))
+        {
+            return (true, colony.Stock[ResourceKind.Food] == 0
+                ? ["Não sobrou nada para comer.", "A despensa está vazia."]
+                : ["Que fome.", "Preciso comer alguma coisa."]);
+        }
+
+        if (IsLow(colony, person, NeedKind.Shelter))
+        {
+            return (true, ["Estou gelando.", "Não sinto as mãos.", "Preciso me aquecer."]);
+        }
+
+        if (person.IsTakingBreak)
+        {
+            return (true, ["Só um minuto, já volto.", "Preciso recuperar o fôlego.", "Que canseira."]);
+        }
+
+        return (false, [.. Everyday(colony, person)]);
+    }
+
+    private static bool IsLow(Colony colony, Person person, NeedKind need) =>
+        colony.IsNeedActive(need) && person.GetNeed(need).Value < Low;
+
+    private static IEnumerable<string> Everyday(Colony colony, Person person)
+    {
+        if (person.IsVisitor)
+        {
+            return ["Então é aqui que vocês vivem.", "Fizeram tudo isso sozinhos?", "Faz tempo que não piso em terra."];
+        }
+
+        if (colony.HasMood(person) && colony.MoodOf(person) == MoodLevel.Stressed)
+        {
+            return ["Não aguento mais.", "Me deixem em paz.", "Assim não dá para viver."];
+        }
+
+        if (colony.IsAtLeisure(person))
+        {
+            return Company(colony, person);
+        }
+
+        if (colony.IsRaining)
+        {
+            return colony.IsSnowing ? ["Mais neve.", "Esse frio não acaba."] : ["Lá vem água.", "A lenha vai molhar."];
+        }
+
+        // Do trabalho, só fala quem já chegou nele.
+        return (person.StepTarget is null ? person.Order?.Kind : null) switch
+        {
+            OrderKind.Build => ["Segura firme essa ponta.", "Mais um pouco e fica de pé.", "Essa aqui vai durar."],
+            OrderKind.Craft => ["Falta afiar.", "Boa madeira, essa."],
+            OrderKind.Hunt => ["Silêncio.", "Passou por aqui faz pouco."],
+            OrderKind.Gather when colony.Nodes.FirstOrDefault(n => n.Id == person.Order!.TargetId) is { } node => node.Kind switch
+            {
+                NodeKind.Tree => ["Essa dá boa lenha.", "Cuidado, vai cair!"],
+                NodeKind.BerryBush => ["Estas estão maduras.", "Deixei umas para depois."],
+                NodeKind.FishSpot => ["Vamos, morde.", "O mar está bom hoje."],
+                NodeKind.Boulder => ["Pedra teimosa.", "Mais uma lasca."],
+                _ => ["Água limpa, ainda bem."],
+            },
+            _ => colony.Season switch
+            {
+                Season.Autumn => ["O inverno está chegando.", "Os dias estão mais curtos."],
+                Season.Winter => ["Falta muito para a primavera?"],
+                _ => ["Hoje o dia está bonito.", "Já parece um lugar para morar."],
+            },
+        };
+    }
+
+    /// <summary>Na roda, a conversa depende de quem está junto.</summary>
+    private static IEnumerable<string> Company(Colony colony, Person person)
+    {
+        foreach (var bond in colony.BondsOf(person))
+        {
+            if (colony.FindPerson(bond.Other(person.Id)) is not { IsAlive: true } other || !colony.IsAtLeisure(other))
+            {
+                continue;
+            }
+
+            switch (bond.Kind)
+            {
+                case BondKind.Friends:
+                    yield return $"Lembra da travessia, {other.Name}?";
+                    yield return $"Senta aqui, {other.Name}.";
+                    break;
+                case BondKind.Couple:
+                    yield return $"Que bom ter você aqui, {other.Name}.";
+                    break;
+                case BondKind.Rivals:
+                    yield return $"Lá vem {other.Name} de novo.";
+                    break;
+            }
+        }
+
+        yield return "Era disso que eu precisava.";
+        yield return colony.IsFireLit ? "Nada como um bom fogo." : "Alguém acende esse fogo?";
+    }
+}

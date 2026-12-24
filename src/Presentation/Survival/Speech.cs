@@ -1,0 +1,148 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NovosHorizontes.Domain.Survival;
+
+namespace NovosHorizontes.Presentation.Survival;
+
+/// <summary>Balões de fala sobre os moradores, poucos por vez, cada um com um murmúrio. Só apresentação.</summary>
+public partial class Speech : Control
+{
+    private const int MaxBalloons = 2;
+    private const double ShowSeconds = 4.2;
+    private const double FadeSeconds = 0.35;
+
+    /// <summary>Silêncio entre uma fala e a próxima, e até a mesma pessoa ou a mesma frase voltar.</summary>
+    private const double PauseSeconds = 3.5;
+    private const double PersonRestSeconds = 25;
+    private const double LineRestSeconds = 90;
+
+    /// <summary>Beirada da tela ocupada pelos painéis, onde o balão ficaria escondido.</summary>
+    private static readonly Vector2 PanelMargin = new(330, 100);
+
+    private const int FontSize = 14;
+    private static readonly Vector2 Padding = new(9, 5);
+    private static readonly Color Paper = new(0.90f, 0.86f, 0.76f, 0.95f);
+    private static readonly Color Ink = new("2a241c");
+
+    private readonly Random _random = new();
+    private readonly List<(Person Person, string Text, double Since)> _balloons = [];
+    private readonly Dictionary<int, double> _lastSpoke = [];
+    private readonly Dictionary<string, double> _lastSaid = [];
+    private ColonyView? _view;
+    private Colony? _colony;
+    private double _clock;
+    private double _nextAt;
+
+    /// <summary>Nome do murmúrio e lugar de quem fala.</summary>
+    public event Action<string, Vector2>? Murmured;
+
+    public override void _Ready()
+    {
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        MouseFilter = MouseFilterEnum.Ignore;
+    }
+
+    public void Show(Colony colony, ColonyView view)
+    {
+        (_colony, _view) = (colony, view);
+        _balloons.Clear();
+        _lastSpoke.Clear();
+        _lastSaid.Clear();
+        _nextAt = _clock + 2;
+        QueueRedraw();
+    }
+
+    /// <param name="delta">Tempo real, zero em pausa.</param>
+    public void Refresh(double delta)
+    {
+        if (_colony is null || _view is null)
+        {
+            return;
+        }
+
+        _clock += delta;
+        _balloons.RemoveAll(b => _clock - b.Since > ShowSeconds || _view.HeadOf(b.Person) is null);
+        if (delta > 0 && _clock >= _nextAt && _balloons.Count < MaxBalloons)
+        {
+            _nextAt = _clock + (Speak() ? PauseSeconds : 1);
+        }
+
+        QueueRedraw();
+    }
+
+    private bool Speak()
+    {
+        var area = GetRect().GrowIndividual(-PanelMargin.X, -PanelMargin.Y, -PanelMargin.X, -PanelMargin.Y);
+        var candidates = _colony!.People.Concat(_colony.Visitors)
+            .Where(p => !p.IsFounder && _balloons.All(b => b.Person != p) && _clock - _lastSpoke.GetValueOrDefault(p.Id, -1000) > PersonRestSeconds)
+            .Where(p => _view!.HeadOf(p) is { } head && area.HasPoint(ToScreen(head)))
+            .Select(p => (Person: p, Say: SpeechLines.For(_colony, p)))
+            .Select(c => (c.Person, c.Say.IsUrgent, Lines: c.Say.Lines.Where(l => _clock - _lastSaid.GetValueOrDefault(l, -1000) > LineRestSeconds).ToList()))
+            .Where(c => c.Lines.Count > 0)
+            .OrderByDescending(c => c.IsUrgent)
+            .ThenBy(_ => _random.Next())
+            .ToList();
+        if (candidates.Count == 0)
+        {
+            return false;
+        }
+
+        var (person, _, lines) = candidates[0];
+        var text = lines[_random.Next(lines.Count)];
+        _balloons.Add((person, text, _clock));
+        _lastSpoke[person.Id] = _clock;
+        _lastSaid[text] = _clock;
+        Murmured?.Invoke(_view!.HasHighVoice(person) ? "murmur_high" : "murmur_low", _view.HeadOf(person)!.Value);
+        return true;
+    }
+
+    private Vector2 ToScreen(Vector2 world) => _view!.GetGlobalTransformWithCanvas() * world;
+
+    public override void _Draw()
+    {
+        if (_view is null)
+        {
+            return;
+        }
+
+        var font = GetThemeDefaultFont();
+        var taken = new List<Rect2>();
+        foreach (var (person, text, since) in _balloons)
+        {
+            if (_view.HeadOf(person) is not { } head)
+            {
+                continue;
+            }
+
+            var age = _clock - since;
+            var shown = (float)Mathf.Clamp(Math.Min(age, ShowSeconds - age) / FadeSeconds, 0, 1);
+            var size = font.GetStringSize(text, HorizontalAlignment.Left, -1, FontSize) + (Padding * 2f);
+            var tip = ToScreen(head) - new Vector2(0, 4);
+            var box = new Rect2(tip - new Vector2(size.X * 0.35f, size.Y + 9f), size);
+
+            // Um balão não cobre o outro.
+            foreach (var other in taken.Where(o => o.Intersects(box)))
+            {
+                box.Position = new Vector2(box.Position.X, other.Position.Y - size.Y - 4f);
+            }
+
+            taken.Add(box);
+            var paper = Paper with { A = Paper.A * shown };
+            DrawStyleBox(new StyleBoxFlat
+            {
+                BgColor = paper,
+                CornerRadiusTopLeft = 5,
+                CornerRadiusTopRight = 5,
+                CornerRadiusBottomLeft = 5,
+                CornerRadiusBottomRight = 5,
+                ShadowColor = new Color(0, 0, 0, 0.3f * shown),
+                ShadowSize = 3,
+            }, box);
+            DrawColoredPolygon([new Vector2(tip.X - 5, box.End.Y - 0.5f), new Vector2(tip.X + 5, box.End.Y - 0.5f), tip], paper);
+            DrawString(font, box.Position + new Vector2(Padding.X, Padding.Y + font.GetAscent(FontSize)), text,
+                HorizontalAlignment.Left, -1, FontSize, Ink with { A = shown });
+        }
+    }
+}

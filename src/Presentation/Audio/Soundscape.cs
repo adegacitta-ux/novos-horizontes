@@ -90,6 +90,8 @@ public partial class Soundscape : Node
 
     public void PlayArrival() => PlayMusic("day");
 
+    public void PlayTitle() => PlayMusic("title");
+
     public void PlayClick() => _click.Play();
 
     /// <summary>Som de uma ação no mapa, como um golpe de machado; <paramref name="name"/> tem três variações.</summary>
