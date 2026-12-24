@@ -25,6 +25,8 @@ func _run() -> void:
 	_check(terrain.get_used_cells().size() == 40 * 40, "todas as células são desenhadas")
 	_check(not clock.is_visible_in_tree(), "no menu inicial só a ilha aparece ao fundo")
 	await _press_button(main, "Nova partida")
+	main.find_child("FounderName", true, false).text = "Teresa"
+	await _press_button(main, "Embarcar")
 	_check(_button(main, "Começar") == null, "a chegada de barco vem antes da apresentação")
 	_check(not world.get_node("Cursor").visible, "o destaque da célula some durante a chegada")
 	await _tap(KEY_SPACE)
@@ -32,6 +34,8 @@ func _run() -> void:
 	_check(clock.text.contains("08:00"), "a partida espera o jogador começar")
 	await _click(_button(main, "Começar").get_global_rect().get_center())
 	_check(_button(main, "Começar") == null, "o botão Começar fecha a apresentação")
+	var names := main.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	_check(names.any(func(text: String) -> bool: return text.begins_with("Teresa (você)")), "o fundador tem o nome que o jogador escolheu")
 
 	await _move_mouse(Vector2(800, 330))
 	_check(cell_info.text != "", "a célula sob o cursor é informada")

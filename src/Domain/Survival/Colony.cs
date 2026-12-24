@@ -62,7 +62,7 @@ public sealed partial class Colony
     public int StorageCapacity =>
         Rules.BaseStorage + _buildings.Where(b => b.IsComplete).Sum(b => Rules.Buildings[b.Kind].StorageBonus);
 
-    public static Colony Start(GameRules rules, WorldMap map, Scenario scenario, int seed = 0)
+    public static Colony Start(GameRules rules, WorldMap map, Scenario scenario, int seed = 0, string? founderName = null)
     {
         var colony = new Colony(
             rules, map, scenario.Id, scenario.Camp, new GameTime(scenario.StartHour * 60), seed)
@@ -85,7 +85,7 @@ public sealed partial class Colony
         foreach (var person in scenario.People)
         {
             var id = colony._people.Count + 1;
-            colony._people.Add(new Person(id, person.Name, person.Age, id == 1, scenario.Camp)
+            colony._people.Add(new Person(id, id == 1 && founderName is not null ? founderName : person.Name, person.Age, id == 1, scenario.Camp)
             {
                 Aptitudes = person.Aptitudes,
             });
@@ -205,6 +205,7 @@ public sealed partial class Colony
         if (IsSettlement)
         {
             alerts.AddRange(ShortageWarnings());
+            alerts.AddRange(MoodWarnings());
         }
 
         var missing = living.Count(p => TentOf(p) is not { IsComplete: true });
@@ -364,6 +365,11 @@ public sealed partial class Colony
         if (!IsFree(cell) || Pathfinder.Find(Map, Camp, p => p == cell) is null)
         {
             return CommandResult.InvalidPlace;
+        }
+
+        if (kind == BuildingKind.Benches && !BenchSeats.Take(4).All(s => IsFree(new GridPosition(cell.X + s.X, cell.Y + s.Y))))
+        {
+            return CommandResult.NeedsRoom;
         }
 
         return CheckMaterials(Rules.Buildings[kind].WoodCost, Rules.Buildings[kind].StoneCost, 0);

@@ -48,6 +48,9 @@ public partial class GameHud : Control
     private readonly Button _priorities = CreateButton("Prioridades", toggle: true);
     private readonly PriorityPanel _priorityPanel = new();
     private PanelContainer _priorityFrame = null!;
+    private readonly PersonPanel _personPanel = new();
+    private PanelContainer _personFrame = null!;
+    private int? _personShown;
     private readonly Button _soundButton = CreateButton("", toggle: true);
     private readonly SoundPanel _soundPanel = new();
     private PanelContainer _soundFrame = null!;
@@ -158,6 +161,7 @@ public partial class GameHud : Control
 
         _toolFrame.Visible &= !isTitle;
         _priorityFrame.Visible &= !isTitle;
+        _personFrame.Visible &= !isTitle;
     }
 
     /// <summary>Mostra os volumes atuais no painel e no botão de som.</summary>
@@ -174,10 +178,22 @@ public partial class GameHud : Control
         ShowPeople(colony);
         _tools.ButtonPressed = false;
         _priorities.ButtonPressed = false;
+        _personShown = null;
         _soundButton.ButtonPressed = false;
         _lastEvent = colony.Events.LastOrDefault();
         _toastLeft = 0;
         CloseDialog();
+    }
+
+    /// <summary>Mostra uma pessoa de perto; a mesma de novo fecha.</summary>
+    public void TogglePerson(int personId)
+    {
+        _personShown = _personShown == personId ? null : personId;
+        if (_personShown is not null)
+        {
+            _tools.ButtonPressed = false;
+            _priorities.ButtonPressed = false;
+        }
     }
 
     public void OpenPriorities() => _priorities.ButtonPressed = true;
@@ -194,6 +210,7 @@ public partial class GameHud : Control
         {
             var row = new PersonRow(person);
             row.AssignmentChosen += (id, assignment) => AssignmentChosen?.Invoke(id, assignment);
+            row.Chosen += TogglePerson;
             _people.AddChild(row);
         }
     }
@@ -324,6 +341,13 @@ public partial class GameHud : Control
             _priorityPanel.Refresh(colony);
         }
 
+        var shown = colony.IsMoodKnown ? colony.People.FirstOrDefault(p => p.Id == _personShown && p.IsAlive) : null;
+        _personFrame.Visible = shown is not null;
+        if (shown is not null)
+        {
+            _personPanel.Refresh(colony, shown);
+        }
+
         _buildBar.Visible = _priorities.Visible || _tools.Visible || _demolish.Visible || _buildButtons.Values.Any(b => b.Visible);
     }
 
@@ -342,7 +366,7 @@ public partial class GameHud : Control
         {
             var isNext = (kind, objective?.Kind) is
                 (BuildingKind.Tent, ObjectiveKind.PlaceTent) or (BuildingKind.Storehouse, ObjectiveKind.PlaceWarehouse)
-                or (BuildingKind.Workbench, ObjectiveKind.PlaceWorkbench);
+                or (BuildingKind.Workbench, ObjectiveKind.PlaceWorkbench) or (BuildingKind.Benches, ObjectiveKind.PlaceBenches);
             button.Modulate = isNext ? new Color(glow, glow, glow) : Colors.White;
         }
 
@@ -482,9 +506,18 @@ public partial class GameHud : Control
         _buildBar.AddChild(_priorities);
         _priorityPanel.PriorityChosen += (goal, level) => PriorityChosen?.Invoke(goal, level);
 
-        // Os dois painéis ocupam o mesmo lugar: abrir um fecha o outro.
-        _priorities.Toggled += isOpen => _tools.ButtonPressed &= !isOpen;
-        _tools.Toggled += isOpen => _priorities.ButtonPressed &= !isOpen;
+        // Os três painéis ocupam o mesmo lugar: abrir um fecha os outros.
+        _priorities.Toggled += isOpen =>
+        {
+            _tools.ButtonPressed &= !isOpen;
+            _personShown = isOpen ? null : _personShown;
+        };
+        _tools.Toggled += isOpen =>
+        {
+            _priorities.ButtonPressed &= !isOpen;
+            _personShown = isOpen ? null : _personShown;
+        };
+        _personPanel.Closed += () => _personShown = null;
         SetIcon(_tools, "axe");
         _buildBar.AddChild(_tools);
         _toolPanel.CraftChosen += kind => CraftChosen?.Invoke(kind);
@@ -515,9 +548,14 @@ public partial class GameHud : Control
         _priorityFrame.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         _priorityFrame.Visible = false;
         column.AddChild(_priorityFrame);
+        _personFrame = CreatePanel();
+        _personFrame.AddChild(_personPanel);
+        _personFrame.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        _personFrame.Visible = false;
+        column.AddChild(_personFrame);
 
         // Quase opacos: com o texto grande, passam por cima dos painéis dos lados.
-        foreach (var frame in new[] { _toolFrame, _priorityFrame })
+        foreach (var frame in new[] { _toolFrame, _priorityFrame, _personFrame })
         {
             ((StyleBoxFlat)frame.GetThemeStylebox("panel")).BgColor = new Color(0.075f, 0.068f, 0.058f, 0.95f);
         }

@@ -40,7 +40,8 @@ public partial class MenuScreen : ColorRect
 
     public event Action? Resumed;
 
-    public event Action? NewGameChosen;
+    /// <summary>Nome do fundador; vazio usa o do cenário.</summary>
+    public event Action<string>? NewGameChosen;
 
     public event Action<string>? SaveChosen;
 
@@ -153,7 +154,7 @@ public partial class MenuScreen : ColorRect
             AddButton($"Continuar\n{DescribeSave(last)}", () => LoadChosen?.Invoke(last.Name));
         }
 
-        AddButton("Nova partida", () => NewGameChosen?.Invoke());
+        AddButton("Nova partida", () => Go(ShowNewGame));
         if (saves.Count > 0)
         {
             AddButton("Carregar partida", () => Go(ShowLoad));
@@ -162,6 +163,26 @@ public partial class MenuScreen : ColorRect
         AddButton("Opções", () => Go(ShowOptions));
         AddButton("Controles", () => Go(ShowControls));
         AddButton("Sair", () => QuitChosen?.Invoke());
+    }
+
+    private void ShowNewGame()
+    {
+        Start("Nova partida");
+        AddText("Você é o fundador deste lugar. Qual é o seu nome?");
+        var name = new LineEdit
+        {
+            Name = "FounderName",
+            PlaceholderText = "Fundador",
+            MaxLength = 14,
+            Alignment = HorizontalAlignment.Center,
+            CustomMinimumSize = new Vector2(ButtonWidth, 32),
+            SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
+        };
+        name.TextSubmitted += text => NewGameChosen?.Invoke(text.Trim());
+        _page.AddChild(name);
+        name.GrabFocus();
+        AddButton("Embarcar", () => NewGameChosen?.Invoke(name.Text.Trim()));
+        AddBack();
     }
 
     private void ShowPause()

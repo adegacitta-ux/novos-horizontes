@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NovosHorizontes.Domain.Survival;
@@ -79,6 +80,7 @@ public static class Texts
         BuildingKind.Tent => "Barraca",
         BuildingKind.Storehouse => "Armazém",
         BuildingKind.Workbench => "Bancada",
+        BuildingKind.Benches => "Roda de conversa",
         _ => building.ToString(),
     };
 
@@ -145,6 +147,110 @@ public static class Texts
         "Ninguém mais espera uma ordem sua para cada tarefa. Cada um escolhe o que fazer pelo que está faltando, pelo que " +
         "faz melhor e pela distância, e o painel do grupo mostra o motivo.\n\n" +
         "Você decide o que importa mais, no botão Prioridades, e continua no comando do fundador.";
+
+    public const string MoodIntro =
+        "O perigo passou, e agora as pessoas têm tempo para sentir.\n\n" +
+        "Trabalho sem descanso, frio, fome e perdas deixam cada um estressado. Quem está mal rende menos e chega a largar o " +
+        "trabalho. Lazer e amigos aliviam, e a convivência cria amizades, rivalidades e casais.\n\n" +
+        "O rosto ao lado de cada nome mostra o humor. Clique nele para ver as causas. Uma roda de conversa, com bancos, " +
+        "descansa mais do que a fogueira.";
+
+    public static string Name(MoodLevel mood) => mood switch
+    {
+        MoodLevel.Content => "De bem com a vida",
+        MoodLevel.Calm => "Humor tranquilo",
+        MoodLevel.Tense => "Humor tenso",
+        _ => "No limite",
+    };
+
+    /// <summary>O humor e o efeito dele no trabalho.</summary>
+    public static string Describe(MoodLevel mood, int workPercent) =>
+        $"{Name(mood)}. " + (workPercent == 100 ? "Trabalha no ritmo de sempre."
+            : $"Rende {Math.Abs(workPercent - 100)}% {(workPercent > 100 ? "a mais" : "a menos")} no trabalho.");
+
+    public static string Describe(MoodFactor factor, Colony colony) => factor.Cause switch
+    {
+        MoodCause.Grief => $"Luto por {NameOf(colony, factor.PersonId)}",
+        MoodCause.Rival => $"Não se dá com {NameOf(colony, factor.PersonId)}",
+        MoodCause.Friend => $"Tem a amizade de {NameOf(colony, factor.PersonId)}",
+        MoodCause.Partner => $"Vive um amor com {NameOf(colony, factor.PersonId)}",
+        _ => Name(factor.Cause),
+    };
+
+    private static string Name(MoodCause cause) => cause switch
+    {
+        MoodCause.Overwork => "Muito trabalho, pouco lazer",
+        MoodCause.Thirst => "Sede",
+        MoodCause.Hunger => "Fome",
+        MoodCause.Cold => "Frio",
+        MoodCause.Homeless => "Sem barraca pronta",
+        MoodCause.Hurt => "Saúde fraca",
+        MoodCause.CastawaysRefused => "Os náufragos mandados embora",
+        MoodCause.Rationing => "Comida repartida",
+        MoodCause.Winter => "Dias escuros de inverno",
+        MoodCause.Rested => "Lazer em dia",
+        MoodCause.CastawaysHelped => "Orgulho de ter ajudado os náufragos",
+        MoodCause.AteWell => "Um inverno de mesa farta",
+        _ => cause.ToString(),
+    };
+
+    public static string Describe(BondKind bond, string name) => bond switch
+    {
+        BondKind.Couple => $"{name}: casal",
+        BondKind.Friends => $"{name}: amizade",
+        _ => $"{name}: rivalidade",
+    };
+
+    /// <summary>O que aliviaria quem está no limite.</summary>
+    private static string Relief(MoodCause? cause, bool hasCircle) => cause switch
+    {
+        MoodCause.Overwork when hasCircle => "muito trabalho e pouco lazer. Baixe algumas prioridades",
+        MoodCause.Overwork => "muito trabalho e pouco lazer. Baixe prioridades ou construa a roda de conversa",
+        MoodCause.Thirst => "sede. Aumente Água em Prioridades",
+        MoodCause.Hunger => "fome. Aumente Comida em Prioridades",
+        MoodCause.Cold => "frio. Faltam lenha ou roupas de pele",
+        MoodCause.Homeless => "sem barraca pronta. Aumente Obras em Prioridades",
+        MoodCause.Hurt => "saúde fraca. Comida, água e calor recuperam",
+        MoodCause.Grief => "luto. O tempo e os amigos ajudam",
+        MoodCause.CastawaysRefused => "a decisão sobre os náufragos. Vai passar com os dias",
+        MoodCause.Rationing => "a comida repartida. Melhora no fim do inverno",
+        _ => "o pior já passou, e o lazer está ajudando",
+    };
+
+    /// <summary>O que ficou da partida, para o fim dela.</summary>
+    public static string Summary(Colony colony)
+    {
+        var dead = colony.People.Where(p => !p.IsAlive && !p.IsFounder).Select(p => p.Name).ToList();
+        var friends = colony.Bonds.Count(b => b.Kind == BondKind.Friends);
+        var couples = colony.Bonds.Count(b => b.Kind == BondKind.Couple);
+        var living = colony.People.Count(p => p.IsAlive);
+        var lines = new List<string>
+        {
+            $"{colony.Founder.Name} liderou o grupo por {colony.Time.Day} {(colony.Time.Day == 1 ? "dia" : "dias")}.",
+            living switch
+            {
+                0 => "Ninguém sobreviveu.",
+                1 => "Uma pessoa sobreviveu.",
+                _ => $"{living} pessoas sobreviveram.",
+            },
+        };
+        if (dead.Count > 0)
+        {
+            lines.Add($"Ficaram pelo caminho: {string.Join(", ", dead)}.");
+        }
+
+        if (friends + couples > 0)
+        {
+            lines.Add($"Amizades: {friends}. Casais: {couples}.");
+        }
+
+        if (colony.Decisions.Count > 0)
+        {
+            lines.Add($"Decisões: {string.Join(", ", colony.Decisions.Select(d => Name(d.Choice).ToLowerInvariant()))}.");
+        }
+
+        return string.Join("\n", lines);
+    }
 
     /// <summary>Décimos de dia, como "1,5 dia".</summary>
     private static string Days(int tenths) => tenths < 10 ? "menos de um dia" : $"{tenths / 10},{tenths % 10} dia";
@@ -301,6 +407,7 @@ public static class Texts
             ShortageCause.NoWorkers => "todos estão em outro trabalho. Aumente em Prioridades",
             _ => "já há gente cuidando disso",
         },
+        AlertKind.PersonStressed => $"{NameOf(colony, alert.PersonId)} está no limite: {Relief(alert.Mood, colony.LeisurePosition != colony.Camp)}",
         AlertKind.PersonCold => $"{NameOf(colony, alert.PersonId)} passa frio: falta lenha ou roupa de pele",
         AlertKind.ToolWorn => $"Quase quebrando: {Name(alert.Tool!.Value).ToLowerInvariant()}. Faça outra em Ferramentas",
         AlertKind.StorageFull => $"Estoque cheio: {Name(alert.Resource!.Value).ToLowerInvariant()}" +
@@ -380,6 +487,14 @@ public static class Texts
             "O inverno chega amanhã. Sem lenha para a noite inteira ou roupa de pele, o grupo passa frio até dentro da " +
             "barraca. Veja em Situação o que ainda falta.",
         EventKind.SettlementFounded => "O acampamento virou um assentamento. Agora cada morador escolhe o próprio trabalho, e você define as prioridades.",
+        EventKind.MoodLearned => "Cada morador agora tem humor. O rosto ao lado do nome mostra como ele está.",
+        EventKind.PersonBrokeDown => $"{NameOf(colony, gameEvent.PersonId)} chegou ao limite e largou o trabalho por umas horas.",
+        EventKind.BondFormed => $"{NameOf(colony, gameEvent.PersonId)} e {NameOf(colony, gameEvent.OtherId)} " + gameEvent.Bond switch
+        {
+            BondKind.Couple => "agora são um casal.",
+            BondKind.Friends => "ficaram amigos.",
+            _ => "não se suportam mais, e vão evitar trabalhar juntos.",
+        },
         EventKind.DecisionMade => gameEvent.Choice switch
         {
             DilemmaChoice.Ration => "O grupo vai repartir a comida até o fim do inverno. O descanso rende menos.",
@@ -498,6 +613,15 @@ public static class Texts
         ObjectiveKind.FinishWorkbench => (
             $"Termine a bancada: {Percent(objective)}%",
             "Clique na obra, ou escolha a tarefa Construir para alguém."),
+        ObjectiveKind.WoodForBenches => (
+            $"Junte madeira para a roda de conversa: {objective.Progress} de {objective.Target}",
+            "Com bancos e uma mesa, o tempo livre descansa mais. Clique em uma árvore, ou escolha a tarefa Madeira para alguém."),
+        ObjectiveKind.PlaceBenches => (
+            "Faça uma roda de conversa",
+            "Clique no botão Roda de conversa, embaixo, e depois em um lugar livre no chão, com espaço em volta."),
+        ObjectiveKind.FinishBenches => (
+            $"Termine a roda de conversa: {Percent(objective)}%",
+            "Clique na obra, ou escolha a tarefa Construir para alguém."),
         ObjectiveKind.CraftRod => (
             "Faça uma vara de pesca",
             "Abra o botão Ferramentas e escolha Vara de pesca. O peixe ajuda quando faltam frutas."),
@@ -526,6 +650,7 @@ public static class Texts
         CommandResult.GameOver => "A partida terminou.",
         CommandResult.NotAvailableYet => "Ainda não disponível.",
         CommandResult.InvalidPlace => "Não dá para construir aqui.",
+        CommandResult.NeedsRoom => "Os bancos precisam de chão livre nos quatro lados.",
         CommandResult.NotEnoughWood => "Falta madeira no estoque.",
         CommandResult.NotEnoughStone => "Falta pedra no estoque.",
         CommandResult.NeedsWorkbench => "Precisa da bancada.",
@@ -599,6 +724,11 @@ public static class Texts
         if (colony.IsNight)
         {
             return "Dormindo ao relento";
+        }
+
+        if (person.IsTakingTimeOff)
+        {
+            return "De folga\nMotivo: precisa descansar a cabeça";
         }
 
         return person.Assignment switch

@@ -332,9 +332,9 @@ public partial class Main : Node
             $"{action} sem salvar", leave);
     }
 
-    private void StartNewGame()
+    private void StartNewGame(string founderName)
     {
-        Show(_data.NewGame());
+        Show(_data.NewGame(founderName));
         _slot = null;
         _arrival = new Arrival(_data.Map, _data.Arrival, _colony.Camp, _world.ToWorld);
         _view.Arrival = _arrival;
@@ -404,11 +404,17 @@ public partial class Main : Node
         for (var i = 0; i < MaxMinutesPerFrame && _pendingMinutes >= 1; i++)
         {
             _pendingMinutes--;
-            var wasSettlement = _colony.IsSettlement;
+            var (wasSettlement, wasMoodKnown) = (_colony.IsSettlement, _colony.IsMoodKnown);
             _colony.Tick();
             if (_colony.IsSettlement && !wasSettlement)
             {
                 PresentSettlement();
+                break;
+            }
+
+            if (_colony.IsMoodKnown && !wasMoodKnown)
+            {
+                PresentMood();
                 break;
             }
 
@@ -435,6 +441,27 @@ public partial class Main : Node
             ("Ver prioridades", () =>
             {
                 _hud.OpenPriorities();
+                SetSpeed(speed);
+            }
+        ),
+            ("Continuar", () => SetSpeed(speed)));
+    }
+
+    /// <summary>Para o tempo e explica o humor e as relações.</summary>
+    private void PresentMood()
+    {
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        var resident = _colony.People.FirstOrDefault(_colony.HasMood);
+        _hud.ShowDialog(
+            Texts.MoodIntro,
+            ("Ver um morador", () =>
+            {
+                if (resident is not null)
+                {
+                    _hud.TogglePerson(resident.Id);
+                }
+
                 SetSpeed(speed);
             }
         ),
@@ -578,7 +605,7 @@ public partial class Main : Node
         ObjectiveKind.GetWater => Above(NearestLakeCenter(), 4),
         ObjectiveKind.GetFood or ObjectiveKind.StoreFoodForWinter => Above(NearestNode(NodeKind.BerryBush), 30),
         ObjectiveKind.WoodForTent or ObjectiveKind.WoodForWarehouse or ObjectiveKind.WoodForWorkbench or ObjectiveKind.GetFirewood
-            or ObjectiveKind.StoreWoodForWinter =>
+            or ObjectiveKind.StoreWoodForWinter or ObjectiveKind.WoodForBenches =>
              Above(NearestNode(NodeKind.Tree), 66),
         ObjectiveKind.FinishTent or ObjectiveKind.WarmUp => Above(_colony.TentOf(_colony.Founder)?.Position, 68),
         ObjectiveKind.FinishWarehouse => Above(
@@ -586,6 +613,8 @@ public partial class Main : Node
         ObjectiveKind.GetStone or ObjectiveKind.StoneForWorkbench => Above(NearestNode(NodeKind.Boulder), 56),
         ObjectiveKind.FinishWorkbench => Above(
             _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Workbench)?.Position, 58),
+        ObjectiveKind.FinishBenches => Above(
+            _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Benches)?.Position, 58),
         ObjectiveKind.FinishCraft => Above(_colony.CraftPosition, 58),
         ObjectiveKind.GoHunting => _colony.Animals
             .Where(a => a.Kind != AnimalKind.Wolf && _colony.IsPlentiful(a.Kind))
@@ -702,8 +731,8 @@ public partial class Main : Node
         SetSpeed(0);
         var lastEvent = _colony.Events[^1];
         var text = $"Fim da partida no dia {_colony.Time.Day}.\n\n{Texts.Describe(lastEvent, _colony)}\n\n" +
-            "Sem o fundador, o grupo se dispersou.";
-        (string, Action) restart = ("Recomeçar", StartNewGame);
+            $"Sem o fundador, o grupo se dispersou.\n\n{Texts.Summary(_colony)}";
+        (string, Action) restart = ("Recomeçar", () => StartNewGame(_colony.Founder.Name));
         _hud.ShowDialog(text, restart, ("Voltar a um salvamento", () => OpenMenu(_hud.Menu.OpenLoad)), ("Menu inicial", ShowTitle));
     }
 

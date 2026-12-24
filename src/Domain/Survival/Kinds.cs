@@ -47,6 +47,9 @@ public enum BuildingKind
 
     /// <summary>Bancada onde o grupo faz as ferramentas mais difíceis.</summary>
     Workbench,
+
+    /// <summary>Roda de conversa: bancos onde o grupo descansa a cabeça.</summary>
+    Benches,
 }
 
 /// <summary>Tarefa que o jogador dá a um habitante; ele escolhe sozinho onde cumpri-la.</summary>

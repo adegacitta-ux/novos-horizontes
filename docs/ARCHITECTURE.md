@@ -63,6 +63,8 @@ Adotar eventos e ticks de frequências diferentes. Renderização pode rodar a 6
 ## Decisões dos moradores
 A escolha de trabalho fica no domínio (`Colony.Settlement.cs`), é determinística e testada sem a interface. Cada morador reavalia a cada hora de jogo, em minutos diferentes, para não recalcular todos no mesmo tick. A nota de cada meta soma a falta no estoque, o peso da meta, a prioridade do jogador, a aptidão, quem já está nela e a distância. O motivo principal vai junto com a escolha (`WorkChoice`), entra no save e aparece no painel do grupo.
 
+O humor e as relações ficam em `Colony.Mood.cs`. `MoodFactorsOf` devolve as causas com o peso de cada uma, e tanto a simulação quanto o painel da pessoa usam essa mesma lista; o estresse caminha até a soma delas. As relações são um `Bond` por dupla, com a afinidade, calculado a cada dez minutos de jogo. O gênio de cada dupla sai da semente da partida. Os números estão em `mood`, em `data/rules/survival.json`.
+
 Os próximos sistemas autônomos seguem o mesmo desenho: poucos fatores que importam no contexto, frequência limitada e motivo registrado. O jogador muda as condições por comandos, sem ordens contínuas da interface.
 
 Crises precisam de causa reproduzível. Cada marco testa um cenário de pressão e também a recuperação.

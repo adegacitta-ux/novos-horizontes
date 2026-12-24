@@ -6,6 +6,12 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-24 | O humor entra no dia 14, um dia depois do assentamento. Cada causa tem um peso, e o estresse caminha até a soma delas, sem saltos | O jogador vê de onde o estresse vem e o que o alivia; um desafio por vez |
+| 2026-12-24 | Quem está bem rende 10% a mais; quem está no limite rende 25% a menos e larga o trabalho por umas horas, mesmo quando falta algo. Os outros só tiram folga quando nada está em falta | O humor precisa ter efeito, sem travar a cidade: a folga sempre termina |
+| 2026-12-24 | O fundador não tem humor, mas faz amigos e rivais, e não forma casal até o Marco 2B | Quem decide por ele é o jogador; a família dele é assunto da sucessão |
+| 2026-12-24 | A convivência leva cada dupla à afinidade que o gênio dos dois permite; no máximo uma relação nova por dia. Amigos preferem o mesmo trabalho, e rivais se evitam | Pessoas diferentes a cada partida, com novidades que dão para acompanhar |
+| 2026-12-24 | O primeiro lazer é a roda de conversa, com bancos. A fogueira distrai só até certo ponto | Dá motivo para construir e abre caminho para o entretenimento evoluir |
+| 2026-12-24 | O jogador escolhe o nome do fundador, e o fim da partida mostra um resumo. Objetivos de longo prazo ficam para depois | Recomendação da revisão da 0.9; os objetivos dependem de visitantes e promessas |
 | 2026-12-24 | A 0.11 traz o básico que faltava: salvamento automático, cinco espaços, menu inicial e de pausa, tela cheia e tamanho do texto. Humor, amizades e lazer passam para a 0.12, e as versões seguintes andam uma casa | Recomendação da revisão da 0.9; ordem escolhida pelo Claude, o Ronan pode mudar |
 | 2026-12-24 | Sair, trocar de partida e voltar ao menu salvam antes, sem perguntar. O jogo só pergunta quando algo se perde: gravar por cima, ou sair sem conseguir salvar | Menos interrupções sem risco de perder o progresso |
 | 2026-12-24 | O Marco 2 é entregue em versões: 0.10, trabalho por escolha própria, prioridades e metas; depois humor, amizades e lazer; trilhas, visitantes, chegadas e partidas; galinhas e porcos; e, por fim, promessas, pessoas acompanhadas e dilemas | Escolha do Claude, para o Ronan opinar cedo e os desafios entrarem aos poucos |

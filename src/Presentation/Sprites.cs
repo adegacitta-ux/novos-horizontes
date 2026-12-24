@@ -69,6 +69,11 @@ public static class Sprites
         ["workbench"] = new(38, 40),
         ["workbench_work_0"] = new(38, 40),
         ["workbench_work_1"] = new(38, 40),
+        ["benches"] = new(30, 30),
+        ["benches_work_0"] = new(30, 30),
+        ["benches_work_1"] = new(30, 30),
+        ["bench_a"] = new(31, 27),
+        ["bench_b"] = new(31, 27),
         ["rabbit_0"] = new(17, 25),
         ["rabbit_1"] = new(17, 25),
         ["boar_0"] = new(27, 36),
@@ -84,6 +89,11 @@ public static class Sprites
         ["grave"] = new(17, 29),
         ["icon_hammer"] = new(12, 12),
         ["icon_priorities"] = new(12, 12),
+        ["icon_mood_content"] = new(12, 12),
+        ["icon_mood_calm"] = new(12, 12),
+        ["icon_mood_tense"] = new(12, 12),
+        ["icon_mood_stressed"] = new(12, 12),
+        ["icon_people"] = new(12, 12),
         ["icon_water"] = new(12, 12),
         ["icon_food"] = new(12, 12),
         ["icon_wood"] = new(12, 12),
@@ -143,6 +153,8 @@ public static class Sprites
         ToolKind.FishingRod => Icon("rod"),
         _ => Icon(tool.ToString().ToLowerInvariant()),
     };
+
+    public static Texture2D Icon(MoodLevel mood) => Icon($"mood_{mood.ToString().ToLowerInvariant()}");
 
     public static Texture2D Icon(string name) => Get($"icon_{name}").Texture;
 

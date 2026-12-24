@@ -32,6 +32,7 @@ public sealed partial class Colony
         UpdateAnimals();
         RaiseDilemmas();
         UpdateSettlement();
+        UpdateMood();
         foreach (var person in _people)
         {
             if (person.IsAlive)
@@ -166,6 +167,7 @@ public sealed partial class Colony
             {
                 // A causa é a necessidade que ficou zerada por mais tempo.
                 person.DeathCause = empty.MaxBy(n => n.Value.MinutesEmpty).Key;
+                person.DiedAt = Time.TotalMinutes;
                 person.SetOrder(null);
                 person.StepTarget = null;
                 person.IsTakingBreak = false;
@@ -401,7 +403,7 @@ public sealed partial class Colony
         }
 
         return isHomeless ? ChooseHomeWork(person)
-            : _priorities[Goal.Works] == PriorityLevel.Stopped ? null
+            : person.IsTakingTimeOff || _priorities[Goal.Works] == PriorityLevel.Stopped ? null
             : HelpNearestSite(person);
     }
 

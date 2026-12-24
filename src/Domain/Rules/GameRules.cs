@@ -67,6 +67,8 @@ public sealed record GameRules
 
     public required SettlementRule Settlement { get; init; }
 
+    public required MoodRule Mood { get; init; }
+
     /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>
     public void Validate()
     {
@@ -92,6 +94,17 @@ public sealed record GameRules
         Require(
             Settlement is { DecisionMinutes: > 0, PracticeMinutesPerPercent: > 0 },
             "DecisionMinutes e PracticeMinutesPerPercent devem ser positivos.");
+        RequireAll(Mood.Weights, nameof(Mood.Weights));
+        RequireAll(Mood.WorkPercent, nameof(Mood.WorkPercent));
+        Require(
+            Mood.CalmFrom < Mood.TenseFrom && Mood.TenseFrom < Mood.StressedFrom && Mood.StressedFrom < Full,
+            "Os níveis de humor devem crescer até menos do que o máximo.");
+        Require(
+            Mood is { ChangePerMinute: > 0, MemoryDays: > 0, LeisureByFire: > 0, BondFrom: > 0 }
+                && Mood.TimeOffBelow <= Mood.StressedTimeOffBelow && Mood.StressedTimeOffBelow < Mood.TimeOffUntil
+                && Mood.StressedTimeOffBelow < Mood.LeisureByFireUntil
+                && Mood.TimeOffUntil <= Full,
+            "A folga deve começar com pouco lazer e terminar com bastante.");
         Require(DaysPerYear > 0, "DaysPerYear deve ser positivo.");
         Require(MinutesPerStraightStep > 0, "MinutesPerStraightStep deve ser positivo.");
         Require(CarryCapacity > 0, "CarryCapacity deve ser positivo.");
@@ -415,4 +428,82 @@ public sealed record SettlementRule
     public required int PracticeMinutesPerPercent { get; init; }
 
     public required int MaxPracticePercent { get; init; }
+}
+
+/// <summary>Humor, lazer e relações. O estresse caminha até <see cref="BaseStress"/> mais os pesos das causas.</summary>
+public sealed record MoodRule
+{
+    /// <summary>Dia em que o humor entra na partida.</summary>
+    public required int StartDay { get; init; }
+
+    public required int BaseStress { get; init; }
+
+    /// <summary>O quanto o estresse muda, no máximo, em um minuto.</summary>
+    public required int ChangePerMinute { get; init; }
+
+    public required int CalmFrom { get; init; }
+
+    public required int TenseFrom { get; init; }
+
+    public required int StressedFrom { get; init; }
+
+    /// <summary>Uma necessidade abaixo deste valor pesa no humor.</summary>
+    public required int NeedBelow { get; init; }
+
+    /// <summary>Dias até uma lembrança, boa ou ruim, sumir.</summary>
+    public required int MemoryDays { get; init; }
+
+    /// <summary>Peso de cada causa; os negativos aliviam.</summary>
+    public required IReadOnlyDictionary<MoodCause, int> Weights { get; init; }
+
+    /// <summary>Rendimento no trabalho em cada humor.</summary>
+    public required IReadOnlyDictionary<MoodLevel, int> WorkPercent { get; init; }
+
+    public required int LeisureLossWorking { get; init; }
+
+    /// <summary>Lazer ganho por minuto em volta da fogueira.</summary>
+    public required int LeisureByFire { get; init; }
+
+    /// <summary>Até onde a fogueira distrai alguém.</summary>
+    public required int LeisureByFireUntil { get; init; }
+
+    /// <summary>O mesmo, na roda de conversa, sem esse limite.</summary>
+    public required int LeisureByCircle { get; init; }
+
+    /// <summary>Com menos lazer do que isto, a pessoa tira uma folga, se nada estiver faltando.</summary>
+    public required int TimeOffBelow { get; init; }
+
+    /// <summary>O limite de quem está muito estressado, que para mesmo quando falta algo.</summary>
+    public required int StressedTimeOffBelow { get; init; }
+
+    public required int TimeOffUntil { get; init; }
+
+    /// <summary>Distância, em células, em que duas pessoas convivem.</summary>
+    public required int TogetherWithin { get; init; }
+
+    /// <summary>Afinidade a cada dez minutos no trabalho, perto um do outro.</summary>
+    public required int AffinityNearby { get; init; }
+
+    public required int AffinityAtLeisure { get; init; }
+
+    /// <summary>Chance de dois gênios não combinarem.</summary>
+    public required int ClashPercent { get; init; }
+
+    /// <summary>Chance de dois gênios combinarem bem; os outros ficam só conhecidos.</summary>
+    public required int GetAlongPercent { get; init; }
+
+    /// <summary>Amigos que contam no humor de alguém.</summary>
+    public required int FriendsThatCount { get; init; }
+
+    /// <summary>Afinidade que faz amigos; o mesmo valor negativo faz rivais.</summary>
+    public required int BondFrom { get; init; }
+
+    public required int CoupleFrom { get; init; }
+
+    public required int AdultAge { get; init; }
+
+    /// <summary>Quanto ter um amigo no mesmo trabalho aumenta a vontade de escolhê-lo.</summary>
+    public required int FriendWorkPercent { get; init; }
+
+    public required int RivalWorkPercent { get; init; }
 }

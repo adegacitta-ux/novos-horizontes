@@ -15,6 +15,9 @@ public readonly record struct Cargo(ResourceKind Resource, int Amount, int Hides
 /// <summary>Um habitante. Só a <see cref="Colony"/> altera seu estado.</summary>
 public sealed class Person
 {
+    internal const int DefaultStress = 2500;
+    internal const int DefaultLeisure = 7000;
+
     internal Person(int id, string name, int startAge, bool isFounder, GridPosition position)
     {
         Id = id;
@@ -52,6 +55,9 @@ public sealed class Person
     /// <summary>Necessidade que causou a morte; nulo enquanto vivo.</summary>
     public NeedKind? DeathCause { get; internal set; }
 
+    /// <summary>Minuto da morte, para o luto dos outros.</summary>
+    public long? DiedAt { get; internal set; }
+
     public bool IsAlive => DeathCause is null;
 
     public Assignment Assignment { get; internal set; }
@@ -64,6 +70,15 @@ public sealed class Person
 
     /// <summary>Minutos já trabalhados com cada aptidão.</summary>
     internal Dictionary<SkillKind, int> Practice { get; init; } = [];
+
+    /// <summary>De 0, em paz, a <see cref="GameRules.Full"/>.</summary>
+    public int Stress { get; internal set; } = DefaultStress;
+
+    /// <summary>Quanto a pessoa está em dia com o lazer, de 0 a <see cref="GameRules.Full"/>.</summary>
+    public int Leisure { get; internal set; } = DefaultLeisure;
+
+    /// <summary>Se tirou umas horas de folga na roda.</summary>
+    public bool IsTakingTimeOff { get; internal set; }
 
     public Order? Order { get; internal set; }
 

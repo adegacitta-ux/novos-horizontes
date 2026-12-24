@@ -28,6 +28,9 @@ public enum ObjectiveKind
     GoHunting,
     CraftCoat,
     StoreWoodForWinter,
+    WoodForBenches,
+    PlaceBenches,
+    FinishBenches,
 }
 
 /// <summary>Próximo passo sugerido, com o andamento quando ele é uma quantidade.</summary>
@@ -80,6 +83,14 @@ public static class Guide
             return ForBuilding(
                 colony, BuildingKind.Storehouse, warehouse,
                 ObjectiveKind.WoodForWarehouse, ObjectiveKind.PlaceWarehouse, ObjectiveKind.FinishWarehouse);
+        }
+
+        var benches = colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Benches);
+        if (colony.IsMoodKnown && benches is not { IsComplete: true })
+        {
+            return ForBuilding(
+                colony, BuildingKind.Benches, benches,
+                ObjectiveKind.WoodForBenches, ObjectiveKind.PlaceBenches, ObjectiveKind.FinishBenches);
         }
 
         if (!colony.IsSettlement && colony.AreWolvesKnown && !colony.IsNight && colony.Stock[ResourceKind.Wood] < colony.FirewoodPerNight)

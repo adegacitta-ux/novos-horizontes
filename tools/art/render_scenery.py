@@ -384,6 +384,38 @@ def workbench(stage=2):
     tube([(.42, -.32, 0), (.36, -.12, .95)], [.014, .009], dark)
 
 
+def benches(stage=2):
+    """Mesa da roda de conversa, com um jogo de pedrinhas; na obra, toras no chão e o tampo por montar."""
+    wood = [material(c, .3, 7, bump=.5, stretch=(.7, 6, 6)) for c in ("#7c6447", "#6d573e", "#866d4e")]
+    dark = material("#54432f", .35, 9, bump=.6)
+    if stage == 0:
+        for i in range(3):
+            tube([(-.4, -.2 + i * .17, .07), (.4, -.17 + i * .17, .07)], .07, dark, 14)
+        return
+    tube([(0, 0, 0), (0, 0, .24)], [.17, .15], dark, 18)
+    if stage == 1:
+        for i in range(2):
+            box((.34, -.28 + i * .1, .03 + i * .04), (.52, .13, .04), wood[i], .5)
+        return
+    for i in range(4):
+        reach = (.42, .56, .56, .42)[i]
+        box((0, -.195 + i * .13, .265), (reach, .122, .045), wood[i % 3])
+    rng = random.Random(5)
+    for i in range(9):
+        ball((-.15 + i % 3 * .1, -.1 + i // 3 * .09, .3), .021, material(rng.choice(["#8a867e", "#4f4b46"]), .2, 6, bump=0), detail=2)
+    tube([(.2, .1, .288), (.2, .1, .37)], [.035, .04], material("#6b4a34", .3, 8), 14)
+
+
+def bench(along_x):
+    """Meia tora sobre dois calços."""
+    log, top, dark = material("#5d4a36", .4, 9, bump=.7), material("#8a7152", .3, 7, bump=.4), material("#4d3d2d", .3, 8)
+    place = (lambda a, b, z: (a, b, z)) if along_x else (lambda a, b, z: (b, a, z))
+    for a in (-.26, .26):
+        tube([place(a, -.1, .05), place(a, .1, .05)], .055, dark, 12)
+    tube([place(-.42, 0, .14), place(.42, 0, .14)], .085, log, 16)
+    box(place(0, 0, .205), (.82, .13, .03) if along_x else (.13, .82, .03), top)
+
+
 def barrel():
     staves = material("#6f5438", .35, 7, bump=.5, stretch=(5, 5, .8))
     tube([(0, 0, 0), (0, 0, .1), (0, 0, .2), (0, 0, .3), (0, 0, .36)], [.105, .128, .135, .125, .108], staves, 20, False)
@@ -676,6 +708,8 @@ SPRITES = {
     **{f"wolf_{i}": (72, 56, 33, 46, lambda i=i: wolf(i)) for i in range(2)},
     **{f"storehouse_work_{i}": (112, 108, 56, 80, lambda i=i: storehouse(i)) for i in range(6)},
     **{f"tent_work_{i}": (80, 66, 40, 46, lambda i=i: tent(0, i)) for i in range(3)},
+    "benches": (60, 46, 30, 30, benches), "bench_a": (62, 46, 31, 27, lambda: bench(True)), "bench_b": (62, 46, 31, 27, lambda: bench(False)),
+    **{f"benches_work_{i}": (60, 46, 30, 30, lambda i=i: benches(i)) for i in range(2)},
     **{f"workbench_work_{i}": (76, 60, 38, 40, lambda i=i: workbench(i)) for i in range(2)},
     "berry": (8, 8, 4, 5, berry), "fish": (28, 16, 14, 8, fish), "grave": (36, 40, 17, 29, grave),
     "fish_basket": (24, 20, 12, 15, fish_basket), "meat": (24, 20, 12, 15, meat), "boat": (136, 124, 62, 88, boat),
@@ -685,7 +719,8 @@ SPRITES = {
 # No inverno, a neve cobre o que olha para cima, e o carvalho perde as folhas.
 SPRITES |= {f"{name}_winter": SPRITES[name] for name in
             ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "logs", "stones", "stump", "grave", "boat",
-             *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1")}
+             *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1",
+             "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b")}
 SPRITES["oak_winter"] = (76, 84, 36, 74, bare_oak)
 SPRITES["oak_autumn"] = (76, 84, 36, 74, lambda: oak(3, "#8a6432", 6500))
 SPRITES["bush_autumn"] = (52, 40, 25, 31, lambda: bush("#75683a"))

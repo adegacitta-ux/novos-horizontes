@@ -29,6 +29,10 @@ public sealed partial class Colony
                 Energy = p.Energy,
                 IsTakingBreak = p.IsTakingBreak,
                 DeathCause = p.DeathCause,
+                DiedAt = p.DiedAt,
+                Stress = p.Stress,
+                Leisure = p.Leisure,
+                IsTakingTimeOff = p.IsTakingTimeOff,
                 Assignment = p.Assignment,
                 Choice = p.Choice,
                 Aptitudes = p.Aptitudes,
@@ -58,6 +62,8 @@ public sealed partial class Colony
         PendingDilemma = PendingDilemma,
         Decisions = [.. _decisions],
         IsSettlement = IsSettlement,
+        IsMoodKnown = IsMoodKnown,
+        Bonds = [.. _bonds],
         Priorities = new Dictionary<Goal, PriorityLevel>(_priorities),
         Events = [.. _events],
     };
@@ -73,6 +79,7 @@ public sealed partial class Colony
         {
             _nextBuildingId = snapshot.NextBuildingId,
             IsSettlement = snapshot.IsSettlement,
+            IsMoodKnown = snapshot.IsMoodKnown,
         };
         foreach (var (resource, amount) in snapshot.Stock)
         {
@@ -94,6 +101,10 @@ public sealed partial class Colony
                 Energy = saved.Energy,
                 IsTakingBreak = saved.IsTakingBreak,
                 DeathCause = saved.DeathCause,
+                DiedAt = saved.DiedAt,
+                Stress = saved.Stress,
+                Leisure = saved.Leisure,
+                IsTakingTimeOff = saved.IsTakingTimeOff,
                 Assignment = saved.Assignment,
                 Choice = saved.Choice,
                 Aptitudes = saved.Aptitudes ?? AptitudesOf(scenario, saved.Name),
@@ -116,6 +127,7 @@ public sealed partial class Colony
             n => new ResourceNode(n.Id, n.Kind, n.Position, n.Amount) { RegrowProgress = n.RegrowProgress }));
         colony._buildings.AddRange(snapshot.Buildings.Select(
             b => new Building(b.Id, b.Kind, b.Position, b.OwnerId) { WorkDone = b.WorkDone, IsComplete = b.IsComplete }));
+        colony._bonds.AddRange(snapshot.Bonds);
         colony._events.AddRange(snapshot.Events);
         colony._nextToolId = snapshot.NextToolId;
         colony._tools.AddRange((snapshot.Tools ?? []).Select(

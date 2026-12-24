@@ -61,6 +61,21 @@
     "targetPercent": { "Stopped": 0, "Low": 50, "Normal": 100, "High": 150 },
     "practiceMinutesPerPercent": 240, "maxPracticePercent": 25
   },
+  // Humor: o estresse, de 0 a 10000, vai aos poucos até baseStress mais o peso das causas; peso negativo alivia.
+  "mood": {
+    "startDay": 14, "baseStress": 4000, "changePerMinute": 5,
+    "calmFrom": 2500, "tenseFrom": 5000, "stressedFrom": 7500, "needBelow": 2500, "memoryDays": 9,
+    "weights": {
+      "Overwork": 4000, "Thirst": 2000, "Hunger": 2000, "Cold": 2000, "Homeless": 1000, "Hurt": 1500, "Grief": 2000,
+      "Rival": 700, "CastawaysRefused": 1500, "Rationing": 1000, "Winter": 800,
+      "Friend": -600, "Partner": -1000, "Rested": -1500, "CastawaysHelped": -800, "AteWell": -500
+    },
+    "workPercent": { "Content": 110, "Calm": 100, "Tense": 90, "Stressed": 75 },
+    "leisureLossWorking": 8, "leisureByFire": 12, "leisureByFireUntil": 6000, "leisureByCircle": 30,
+    "timeOffBelow": 2500, "stressedTimeOffBelow": 5000, "timeOffUntil": 8000,
+    "togetherWithin": 3, "affinityNearby": 5, "affinityAtLeisure": 10, "clashPercent": 18, "getAlongPercent": 40, "friendsThatCount": 2,
+    "bondFrom": 3000, "coupleFrom": 9000, "adultAge": 18, "friendWorkPercent": 115, "rivalWorkPercent": 70
+  },
   // Sem ferramenta o trabalho rende 1 por minuto; power diz quanto rende com ela.
   "craftingDay": 6,
   "tools": {
@@ -77,6 +92,7 @@
   "buildings": {
     "Tent": { "availableDay": 3, "woodCost": 5, "workMinutes": 90, "effort": 25 },
     "Storehouse": { "availableDay": 2, "woodCost": 15, "workMinutes": 240, "effort": 25, "storageBonus": 80 },
-    "Workbench": { "availableDay": 7, "woodCost": 8, "stoneCost": 6, "workMinutes": 150, "effort": 25 }
+    "Workbench": { "availableDay": 7, "woodCost": 8, "stoneCost": 6, "workMinutes": 150, "effort": 25 },
+    "Benches": { "availableDay": 14, "woodCost": 12, "workMinutes": 120, "effort": 20 }
   }
 }
