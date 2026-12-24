@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Godot;
 using NovosHorizontes.Domain.Rules;
 using NovosHorizontes.Domain.Survival;
@@ -8,12 +10,12 @@ using FileAccess = Godot.FileAccess;
 
 namespace NovosHorizontes.Presentation;
 
-/// <summary>Dados do jogo e o arquivo de partida salva.</summary>
+/// <summary>Dados do jogo e as partidas salvas.</summary>
 public sealed class GameData
 {
     private readonly GameRules _rules;
     private readonly Scenario _scenario;
-    private readonly SaveFile _save = new(ProjectSettings.GlobalizePath("user://saves/partida.json"));
+    private readonly SaveStore _saves = new(ProjectSettings.GlobalizePath("user://saves"));
 
     public GameData(string scenarioPath)
     {
@@ -26,15 +28,32 @@ public sealed class GameData
 
     public ScenarioArrival Arrival => _scenario.Arrival;
 
-    public bool HasSave => _save.Exists;
+    public IReadOnlyList<SaveInfo> Saves => _saves.List();
 
     public Colony NewGame() => Colony.Start(_rules, Map, _scenario, (int)(GD.Randi() >> 1));
 
-    public void Save(Colony colony) => _save.Write(colony.ToSnapshot());
+    public void Save(Colony colony, string slot) => _saves.Write(slot, colony.ToSnapshot());
 
-    public Colony Load()
+    public void AutoSave(Colony colony) => _saves.AutoSave(colony.ToSnapshot());
+
+    /// <summary>Dia, estação, pessoas e quando foi salva.</summary>
+    public string Describe(SaveInfo save)
     {
-        var snapshot = _save.Read();
+        var when = $"{(save.IsAuto ? "automático, " : "")}{save.SavedAt:dd/MM HH:mm}";
+        if (save.Game is not { } game)
+        {
+            return $"Arquivo danificado ({when})";
+        }
+
+        var day = new GameTime(game.Minute).Day;
+        var living = game.People.Count(p => p.DeathCause is null);
+        return $"Dia {day}, {Texts.Name(_rules.SeasonOf(day)).ToLowerInvariant()}, " +
+            $"{living} {(living == 1 ? "pessoa" : "pessoas")} ({when})";
+    }
+
+    public Colony Load(string name)
+    {
+        var snapshot = _saves.Read(name);
         if (snapshot.ScenarioId != _scenario.Id)
         {
             throw new System.FormatException($"A partida salva é de outro cenário: {snapshot.ScenarioId}.");

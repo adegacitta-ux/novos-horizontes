@@ -40,6 +40,8 @@ public sealed record GameRules
     /// <summary>Dias de cada uma das quatro estações.</summary>
     public int DaysPerSeason => Math.Max(1, DaysPerYear / 4);
 
+    public Season SeasonOf(int day) => (Season)((day - 1) / DaysPerSeason % Enum.GetValues<Season>().Length);
+
     public required IReadOnlyDictionary<NeedKind, NeedRule> Needs { get; init; }
 
     public required IReadOnlyDictionary<NodeKind, NodeRule> Nodes { get; init; }

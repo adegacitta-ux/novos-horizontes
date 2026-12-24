@@ -6,12 +6,15 @@ namespace NovosHorizontes.Presentation.Hud;
 /// <summary>Volumes da música e dos sons, e o botão de silenciar.</summary>
 public partial class SoundPanel : VBoxContainer
 {
-    private readonly HSlider _music = CreateSlider("MusicVolume");
-    private readonly HSlider _effects = CreateSlider("EffectsVolume");
+    private readonly HSlider _music;
+    private readonly HSlider _effects;
     private readonly Button _mute = GameHud.CreateButton("Silenciar tudo (M)", toggle: true);
 
-    public SoundPanel()
+    /// <param name="prefix">Distingue os controles quando há mais de um painel.</param>
+    public SoundPanel(string prefix = "")
     {
+        _music = CreateSlider(prefix + "MusicVolume");
+        _effects = CreateSlider(prefix + "EffectsVolume");
         var grid = new GridContainer { Columns = 2 };
         grid.AddThemeConstantOverride("h_separation", 12);
         grid.AddChild(new Label { Text = "Música" });

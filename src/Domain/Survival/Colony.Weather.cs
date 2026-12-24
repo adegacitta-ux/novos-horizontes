@@ -51,7 +51,7 @@ public sealed partial class Colony
         }
     }
 
-    public Season SeasonOf(int day) => (Season)((day - 1) / Rules.DaysPerSeason % Enum.GetValues<Season>().Length);
+    public Season SeasonOf(int day) => Rules.SeasonOf(day);
 
     private bool IsRainingAt(GameTime time)
     {

@@ -10,18 +10,14 @@ public sealed class AudioSettings
 
     private const string Section = "som";
 
-    private readonly string _path;
-    private readonly ConfigFile _file = new();
+    private readonly Preferences _preferences;
 
-    public AudioSettings(string path = "user://preferencias.cfg")
+    public AudioSettings(Preferences preferences)
     {
-        _path = path;
-
-        // Sem arquivo, valem os volumes padrão.
-        _file.Load(path);
+        _preferences = preferences;
         Music = ReadVolume("musica", 0.6f);
         Effects = ReadVolume("efeitos", 0.8f);
-        IsMuted = _file.GetValue(Section, "mudo", false).AsBool();
+        IsMuted = preferences.Read(Section, "mudo", false).AsBool();
         AddBus(MusicBus);
         AddBus(EffectsBus);
         Apply();
@@ -39,16 +35,10 @@ public sealed class AudioSettings
     {
         (Music, Effects, IsMuted) = (Mathf.Clamp(music, 0f, 1f), Mathf.Clamp(effects, 0f, 1f), isMuted);
         Apply();
-        _file.SetValue(Section, "musica", Music);
-        _file.SetValue(Section, "efeitos", Effects);
-        _file.SetValue(Section, "mudo", IsMuted);
-        if (_file.Save(_path) is not Error.Ok and var error)
-        {
-            GD.PushWarning($"Não foi possível guardar os volumes: {error}");
-        }
+        _preferences.Write(Section, ("musica", Music), ("efeitos", Effects), ("mudo", IsMuted));
     }
 
-    private float ReadVolume(string key, float standard) => Mathf.Clamp(_file.GetValue(Section, key, standard).AsSingle(), 0f, 1f);
+    private float ReadVolume(string key, float standard) => Mathf.Clamp(_preferences.Read(Section, key, standard).AsSingle(), 0f, 1f);
 
     private void Apply()
     {

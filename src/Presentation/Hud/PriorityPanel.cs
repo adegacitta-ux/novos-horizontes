@@ -33,11 +33,11 @@ public partial class PriorityPanel : VBoxContainer
                 TextureFilter = TextureFilterEnum.LinearWithMipmaps,
             });
             grid.AddChild(new Label { Text = Texts.Name(goal), CustomMinimumSize = new Vector2(62, 0) });
-            var stock = new Label { CustomMinimumSize = new Vector2(120, 0) };
+            var stock = new Label { CustomMinimumSize = new Vector2(98, 0) };
             grid.AddChild(stock);
             var workers = new Label
             {
-                CustomMinimumSize = new Vector2(190, 0),
+                CustomMinimumSize = new Vector2(150, 0),
                 TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
             };
             workers.Modulate = new Color(1, 1, 1, 0.75f);

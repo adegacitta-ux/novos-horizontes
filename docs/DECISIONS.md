@@ -6,7 +6,9 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
-| 2026-12-24 | O Marco 2 é entregue em versões: 0.10, trabalho por escolha própria, prioridades e metas; 0.11, humor, amizades e lazer; 0.12, trilhas, visitantes, chegadas e partidas; 0.13, galinhas e porcos; 0.14, promessas, pessoas acompanhadas e dilemas | Escolha do Claude, para o Ronan opinar cedo e os desafios entrarem aos poucos |
+| 2026-12-24 | A 0.11 traz o básico que faltava: salvamento automático, cinco espaços, menu inicial e de pausa, tela cheia e tamanho do texto. Humor, amizades e lazer passam para a 0.12, e as versões seguintes andam uma casa | Recomendação da revisão da 0.9; ordem escolhida pelo Claude, o Ronan pode mudar |
+| 2026-12-24 | Sair, trocar de partida e voltar ao menu salvam antes, sem perguntar. O jogo só pergunta quando algo se perde: gravar por cima, ou sair sem conseguir salvar | Menos interrupções sem risco de perder o progresso |
+| 2026-12-24 | O Marco 2 é entregue em versões: 0.10, trabalho por escolha própria, prioridades e metas; depois humor, amizades e lazer; trilhas, visitantes, chegadas e partidas; galinhas e porcos; e, por fim, promessas, pessoas acompanhadas e dilemas | Escolha do Claude, para o Ronan opinar cedo e os desafios entrarem aos poucos |
 | 2026-12-24 | O acampamento vira assentamento ao amanhecer do dia 13, depois do primeiro inverno. A partir daí não há tarefa por pessoa: o jogador escolhe entre Parar, Baixa, Normal e Alta para seis metas | Cumpre a decisão do Ronan de o controle diminuir com o crescimento; o dia é provisório |
 | 2026-12-24 | Três aptidões por enquanto: força, mãos habilidosas e olho para a mata. A prática melhora cada uma, até um limite. O raciocínio entra quando houver trabalho intelectual | Confirma a proposta de aptidões do SOCIETY; nenhuma aptidão entra antes de ter uso |
 | 2026-12-24 | No assentamento, o grupo costura as roupas que faltam e refaz a última ferramenta de um tipo antes de ela quebrar. A primeira de cada tipo continua sendo escolha do jogador | Evita microgerenciamento sem tirar a decisão do jogador |

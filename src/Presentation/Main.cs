@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
+using NovosHorizontes.Infrastructure;
 using NovosHorizontes.Presentation.Audio;
 using NovosHorizontes.Presentation.Hud;
 using NovosHorizontes.Presentation.Survival;
@@ -36,12 +37,22 @@ public partial class Main : Node
     private GameHud _hud = null!;
     private Soundscape _sound = null!;
     private AudioSettings _audio = null!;
+    private DisplaySettings _display = null!;
     private Arrival? _arrival;
     private double _pendingMinutes;
     private int _speed;
     private int _speedBeforePause = 1;
     private BuildingKind? _placing;
     private bool _demolishing;
+
+    /// <summary>Velocidade a retomar quando o menu fechar.</summary>
+    private int _speedBeforeMenu;
+
+    /// <summary>Se há partida em andamento; no menu inicial, a ilha é só o fundo.</summary>
+    private bool _isPlaying;
+
+    /// <summary>Espaço em que o jogador salvou ou de onde carregou esta partida.</summary>
+    private string? _slot;
 
     [Export(PropertyHint.File, "*.json")]
     public string ScenarioPath { get; set; } = "res://data/scenarios/first_landing.json";
@@ -60,7 +71,10 @@ public partial class Main : Node
         _weather = GetNode<Weather>("Sky/Weather");
         _hud = GetNode<GameHud>("UI/Hud");
 
-        _audio = new AudioSettings();
+        var preferences = new Preferences();
+        _audio = new AudioSettings(preferences);
+        _display = new DisplaySettings(preferences, GetWindow());
+        _hud.SetScale(_display.Scale);
         _sound = GetNode<Soundscape>("Sound");
         _view.Sounded += _sound.PlayAt;
         _hud.Clicked += _sound.PlayClick;
@@ -79,10 +93,20 @@ public partial class Main : Node
         _hud.DemolishChosen += () => SelectTool(null, !_demolishing);
         _hud.PriorityChosen += (goal, level) => Report(_colony.SetPriority(goal, level));
         _hud.AssignmentChosen += (id, assignment) => Report(_colony.Assign(id, assignment));
-        _hud.SaveChosen += Save;
-        _hud.LoadChosen += () => Load();
+        _hud.MenuChosen += () => OpenMenu(_hud.Menu.OpenPause);
+        ConnectMenu(_hud.Menu);
 
-        OpenGame();
+        // Fechar a janela também salva antes.
+        GetTree().AutoAcceptQuit = false;
+        ShowTitle();
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMCloseRequest)
+        {
+            Quit();
+        }
     }
 
     public override void _Process(double delta)
@@ -110,7 +134,7 @@ public partial class Main : Node
         var lowSun = Mathf.Pow(Mathf.Abs((2f * day) - 1f), 3f) * 0.75f;
         _light.Color = DayLight.Lerp(LowSunLight, lowSun).Lerp(RainLight, _weather.Strength).Lerp(NightLight, night);
         _campfire.Refresh(_colony.IsFireLit ? night : night * 0.12f, _weather.Snow, delta);
-        _view.SetMarker(MarkerFor(Guide.Next(_colony)), delta);
+        _view.SetMarker(_isPlaying ? MarkerFor(Guide.Next(_colony)) : null, delta);
         RefreshCell();
         _hud.Refresh(_colony, _speed, _placing, _demolishing, delta);
         _sound.Refresh(night, _weather.Strength, _weather.Snow, _camera.Position, isArriving: false, delta);
@@ -125,8 +149,31 @@ public partial class Main : Node
             return;
         }
 
+        if (@event.IsActionPressed("display_fullscreen"))
+        {
+            _display.SetFullscreen(!_display.IsFullscreen);
+            _hud.Menu.RefreshOptions();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
+        if (_hud.Menu.Visible)
+        {
+            if (@event.IsActionPressed("tool_cancel"))
+            {
+                _hud.Menu.GoBack();
+            }
+
+            return;
+        }
+
         if (_hud.IsDialogOpen)
         {
+            if (@event.IsActionPressed("tool_cancel"))
+            {
+                OpenMenu(_hud.Menu.OpenPause);
+            }
+
             return;
         }
 
@@ -154,6 +201,12 @@ public partial class Main : Node
         }
         else if (@event.IsActionPressed("tool_cancel"))
         {
+            // Esc larga a construção escolhida; sem nenhuma, abre o menu.
+            if (_placing is null && !_demolishing)
+            {
+                OpenMenu(_hud.Menu.OpenPause);
+            }
+
             SelectTool(null, demolish: false);
         }
         else if (@event.IsActionPressed("time_pause"))
@@ -174,38 +227,115 @@ public partial class Main : Node
         }
         else if (@event.IsActionPressed("game_save"))
         {
-            Save();
+            QuickSave();
         }
         else if (@event.IsActionPressed("game_load"))
         {
-            Load();
+            OpenMenu(_hud.Menu.OpenLoad);
         }
     }
 
-    private void OpenGame()
+    private void ConnectMenu(MenuScreen menu)
     {
-        if (_data.HasSave)
+        menu.Saves = () => _data.Saves;
+        menu.DescribeSave = _data.Describe;
+        menu.Display = _display;
+        menu.Resumed += () =>
         {
-            Show(_data.NewGame());
-            _hud.ShowDialog(Texts.Menu, ("Continuar partida salva", LoadOrStart), ("Nova partida", StartNewGame));
-        }
-        else
+            SetSpeed(_speedBeforeMenu);
+            if (_colony.IsOver)
+            {
+                ShowGameOver();
+            }
+        };
+        menu.NewGameChosen += StartNewGame;
+        menu.SaveChosen += slot =>
         {
-            StartNewGame();
-        }
+            if (Save(slot))
+            {
+                menu.Close();
+                SetSpeed(_speedBeforeMenu);
+            }
+        };
+        menu.LoadChosen += LoadFromMenu;
+        menu.TitleChosen += () => LeaveGame(ShowTitle, "Voltar ao menu inicial");
+        menu.QuitChosen += Quit;
+        menu.FullscreenChosen += _display.SetFullscreen;
+        menu.TextSizeChosen += size =>
+        {
+            _display.SetTextSize(size);
+            _hud.SetScale(_display.Scale);
+        };
     }
 
-    private void LoadOrStart()
+    /// <summary>Menu inicial, com a última partida ao fundo.</summary>
+    private void ShowTitle()
     {
-        if (!Load())
+        Colony? backdrop = null;
+        if (_data.Saves.FirstOrDefault(s => s.Game is not null) is { } last)
         {
-            StartNewGame();
+            try
+            {
+                backdrop = _data.Load(last.Name);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException)
+            {
+                GD.PushWarning(error.Message);
+            }
         }
+
+        Show(backdrop is { IsOver: false } ? backdrop : _data.NewGame());
+        _isPlaying = false;
+        _hud.SetTitleMode(true);
+        _hud.Menu.OpenTitle();
+    }
+
+    private void OpenMenu(Action page)
+    {
+        if (!_isPlaying || _hud.Menu.Visible)
+        {
+            return;
+        }
+
+        _speedBeforeMenu = _speed;
+        SetSpeed(0);
+        page();
+    }
+
+    private void LoadFromMenu(string name)
+    {
+        void Open()
+        {
+            if (Load(name))
+            {
+                _hud.ShowToast("Partida carregada em pausa. Pressione Espaço para continuar.");
+            }
+        }
+
+        LeaveGame(Open, "Carregar");
+    }
+
+    private void Quit() => LeaveGame(() => GetTree().Quit(), "Sair do jogo");
+
+    /// <summary>Salva a partida atual e segue; se não conseguir salvar, pergunta antes de perder o progresso.</summary>
+    private void LeaveGame(Action leave, string action)
+    {
+        if (!_isPlaying || _colony.IsOver || AutoSave())
+        {
+            leave();
+            return;
+        }
+
+        OpenMenu(_hud.Menu.OpenPause);
+        _hud.Menu.Confirm(
+            "Não foi possível salvar a partida. Se continuar, você perde o que fez desde o último salvamento.",
+            $"{action} sem salvar", leave);
     }
 
     private void StartNewGame()
     {
         Show(_data.NewGame());
+        _slot = null;
         _arrival = new Arrival(_data.Map, _data.Arrival, _colony.Camp, _world.ToWorld);
         _view.Arrival = _arrival;
         _world.IsCursorEnabled = false;
@@ -243,7 +373,9 @@ public partial class Main : Node
         _arrival = null;
         _view.Arrival = null;
         _world.IsCursorEnabled = true;
+        _hud.Menu.Close();
         _hud.FinishArrival();
+        _isPlaying = true;
         _colony = colony;
         _pendingMinutes = 0;
         SetSpeed(0);
@@ -263,7 +395,7 @@ public partial class Main : Node
 
     private void AdvanceTime(double delta)
     {
-        if (_colony.IsOver)
+        if (_colony.IsOver || !_isPlaying || _hud.Menu.Visible)
         {
             return;
         }
@@ -278,6 +410,11 @@ public partial class Main : Node
             {
                 PresentSettlement();
                 break;
+            }
+
+            if (_colony.Time is { Minute: 0 } && _colony.Time.Hour == _colony.Rules.NightEndHour)
+            {
+                AutoSave();
             }
         }
 
@@ -307,7 +444,7 @@ public partial class Main : Node
     /// <summary>Para o tempo e mostra o dilema que espera uma escolha.</summary>
     private void AskDilemma()
     {
-        if (_colony.PendingDilemma is not { } dilemma || _hud.IsDialogOpen || _colony.IsOver)
+        if (_colony.PendingDilemma is not { } dilemma || _hud.IsBlocking || _colony.IsOver)
         {
             return;
         }
@@ -327,7 +464,7 @@ public partial class Main : Node
 
     private void SteerFounder()
     {
-        if (_hud.IsDialogOpen)
+        if (_hud.IsBlocking)
         {
             _colony.SteerFounder(0, 0);
             return;
@@ -489,44 +626,67 @@ public partial class Main : Node
         }
     }
 
-    private void Save()
+    /// <summary>Grava no espaço desta partida ou no primeiro vazio; sem espaço vazio, deixa o jogador escolher.</summary>
+    private void QuickSave()
+    {
+        var used = _data.Saves.Select(s => s.Name).ToHashSet();
+        if ((_slot ?? SaveStore.Slots.FirstOrDefault(slot => !used.Contains(slot))) is { } slot)
+        {
+            Save(slot);
+        }
+        else
+        {
+            OpenMenu(_hud.Menu.OpenSave);
+        }
+    }
+
+    private bool Save(string slot)
     {
         if (_colony.IsOver)
         {
             _hud.ShowToast("A partida terminou; não há o que salvar.");
-            return;
+            return false;
         }
 
+        if (!TrySave(() => _data.Save(_colony, slot)))
+        {
+            return false;
+        }
+
+        _slot = slot;
+        _hud.ShowToast($"Partida salva no espaço {SaveStore.Slots.ToList().IndexOf(slot) + 1}.");
+        return true;
+    }
+
+    private bool AutoSave() => _colony.IsOver || TrySave(() => _data.AutoSave(_colony));
+
+    private bool TrySave(Action save)
+    {
         try
         {
-            _data.Save(_colony);
-            _hud.ShowToast("Partida salva.");
+            save();
+            return true;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             GD.PushWarning(error.Message);
-            _hud.ShowToast("Não foi possível salvar a partida.");
+            _hud.ShowToast("Não foi possível salvar a partida. Veja se há espaço no disco.");
+            return false;
         }
     }
 
-    private bool Load()
+    private bool Load(string name)
     {
-        if (!_data.HasSave)
-        {
-            _hud.ShowToast("Ainda não há partida salva.");
-            return false;
-        }
-
         try
         {
-            Show(_data.Load());
-            _hud.ShowToast("Partida carregada em pausa. Pressione Espaço para continuar.");
+            Show(_data.Load(name));
+            _slot = SaveStore.Slots.Contains(name) ? name : null;
             return true;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException)
         {
             GD.PushWarning(error.Message);
-            _hud.ShowToast("Não foi possível carregar a partida salva.");
+            _hud.ShowToast("Não foi possível abrir essa partida.");
             return false;
         }
     }
@@ -544,14 +704,7 @@ public partial class Main : Node
         var text = $"Fim da partida no dia {_colony.Time.Day}.\n\n{Texts.Describe(lastEvent, _colony)}\n\n" +
             "Sem o fundador, o grupo se dispersou.";
         (string, Action) restart = ("Recomeçar", StartNewGame);
-        if (_data.HasSave)
-        {
-            _hud.ShowDialog(text, restart, ("Carregar partida salva", LoadOrStart));
-        }
-        else
-        {
-            _hud.ShowDialog(text, restart);
-        }
+        _hud.ShowDialog(text, restart, ("Voltar a um salvamento", () => OpenMenu(_hud.Menu.OpenLoad)), ("Menu inicial", ShowTitle));
     }
 
     /// <summary>De 0, dia claro, a 1, noite fechada.</summary>

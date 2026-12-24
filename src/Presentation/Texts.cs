@@ -22,11 +22,19 @@ public static class Texts
 
     public const string SkipArrival = "Clique ou pressione uma tecla para pular";
 
-    public const string Menu = "NOVOS HORIZONTES\n\nHá uma partida salva. O que você quer fazer?";
-
     public const string Help =
-        "WASD ou setas: andar   |   Clique: ir, coletar, construir   |   Espaço: pausar   |   1, 2, 3: velocidade\n" +
-        "Roda do mouse: zoom   |   Botão do meio: arrastar a câmera   |   F5: salvar   |   F9: carregar   |   M: silenciar";
+        "WASD ou setas: andar   |   Clique: ir, coletar, construir   |   Espaço: pausar   |   1, 2, 3: velocidade   |   Esc: menu";
+
+    public const string Controls =
+        "WASD ou setas: andar com o fundador\n" +
+        "Clique esquerdo: ir, coletar, construir, entrar na barraca\n" +
+        "Clique direito: largar a construção escolhida\n" +
+        "Roda do mouse: aproximar e afastar\n" +
+        "Botão do meio: arrastar a câmera\n" +
+        "Espaço: pausar. Teclas 1, 2 e 3: velocidade\n" +
+        "F5: salvar. F9: carregar\n" +
+        "F11: tela cheia. M: silenciar\n" +
+        "Esc: menu";
 
     public static string Name(TerrainType terrain) => terrain switch
     {
