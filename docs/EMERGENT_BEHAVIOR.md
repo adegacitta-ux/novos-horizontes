@@ -239,3 +239,23 @@ Avistar um bicho não vira missão nem janela. Descobertas, fugas, ataques e fil
 - Acolher ou recusar muda o estado da partida, e a pessoa mantém identidade e laços depois disso.
 - O efeito continua depois de salvar e carregar, e a mesma semente dá o mesmo resultado.
 - A crônica conta só o que aconteceu.
+
+
+### 10.7 Promessas e compromissos sociais
+
+**Princípio:** uma promessa feita a um morador é um compromisso persistente, não apenas uma escolha de diálogo. Ela deve continuar existindo depois que a janela fecha e produzir consequências somente quando os fatos correspondentes ocorrerem.
+
+- Registrar, com IDs estáveis, quem pediu, quem prometeu, o conteúdo/ação prometida, o prazo e o estado do compromisso.
+- Estados mínimos: pendente, cumprido, vencido/quebrado e, quando a regra permitir, cancelado ou renegociado. Não marcar como quebrada antes do prazo.
+- A promessa só pode ser oferecida quando a simulação conhece uma ação capaz de cumpri-la. Custo, estoque, prazo e condições devem corresponder às regras reais.
+- Cumprir ou quebrar afeta primeiro a relação e a memória entre as pessoas diretamente envolvidas. Outros moradores só reagem se tiverem interesse, expectativa, participação ou conhecimento registrados; não aplicar aumento/queda uniforme de confiança a todos.
+- A intensidade e a duração da reação dependem de fatores simulados, como importância atribuída, relação anterior, personalidade quando existente, contexto e histórico de compromissos. Não inventar pensamentos ou sentimentos.
+- O cumprimento pode gerar efeitos sociais indiretos e emergentes. Uma festa, por exemplo, pode aproximar participantes, criar lembranças ou gerar atritos, mas somente conforme presença, interação e relações reais.
+- O prazo deve ser acompanhado pela simulação e apresentado de forma compreensível. Avisos não devem interromper a partida sem necessidade; dilemas que exigem decisão seguem as regras normais de pausa.
+- A memória pessoal e a crônica registram fatos significativos: promessa feita, cumprimento ou quebra e consequências observáveis. Não registrar cada verificação de prazo como acontecimento histórico.
+- Salvar/carregar deve preservar compromissos pendentes e seu estado. Mesma semente, estado e comandos devem produzir os mesmos resultados.
+- Reaproveitar os sistemas existentes de promessas, relações, memória, eventos, estoque e prioridades. Não criar um segundo sistema paralelo.
+
+**Critérios de aceite para implementação:** prazo e estado persistem após salvar/carregar; custos e efeitos batem com o domínio; apenas pessoas com vínculo ou conhecimento justificável reagem; a interface explica quem espera o quê e até quando; cumprimento e quebra produzem consequências rastreáveis; testes cobrem prazo, cancelamento/renegociação se implementados, determinismo e continuidade.
+
+Este texto especifica a direção do sistema. Não afirma que todos esses detalhes já estejam implementados.
