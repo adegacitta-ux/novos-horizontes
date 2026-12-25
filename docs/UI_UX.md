@@ -293,3 +293,43 @@ Usar os recursos de interface do Godot adequados a layouts adaptáveis e temas c
 - Introduzir uma pausa automática por conveniência da interface.
 
 A evolução deve ocorrer em etapas, acompanhando o roadmap e validando cada painel com os dados e sistemas realmente existentes.
+
+
+## 15. Leitura da comunidade: interface, narrativa e autonomia
+
+A evolução da interface deve preservar a estrutura atual e melhorar progressivamente a hierarquia visual, a leitura rápida e a explicação do estado real da simulação. Não fazer uma reformulação integral sem necessidade demonstrada.
+
+### 15.1 Janela de explicação e tutorial
+- Explicações importantes devem ter título curto, blocos pequenos e termos-chave destacados.
+- A ação principal deve ser visualmente clara; ações secundárias, como abrir a Crônica, não devem competir com ela.
+- Não repetir explicações já compreendidas a cada abertura. Oferecer acesso posterior à explicação quando útil.
+- Uma janela explicativa deve interromper a partida apenas quando a regra de tutorial ou o evento exigir; não transformar toda informação em modal.
+- O jogador deve conseguir distinguir instrução, informação contextual, aviso e decisão obrigatória.
+
+### 15.2 Lista e acompanhamento de moradores
+A lista de moradores deve ajudar a identificar rapidamente quem precisa de atenção, sem reduzir as pessoas a barras e números. Conforme os dados existirem, apresentar estado/atividade, necessidade urgente e causa, tarefa atual ou motivo de tempo livre, bloqueio concreto, relação/confiança relevante e acontecimento recente importante. Dar destaque proporcional à urgência real, sem transformar estados normais em alertas. Permitir abrir o painel contextual e acompanhar a trajetória. Não inventar informação que a simulação não possui.
+
+### 15.3 Explicação de ociosidade e tarefas bloqueadas
+Não exibir apenas “Tempo livre” ou “não há mais o que fazer pelas prioridades” quando o sistema puder identificar a causa. Distinguir, no mínimo quando aplicável: nenhuma tarefa compatível disponível; prioridades sem trabalho elegível; falta de ferramenta ou material; destino inacessível/área indisponível; tarefa concluída ou cancelada; descanso/recuperação/necessidade; atividade de tempo livre escolhida pelo morador.
+
+A explicação deve refletir a causa confirmada pelo sistema de tarefas. Se a causa ainda não puder ser determinada, mostrar estado desconhecido ou genérico sem afirmar causa falsa. Não criar tarefa artificial só para eliminar a aparência de ociosidade.
+
+### 15.4 Acontecimentos e Crônica
+A lista de acontecimentos deve evoluir gradualmente de mensagens soltas para um registro histórico compreensível. Quando houver dados, cada entrada deve indicar o que ocorreu, quando, onde, quem foi afetado e a causa conhecida. Permitir navegar até moradores, lugares ou entidades relacionados.
+
+- Distinguir fato observado, interpretação, aviso e previsão.
+- Mostrar consequências posteriores como novos acontecimentos ligados ao fato original, sem reescrever a história.
+- Evitar repetição de mensagens sem mudança real de estado.
+- A Crônica deve refletir somente eventos efetivamente ocorridos na simulação.
+- Não exigir que todo acontecimento abra uma janela modal.
+
+### 15.5 Critérios de aceite
+- A estrutura atual permanece reconhecível; melhorias são incrementais.
+- A janela explicativa tem hierarquia clara e não reaparece desnecessariamente.
+- O jogador identifica moradores que precisam de atenção sem perder a leitura do conjunto.
+- Estados de ociosidade e bloqueio apresentam causas confirmadas quando disponíveis.
+- A interface não mascara falta de tarefa, ferramenta, material ou falha de autonomia com texto decorativo.
+- Acontecimentos são rastreáveis a fatos da simulação e, quando possível, levam ao morador ou local relacionado.
+- Informação, aviso, previsão e decisão são visualmente distinguíveis.
+- Nenhum painel inventa estado, causa, relação ou consequência.
+- As melhorias funcionam nas apresentações 2D e 3D e respeitam responsividade e entrada existentes.
