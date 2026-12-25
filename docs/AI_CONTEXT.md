@@ -33,6 +33,9 @@ Os Marcos 0, 1, 1B, 2 e 2B estão implementados, e o Marco 3 está em andamento,
 ## Rotinas e comportamentos emergentes
 Seguir `docs/EMERGENT_BEHAVIOR.md` ao propor ou implementar rotinas e comportamentos autônomos. Distinguir claramente o que já existe das propostas futuras; não duplicar sistemas, não tratar propostas como funcionalidades implementadas e manter decisões no domínio, determinismo, explicabilidade e desempenho.
 
+## Governo, sucessão e expansão territorial
+Seguir `docs/POLITICAL_SYSTEM.md`, `docs/SUCCESSION_AND_LEGACY.md` e `docs/TERRITORIAL_GOVERNANCE.md`, que são direção futura; o que existe hoje está em `docs/SUCCESSION.md`. O jogador sempre pode andar com quem governa e decide cada vez mais por leis e políticas. Conquistar não é integrar, e toda mudança política tem causa e custo na simulação.
+
 ## O que evitar
 Reclamações mais comuns de quem joga títulos parecidos. Conferir a cada versão se o trabalho feito cai em alguma delas e dizer no PR o que foi conferido.
 

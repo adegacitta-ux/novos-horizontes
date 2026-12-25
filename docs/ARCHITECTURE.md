@@ -60,6 +60,9 @@ World; Survival; Construction; Population; Society; Economy; Businesses; Technol
 ## Simulação
 Adotar eventos e ticks de frequências diferentes. Renderização pode rodar a 60 FPS, mas sistemas não precisam atualizar no mesmo ritmo. Frequências finais devem ser definidas por testes. Exemplos: visual por frame; movimento próximo várias vezes por segundo; necessidades em intervalos curtos; produção/consumo por período; economia agregada por hora/dia; envelhecimento por evento.
 
+## Governo e territórios (futuro)
+Government e Diplomacy ficam no domínio em C# puro. O regime é o conjunto de leis, cargos e instituições, não um único valor. Quem governa é um personagem da simulação: a troca dele não apaga empresas, contas, famílias, territórios nem acordos. Territórios, rotas e tratados têm identificador estável, e lugares distantes podem ter cálculo agregado que preserve os totais. Especificação em `docs/POLITICAL_SYSTEM.md`, `docs/SUCCESSION_AND_LEGACY.md` e `docs/TERRITORIAL_GOVERNANCE.md`.
+
 ## Decisões dos moradores
 A escolha de trabalho fica no domínio (`Colony.Settlement.cs`), é determinística e testada sem a interface. Cada morador reavalia a cada hora de jogo, em minutos diferentes, para não recalcular todos no mesmo tick. A nota de cada meta soma a falta no estoque, o peso da meta, a prioridade do jogador, a aptidão, quem já está nela e a distância. O motivo principal vai junto com a escolha (`WorkChoice`), entra no save e aparece no painel do grupo.
 
