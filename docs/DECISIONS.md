@@ -6,6 +6,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-25 | Evoluir a apresentação visual em etapas: primeiro interface/HUD, depois ambiente natural, identidade visual do assentamento, personagens/animações e câmera/iluminação. O mundo deve mostrar a passagem do tempo e contar a história da comunidade por mudanças que realmente ocorreram na simulação | Aprovado pelo Ronan após avaliar capturas da versão 0.23. Preservar desempenho, mecânicas e paridade 2D/3D; executar uma melhoria por vez durante a estabilização. Detalhes em `docs/UI_UX.md`, seção 18 |
 | 2026-12-25 | Os testes passam a ser incrementais: compilação, depois só o que a mudança pode afetar. A bateria completa e a simulação de 90 dias ficam para integrações e versões | Escolha do Ronan, para gastar menos uso sem perder qualidade. Regra em `docs/AI_CONTEXT.md`, "Como testar" |
 | 2026-12-25 | Quem está parado mostra a causa confirmada pela simulação e, quando há solução, o que fazer. Causa desconhecida não ganha um motivo inventado | Pedido do Ronan, em `docs/UI_UX.md`, seção 15.1. A causa sai das mesmas contas com que a pessoa escolhe o trabalho |
 | 2026-12-25 | No dia 2, o grupo decide o que fazer com os mantimentos: comer bem, gastando comida para trabalhar com menos cansaço, ou poupar, comendo pouco mais da metade e descansando pior por três dias | Escolha do Claude para a meta de uma decisão de peso até os 10 minutos. Nenhum lado é o certo, e os números estão em `firstWeek`, em `survival.json` |
