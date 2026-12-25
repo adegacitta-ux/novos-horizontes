@@ -182,3 +182,5 @@ Aprovadas com o plano em 2026-12-24 como ponto de partida, a confirmar jogando.
 | Primeiras pesquisas | Pagas pela comunidade, antes de haver governo | Marco 4 |
 | Intervalo do jornal | Uma edição por estação. O Observatório sugere edição semanal ou mensal, mas o ano do jogo tem 12 dias, sem semanas nem meses | Marco 3 |
 | PC de referência | O PC do Ronan | Fechamento do Marco 0 |
+
+| 2026-12-25 | Conflitos sociais devem nascer de causas simuladas, considerar contexto e necessidades quando conhecidos, apresentar custos reais e gerar consequências persistentes na memória e nas relações. Motivações e reações não podem ser inventadas | Concordância do Ronan após avaliar o evento de retirada de comida por Heitor; detalhes em docs/EMERGENT_BEHAVIOR.md, seção 10.7 |
