@@ -116,7 +116,7 @@
   },
   // Tempo livre: o que cada um faz por gosto quando não falta nada. Trabalho em minutos; homeWoodCost por melhoria.
   "pastimes": {
-    "startDay": 14, "turnMinutes": 90, "turnsPerRest": 6, "leisure": 8,
+    "startDay": 13, "turnMinutes": 90, "turnsPerRest": 6, "leisure": 8,
     "homeLevels": 3, "homeMinutes": 700, "homeWoodCost": 4, "homeEffort": 10,
     "teachesFrom": 8, "lessonMinutes": 120, "lessonPractice": 4, "lessonWithin": 9,
     "animalMinutes": 70, "caredEggsPercent": 10,

@@ -310,6 +310,9 @@ public enum CommandResult
 {
     Ok,
     GameOver,
+
+    /// <summary>Restam poucos da espécie: só com a confirmação do jogador.</summary>
+    EndangersSpecies,
     NotAvailableYet,
     InvalidPlace,
 

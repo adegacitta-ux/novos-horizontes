@@ -39,7 +39,7 @@ O tempo para até o jogador escolher. `Colony.Founder` é sempre quem ele contro
 **Gente nova.** Depois que todos os visitantes conhecidos passaram pela ilha, os barcos trazem viajantes de 18 a 32 anos, para as gerações seguintes terem com quem casar.
 
 ## Na tela
-`tools/art/render_ages.py` desenha as pessoas em três idades além da adulta: até 6 anos, de 7 a 11 e idosos, com cabelo branco, costas curvas e bengala. A criança cresce um pouco a cada ano de vida. Quem nasce na ilha recebe a aparência mais próxima da mistura dos pais, de preferência diferente da de quem já vive ali, e fica com ela por toda a vida.
+`tools/art/render_sheets.py` mostra as pessoas em três idades além da adulta: até 6 anos, de 7 a 11 e idosos, com cabelo branco, costas curvas e bengala. A criança cresce um pouco a cada ano de vida. Quem nasce na ilha recebe a aparência mais próxima da mistura dos pais, de preferência diferente da de quem já vive ali, e fica com ela por toda a vida.
 
 ## Medido
 Quatro partidas simuladas de 200 dias, com um jogador automático que se casa e cuida do estoque:

@@ -17,8 +17,8 @@ public static class Models3D
         ["leaves_dry"] = new(0.72f, 0.62f, 0.55f),
         ["leaves_bush"] = new(0.70f, 0.64f, 0.64f),
         ["needles"] = new(0.80f, 0.76f, 0.80f),
-        ["grass_a"] = new(0.56f, 0.53f, 0.50f),
-        ["grass_b"] = new(0.44f, 0.43f, 0.42f),
+        ["grass_a"] = new(0.45f, 0.44f, 0.41f),
+        ["grass_b"] = new(0.35f, 0.35f, 0.34f),
         ["flowers"] = new(0.60f, 0.56f, 0.55f),
     };
 

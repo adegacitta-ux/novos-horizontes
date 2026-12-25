@@ -44,6 +44,10 @@ public partial class GameHud : Control
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
         CustomMinimumSize = new Vector2(560, 0),
     };
+    private const ulong DialogGuardMsec = 700;
+    private ulong _dialogOpenedAt;
+    private readonly PanelContainer _pausePanel = CreatePanel(0.9f);
+    private readonly Label _pauseText = new() { Text = "Jogo pausado. Aperte Espaço ou clique em Normal para continuar." };
     private readonly HBoxContainer _dialogButtons = new() { Alignment = BoxContainer.AlignmentMode.Center };
     private readonly Button _tools = CreateButton("Ferramentas", toggle: true);
     private readonly ToolPanel _toolPanel = new();
@@ -346,6 +350,10 @@ public partial class GameHud : Control
 
         _toastLeft -= delta;
         _toastPanel.Visible = _toastLeft > 0 && !IsDialogOpen;
+
+        // Parado sem querer, o jogo parece travado: o aviso fica até o tempo voltar a correr.
+        _pausePanel.Visible = speed == 0 && !IsBlocking && !colony.IsOver;
+        _pausePanel.Modulate = new Color(1, 1, 1, 0.8f + (0.2f * Mathf.Sin((float)_pulse * 3f)));
     }
 
     public void ShowCell(string text) => _cell.Text = text;
@@ -354,6 +362,19 @@ public partial class GameHud : Control
     {
         _toast.Text = text;
         _toastLeft = ToastSeconds;
+    }
+
+    /// <summary>
+    /// Espaço e Enter fecham um aviso que só pede para continuar. Uma pergunta de verdade precisa do clique, e um aviso que
+    /// acabou de abrir espera um instante, para não sumir com a tecla que o jogador já apertava.
+    /// </summary>
+    public void ContinueDialog()
+    {
+        if (Time.GetTicksMsec() - _dialogOpenedAt > DialogGuardMsec
+            && _dialogButtons.GetChildren().OfType<Button>().LastOrDefault() is { Text: "Continuar" or "Começar" } button)
+        {
+            button.EmitSignal(BaseButton.SignalName.Pressed);
+        }
     }
 
     /// <summary>Abre uma mensagem central com botões; ela fecha quando um deles é usado.</summary>
@@ -372,6 +393,7 @@ public partial class GameHud : Control
             _dialogButtons.AddChild(button);
         }
 
+        _dialogOpenedAt = Time.GetTicksMsec();
         _dialog.Visible = true;
     }
 
@@ -492,6 +514,7 @@ public partial class GameHud : Control
         _camp.Modulate = objective?.Kind == ObjectiveKind.ChooseCamp && !_camp.ButtonPressed ? new Color(glow, glow, glow) : Colors.White;
         _fire.Modulate = objective?.Kind == ObjectiveKind.LightFire && !colony.IsFireLaid ? new Color(glow, glow, glow) : Colors.White;
         RefreshMission(colony);
+        _priorities.Modulate = objective?.Kind == ObjectiveKind.SetPriorities && !_priorities.ButtonPressed ? new Color(glow, glow, glow) : Colors.White;
         ToolKind? nextTool = objective?.Kind switch
         {
             ObjectiveKind.CraftAxe => ToolKind.Axe,
@@ -799,6 +822,14 @@ public partial class GameHud : Control
         _toastPanel.OffsetTop = 72;
         _toastPanel.MouseFilter = MouseFilterEnum.Ignore;
         _toastPanel.Visible = false;
+        _pauseText.AddThemeColorOverride("font_color", new Color("ecc873"));
+        _pausePanel.AddChild(_pauseText);
+        AddChild(_pausePanel);
+        _pausePanel.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
+        _pausePanel.GrowHorizontal = GrowDirection.Both;
+        _pausePanel.OffsetTop = 128;
+        _pausePanel.MouseFilter = MouseFilterEnum.Ignore;
+        _pausePanel.Visible = false;
     }
 
     private void SetArrivalMode(bool isArriving)

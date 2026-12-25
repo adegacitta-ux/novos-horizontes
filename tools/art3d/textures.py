@@ -158,16 +158,27 @@ def leaf(draw, x, y, angle, long, wide, fill, vein):
     draw.line([(x, y), (x + c * long * .9, y + s * long * .9)], fill=vein, width=2)
 
 
-def leaves(dark, light, count, long):
+def leaves(dark, light, twigs, long):
+    """Ponta de galho: raminhos que abrem em leque a partir do pé da textura, com folhas dos dois lados e vãos entre eles."""
     def paint(draw, n, rng):
-        for k in range(count):
-            # De fora para dentro e do escuro para o claro, como um tufo visto de cima.
-            t = k / count
-            r, a = n * .40 * math.sqrt(rng.random()) * (1 - .25 * t), rng.uniform(0, math.tau)
-            x, y = n / 2 + r * math.cos(a), n / 2 + r * math.sin(a)
-            size = n * long * rng.uniform(.7, 1.2)
-            fill = shade(rng, dark, light, min(1, max(0, .12 + t * .75 + rng.gauss(0, .14))))
-            leaf(draw, x, y, a + rng.gauss(0, .9), size, size * .36, fill, tuple(int(v * .82) for v in fill[:3]) + (255,))
+        for k in range(twigs):
+            # Dos de trás, escuros, para os da frente, claros.
+            depth = k / (twigs - 1)
+            a = -math.pi / 2 + (((k * .618) % 1) - .5) * 2.3 + rng.gauss(0, .08)
+            reach = n * (.86 - .34 * abs(a + math.pi / 2)) * rng.uniform(.75, 1.05)
+            droop, steps = rng.uniform(.05, .35) * (1 if a > -math.pi / 2 else -1), int(reach / (n * long * .42))
+            x, y = n / 2, n * .97
+            for j in range(steps):
+                t = j / steps
+                way = a + droop * t
+                x1, y1 = x + math.cos(way) * reach / steps, y + math.sin(way) * reach / steps
+                draw.line([(x, y), (x1, y1)], fill=(70, 54, 36, 255), width=max(2, int(n * .008 * (1 - t))))
+                x, y = x1, y1
+                for side in (-1, 1) if t > .18 else ():
+                    size = n * long * rng.uniform(.75, 1.2) * (1 - .3 * t)
+                    fill = shade(rng, dark, light, min(1, max(0, .1 + .5 * depth + .3 * t + rng.gauss(0, .1))))
+                    leaf(draw, x, y, way + side * rng.uniform(.5, 1.15), size, size * .34, fill, tuple(int(v * .8) for v in fill[:3]) + (255,))
+            leaf(draw, x, y, a + droop, n * long, n * long * .34, shade(rng, dark, light, .35 + .5 * depth), (60, 60, 30, 255))
     return paint
 
 
@@ -206,9 +217,9 @@ def blades(dark, light, flowers=None):
 
 
 def foliage():
-    cutout("leaves_a", 512, leaves("#25330f", "#8c9c42", 760, .062), "#4c5a22", 1)
-    cutout("leaves_dry", 512, leaves("#4c2f16", "#b58440", 700, .062), "#7d5426", 2)
-    cutout("leaves_bush", 512, leaves("#1f3012", "#77914a", 900, .052), "#42582a", 3)
+    cutout("leaves_a", 512, leaves("#25330f", "#84934a", 15, .085), "#4c5a22", 1)
+    cutout("leaves_dry", 512, leaves("#4c2f16", "#a87a42", 14, .085), "#7d5426", 2)
+    cutout("leaves_bush", 512, leaves("#1f3012", "#718a4c", 17, .07), "#42582a", 3)
     cutout("needles", 512, needles, "#3d4a28", 4)
     cutout("grass_a", 256, blades("#3f4a1a", "#a5a455"), "#6d7034", 5)
     cutout("grass_b", 256, blades("#6b5a2a", "#d2ba78"), "#a08a4c", 6)
