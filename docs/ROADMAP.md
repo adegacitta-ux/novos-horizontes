@@ -70,9 +70,8 @@ A cidade se expande para ilhas vizinhas e depois para o continente, conforme o G
 ## Marco 8 — Alpha e produto
 Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilidade, saves robustos e preparação para distribuição. Mapas e cenários variados, e três configurações de partida: Construtor, com menos pressão; Administrador, com mais economia; e Sobrevivente, com mais escassez. Modificações da comunidade ficam para depois.
 
+## Autonomia dos moradores
+Atravessa os marcos, sem substituí-los. Começa por testar e tornar estável a escolha de trabalho atual; dependências curtas, cooperação, logística e aprendizado entram com os marcos correspondentes. Etapas em `docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md`.
+
 ## Critério de avanço
 Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho.
-
-
-## Evolução transversal — autonomia inteligente dos habitantes
-A especificação está em docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md. A evolução é gradual e não substitui os marcos: (A) qualidade e estabilidade da escolha de trabalho existente; (B) dependências curtas e tratamento de bloqueios; (C) cooperação delimitada; (D) logística, fabricação e manutenção conforme os marcos econômicos e de infraestrutura; (E) aprendizado e adaptação. Cada etapa exige testes determinísticos, reservas sem duplicidade, explicação dos bloqueios, recuperação de falhas, compatibilidade de save/load e medição de desempenho. O primeiro trabalho deve auditar e testar a decisão atual antes de ampliar o escopo. Estas etapas são planejamento proposto, não funcionalidades implementadas nem datas prometidas.

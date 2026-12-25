@@ -1,6 +1,8 @@
 # Sistema de autonomia inteligente dos habitantes
 
 > Especificação de produto e direção técnica. Organiza a evolução da autonomia; não afirma que as capacidades propostas já estejam implementadas nem altera, por si só, o escopo de um marco.
+>
+> `docs/EMERGENT_BEHAVIOR.md` diz **quais** comportamentos os moradores devem ter, com exemplos de rotina, cooperação e convívio. Este documento diz **como** eles decidem e executam: escolha, dependências, reservas e falhas. Se os dois divergirem, vale o que estiver em `docs/DECISIONS.md`.
 
 ## 1. Objetivo
 
@@ -91,9 +93,11 @@ A autonomia pode identificar necessidades de ferramentas, materiais e manutenç�
 
 - ferramentas comunitárias são compartilhadas; cada unidade só pode ser usada por uma pessoa por vez;
 - materiais reservados para uma tarefa não podem ser consumidos por outra;
-- fabricação exige receita, insumos, instalação, tempo e trabalhador habilitado, conforme o sistema aplicável;
-- reparo e reposição competem por recursos com outras necessidades;
-- uma unidade em uso, manutenção ou inutilizada não conta como disponível;
+- sem unidade livre, a pessoa trabalha à mão, mais devagar; só a pesca e a caça exigem a ferramenta, e nelas a pessoa procura outra atividade;
+- fabricação exige receita, insumos, instalação e tempo, conforme o sistema aplicável;
+- a reposição de ferramentas compete por recursos com outras necessidades;
+- uma unidade em uso ou gasta não conta como disponível;
+- o conserto de ferramentas fica para depois, junto da oficina de ferramentas, como decidido em `docs/DECISIONS.md`;
 - toda entrada, saída, perda e reserva deve ter causa rastreável.
 
 A falta de um item deve gerar explicação e alternativa viável, não criação automática de recursos.
@@ -173,7 +177,7 @@ Permitir que tarefas reconheçam pré-requisitos simples e aguardem, obtenham ou
 Adicionar divisão de tarefas, ajuda e substituição em casos delimitados, com ganho mensurável.
 
 ### Etapa D — Logística e produção
-Conectar coleta, transporte, fabricação, reparo e estoque, respeitando os marcos de economia e infraestrutura.
+Conectar coleta, transporte, fabricação e estoque, com o conserto de ferramentas quando houver a oficina delas, respeitando os marcos de economia e infraestrutura.
 
 ### Etapa E — Aprendizado e adaptação
 Aprofundar ensino, experiência e reação a mudanças de contexto, aproveitando sociedade, relações e memória.
@@ -199,7 +203,7 @@ Uma etapa só é considerada pronta quando:
 ## 15. Cenários mínimos de teste
 
 - Falta de comida: a comunidade prioriza abastecimento de acordo com as regras de sobrevivência.
-- Ferramenta indisponível: ninguém recebe a mesma unidade; a pessoa aguarda ou escolhe alternativa viável.
+- Ferramenta indisponível: ninguém recebe a mesma unidade; a pessoa trabalha à mão, mais devagar, ou escolhe outra atividade quando a ferramenta é obrigatória, como na pesca e na caça.
 - Material reservado: outra tarefa não consome o que está comprometido.
 - Trabalhador indisponível: outra pessoa pode assumir se tiver capacidade e a regra permitir.
 - Obra sem material: a tarefa informa o bloqueio e não permanece em execução sem progresso.

@@ -156,9 +156,8 @@ Os mesmos modelos de pessoas são a fonte das folhas do 2D: `tools/art/render_sh
 - No 3D leve, os modelos trocam mais cedo pela versão com menos triângulos e cai menos chuva (`Stage3D.SetQuality`).
 
 
+## Evolução das decisões dos moradores
+Especificada em `docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md` e ainda não implementada. Parte do que existe em `Colony.Settlement.cs` (`WorkChoice`, `HasEnoughHands`, `HasRoomFor`) e em `LivestockTasks`, sem um segundo planejador nem estoque paralelo.
+
 ## Decisões pendentes
 Desempenho no PC de referência; formato dos dados de recursos e construções.
-
-
-## Autonomia inteligente dos habitantes
-A evolução da autonomia está especificada em docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md. Antes de criar novos planejadores, filas ou inventários, reaproveitar a escolha de trabalho em Colony.Settlement.cs, WorkChoice, HasEnoughHands, HasRoomFor, LivestockTasks e os sistemas existentes de necessidades, ferramentas e estoque. A decisão fica no domínio C# puro, com determinismo, reavaliação agendada, reservas consistentes e motivos explicáveis. A apresentação não decide comportamentos. As etapas de dependências, cooperação, logística, produção autônoma e aprendizado são propostas graduais, não funcionalidades já implementadas.

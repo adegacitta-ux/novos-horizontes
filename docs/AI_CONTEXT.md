@@ -30,7 +30,7 @@ Godot 4.8 .NET e C# (.NET 10) para domínio/simulação. GDScript pode ser usado
 Os Marcos 0, 1, 1B, 2 e 2B estão implementados, e o Marco 3 está em andamento, com os ofícios das casas (0.18), as contas do estoque (0.19), as moedas e a banca (0.20) e os primeiros negócios (0.21): sobrevivência, trabalho por escolha própria, humor, relações, visitantes, criação de bichos, promessas, crônica, ocupações do tempo livre, famílias e sucessão do fundador. Os demais sistemas existem apenas na documentação.
 
 ## Rotinas e comportamentos emergentes
-Seguir `docs/EMERGENT_BEHAVIOR.md` ao propor ou implementar rotinas e comportamentos autônomos. Distinguir claramente o que já existe das propostas futuras; não duplicar sistemas, não tratar propostas como funcionalidades implementadas e manter decisões no domínio, determinismo, explicabilidade e desempenho.
+Seguir `docs/EMERGENT_BEHAVIOR.md` ao propor ou implementar rotinas e comportamentos autônomos. Distinguir claramente o que já existe das propostas futuras; não duplicar sistemas, não tratar propostas como funcionalidades implementadas e manter decisões no domínio, determinismo, explicabilidade e desempenho. Para o modo como os moradores escolhem, reservam e abandonam tarefas, seguir `docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md`, que parte da escolha de trabalho atual.
 
 ## O que evitar
 Reclamações mais comuns de quem joga títulos parecidos. Conferir a cada versão se o trabalho feito cai em alguma delas e dizer no PR o que foi conferido.
@@ -61,7 +61,3 @@ GitHub é fonte única da verdade. Cada agente trabalha em branch própria com t
 
 ## Pendências
 Época inicial; geração de mapas; classificação etária; combate; campanha/sandbox.
-
-
-## Autonomia inteligente dos habitantes
-Seguir docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md ao evoluir decisões autônomas. Reaproveitar os sistemas existentes antes de criar novos; separar o que está implementado das propostas; manter decisões no domínio C# puro, determinismo, reservas consistentes, explicabilidade, testes de falha e desempenho escalável. Não introduzir IA generativa ou planejamento complexo sem necessidade demonstrada.
