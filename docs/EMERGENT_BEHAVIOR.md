@@ -239,3 +239,34 @@ Avistar um bicho não vira missão nem janela. Descobertas, fugas, ataques e fil
 - Acolher ou recusar muda o estado da partida, e a pessoa mantém identidade e laços depois disso.
 - O efeito continua depois de salvar e carregar, e a mesma semente dá o mesmo resultado.
 - A crônica conta só o que aconteceu.
+
+
+### 10.7 Conflitos sociais: causa, contexto e memória
+Conflitos como furto, quebra de confiança, disputa por recursos e descumprimento de acordos devem nascer de estados e circunstâncias reais da simulação. A janela de decisão é apenas um momento visível de um processo social maior.
+
+**Causa e contexto**
+- Registrar o que ocorreu, quem foi afetado, o recurso envolvido e a quantidade confirmada.
+- Quando o sistema tiver dados, explicar fatores que contribuíram: fome ou outra necessidade, acesso ao recurso, regras de distribuição, escassez, confiança, histórico de comportamento, conflito ou oportunidade.
+- Não atribuir intenção, personalidade ou motivação que a simulação não conheça. Distinguir fato observado de hipótese.
+- Não tratar toda retirada irregular como o mesmo tipo de ocorrência; diferenciar erro, necessidade, quebra de regra e comportamento deliberado somente quando houver evidência simulada.
+
+**Decisão e consequências**
+- Opções devem corresponder a ações realmente implementadas e explicitar custos conhecidos, como consumo de estoque, efeitos relacionais ou impacto na confiança.
+- Consequências não devem ser universais: moradores podem interpretar a decisão de maneiras diferentes conforme relações, experiências, conhecimento e valores simulados.
+- Punição, perdão, reparação ou mudança nas regras podem alterar confiança, relações e comportamento, mas apenas por mecanismos existentes e com causalidade explicável.
+- Se uma opção consumir recursos, a quantidade apresentada deve corresponder ao custo efetivamente aplicado; evitar dupla cobrança ou divergência entre janela, estoque e Crônica.
+
+**Continuidade e memória**
+- O conflito não termina quando a janela fecha. Estados relevantes podem persistir e influenciar relações, decisões e acontecimentos posteriores.
+- A Crônica registra o fato original e consequências posteriores como eventos relacionados, sem inventar pensamentos ou reescrever o ocorrido.
+- Reincidência, reparação e recuperação de confiança dependem de novas experiências e estados, não de um temporizador narrativo arbitrário.
+- Regras comunitárias e instituições podem surgir em etapas posteriores, conectando conflitos a governo e justiça sem antecipar sistemas ainda inexistentes.
+
+**Critérios de aceite**
+- A ocorrência tem causa rastreável no estado da simulação.
+- Quantidade perdida/consumida corresponde ao estoque real.
+- Motivações desconhecidas não são apresentadas como fatos.
+- As opções e seus custos correspondem a efeitos executáveis.
+- Reações individuais respeitam relações e estados existentes.
+- Consequências persistem e sobrevivem a save/load de forma determinística.
+- A Crônica registra somente fatos e mudanças efetivas.
