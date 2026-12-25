@@ -113,13 +113,14 @@ public partial class WorldView : Node2D
 
         (_trailsOf, _trailVersion) = (colony, colony.TrailVersion);
         ((ShaderMaterial)_ground.Material).SetShaderParameter("trails", PaintTrails(colony));
+        GetNode<GroundDetails>("Details").Clear(colony.IsPaved);
     }
 
-    /// <summary>Faixa macia que liga cada célula de trilha às vizinhas.</summary>
+    /// <summary>Faixa macia que liga cada célula de trilha às vizinhas; no verde, só a parte calçada.</summary>
     private static ImageTexture PaintTrails(Colony colony)
     {
         var (width, height) = (colony.Map.Width * TrailDetail, colony.Map.Height * TrailDetail);
-        var image = Image.CreateEmpty(width, height, false, Image.Format.R8);
+        var image = Image.CreateEmpty(width, height, false, Image.Format.Rg8);
         foreach (var cell in colony.Trails)
         {
             var links = new List<Vector2> { Vector2.Zero };
@@ -141,14 +142,14 @@ public partial class WorldView : Node2D
             {
                 for (var step = 0; step <= TrailDetail / 2; step++)
                 {
-                    Stamp(new Vector2(cell.X + 0.5f, cell.Y + 0.5f) + (link * step / TrailDetail));
+                    Stamp(new Vector2(cell.X + 0.5f, cell.Y + 0.5f) + (link * step / TrailDetail), colony.IsPaved(cell));
                 }
             }
         }
 
         return ImageTexture.CreateFromImage(image);
 
-        void Stamp(Vector2 cell)
+        void Stamp(Vector2 cell, bool isPaved)
         {
             var center = cell * TrailDetail;
             var reach = Mathf.CeilToInt(TrailRadius * TrailDetail) + 1;
@@ -158,9 +159,10 @@ public partial class WorldView : Node2D
                 {
                     var distance = new Vector2(x + 0.5f, y + 0.5f).DistanceTo(center) / TrailDetail;
                     var value = 1f - Mathf.Clamp(distance / TrailRadius, 0f, 1f);
-                    if (x >= 0 && y >= 0 && x < width && y < height && value > image.GetPixel(x, y).R)
+                    if (x >= 0 && y >= 0 && x < width && y < height)
                     {
-                        image.SetPixel(x, y, new Color(value, 0, 0));
+                        var known = image.GetPixel(x, y);
+                        image.SetPixel(x, y, new Color(Mathf.Max(known.R, value), isPaved ? Mathf.Max(known.G, value) : known.G, 0));
                     }
                 }
             }

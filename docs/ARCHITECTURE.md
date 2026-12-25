@@ -90,6 +90,8 @@ Crises precisam de causa reproduzível. Cada marco testa um cenário de pressão
 
 **O que existe (0.15).** `Chronicle.cs` define `ChronicleEntry` (id, tipo, minuto, pessoas, lugar e detalhes) e `Memory`. `Colony.Chronicle.cs` registra os fatos e calcula na hora as memórias de cada um (`MemoriesOf`), sem guardar cópias; o peso depende de quem participou e do tempo. `Colony.Promises.cs` cuida de confiança, pedidos, promessas e festas, e `Colony.Community.cs`, do roubo, da mata, do ritmo de trabalho e das tochas. Os textos nascem em `Texts.Describe(ChronicleEntry)`, na apresentação. Partidas da 0.14 abrem com uma crônica refeita a partir do que estava salvo. O jornal ainda não existe.
 
+**Tempo livre (0.16).** `Colony.Pastimes.cs` escolhe um passatempo só depois que não há trabalho, nunca com gente dormindo, em festa ou de folga, e a pessoa o larga quando uma meta precisa dela. Uma lição ou um passeio em dupla são duas ordens que apontam uma para a outra (`Order.TargetId`), e `CompanionOf` devolve o par. O conforto fica em `Building.Comfort`, o calçamento em `TrailCell.IsPaved` e a muda em `ResourceNode.IsPlanted`; partidas antigas abrem sem nenhum deles. Os números estão em `pastimes`, em `data/rules/survival.json`. Na apresentação, `ColonyView.Pastimes.cs` escolhe lugar, gesto e objeto, e o calçamento é pintado pelo shader do chão.
+
 ## População em escala
 - Agentes detalhados para habitantes próximos ou envolvidos em eventos.
 - Simulação simplificada para habitantes ativos distantes.

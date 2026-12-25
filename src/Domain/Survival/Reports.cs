@@ -108,6 +108,15 @@ public enum EventKind
 
     /// <summary>Faltou madeira para acender as tochas.</summary>
     TorchesOut,
+
+    /// <summary>A barraca de alguém ficou mais acolhedora; a quantidade é o número de melhorias, e o outro é quem fez.</summary>
+    HomeImproved,
+
+    /// <summary>Alguém ganhou um talento com as lições do outro.</summary>
+    SkillLearned,
+
+    /// <summary>A primeira pedra de calçamento.</summary>
+    FirstPaving,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -128,7 +137,8 @@ public sealed record GameEvent(
     MoodCause? Mood = null,
     VisitCause? Visit = null,
     PromiseKind? Promise = null,
-    MilestoneKind? Milestone = null);
+    MilestoneKind? Milestone = null,
+    SkillKind? Skill = null);
 
 public enum AlertKind
 {

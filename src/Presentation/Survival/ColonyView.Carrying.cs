@@ -55,6 +55,7 @@ public partial class ColonyView
             OrderKind.Build or OrderKind.Repair or OrderKind.Craft => "hammer",
             OrderKind.Hunt when tool == ToolKind.Spear => "spear",
             OrderKind.Tend => "basket_empty",
+            OrderKind.Pastime => PastimeToolOf(person),
             _ => null,
         };
     }
@@ -103,7 +104,7 @@ public partial class ColonyView
 
         return !isWorking ? CarriedBy(person)
             : GatheredBy(person) == NodeKind.FreshWater ? WaterVesselOf(person)
-            : person.Order?.Kind == OrderKind.Tend ? "basket_empty"
+            : person.Order?.Kind == OrderKind.Tend || IsAt(person, PastimeKind.Animals) ? "basket_empty"
             : null;
     }
 
@@ -136,7 +137,9 @@ public partial class ColonyView
             return;
         }
 
-        var item = isWorking && person.Cargo is null ? GatheredBy(person) is NodeKind.BerryBush or NodeKind.FishSpot ? "basket_empty" : null
+        var item = isWorking && person.Cargo is null
+                ? IsAt(person, PastimeKind.Pave) ? "stones"
+                    : GatheredBy(person) is NodeKind.BerryBush or NodeKind.FishSpot || IsAt(person, PastimeKind.Plant) ? "basket_empty" : null
             : isWorking || person.Cargo is not null || person.Order is not null ? CarriedBy(person) : null;
         if (item is null || held is not null)
         {

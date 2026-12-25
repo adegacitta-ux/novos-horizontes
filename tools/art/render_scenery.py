@@ -406,6 +406,64 @@ def benches(stage=2):
     tube([(.2, .1, .288), (.2, .1, .37)], [.035, .04], material("#6b4a34", .3, 8), 14)
 
 
+def home_rug():
+    """Tapete trançado diante da entrada e um banquinho de três pernas."""
+    rng = random.Random(41)
+    strands = [material(c, .3, 30, bump=.6) for c in ("#8a6a45", "#6f4a38", "#a08a62")]
+    for i in range(11):
+        y = -.17 + .034 * i
+        ends = .13 + rng.uniform(-.012, .012)
+        tube([(.62 - ends, y, .008), (.62, y + .004, .014), (.62 + ends, y, .008)], .017, strands[(i // 2) % 3], 6)
+    wood, top = material("#5a4632", .3, 9, bump=.5), material("#8a7152", .3, 7, bump=.4)
+    for i in range(3):
+        a = .4 + i * math.tau / 3
+        tube([(.6 + .1 * math.cos(a), -.36 + .1 * math.sin(a), 0), (.6 + .05 * math.cos(a), -.36 + .05 * math.sin(a), .16)], .018, wood, 6)
+    tube([(.6, -.36, .155), (.6, -.36, .19)], .1, top, 18)
+
+
+def home_line():
+    """Varal entre duas forquilhas, com roupa pendurada, ao longo do lado da barraca."""
+    wood, rope = material("#5f4933", .3, 10), material("#8d7c5c", .2, 20)
+    y, top = -.53, .5
+    sag = lambda x: .05 * math.cos(math.pi * x / .9)
+    for x in (-.45, .45):
+        tube([(x, y, -.01), (x * .99, y, top + .02)], [.02, .015], wood, 7)
+        for side in (-1, 1):
+            tube([(x * .99, y, top - .01), (x * .99 + side * .035, y, top + .06)], .01, wood, 5)
+    tube([(-.45 + .9 * i / 10, y, top - sag(-.45 + .9 * i / 10)) for i in range(11)], .006, rope, 5)
+    for left, width, drop, color in ((-.33, .17, .25, "#a89b82"), (-.09, .13, .19, "#6b4b3c"), (.11, .2, .22, "#5c6a6b")):
+        grid = [[Vector((left + width * j / 8 + .01 * math.sin(i * 2 + left * 9), y + .014 * math.sin(j * 1.5 + left * 20) * (.3 + i / 7),
+                         top - sag(left + width * j / 8) + .008 - drop * i / 7)) for j in range(9)] for i in range(8)]
+        cloth(grid, material(color, .3, 9, bump=.3))
+
+
+def home_garden(is_bare=False):
+    """Canteiro cercado de pedras, com ervas e flores; no inverno só fica a terra."""
+    rng = random.Random(17)
+    ball((.63, .36, .0), .19, material("#4a3826", .35, 16, bump=.9), (.72, 1, .28), .15, 4)
+    for i in range(13):
+        a = i * math.tau / 13
+        rock((.63 + .16 * math.cos(a), .36 + .215 * math.sin(a), .012), .036 + rng.uniform(-.005, .007), (1, 1, .8), 70 + i, "#7b766d", None)
+    greens = [material(c, .3, 9) for c in (("#6b5a3c", "#5c4c34") if is_bare else ("#5f7040", "#74803f"))]
+    for i in range(8 if is_bare else 26):
+        x, y = .63 + rng.uniform(-.095, .095), .36 + rng.uniform(-.15, .15)
+        lean, high = rng.uniform(-.04, .04), rng.uniform(.08, .15)
+        tube([(x, y, .04), (x + lean * .4, y + lean * .3, .04 + high * .6), (x + lean, y + lean, .04 + high)], [.009, .007, .003], greens[i % 2], 5)
+        if not is_bare and i % 3 == 0:
+            ball((x + lean, y + lean, .05 + high), .02, material(("#b99a45", "#a4553f", "#c4bba3")[i // 3 % 3], .2, 6, bump=0), (1, 1, .7), detail=2)
+
+
+def sapling():
+    """Muda recém-plantada: terra revolvida, uma vara e as primeiras folhas."""
+    ball((0, 0, 0), .1, material("#4a3826", .35, 16, bump=.9), (1, 1, .32), .2, 6)
+    tube([(.035, .02, 0), (.03, .02, .33)], .009, material("#7d6547", .3, 10), 6)
+    tube([(0, 0, .02), (.006, 0, .15), (0, .005, .27)], [.012, .009, .005], material("#66543a", .3, 10), 6)
+    leaf = [material(c, .25, 9) for c in ("#6f8443", "#83934c")]
+    for i in range(9):
+        a, z = i * 2.4, .11 + i * .02
+        ball((.05 * math.cos(a), .05 * math.sin(a), z), .036, leaf[i % 2], (1, .75, .4), .1, i, 2)
+
+
 def bench(along_x):
     """Meia tora sobre dois calços."""
     log, top, dark = material("#5d4a36", .4, 9, bump=.7), material("#8a7152", .3, 7, bump=.4), material("#4d3d2d", .3, 8)
@@ -885,6 +943,8 @@ SPRITES = {
     "rock_large": (84, 76, 41, 60, rock_large), "rock_small": (68, 48, 33, 34, rock_small),
     **{f"tent_{i}": (80, 66, 40, 46, lambda i=i: tent(i)) for i in range(6)},
     "storehouse": (112, 108, 56, 80, storehouse), "workbench": (76, 60, 38, 40, workbench),
+    "home_rug": (112, 92, 48, 52, home_rug), "home_line": (112, 92, 48, 52, home_line), "home_garden": (112, 92, 48, 52, home_garden),
+    "sapling": (24, 28, 12, 23, sapling),
     "barrel": (20, 24, 10, 20, barrel), "basket": (24, 20, 12, 15, basket), "logs": (34, 28, 17, 18, logs), "stones": (30, 22, 15, 17, stones),
     "hides": (30, 22, 15, 17, hides),
     **{f"boar_{i}": (60, 44, 27, 36, lambda i=i: boar(i)) for i in range(2)},
@@ -910,8 +970,9 @@ SPRITES |= {f"{name}_winter": SPRITES[name] for name in
             ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "logs", "stones", "stump", "grave", "boat",
              *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1",
              *(f"{name}_{part}" for name in ("hen_house", "pig_pen") for part in ("back", "front", "work_0", "work_1")),
-             "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work")}
+             "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "home_rug", "home_line", "sapling")}
 SPRITES["oak_winter"] = (76, 84, 36, 74, bare_oak)
+SPRITES["home_garden_winter"] = (112, 92, 48, 52, lambda: home_garden(True))
 SPRITES["oak_autumn"] = (76, 84, 36, 74, lambda: oak(3, "#8a6432", 6500))
 SPRITES["bush_autumn"] = (52, 40, 25, 31, lambda: bush("#75683a"))
 

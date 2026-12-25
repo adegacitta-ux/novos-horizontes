@@ -110,8 +110,9 @@ public sealed partial class Colony
             if (rule.RegrowMinutes == 0 || node.Amount >= rule.Capacity)
             {
                 node.RegrowProgress = 0;
+                node.IsPlanted = false;
             }
-            else if (++node.RegrowProgress >= rule.RegrowMinutes)
+            else if ((node.RegrowProgress += node.IsPlanted ? Rules.Pastimes.PlantedGrowth : 1) >= rule.RegrowMinutes)
             {
                 node.RegrowProgress = 0;
                 node.Amount++;
@@ -371,7 +372,7 @@ public sealed partial class Colony
             Assignment.Hunt => ChooseHunting(person),
             Assignment.Build => HelpNearestSite(person),
             Assignment.Tend => ChooseTending(person),
-            _ => IsSettlement ? ChooseLeisure(person) : null,
+            _ => IsSettlement ? ChoosePastime(person) ?? ChooseLeisure(person) : null,
         };
 
     /// <summary>
@@ -603,6 +604,7 @@ public sealed partial class Colony
         OrderKind.Tend => Tend(person, order),
         OrderKind.Capture => Capture(person, order),
         OrderKind.Slaughter => Slaughter(person, order),
+        OrderKind.Pastime => EnjoyPastime(person, order),
         _ => false,
     };
 

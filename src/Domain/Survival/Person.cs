@@ -115,6 +115,9 @@ public sealed class Person
     /// <summary>Quando foi punido por roubar; nulo para quem nunca foi.</summary>
     public long? PunishedAt { get; internal set; }
 
+    /// <summary>Dia do último passeio; um por dia basta.</summary>
+    internal int StrolledDay { get; set; }
+
     public Order? Order { get; internal set; }
 
     public Cargo? Cargo { get; internal set; }

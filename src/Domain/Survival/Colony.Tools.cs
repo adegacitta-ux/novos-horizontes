@@ -201,6 +201,7 @@ public sealed partial class Colony
                 OrderKind.Gather => _nodes.Find(n => n.Id == order.TargetId) is { } node && node.Kind == rule.Node,
 
                 OrderKind.Hunt => rule.Prey.Count > 0,
+                OrderKind.Pastime => order.Pastime == PastimeKind.Home && rule.ForBuilding,
 
                 // Quem vai só entregar a carga continua com a ferramenta na mão.
                 OrderKind.Deposit => true,

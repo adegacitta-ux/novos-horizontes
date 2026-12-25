@@ -89,6 +89,8 @@ public sealed record GameRules
 
     public required CommunityRule Community { get; init; }
 
+    public required PastimeRule Pastimes { get; init; }
+
     public required TorchRule Torches { get; init; }
 
     /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>
@@ -148,6 +150,10 @@ public sealed record GameRules
             Livestock.ContainsKey(AnimalKind.Hen) && Livestock.All(l => l.Value is { Capacity: > 2, HungryDays: > 0, TendMinutes: > 0, CaptureMinutes: > 0 }
                 && Buildings[l.Value.Pen].Size > 1),
             "Cada bicho de criação precisa de um cercado com lugar para mais de um casal.");
+        Require(
+            Pastimes is { TurnMinutes: > 0, TurnsPerRest: > 0, HomeMinutes: > 0, LessonMinutes: > 0, AnimalMinutes: > 0, StrollMinutes: > 0 }
+                && Pastimes.StrollFrom <= Pastimes.StrollTo,
+            "Os passatempos precisam ter duração.");
         Require(
             Memory is { Capacity: > 0, FadePerDay: > 0, LastingFrom: > 0 and <= 100 },
             "A memória guarda ao menos um fato e só o marcante para sempre.");
@@ -457,6 +463,75 @@ public sealed record TrustRule
 }
 
 /// <summary>Dilemas de quem vive junto e por quanto tempo cada acordo vale.</summary>
+public sealed record PastimeRule
+{
+    public required int StartDay { get; init; }
+
+    /// <summary>De quanto em quanto tempo a pessoa muda de ideia sobre o que fazer.</summary>
+    public required int TurnMinutes { get; init; }
+
+    /// <summary>Uma a cada tantas rodadas é de descanso na roda.</summary>
+    public required int TurnsPerRest { get; init; }
+
+    /// <summary>Lazer ganho por minuto em boa companhia ou com os bichos.</summary>
+    public required int Leisure { get; init; }
+
+    public required int HomeLevels { get; init; }
+
+    public required int HomeMinutes { get; init; }
+
+    public required int HomeWoodCost { get; init; }
+
+    public required int HomeEffort { get; init; }
+
+    /// <summary>Diferença de rendimento, em pontos, para uma lição valer a pena.</summary>
+    public required int TeachesFrom { get; init; }
+
+    public required int LessonMinutes { get; init; }
+
+    /// <summary>Quanto um minuto de lição vale em minutos de prática.</summary>
+    public required int LessonPractice { get; init; }
+
+    public required int LessonWithin { get; init; }
+
+    public required int AnimalMinutes { get; init; }
+
+    public required int CaredEggsPercent { get; init; }
+
+    public required int PaveDay { get; init; }
+
+    /// <summary>Uso da trilha a partir do qual vale a pena calçar.</summary>
+    public required int PaveWear { get; init; }
+
+    public required int PaveMinutes { get; init; }
+
+    public required int PaveStoneCost { get; init; }
+
+    public required int PaveEffort { get; init; }
+
+    /// <summary>Pedra a mais que o grupo junta enquanto houver trilha para calçar.</summary>
+    public required int PaveStoneReserve { get; init; }
+
+    public required int PavedSpeedPercent { get; init; }
+
+    public required int PlantMinutes { get; init; }
+
+    public required int PlantEffort { get; init; }
+
+    public required int PlantWithin { get; init; }
+
+    /// <summary>Quantas vezes mais depressa cresce a árvore plantada.</summary>
+    public required int PlantedGrowth { get; init; }
+
+    public required int StrollMinutes { get; init; }
+
+    public required int StrollFrom { get; init; }
+
+    public required int StrollTo { get; init; }
+
+    public required int StrollHoursBeforeNight { get; init; }
+}
+
 public sealed record CommunityRule
 {
     public required int FirstDay { get; init; }
