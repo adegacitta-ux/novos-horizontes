@@ -109,7 +109,7 @@ Requisitos:
 
 Selecionar um habitante, uma construção pronta ou um recurso da barra superior deve abrir um painel lateral apropriado, sem trocar de tela.
 
-O clique em árvore, pedra, água, arbusto, bicho ou obra em andamento não abre painel: manda o fundador trabalhar ali, como o jogo já faz. O que se quer saber sobre esses lugares aparece ao passar o mouse.
+O clique em árvore, pedra, água, arbusto, bicho ou obra em andamento não abre painel: manda o fundador trabalhar ali, como o jogo já faz. Na árvore, ele passará a seguir para outras até cumprir a meta de madeira (`docs/FOUNDER_CONTINUOUS_GATHERING.md`). O que se quer saber sobre esses lugares aparece ao passar o mouse.
 
 Hoje o clique em algumas construções prontas também dá ordens ao fundador, como consertar, fabricar na bancada, usar a banca e a oficina e tratar os bichos no cercado. Quando essas construções ganharem painel, a ação passa a ser um botão em destaque nele. Nenhuma delas pode se perder na troca.
 
@@ -343,42 +343,28 @@ A lista de moradores destaca necessidade urgente, tarefa travada e acontecimento
 - O jogador sabe o que mudar para a pessoa voltar a trabalhar, ou entende que ela está descansando.
 - Tudo funciona no 2D e no 3D.
 
+## 16. Menos coisa aberta ao mesmo tempo
+O mundo é o foco. Informação disponível não precisa ficar sempre aberta. Vale igual no 2D e no 3D.
 
-## 16. Hierarquia de painéis e sobreposição
-A interface deve manter o mundo como foco principal. Informação disponível não significa informação permanentemente aberta: painéis secundários ficam acessíveis sob demanda e não competem continuamente com a simulação.
+**Hoje.** A lista de moradores, à esquerda, e a coluna com próximo passo, situação e acontecimentos, à direita, ficam abertas o tempo todo e não recolhem. Prioridades, estoque, crônica, ferramentas e o painel da pessoa abrem um por vez, à direita, e com texto grande passam por cima da coluna. Nas janelas de decisão, o fundo só escurece um pouco, e os painéis de trás continuam legíveis.
 
 ### 16.1 Camadas
-1. **HUD permanente e compacto:** calendário, hora, clima, recursos essenciais, pausa/velocidade e acesso ao menu. Deve ocupar a menor área razoável e não cobrir informação crítica do mundo.
-2. **Painéis de navegação recolhíveis:** moradores, próximo passo, situação, acontecimentos, prioridades, estoque, crônica e ferramentas. O jogador abre e fecha cada categoria; não abrir painéis adicionais automaticamente como efeito colateral.
-3. **Contexto de seleção:** perfil de morador, construção, animal ou local selecionado. Abrir um contexto substitui o contexto anterior, sem pausar a simulação.
-4. **Diálogos e decisões transitórias:** dilemas, confirmações e escolhas que exigem resposta. Ficam na camada superior e recebem foco visual; painéis atrás são recolhidos, ocultados ou desativados visualmente, sem perder seu estado.
+1. **Sempre à vista, e compacto:** data, hora, clima, recursos essenciais, velocidade e menu.
+2. **Colunas dos lados, que recolhem:** moradores, próximo passo, situação e acontecimentos. Recolhido, o próximo passo ainda mostra a linha do objetivo, porque é ele que ensina o jogo. No começo da partida, ele vem aberto.
+3. **Um painel principal por vez:** categoria ou pessoa, construção e lugar escolhidos, pelas regras da seção 9.
+4. **Decisões e confirmações:** por cima de tudo, uma de cada vez. Os painéis de trás somem ou ficam ilegíveis e voltam como estavam.
 
-### 16.2 Regras de convivência
-- Evitar manter simultaneamente abertas várias colunas largas. O jogador escolhe quais painéis laterais ficam expandidos; por padrão, mostrar apenas o essencial e recolher conteúdo secundário.
-- Painéis podem ser minimizados e reabertos sem perder seleção, filtros, rolagem ou contexto enquanto a sessão permitir.
-- Abrir um painel não abre outro automaticamente. Exceção: uma ação contextual pode levar diretamente ao painel necessário, de forma explícita.
-- Um dilema ou diálogo modal não deve deixar textos, botões ou controles de painéis inferiores visualmente competindo com a decisão. O conteúdo de fundo pode ser escurecido, mas não deve ficar legível por cima do diálogo.
-- Não empilhar janelas modais. Se uma decisão já estiver aberta, novas notificações aguardam ou entram numa fila não modal, salvo urgência definida pelo domínio.
-- Fechar/minimizar um painel não apaga dados, não cancela promessas, ordens ou decisões já registradas e não altera a simulação.
-- Alertas permanecem acessíveis no painel de acontecimentos; apenas os urgentes recebem destaque persistente. Não transformar toda atualização em pop-up.
-- A interface não deve cobrir o objeto selecionado nem controles críticos. Em resoluções menores, painéis viram gavetas/abas ou ocupam uma única coluna, em vez de se sobreporem.
-- Preferências de painéis abertos/recolhidos podem ser lembradas entre sessões, mas nunca devem ser requisito para acessar informação.
-- As regras são iguais em 2D e 3D; diferenças de câmera não podem alterar a hierarquia de interface.
+### 16.2 Regras
+- Abrir um painel não abre outro, a não ser que o botão diga que leva até lá.
+- Recolher ou fechar não cancela ordem, promessa ou decisão e não apaga nada.
+- Com uma decisão aberta, os novos avisos esperam a vez.
+- Só o urgente ganha destaque que permanece. O resto fica em acontecimentos, sem janela.
+- O painel não cobre o que está selecionado nem os controles principais. Em tela pequena ou com texto grande, vira gaveta ou aba, sem sobreposição.
+- O jogo pode lembrar o que cada jogador deixa recolhido. Um comando recolhe tudo, e outro volta ao arranjo padrão.
+- Ordem de atenção: decisão, alerta urgente, painel escolhido, informação de rotina.
 
-### 16.3 Comportamento inicial recomendado
-- Manter o HUD compacto.
-- Deixar lista de moradores, próximo passo, situação e acontecimentos em painéis recolhíveis; não manter todos os detalhes expandidos por padrão.
-- Abrir apenas a categoria solicitada pelo jogador.
-- Em dilemas, priorizar a decisão e ocultar visualmente painéis não relacionados até o fechamento.
-- Disponibilizar um comando claro para recolher/expandir a interface e restaurar o layout padrão.
-
-### 16.4 Critérios de aceite
-- Não há sobreposição de texto ou controles entre painéis e diálogos.
-- No máximo um diálogo modal principal fica ativo por vez.
-- Abrir/fechar/minimizar painéis não pausa o jogo, não altera ordens e não perde dados.
-- O jogador consegue acessar todas as categorias sem mantê-las abertas simultaneamente.
-- O layout adapta-se a resoluções e escalas de interface suportadas, sem esconder botões essenciais.
-- O foco visual acompanha a urgência real: dilema > alerta urgente > contexto selecionado > informação rotineira.
-- Testes cobrem abertura/fechamento, troca de painéis, modal sobre painel, resolução reduzida e paridade 2D/3D.
-
-Esta seção define comportamento desejado; não afirma que todos os requisitos já estejam implementados.
+### 16.3 Pronto quando
+- Nenhum texto ou botão fica por cima de outro, no tamanho de texto maior e na menor tela suportada.
+- Toda informação de hoje continua ao alcance com as colunas recolhidas.
+- Recolher, abrir e fechar não muda a simulação nem a velocidade.
+- Testes cobrem recolher, trocar de painel, decisão por cima de painel e tela pequena, no 2D e no 3D.
