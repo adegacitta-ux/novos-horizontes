@@ -145,5 +145,7 @@ A explorar: seções de sociedade, economia, ciência, governo e ambiente; ediç
 ## 12. Interface
 Painéis de população/famílias, produção/estoques, economia/empresas, saúde/saneamento, educação/pesquisa, infraestrutura/serviços, políticas/orçamento e comércio/diplomacia. Métricas devem explicar origem e tendência; alertas indicam causa, gravidade e respostas possíveis.
 
+O jogo ensina aos poucos, com o quadro Próximo passo, dicas ao passar o mouse e a área Conhecimento, para rever o que já foi apresentado. Esta última ainda não existe. As regras estão em [TUTORIAL_AND_KNOWLEDGE](TUTORIAL_AND_KNOWLEDGE.md).
+
 ## 13. Questões abertas
 Época inicial; regras da sucessão (escolha do herdeiro, falta de herdeiro, morte precoce do fundador); mapas procedurais ou manuais; combate; modo campanha ou sandbox; classificação etária.

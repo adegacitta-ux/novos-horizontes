@@ -8,6 +8,8 @@ O aprendizado acompanha a história da comunidade: o jogo apresenta uma necessid
 
 Este documento define a experiência desejada. Não afirma que os recursos descritos já estejam implementados.
 
+**O que já existe e deve ser reaproveitado:** o quadro “Próximo passo”, com o andamento, a seta no mapa e o botão em destaque. O passo sai do estado da partida, em `Guide.Next`, e não de um roteiro à parte. **O que ainda não existe:** a área Conhecimento e o registro do que já foi apresentado e praticado.
+
 ## 2. Princípios
 
 1. **Ensinar no contexto:** apresentar um conceito quando ele se torna relevante para a situação da comunidade.
@@ -23,7 +25,7 @@ Este documento define a experiência desejada. Não afirma que os recursos descr
 
 ### 3.1 Quadro “Próximo passo”
 
-É a orientação principal no começo da partida. Deve apresentar:
+É a orientação principal no começo da partida. Já existe; o trabalho é completar o que falta desta lista, sem criar um segundo quadro. Deve apresentar:
 
 - o objetivo atual, em linguagem direta;
 - por que isso importa agora;
@@ -37,7 +39,7 @@ Quando o objetivo for concluído, o quadro reconhece o resultado e apresenta o p
 
 ### 3.2 Dicas contextuais
 
-Aparecem quando o jogador encontra ou seleciona algo que ainda não conhece, ou quando uma situação pede uma explicação.
+Aparecem quando o jogador passa o mouse sobre algo que ainda não conhece, ou quando uma situação pede uma explicação. Não dependem de clicar: o clique em árvore, água, bicho ou obra manda o fundador trabalhar ali (`docs/UI_UX.md`, seção 9).
 
 Uma dica deve ser curta e responder, conforme o caso:
 
@@ -82,13 +84,13 @@ O conhecimento deve ser registrado por partida e associado ao progresso do jogad
 - **Experimentado:** o jogador iniciou a ação relacionada.
 - **Praticado:** o jogador concluiu a ação ou demonstrou uso, quando isso puder ser verificado.
 
-Se o jogador selecionar um recurso ou objeto desconhecido, o jogo pode apresentar uma explicação mesmo que aquilo não seja o objetivo atual, desde que não revele sistemas futuros nem sobrecarregue a tela. O jogador pode dispensar a dica.
+Se o jogador passar o mouse sobre um recurso ou objeto desconhecido, o jogo pode apresentar uma explicação mesmo que aquilo não seja o objetivo atual, desde que não revele sistemas futuros nem sobrecarregue a tela. O jogador pode dispensar a dica.
 
 A descoberta de um objeto não deve, por si só, obrigar o jogador a utilizá-lo imediatamente.
 
 ## 5. Progressão de ensino
 
-A sequência abaixo é uma orientação de experiência e deve acompanhar os desafios e sistemas realmente disponíveis no jogo.
+A sequência abaixo é uma orientação de experiência e deve acompanhar os desafios e sistemas realmente disponíveis no jogo. O roteiro de cada dia está em `docs/OPENING_EXPERIENCE.md`, e o dia em que cada sistema entra, em `data/rules/survival.json`; se divergirem deste texto, valem eles.
 
 ### Chegada e primeiros minutos
 
@@ -97,7 +99,7 @@ A sequência abaixo é uma orientação de experiência e deve acompanhar os des
 Ensinar gradualmente:
 - movimentar o fundador;
 - observar o terreno e os arredores;
-- selecionar objetos e recursos;
+- reconhecer objetos e recursos ao passar o mouse e clicar para trabalhar neles;
 - entender o quadro “Próximo passo”;
 - reconhecer os primeiros recursos e sua utilidade.
 
@@ -111,7 +113,8 @@ Ensinar:
 - como escolher o local;
 - como posicionar e confirmar uma construção;
 - como acompanhar o trabalho até a conclusão;
-- para que serve a fogueira, quando os recursos permitirem construí-la.
+- para que serve a fogueira, quando os recursos permitirem construí-la;
+- como fazer a primeira ferramenta, à tarde, para o começo ser rápido.
 
 A explicação deve acompanhar a ação, em vez de despejar todas as regras de construção de uma vez.
 
@@ -129,18 +132,18 @@ O jogo explica o problema observado e mostra alternativas possíveis. Não apres
 ### Primeira semana — ferramentas e organização
 
 Quando cada sistema entrar em cena, ensinar:
-- para que servem as ferramentas;
-- como obtê-las, fabricar ou reparar, conforme o sistema disponível;
-- desgaste e limitações;
+- as ferramentas seguintes, a bancada e o que ela libera;
+- desgaste: a ferramenta quebra com o uso e o grupo faz outra;
 - pesca, caça e outras formas de obtenção de recursos;
-- como os moradores escolhem e executam trabalhos;
+- como dar uma tarefa a cada pessoa, conforme a aptidão dela;
 - como estoque, produção e consumo se relacionam;
-- como acompanhar humor, relações e necessidades do grupo.
+- como acompanhar as necessidades do grupo.
 
 ### Primeiro assentamento — autonomia e planejamento
 
-Com a comunidade mais estável, introduzir:
-- prioridades e organização coletiva;
+O acampamento vira assentamento no dia 13, depois do primeiro inverno. Com a comunidade mais estável, introduzir:
+- prioridades e organização coletiva, em que cada morador escolhe o próprio trabalho;
+- humor, amizades e rivalidades, a partir do dia 14;
 - capacidade de estoque e planejamento;
 - novas construções e ocupações;
 - relações entre famílias e moradores;
@@ -150,7 +153,7 @@ A orientação passa de “faça esta ação” para “entenda este sistema e e
 
 ## 6. Exemplo de uma explicação contextual
 
-**Situação:** o jogador seleciona uma árvore ainda não conhecida.
+**Situação:** o jogador passa o mouse sobre uma árvore ainda não conhecida.
 
 A interface pode explicar:
 
@@ -159,7 +162,7 @@ A interface pode explicar:
 - **Como conseguir:** coletando ou derrubando a árvore, conforme as ações existentes.
 - **Onde usar:** consultar as construções e receitas atualmente disponíveis.
 
-Em seguida, a interface destaca uma ação possível. Não deve listar receitas futuras como se já estivessem liberadas.
+Em seguida, a dica diz a ação possível: clicar manda o fundador cortar madeira ali. Não deve listar receitas futuras como se já estivessem liberadas.
 
 ## 7. Regras de interface e ritmo
 
@@ -170,7 +173,7 @@ Em seguida, a interface destaca uma ação possível. Não deve listar receitas 
 - Não abrir automaticamente uma sequência de janelas a cada descoberta.
 - Não mover a câmera ou mudar a seleção sem motivo claro.
 - O quadro “Próximo passo” deve continuar acessível, mas não bloquear outras ações.
-- Menus comuns não pausam a simulação. Dilemas e eventos seguem suas próprias regras de pausa.
+- Os painéis da partida, inclusive o Conhecimento, não pausam a simulação; só o menu do Esc pausa. Dilemas e eventos seguem suas próprias regras de pausa.
 - As orientações devem funcionar tanto na apresentação 2D quanto na 3D.
 
 ## 8. Critérios de aceite
