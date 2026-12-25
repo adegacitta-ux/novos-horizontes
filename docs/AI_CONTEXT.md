@@ -70,3 +70,5 @@ GitHub é fonte única da verdade. Cada agente trabalha em branch própria com t
 
 ## Pendências
 Época inicial; geração de mapas; classificação etária; combate; campanha/sandbox.
+
+28. A população de javalis não pode ser tratada como casal monogâmico obrigatório. A reprodução depende de sexo, maturidade, condição e contexto; um macho pode acasalar com mais de uma fêmea, e a presença de macho e fêmea não garante filhotes. Decisões de caça devem refletir a composição conhecida da população, sem prometer recuperação nem repor animais automaticamente. Consultar `docs/WILD_BOAR_POPULATION_AND_HUNTING.md`.
