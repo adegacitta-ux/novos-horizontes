@@ -160,6 +160,12 @@ public partial class ColonyView
             ground = at + new Vector2(side * 15f, 3f);
         }
 
+        if (person.Order?.Kind == OrderKind.LightFire)
+        {
+            // Diante de quem monta a fogueira: do outro lado fica a lenha.
+            ground = at + new Vector2(side * 8f, 14f);
+        }
+
         DrawSetTransform(ground, 0f, new Vector2(side, 1f));
         DrawTextureRectRegion(
             Sprites.Get("held").Texture, new Rect2(frame.At.Position - new Vector2(0, frame.Drop), frame.At.Size), frame.Region);
