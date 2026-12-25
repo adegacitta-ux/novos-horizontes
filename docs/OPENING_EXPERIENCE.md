@@ -262,6 +262,18 @@ Durante a abertura, a interface deve:
 - permitir consultar habitantes e suas atividades;
 - comunicar claramente quando a abertura termina e a progressão livre começa.
 
+### 14.1 Alerta de objetivos pendentes
+
+O jogador deve ser avisado quando houver objetivos da etapa atual ainda não concluídos, especialmente antes da passagem para o próximo dia ou do encerramento da abertura.
+
+- Exibir um indicador discreto de objetivos pendentes no quadro **Próximo passo** e na lista de objetivos.
+- Ao abrir o indicador, mostrar quais objetivos continuam pendentes e o que falta para concluí-los.
+- Distinguir objetivos essenciais para a sobrevivência de objetivos opcionais de aprendizagem ou exploração.
+- Informar quando um objetivo foi substituído, ficou indisponível ou deixou de ser necessário por uma solução alternativa válida.
+- Não bloquear a passagem do tempo nem impedir o jogador de avançar só porque um objetivo opcional ficou pendente.
+- Evitar alertas repetitivos: atualizar o indicador quando o estado mudar e permitir consultar os pendentes sem abrir pop-ups constantes.
+- Se a etapa terminar com pendências, apresentar um resumo claro do que ficou por fazer e das consequências reais, sem inventar punições.
+
 ## 15. Requisitos de implementação
 
 Antes de implementar, verificar o estado real do projeto e reutilizar os sistemas existentes. Não criar uma segunda implementação de população, construção, recursos ou tempo.
