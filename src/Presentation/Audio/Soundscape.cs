@@ -95,7 +95,7 @@ public partial class Soundscape : Node
     public void PlayClick() => _click.Play();
 
     /// <summary>Som de uma ação no mapa, como um golpe de machado; <paramref name="name"/> tem três variações.</summary>
-    public void PlayAt(string name, Vector2 position)
+    public void PlayAt(string name, Vector2 position, float pitch = 1f)
     {
         if (_clock - _lastPlayed.GetValueOrDefault(name, -1) < RepeatSeconds || _voices.FirstOrDefault(v => !v.Playing) is not { } voice)
         {
@@ -105,7 +105,7 @@ public partial class Soundscape : Node
         _lastPlayed[name] = _clock;
         voice.Stream = Stream($"{name}_{GD.Randi() % 3}");
         voice.Position = position;
-        voice.PitchScale = (float)GD.RandRange(0.92, 1.08);
+        voice.PitchScale = pitch * (float)GD.RandRange(0.92, 1.08);
         voice.VolumeDb = -9;
         voice.Play();
     }

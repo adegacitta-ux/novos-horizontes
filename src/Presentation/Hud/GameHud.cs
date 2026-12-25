@@ -721,7 +721,9 @@ public partial class GameHud : Control
         var center = new CenterContainer();
         shade.AddChild(center);
         center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var panel = CreatePanel();
+
+        // Quase opaco, porque pode ficar por cima de outro painel.
+        var panel = CreatePanel(0.96f);
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 18);
         box.AddChild(_dialogText);
@@ -741,9 +743,9 @@ public partial class GameHud : Control
         return panel;
     }
 
-    internal static PanelContainer CreatePanel()
+    internal static PanelContainer CreatePanel(float opacity = 0.74f)
     {
-        var style = new StyleBoxFlat { BgColor = new Color(0.075f, 0.068f, 0.058f, 0.74f) };
+        var style = new StyleBoxFlat { BgColor = new Color(0.075f, 0.068f, 0.058f, opacity) };
         style.SetCornerRadiusAll(2);
         style.SetContentMarginAll(7);
         var panel = new PanelContainer();

@@ -83,7 +83,7 @@ public partial class Main : Node
         _display = new DisplaySettings(preferences, GetWindow());
         _hud.SetScale(_display.Scale);
         _sound = GetNode<Soundscape>("Sound");
-        _view.Sounded += _sound.PlayAt;
+        _view.Sounded += (name, at) => _sound.PlayAt(name, at);
         _speech.Murmured += _sound.PlayAt;
         _hud.Clicked += _sound.PlayClick;
         _hud.SoundChanged += ChangeSound;

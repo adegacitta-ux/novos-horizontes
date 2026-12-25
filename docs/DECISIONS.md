@@ -75,7 +75,11 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 | 2026-12-24 | Dez reclamações comuns em jogos parecidos são conferidas a cada versão, em `docs/AI_CONTEXT.md` | Pedido do Ronan |
 | 2026-12-24 | Entram no Marco 2 os avisos com antecedência, as metas de estoque, as promessas do fundador, os visitantes e as pessoas acompanhadas; no Marco 2B, o herdeiro com aptidões e relações próprias | O Ronan aprovou as seis sugestões da matriz de jogos de referência |
 | 2026-12-24 | A partida abre com o grupo chegando de barco | Escolha do Ronan |
-| 2026-12-24 | No Marco 1, a partida termina se o fundador morrer | Provisória: a sucessão só existe no Marco 2B |
+| 2026-12-24 | As pessoas envelhecem um ano por estação; o ano do calendário continua com doze dias | Escolha do Ronan |
+| 2026-12-24 | Sem filho adulto quando o fundador morre, alguém do grupo assume, com perda de confiança, e um filho menor pode assumir ao crescer. A partida só termina sem ninguém de 12 anos ou mais. Substitui a regra do Marco 1, em que ela terminava com a morte do fundador | Escolha do Ronan |
+| 2026-12-24 | O jogador escolhe com quem o fundador se casa, entre as amizades dele; os outros formam casais sozinhos. Casamento e filhos começam no dia 24 | Escolha do Claude, para o desafio entrar aos poucos; regras em `docs/SUCCESSION.md` |
+| 2026-12-24 | Viajantes chegam depois dos visitantes conhecidos, as pedras grandes voltam em dez dias e o luto por velhice pesa 40% do comum | Escolha do Claude: na simulação, a segunda geração ficava sem pedra e sem gente |
+| 2026-12-24 | Crianças e idosos têm folhas de desenho próprias, em 256 cores | Mais que dobram os desenhos de pessoas sem dobrar o tamanho do jogo |
 | 2026-12-24 | No Marco 1, o grupo consome do estoque comum à distância | Simplificação do protótipo; rever com a logística do Marco 2 |
 | 2026-12-24 | O controle direto dos moradores diminui aos poucos: tarefas individuais na sobrevivência, prioridades no assentamento e autonomia na cidade, influenciada por políticas e obras. O fundador ou herdeiro continua sob controle direto, e emergências permitem convocar as pessoas | Escolha do Ronan |
 | 2026-12-24 | Havendo corpo de bombeiros, ele sempre atende os incêndios; antes disso, os moradores são convocados | Escolha do Ronan |

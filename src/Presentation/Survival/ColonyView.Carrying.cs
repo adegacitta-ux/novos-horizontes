@@ -97,14 +97,14 @@ public partial class ColonyView
             : null;
     }
 
-    /// <summary>Desenha a coisa na mão. O desenho já está virado para o lado da pessoa.</summary>
-    private void DrawHeld(string item, Vector2 grip, bool isBack, Vector2 at, float side, Color tint)
+    /// <summary>Desenha a coisa na mão. O desenho já está virado para o lado da pessoa e no tamanho dela; a coisa tem sempre o mesmo.</summary>
+    private void DrawHeld(string item, Vector2 grip, bool isBack, Vector2 at, float side, float scale, Color tint)
     {
         var sheet = Sprites.Get("held").Texture;
         var frame = Sprites.HeldFrame(item, isBack);
-        var place = new Rect2(frame.At.Position + grip, frame.At.Size);
+        var place = new Rect2(frame.At.Position + (grip * scale), frame.At.Size);
         _casters.Add((sheet, place, frame.Region, at, side));
-        DrawTextureRectRegion(sheet, place, frame.Region, tint);
+        DrawTextureRectRegion(sheet, new Rect2(place.Position / scale, place.Size / scale), frame.Region, tint);
     }
 
     /// <summary>O que a pessoa apoiou no chão ao lado: a carga de quem descansa ou bebe, e o que ela junta enquanto trabalha.</summary>
