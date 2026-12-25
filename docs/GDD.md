@@ -48,15 +48,15 @@ A cidade evolui por inteiro, não só nas construções: vestimentas, saúde e e
 Os desafios entram aos poucos na partida, nunca todos no início. O começo é rápido, com a primeira ferramenta já no primeiro dia, e o ritmo fica mais lento depois. O jogo avisa antes de cada um e só então apresenta as ferramentas para enfrentá-lo.
 
 ### Tempo
-O jogador controla a velocidade do tempo: pode pausar, jogar na velocidade normal ou acelerar.
-
-### Tempo
-O jogador controla a velocidade do tempo: pode pausar, jogar na velocidade normal ou acelerar.
+O jogador controla a velocidade do tempo: pode pausar, jogar na velocidade normal (1x) ou acelerar (3x e 10x).
 
 #### Aceleração automática durante o descanso do fundador
+Regra aprovada, ainda não implementada.
+
 - A aceleração automática começa somente quando o fundador entra efetivamente no estado de sono, não quando recebe uma ordem para dormir.
-- Se o tempo estiver em velocidade normal ou rápida, passa para 3x ao começar o sono. Se já estiver em 3x, permanece nessa velocidade.
-- Ao despertar naturalmente, o tempo retorna para 1x.
+- Se o tempo estiver em 1x, passa para 3x ao começar o sono. Se já estiver em 3x, permanece nessa velocidade.
+- Se estiver em 10x, a automação não age: o tempo continua em 10x durante o sono e ao despertar.
+- Ao despertar naturalmente, o tempo em 3x retorna para 1x.
 - Se o jogador alterar manualmente a velocidade enquanto o fundador dorme, essa intervenção cancela a automação pelo restante daquele ciclo de sono: o jogo respeita a velocidade escolhida e não a altera automaticamente ao despertar.
 - A automação nunca muda o estado de pausa global. Se o jogo estiver pausado, permanece pausado; dilemas e eventos com pausa própria continuam obedecendo às suas regras.
 - O sono ou despertar de outros habitantes não altera a velocidade do tempo.

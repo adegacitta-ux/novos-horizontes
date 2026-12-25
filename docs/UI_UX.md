@@ -7,12 +7,12 @@
 | Tema | Decisão |
 |---|---|
 | Organização dos menus | Híbrida: barra inferior para ações frequentes e painéis laterais para informações detalhadas |
-| Pausa ao abrir menus | Nunca pausar automaticamente a simulação apenas porque um menu ou painel foi aberto |
+| Pausa ao abrir menus | Os painéis da partida nunca pausam a simulação. A única exceção é o menu do Esc (salvar, carregar, opções e sair), que para o tempo |
 | Densidade visual | Adaptável: interface simples no início e mais completa conforme a civilização evolui |
 
 Estas decisões definem o padrão de produto. A implementação deve respeitar os controles e sistemas já existentes, sem criar atalhos conflitantes nem duplicar componentes.
 
-**Distinção importante:** abrir, fechar ou alternar menus não pausa o tempo. Isso não revoga regras independentes já existentes para eventos específicos, como dilemas que pausam a simulação enquanto aguardam uma decisão do jogador.
+**Distinção importante:** abrir, fechar ou alternar painéis da partida, como estoque, pessoas e construção, não pausa o tempo. O menu do Esc fica fora da partida: ele para o tempo ao abrir e devolve a velocidade anterior ao fechar. Neste documento, "menus" são os painéis da partida, salvo quando o menu do Esc é citado. Isso não revoga regras independentes já existentes para eventos específicos, como dilemas que pausam a simulação enquanto aguardam uma decisão do jogador.
 
 ## 2. Princípios de experiência
 
@@ -107,7 +107,11 @@ Requisitos:
 
 ## 6. Painel contextual de seleção
 
-Selecionar um habitante, construção, recurso ou ponto de interesse deve abrir um painel lateral apropriado, sem trocar de tela.
+Selecionar um habitante, uma construção pronta ou um recurso da barra superior deve abrir um painel lateral apropriado, sem trocar de tela.
+
+O clique em árvore, pedra, água, arbusto, bicho ou obra em andamento não abre painel: manda o fundador trabalhar ali, como o jogo já faz. O que se quer saber sobre esses lugares aparece ao passar o mouse.
+
+Hoje o clique em algumas construções prontas também dá ordens ao fundador, como consertar, fabricar na bancada, usar a banca e a oficina e tratar os bichos no cercado. Quando essas construções ganharem painel, a ação passa a ser um botão em destaque nele. Nenhuma delas pode se perder na troca.
 
 ### Habitante
 Quando os sistemas correspondentes existirem, apresentar:
@@ -141,7 +145,8 @@ Os painéis não devem inventar valores nem sugerir causas que o domínio não c
 
 ## 7. Menus e tempo de simulação
 
-- Abrir, fechar, alternar, pesquisar ou rolar menus não altera a velocidade do tempo.
+- Abrir, fechar, alternar, pesquisar ou rolar painéis da partida não altera a velocidade do tempo.
+- O menu do Esc para o tempo enquanto está aberto e, ao fechar, devolve a velocidade anterior.
 - O jogador continua podendo observar a simulação enquanto consulta informações.
 - A pausa e as velocidades continuam sob controle explícito do jogador pelos controles próprios do jogo.
 - Eventos que já tenham uma regra independente de pausa — por exemplo, um dilema pendente — continuam obedecendo a essa regra. A pausa é causada pelo evento, não pelo simples fato de o painel estar aberto.
@@ -170,7 +175,8 @@ Adaptabilidade não significa esconder funções essenciais arbitrariamente. O j
 - Clique em uma categoria abre ou alterna seu painel.
 - **Clique fora do painel lateral, em uma área livre do mapa, fecha o painel automaticamente**, desde que não exista uma ferramenta/modal que precise receber o clique.
 - Clique dentro do painel não o fecha; controles, campos de texto, listas e rolagem continuam funcionando normalmente.
-- Clique em outro habitante, construção ou objeto no mapa fecha/substitui o painel contextual anterior e abre o painel do novo objeto.
+- Clique em outro habitante ou construção pronta no mapa substitui o painel contextual anterior e abre o painel do novo objeto.
+- Clique em árvore, pedra, água, arbusto, bicho ou obra em andamento dá a ordem de trabalho ao fundador, com ou sem painel aberto. Clique na barraca do fundador continua mandando-o dormir; o painel dela precisa de outro acesso, a definir.
 - Clique em outra categoria na barra inferior troca diretamente para o novo painel, sem fechar a interface por um instante nem empilhar painéis.
 - Durante o posicionamento de uma construção ou outra ferramenta ativa, o clique no mapa continua pertencendo à ferramenta; não deve ser interpretado como clique fora para fechar o painel.
 - Enquanto um campo de texto estiver em edição, interações com o teclado e os controles do painel não devem disparar ações do mundo.
@@ -185,7 +191,7 @@ Adaptabilidade não significa esconder funções essenciais arbitrariamente. O j
 
 **Clique fora e propagação de entrada**
 - Um clique em área vazia do mapa fecha o painel lateral, mas não executa uma ordem de movimento, coleta ou interação no mundo no mesmo clique. O jogador precisa clicar novamente para emitir a ordem.
-- Um clique em um objeto selecionável fecha/substitui o painel contextual e abre o painel do objeto clicado; não deve também emitir uma ordem de movimento ao fundador.
+- Um clique em um habitante ou construção pronta substitui o painel contextual e abre o painel do objeto clicado; não deve também emitir uma ordem ao fundador. Lugares de trabalho e a barraca do fundador seguem a regra da seção 9: o clique dá a ordem e não abre painel.
 - A entrada é roteada para uma única finalidade por interação: controle da interface, ferramenta ativa ou mundo. Não propagar o mesmo clique para duas camadas.
 - Ferramentas ativas, como posicionamento de construção, têm prioridade sobre o fechamento por clique externo e recebem o clique conforme seu fluxo. A interface deve indicar claramente qual ferramenta está ativa.
 
@@ -256,9 +262,10 @@ Usar os recursos de interface do Godot adequados a layouts adaptáveis e temas c
 
 ## 13. Testes e critérios de aceite
 
-- Abrir qualquer menu não pausa nem altera a velocidade da simulação.
+- Abrir qualquer painel da partida não pausa nem altera a velocidade da simulação. O menu do Esc pausa e, ao fechar, devolve a velocidade anterior.
 - Clicar em área livre do mapa fora de um painel lateral fecha esse painel sem executar uma ordem no mundo no mesmo clique.
-- Clicar em um objeto selecionável substitui o painel contextual e não emite simultaneamente uma ordem de movimento.
+- Clicar em um habitante ou construção pronta substitui o painel contextual e não emite simultaneamente uma ordem.
+- Clicar em árvore, pedra, água, arbusto, bicho ou obra em andamento continua mandando o fundador trabalhar ali.
 - Existe no máximo um painel principal; pop-ups e confirmações transitórias seguem hierarquia própria.
 - Alterações não aplicadas nunca são descartadas silenciosamente; ações irreversíveis ou de custo relevante pedem confirmação.
 - Esc respeita a ordem: pop-up/diálogo transitório, ferramenta ativa, painel principal e então comportamento global.
@@ -273,7 +280,7 @@ Usar os recursos de interface do Godot adequados a layouts adaptáveis e temas c
 - Campos de texto não acionam controles do mundo.
 - Esc fecha primeiro o contexto de interface apropriado sem quebrar cancelamento de ferramentas.
 - A interface mantém leitura clara com diferentes quantidades de recursos e habitantes.
-- A abertura de menus não interrompe tarefas ou animações dos habitantes.
+- A abertura de painéis da partida não interrompe tarefas ou animações dos habitantes.
 - Testes automatizados ou de cena cobrem navegação, entrada, preservação de contexto e continuidade do tempo.
 
 ## 14. Fora do escopo imediato
