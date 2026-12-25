@@ -41,6 +41,8 @@ public partial class Colony3D : Node3D
     private readonly List<OmniLight3D> _lights = [];
     private readonly ImmediateMesh _threads = new();
     private readonly MeshInstance3D _ghost = new() { Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+    private readonly MeshInstance3D[] _ghostBenches =
+        [.. Colony.BenchSides.Select(_ => new MeshInstance3D { Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off })];
     private readonly StandardMaterial3D _ghostPaint = new()
     {
         Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
@@ -93,6 +95,12 @@ public partial class Colony3D : Node3D
             },
         });
         _ghost.MaterialOverride = _ghostPaint;
+        foreach (var bench in _ghostBenches)
+        {
+            bench.MaterialOverride = _ghostPaint;
+            AddChild(bench);
+        }
+
     }
 
     public void SetQuality(int quality)
@@ -142,6 +150,13 @@ public partial class Colony3D : Node3D
     public void SetGhost(BuildingKind? kind, GridPosition cell, bool isAllowed)
     {
         _ghost.Visible = kind is not null;
+        foreach (var (bench, side) in _ghostBenches.Zip(Colony.BenchSides))
+        {
+            bench.Visible = kind == BuildingKind.Benches;
+            bench.Mesh = Models3D.Get("bench");
+            bench.Transform = StandingBench(cell, side);
+        }
+
         if (kind is { } value)
         {
             _ghost.Mesh = Models3D.Get(PenOf(value) is { } pen ? $"{pen}_back" : value == BuildingKind.Tent ? $"tent_{_view.LookFor(_colony.Founder) % 6}" : value.ToString().ToLowerInvariant());
@@ -444,7 +459,15 @@ public partial class Colony3D : Node3D
             PutWorkSign(building, at + new Vector3(0, height, 0), progress);
             if (!building.IsComplete)
             {
-                _props.Put(stages == 1 ? "torch_work" : $"{name}_work_{Math.Min((int)(progress * stages), stages - 1)}", PropBatch.Standing(at, 0f));
+                var (cleared, raised, hasPile) = _view.SiteOf(building);
+                _props.Put(
+                    raised is not { } share ? "tent_ground" : stages == 1 ? "torch_work" : $"{name}_work_{Math.Min((int)(share * stages), stages - 1)}",
+                    PropBatch.Standing(at, 0f, raised is null ? Mathf.Lerp(0.6f, 1f, cleared) : 1f));
+                if (hasPile)
+                {
+                    _props.Put("logs", PropBatch.Standing(_ground.OnGround(at.X + 1.15f, at.Z - 0.2f), 0.6f, 0.85f));
+                }
+
                 continue;
             }
 
@@ -569,16 +592,15 @@ public partial class Colony3D : Node3D
         }
     }
 
+    private Transform3D StandingBench(GridPosition table, GridPosition side) =>
+        PropBatch.Standing(_ground.At(new GridPosition(table.X + side.X, table.Y + side.Y)), side.X == 0 ? 0f : Mathf.Pi / 2f);
+
     /// <summary>A mesa e um banco em cada lado livre, na altura de quem se senta.</summary>
     private void PutBenches(GridPosition table, Vector3 at)
     {
-        foreach (var (dx, dy) in new[] { (0, -1), (1, 0), (0, 1), (-1, 0) })
+        foreach (var side in Colony.BenchSides.Where(s => _colony.HasBench(table, s)))
         {
-            var cell = new GridPosition(table.X + dx, table.Y + dy);
-            if (Pathfinder.IsWalkable(_colony.Map, cell) && _colony.BuildingAt(cell) is null && _colony.NodeAt(cell) is null && cell != _colony.Camp)
-            {
-                _props.Put("bench", PropBatch.Standing(_ground.At(cell), dx == 0 ? 0f : Mathf.Pi / 2f));
-            }
+            _props.Put("bench", StandingBench(table, side));
         }
 
         if (_colony.IsFeasting)
@@ -609,6 +631,20 @@ public partial class Colony3D : Node3D
         light.LightEnergy = energy * (1f + (Mathf.Sin(time * 9f) * 0.06f) + (Mathf.Sin(time * 15.7f) * 0.04f));
     }
 
+    /// <summary>A estaca onde o acampamento ficaria, com a volta que ele ocupa marcada no chão.</summary>
+    private void PutCampGhost(GridPosition cell, bool isAllowed)
+    {
+        const int Marks = 40;
+        var at = _ground.At(cell);
+        var color = isAllowed ? new Color(0.75f, 1f, 0.6f, 0.75f) : new Color(1f, 0.4f, 0.35f, 0.75f);
+        _props.Put("camp_mark", PropBatch.Standing(at, 0f), color with { A = 1f });
+        for (var i = 0; i < Marks; i++)
+        {
+            var way = Vector3.Back.Rotated(Vector3.Up, Mathf.Tau * i / Marks) * _colony.Rules.FirstMission.CampReach * Ground3D.Cell;
+            Mote(_ground.OnGround(at.X + way.X, at.Z + way.Z, 0.12f), 0.28f, color);
+        }
+    }
+
     private void PutCamp()
     {
         var camp = _ground.At(_colony.Camp);
@@ -618,7 +654,21 @@ public partial class Colony3D : Node3D
             return;
         }
 
-        _props.Put("fire_ring", PropBatch.Standing(camp, 0f, 1.25f));
+        if (_colony.Mission != MissionStage.Landing)
+        {
+            var progress = (float)_colony.FireWork / _colony.Rules.FirstMission.FireMinutes;
+            _props.Put(_colony.IsFireBuilt || progress >= 0.55f ? "fire_ring" : _colony.IsFireLaid ? "fire_work" : "camp_mark", PropBatch.Standing(camp, 0f, _colony.IsFireLaid || _colony.IsFireBuilt ? 1.25f : 1f));
+            if (!_colony.IsFireBuilt && _colony.IsFireLaid)
+            {
+                _signs.Add((camp + new Vector3(0, 1.3f, 0), new Sign3D(Sprites.Icon("fire"), progress)));
+            }
+        }
+
+        if (_view.CampGhost is { } ghost)
+        {
+            PutCampGhost(ghost.Cell, ghost.IsAllowed);
+        }
+
         foreach (var (name, at) in _view.Goods)
         {
             _props.Put(name, PropBatch.Standing(_ground.At(at), Sprites.Vary((int)at.X, (int)at.Y, 12, 100) * 0.012f, 1.05f));

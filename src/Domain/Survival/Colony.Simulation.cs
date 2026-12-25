@@ -26,6 +26,7 @@ public sealed partial class Colony
         Time = Time.Next();
         UpdateFamilies();
         ReportChallenges();
+        UpdateMission();
         UpdateHeadStart();
         AnnounceCrafting();
         UpdateWeather();
@@ -76,6 +77,11 @@ public sealed partial class Colony
     /// </summary>
     private void UpdateHeadStart()
     {
+        if (Mission == MissionStage.Landing || IsFirstTentPending)
+        {
+            return;
+        }
+
         if (_headStart == HeadStart.None && !IsNeedKnown(NeedKind.Food) && _stock[ResourceKind.Water] >= StorageCapacity)
         {
             _headStart = HeadStart.Food;
@@ -164,6 +170,8 @@ public sealed partial class Colony
             { StepTarget: not null } => -rule.WalkingLoss,
             { IsTakingBreak: true } => WithRations(rule.RestRecovery),
             _ when IsSheltered(person) => WithRations(rule.SleepRecovery),
+            { Order: null } when IsNight && Mission is MissionStage.Landing or MissionStage.Camping =>
+                IsFireLit ? Rules.FirstMission.OutdoorsWithFire : Rules.FirstMission.OutdoorsWithoutFire,
             { Order: null } => rule.IdleRecovery,
             _ => 0,
         };
@@ -224,9 +232,11 @@ public sealed partial class Colony
             return true;
         }
 
-        if (person.Cargo is { } cargo && cargo.Resource == resource)
+        // Na praia, a água e a comida do barco ainda estão nas mãos de alguém, e são de todos.
+        var holder = Mission == MissionStage.Landing ? _people.Find(p => p.IsAlive && p.Cargo?.Resource == resource) ?? person : person;
+        if (holder.Cargo is { } cargo && cargo.Resource == resource)
         {
-            person.Cargo = cargo.Amount > 1 ? cargo with { Amount = cargo.Amount - 1 } : null;
+            holder.Cargo = cargo.Amount > 1 ? cargo with { Amount = cargo.Amount - 1 } : null;
             return true;
         }
 
@@ -290,7 +300,7 @@ public sealed partial class Colony
 
         // No tempo livre, termina a entrega que está fazendo antes de cuidar da barraca.
         if (person is { Cargo: null, Order: { Kind: OrderKind.Gather or OrderKind.Hunt, ForHome: false, BusinessId: null } }
-            && ChooseFreeTimeWork(person) is { } better)
+            && ChooseFreeTimeWork(person) is { } better && !IsSameWork(person.Order, better))
         {
             person.SetOrder(better);
         }
@@ -305,6 +315,11 @@ public sealed partial class Colony
             person.SetOrder(null);
         }
     }
+
+    /// <summary>Se as duas ordens buscam o mesmo tipo de coisa para o mesmo fim: trocar uma pela outra só perderia o que já foi feito.</summary>
+    private bool IsSameWork(Order current, Order other) =>
+        current.Kind == other.Kind && current.ForHome == other.ForHome
+        && _nodes.Find(n => n.Id == current.TargetId)?.Kind == _nodes.Find(n => n.Id == other.TargetId)?.Kind;
 
     private void Steer(Person person)
     {
@@ -339,7 +354,7 @@ public sealed partial class Colony
             return person.IsFounder || person.Position.DistanceTo(Camp) <= 1 ? null : new Order(OrderKind.Move, FiresideFor(person));
         }
 
-        if (person.IsFounder)
+        if (person.IsFounder || Mission == MissionStage.Landing)
         {
             return null;
         }
@@ -530,6 +545,16 @@ public sealed partial class Colony
             return null;
         }
 
+        if (IsFirstTentPending && (OwnTentOf(Founder) is not null || Time.Hour < Rules.FreeTimeHour))
+        {
+            return ChooseFirstTentWork(person);
+        }
+
+        if (!IsFireBuilt && ChooseFireWork(person) is { } fire)
+        {
+            return fire;
+        }
+
         return needsHome ? ChooseHomeWork(person)
             : person.IsTakingTimeOff || _priorities[Goal.Works] == PriorityLevel.Stopped ? null
             : HelpNearestSite(person);
@@ -539,6 +564,7 @@ public sealed partial class Colony
     private Order? HelpNearestSite(Person person) =>
         Nearest(person, _buildings.Where(b => !b.IsComplete), WorkPlaceOf) is { } site
             ? new Order(OrderKind.Build, TargetId: site.Id)
+            : ChooseFireWork(person) is { } fire ? fire
             : _craftJobs.Count > 0 ? new Order(OrderKind.Craft, TargetId: _craftJobs[0].Id)
             : FindRepair(person) is { } worn ? new Order(OrderKind.Repair, TargetId: worn.Id) : null;
 
@@ -568,15 +594,19 @@ public sealed partial class Colony
         else if (person.Cargo?.Amount >= cost && ChooseHomeCell() is { } cell)
         {
             var left = person.Cargo.Value.Amount - cost;
-            person.Cargo = left > 0 ? new Cargo(ResourceKind.Wood, left) : null;
-            return StartHome(person, cell);
+            AddToStock(ResourceKind.Wood, left, StockFlow.Gathered);
+            var home = StartHome(person, cell);
+            person.Cargo = new Cargo(ResourceKind.Wood, cost, Use: CargoUse.ForSite, SiteId: home.TargetId);
+            return home;
         }
         else if (person.Cargo is null && StoragePosition != Camp && _stock[ResourceKind.Wood] >= cost
             && ChooseHomeCell() is { } sharedCell)
         {
             // Com o armazém pronto, a madeira do grupo também serve para as barracas.
             TakeFromStock(ResourceKind.Wood, cost, StockFlow.Construction);
-            return StartHome(person, sharedCell);
+            var home = StartHome(person, sharedCell);
+            _buildings[^1].WoodToCarry = cost;
+            return home;
         }
 
         var trees = _nodes.Where(n => Rules.Nodes[n.Kind].Resource == ResourceKind.Wood && !IsEmpty(n));
@@ -610,14 +640,28 @@ public sealed partial class Colony
 
         return null;
 
+        // A frente da fogueira fica livre, para o estoque e para o grupo se juntar.
         bool HasSpace(GridPosition cell) =>
-            cell.DistanceTo(Camp) >= 2 && !IsTrail(cell)
+            cell.DistanceTo(Camp) >= 2 && !(cell.DistanceTo(Camp) == 2 && cell.X >= Camp.X && cell.Y >= Camp.Y) && !IsTrail(cell)
             && _buildings.TrueForAll(b => DistanceTo(b, cell) >= 2)
             && _nodes.TrueForAll(n => n.Position.DistanceTo(cell) >= 2);
     }
 
     /// <summary>Executa um minuto da ordem. Devolve falso quando ela terminou ou não pode continuar.</summary>
-    private bool Execute(Person person, Order order) => order.Kind switch
+    private bool Execute(Person person, Order order)
+    {
+        var handled = person.StoringMinutes;
+        var isGoingOn = Perform(person, order);
+        if (person.StoringMinutes == handled)
+        {
+            // Quem parou de pegar ou de guardar no meio não fica abaixado.
+            person.StoringMinutes = 0;
+        }
+
+        return isGoingOn;
+    }
+
+    private bool Perform(Person person, Order order) => order.Kind switch
     {
         OrderKind.Move => order.Cell is { } cell && TravelTo(person, cell, 0) == Travel.OnTheWay,
         OrderKind.Gather => Gather(person, order),
@@ -632,6 +676,7 @@ public sealed partial class Colony
         OrderKind.Slaughter => Slaughter(person, order),
         OrderKind.Pastime => EnjoyPastime(person, order),
         OrderKind.Shop => Shop(person, order),
+        OrderKind.LightFire => LightFire(person),
         _ => false,
     };
 
@@ -717,6 +762,17 @@ public sealed partial class Colony
             return Travel.Arrived;
         }
 
+        if (cargo.Use == CargoUse.ForSite)
+        {
+            if (_buildings.Find(b => b.Id == cargo.SiteId) is { } site)
+            {
+                return Deliver(person, site);
+            }
+
+            person.Cargo = null;
+            return Travel.Arrived;
+        }
+
         if (cargo.Use is CargoUse.ForSale or CargoUse.ForHouse)
         {
             return DeliverOwn(person, cargo);
@@ -739,7 +795,7 @@ public sealed partial class Colony
             RememberFood(cargo.Source);
             AddToStock(ResourceKind.Hide, cargo.Hides, StockFlow.Butchered);
             var left = cargo.Amount - AddToStock(
-                cargo.Resource, cargo.Amount, cargo.Use == CargoUse.Bought ? StockFlow.Bought : FlowFor(cargo.Source));
+                cargo.Resource, cargo.Amount, cargo.Use == CargoUse.Bought ? StockFlow.Bought : cargo.Use == CargoUse.Belongings ? StockFlow.Landed : FlowFor(cargo.Source));
             if (isGame && left > 0)
             {
                 // Não chega a entrar no estoque, mas a conta mostra a perda.
@@ -761,10 +817,22 @@ public sealed partial class Colony
             return false;
         }
 
+        if (Haul(person, site) is { } isGoingOn)
+        {
+            return isGoingOn;
+        }
+
         var travel = TravelTo(person, WorkPlaceOf(site), 1);
         if (travel != Travel.Arrived)
         {
             return travel == Travel.OnTheWay;
+        }
+
+        // O resto do material está a caminho, nas mãos de outra pessoa.
+        var allowed = WorkAllowedAt(site);
+        if (site.WorkDone >= allowed)
+        {
+            return true;
         }
 
         var tool = TakeTool(person, t => t.ForBuilding);
@@ -778,7 +846,7 @@ public sealed partial class Colony
             Wear(tool, person);
         }
 
-        site.WorkDone = Math.Min(site.WorkDone + WorkIn(person, SkillKind.Handcraft, PowerOf(tool)), Rules.Buildings[site.Kind].WorkMinutes);
+        site.WorkDone = Math.Min(site.WorkDone + WorkIn(person, SkillKind.Handcraft, PowerOf(tool)), allowed);
         if (site.WorkDone < Rules.Buildings[site.Kind].WorkMinutes)
         {
             return true;

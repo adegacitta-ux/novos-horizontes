@@ -23,12 +23,18 @@ public enum CargoUse
 
     /// <summary>Comprada pela caixa comum: vai para o estoque.</summary>
     Bought,
+
+    /// <summary>Material de uma obra: sai da pilha e vai para ela.</summary>
+    ForSite,
+
+    /// <summary>O que veio no barco, a caminho do acampamento.</summary>
+    Belongings,
 }
 
 /// <summary>O que a pessoa carrega; a caça traz também as peles, e a comida lembra de onde veio.
 /// O que é de um negócio passa pela oficina antes da banca.</summary>
 public readonly record struct Cargo(ResourceKind Resource, int Amount, int Hides = 0, FoodSource? Source = null, CargoUse Use = CargoUse.Group,
-    int? BusinessId = null, bool IsPrepared = false);
+    int? BusinessId = null, bool IsPrepared = false, int? SiteId = null);
 
 /// <summary>Pausa curta para beber ou comer, com os minutos que faltam. O consumo já aconteceu, no começo dela.</summary>
 public readonly record struct Refreshment(NeedKind Need, int MinutesLeft);
