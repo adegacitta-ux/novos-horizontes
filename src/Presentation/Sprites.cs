@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using Godot;
 using NovosHorizontes.Domain.Survival;
@@ -189,7 +191,7 @@ public static class Sprites
     public static IReadOnlyList<PersonLook> Looks { get; } =
         JsonSerializer.Deserialize<List<PersonLook>>(FileAccess.GetFileAsString(LooksPath), JsonSerializerOptions.Web)!;
 
-    /// <summary>Pedaço das folhas de um grupo, como people_N.png, com a pose, e onde desenhá-lo em relação ao chão, em pixels do jogo.</summary>
+    /// <summary>Pedaço das folhas de um grupo, como people_N.webp, com a pose, e onde desenhá-lo em relação ao chão, em pixels do jogo.</summary>
     public static Frame PersonFrame(string group, string pose, bool hasCoat, bool isBack) => PersonFrames[(group, pose, hasCoat, isBack)];
 
     /// <summary>Pedaço da folha held.png com o que alguém leva nas mãos, em relação à mão.</summary>
@@ -202,9 +204,9 @@ public static class Sprites
         {
             foreach (var (key, frame) in LoadFrames($"res://data/sprites/{group}.json"))
             {
-                var hasCoat = key.StartsWith("coat_", System.StringComparison.Ordinal);
+                var hasCoat = key.StartsWith("coat_", StringComparison.Ordinal);
                 var name = hasCoat ? key["coat_".Length..] : key;
-                var isBack = name.StartsWith("back_", System.StringComparison.Ordinal);
+                var isBack = name.StartsWith("back_", StringComparison.Ordinal);
                 frames[(group, isBack ? name["back_".Length..] : name, hasCoat, isBack)] = frame;
             }
         }
@@ -232,9 +234,12 @@ public static class Sprites
         return frames;
     }
 
-    /// <summary>Os desenhos do mundo vêm de modelos 3D, em PNG; os ícones são SVG.</summary>
-    private static string PathOf(string name) =>
-        $"res://assets/sprites/{name}.{(name.StartsWith("icon_", System.StringComparison.Ordinal) ? "svg" : "png")}";
+    /// <summary>Os desenhos do mundo vêm de modelos 3D, em PNG, e as folhas das pessoas, em WebP; os ícones são SVG.</summary>
+    private static string PathOf(string name)
+    {
+        var kind = name[..Math.Max(0, name.IndexOf('_'))];
+        return $"res://assets/sprites/{name}.{(kind == "icon" ? "svg" : Groups.Contains(kind) ? "webp" : "png")}";
+    }
 
     /// <summary>Desenho de um recurso, igual no estoque e nas tarefas.</summary>
     public static Texture2D Icon(ResourceKind resource) => resource switch

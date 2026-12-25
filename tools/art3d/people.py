@@ -15,7 +15,6 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
 import bpy  # noqa: F401  mathutils só abre depois dele
-import render_ages
 import render_people as people
 from blender_kit import linear
 from mathutils.bvhtree import BVHTree
@@ -1069,7 +1068,7 @@ def write_poses():
     """As poses, em uma linha cada: o jogo as mistura e dobra joelhos e cotovelos sozinho."""
     keep = lambda v: [round(float(x), 4) for x in v]
     lines = []
-    for name, p in (people.POSES | {"jump": render_ages.CHILD_POSES["run"]["jump"]}).items():
+    for name, p in people.POSES.items():
         entry = dict(lean=p["lean"], crouch=p["crouch"], look=p["look"], nod=p["nod"], hands=[keep(h) for h in p["hands"]], feet=[keep(f) for f in p["feet"]])
         entry = {k: round(v, 4) if isinstance(v, float) else v for k, v in entry.items()}
         if p.get("sit"):
