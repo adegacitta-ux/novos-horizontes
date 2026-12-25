@@ -428,6 +428,9 @@ public sealed record DilemmaRule
 
     public required int WinterFoodDay { get; init; }
 
+    /// <summary>Do segundo inverno em diante, a pergunta da comida volta quando há menos que esta parte do necessário.</summary>
+    public required int ShortWinterPercent { get; init; }
+
     public required int CastawaysDay { get; init; }
 
     /// <summary>Fome no inverno de quem divide a comida, no lugar da porcentagem da estação.</summary>

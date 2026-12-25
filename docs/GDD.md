@@ -139,6 +139,7 @@ Políticas tributárias, comerciais, educacionais, sanitárias, habitacionais, t
 Escolhas em que toda opção tem um preço, sem resposta certa. As pessoas se lembram: quem foi acolhido pode salvar a cidade anos depois, e quem foi punido pode liderar uma revolta.
 
 - **Sobrevivência (Marco 1B):** acolher náufragos famintos quando a comida mal dá; guardar comida para o inverno ou alimentar todos bem agora; punir ou perdoar quem roubou do armazém para dar à família, depois que houver famílias.
+  - A pergunta sobre a comida aparece no primeiro inverno e volta nos seguintes quando o estoque tem menos de 60% do que o grupo precisa para comer bem até a primavera. Racionar vale só para aquele inverno. Quem escolhe comer bem ainda pode passar fome.
 - **Assentamento (Marco 2):** derrubar a mata para crescer, perdendo caça e madeira no futuro; obrigar todos a trabalhar mais antes do inverno ou deixar que descansem.
 - **Cidade (Marcos 3 a 5):** uma fábrica que traz empregos e polui o rio; fechar o porto durante uma doença ou arriscar mais doentes; pagar a escola ou o hospital.
 - **Família e poder (Marcos 5 e 6):** o herdeiro mais velho incapaz ou a mais nova brilhante; a lei para o filho que cometeu um crime; aceitar eleições ou se agarrar ao poder.
