@@ -75,6 +75,10 @@ Instituições, orçamento e os primeiros regimes entram no Marco 5; sucessão c
 ## Marco 8 — Alpha e produto
 Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilidade, saves robustos e preparação para distribuição. Mapas e cenários variados, e três configurações de partida: Construtor, com menos pressão; Administrador, com mais economia; e Sobrevivente, com mais escassez. Modificações da comunidade ficam para depois.
 
+## Evolução visual incremental
+
+Aprovada em 2026-12-25, sem criar um marco funcional separado. Durante a estabilização da versão 0.23, priorizar correções observadas no jogo e evoluir a apresentação em uma única frente visual: (1) HUD e interface; (2) naturalidade e diversidade ecológica da ilha; (3) identidade visual do assentamento; (4) personagens e animações; (5) câmera e iluminação. Cada entrega deve ser pequena, demonstrável por capturas antes/depois e testada apenas nos fluxos visuais e funcionais afetados. O cenário deve contar a história real da comunidade, refletindo mudanças da simulação sem antecipar acontecimentos. Manter paridade 2D/3D e evitar novas grandes frentes simultâneas. Requisitos em `docs/UI_UX.md`, seção 18.
+
 ## Autonomia dos moradores
 Atravessa os marcos, sem substituí-los. Começa por testar e tornar estável a escolha de trabalho atual; dependências curtas, cooperação, logística e aprendizado entram com os marcos correspondentes. Etapas em `docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md`.
 
