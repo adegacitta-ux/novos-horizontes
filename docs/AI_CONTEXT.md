@@ -70,3 +70,7 @@ GitHub é fonte única da verdade. Cada agente trabalha em branch própria com t
 
 ## Pendências
 Época inicial; geração de mapas; classificação etária; combate; campanha/sandbox.
+
+
+## Promessas e compromissos sociais
+Seguir a seção 10.7 de `docs/EMERGENT_BEHAVIOR.md`: promessas persistem com autor, destinatário, ação, prazo e estado; consequências sociais são individuais e baseadas em relação, expectativa e conhecimento reais. Reaproveitar promessas, relações, memória, eventos e estoque existentes. A documentação não significa que todos os detalhes estejam implementados.
