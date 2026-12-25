@@ -57,6 +57,19 @@ Balanceamento em `data/rules/survival.json`, incluindo o dia em que cada desafio
 ## Módulos
 World; Survival; Construction; Population; Society; Economy; Businesses; Technology; Infrastructure; Government; Diplomacy; Environment; Simulation.
 
+## Arquitetura do ecossistema
+
+A arquitetura técnica deve sustentar um único mundo interdependente, conforme `docs/ECOSYSTEM_PRINCIPLES.md`. Os módulos são fronteiras de responsabilidade, não simulações isoladas. Cada módulo deve declarar seus estados, entradas, saídas, eventos relevantes, custos e relações causais com outros módulos.
+
+- Conectar módulos por contratos explícitos, comandos, eventos e operações de domínio; evitar referências circulares e escrita direta em estado alheio.
+- Modelar fluxos relevantes de matéria, energia, pessoas, informação/conhecimento, capital e autoridade, sem exigir detalhe uniforme para todos.
+- Respeitar atrasos, capacidades, custos, restrições e frequências de atualização próprias de cada processo.
+- Preservar causalidade, determinismo, IDs, save/load e resultados ao alternar níveis de detalhe ou apresentação 2D/3D.
+- Testar ciclos completos entre sistemas e efeitos indiretos importantes, além das regras locais de cada módulo.
+- Manter observabilidade: causas, participantes, recursos e consequências precisam poder ser explicados sem a interface inventar informações.
+
+A interdependência deve ser introduzida gradualmente. Não criar uma dependência técnica só para ligar dois módulos quando não houver relação causal no mundo.
+
 ## Simulação
 Adotar eventos e ticks de frequências diferentes. Renderização pode rodar a 60 FPS, mas sistemas não precisam atualizar no mesmo ritmo. Frequências finais devem ser definidas por testes. Exemplos: visual por frame; movimento próximo várias vezes por segundo; necessidades em intervalos curtos; produção/consumo por período; economia agregada por hora/dia; envelhecimento por evento.
 
