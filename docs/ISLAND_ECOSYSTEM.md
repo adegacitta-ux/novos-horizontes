@@ -19,7 +19,7 @@ A ilha deve funcionar como um ecossistema, e não como um cenário com bichos so
 - Enquanto houver ao menos dois da espécie, podem ter filhotes ao amanhecer, fora do inverno, até o limite de cada uma. O jogo não registra sexo nem idade dos bichos soltos, e a comida e o espaço ainda não contam.
 - A caça é liberada no dia 4. O coelho pede faca ou lança; o javali, lança.
 - Os moradores sozinhos poupam o último casal. Quando a espécie fica rara, o jogo avisa.
-- Quando restam dois ou menos, o jogo pergunta antes de o fundador caçar ou pegar um deles e diz o que se perde. A escolha é do jogador: nada é proibido. O aviso fala em "casal" e diz que os dois "voltam a se multiplicar", o que precisa mudar (seção 3.5).
+- Quando restam dois ou menos, o jogo pergunta antes de o fundador caçar ou pegar um deles e diz o que se perde. A escolha é do jogador: nada é proibido. Para os javalis, o aviso não fala em casal nem garante a recuperação (seção 3.5).
 
 ### 1.3 Galinhas e porcos
 - As galinhas soltas aparecem no dia 18, e o chiqueiro é liberado no dia 21.
@@ -70,7 +70,7 @@ Alguns lobos vivem sozinhos e outros em grupo, como escolheu o Ronan.
 ### 3.5 Javalis: importa quem resta
 Javalis não formam casais fixos: um macho pode cruzar com mais de uma fêmea. O que decide o futuro do grupo é quem sobrou, e não só quantos.
 
-**Primeiro passo, só no texto do aviso.** Com dois javalis, não dizer "sem um casal" nem prometer que eles voltam a se multiplicar. Dizer que restam dois, que tirar um acaba com a chance de filhotes na ilha e que deixá-los em paz permite a recuperação, sem garantia.
+**Primeiro passo, só no texto do aviso (feito na 0.24).** Com dois javalis, não dizer "sem um casal" nem prometer que eles voltam a se multiplicar. Dizer que restam dois, que tirar um acaba com a chance de filhotes na ilha e que deixá-los em paz permite a recuperação, sem garantia.
 
 **Depois, com regra própria:**
 - Cada javali tem sexo e fase da vida, ou a população guarda ao menos essas contagens.
@@ -166,7 +166,7 @@ A ilha é inventada, mas os bichos e as plantas devem se comportar como os do mu
 ## 11. Clima da ilha
 **Subtropical com influência do mar e inverno frio.** É uma direção, não um lugar real; latitude, tamanho e lista de espécies ficam em aberto.
 - As quatro estações são perceptíveis. O verão é quente e úmido, e o inverno traz frio, geada e noites perigosas.
-- A neve cai só nos dias mais frios do inverno e derrete depois. Hoje, toda chuva do inverno é neve, e o chão fica branco durante a estação inteira. A mudança aos poucos está em `docs/GDD.md`, seção 10.
+- A neve cai só nos dias mais frios do inverno e derrete depois. É assim desde a versão 0.24, com os detalhes em `docs/GDD.md`, seção 10. Alguns invernos passam sem neve.
 - O inverno continua um desafio: lenha, comida guardada e roupa de pele seguem importando mesmo em dias sem neve. Os valores do frio não mudam por causa deste documento.
 - Litoral, praias, lagos, campos e matas têm vida própria, de acordo com o relevo e a água.
 
