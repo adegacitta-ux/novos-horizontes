@@ -19,6 +19,18 @@ Fundação, investimento, contratação, produção, venda, expansão, dívida, 
 ### Origem das empresas: demanda e famílias
 A economia nasce das necessidades da cidade. Quando falta algo, por exemplo madeira, algumas famílias passam a se dedicar a atender essa demanda. Com o tempo, a atividade pode virar comércio e depois indústria.
 
+### Origem orgânica e continuidade dos ofícios
+
+Os ofícios surgem de necessidades recorrentes e oportunidades reais percebidas pelos moradores, não de uma profissão escolhida diretamente pelo jogador. A simulação considera a demanda observada, a aptidão, a experiência, as condições materiais e a viabilidade da atividade. Um morador pode decidir dedicar-se a ela quando os critérios do sistema forem atendidos; não se deve criar um ofício apenas porque uma atividade apareceu uma vez ou porque a interface precisa preencher uma categoria.
+
+Quem assume um ofício prioriza esse trabalho antes das demais atividades, respeitando necessidades críticas, urgências e as regras de exceção existentes. A prática desenvolve a capacidade profissional. A casa pode adquirir identidade associada ao ofício, e o conhecimento pode ser transmitido aos filhos quando houver aptidão, oportunidade e idade apropriada. A continuidade familiar é uma possibilidade, não uma obrigação: filhos podem seguir outro caminho, e o ofício pode desaparecer se não houver demanda, capacidade ou sucessor.
+
+O jogador influencia o ambiente por prioridades, infraestrutura, políticas e condições econômicas, mas não designa individualmente a profissão de cada morador. A interface deve explicar a causa observável que levou alguém a iniciar, manter, mudar ou abandonar uma atividade.
+
+Essa regra vale para agricultura, pastoreio, pesca, coleta, construção, artesanato, comércio e atividades futuras. Por exemplo, a agricultura pode surgir quando moradores identificam condições adequadas de terreno, sementes e demanda alimentar, experimentam o cultivo e conseguem sustentá-lo. Não presumir conhecimento agrícola nem criar plantações sem terreno, insumos, trabalho e experiência compatíveis. Ver também `docs/GRASSLAND_AND_AGRICULTURE.md`.
+
+A especialização não pode bloquear a comunidade: necessidades essenciais e urgências continuam podendo chamar outros moradores, conforme as regras do ofício. Mudanças de demanda, falta de insumos, inviabilidade prolongada ou ausência de trabalho podem levar a reavaliação, diversificação ou abandono do ofício. Toda transição deve ter causa simulada e preservar o histórico relevante da pessoa e da família.
+
 ### Ofícios (0.18)
 O primeiro passo, ainda sem dinheiro. A partir do dia 28, cada hora do dia com uma meta em aberto soma falta; prioridade alta conta em dobro, e parte da falta se esquece de um dia para o outro. Com falta bastante, quem mais trabalhou naquilo e tem casa própria decide viver disso, e o par vai junto se ainda não tiver ofício. Surge no máximo um ofício a cada três dias, e uma parte dos moradores continua fazendo de tudo.
 
