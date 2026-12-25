@@ -78,3 +78,7 @@ Atravessa os marcos, sem substituí-los. Começa por testar e tornar estável a 
 
 ## Critério de avanço
 Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho. O começo da partida também é avaliado pelas metas dos primeiros 45 minutos, em `docs/OPENING_EXPERIENCE.md`, seção 13.1.
+
+
+## Coleta contínua do fundador
+Evoluir a ordem manual de corte para continuar entre árvores até cumprir a meta de madeira vigente, com parada por meta atingida ou impedimento real. Integrar às tarefas e prioridades existentes. Detalhes e testes em `docs/FOUNDER_CONTINUOUS_GATHERING.md`.
