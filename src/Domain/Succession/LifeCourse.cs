@@ -13,8 +13,8 @@ public enum LifeStage
 }
 
 /// <summary>
-/// Idade, fases da vida e morte por velhice. O dia do nascimento vale para todos: quem chegou à ilha já adulto nasceu
-/// em um dia negativo. O acaso vem da semente da partida, e por isso não precisa ser salvo.
+/// Idade, fases da vida e morte por velhice. Conta-se a partir de um dia, em geral o do nascimento: quem chegou à ilha
+/// já adulto nasceu em um dia negativo. O acaso vem da semente da partida, e por isso não precisa ser salvo.
 /// </summary>
 public sealed class LifeCourse(SuccessionRule rule, int seed)
 {
@@ -23,7 +23,7 @@ public sealed class LifeCourse(SuccessionRule rule, int seed)
     /// <summary>Dia do nascimento de quem tem <paramref name="age"/> anos completos em <paramref name="day"/>.</summary>
     public int BirthDayFor(int age, int day) => day - (age * rule.DaysPerYearOfLife);
 
-    public int AgeOn(int day, int birthDay) => Math.Max(0, day - birthDay) / rule.DaysPerYearOfLife;
+    public int AgeOn(int day, int ageFromDay) => Math.Max(0, day - ageFromDay) / rule.DaysPerYearOfLife;
 
     public LifeStage StageOf(int age) =>
         age >= rule.ElderFrom ? LifeStage.Elder
@@ -34,17 +34,17 @@ public sealed class LifeCourse(SuccessionRule rule, int seed)
     public int WorkPercentOf(int age) => rule.WorkPercent[StageOf(age)];
 
     /// <summary>Dia em que a pessoa morre de velhice, se nada acontecer antes.</summary>
-    public int NaturalDeathDay(int personId, int birthDay)
+    public int NaturalDeathDay(int personId, int ageFromDay)
     {
         var years = rule.MinLifespan
             + SeededRoll.Next(seed, personId, LifespanRoll, rule.MaxLifespan - rule.MinLifespan + 1);
-        return birthDay + (years * rule.DaysPerYearOfLife);
+        return ageFromDay + (years * rule.DaysPerYearOfLife);
     }
 
     /// <summary>Se a pessoa está nos últimos dias, e o jogador já deve saber.</summary>
-    public bool IsFarewell(int personId, int birthDay, int day)
+    public bool IsFarewell(int personId, int ageFromDay, int day)
     {
-        var last = NaturalDeathDay(personId, birthDay);
+        var last = NaturalDeathDay(personId, ageFromDay);
         return day >= last - rule.FarewellDays && day < last;
     }
 }

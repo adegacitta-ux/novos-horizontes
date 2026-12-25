@@ -20,7 +20,7 @@ public class GenerationTests
 
     [Fact]
     public void Marrying_too_late_leaves_no_children() =>
-        Assert.All(Enumerable.Range(0, 100), seed => Assert.Empty(AgesOfChildrenAtDeath(seed, weddingDay: 60)));
+        Assert.All(Enumerable.Range(0, 100), seed => Assert.Empty(AgesOfChildrenAtDeath(seed, weddingDay: 170)));
 
     private static List<int> AgesOfChildrenAtDeath(int seed, int weddingDay)
     {

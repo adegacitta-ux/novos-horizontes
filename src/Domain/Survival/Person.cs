@@ -46,11 +46,12 @@ public sealed class Person
     internal const int DefaultLeisure = 7000;
     internal const int DefaultTrust = 50;
 
-    internal Person(int id, string name, int birthDay, bool isFounder, GridPosition position)
+    internal Person(int id, string name, int birthDay, bool isFounder, GridPosition position, int? ageFromDay = null)
     {
         Id = id;
         Name = name;
         BirthDay = birthDay;
+        AgeFromDay = ageFromDay ?? birthDay;
         IsFounder = isFounder;
         Position = position;
         Needs = Enum.GetValues<NeedKind>().ToDictionary(kind => kind, _ => Need.Satisfied);
@@ -62,6 +63,12 @@ public sealed class Person
 
     /// <summary>Dia da partida em que nasceu; negativo para quem chegou já crescido.</summary>
     public int BirthDay { get; }
+
+    /// <summary>
+    /// Dia a partir do qual a idade é contada. É o do nascimento, salvo em partidas de quando um ano de vida durava três
+    /// dias: ali a data em que a pessoa nasceu continua a mesma, e a contagem recua para ninguém rejuvenescer.
+    /// </summary>
+    public int AgeFromDay { get; }
 
     /// <summary>Os pais, para quem nasceu aqui; vazio para quem veio de fora.</summary>
     public IReadOnlyList<int> ParentIds { get; internal init; } = [];

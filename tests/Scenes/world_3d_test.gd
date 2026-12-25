@@ -29,16 +29,12 @@ func _run() -> void:
 	await _frames(60)
 	var founder: Node3D = _people(stage)[0]
 	for cell: Vector2 in [Vector2(18, 29), Vector2(19, 26), Vector2(20, 24)]:
-		await _click(camera.unproject_position(Vector3(cell.x * CELL, founder.position.y, cell.y * CELL)))
-		await _frames(100)
+		await _walk_to(camera, founder, cell, 100)
 	await _press_button(main, "Escolher o lugar do acampamento")
 	await _click(camera.unproject_position(Vector3(20 * CELL, founder.position.y, 21 * CELL)))
 	await _frames(5)
 	_check(_button(main, "Escolher o lugar do acampamento") == null, "clicar no chão escolhe o lugar do acampamento")
-	await _click(camera.unproject_position(Vector3(18 * CELL, founder.position.y, 27 * CELL)))
-	await _tap(KEY_3)
-	await _frames(150)
-	_check(Vector2(founder.position.x, founder.position.z).distance_to(Vector2(18, 27) * CELL) < 1.0, "clicar no chão leva o fundador até a célula")
+	_check(await _walk_to(camera, founder, Vector2(18, 27), 150), "clicar no chão leva o fundador até a célula")
 
 	await _tap(KEY_1)
 	for turn: int in [0, 1]:
@@ -108,3 +104,13 @@ func _body(node: Node) -> Node3D:
 	while node.get_script() == null:
 		node = node.get_parent()
 	return node
+
+
+## Clica no chão até o fundador chegar. Um coelho que passe bem ali recebe o clique, e então é preciso clicar de novo.
+func _walk_to(camera: Camera3D, founder: Node3D, cell: Vector2, frames: int) -> bool:
+	for attempt in 4:
+		await _click(camera.unproject_position(Vector3(cell.x * CELL, founder.position.y, cell.y * CELL)))
+		await _frames(frames)
+		if Vector2(founder.position.x, founder.position.z).distance_to(cell * CELL) < 1.0:
+			return true
+	return false

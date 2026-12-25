@@ -10,7 +10,7 @@ public sealed record GameRules
 {
     public const int Full = 10_000;
 
-    /// <summary>Dias de um ano no calendário; a idade das pessoas anda por <see cref="SuccessionRule.DaysPerYearOfLife"/>.</summary>
+    /// <summary>Dias de um ano no calendário. <see cref="SuccessionRule.DaysPerYearOfLife"/> acompanha este número.</summary>
     public required int DaysPerYear { get; init; }
 
     public required int NightStartHour { get; init; }

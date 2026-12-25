@@ -7,7 +7,7 @@ Estado: ligada à partida na versão 0.17. As regras puras ficam em `src/Domain/
 - O herdeiro tem aptidões e relações próprias, e os moradores reagem à troca.
 - Do plano técnico, como ponto de partida: escolher entre os filhos adultos; sem herdeiro, um membro do grupo assume.
 
-- Em 2026-12-25: as pessoas envelhecem um ano por ano completo do calendário (12 dias). Substitui a regra de 2026-12-24, de um ano por estação (3 dias). **Ainda não está no jogo:** o que segue descreve a versão atual, com um ano por estação. O que muda está em `docs/LIFE_CYCLE_AND_FAMILIES.md`.
+- Em 2026-12-25: as pessoas envelhecem um ano por ano completo do calendário (12 dias). Substitui a regra de 2026-12-24, de um ano por estação (3 dias). Detalhes em `docs/LIFE_CYCLE_AND_FAMILIES.md`.
 - Em 2026-12-24: se o fundador morrer sem filho adulto, alguém do grupo assume, com perda de confiança, e um filho menor pode assumir quando crescer. Isto substitui a regra provisória do Marco 1, em que a partida terminava.
 
 Os números de idade, filhos e reação são escolhas do Claude, a conferir jogando.
@@ -42,9 +42,10 @@ O tempo para até o jogador escolher. `Colony.Founder` é sempre quem ele contro
 `tools/art/render_sheets.py` mostra as pessoas em três idades além da adulta: até 6 anos, de 7 a 11 e idosos, com cabelo branco, costas curvas e bengala. A criança cresce um pouco a cada ano de vida. Quem nasce na ilha recebe a aparência mais próxima da mistura dos pais, de preferência diferente da de quem já vive ali, e fica com ela por toda a vida.
 
 ## Medido
-Com a regra atual, de um ano por estação; medir de novo quando ela mudar. Quatro partidas simuladas de 200 dias, com um jogador automático que se casa e cuida do estoque:
-- O assentamento fica com 8 a 14 pessoas e ninguém morre de fome, sede ou frio.
-- O fundador morre de velhice entre os dias 94 e 121, perto de 7 horas na velocidade normal, e deixa um filho de 21 a 30 anos.
-- A confiança média fica perto de 80 com um filho no comando e perto de 40 quando assume alguém do grupo.
+Com um ano de idade por ano do calendário (0.23.1). Quatro partidas simuladas de 520 dias, com um jogador automático que se casa e cuida do estoque:
+- O fundador morre de velhice entre os dias 373 e 481, com 63 a 72 anos: de 25 a 32 horas na velocidade normal. Em duas partidas deixa um filho de 30 a 35 anos; nas outras duas, sem filho vivo, assume alguém do grupo.
+- Quem nasce no dia 31 começa a trabalhar, aos 12 anos, perto do dia 175. Até lá, o assentamento passa anos com crianças que comem e não produzem.
+- **Fome:** nas quatro partidas morreram de fome 8 pessoas, duas em cada uma, entre os dias 134 e 289, quase sempre nos dois primeiros dias da primavera, e outras foram embora. O grupo terminou com 12 a 16 pessoas.
+- Com a regra antiga, as mesmas partidas não tiveram fome até o dia 180, porque a velhice reduzia o grupo de 12 ou 13 pessoas para 5 a 12 perto do dia 150. Com a regra nova, a vila fica cheia, com 16 pessoas, e a comida guardada não atravessa todos os invernos. Nada foi ajustado: isso é uma decisão de balanceamento à parte.
 
 Falta a opinião de quem joga sobre o ritmo e o peso da perda.

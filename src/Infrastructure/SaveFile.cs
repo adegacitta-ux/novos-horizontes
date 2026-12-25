@@ -10,7 +10,12 @@ namespace NovosHorizontes.Infrastructure;
 /// </summary>
 public sealed class SaveFile(string path)
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
+
+    /// <summary>Até a versão 2, um ano de vida durava uma estação.</summary>
+    private const int DaysPerYearOfLifeInVersion2 = 3;
+
+    private const int DaysPerYearOfLife = 12;
 
     private readonly string _backupPath = path + ".bak";
 
@@ -56,7 +61,12 @@ public sealed class SaveFile(string path)
         var envelope = GameJson.Parse<Envelope>(json);
         if (envelope.Version == 1)
         {
-            return GameJson.Parse<ColonySnapshot>(UpgradeFromVersion1(envelope.Game));
+            return UpgradeFromVersion2(GameJson.Parse<ColonySnapshot>(UpgradeFromVersion1(envelope.Game)));
+        }
+
+        if (envelope.Version == 2)
+        {
+            return UpgradeFromVersion2(GameJson.Parse<ColonySnapshot>(envelope.Game.GetRawText()));
         }
 
         if (envelope.Version != CurrentVersion)
@@ -93,6 +103,34 @@ public sealed class SaveFile(string path)
         }
 
         return root.ToJsonString();
+    }
+
+    /// <summary>
+    /// Um ano de vida passou de três para doze dias. Cada pessoa fica com a idade que tinha e com a mesma parte do ano já
+    /// vivida: a contagem recua, e a data em que ela nasceu não muda. Assim ninguém rejuvenesce, muda de fase ou morre antes.
+    /// </summary>
+    private static ColonySnapshot UpgradeFromVersion2(ColonySnapshot game)
+    {
+        var today = new GameTime(game.Minute).Day;
+        return game with
+        {
+            People = [.. game.People.Select(Convert)],
+            Visitors = [.. game.Visitors.Select(Convert)],
+            Departed = [.. game.Departed.Select(Convert)],
+        };
+
+        PersonSnapshot Convert(PersonSnapshot person)
+        {
+            if (person.BirthDay is not { } birthDay)
+            {
+                return person;
+            }
+
+            // Quem morreu parou de envelhecer naquele dia.
+            var last = person.DiedAt is { } diedAt ? new GameTime(diedAt).Day : person.DeathCause is null ? today : 1;
+            var lived = Math.Max(0, last - birthDay);
+            return person with { AgeFromDay = last - (lived * DaysPerYearOfLife / DaysPerYearOfLifeInVersion2) };
+        }
     }
 
     private sealed record Envelope

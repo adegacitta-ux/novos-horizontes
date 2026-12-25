@@ -6,18 +6,18 @@ Direção de design para idade, fases da vida, relações e gerações. O que o 
 
 **Decisão do Ronan (2026-12-25).** Cada pessoa envelhece um ano por ano completo do calendário, que tem quatro estações de três dias, 12 dias ao todo. A estação muda clima, comida e trabalho, mas não soma idade. Substitui a regra de 2026-12-24, de um ano por estação.
 
-**Como é hoje.** A regra nova ainda não está no jogo. Até a versão 0.22, cada pessoa soma um ano a cada três dias, pelo valor `daysPerYearOfLife` de `data/rules/survival.json`, e a data na tela explica isso ao passar o mouse.
+**No jogo.** A regra vale desde a versão 0.23.1, pelo valor `daysPerYearOfLife` de `data/rules/survival.json`. Até a 0.23, cada pessoa somava um ano a cada três dias.
 
-**O que muda no ritmo.** Sem mexer em mais nada, cada fase da vida passa a durar quatro vezes mais:
+**O que mudou no ritmo.** Sem mexer em mais nada, cada fase da vida passou a durar quatro vezes mais:
 
-| | Hoje | Com a regra nova |
+| | Até a 0.23 | Desde a 0.23.1 |
 | --- | --- | --- |
 | Um ano de idade | 3 dias | 12 dias |
 | De recém-nascido a 12 anos, quando começa a trabalhar | 36 dias | 144 dias |
 | De recém-nascido a adulto, 18 anos | 54 dias, cerca de 3,5 horas | 216 dias, cerca de 14 horas |
-| Vida do fundador, na partida | até os dias 94 a 121, perto de 7 horas | até perto dos dias 375 a 485, perto de 28 horas |
+| Vida do fundador, na partida | até os dias 94 a 121, perto de 7 horas | até os dias 373 a 481, de 25 a 32 horas |
 
-As horas são na velocidade normal. Os números da regra nova são contas a partir das medidas de hoje, e não simulações.
+As horas são na velocidade normal. A vida do fundador foi medida em quatro partidas simuladas de 520 dias; veja `docs/SUCCESSION.md`, "Medido".
 
 **Ritmo é outra decisão.** Se a vida do fundador ou a troca de gerações ficar longa demais, o ajuste é de balanceamento, decidido à parte, por exemplo na idade com que o fundador chega ou na duração da vida. A proporção entre idade e calendário não muda para isso.
 
@@ -49,11 +49,18 @@ Nascer, crescer, envelhecer e morrer mudam população, trabalho, relações e s
 - Explicar que o aniversário vem uma vez por ano, sem confundir estação com ano.
 - Mostrar só parentesco, sentimentos e acontecimentos que existem na simulação, e separar o que é fato do que é possibilidade.
 
-## 6. O que conferir ao mudar o código
+## 6. Partidas salvas antes da mudança
 
-A idade é calculada pelo dia do nascimento, que fica salvo, e pelos dias de cada ano de vida. Trocar só o número faria todos rejuvenescerem nas partidas salvas: quem tem 40 anos apareceria com perto de 10. O dia do nascimento precisa ser refeito ao abrir uma partida antiga.
+Trocar só o número faria todos rejuvenescerem: quem tem 40 anos apareceria com perto de 10. Por isso o formato do salvamento passou da versão 2 para a 3, e `SaveFile` converte as partidas antigas ao abrir:
 
-Testes mínimos:
+- A idade não muda, nem a parte do ano já vivida: quem estava a um terço do aniversário continua a um terço dele.
+- `BirthDay`, a data em que a pessoa nasceu, fica como estava, porque a Crônica e o intervalo entre filhos dependem dela. A conversão grava outro número, `AgeFromDay`, o dia de onde a idade é contada. Quem nasce depois da mudança não precisa dele.
+- Quem morreu fica com a idade em que morreu, e quem partiu ou está de visita segue a mesma regra.
+- A idade da morte por velhice não muda. Quem estava nos últimos dias ganha alguns, porque o que resta do ano agora dura mais, e é avisado de novo três dias antes.
+
+Se a proporção mudar outra vez, o formato precisa de outra versão e de outra conversão.
+
+Testes, em `AgingTests`:
 - Um ano completo do calendário soma exatamente um ano de idade, e quatro estações não somam quatro.
 - Pessoas nascidas em dias diferentes fazem aniversário em dias diferentes.
 - Pausar, acelerar, salvar e abrir não mudam a idade.

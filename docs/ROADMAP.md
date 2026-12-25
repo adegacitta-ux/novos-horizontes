@@ -34,7 +34,7 @@ Versão simples, antecipada do Marco 6: o fundador forma família, envelhece e m
 
 **Entregue na versão 0.17,** à espera da opinião do Ronan. Regras, números e medidas em `docs/SUCCESSION.md`.
 
-**Falta corrigir:** a idade passa a avançar um ano por ano do calendário, e não por estação, sem mudar a idade de ninguém nas partidas salvas. Detalhes em `docs/LIFE_CYCLE_AND_FAMILIES.md`.
+**Corrigido depois:** a idade avança um ano por ano do calendário, e não por estação, sem mudar a idade de ninguém nas partidas salvas. Detalhes em `docs/LIFE_CYCLE_AND_FAMILIES.md`.
 
 Fora deste marco: herança de bens, genealogia profunda e dinastias completas.
 
