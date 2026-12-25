@@ -270,3 +270,46 @@ Uma promessa é um compromisso com alguém, e não só uma escolha de diálogo.
 - Só reage quem tem motivo que o jogo consegue explicar.
 - Prazo, resultado e efeitos continuam depois de salvar e carregar, e a mesma semente dá o mesmo resultado.
 - Tudo amplia os sistemas atuais de promessas, confiança, relações e crônica, sem um segundo sistema.
+
+
+### 10.10 Passado, presente e futuro de cada morador
+
+Cada morador deve ser tratado como uma pessoa com continuidade biográfica. Sua narrativa tem três camadas ligadas à simulação:
+
+- **Passado:** origem, família, trabalho anterior, experiências marcantes, perdas, escassez, conquistas, conhecimentos e acontecimentos que realmente fizeram parte de sua história.
+- **Presente:** necessidades, desejos, medos, valores, relações, ocupação, condições materiais e interpretação dos acontecimentos atuais.
+- **Futuro:** possibilidades de mudança, objetivos, aprendizado, vínculos, trajetória profissional, envelhecimento e legado. O futuro é possibilidade, não fato predeterminado.
+
+Essas camadas devem influenciar umas às outras. Uma experiência passada pode explicar um desejo atual; o resultado de uma decisão pode fortalecer, frustrar ou transformar esse desejo; novas experiências podem mudar prioridades e perspectivas. Não reduzir a pessoa a um único traço ou a uma reação permanente.
+
+**Desejos persistentes**
+- Um desejo deve ter autor, conteúdo, origem ou causa conhecida, condições de progresso, estado e consequências definidos.
+- Deve permanecer consultável depois do diálogo e continuar relevante até ser cumprido, abandonado, substituído ou deixar de ser viável por uma causa registrada.
+- Progresso deve ser calculado a partir do estado real da simulação. Exibir condição cumprida não basta: efeitos prometidos precisam ser aplicados e verificáveis.
+- Desejos podem influenciar escolha de trabalho, disposição, relações e decisões somente quando houver regra funcional implementada e dados suficientes.
+- A frustração ou realização de um desejo pode alterar a pessoa, mas não deve aplicar bônus, penalidade ou mudança de personalidade sem causa e regra documentadas.
+- Um desejo pode mudar com novas experiências. A mudança precisa ter motivo observável e preservar o histórico relevante.
+
+**Exemplo de referência — Ana**
+A lembrança de um pomar familiar, da seca e da escassez de comida ajuda a explicar seu desejo de manter 40 unidades de alimento guardadas. O desejo é individual e deve permanecer no perfil. Quando o estoque real alcança a condição, o sistema deve confirmar o cumprimento e aplicar o efeito anunciado de disposição de trabalho de 10% somente se essa regra estiver implementada, pelo período e com as condições definidos. A história de Ana também pode fundamentar seu interesse pela mata, mas não concede automaticamente habilidade, profissão ou conhecimento que ela ainda não adquiriu.
+
+**Causalidade e honestidade narrativa**
+- Diálogos devem usar apenas memórias, relações, desejos e eventos presentes no estado da simulação.
+- Distinguir fatos vividos, lembranças relatadas, interpretações pessoais e possibilidades futuras.
+- Não inventar traumas, motivações, parentescos, preferências ou consequências para preencher uma cena.
+- Personagens podem recordar um evento de forma parcial ou subjetiva quando isso fizer parte de um sistema explícito de memória; a interface não deve apresentar interpretação como fato objetivo.
+- Histórias não devem ser apenas textos: toda consequência mecânica precisa ser rastreável a uma regra e a um evento real. Se não há efeito implementado, apresentar a narrativa sem prometer efeito funcional.
+
+**Continuidade**
+- Preservar biografia, desejos, progresso, mudanças e eventos relevantes em save/load.
+- Morte ou partida não apaga a história; vínculos e legado permanecem conforme as regras de memória, família e Crônica.
+- A mesma semente, estado e comandos devem produzir as mesmas decisões e consequências.
+- Evitar duplicar sistemas de personalidade, memória, promessas, relações ou Crônica. Ampliar os sistemas existentes.
+
+### 10.11 Pronto quando, em histórias pessoais
+- O passado mostrado corresponde a eventos ou informações realmente estabelecidos para a pessoa.
+- Desejos permanecem consultáveis e seu progresso corresponde ao estado real.
+- Efeitos anunciados são aplicados uma única vez, com duração e condições verificáveis.
+- Experiências posteriores podem alterar desejos e trajetórias por causas explicáveis.
+- Diálogo, perfil, acontecimentos e Crônica não se contradizem.
+- Save/load e determinismo preservam toda a continuidade relevante.
