@@ -49,6 +49,18 @@
     { "name": "Miguel", "age": 34, "aptitudes": { "Strength": 15, "Handcraft": 0, "Nature": 5 }, "story": "Lenhador. Procura o irmão, que embarcou anos antes." },
     { "name": "Nair", "age": 48, "aptitudes": { "Strength": -10, "Handcraft": 15, "Nature": 10 }, "story": "Costureira. Criou quatro filhos e quer recomeçar." }
   ],
+  "travelerNames": [
+    "Abel", "Adélia", "Álvaro", "Áurea", "Baltazar", "Berta", "Breno", "Carmem", "Cícero", "Corina", "Diogo", "Dora", "Edgar",
+    "Edite", "Elias", "Eva", "Firmino", "Frida", "Gaspar", "Greta", "Hugo", "Ivone", "Jonas", "Judite", "Leandro", "Lídia",
+    "Marcelo", "Marta", "Nestor", "Nora", "Osvaldo", "Olga", "Plínio", "Rute", "Saulo", "Selma", "Teodoro", "Teresa", "Ubirajara", "Zuleica"
+  ],
+  "childNames": [
+    "Alice", "Amélia", "Antônio", "Artur", "Aurora", "Augusto", "Beatriz", "Benedito", "Caio", "Cecília", "Celina", "Damião",
+    "Dalva", "Eduardo", "Emília", "Ernesto", "Estela", "Félix", "Flora", "Francisco", "Gil", "Helena", "Hilda", "Inácio",
+    "Irene", "Isaura", "Joaquim", "Júlia", "Lázaro", "Leonor", "Lina", "Lourenço", "Lúcia", "Manuel", "Marina", "Matias",
+    "Mercedes", "Noé", "Olívia", "Otávio", "Pedro", "Quitéria", "Raimundo", "Regina", "Rosa", "Rui", "Sabina", "Samuel",
+    "Severino", "Sílvia", "Tadeu", "Tereza", "Tomás", "Úrsula", "Valentim", "Vera", "Vicente", "Violeta", "Zélia", "Zeferino"
+  ],
   "nodes": [
     { "kind": "FreshWater", "position": { "x": 22, "y": 23 } },
     { "kind": "FreshWater", "position": { "x": 23, "y": 23 } },

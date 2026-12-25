@@ -18,12 +18,13 @@ public sealed partial class Colony
     /// <summary>Avança um minuto de jogo.</summary>
     public void Tick()
     {
-        if (IsOver)
+        if (!Founder.IsAlive || PendingSuccession is not null)
         {
             return;
         }
 
         Time = Time.Next();
+        UpdateFamilies();
         ReportChallenges();
         UpdateHeadStart();
         AnnounceCrafting();
@@ -54,6 +55,9 @@ public sealed partial class Colony
                 Act(person);
             }
         }
+
+        // Por último, para que um save feito agora chegue à mesma lista de candidatos.
+        PlanSuccession();
     }
 
     /// <summary>Minutos para andar entre células vizinhas, fora das trilhas.</summary>
@@ -127,7 +131,8 @@ public sealed partial class Colony
             var change = kind switch
             {
                 NeedKind.Shelter => WarmthChange(person),
-                NeedKind.Food => -(rule.LossPerMinute * HungerPercent / 100),
+                NeedKind.Food => -(rule.LossPerMinute * HungerPercent / 100
+                    * (CanWork(person) ? 100 : Rules.Succession.ChildFoodPercent) / 100),
                 _ => -rule.LossPerMinute,
             };
             var need = person.GetNeed(kind);
@@ -192,13 +197,7 @@ public sealed partial class Colony
             if (person.Health == 0)
             {
                 // A causa é a necessidade que ficou zerada por mais tempo.
-                person.DeathCause = empty.MaxBy(n => n.Value.MinutesEmpty).Key;
-                person.DiedAt = Time.TotalMinutes;
-                person.SetOrder(null);
-                person.StepTarget = null;
-                person.IsTakingBreak = false;
-                DressPeople();
-                Report(new GameEvent(EventKind.PersonDied, Time.TotalMinutes, person.Id, person.DeathCause));
+                Die(person, empty.MaxBy(n => n.Value.MinutesEmpty).Key);
             }
         }
         else if (person.Needs.Values.All(n => n.Value > Rules.Health.RecoverAbove))
@@ -477,14 +476,16 @@ public sealed partial class Colony
     /// </summary>
     private Order? ChooseFreeTimeWork(Person person)
     {
-        var isHomeless = IsAvailable(BuildingKind.Tent) && TentOf(person) is not { IsComplete: true };
-        if (person.IsFounder
+        var canBuildHome = IsAvailable(BuildingKind.Tent);
+        var isHomeless = canBuildHome && TentOf(person) is not { IsComplete: true };
+        var needsHome = isHomeless || (canBuildHome && IsAdult(person) && OwnTentOf(person) is not { IsComplete: true });
+        if (person.IsFounder || !CanWork(person)
             || (person.Assignment != Assignment.None && Time.Hour < Rules.FreeTimeHour && !(IsSettlement && isHomeless)))
         {
             return null;
         }
 
-        return isHomeless ? ChooseHomeWork(person)
+        return needsHome ? ChooseHomeWork(person)
             : person.IsTakingTimeOff || _priorities[Goal.Works] == PriorityLevel.Stopped ? null
             : HelpNearestSite(person);
     }
@@ -499,7 +500,7 @@ public sealed partial class Colony
     /// <summary>Próximo passo da própria barraca: juntar a madeira, escolher o lugar e montar.</summary>
     private Order? ChooseHomeWork(Person person)
     {
-        if (TentOf(person) is { } site)
+        if (OwnTentOf(person) is { } site)
         {
             return new Order(OrderKind.Build, TargetId: site.Id, ForHome: true);
         }
@@ -718,7 +719,8 @@ public sealed partial class Colony
 
     private bool Rest(Person person, Order order)
     {
-        if (_buildings.Find(b => b.Id == order.TargetId) is not { } shelter)
+        // A casa pode mudar enquanto a pessoa dorme: um filho cresce, um pai morre. Na de outro ela não se aquece.
+        if (TentOf(person) is not { IsComplete: true } shelter || shelter.Id != order.TargetId)
         {
             return false;
         }

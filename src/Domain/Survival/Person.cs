@@ -19,11 +19,11 @@ public sealed class Person
     internal const int DefaultLeisure = 7000;
     internal const int DefaultTrust = 50;
 
-    internal Person(int id, string name, int startAge, bool isFounder, GridPosition position)
+    internal Person(int id, string name, int birthDay, bool isFounder, GridPosition position)
     {
         Id = id;
         Name = name;
-        StartAge = startAge;
+        BirthDay = birthDay;
         IsFounder = isFounder;
         Position = position;
         Needs = Enum.GetValues<NeedKind>().ToDictionary(kind => kind, _ => Need.Satisfied);
@@ -33,10 +33,17 @@ public sealed class Person
 
     public string Name { get; }
 
-    /// <summary>Idade em anos no início da partida.</summary>
-    public int StartAge { get; }
+    /// <summary>Dia da partida em que nasceu; negativo para quem chegou já crescido.</summary>
+    public int BirthDay { get; }
 
-    public bool IsFounder { get; }
+    /// <summary>Os pais, para quem nasceu aqui; vazio para quem veio de fora.</summary>
+    public IReadOnlyList<int> ParentIds { get; internal init; } = [];
+
+    /// <summary>Se é quem o jogador controla: o fundador e, depois dele, quem o sucedeu.</summary>
+    public bool IsFounder { get; internal set; }
+
+    /// <summary>Como recebeu quem lidera hoje; nulo se não houve troca desde que chegou.</summary>
+    public LeaderView? LeaderView { get; internal set; }
 
     public GridPosition Position { get; internal set; }
 
@@ -54,13 +61,13 @@ public sealed class Person
     /// <summary>Se parou para recuperar o fôlego. A ordem continua guardada e é retomada depois.</summary>
     public bool IsTakingBreak { get; internal set; }
 
-    /// <summary>Necessidade que causou a morte; nulo enquanto vivo.</summary>
+    /// <summary>Necessidade que causou a morte; nulo enquanto vivo e na morte por velhice.</summary>
     public NeedKind? DeathCause { get; internal set; }
 
     /// <summary>Minuto da morte, para o luto dos outros.</summary>
     public long? DiedAt { get; internal set; }
 
-    public bool IsAlive => DeathCause is null;
+    public bool IsAlive => DiedAt is null;
 
     public Assignment Assignment { get; internal set; }
 

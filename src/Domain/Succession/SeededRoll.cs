@@ -1,6 +1,6 @@
 namespace NovosHorizontes.Domain.Succession;
 
-/// <summary>Sorteio que só depende da semente da partida, com a mesma conta de <c>Colony.Roll</c>.</summary>
+/// <summary>Sorteio que só depende da semente da partida, sem estado para salvar.</summary>
 internal static class SeededRoll
 {
     /// <summary>Um número de 0 a <paramref name="count"/> - 1.</summary>

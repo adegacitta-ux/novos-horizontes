@@ -1,4 +1,5 @@
 using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.Succession;
 
 namespace NovosHorizontes.Domain.Survival;
 
@@ -73,13 +74,7 @@ public sealed partial class Colony
     }
 
     /// <summary>Sorteio estável de 0 a <paramref name="count"/> - 1 para um dia e uma finalidade.</summary>
-    private int Roll(int day, int purpose, int count)
-    {
-        var hash = unchecked((uint)((Seed * 486187739) ^ (day * 73856093) ^ (purpose * 19349663)));
-        hash = unchecked((hash ^ (hash >> 15)) * 2246822519u);
-        hash = unchecked((hash ^ (hash >> 13)) * 3266489917u);
-        return (int)((hash ^ (hash >> 16)) % (uint)count);
-    }
+    private int Roll(int day, int purpose, int count) => SeededRoll.Next(Seed, day, purpose, count);
 
     private void UpdateWeather()
     {

@@ -1,4 +1,5 @@
 using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.Succession;
 using NovosHorizontes.Domain.World;
 
 namespace NovosHorizontes.Domain.Survival;
@@ -149,12 +150,33 @@ public sealed partial class Colony
         }
     }
 
-    /// <summary>Quem pode vir: primeiro os que nunca vieram, depois os que partiram há mais tempo.</summary>
-    private List<ScenarioPerson> NextGuests() =>
+    /// <summary>
+    /// Quem pode vir: primeiro os que nunca vieram, depois os que partiram há mais tempo. Sem nenhum deles, e com lugar
+    /// para morar, chega um desconhecido: a ilha não fica sem gente nova nas gerações seguintes.
+    /// </summary>
+    private List<ScenarioPerson> NextGuests()
+    {
+        var guests = KnownGuests();
+        if (guests.Count == 0 && LivingCount < Rules.Visits.MaxPeople && _scenario!.TravelerNames.Count > 0)
+        {
+            var id = Everyone.Max(p => p.Id) + 1;
+            var age = Rules.Visits.TravelerMinAge
+                + Roll(id, VisitRoll + 3, Rules.Visits.TravelerMaxAge - Rules.Visits.TravelerMinAge + 1);
+            var none = new Dictionary<SkillKind, int>();
+            guests.Add(new ScenarioPerson(NameFor(id, _scenario.TravelerNames, "Viajante"), age)
+            {
+                Aptitudes = Offspring.AptitudesFor(id, none, none),
+            });
+        }
+
+        return guests;
+    }
+
+    private List<ScenarioPerson> KnownGuests() =>
     [
         .. _scenario!.Visitors
             .Select(v => (Guest: v, LastSeen: Everyone.FirstOrDefault(p => p.Name == v.Name)))
-            .Where(v => v.LastSeen is null || (v.LastSeen.DepartedAt is { } at
+            .Where(v => v.LastSeen is null || (v.LastSeen.DepartedAt is { } at && StageOf(v.LastSeen) != LifeStage.Elder
                 && Time.TotalMinutes - at >= Rules.Visits.ReturnDays * (long)GameTime.MinutesPerDay))
             .OrderBy(v => v.LastSeen?.DepartedAt ?? 0)
             .Select(v => v.Guest),
@@ -187,7 +209,7 @@ public sealed partial class Colony
     }
 
     private Person CreatePerson(ScenarioPerson person, GridPosition position) => new(
-        Everyone.Max(p => p.Id) + 1, person.Name, person.Age - ((Time.Day - 1) / Rules.DaysPerYear), false, position)
+        Everyone.Max(p => p.Id) + 1, person.Name, Life.BirthDayFor(person.Age, Time.Day), false, position)
     {
         Aptitudes = person.Aptitudes,
     };
@@ -231,6 +253,13 @@ public sealed partial class Colony
             if (partner is not null && _people.Contains(partner))
             {
                 LeaveForGood(partner, person.Id);
+            }
+
+            // Os filhos menores só ficam se alguém da casa ficar.
+            foreach (var child in ChildrenOf(person).Where(c => c.IsAlive && _people.Contains(c) && !c.IsFounder && !IsAdult(c)
+                && !ParentsOf(c).Any(p => p.IsAlive && _people.Contains(p))).ToList())
+            {
+                LeaveForGood(child, person.Id);
             }
         }
 
@@ -310,7 +339,7 @@ public sealed partial class Colony
     private void UpdateUnhappiness()
     {
         var rule = Rules.Visits;
-        foreach (var person in _people.Where(HasMood))
+        foreach (var person in _people.Where(p => HasMood(p) && IsAdult(p)))
         {
             // Quem já decidiu não muda de ideia por um alívio passageiro, só quando volta a viver tranquilo.
             var before = person.UnhappyMinutes;

@@ -26,6 +26,9 @@ public enum SuccessionKind
     /// <summary>Sem família, assume quem o grupo mais respeita.</summary>
     GroupMemberSucceeds,
 
+    /// <summary>O herdeiro de uma regência cresceu: o jogador escolhe entre ele e o regente.</summary>
+    HeirComesOfAge,
+
     /// <summary>Não sobrou quem possa liderar: a partida termina.</summary>
     Nobody,
 }
@@ -40,7 +43,7 @@ public sealed record SuccessionPlan(SuccessionKind Kind, IReadOnlyList<Successor
 {
     /// <summary>Se a escolha é do jogador; sem família, quem escolhe é o grupo.</summary>
     public bool IsPlayersChoice =>
-        Kind is SuccessionKind.ChildSucceeds or SuccessionKind.RelativeSucceeds && Candidates.Count > 1;
+        Kind is SuccessionKind.ChildSucceeds or SuccessionKind.RelativeSucceeds or SuccessionKind.HeirComesOfAge && Candidates.Count > 1;
 
     /// <summary>Monta o plano com os moradores vivos, sem contar quem lidera hoje.</summary>
     /// <param name="namedHeirId">O herdeiro que o jogador já anunciou, se houver.</param>
@@ -69,7 +72,8 @@ public sealed record SuccessionPlan(SuccessionKind Kind, IReadOnlyList<Successor
 
         if (unrelated.Count > 0)
         {
-            return new(SuccessionKind.GroupMemberSucceeds, [unrelated[0]]);
+            // O grupo só entrega a cidade a um idoso quando não há outro adulto.
+            return new(SuccessionKind.GroupMemberSucceeds, [unrelated.Find(r => r.Age < rule.ElderFrom) ?? unrelated[0]]);
         }
 
         // Só restaram menores: o jovem mais velho faz o que pode.

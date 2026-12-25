@@ -56,6 +56,10 @@ public enum MoodCause
 
     /// <summary>A mata em volta está sendo derrubada.</summary>
     ForestLost,
+
+    /// <summary>Gostou de quem assumiu o comando.</summary>
+    NewLeaderLiked,
+    NewLeaderDoubted,
 }
 
 /// <summary>Peso de uma causa no estresse: positivo piora, negativo alivia.</summary>

@@ -1,4 +1,5 @@
 using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.Succession;
 using NovosHorizontes.Domain.World;
 
 namespace NovosHorizontes.Domain.Survival;
@@ -79,6 +80,13 @@ public sealed record ColonySnapshot
 
     public int? ThiefId { get; init; }
 
+    /// <summary>Vazio em saves anteriores à sucessão: o fundador lidera desde o primeiro dia.</summary>
+    public IReadOnlyList<LeadershipTerm> Terms { get; init; } = [];
+
+    public int? HeirId { get; init; }
+
+    public int HeirNamedDay { get; init; }
+
     public required IReadOnlyList<GameEvent> Events { get; init; }
 }
 
@@ -88,7 +96,15 @@ public sealed record PersonSnapshot
 
     public required string Name { get; init; }
 
-    public required int StartAge { get; init; }
+    /// <summary>Só em saves anteriores à sucessão: a idade no primeiro dia, com um ano de vida por ano do calendário.</summary>
+    public int StartAge { get; init; }
+
+    /// <summary>Nulo em saves anteriores à sucessão.</summary>
+    public int? BirthDay { get; init; }
+
+    public IReadOnlyList<int> ParentIds { get; init; } = [];
+
+    public LeaderView? LeaderView { get; init; }
 
     public required bool IsFounder { get; init; }
 

@@ -1,3 +1,4 @@
+using NovosHorizontes.Domain.Succession;
 using NovosHorizontes.Domain.World;
 
 namespace NovosHorizontes.Domain.Survival;
@@ -30,6 +31,13 @@ public enum ChronicleKind
     Theft,
     Feast,
     Milestone,
+
+    /// <summary>Um nascimento; os pais estão na pessoa.</summary>
+    Born,
+    HeirNamed,
+
+    /// <summary>Alguém assumiu o comando no lugar de <c>OtherId</c>.</summary>
+    LeaderChanged,
 }
 
 /// <summary>
@@ -47,7 +55,8 @@ public sealed record ChronicleEntry(
     NeedKind? Cause = null,
     DilemmaChoice? Choice = null,
     PromiseKind? Promise = null,
-    MilestoneKind? Milestone = null)
+    MilestoneKind? Milestone = null,
+    SuccessionKind? Succession = null)
 {
     public bool Involves(int personId) => PersonId == personId || OtherId == personId;
 }

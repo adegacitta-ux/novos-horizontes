@@ -15,12 +15,15 @@ public enum BirthObstacle
     TooSoon,
     NoHome,
     LittleFood,
+
+    /// <summary>Já mora gente demais para o tamanho do lugar.</summary>
+    Crowded,
 }
 
 /// <summary>Situação de um casal em um dia.</summary>
 public sealed record CoupleStatus(
     int FirstId, int SecondId, int FirstAge, int SecondAge, int CoupleSinceDay, int Children, int? LastBirthDay,
-    bool HasHome, bool HasFood);
+    bool HasHome, bool HasFood, bool HasRoom = true);
 
 /// <summary>Nascimentos e o que os filhos herdam.</summary>
 public sealed class Offspring(SuccessionRule rule, int seed)
@@ -55,6 +58,11 @@ public sealed class Offspring(SuccessionRule rule, int seed)
         if (!couple.HasFood)
         {
             return BirthObstacle.LittleFood;
+        }
+
+        if (!couple.HasRoom)
+        {
+            return BirthObstacle.Crowded;
         }
 
         return day - couple.CoupleSinceDay < rule.Births.CoupleDays

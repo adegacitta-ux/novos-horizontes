@@ -2,9 +2,21 @@ using NovosHorizontes.Domain.Succession;
 
 namespace NovosHorizontes.Domain.Rules;
 
-/// <summary>Ciclo de vida e sucessão, lidos de <c>data/rules/succession.json</c>. Idades em anos; prazos em dias.</summary>
+/// <summary>Ciclo de vida e sucessão, lidos de <c>data/rules</c>. Idades em anos; prazos em dias.</summary>
 public sealed record SuccessionRule
 {
+    /// <summary>Dia em que casar e ter filhos entram na partida.</summary>
+    public required int StartDay { get; init; }
+
+    /// <summary>Diferença de idade máxima de um casal.</summary>
+    public required int MaxCoupleAgeGap { get; init; }
+
+    /// <summary>Fome de uma criança, em porcentagem da de um adulto.</summary>
+    public required int ChildFoodPercent { get; init; }
+
+    /// <summary>Peso do luto por quem morreu de velhice, em porcentagem do luto por uma morte que podia ser evitada.</summary>
+    public required int OldAgeGriefPercent { get; init; }
+
     /// <summary>Dias de jogo que somam um ano de vida; não muda o ano do calendário.</summary>
     public required int DaysPerYearOfLife { get; init; }
 
@@ -35,11 +47,10 @@ public sealed record SuccessionRule
     {
         RequireAll(WorkPercent, nameof(WorkPercent));
         RequireAll(Acceptance.Weights, nameof(Acceptance.Weights));
-        RequireAll(Acceptance.Stress, nameof(Acceptance.Stress));
         RequireAll(Acceptance.Trust, nameof(Acceptance.Trust));
         Require(
-            Acceptance is { BaseTrust: >= 0 and <= 100, FamilyTrustPercent: >= 0 and <= 100 },
-            "BaseTrust e FamilyTrustPercent devem ir de 0 a 100.");
+            Acceptance is { BaseTrust: >= 0 and <= 100, FamilyTrustPercent: >= 0 and <= 100, OutsiderTrustLoss: >= 0 },
+            "BaseTrust e FamilyTrustPercent devem ir de 0 a 100, e OutsiderTrustLoss não pode ser negativo.");
         Require(DaysPerYearOfLife > 0, "DaysPerYearOfLife deve ser positivo.");
         Require(
             YouthFrom > 0 && YouthFrom < AdultFrom && AdultFrom < ElderFrom && ElderFrom < MinLifespan
@@ -82,6 +93,9 @@ public sealed record BirthRule
 
     public required int MaxChildren { get; init; }
 
+    /// <summary>Com esta população, só a família de quem lidera continua a crescer.</summary>
+    public required int MaxPeople { get; init; }
+
     /// <summary>Dias juntos antes do primeiro filho.</summary>
     public required int CoupleDays { get; init; }
 
@@ -116,6 +130,9 @@ public sealed record AcceptanceRule
 
     public required int InexperiencedBelow { get; init; }
 
+    /// <summary>Dias entre o anúncio do herdeiro e o grupo se acostumar com ele.</summary>
+    public required int PreparedAfterDays { get; init; }
+
     public required int SupportFrom { get; init; }
 
     /// <summary>Quem soma isto ou menos desconfia.</summary>
@@ -124,14 +141,14 @@ public sealed record AcceptanceRule
     /// <summary>Peso de cada causa; os negativos afastam.</summary>
     public required IReadOnlyDictionary<AcceptanceCause, int> Weights { get; init; }
 
-    /// <summary>O que cada reação soma ao estresse, no começo; a lembrança perde força com os dias.</summary>
-    public required IReadOnlyDictionary<AcceptanceLevel, int> Stress { get; init; }
-
     /// <summary>Confiança, de 0 a 100, em um líder que ninguém conhece.</summary>
     public required int BaseTrust { get; init; }
 
     /// <summary>Parte da confiança ou da desconfiança no líder anterior que passa para alguém da família.</summary>
     public required int FamilyTrustPercent { get; init; }
+
+    /// <summary>Quanto a confiança em quem não é da família começa abaixo de <see cref="BaseTrust"/>.</summary>
+    public required int OutsiderTrustLoss { get; init; }
 
     /// <summary>O que cada reação soma à confiança inicial.</summary>
     public required IReadOnlyDictionary<AcceptanceLevel, int> Trust { get; init; }

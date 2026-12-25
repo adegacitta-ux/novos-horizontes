@@ -84,6 +84,8 @@ public sealed record GameRules
 
     public required TrustRule Trust { get; init; }
 
+    public required SuccessionRule Succession { get; init; }
+
     public required CommunityRule Community { get; init; }
 
     public required TorchRule Torches { get; init; }
@@ -127,7 +129,7 @@ public sealed record GameRules
         RequireAll(Visits.Weights, nameof(Visits.Weights));
         Require(
             Visits is { SailMinutes: > 0, StayDays: > 0, MaxParty: > 0, MinDaysBetween: > 0 }
-                && Visits.MinDaysBetween <= Visits.MaxDaysBetween
+                && Visits.MinDaysBetween <= Visits.MaxDaysBetween && Visits.TravelerMinAge <= Visits.TravelerMaxAge
                 && Visits.WarnAfterMinutes > 0 && Visits.WarnAfterMinutes < Visits.LeaveAfterMinutes
                 && (Visits.ArrivalHour * 60) - Visits.SailMinutes >= NightEndHour * 60 && Visits.ArrivalHour < NightStartHour,
             "Os barcos chegam de dia, e quem vai embora avisa antes.");
@@ -148,6 +150,7 @@ public sealed record GameRules
         Require(
             Memory is { Capacity: > 0, FadePerDay: > 0, LastingFrom: > 0 and <= 100 },
             "A memória guarda ao menos um fato e só o marcante para sempre.");
+        Succession.Validate();
         RequireAll(Trust.DailyChange, nameof(Trust.DailyChange));
         Require(
             Trust is { DistrustsBelow: > 0, TrustsFrom: < 100, DaysToKeep: > 0, FeastMinutes: > 0 } && Trust.DistrustsBelow < Trust.TrustsFrom,
@@ -696,6 +699,11 @@ public sealed record VisitRule
 
     /// <summary>Com tantos moradores, ninguém mais quer ficar.</summary>
     public required int MaxPeople { get; init; }
+
+    /// <summary>Idades dos desconhecidos que chegam depois dos visitantes do cenário.</summary>
+    public required int TravelerMinAge { get; init; }
+
+    public required int TravelerMaxAge { get; init; }
 
     /// <summary>Com até este número de moradores, o lugar atrai quem quer ajudar.</summary>
     public required int FewPeopleUpTo { get; init; }

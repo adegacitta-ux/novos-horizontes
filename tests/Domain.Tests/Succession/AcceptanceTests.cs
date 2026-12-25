@@ -64,8 +64,8 @@ public class AcceptanceTests
     [InlineData(SuccessionKind.ChildSucceeds, AcceptanceLevel.Supports, 90, 80)]
     [InlineData(SuccessionKind.ChildSucceeds, AcceptanceLevel.Accepts, 10, 30)]
     [InlineData(SuccessionKind.ChildSucceeds, AcceptanceLevel.Doubts, 90, 55)]
-    [InlineData(SuccessionKind.GroupMemberSucceeds, AcceptanceLevel.Doubts, 90, 35)]
-    [InlineData(SuccessionKind.Regency, AcceptanceLevel.Accepts, 10, 50)]
+    [InlineData(SuccessionKind.GroupMemberSucceeds, AcceptanceLevel.Doubts, 90, 20)]
+    [InlineData(SuccessionKind.Regency, AcceptanceLevel.Accepts, 10, 35)]
     public void The_family_inherits_part_of_the_name_the_leader_left(
         SuccessionKind kind, AcceptanceLevel level, int former, int expected) =>
         Assert.Equal(expected, Acceptance.StartingTrust(Rule, kind, level, former));

@@ -1,4 +1,5 @@
 using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.Succession;
 using NovosHorizontes.Domain.World;
 
 namespace NovosHorizontes.Domain.Survival;
@@ -49,6 +50,9 @@ public sealed partial class Colony
         Promises = [.. _promises],
         Followed = [.. _followed],
         ThiefId = _thiefId,
+        Terms = [.. _terms],
+        HeirId = _heirId,
+        HeirNamedDay = _heirNamedDay,
         Events = [.. _events],
     };
 
@@ -84,9 +88,9 @@ public sealed partial class Colony
             colony._priorities[goal] = level;
         }
 
-        colony._people.AddRange(snapshot.People.Select(p => Load(p, scenario)));
-        colony._visitors.AddRange(snapshot.Visitors.Select(p => Load(p, scenario)));
-        colony._departed.AddRange(snapshot.Departed.Select(p => Load(p, scenario)));
+        colony._people.AddRange(snapshot.People.Select(p => colony.Load(p, scenario)));
+        colony._visitors.AddRange(snapshot.Visitors.Select(p => colony.Load(p, scenario)));
+        colony._departed.AddRange(snapshot.Departed.Select(p => colony.Load(p, scenario)));
         foreach (var cell in snapshot.Ground)
         {
             colony._ground[cell.Position] = cell;
@@ -116,6 +120,9 @@ public sealed partial class Colony
         colony._followed.UnionWith(snapshot.Followed);
         colony._headStart = snapshot.HeadStart;
         colony._thiefId = snapshot.ThiefId;
+        colony._heirId = snapshot.HeirId;
+        colony._heirNamedDay = snapshot.HeirNamedDay;
+        colony._terms.AddRange(snapshot.Terms.Count > 0 ? snapshot.Terms : [new LeadershipTerm(colony.Founder.Id, null, 1)]);
         if (snapshot.Chronicle is null)
         {
             colony.RebuildChronicle();
@@ -155,6 +162,7 @@ public sealed partial class Colony
             }
         }
 
+        colony.PlanSuccession();
         return colony;
     }
 
@@ -162,7 +170,9 @@ public sealed partial class Colony
     {
         Id = p.Id,
         Name = p.Name,
-        StartAge = p.StartAge,
+        BirthDay = p.BirthDay,
+        ParentIds = [.. p.ParentIds],
+        LeaderView = p.LeaderView,
         IsFounder = p.IsFounder,
         Position = p.Position,
         StepTarget = p.StepTarget,
@@ -195,9 +205,11 @@ public sealed partial class Colony
         PathTarget = p.PathTarget,
     };
 
-    private static Person Load(PersonSnapshot saved, Scenario? scenario)
+    private Person Load(PersonSnapshot saved, Scenario? scenario)
     {
-        var person = new Person(saved.Id, saved.Name, saved.StartAge, saved.IsFounder, saved.Position)
+        // Em saves antigos, a idade de hoje vira data de nascimento: ninguém envelhece de repente ao abrir a partida.
+        var birthDay = saved.BirthDay ?? Life.BirthDayFor(saved.StartAge + ((Time.Day - 1) / Rules.DaysPerYear), Time.Day);
+        var person = new Person(saved.Id, saved.Name, birthDay, saved.IsFounder, saved.Position)
         {
             StepTarget = saved.StepTarget,
             StepElapsed = saved.StepElapsed,
@@ -205,7 +217,9 @@ public sealed partial class Colony
             Energy = saved.Energy,
             IsTakingBreak = saved.IsTakingBreak,
             DeathCause = saved.DeathCause,
-            DiedAt = saved.DiedAt,
+            DiedAt = saved.DiedAt ?? (saved.DeathCause is null ? null : 0),
+            ParentIds = [.. saved.ParentIds],
+            LeaderView = saved.LeaderView,
             Stress = saved.Stress,
             Leisure = saved.Leisure,
             IsTakingTimeOff = saved.IsTakingTimeOff,
@@ -238,7 +252,7 @@ public sealed partial class Colony
     private static void Validate(WorldMap map, ColonySnapshot snapshot)
     {
         Require(snapshot.Minute >= 0, "tempo negativo");
-        Require(snapshot.People.Count > 0 && snapshot.People[0].IsFounder, "falta o fundador");
+        Require(snapshot.People.Count(p => p.IsFounder) == 1, "falta quem lidera");
         Require(snapshot.Stock.Values.All(amount => amount >= 0), "estoque negativo");
         Require(
             snapshot.People.Concat(snapshot.Visitors).Select(p => p.Position).Append(snapshot.Camp)

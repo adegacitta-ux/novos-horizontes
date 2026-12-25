@@ -42,7 +42,7 @@ public class NeedsTests
         Assert.Contains(
             colony.GetAlerts(), a => a.Kind == AlertKind.OutOfStock && a.Resource == ResourceKind.Water);
 
-        colony.RunUntil(() => colony.IsOver, 20_000);
+        colony.RunUntil(() => !colony.Founder.IsAlive, 20_000);
 
         Assert.Equal(NeedKind.Water, colony.Founder.DeathCause);
         Assert.Contains(
@@ -85,10 +85,10 @@ public class NeedsTests
     [Fact]
     public void Founder_ages_with_time()
     {
-        var colony = TestGame.Start(TestGame.Rules with { DaysPerYear = 1 });
+        var colony = TestGame.Start();
         var age = colony.AgeOf(colony.Founder);
 
-        colony.RunUntilTime(2, 0);
+        colony.RunUntilTime(1 + colony.Rules.Succession.DaysPerYearOfLife, 0);
 
         Assert.Equal(age + 1, colony.AgeOf(colony.Founder));
     }

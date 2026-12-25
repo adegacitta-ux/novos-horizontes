@@ -103,7 +103,7 @@ public class WinterTests
     {
         var colony = Colony.Start(TestGame.Rules, TestGame.Map, TestGame.Scenario, seed);
         colony.Assign(2, Assignment.Water);
-        while (colony.Time is not { Day: WinterStart - 1, Hour: 23, Minute: 0 })
+        while (colony.Founder.IsAlive && colony.Time is not { Day: WinterStart - 1, Hour: 23, Minute: 0 })
         {
             colony.Tick();
             if (colony.Time is { Day: 1, Hour: 12, Minute: 0 })
