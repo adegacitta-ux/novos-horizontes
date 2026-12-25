@@ -157,7 +157,7 @@ Os painéis não devem inventar valores nem sugerir causas que o domínio não c
 A densidade deve evoluir junto com a complexidade real da partida:
 
 ### Início — sobrevivência
-Priorizar população, água, comida, madeira, abrigo, ferramentas, clima, alertas e próximos passos. Evitar mostrar categorias de economia avançada, governo ou ciência antes de existirem.
+Priorizar população, água, comida, madeira, abrigo, ferramentas, clima, alertas e próximos passos. Quando a simulação calcular temperatura, ela fica sempre visível em °C, com a tendência, conforme `docs/GDD.md`, seção 10. Evitar mostrar categorias de economia avançada, governo ou ciência antes de existirem.
 
 ### Assentamento
 Introduzir prioridades de trabalho, humor, relações, estoques, construções e informações comunitárias conforme os sistemas entram em jogo.
@@ -227,7 +227,7 @@ Adaptabilidade não significa esconder funções essenciais arbitrariamente. O j
 
 ## 10. Alertas, ajuda e explicabilidade
 
-Alertas devem ser priorizados por urgência e permitir abrir diretamente o painel relevante. Um aviso importante deve responder, quando aplicável:
+Alertas devem ser priorizados por urgência e permitir abrir diretamente o painel relevante. Alertas climáticos de geada, frio intenso ou neve devem ser disparados apenas quando os dados da simulação sustentarem o risco; não substituir o indicador contínuo de temperatura. Um aviso importante deve responder, quando aplicável:
 1. O que aconteceu?
 2. Qual é a causa?
 3. Quem ou o que foi afetado?
@@ -276,6 +276,7 @@ Usar os recursos de interface do Godot adequados a layouts adaptáveis e temas c
 - A barra inferior e os painéis laterais funcionam nas resoluções e escalas testadas.
 - Categorias futuras não aparecem como funcionalidades já disponíveis.
 - Painéis mostram dados do domínio, sem cópias divergentes.
+- A temperatura atual em °C permanece visível no HUD durante a partida; tendência e alertas correspondem ao estado climático real, sem valores inventados ou cálculos duplicados na UI.
 - Custos, requisitos e bloqueios de construção são compreensíveis.
 - Campos de texto não acionam controles do mundo.
 - Esc fecha primeiro o contexto de interface apropriado sem quebrar cancelamento de ferramentas.

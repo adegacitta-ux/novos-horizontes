@@ -150,6 +150,22 @@ Recursos renováveis e não renováveis, água, fertilidade, biodiversidade, cli
 ### Clima, estações e noite
 O clima e o ciclo de dia e noite afetam a sobrevivência. O grupo precisa se proteger da chuva e do inverno. As estações mudam a oferta: em algumas há poucas frutas e menos peixes. À noite, animais podem ameaçar o grupo no início da partida. Com a sociedade formada eles já não atacam, mas a cidade precisa pensar em como controlar as ameaças. Em uma fase avançada, ligada à pesquisa, isso pode incluir veterinários, zoológicos e redirecionamento dos animais.
 
+#### Mudança de estação aos poucos
+**Como é hoje.** A estação muda à meia-noite, a cada três dias. O chão fica branco em cerca de 5 segundos, e as árvores trocam de aparência de uma vez. Toda chuva do inverno é neve. A água não congela, e o jogo não calcula temperatura: cada estação tem um peso próprio para o frio.
+
+**Como deve ser.**
+- A temperatura muda aos poucos, ao longo dos dias, com noites mais frias que os dias.
+- A neve só cai quando faz frio bastante. Ela se acumula enquanto neva e derrete quando esquenta. O mesmo vale para a geada e para o gelo, se a água vier a congelar.
+- Árvores e chão mudam gradualmente, sem trocar todos de uma vez.
+- O jogador percebe o frio chegando e tem tempo de se preparar.
+- Mudanças bruscas são raras e têm causa, como uma frente fria avisada antes.
+- O estado do tempo é um só, na simulação, e o 2D e o 3D mostram o mesmo.
+
+**Etapas.** (1) A simulação passa a ter temperatura e neve acumulada, calculadas da semente, da estação e da hora. (2) Chão, árvores e som seguem esses valores. (3) A temperatura aparece na tela. A dificuldade do inverno não muda sem novas simulações, e partidas salvas continuam abrindo.
+
+#### Temperatura na tela
+A temperatura atual, em °C, fica sempre visível durante a partida, com uma seta para subindo, caindo ou estável. O número vem da simulação; a tela não o inventa nem o calcula. Alertas de geada, frio intenso ou neve só aparecem quando o risco é real, e uma previsão é sempre apresentada como estimativa.
+
 ## 11. O jogo registra a própria história
 Direção proposta pelo Ronan: os acontecimentos históricos, a memória das famílias e, mais tarde, um jornal da cidade fazem parte central da experiência, para o jogador acompanhar a civilização ao longo de gerações. Tudo o que se conta vem de fatos da simulação, nunca de textos aleatórios. Começa pequeno, com uma crônica do assentamento; o jornal chega com a economia, no Marco 3.
 
