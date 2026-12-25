@@ -168,7 +168,12 @@ Adaptabilidade não significa esconder funções essenciais arbitrariamente. O j
 ## 9. Comportamento, navegação e atalhos
 
 - Clique em uma categoria abre ou alterna seu painel.
-- Clique no mapa seleciona o objeto, respeitando o modo de ferramenta ativo.
+- **Clique fora do painel lateral, em uma área livre do mapa, fecha o painel automaticamente**, desde que não exista uma ferramenta/modal que precise receber o clique.
+- Clique dentro do painel não o fecha; controles, campos de texto, listas e rolagem continuam funcionando normalmente.
+- Clique em outro habitante, construção ou objeto no mapa fecha/substitui o painel contextual anterior e abre o painel do novo objeto.
+- Clique em outra categoria na barra inferior troca diretamente para o novo painel, sem fechar a interface por um instante nem empilhar painéis.
+- Durante o posicionamento de uma construção ou outra ferramenta ativa, o clique no mapa continua pertencendo à ferramenta; não deve ser interpretado como clique fora para fechar o painel.
+- Enquanto um campo de texto estiver em edição, interações com o teclado e os controles do painel não devem disparar ações do mundo.
 - Fechar um painel retorna ao mapa mantendo câmera e seleção.
 - Trocar de categoria não deve abrir pilhas de painéis.
 - Esc deve respeitar a hierarquia de contexto: fechar primeiro o pop-up ou painel/modal ativo antes de executar uma ação global, sem conflitar com cancelar ferramentas.
@@ -214,6 +219,8 @@ Usar os recursos de interface do Godot adequados a layouts adaptáveis e temas c
 ## 13. Testes e critérios de aceite
 
 - Abrir qualquer menu não pausa nem altera a velocidade da simulação.
+- Clicar em área livre do mapa fora de um painel lateral fecha esse painel, exceto quando uma ferramenta/modal ativa precisa receber o clique.
+- Cliques dentro do painel não o fecham; selecionar outro objeto substitui o painel contextual; trocar de categoria alterna o painel.
 - Abrir, fechar e alternar painéis preserva câmera, zoom, seleção e estado da ferramenta.
 - A barra inferior e os painéis laterais funcionam nas resoluções e escalas testadas.
 - Categorias futuras não aparecem como funcionalidades já disponíveis.
