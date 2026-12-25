@@ -8,7 +8,7 @@ O calendário continua representando passagem de tempo e maturação da comunida
 
 ## Diagnóstico do comportamento atual
 
-Em `data/rules/survival.json`, cada construção tem um `availableDay`. O método `Colony.IsAvailable(BuildingKind)` usa esse dia como condição geral, com exceções pontuais para a barraca, o armazém e o início do assentamento.
+Em `data/rules/survival.json`, cada construção tem um `availableDay`. O método `Colony.IsAvailable(BuildingKind)` combina esse dia com algumas condições de conhecimento já existentes: criação de animais para galinheiro/chiqueiro, comércio para mercado e conhecimento de negócios para oficina. Há também exceções pontuais para a barraca e o armazém. Portanto, o calendário é a condição temporal geral, mas não é o único requisito atual.
 
 Valores atuais:
 
@@ -24,7 +24,7 @@ Valores atuais:
 | Mercado | 31 |
 | Oficina | 36 |
 
-Isso comprova que o desbloqueio normal é essencialmente baseado no calendário. Os custos e os materiais ainda limitam a construção, mas não constituem um sistema explícito de descoberta. O tutorial e o guia consultam a disponibilidade existente; não substituem a regra de disponibilidade.
+Isso comprova que o desbloqueio atual combina calendário com alguns marcos de conhecimento específicos. Custos, materiais, limite de construções e terreno são verificados separadamente na colocação. Ainda não há um sistema geral de descoberta fundamentado em necessidades, oportunidades e capacidade comunitária. O guia consulta a disponibilidade existente; não substitui a regra de disponibilidade.
 
 ## Princípio aprovado
 
