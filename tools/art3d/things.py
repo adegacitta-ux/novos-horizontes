@@ -98,6 +98,11 @@ def gather(move):
 
 def save(name, move=Matrix.Identity(4)):
     corners, faces = gather(Matrix.Scale(CELL, 4) @ move)
+    if name.startswith("held_"):
+        # O que vai na mão é pequeno: manchas largas o deixariam sujo.
+        corners[:, 11] *= .4
+        if name in ("held_cup", "held_food"):
+            corners[:, 8:11] *= .8
     write_primitives({"worn": dict(points=corners[:, :3], normals=corners[:, 3:6], uvs=corners[:, 6:8], colors=corners[:, 8:12], extra=corners[:, 12:14], faces=faces)},
                      OUT / f"{name}.glb")
     print(name, len(faces), flush=True)

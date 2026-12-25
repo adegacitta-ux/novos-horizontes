@@ -111,8 +111,33 @@ def cane():
     return m
 
 
+def gull():
+    """Gaivota de asas abertas, com a frente em -y; o jogo bate as asas."""
+    m = Model(31)
+    white, gray, black = vec(.95, .95, .93), vec(.50, .52, .55), vec(.05, .05, .06)
+    path = [(0, y, z) for y, z in ((-.30, .015), (-.27, .025), (-.23, .03), (-.18, .02), (-.08, 0), (.05, -.005), (.16, .005), (.24, .015))]
+    m.tube(path, [.012, .034, .040, .038, .062, .060, .036, .010], "gull", 10, white)
+    m.tube([(0, -.285, .018), (0, -.33, .010), (0, -.35, .000)], [.012, .009, .002], "gull", 6, vec(.85, .55, .10))
+    m.add("gull", [(-.02, .20, .012), (.02, .20, .012), (.075, .36, .015), (-.075, .36, .015)], [(0, 1, 2), (0, 2, 3)], [(0, 0)] * 4, white, [(0, 0, 1)] * 4)
+    for side in (-1, 1):
+        # Da raiz à ponta: distância do corpo, borda da frente, borda de trás e altura.
+        rows = ((.03, -.11, .10, .02), (.16, -.14, .09, .035), (.32, -.15, .07, .05), (.46, -.10, .08, .05), (.60, -.02, .10, .04), (.74, .10, .14, .025))
+        points, tones = [], []
+        for x, front, back, z in rows:
+            for t in (0, .35, 1):
+                points.append((side * x, front + (back - front) * t, z + (.012 if t == .35 else 0)))
+                tones.append(black if x > .58 else white if t == 1 else gray)
+        faces = []
+        for i in range(len(rows) - 1):
+            for j in range(2):
+                a = i * 3 + j
+                faces += [(a, a + 1, a + 4), (a, a + 4, a + 3)] if side < 0 else [(a, a + 4, a + 1), (a, a + 3, a + 4)]
+        m.add("gull", points, faces, [(0, 0)] * len(points), np.array(tones), [(0, 0, 1)] * len(points))
+    return m
+
+
 MODELS = {
-    "cane": cane,
+    "cane": cane, "gull": gull,
     "oak_a": lambda: broadleaf(21, 5.2, 2.0, "leaves_a"), "oak_b": lambda: broadleaf(22, 4.5, 1.8, "leaves_a", .12),
     "oak_a_autumn": lambda: broadleaf(21, 5.2, 2.0, "leaves_dry", 0, 600), "oak_b_autumn": lambda: broadleaf(22, 4.5, 1.8, "leaves_dry", .1, 540),
     "oak_a_winter": lambda: broadleaf(21, 5.2, 2.0, "leaves_a", 0, 0), "oak_b_winter": lambda: broadleaf(22, 4.5, 1.8, "leaves_a", 0, 0),

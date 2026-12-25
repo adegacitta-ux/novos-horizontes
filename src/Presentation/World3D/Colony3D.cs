@@ -30,6 +30,8 @@ public partial class Colony3D : Node3D
     /// <summary>Começo do nome dos desenhos pintados nas placas; o resto é o ícone.</summary>
     private const string PaintedSign = "sign_";
 
+    private static readonly Color[] LeafTones = [new("8a5a26"), new("a8742c"), new("6e3f1e")];
+
     private static readonly Color Gold = new("d9b25a");
 
     private readonly PropBatch _props = new();
@@ -215,6 +217,12 @@ public partial class Colony3D : Node3D
                 var fire = new ShaderMaterial { Shader = Models3D.Shader("flame") };
                 fire.SetShaderParameter("noise", Models3D.Texture("noise"));
                 return new QuadMesh { Size = Vector2.One, CenterOffset = new Vector3(0, 0.5f, 0), Material = fire };
+            case "leaf":
+                return new PrismMesh
+                {
+                    Size = new Vector3(0.10f, 0.006f, 0.16f),
+                    Material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.9f },
+                };
             case "ring":
                 return new TorusMesh { InnerRadius = 0.36f, OuterRadius = 0.40f, Rings = 40, RingSegments = 4, Material = Flat() };
             case "print":
@@ -308,6 +316,29 @@ public partial class Colony3D : Node3D
         var size = (0.82f + (Sprites.Vary(node.Position.X, node.Position.Y, 4, 36) / 100f)) * Mathf.Lerp(0.66f, 1f, fullness);
         var tone = 0.86f + (Sprites.Vary(node.Position.X, node.Position.Y, 8, 28) / 100f);
         _props.Put(kind, PropBatch.Standing(at, yaw, size), new Color(tone, tone, tone * 0.98f));
+        if (_colony.Season == Season.Autumn && _view.IsNearEnough && kind.StartsWith("oak", StringComparison.Ordinal))
+        {
+            PutFallingLeaves(node.Id, at, size);
+        }
+    }
+
+    /// <summary>Folhas que se soltam dos carvalhos, vão com o vento e descansam um pouco no chão.</summary>
+    private void PutFallingLeaves(int treeId, Vector3 tree, float size)
+    {
+        var time = (float)_view.Clock;
+        for (var i = 0; i < 6; i++)
+        {
+            var fall = Mathf.PosMod((time * 0.075f) + (i * 0.171f) + (treeId * 0.17f), 1f);
+            var turn = (i * 2.4f) + treeId;
+            var way = Mathf.Min(1f, fall / 0.8f);
+            var start = tree + (new Vector3(Mathf.Cos(turn) * 1.5f, 3.3f, Mathf.Sin(turn) * 1.5f) * size);
+            var x = start.X + (way * 1.7f) + (Mathf.Sin((way * 9f) + i) * 0.3f);
+            var z = start.Z + (way * 0.6f) + (Mathf.Cos((way * 7f) + i) * 0.3f);
+            var floor = _ground.OnGround(x, z, 0.03f);
+            var spin = way < 1f ? new Basis(new Vector3(0.6f, 0.5f, 0.6f).Normalized(), (time * 3.2f) + turn) : new Basis(Vector3.Up, turn);
+            var fade = Mathf.Min(1f, Mathf.Min(fall * 12f, (1f - fall) * 12f));
+            _air.Put("leaf", new Transform3D(spin.Scaled(Vector3.One * fade), new Vector3(x, Mathf.Lerp(start.Y, floor.Y, way), z)), LeafTones[i % LeafTones.Length]);
+        }
     }
 
     private void PutBush(ResourceNode node, string season)

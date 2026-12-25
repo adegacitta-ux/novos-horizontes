@@ -358,6 +358,7 @@ public partial class Main : Node
         }
 
         GetViewport().Disable3D = !Is3D;
+        _weather.IsFlat = !Is3D;
         _stage?.SetOn(Is3D);
         if (Is3D)
         {

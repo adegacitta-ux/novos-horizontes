@@ -17,6 +17,8 @@ public partial class Stage3D : Node3D
     private readonly Colony3D _colony = new();
     private readonly Sky3D _sky = new();
     private readonly Signs3D _signs = new();
+    private readonly Rain3D _rain = new();
+    private readonly Gulls3D _gulls = new();
     private WorldView _world = null!;
     private ColonyView _view = null!;
     private Colony? _shown;
@@ -33,7 +35,7 @@ public partial class Stage3D : Node3D
     public void Build(WorldMap map, WorldView world, ColonyView view, Node overlay)
     {
         (_world, _view) = (world, view);
-        foreach (var part in new Node[] { _sky, _island, _colony, Camera })
+        foreach (var part in new Node[] { _sky, _island, _colony, _rain, _gulls, Camera })
         {
             AddChild(part);
         }
@@ -61,6 +63,10 @@ public partial class Stage3D : Node3D
         _sky.SetQuality(level);
         _island.SetQuality(level);
         _colony.SetQuality(level);
+        _rain.SetQuality(level);
+
+        // Em computador simples, os modelos trocam mais cedo pela versão com menos detalhe.
+        GetViewport().MeshLodThreshold = level switch { 0 => 3f, 1 => 1.5f, _ => 1f };
         var viewport = GetViewport();
         viewport.Scaling3DScale = level == 0 ? 0.75f : 1f;
         viewport.Msaa3D = level switch { 0 => Viewport.Msaa.Disabled, 1 => Viewport.Msaa.Msaa2X, _ => Viewport.Msaa.Msaa4X };
@@ -100,6 +106,8 @@ public partial class Stage3D : Node3D
         }
 
         _colony.Refresh(night, delta);
+        _rain.Refresh(_shown, _view, Ground, Camera, overcast, night);
+        _gulls.Refresh(_view.Arrival is null ? Ground.At(_shown.Camp) : Camera.Focus, (float)_view.Clock, 1f - Mathf.Max(night, overcast));
         _island.ShowCursor(_world.IsCursorEnabled ? _world.CellUnderMouse() : null, _cursorColor);
         _signs.Show(_colony.Signs, Camera);
     }
