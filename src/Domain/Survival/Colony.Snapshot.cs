@@ -72,6 +72,7 @@ public sealed partial class Colony
         ForSale = [.. _forSale],
         Businesses = [.. _businesses],
         LastBusinessDay = _lastBusinessDay,
+        HasFounderHelped = _hasFounderHelped,
         AreBusinessesAnnounced = _areBusinessesAnnounced,
         Editions = [.. _editions],
         Bank = _bank,
@@ -167,6 +168,7 @@ public sealed partial class Colony
         colony._forSale.AddRange(snapshot.ForSale);
         colony._businesses.AddRange(snapshot.Businesses);
         colony._lastBusinessDay = snapshot.LastBusinessDay;
+        colony._hasFounderHelped = snapshot.HasFounderHelped;
         colony._areBusinessesAnnounced = snapshot.AreBusinessesAnnounced;
         colony._bank = snapshot.Bank;
         colony._editions.AddRange(snapshot.Editions);
@@ -273,6 +275,8 @@ public sealed partial class Colony
         TradeMinutesToday = p.TradeMinutesToday,
         Order = p.Order,
         CuttingHalt = p.CuttingHalt,
+        WaitedMinutes = p.WaitedMinutes,
+        IsStaying = p.IsStaying,
         Cargo = p.Cargo,
         GatherProgress = p.GatherProgress,
         Refreshing = p.Refreshing,
@@ -321,6 +325,8 @@ public sealed partial class Colony
             TradeMinutesToday = saved.TradeMinutesToday,
             Order = saved.Order,
             CuttingHalt = saved.CuttingHalt,
+            WaitedMinutes = saved.WaitedMinutes,
+            IsStaying = saved.IsStaying,
             Cargo = saved.Cargo,
             GatherProgress = saved.GatherProgress,
             Refreshing = saved.Refreshing,

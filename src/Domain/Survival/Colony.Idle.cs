@@ -51,23 +51,23 @@ public sealed partial class Colony
 {
     /// <summary>
     /// A causa confirmada pelas mesmas contas com que a pessoa escolhe o trabalho; nulo para quem não escolhe agora:
-    /// de noite, quem lidera, crianças, visitas e quem já faz algo.
+    /// de noite, quem lidera à espera do jogador, crianças, visitas e quem já faz algo.
     /// </summary>
     public IdleCause? WhyIdle(Person person)
     {
-        if (person.IsFounder || person.IsVisitor || !person.IsAlive || IsNight || IsOver || !CanWork(person)
+        if ((person.IsFounder && !IsFounderHelping) || person.IsVisitor || !person.IsAlive || IsNight || IsOver || !CanWork(person)
             || person.Order is { Kind: not (OrderKind.Move or OrderKind.Pastime) })
         {
             return null;
         }
 
-        if (!IsSettlement)
+        if (!IsSettlement && !person.IsFounder)
         {
             return person.Assignment == Assignment.None ? new IdleCause(IdleKind.NoTask)
                 : WhyBlocked(person, person.Assignment) ?? new IdleCause(IdleKind.Deciding);
         }
 
-        if (IsAvailable(BuildingKind.Tent) && TentOf(person) is not { IsComplete: true })
+        if (!person.IsFounder && IsAvailable(BuildingKind.Tent) && TentOf(person) is not { IsComplete: true })
         {
             return WhyNoTent(person);
         }
@@ -114,7 +114,7 @@ public sealed partial class Colony
             return blocks.OfType<IdleCause>().MinBy(b => b.Kind)! with { Goal = goal };
         }
 
-        var others = _people.Count(p => p != person && p.IsAlive && p.Choice?.Goal == goal);
+        var others = OthersOn(person, goal);
         return new IdleCause(HasEnoughHands(goal, others) ? IdleKind.EnoughHands : IdleKind.Deciding, ways[blocks.IndexOf(null)], goal, others);
     }
 

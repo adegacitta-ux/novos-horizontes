@@ -81,6 +81,7 @@ public class HuntingTests
     public void Animals_multiply_until_the_island_is_full()
     {
         var colony = StartHunting(birthPercent: 100);
+        colony.StayWithFounder();
         colony.RunMinutes(8 * GameTime.MinutesPerDay);
         Assert.Equal(colony.Rules.Animals[AnimalKind.Rabbit].Capacity, colony.CountOf(AnimalKind.Rabbit));
         Assert.Equal(colony.Rules.Animals[AnimalKind.Boar].Capacity, colony.CountOf(AnimalKind.Boar));
@@ -141,6 +142,7 @@ public class HuntingTests
         {
             if (colony.Time.Day == 1)
             {
+                colony.StayWithFounder();
                 colony.RunUntilTime(2, 6);
             }
 

@@ -43,6 +43,13 @@ public static partial class Texts
             && colony.ProgressOf(Goal.Wood) < colony.TargetOf(Goal.Wood)
                 ? $"\nSegue até a meta: {colony.ProgressOf(Goal.Wood)} de {colony.TargetOf(Goal.Wood)} de madeira" : "";
 
+    /// <summary>Sem ordem, quanto falta para quem lidera ir ajudar ou por que não achou o que fazer.</summary>
+    private static string Waiting(Colony colony, Person person) =>
+        !person.IsFounder || person is not { Order: null, StepTarget: null, CuttingHalt: null } ? ""
+        : colony.MinutesUntilHelp is { } minutes ? $"\nSem ordem, vai ajudar em {minutes} min"
+        : colony.WhyIdle(person) is { Kind: not (IdleKind.Deciding or IdleKind.Unknown) } cause
+            ? $"\nMotivo: {LowerFirst(Describe(cause, colony).Split('\n')[0].Split(": ")[^1])}" : "";
+
     private static string CuttingHalt(IdleCause cause) => "Motivo: " + (cause.Kind switch
     {
         IdleKind.GoalsMet => "a meta de madeira está cumprida",

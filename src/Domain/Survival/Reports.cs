@@ -244,6 +244,9 @@ public enum EventKind
 
     /// <summary>O banco acabou; a quantidade é o que não deu para devolver.</summary>
     BankClosed,
+
+    /// <summary>Quem lidera foi ajudar sozinho pela primeira vez.</summary>
+    FounderHelps,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>

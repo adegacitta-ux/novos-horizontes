@@ -97,6 +97,8 @@ Crises precisam de causa reproduzível. Cada marco testa um cenário de pressão
 
 **Jornal (0.25).** `Colony.Newspaper.cs` decide quando a folha sai, quem a escreve, quem a lê e o que acontece com a notícia ruim. Uma `Edition` guarda só identificadores de fatos da crônica e os números do dia; as frases nascem em `Texts.Newspaper.cs`. Um fato novo da crônica entra no jornal quando ganha um peso em `ImportanceOf`. As edições são gravadas na partida, com valores padrão para as antigas, sem mudar a versão do salvamento.
 
+**Fundador sem ordem (0.27).** `Colony.Helping.cs` conta a espera e escolhe o trabalho com `BestWork`, o mesmo cálculo dos moradores. `Order.IsOwnIdea` diz que a atividade veio dele, e não do jogador; toda ordem do jogador passa por `TakeOrders`. A espera e o "Ficar aqui" são gravados na pessoa, com valores padrão para partidas antigas.
+
 **Banco (0.26).** `Bank.cs` define o cofre, as contas, os empréstimos e as respostas; `Colony.Bank.cs` decide quem abre, quem vai ao balcão e o que o banco responde (`Consider`), cobra às 18h e cuida de juros, herança e fechamento. O cofre é dinheiro de verdade e entra na conferência das moedas ao abrir uma partida. A tela lê a resposta e o motivo (`LoanAnswer`), e as frases nascem em `Texts.Bank.cs`. O banco é gravado com valores padrão para partidas antigas, sem mudar a versão do salvamento.
 
 **Temperatura e neve (0.24).** `Colony.Climate.cs` calcula `Temperature` (décimos de °C), `TemperatureTrend` e `SnowCover` (0 a 1000) a partir da semente, da estação, da hora e da chuva, com os números de `climate`. Nada disso é gravado. `Foliage` diz a folhagem de cada planta e `Weather` a neve no chão, para o 2D e o 3D; a tela só lê os valores.

@@ -146,6 +146,7 @@ public class BankTests
     {
         var colony = Start(s => WithBank(WithCoins(s), Ana, 10, b => b with { Vault = 12, Deposits = [new Deposit(null, 10), new Deposit(Bento, 5)], Loans = [new Loan(1, Clara, 3, 1, 1, Day)] }) is var t
             ? t with { Stock = Dry(t), People = Dying(t, Ana) } : s);
+        colony.StayWithFounder();
         var chest = colony.Chest;
         colony.RunUntil(() => colony.Bank is not { End: null }, 120);
         Assert.Equal(BankEnd.NoHeir, colony.Bank!.End);

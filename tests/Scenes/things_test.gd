@@ -49,6 +49,7 @@ func _run() -> void:
 		await _check_orders()
 		await _check_tools()
 		await _check_columns()
+		await _check_helping()
 
 	# O modo escolhido fica gravado nas preferências; os outros testes esperam o 2D.
 	await _tap(KEY_ESCAPE)
@@ -208,6 +209,32 @@ func _click_at(cell: Vector2i, height: float) -> void:
 		at = camera.unproject_position(Vector3(cell.x * CELL, height / 30.0, cell.y * CELL))
 	await _click(at)
 	await _frames(2)
+
+
+## Sem ordem, quem lidera ajuda sozinho, e o painel dele diz de quem foi a ideia.
+func _check_helping() -> void:
+	await _click(_center(_hud.find_child("Mood1", true, false)))
+	await _press_button(_main, "Ajudar o grupo")
+	_main.call("SetSpeed", 1)
+	var helped := false
+	for i in 40:
+		await _frames(5)
+		if await _founder_does_on_own():
+			helped = true
+			break
+	_check(helped, "o botão põe quem lidera para ajudar, e a lista diz que foi por conta própria")
+	await _press_button(_main, "Ficar aqui")
+	await _frames(30)
+	_check(await _founder_does("Ficando aqui"), "e o outro o deixa onde está, depois do passo que já dava")
+	_main.call("SetSpeed", 0)
+	await _tap(KEY_ESCAPE)
+	await _tap(KEY_ESCAPE)
+
+
+func _founder_does_on_own() -> bool:
+	await _frames(12)
+	var row: Node = _hud.find_child("Mood1", true, false).get_parent().get_parent()
+	return _words(row).any(func(text: String) -> bool: return text.contains("Por conta própria"))
 
 
 func _title() -> String:

@@ -1,14 +1,20 @@
 # Autonomia do fundador
 
-Direção do Ronan, de 2026-12-25. Ainda não está no jogo.
+Direção do Ronan, de 2026-12-25. No jogo desde a 0.27 (`Colony.Helping.cs`, testes em `HelpingTests`).
 
 **Decidido.** O fundador ou herdeiro continua sob controle direto, como em 2026-12-24, e a ordem do jogador vale acima de tudo. A novidade é que, depois de um tempo parado sem ordem, ele passa a ajudar por conta própria.
 
-## 1. Como é hoje
+## 1. Como é hoje (0.27)
 
-Ele só trabalha por ordem do jogador. Quando a ordem termina, fica parado onde está. À noite, sem ordem, vai dormir na própria barraca, se ela estiver pronta. Come e bebe sozinho, como os outros. O corte contínuo, no jogo desde a 0.25.1, está em `docs/FOUNDER_CONTINUOUS_GATHERING.md`.
+- **Espera:** parado de dia e sem ordem, ele conta 120 minutos de jogo, 20 segundos na velocidade normal, e passa a ajudar. O tempo não corre na pausa nem à noite. A lista mostra quanto falta.
+- **Ajuda:** de dez em dez minutos, enquanto está livre, escolhe pelas mesmas contas dos moradores: água, comida, madeira, pedra, peles, obras, consertos, fabricação e bichos. De hora em hora confere se outra coisa ficou mais útil. À noite dorme e, de manhã, continua.
+- **Ordem do jogador:** vale na hora, com a carga ainda nas mãos, e a espera recomeça quando ela termina.
+- **Botões no painel dele:** "Ficar aqui" o deixa parado até a próxima ordem, também nos dias seguintes; à noite ele dorme na barraca. "Ajudar o grupo" começa sem esperar.
+- **Motivo:** "Por conta própria: madeira abaixo da meta", ou "Esperando: não há trabalho útil agora", com a causa.
 
-## 2. O que muda
+Antes disso, ele só trabalhava por ordem do jogador. À noite, sem ordem, vai dormir na própria barraca, se ela estiver pronta. Come e bebe sozinho, como os outros. O corte contínuo, no jogo desde a 0.25.1, está em `docs/FOUNDER_CONTINUOUS_GATHERING.md`.
+
+## 2. Regras
 
 - **A ordem do jogador vem primeiro.** Ela interrompe na hora o que ele fazia por conta própria e nunca é trocada por escolha dele.
 - **Sem ordem há algum tempo,** ele procura algo útil: ajudar em uma obra, consertar, buscar o que falta. Só faz o que já existe no jogo e que alguém precisa.
@@ -18,7 +24,7 @@ Ele só trabalha por ordem do jogador. Quando a ordem termina, fica parado onde 
 
 ## 3. Quando começa a agir
 
-Só depois de um tempo parado sem ordem, para o jogador poder pensar. A duração fica para a implementação e se acerta jogando. Com a partida pausada, esse tempo não corre.
+Só depois de um tempo parado sem ordem, para o jogador poder pensar. A duração, 120 minutos de jogo, é escolha do Claude e se acerta jogando (`founder`, em `data/rules/survival.json`). Com a partida pausada, esse tempo não corre.
 
 "Ficar aqui" é uma ordem válida, para deixá-lo em um lugar de propósito. Na primeira missão e nas escolhas da partida, ele não decide pelo jogador: não escolhe o acampamento, não responde a dilemas, não caça os últimos de uma espécie, não abre negócio nem gasta moedas.
 

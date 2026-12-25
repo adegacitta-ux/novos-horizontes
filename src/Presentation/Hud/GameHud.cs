@@ -63,6 +63,7 @@ public partial class GameHud : Control
         CustomMinimumSize = new Vector2(560, 0),
     };
     private const ulong DialogGuardMsec = 700;
+    private const float PauseTop = 128;
     private ulong _dialogOpenedAt;
     private readonly PanelContainer _pausePanel = CreatePanel(0.9f);
     private readonly Label _pauseText = new() { Text = "Jogo pausado. Aperte Espaço ou clique em Normal para continuar." };
@@ -152,6 +153,10 @@ public partial class GameHud : Control
 
     /// <summary>Um botão do painel de uma construção ou de um objeto.</summary>
     public event Action<Thing, SheetCommand>? CommandChosen;
+
+    public event Action? StayChosen;
+
+    public event Action? HelpChosen;
 
     public event Action<int>? FollowToggled;
 
@@ -478,6 +483,9 @@ public partial class GameHud : Control
         _toastPanel.Visible = _toastLeft > 0 && !isToastWaiting;
 
         // Parado sem querer, o jogo parece travado: o aviso fica até o tempo voltar a correr.
+        // Um aviso de várias linhas empurra o da pausa para baixo.
+        var pauseTop = _toastPanel.Visible ? Math.Max(PauseTop, _toastPanel.GetRect().End.Y + 6) : PauseTop;
+        _pausePanel.Position = new Vector2(_pausePanel.Position.X, pauseTop);
         _pausePanel.Visible = speed == 0 && !IsBlocking && !colony.IsOver && !IsUnderPanel(_pausePanel);
         _pausePanel.Modulate = new Color(1, 1, 1, 0.8f + (0.2f * Mathf.Sin((float)_pulse * 3f)));
     }
@@ -992,6 +1000,8 @@ public partial class GameHud : Control
                 CommandChosen?.Invoke(thing, command);
             }
         };
+        _personPanel.StayChosen += () => StayChosen?.Invoke();
+        _personPanel.HelpChosen += () => HelpChosen?.Invoke();
         _personPanel.FollowToggled += id => FollowToggled?.Invoke(id);
         _personPanel.FindChosen += id => FindChosen?.Invoke(id);
         _personPanel.MarriageChosen += id => MarriageChosen?.Invoke(id);
@@ -1137,7 +1147,7 @@ public partial class GameHud : Control
         AddChild(_pausePanel);
         _pausePanel.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         _pausePanel.GrowHorizontal = GrowDirection.Both;
-        _pausePanel.OffsetTop = 128;
+        _pausePanel.OffsetTop = PauseTop;
         _pausePanel.MouseFilter = MouseFilterEnum.Ignore;
         _pausePanel.Visible = false;
     }
