@@ -6,6 +6,8 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-25 | O menu principal destaca Continuar em uma placa com ano, estação, dia, população e qual é o salvamento, lidos do arquivo. Todos os itens do menu, na abertura e na pausa, respondem ao teclado, e só um fica escolhido por vez: o mouse também leva o foco | Pedido do Ronan de refazer o menu. Os botões dos painéis da partida continuam sem foco, porque Espaço pausa |
+| 2026-12-25 | A coluna do menu encolhe quando a janela é baixa ou estreita, e a janela não fica menor que 960 por 540 | Nenhum botão sai da tela, e o texto continua legível |
 | 2026-12-25 | Os testes passam a ser incrementais: compilação, depois só o que a mudança pode afetar. A bateria completa e a simulação de 90 dias ficam para integrações e versões | Escolha do Ronan, para gastar menos uso sem perder qualidade. Regra em `docs/AI_CONTEXT.md`, "Como testar" |
 | 2026-12-25 | Quem está parado mostra a causa confirmada pela simulação e, quando há solução, o que fazer. Causa desconhecida não ganha um motivo inventado | Pedido do Ronan, em `docs/UI_UX.md`, seção 15.1. A causa sai das mesmas contas com que a pessoa escolhe o trabalho |
 | 2026-12-25 | No dia 2, o grupo decide o que fazer com os mantimentos: comer bem, gastando comida para trabalhar com menos cansaço, ou poupar, comendo pouco mais da metade e descansando pior por três dias | Escolha do Claude para a meta de uma decisão de peso até os 10 minutos. Nenhum lado é o certo, e os números estão em `firstWeek`, em `survival.json` |

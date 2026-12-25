@@ -72,7 +72,8 @@ public partial class TitleScreen : Control
         var height = Size.Y;
         var time = (float)_clock;
         var approach = 1f - Mathf.Pow(1f - (float)Mathf.Min(_clock / ApproachSeconds, 1), 2f);
-        var middle = Mathf.Max(Size.X * 0.5f, Size.X - (height * 0.62f));
+        // Em janelas quase quadradas a ilha sai um pouco pela direita, para o barco não ficar atrás do menu.
+        var middle = Mathf.Max(height * 0.74f, Size.X - (height * 0.62f));
         var sun = new Vector2((middle / height) - 0.17f, SunHeight - (0.012f * approach));
         _sky.SetShaderParameter("size", Size);
         _sky.SetShaderParameter("horizon", Horizon);

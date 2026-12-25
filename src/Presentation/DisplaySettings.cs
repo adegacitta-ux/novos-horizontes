@@ -8,6 +8,9 @@ public sealed class DisplaySettings
 {
     private const string Section = "tela";
 
+    /// <summary>Abaixo disto o texto ficaria pequeno demais para ler.</summary>
+    private static readonly Vector2I SmallestWindow = new(960, 540);
+
     private readonly Preferences _preferences;
     private readonly Window _window;
 
@@ -15,6 +18,7 @@ public sealed class DisplaySettings
     {
         _preferences = preferences;
         _window = window;
+        _window.MinSize = SmallestWindow;
         TextSize = Math.Clamp(preferences.Read(Section, "texto", 0).AsInt32(), 0, Scales.Length - 1);
         World = Math.Clamp(preferences.Read(Section, "mundo", 0).AsInt32(), 0, WorldNames.Length - 1);
         HasEdgePan = preferences.Read(Section, "borda", true).AsBool();

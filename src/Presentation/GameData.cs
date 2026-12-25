@@ -6,6 +6,7 @@ using NovosHorizontes.Domain.Rules;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
 using NovosHorizontes.Infrastructure;
+using NovosHorizontes.Presentation.Title;
 using FileAccess = Godot.FileAccess;
 
 namespace NovosHorizontes.Presentation;
@@ -55,9 +56,22 @@ public sealed class GameData
         }
 
         var day = new GameTime(game.Minute).Day;
-        var living = game.People.Count(p => p.DeathCause is null && p.DiedAt is null);
+        var living = LivingIn(game);
         return $"{Texts.Date(_rules, day)}, " +
             $"{living} {(living == 1 ? "pessoa" : "pessoas")} ({when})";
+    }
+
+    /// <summary>Os dados da partida para a tela de abertura; nulo se ela não abriria.</summary>
+    public SaveSummary? Summarize(SaveInfo save)
+    {
+        if (save.Game is not { } game || game.ScenarioId != _scenario.Id)
+        {
+            return null;
+        }
+
+        var day = new GameTime(game.Minute).Day;
+        var place = save.IsAuto ? "Salvamento automático" : $"Espaço {SaveStore.Slots.ToList().IndexOf(save.Name) + 1}";
+        return new SaveSummary(_rules.YearOf(day), Texts.Name(_rules.SeasonOf(day)), day, LivingIn(game), place, save.SavedAt);
     }
 
     public Colony Load(string name)
@@ -70,6 +84,8 @@ public sealed class GameData
 
         return Colony.FromSnapshot(_rules, Map, snapshot, _scenario);
     }
+
+    private static int LivingIn(ColonySnapshot game) => game.People.Count(p => p.DeathCause is null && p.DiedAt is null);
 
     private static string ReadText(string path)
     {

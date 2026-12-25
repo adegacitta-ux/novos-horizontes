@@ -27,7 +27,7 @@ Requisitos: [Godot 4.8 .NET](https://godotengine.org/download) e [SDK do .NET 10
 
 1. Abra a pasta do repositório no Godot e pressione F5.
 2. Para rodar os testes de domínio: `dotnet test`.
-3. Para rodar os testes de cena: `godot --path . -s tests/Scenes/map_and_camera_test.gd`.
+3. Para rodar os testes de cena: `godot --path . -s tests/Scenes/map_and_camera_test.gd`. O menu principal tem o seu em `tests/Scenes/title_menu_test.gd`.
 4. Para gerar a versão Windows: instale os modelos de exportação do Godot, crie a pasta `build/windows` e rode `godot --headless --export-release Windows`.
 
 ### Controles
