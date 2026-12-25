@@ -25,9 +25,6 @@ public partial class Stage3D : Node3D
     private int _trails = -1;
     private Color _cursorColor = Colors.White;
 
-    /// <summary>Se o jogador está escolhendo um lugar no chão; aí árvores e paredes não atrapalham o clique.</summary>
-    public bool IsPlacing { get; set; }
-
     public OrbitCamera Camera { get; } = new();
 
     private Ground3D Ground => _island.Ground;
@@ -54,7 +51,7 @@ public partial class Stage3D : Node3D
         Camera.Current = isOn;
         _view.Is3D = isOn;
         _view.Projection = isOn ? OnScreen : null;
-        _world.Picker = isOn ? CellAt : null;
+        _world.Picker = isOn ? PickAt : null;
     }
 
     /// <summary>0: computador simples; 1: médio; 2: tudo ligado.</summary>
@@ -108,7 +105,8 @@ public partial class Stage3D : Node3D
         _colony.Refresh(night, delta);
         _rain.Refresh(isSnowing, _view, Ground, Camera, overcast, night);
         _gulls.Refresh(_view.Arrival is null ? Ground.At(_shown.Camp) : Camera.Focus, (float)_view.Clock, 1f - Mathf.Max(night, overcast));
-        _island.ShowCursor(_world.IsCursorEnabled ? _world.CellUnderMouse() : null, _cursorColor);
+        _island.ShowCursor(_world.IsCursorEnabled ? _world.PickUnderMouse()?.Cell : null, _cursorColor);
+        _island.ShowSelection(_view.SelectionMark, ColonyView.SelectionColor);
         _signs.Show(_colony.Signs, Camera);
     }
 
@@ -131,8 +129,8 @@ public partial class Stage3D : Node3D
 
     public void SetGhost(BuildingKind? kind, GridPosition cell, bool isAllowed) => _colony.SetGhost(kind, cell, isAllowed);
 
-    /// <summary>A célula em um ponto da tela, ou nulo fora do mapa.</summary>
-    public GridPosition? CellAt(Vector2 screen)
+    /// <summary>O que está em um ponto da tela, ou nulo fora do mapa.</summary>
+    public Pick? PickAt(Vector2 screen)
     {
         if (_shown is null)
         {
@@ -141,9 +139,9 @@ public partial class Stage3D : Node3D
 
         var (from, way) = (Camera.ProjectRayOrigin(screen), Camera.ProjectRayNormal(screen));
         var ground = Ground.Hit(from, way);
-        if (!IsPlacing && _colony.Hit(from, way) is { } thing && (ground is not { } floor || thing.Far < from.DistanceTo(floor)))
+        if (_colony.Hit(from, way, _world.IsPickable) is { } thing && (ground is not { } floor || thing.Far < from.DistanceTo(floor)))
         {
-            return thing.Cell;
+            return thing.Pick;
         }
 
         if (ground is not { } at)
@@ -152,7 +150,7 @@ public partial class Stage3D : Node3D
         }
 
         var cell = new GridPosition(Mathf.RoundToInt(at.X / Ground3D.Cell), Mathf.RoundToInt(at.Z / Ground3D.Cell));
-        return _shown.Map.Contains(cell) ? cell : null;
+        return _shown.Map.Contains(cell) ? new Pick(cell) : null;
     }
 
     private Vector2? OnScreen(Vector2 plane, float height)

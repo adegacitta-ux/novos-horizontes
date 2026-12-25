@@ -33,11 +33,14 @@ public partial class ToolPanel : VBoxContainer
         AddChild(grid);
     }
 
+    /// <summary>Se a linha de cima conta o que está sendo feito; o painel da bancada já conta.</summary>
+    public bool ShowsQueue { get; init; } = true;
+
     public event Action<ToolKind>? CraftChosen;
 
     public void Refresh(Colony colony)
     {
-        _status.Text = colony.CraftJobs.Count == 0
+        _status.Text = colony.CraftJobs.Count == 0 || !ShowsQueue
             ? "Clique em uma ferramenta para fabricar"
             : "Fabricando: " + string.Join(", ", colony.CraftJobs.Select(
                 j => $"{Texts.Name(j.Kind).ToLowerInvariant()} {100 * j.WorkDone / colony.Rules.Tools[j.Kind].WorkMinutes}%"));

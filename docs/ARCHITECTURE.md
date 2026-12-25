@@ -155,6 +155,12 @@ novos-horizontes/
   README.md
 ```
 
+## Clique, seleção e painéis
+- `WorldView.PickAtScreen` diz o que está em um ponto da tela, para o clique e para o cursor: um `Pick`, com a célula e a coisa (`Thing`: pessoa, bicho, construção, fonte, fogueira ou barco). No 2D quem responde é o desenho (`ColonyView.Picking.cs`, que anota de quem é cada figura desenhada); no 3D, o volume (`Colony3D.Hit`). Com uma ferramenta na mão, `IsPickable` deixa passar só o chão ou, para demolir, as construções.
+- `Main.ClickThing` decide entre dar a ordem e abrir o painel. `GameHud.Selected` guarda a única coisa escolhida; o painel sai dela, e abrir um fecha o outro. A coluna da direita encolhe e rola para não ficar por baixo do painel.
+- `Texts.Describe(Thing, Colony)` monta a ficha (`Sheet`) só com o que a simulação sabe, e `ThingPanel` mostra a de qualquer construção ou objeto. Uma construção nova precisa só da sua ficha. Moradores e a roda têm painel próprio.
+- `tests/Scenes/things_test.gd` clica em cada um deles, nos dois mundos, em cima da partida pronta `tests/Scenes/village.json`.
+
 ## Mundo em 3D
 Fica em `src/Presentation/World3D` e só é montado quando o jogador o liga.
 

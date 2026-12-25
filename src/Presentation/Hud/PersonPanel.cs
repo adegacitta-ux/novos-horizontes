@@ -26,10 +26,12 @@ public partial class PersonPanel : VBoxContainer
         TextureFilter = TextureFilterEnum.LinearWithMipmaps,
     };
     private readonly Label _title = new();
+    private readonly Label _activity = new();
     private readonly Label _effect = new();
     private readonly VBoxContainer _causes = new();
     private readonly VBoxContainer _causesColumn;
     private readonly VBoxContainer _pastColumn;
+    private readonly VBoxContainer _middle = new();
     private readonly Label _past = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(250, 0) };
     private readonly VBoxContainer _bonds = new();
     private readonly Label _skills = new();
@@ -59,6 +61,7 @@ public partial class PersonPanel : VBoxContainer
         names.AddThemeConstantOverride("separation", 0);
         _title.AddThemeFontSizeOverride("font_size", 15);
         names.AddChild(_title);
+        names.AddChild(Small(_activity));
         names.AddChild(Small(_effect));
         names.AddChild(Small(_life));
         names.AddChild(Small(_trade));
@@ -94,7 +97,7 @@ public partial class PersonPanel : VBoxContainer
         columns.AddChild(_pastColumn);
         _causesColumn = Column("O que pesa no humor", _causes, 250);
         columns.AddChild(_causesColumn);
-        var middle = new VBoxContainer();
+        var middle = _middle;
         middle.AddThemeConstantOverride("separation", 8);
         middle.AddChild(Column("Relações", _bonds, 0));
         middle.AddChild(Column("Família", _family, 0));
@@ -131,6 +134,7 @@ public partial class PersonPanel : VBoxContainer
         }
 
         _title.Text = $"{person.Name}, {Texts.Age(colony, person)}";
+        _activity.Text = Texts.Activity(colony, person).Split('\n')[0];
         RefreshFamily(colony, person);
         _trade.Visible = person.Trade is not null;
         _trade.Text = Texts.TradeNote(colony, person);
@@ -142,9 +146,14 @@ public partial class PersonPanel : VBoxContainer
         var mood = colony.MoodOf(person);
         _face.Texture = Sprites.Icon(mood);
         _effect.Text = person.IsVisitor ? Texts.VisitorMind(colony, person)
-            : person.IsFounder ? "Quem decide o seu humor é você. As suas amizades contam."
+            : !colony.IsMoodKnown ? "" : person.IsFounder ? "Quem decide o seu humor é você. As suas amizades contam."
             : colony.HasMood(person) ? Texts.Describe(mood, colony.Rules.Mood.WorkPercent[mood]) : "";
+        _effect.Visible = _effect.Text != "";
         _skills.Text = Texts.Skills(colony, person);
+
+        // Antes de o grupo se conhecer, só se sabe quem é a pessoa e o que ela faz agora.
+        var isKnown = colony.IsMoodKnown || colony.IsStoryKnown(person);
+        _middle.Visible = isKnown;
         _past.Text = Texts.PastNote(colony, person);
         _pastColumn.Visible = _past.Text != "";
 
@@ -158,7 +167,7 @@ public partial class PersonPanel : VBoxContainer
         var family = Texts.Family(colony, person);
         _family.GetParent<Control>().Visible = family.Count > 0;
         var memories = person.IsVisitor ? [] : colony.MemoriesOf(person);
-        _memories.GetParent<Control>().Visible = !person.IsVisitor;
+        _memories.GetParent<Control>().Visible = !person.IsVisitor && isKnown;
 
         // Só refaz as listas quando algo que se vê mudou.
         var shown = $"{person.Id}:{string.Join(",", family)}:{string.Join(",", factors.Select(f => $"{f.Text}{f.Harm / 100}"))}:{string.Join(",", bonds.Select(b => $"{b.FirstId}{b.SecondId}{b.Kind}"))}:{string.Join(",", memories.Select(m => m.Entry.Id))}";

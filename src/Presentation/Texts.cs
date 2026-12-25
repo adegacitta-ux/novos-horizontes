@@ -33,6 +33,7 @@ public static partial class Texts
     public const string Controls =
         "WASD ou setas: andar com o fundador\n" +
         "Clique esquerdo: ir, coletar, construir, entrar na barraca\n" +
+        "Clique esquerdo em uma pessoa ou construção pronta: ver de perto\n" +
         "Clique direito: largar a construção escolhida\n" +
         "Roda do mouse: aproximar e afastar\n" +
         "Mouse na borda da tela, ou botão do meio arrastado: andar com a câmera\n" +
@@ -40,7 +41,7 @@ public static partial class Texts
         "Espaço: pausar. Teclas 1, 2 e 3: velocidade\n" +
         "F5: salvar. F9: carregar\n" +
         "F11: tela cheia. M: silenciar\n" +
-        "Esc: menu";
+        "Esc: fechar o painel, tirar o destaque ou abrir o menu";
 
     public static string Name(TerrainType terrain) => terrain switch
     {
@@ -1194,7 +1195,7 @@ public static partial class Texts
             "Abra o botão Ferramentas, embaixo, e escolha Machado. Com ele a madeira rende o dobro."),
         ObjectiveKind.FinishCraft => (
             $"Termine a ferramenta: {Percent(objective)}%",
-            "Clique no lugar da fabricação para o fundador trabalhar nela. No fim do dia, o grupo ajuda."),
+            "Clique no lugar da fabricação e, na bancada, em Trabalhar na peça. No fim do dia, o grupo ajuda."),
         ObjectiveKind.StoneForWorkbench => (
             $"Junte pedra para a bancada: {objective.Progress} de {objective.Target}",
             "Na bancada o grupo faz ferramentas melhores, como a vara de pesca. Clique em uma pedra, ou escolha a " +
@@ -1360,14 +1361,7 @@ public static partial class Texts
     {
         if (colony.AnimalAt(cell) is { } animal)
         {
-            if (colony.PenFor(animal.Kind) is not null)
-            {
-                return $"{Name(animal.Kind)}{(animal.Kind == AnimalKind.Hen ? " solta" : " solto")}: clique para pegar";
-            }
-
-            return colony.IsPlentiful(animal.Kind) || animal.Kind == AnimalKind.Wolf
-                ? Name(animal.Kind)
-                : colony.WildCountOf(animal.Kind) == 1 ? $"{Name(animal.Kind)}: o último da ilha" : $"{Name(animal.Kind)}: um dos dois últimos da ilha";
+            return AnimalText(colony, animal);
         }
 
         if (cell == colony.Camp && colony.Mission != MissionStage.Landing)
@@ -1407,6 +1401,11 @@ public static partial class Texts
         return colony.IsPaved(cell) ? "Trilha calçada: anda-se mais depressa" : Name(colony.Map.GetTerrain(cell));
     }
 
+    private static string AnimalText(Colony colony, Animal animal) =>
+        colony.PenFor(animal.Kind) is not null ? $"{Name(animal.Kind)}{(animal.Kind == AnimalKind.Hen ? " solta" : " solto")}: clique para pegar"
+        : colony.IsPlentiful(animal.Kind) || animal.Kind == AnimalKind.Wolf ? Name(animal.Kind)
+        : colony.WildCountOf(animal.Kind) == 1 ? $"{Name(animal.Kind)}: o último da ilha" : $"{Name(animal.Kind)}: um dos dois últimos da ilha";
+
     /// <summary>O que os donos já fizeram pela barraca.</summary>
     private static string Comforts(Building building) => building.Comfort switch
     {
@@ -1422,14 +1421,14 @@ public static partial class Texts
         var animals = colony.AnimalsIn(pen).ToList();
         if (animals.Count == 0)
         {
-            return $"{Name(pen.Kind)} vazio: clique para o fundador pegar um bicho vivo";
+            return $"{Name(pen.Kind)} vazio: clique para ver e para pegar um bicho vivo";
         }
 
         var young = animals.Count(colony.IsYoung);
         return $"{Name(pen.Kind)}: {animals.Count} de {colony.Rules.Livestock[animals[0].Kind].Capacity}" +
             (young > 0 ? $", com {young} {(young == 1 ? "filhote" : "filhotes")}" : "") +
             $". Comem {colony.FeedFor(pen)} por dia. " +
-            (colony.IsTended(pen) ? "Já tratados hoje" : "Clique para tratar deles") +
+            (colony.IsTended(pen) ? "Já tratados hoje" : "Clique para ver e tratar deles") +
             (colony.IsLitAtNight(pen.Position) ? "" : ". Fora da luz: os lobos alcançam. Uma tocha por perto resolve");
     }
 

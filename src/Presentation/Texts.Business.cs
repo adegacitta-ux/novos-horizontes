@@ -122,11 +122,11 @@ public static partial class Texts
     {
         if (colony.BusinessIn(workshop) is not { } business)
         {
-            return "Oficina vazia" + (colony.FounderBusiness is null ? $": clique para abrir o seu negócio com {Coins(colony.Rules.Businesses.OpenCoins)}" : ": outra casa pode ocupá-la");
+            return "Oficina vazia" + (colony.FounderBusiness is null ? $": clique para ver e abrir o seu negócio com {Coins(colony.Rules.Businesses.OpenCoins)}" : ": outra casa pode ocupá-la");
         }
 
         var canWork = IsOurs(business, colony) && colony.Founder.Cargo is { Hides: 0 } cargo && cargo.Resource == business.Good;
-        return $"{Name(business, colony)}. {Reason(business, colony)}" + (canWork ? " Clique para preparar o que você leva" : "");
+        return $"{Name(business, colony)}. {Reason(business, colony)}" + (canWork ? " Clique para ver e preparar o que você leva" : "");
     }
 
     private static string DescribeBusiness(Colony colony, GameEvent happened)

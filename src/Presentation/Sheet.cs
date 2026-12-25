@@ -1,0 +1,28 @@
+using System.Collections.Generic;
+using NovosHorizontes.Domain.Survival;
+
+namespace NovosHorizontes.Presentation;
+
+/// <summary>O que um botão do painel manda fazer. Cada um leva a um comando que o jogo já tem.</summary>
+public enum SheetCommand
+{
+    /// <summary>O que a construção oferece ao fundador: entrar, trabalhar, vender, abrir o negócio, consertar.</summary>
+    Use,
+    Tend,
+    Store,
+    LightFire,
+    Craft,
+    GoThere,
+    ShowStock,
+    ShowCoins,
+    ShowBusinesses,
+}
+
+/// <summary>Um botão do painel; com um problema, aparece apagado e diz por quê.</summary>
+public sealed record SheetAction(SheetCommand Command, string Text, string? Problem = null);
+
+/// <summary>Uma linha do painel: o que é, quanto é e, se couber, uma barra de 0 a 1 e o desenho do recurso.</summary>
+public sealed record SheetLine(string Text, string Value = "", float? Fill = null, ResourceKind? Resource = null, bool IsBad = false);
+
+/// <summary>O que se sabe de uma construção ou de um objeto, lido da simulação e pronto para mostrar.</summary>
+public sealed record Sheet(string Title, string State, IReadOnlyList<SheetLine> Lines, IReadOnlyList<SheetAction> Actions, bool HasTools = false);
