@@ -6,6 +6,8 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-25 | Cada pessoa envelhece um ano por ano completo do calendário, de 12 dias, e não mais um ano por estação. Substitui a decisão de 2026-12-24. Ainda não está no jogo | Escolha do Ronan: coerência entre calendário, envelhecimento e gerações. O ritmo das gerações, se precisar de ajuste, será uma decisão de balanceamento separada. Detalhes em `docs/LIFE_CYCLE_AND_FAMILIES.md` |
+| 2026-12-25 | Javalis não formam casais fixos. Sexo, idade e quem resta passam a decidir se há filhotes; a recuperação não é garantida, e a espécie não reaparece sozinha. Primeiro muda o texto do aviso; a regra vem depois | Escolha do Ronan, ao ver o aviso dos dois últimos javalis. Detalhes em `docs/ISLAND_ECOSYSTEM.md`, seção 3.5 |
 | 2026-12-25 | A data mostra o ano, como em "Ano 2, primavera, dia 13", no alto da tela, na crônica, nas lembranças e nas partidas salvas. Ao passar o mouse, a data explica que o ano tem 12 dias e que cada pessoa faz aniversário a cada estação | Aprovado pelo Ronan, que perguntou onde ver o ano. Sem a explicação, quatro aniversários por ano pareceriam erro |
 | 2026-12-25 | Tochas a partir do dia 18, junto com o galinheiro, e não mais do dia 22 | Aprovado pelo Ronan. Quem fazia o galinheiro longe da fogueira passava quatro noites sem defesa |
 | 2026-12-25 | A partida começa pela primeira missão, "Um lugar para chamar de abrigo": conhecer o entorno, escolher o acampamento, juntar madeira, montar a primeira barraca com todos, acender a fogueira, fazer a primeira ferramenta e abrigar cada um. A fogueira deixa de vir pronta | Pedido do Ronan: montar a primeira barraca é o primeiro objetivo, com os habitantes carregando materiais, preparando o terreno e montando o abrigo à vista. O dia 1 segue `docs/OPENING_EXPERIENCE.md` |
@@ -182,5 +184,3 @@ Aprovadas com o plano em 2026-12-24 como ponto de partida, a confirmar jogando.
 | Primeiras pesquisas | Pagas pela comunidade, antes de haver governo | Marco 4 |
 | Intervalo do jornal | Uma edição por estação. O Observatório sugere edição semanal ou mensal, mas o ano do jogo tem 12 dias, sem semanas nem meses | Marco 3 |
 | PC de referência | O PC do Ronan | Fechamento do Marco 0 |
-
-| 2026-12-25 | A reprodução de javalis não deve ser descrita como dependente de um casal monogâmico. Decisões de caça devem considerar sexo, maturidade e composição populacional quando conhecidos; recuperação não é garantida e não há reposição automática | Concordância do Ronan após avaliar o evento que informa restarem dois javalis; detalhes em docs/WILD_BOAR_POPULATION_AND_HUNTING.md |
