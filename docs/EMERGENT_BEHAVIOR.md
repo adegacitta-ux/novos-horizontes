@@ -239,3 +239,34 @@ Avistar um bicho não vira missão nem janela. Descobertas, fugas, ataques e fil
 - Acolher ou recusar muda o estado da partida, e a pessoa mantém identidade e laços depois disso.
 - O efeito continua depois de salvar e carregar, e a mesma semente dá o mesmo resultado.
 - A crônica conta só o que aconteceu.
+
+### 10.7 Conflitos: causa, escolha e memória
+Furto, disputa por recursos e quebra de acordo nascem do estado da simulação. A janela é só um momento de algo que continua.
+
+**Hoje.** O único conflito desse tipo é o furto de comida, a partir do dia 25. Só furta quem está tenso e desconfiado, e o jogo diz o que mais pesa no humor da pessoa. Saem 12 de comida do estoque, e o jogador pode punir, perdoar ou abrir o estoque, que custa 2 de comida por pessoa. Além do efeito em quem furtou, a escolha muda a confiança de todos os outros na mesma medida.
+
+**Direção:**
+- Dizer o que sumiu, quanto e quem foi afetado. A quantidade na janela, no estoque e na crônica é a mesma, cobrada uma vez só.
+- Explicar o que contribuiu quando a simulação souber, como fome, escassez, regra de divisão, confiança ou histórico. Separar o que foi visto do que é suposição, sem inventar intenção.
+- Tratar de modo diferente erro, necessidade e quebra de regra, quando houver dados para isso.
+- Cada morador reage conforme a relação com quem furtou, o que viveu e o que sabe, no lugar de um efeito igual para todos.
+- Repetir, reparar o dano e recuperar a confiança dependem do que acontece depois, e não só de um prazo.
+- Regras da comunidade e justiça vêm com o governo, mais adiante.
+
+### 10.8 Promessas
+Uma promessa é um compromisso com alguém, e não só uma escolha de diálogo.
+
+**Hoje.** A partir do dia 23, um morador pede algo que falta de verdade, uma promessa de cada vez e com prazo. O jogo guarda quem pediu, o quê, até quando e o resultado: pedida, em aberto, cumprida, quebrada ou recusada. Tudo continua depois de salvar. Cumprir ou quebrar muda a confiança de todo o grupo, com peso maior em quem pediu.
+
+**Direção:**
+- O efeito vem primeiro para quem pediu e para quem prometeu. Outra pessoa só reage se tinha interesse, esperava aquilo, participou ou ficou sabendo. Isso substitui a mudança igual para todos.
+- O tamanho da reação depende da importância do pedido, da relação e das promessas anteriores.
+- Cancelar ou combinar outro prazo pode existir mais tarde, com regra própria. Nada é dado como quebrado antes do prazo.
+- Uma festa prometida pode aproximar quem participou, deixar lembranças ou gerar atritos, conforme quem esteve lá e o que houve.
+- O jogo mostra quem espera o quê e até quando, sem interromper à toa. A crônica registra a promessa, o resultado e o que veio depois, e não cada conferência de prazo.
+
+### 10.9 Pronto quando, em conflitos e promessas
+- A causa e os números da janela batem com a simulação.
+- Só reage quem tem motivo que o jogo consegue explicar.
+- Prazo, resultado e efeitos continuam depois de salvar e carregar, e a mesma semente dá o mesmo resultado.
+- Tudo amplia os sistemas atuais de promessas, confiança, relações e crônica, sem um segundo sistema.

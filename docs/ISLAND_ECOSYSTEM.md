@@ -16,10 +16,10 @@ A ilha deve funcionar como um ecossistema, e não como um cenário com bichos so
 
 ### 1.2 Coelhos e javalis
 - Passeiam pela mata, cada um perto da sua toca, e correm para longe quando a caça falha. O javali que escapa fere o caçador.
-- Enquanto houver um casal, podem ter filhotes ao amanhecer, fora do inverno, até o limite de cada espécie. A comida e o espaço ainda não contam.
+- Enquanto houver ao menos dois da espécie, podem ter filhotes ao amanhecer, fora do inverno, até o limite de cada uma. O jogo não registra sexo nem idade dos bichos soltos, e a comida e o espaço ainda não contam.
 - A caça é liberada no dia 4. O coelho pede faca ou lança; o javali, lança.
 - Os moradores sozinhos poupam o último casal. Quando a espécie fica rara, o jogo avisa.
-- Quando restam dois ou menos, o jogo pergunta antes de o fundador caçar ou pegar um deles e diz o que se perde. A escolha é do jogador: nada é proibido.
+- Quando restam dois ou menos, o jogo pergunta antes de o fundador caçar ou pegar um deles e diz o que se perde. A escolha é do jogador: nada é proibido. O aviso fala em "casal" e diz que os dois "voltam a se multiplicar", o que precisa mudar (seção 3.5).
 
 ### 1.3 Galinhas e porcos
 - As galinhas soltas aparecem no dia 18, e o chiqueiro é liberado no dia 21.
@@ -66,6 +66,19 @@ Alguns lobos vivem sozinhos e outros em grupo, como escolheu o Ronan.
 - Os bichos evitam lugares movimentados, e a caça demais em um lugar os afasta.
 - Quando houver plantações, coelhos e javalis podem comer delas. O dano só acontece se o animal comer de fato, e cercas ou boa localização o evitam.
 - Cães de guarda e moradores experientes em rastros são ideias para depois.
+
+### 3.5 Javalis: importa quem resta
+Javalis não formam casais fixos: um macho pode cruzar com mais de uma fêmea. O que decide o futuro do grupo é quem sobrou, e não só quantos.
+
+**Primeiro passo, só no texto do aviso.** Com dois javalis, não dizer "sem um casal" nem prometer que eles voltam a se multiplicar. Dizer que restam dois, que tirar um acaba com a chance de filhotes na ilha e que deixá-los em paz permite a recuperação, sem garantia.
+
+**Depois, com regra própria:**
+- Cada javali tem sexo e fase da vida, ou a população guarda ao menos essas contagens.
+- Ter filhotes pede macho e fêmea adultos e em boa condição, e mesmo assim não é certo. Alimento, espaço e estação pesam.
+- Caçar tira um animal de verdade, e o efeito depende de qual foi.
+- A pergunta antes da caça mostra o que se sabe: quantos restam, quais são e o que é incerto.
+- Espécie que acaba não reaparece sozinha. Só volta se houver de onde vir.
+- Idades, ninhadas e épocas só entram com fontes registradas, conforme a seção 10.
 
 ## 4. Da mata à criação
 
