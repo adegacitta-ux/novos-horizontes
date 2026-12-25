@@ -159,7 +159,9 @@ Recursos renováveis e não renováveis, água, fertilidade, biodiversidade, cli
 O clima e o ciclo de dia e noite afetam a sobrevivência. O grupo precisa se proteger da chuva e do inverno. As estações mudam a oferta: em algumas há poucas frutas e menos peixes. À noite, animais podem ameaçar o grupo no início da partida. Com a sociedade formada eles já não atacam, mas a cidade precisa pensar em como controlar as ameaças. Em uma fase avançada, ligada à pesquisa, isso pode incluir veterinários, zoológicos e redirecionamento dos animais.
 
 #### Mudança de estação aos poucos
-**Como é hoje.** A estação muda à meia-noite, a cada três dias. O chão fica branco em cerca de 5 segundos, e as árvores trocam de aparência de uma vez. Toda chuva do inverno é neve. A água não congela, e o jogo não calcula temperatura: cada estação tem um peso próprio para o frio.
+**Como é hoje (0.24).** A estação muda à meia-noite, a cada três dias, mas a paisagem acompanha aos poucos. A simulação calcula a temperatura, com a madrugada mais fria que a tarde, dias diferentes entre si e um esfriamento quando chove. No inverno ela vai de cerca de -6 a 12 °C. A neve só cai com 1,5 °C ou menos, junta-se em manchas até cobrir o chão e derrete quando esquenta; no resto do inverno, chove. Em 240 invernos calculados, 3 em cada 4 tiveram neve, e pouco mais da metade chegou a ficar bem coberta. Cada árvore muda de cor ou perde as folhas no seu próprio tempo, em até um dia e meio.
+
+O frio que as pessoas sentem ainda vem do peso de cada estação, e não da temperatura. A água não congela, e não há geada nem frente fria avisada.
 
 **Como deve ser.**
 - A temperatura muda aos poucos, ao longo dos dias, com noites mais frias que os dias.
@@ -169,7 +171,7 @@ O clima e o ciclo de dia e noite afetam a sobrevivência. O grupo precisa se pro
 - Mudanças bruscas são raras e têm causa, como uma frente fria avisada antes.
 - O estado do tempo é um só, na simulação, e o 2D e o 3D mostram o mesmo.
 
-**Etapas.** (1) A simulação passa a ter temperatura e neve acumulada, calculadas da semente, da estação e da hora. (2) Chão, árvores e som seguem esses valores. (3) A temperatura aparece na tela. A dificuldade do inverno não muda sem novas simulações, e partidas salvas continuam abrindo.
+**Etapas.** Feitas na 0.24: (1) a simulação tem temperatura e neve acumulada, calculadas da semente, da estação e da hora; (2) chão, árvores e som seguem esses valores; (3) a temperatura aparece na tela. Faltam a geada, o gelo, a frente fria avisada e o frio das pessoas ligado à temperatura. A dificuldade do inverno não muda sem novas simulações, e partidas salvas continuam abrindo.
 
 #### Temperatura na tela
 A temperatura atual, em °C, fica sempre visível durante a partida, com uma seta para subindo, caindo ou estável. O número vem da simulação; a tela não o inventa nem o calcula. Alertas de geada, frio intenso ou neve só aparecem quando o risco é real, e uma previsão é sempre apresentada como estimativa.

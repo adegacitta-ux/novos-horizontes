@@ -80,7 +80,10 @@ void fragment() {
 	rough = mix(rough, 0.6, wet);
 	color = mix(color, vec3(0.10, 0.17, 0.16), smoothstep(-0.05, -1.4, place.y));
 
-	float cover_snow = snow * smoothstep(0.62, 0.86, up + (medium - 0.5) * 0.3 - walked * 0.16) * smoothstep(0.02, 0.16, place.y);
+	// Junta-se em manchas, que crescem até cobrir tudo, e derrete do mesmo jeito.
+	float gathered = smoothstep(1.0 - snow, 1.35 - snow, medium * 0.6 + fine * 0.4 + 0.25) * min(snow * 8.0, 1.0);
+	gathered = mix(gathered, 1.0, smoothstep(0.75, 1.0, snow));
+	float cover_snow = gathered * smoothstep(0.62, 0.86, up + (medium - 0.5) * 0.3 - walked * 0.16) * smoothstep(0.02, 0.16, place.y);
 	color = mix(color, vec3(0.55, 0.59, 0.66) * mix(0.9, 1.05, fine), cover_snow * 0.96);
 	ALBEDO = color;
 	NORMAL_MAP = n;

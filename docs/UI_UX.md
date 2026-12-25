@@ -167,7 +167,7 @@ Os painéis não devem inventar valores nem sugerir causas que o domínio não c
 A densidade deve evoluir junto com a complexidade real da partida:
 
 ### Início — sobrevivência
-Priorizar população, água, comida, madeira, abrigo, ferramentas, clima, alertas e próximos passos. Quando a simulação calcular temperatura, ela fica sempre visível em °C, com a tendência, conforme `docs/GDD.md`, seção 10. Evitar mostrar categorias de economia avançada, governo ou ciência antes de existirem.
+Priorizar população, água, comida, madeira, abrigo, ferramentas, clima, alertas e próximos passos. A temperatura fica sempre visível em °C, com a tendência, ao lado do relógio, desde a 0.24, conforme `docs/GDD.md`, seção 10. Evitar mostrar categorias de economia avançada, governo ou ciência antes de existirem.
 
 ### Assentamento
 Introduzir prioridades de trabalho, humor, relações, estoques, construções e informações comunitárias conforme os sistemas entram em jogo.
