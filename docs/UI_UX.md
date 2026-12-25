@@ -342,3 +342,43 @@ A lista de moradores destaca necessidade urgente, tarefa travada e acontecimento
 - Todo morador parado durante o dia mostra uma causa verdadeira, conferida por teste para cada caso da tabela.
 - O jogador sabe o que mudar para a pessoa voltar a trabalhar, ou entende que ela está descansando.
 - Tudo funciona no 2D e no 3D.
+
+
+## 16. Hierarquia de painéis e sobreposição
+A interface deve manter o mundo como foco principal. Informação disponível não significa informação permanentemente aberta: painéis secundários ficam acessíveis sob demanda e não competem continuamente com a simulação.
+
+### 16.1 Camadas
+1. **HUD permanente e compacto:** calendário, hora, clima, recursos essenciais, pausa/velocidade e acesso ao menu. Deve ocupar a menor área razoável e não cobrir informação crítica do mundo.
+2. **Painéis de navegação recolhíveis:** moradores, próximo passo, situação, acontecimentos, prioridades, estoque, crônica e ferramentas. O jogador abre e fecha cada categoria; não abrir painéis adicionais automaticamente como efeito colateral.
+3. **Contexto de seleção:** perfil de morador, construção, animal ou local selecionado. Abrir um contexto substitui o contexto anterior, sem pausar a simulação.
+4. **Diálogos e decisões transitórias:** dilemas, confirmações e escolhas que exigem resposta. Ficam na camada superior e recebem foco visual; painéis atrás são recolhidos, ocultados ou desativados visualmente, sem perder seu estado.
+
+### 16.2 Regras de convivência
+- Evitar manter simultaneamente abertas várias colunas largas. O jogador escolhe quais painéis laterais ficam expandidos; por padrão, mostrar apenas o essencial e recolher conteúdo secundário.
+- Painéis podem ser minimizados e reabertos sem perder seleção, filtros, rolagem ou contexto enquanto a sessão permitir.
+- Abrir um painel não abre outro automaticamente. Exceção: uma ação contextual pode levar diretamente ao painel necessário, de forma explícita.
+- Um dilema ou diálogo modal não deve deixar textos, botões ou controles de painéis inferiores visualmente competindo com a decisão. O conteúdo de fundo pode ser escurecido, mas não deve ficar legível por cima do diálogo.
+- Não empilhar janelas modais. Se uma decisão já estiver aberta, novas notificações aguardam ou entram numa fila não modal, salvo urgência definida pelo domínio.
+- Fechar/minimizar um painel não apaga dados, não cancela promessas, ordens ou decisões já registradas e não altera a simulação.
+- Alertas permanecem acessíveis no painel de acontecimentos; apenas os urgentes recebem destaque persistente. Não transformar toda atualização em pop-up.
+- A interface não deve cobrir o objeto selecionado nem controles críticos. Em resoluções menores, painéis viram gavetas/abas ou ocupam uma única coluna, em vez de se sobreporem.
+- Preferências de painéis abertos/recolhidos podem ser lembradas entre sessões, mas nunca devem ser requisito para acessar informação.
+- As regras são iguais em 2D e 3D; diferenças de câmera não podem alterar a hierarquia de interface.
+
+### 16.3 Comportamento inicial recomendado
+- Manter o HUD compacto.
+- Deixar lista de moradores, próximo passo, situação e acontecimentos em painéis recolhíveis; não manter todos os detalhes expandidos por padrão.
+- Abrir apenas a categoria solicitada pelo jogador.
+- Em dilemas, priorizar a decisão e ocultar visualmente painéis não relacionados até o fechamento.
+- Disponibilizar um comando claro para recolher/expandir a interface e restaurar o layout padrão.
+
+### 16.4 Critérios de aceite
+- Não há sobreposição de texto ou controles entre painéis e diálogos.
+- No máximo um diálogo modal principal fica ativo por vez.
+- Abrir/fechar/minimizar painéis não pausa o jogo, não altera ordens e não perde dados.
+- O jogador consegue acessar todas as categorias sem mantê-las abertas simultaneamente.
+- O layout adapta-se a resoluções e escalas de interface suportadas, sem esconder botões essenciais.
+- O foco visual acompanha a urgência real: dilema > alerta urgente > contexto selecionado > informação rotineira.
+- Testes cobrem abertura/fechamento, troca de painéis, modal sobre painel, resolução reduzida e paridade 2D/3D.
+
+Esta seção define comportamento desejado; não afirma que todos os requisitos já estejam implementados.
