@@ -27,6 +27,7 @@ public sealed partial class Colony
         UpdateFamilies();
         ReportChallenges();
         UpdateMission();
+        UpdateFirstWeek();
         UpdateHeadStart();
         AnnounceCrafting();
         UpdateWeather();
@@ -179,7 +180,8 @@ public sealed partial class Colony
 
         // Quem come pouco descansa mal.
         int WithRations(int recovery) =>
-            IsRationing ? recovery * Rules.Dilemmas.RationRestPercent / 100 : recovery;
+            IsRationing ? recovery * Rules.Dilemmas.RationRestPercent / 100
+            : IsSparing ? recovery * Rules.FirstWeek.SparingRestPercent / 100 : recovery;
     }
 
     /// <summary>Gasta fôlego em um minuto de trabalho. Sem fôlego, a pessoa para e descansa.</summary>
@@ -187,7 +189,7 @@ public sealed partial class Colony
     {
         if (person.Energy >= Rules.Energy.RestBelow)
         {
-            person.Energy = Math.Max(0, person.Energy - effort);
+            person.Energy = Math.Max(0, person.Energy - (IsWellFed ? effort * Rules.FirstWeek.WellFedEffortPercent / 100 : effort));
             return true;
         }
 
@@ -298,6 +300,11 @@ public sealed partial class Colony
 
         ReconsiderWork(person);
 
+        if (!person.IsFounder && IsStoryTime && person.Order is { Kind: not (OrderKind.Rest or OrderKind.Move or OrderKind.Deposit) })
+        {
+            person.SetOrder(null);
+        }
+
         // No tempo livre, termina a entrega que está fazendo antes de cuidar da barraca.
         if (person is { Cargo: null, Order: { Kind: OrderKind.Gather or OrderKind.Hunt, ForHome: false, BusinessId: null } }
             && ChooseFreeTimeWork(person) is { } better && !IsSameWork(person.Order, better))
@@ -362,6 +369,11 @@ public sealed partial class Colony
         if (ShouldWarmUp(person))
         {
             return new Order(OrderKind.Rest, TargetId: TentOf(person)!.Id);
+        }
+
+        if (IsStoryTime)
+        {
+            return ChooseStoryPlace(person);
         }
 
         if (!CanWork(person))

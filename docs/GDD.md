@@ -57,13 +57,21 @@ A partida começa pela primeira missão, "Um lugar para chamar de abrigo", que o
 6. À tarde, a primeira ferramenta e uma barraca para cada um, até onde o dia permitir.
 7. De manhã, o jogo conta como foi a noite de verdade: quem dormiu sob um teto, quem ficou ao relento e o que ficou por fazer.
 
-A fome só começa no dia 2, e a água do barco dura o primeiro dia. O que não ficou pronto não termina a partida. O roteiro completo da primeira semana está em `docs/OPENING_EXPERIENCE.md`.
+A fome só começa no dia 2, e a água do barco dura o primeiro dia. O que não ficou pronto não termina a partida.
+
+Os dias 2 a 7 seguem com uma lista curta de objetivos por dia (0.23):
+
+- **Dia 2:** o grupo escolhe entre comer bem os mantimentos do barco ou poupá-los, e os dois lados têm custo por três dias.
+- **Dias 3 a 7:** ao fim da tarde, sem chuva e com a fogueira acesa, os companheiros se sentam em volta do fogo, e um deles conta de onde veio. Quem conta revela um desejo, que o jogador pode atender.
+- **Dia 8:** um balanço diz quem está de pé, o que foi erguido, que desejos se cumpriram e quanto falta para o inverno.
+
+O roteiro completo da primeira semana está em `docs/OPENING_EXPERIENCE.md`.
 
 ### Tempo
 O jogador controla a velocidade do tempo: pode pausar, jogar na velocidade normal (1x) ou acelerar (3x e 10x).
 
 #### Aceleração automática durante o descanso do fundador
-Regra aprovada, ainda não implementada.
+No jogo desde a versão 0.23.
 
 - A aceleração automática começa somente quando o fundador entra efetivamente no estado de sono, não quando recebe uma ordem para dormir.
 - Se o tempo estiver em 1x, passa para 3x ao começar o sono. Se já estiver em 3x, permanece nessa velocidade.

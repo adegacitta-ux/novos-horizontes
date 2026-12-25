@@ -488,7 +488,8 @@ public static partial class Texts
             OrderKind.Deposit => person.Cargo is { Use: CargoUse.Belongings } ? "Levando os pertences ao acampamento" : "Levando ao estoque",
             OrderKind.LightFire => "Montando a fogueira",
             OrderKind.Build when person.Cargo is { Use: CargoUse.ForSite } => "Levando material para a obra",
-            OrderKind.Build when colony.IsWaitingForMaterial(person) => "Esperando o material da obra",
+            OrderKind.Build when colony.IsWaitingForMaterial(person) && BuildingIn(colony, person.Order.TargetId) is { } waiting =>
+                $"A obra espera {colony.MissingAt(waiting)} de material",
             OrderKind.Build when BuildingIn(colony, person.Order.TargetId) is { } site && person.StepTarget is null
                 && site.WorkDone < colony.GroundWorkOf(site) => "Preparando o chão",
             OrderKind.Build => person.Order.ForHome ? "Montando a própria barraca" : "Construindo",
@@ -529,7 +530,7 @@ public static partial class Texts
             PastimeKind.Pave => isThere ? "Calçando a trilha com pedras" : "Levando pedras para a trilha",
             PastimeKind.Plant => isThere ? "Plantando uma muda" : "Levando uma muda para a mata",
             _ => (isThere ? "Olhando o mar" : "Passeando até a praia") + (companion is null ? "" : $" com {companion}"),
-        } + "\nMotivo: tempo livre";
+        } + (colony.WhyIdle(person) is { Kind: not (IdleKind.Deciding or IdleKind.Unknown) } cause ? $"\nMotivo: {Describe(cause, colony).Split('\n')[0].Split(": ")[^1]}" : "\nMotivo: tempo livre");
     }
 
     private static string Subject(SkillKind? skill) => skill switch
@@ -746,6 +747,9 @@ public static partial class Texts
         },
         EventKind.CampChosen => "O lugar está escolhido. Todos levam para lá o que veio no barco.",
         EventKind.FireLit => $"{NameOf(colony, gameEvent.PersonId)} acendeu a fogueira. Agora há luz e calor no acampamento.",
+        EventKind.StoryTold => $"{NameOf(colony, gameEvent.PersonId)} contou de onde veio. Clique no rosto, no painel do grupo, para reler.",
+        EventKind.WishGranted => $"O desejo de {NameOf(colony, gameEvent.PersonId)} se cumpriu: {Name(colony.WishOf(colony.FindPerson(gameEvent.PersonId!.Value)!)!)}. Vai trabalhar com mais vontade.",
+        EventKind.FirstWeekOver => "A primeira semana passou. Daqui em diante, você escolhe os próximos objetivos.",
         EventKind.FirstNightOver => $"A primeira noite passou: {gameEvent.Amount} de {colony.People.Count(p => p.IsAlive)} dormiram sob um teto.",
         EventKind.FireWentOut => "A fogueira apagou por falta de madeira. Os lobos podem chegar perto, e as barracas esfriam.",
         EventKind.WinterNear =>
@@ -812,6 +816,8 @@ public static partial class Texts
         EventKind.DecisionMade => gameEvent.Choice switch
         {
             DilemmaChoice.Ration => "O grupo vai repartir a comida até o fim do inverno. O descanso rende menos.",
+            DilemmaChoice.ShareProvisions => "O grupo comeu até se fartar. Por uns dias, o trabalho cansa menos.",
+            DilemmaChoice.SaveProvisions => "O grupo vai comer pouco por uns dias. A comida dura mais, e o descanso rende menos.",
             DilemmaChoice.EatWell => "O grupo vai comer bem no inverno. Fique de olho no estoque.",
             DilemmaChoice.Welcome when colony.IsSettlement => "Os náufragos foram acolhidos. Eles vão montar as próprias barracas e ajudar no trabalho.",
             DilemmaChoice.Welcome => "Os náufragos foram acolhidos. Dê uma tarefa a cada um no painel do grupo.",
@@ -873,6 +879,7 @@ public static partial class Texts
             $"{colony.Rules.DaysPerSeason} dias.\n\nRepartir: todos comem bem menos, mas descansam mal e param mais vezes.\n" +
             "Comer bem: todos trabalham com força, e a comida acaba mais depressa.\n\nO que o grupo faz?",
         DilemmaKind.NewResident when colony.Applicant is { } visitor => DescribeApplicant(visitor, colony),
+        DilemmaKind.Provisions => DescribeProvisions(colony),
         DilemmaKind.Theft => DescribeTheft(colony),
         DilemmaKind.Forest =>
             $"De cada cem árvores da ilha, {colony.CutForestPercent} já estão ralas ou no toco. Quem conhece a mata está preocupado.\n\n" +
@@ -982,6 +989,8 @@ public static partial class Texts
         var who = NameOf(colony, entry.PersonId);
         return entry.Kind switch
         {
+            ChronicleKind.StoryTold => $"Junto do fogo, {who} contou de onde veio.",
+            ChronicleKind.WishGranted => $"{who} viu o seu desejo se cumprir: {Name(colony.WishOf(colony.FindPerson(entry.PersonId!.Value)!)!)}.",
             ChronicleKind.Arrival => "Quatro sobreviventes chegaram à ilha.",
             ChronicleKind.SettlementFounded => "O acampamento virou um assentamento.",
             ChronicleKind.Joined => $"{who} passou a morar aqui.",
@@ -1035,6 +1044,8 @@ public static partial class Texts
     {
         DilemmaChoice.Ration => "Repartir a comida",
         DilemmaChoice.EatWell => "Comer bem",
+        DilemmaChoice.ShareProvisions => "Comer bem hoje",
+        DilemmaChoice.SaveProvisions => "Poupar",
         DilemmaChoice.Welcome => "Acolher",
         DilemmaChoice.GiveFood => "Dar comida",
         DilemmaChoice.Refuse => "Mandar embora",
@@ -1424,6 +1435,12 @@ public static partial class Texts
             return "Na festa";
         }
 
+        if (colony.IsByTheFire(person))
+        {
+            var told = colony.TellerToday;
+            return told is null ? "Junto do fogo" : told == person ? "Contando de onde veio" : $"Ouvindo {told.Name}";
+        }
+
         if (person.IsTakingTimeOff)
         {
             return "De folga\nMotivo: precisa descansar a cabeça";
@@ -1434,30 +1451,13 @@ public static partial class Texts
             return $"Tempo livre\nMotivo: não quer trabalhar com {rival.Name}";
         }
 
-        return person.Assignment switch
+        // Com as mãos cheias e o estoque também, nada anda até sobrar lugar.
+        if (person.Cargo is not null)
         {
-            Assignment.None when colony.IsSettlement => Enum.GetValues<Goal>().All(colony.IsMet)
-                ? "Tempo livre\nMotivo: as metas estão cumpridas"
-                : "Tempo livre\nMotivo: não há mais o que fazer pelas prioridades",
-            Assignment.None => "Parado",
-            Assignment.Build => colony.Buildings.All(b => b.IsComplete) ? "Sem obras" : "Parado",
-            _ when person.Cargo is not null => colony.IsSettlement ? "Espera espaço no estoque" : "Estoque cheio. Mude a tarefa ao lado",
-            Assignment.Hunt when !colony.Tools.Any(
-                t => t is { HolderId: null, Kind: ToolKind.Knife or ToolKind.Spear }) => "Sem faca ou lança livre",
-            Assignment.Hunt when colony.IsPlentiful(AnimalKind.Rabbit) || colony.IsPlentiful(AnimalKind.Boar) =>
-                IsFull(ResourceKind.Food) ? "Descansando: estoque cheio" : "Sem caça para as armas livres",
-            Assignment.Hunt => "Esperando os animais se reproduzirem",
-            Assignment.Water when IsFull(ResourceKind.Water) => "Descansando: estoque cheio",
-            Assignment.Food when IsFull(ResourceKind.Food) => "Descansando: estoque cheio",
-            Assignment.Wood when IsFull(ResourceKind.Wood) => "Descansando: estoque cheio",
-            Assignment.Stone when IsFull(ResourceKind.Stone) => "Descansando: estoque cheio",
-            Assignment.Fish when IsFull(ResourceKind.Food) => "Descansando: estoque cheio",
-            Assignment.Fish when !colony.Tools.Any(t => t is { HolderId: null, Kind: ToolKind.FishingRod or ToolKind.Net }) =>
-                "Sem vara ou rede livre",
-            _ => "Sem fonte disponível",
-        };
+            return colony.IsSettlement ? "Espera espaço no estoque" : "Estoque cheio. Mude a tarefa ao lado";
+        }
 
-        bool IsFull(ResourceKind resource) => colony.Stock[resource] >= colony.StorageCapacity;
+        return colony.WhyIdle(person) is { } cause ? Describe(cause, colony) : "Parado";
     }
 
     private static string Danger(Colony colony, int? personId, NeedKind? need) => need switch

@@ -192,6 +192,13 @@ public enum EventKind
 
     /// <summary>Amanheceu o segundo dia; a quantidade é quantos dormiram sob um teto.</summary>
     FirstNightOver,
+
+    /// <summary>Alguém contou de onde veio, com o grupo em volta do fogo.</summary>
+    StoryTold,
+    WishGranted,
+
+    /// <summary>A abertura terminou; daí em diante o jogador escolhe os próprios objetivos.</summary>
+    FirstWeekOver,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>

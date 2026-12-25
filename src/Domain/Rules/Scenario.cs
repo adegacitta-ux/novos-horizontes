@@ -65,7 +65,27 @@ public sealed record ScenarioPerson(string Name, int Age)
 
     /// <summary>Uma frase sobre a pessoa, para o jogador saber quem está chegando.</summary>
     public string? Story { get; init; }
+
+    /// <summary>A partir de que dia a pessoa conta a história junto do fogo, na primeira semana.</summary>
+    public int StoryDay { get; init; }
+
+    /// <summary>O que ela confessa querer ao contar.</summary>
+    public Wish? Wish { get; init; }
 }
+
+/// <summary>Algo que alguém gostaria de ver no acampamento.</summary>
+public enum WishKind
+{
+    Workbench,
+
+    /// <summary>Uma quantidade de comida guardada.</summary>
+    FoodStock,
+
+    /// <summary>Roupa de pele para cada um.</summary>
+    Coats,
+}
+
+public sealed record Wish(WishKind Kind, int Amount = 0);
 
 public sealed record ScenarioTool(ToolKind Kind, int Uses);
 

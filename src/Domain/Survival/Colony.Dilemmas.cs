@@ -25,6 +25,9 @@ public enum DilemmaKind
 
     /// <summary>Um morador pede uma promessa ao fundador.</summary>
     Request,
+
+    /// <summary>Os mantimentos do barco: uma refeição farta ou poupar.</summary>
+    Provisions,
 }
 
 public enum DilemmaChoice
@@ -45,6 +48,8 @@ public enum DilemmaChoice
     KeepRest,
     MakePromise,
     DeclinePromise,
+    ShareProvisions,
+    SaveProvisions,
 }
 
 /// <summary>Uma escolha do jogador. Fica guardada para as pessoas se lembrarem dela.</summary>
@@ -67,7 +72,8 @@ public sealed partial class Colony
     public bool IsRationing => Season == Season.Winter && _decisions.Exists(
         d => d.Choice == DilemmaChoice.Ration && Time.Day - new GameTime(d.Minute).Day < Rules.DaysPerSeason);
 
-    private int HungerPercent => IsRationing ? Rules.Dilemmas.RationHungerPercent : SeasonRule.HungerPercent;
+    private int HungerPercent => IsRationing ? Rules.Dilemmas.RationHungerPercent
+        : IsSparing ? SeasonRule.HungerPercent * Rules.FirstWeek.SparingHungerPercent / 100 : SeasonRule.HungerPercent;
 
     public static IReadOnlyList<DilemmaChoice> ChoicesOf(DilemmaKind dilemma) => dilemma switch
     {
@@ -76,6 +82,7 @@ public sealed partial class Colony
         DilemmaKind.Theft => [DilemmaChoice.Punish, DilemmaChoice.Forgive, DilemmaChoice.OpenStore],
         DilemmaKind.Forest => [DilemmaChoice.SpareForest, DilemmaChoice.CutForest],
         DilemmaKind.Rhythm => [DilemmaChoice.PushHarder, DilemmaChoice.KeepRest],
+        DilemmaKind.Provisions => [DilemmaChoice.ShareProvisions, DilemmaChoice.SaveProvisions],
         DilemmaKind.Request => [DilemmaChoice.MakePromise, DilemmaChoice.DeclinePromise],
         _ => [DilemmaChoice.Welcome, DilemmaChoice.GiveFood, DilemmaChoice.Refuse],
     };
@@ -96,6 +103,7 @@ public sealed partial class Colony
         {
             DilemmaChoice.GiveFood => Rules.Dilemmas.FoodGift,
             DilemmaChoice.OpenStore => SharedFoodCost,
+            DilemmaChoice.ShareProvisions => ProvisionsMeal,
             _ => 0,
         };
         return _stock[ResourceKind.Food] < cost
@@ -137,6 +145,10 @@ public sealed partial class Colony
         {
             WelcomeCastaways();
         }
+        else if (choice == DilemmaChoice.ShareProvisions)
+        {
+            ShareProvisions();
+        }
         else
         {
             ApplyCommunityChoice(choice);
@@ -147,6 +159,11 @@ public sealed partial class Colony
 
     private void RaiseDilemmas()
     {
+        if (PendingDilemma is null && ShouldAskAboutProvisions)
+        {
+            PendingDilemma = DilemmaKind.Provisions;
+        }
+
         if (PendingDilemma is not null || Time.Hour < Rules.Dilemmas.Hour || IsNight)
         {
             return;

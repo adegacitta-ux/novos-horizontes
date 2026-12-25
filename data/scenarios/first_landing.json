@@ -33,9 +33,15 @@
   "looseHens": [ { "x": 26, "y": 27 }, { "x": 27, "y": 26 }, { "x": 15, "y": 30 }, { "x": 28, "y": 27 } ],
   "people": [
     { "name": "Fundador", "age": 32, "aptitudes": { "Strength": 5, "Handcraft": 5, "Nature": 0 } },
-    { "name": "Ana", "age": 27, "aptitudes": { "Strength": -5, "Handcraft": 0, "Nature": 15 } },
-    { "name": "Bento", "age": 41, "aptitudes": { "Strength": 15, "Handcraft": 5, "Nature": -10 } },
-    { "name": "Clara", "age": 35, "aptitudes": { "Strength": -10, "Handcraft": 15, "Nature": 0 } }
+    { "name": "Ana", "age": 27, "aptitudes": { "Strength": -5, "Handcraft": 0, "Nature": 15 },
+      "story": "Meu pai tinha um pomar. Numa seca, vendemos as árvores para lenha, uma por uma. No último inverno contávamos os grãos na mesa, e eu fingia que não estava com fome. Foi por isso que entrei no barco.",
+      "storyDay": 4, "wish": { "kind": "FoodStock", "amount": 40 } },
+    { "name": "Bento", "age": 41, "aptitudes": { "Strength": 15, "Handcraft": 5, "Nature": -10 },
+      "story": "Carreguei pedra no porto por vinte anos. Meu irmão também. Uma noite de geada, o alojamento não tinha cobertor para todos, e ele disse que não precisava do dele. De manhã, não acordou. Ainda acordo no meio da noite para ver se os outros estão cobertos.",
+      "storyDay": 5, "wish": { "kind": "Coats" } },
+    { "name": "Clara", "age": 35, "aptitudes": { "Strength": -10, "Handcraft": 15, "Nature": 0 },
+      "story": "Fui aprendiz de marceneiro, a melhor da oficina. Quando o mestre morreu, os filhos dele venderam tudo, até as ferramentas que eu tinha feito. Saí de lá com as mãos vazias. Nunca tive uma bancada que fosse minha.",
+      "storyDay": 3, "wish": { "kind": "Workbench" } }
   ],
   "castaways": [
     { "name": "Davi", "age": 24, "aptitudes": { "Strength": 15, "Handcraft": -10, "Nature": 5 } },

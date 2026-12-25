@@ -2,7 +2,7 @@
 
 > Documento de produto e roteiro para a abertura de NOVOS HORIZONTES.
 > Este documento define a experiência pretendida. Não afirma que as mecânicas descritas já estejam implementadas.
-> Estado: o dia 1 (seção 4) está no jogo desde a versão 0.22. Os outros dias ainda não seguem este roteiro.
+> Estado: o dia 1 (seção 4) está no jogo desde a versão 0.22. Os dias 2 a 7 têm objetivos, uma escolha e as histórias dos companheiros desde a 0.23, em forma mais simples do que a descrita aqui.
 
 ## 1. Objetivo da abertura
 
@@ -265,17 +265,17 @@ Além do ritmo dos dias dentro do jogo, a abertura deve considerar o tempo real 
 | Até 30 minutos | Primeiro vínculo com moradores: o jogador reconhece pessoas, acompanha uma característica, relação, necessidade ou acontecimento que as diferencie. |
 | Até 45 minutos | Desejo de continuar: o jogador tem um objetivo próprio ou uma pergunta sobre o futuro da comunidade que o motive a jogar mais. |
 
-#### Onde o jogo está hoje (versão 0.21.1)
+#### Onde o jogo está hoje (versão 0.23)
 
 Calculado pelos dias em que cada coisa entra, a 4 minutos por dia; ainda não medido com jogadores.
 
 | Meta | Hoje |
 |---|---|
-| Decisão significativa até 10 minutos | O primeiro dilema chega no dia 10, perto dos 40 minutos. Antes disso só há escolhas de rotina, como o que construir e quem faz o quê. |
-| Vínculo com moradores até 30 minutos | Humor e amizades começam no dia 14, perto dos 56 minutos. Antes disso as pessoas se distinguem por nome, aparência e tarefa. |
-| Desejo de continuar até 45 minutos | O assentamento, com prioridades e trabalho por escolha própria, começa no dia 13, perto dos 50 minutos. |
+| Decisão significativa até 10 minutos | No dia 1, por volta de 1 a 2 minutos, o jogador escolhe onde acampar. Na manhã do dia 2, perto dos 5 minutos, decide se o grupo come bem ou poupa os mantimentos. |
+| Vínculo com moradores até 30 minutos | A primeira história junto do fogo vem no fim do dia 3, perto dos 11 minutos, e as outras, até o dia 7, conforme o tempo. Cada uma traz um desejo que o jogador pode atender. Humor e amizades continuam no dia 14. |
+| Desejo de continuar até 45 minutos | O balanço do dia 8, perto dos 28 minutos, mostra os desejos em aberto e o que falta para o inverno. O assentamento continua no dia 13, perto dos 50 minutos. |
 
-As próximas versões devem aproximar o jogo das metas, por exemplo com uma primeira escolha de peso e um traço ou acontecimento pessoal ainda na primeira semana. Os desafios continuam entrando aos poucos, um de cada vez.
+Falta observar jogadores de verdade para dizer se as metas são cumpridas. Os desafios continuam entrando aos poucos, um de cada vez.
 
 #### Princípios de ritmo
 

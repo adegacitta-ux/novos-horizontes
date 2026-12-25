@@ -30,7 +30,7 @@ Godot 4.8 .NET e C# (.NET 10) para domínio/simulação. GDScript pode ser usado
 16. Ao trabalhar com animais e ambiente, seguir `docs/ISLAND_ECOSYSTEM.md`: ele separa o que o jogo faz hoje da direção futura. Antes de o jogador acabar com uma espécie, o jogo pergunta, sem proibir; os moradores poupam os últimos. A ilha é inventada, com clima subtropical de inverno frio, e espécies novas precisam de base biológica real (seções 10 e 11).
 
 ## Estado
-Os Marcos 0, 1, 1B, 2 e 2B estão implementados, e o Marco 3 está em andamento, com os ofícios das casas (0.18), as contas do estoque (0.19), as moedas e a banca (0.20) e os primeiros negócios (0.21). A 0.22 refaz o primeiro dia como a primeira missão. Existem: sobrevivência, trabalho por escolha própria, humor, relações, visitantes, criação de bichos, promessas, crônica, ocupações do tempo livre, famílias e sucessão do fundador. Os demais sistemas existem apenas na documentação.
+Os Marcos 0, 1, 1B, 2 e 2B estão implementados, e o Marco 3 está em andamento, com os ofícios das casas (0.18), as contas do estoque (0.19), as moedas e a banca (0.20) e os primeiros negócios (0.21). A 0.22 refaz o primeiro dia como a primeira missão, e a 0.23 guia o grupo até o dia 7. Existem: sobrevivência, trabalho por escolha própria, humor, relações, visitantes, criação de bichos, promessas, crônica, ocupações do tempo livre, famílias e sucessão do fundador. Os demais sistemas existem apenas na documentação.
 
 ## Rotinas e comportamentos emergentes
 Seguir `docs/EMERGENT_BEHAVIOR.md` ao propor ou implementar rotinas e comportamentos autônomos. Distinguir claramente o que já existe das propostas futuras; não duplicar sistemas, não tratar propostas como funcionalidades implementadas e manter decisões no domínio, determinismo, explicabilidade e desempenho. Para o modo como os moradores escolhem, reservam e abandonam tarefas, seguir `docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md`, que parte da escolha de trabalho atual.
@@ -64,6 +64,17 @@ Ao mexer no começo da partida, seguir as metas de `docs/OPENING_EXPERIENCE.md`,
 ## Fluxo de trabalho
 Antes: resumir objetivo, identificar módulos/arquivos, propor plano e critérios de aceite, inspecionar estado real do repositório.
 Depois: implementar escopo combinado, executar testes/build, informar arquivos/decisões/testes/limitações, atualizar docs e abrir PR.
+
+## Como testar
+Regra do Ronan, de 2026-12-25: testes direcionados, rastreáveis e suficientes, sem gastar uso à toa. Quantidade de testes não é qualidade.
+
+1. **Antes:** veja que arquivos mudaram, que sistemas isso pode afetar e quais resultados anteriores continuam válidos. O que não foi afetado não roda de novo.
+2. **Primeiro o rápido:** compilação; depois, só os testes dos módulos alterados (`dotnet test --filter NomeDaClasse`); depois, os de integração, se houver dependência.
+3. **Cenas em 2D e em 3D:** só quando a mudança toca apresentação, interação ou algo visível.
+4. **Pesados:** a bateria completa e a simulação de 90 dias ficam para marcos de integração, para antes de uma versão ou para mudanças que possam abalar o conjunto. Não se repetem sem motivo técnico, nem rodam em paralelo.
+5. **Relatório:** o que mudou, o que foi executado, o que foi reaproveitado, o que passou e falhou, o que falta executar e os riscos não cobertos.
+
+Nenhum teste é removido e nenhuma cobertura diminui sem justificativa. Com testes parciais, não se declara validação completa.
 
 ## Coordenação multi-IA
 GitHub é fonte única da verdade. Cada agente trabalha em branch própria com tarefas e arquivos delimitados. Evitar editar o mesmo arquivo simultaneamente. Integrar por PR, revisão e testes. Um coordenador mantém o roadmap e as decisões, registradas em docs/DECISIONS.md.

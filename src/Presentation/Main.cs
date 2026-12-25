@@ -54,6 +54,10 @@ public partial class Main : Node
     private double _pendingMinutes;
     private int _speed;
     private int _speedBeforePause = 1;
+
+    /// <summary>Se foi o sono do fundador que acelerou o tempo.</summary>
+    private bool _isSleepFast;
+    private bool _wasAsleep;
     private BuildingKind? _placing;
     private bool _isChoosingCamp;
     private (GridPosition Cell, int Sights, string Text, bool IsAllowed)? _judgedCamp;
@@ -112,7 +116,7 @@ public partial class Main : Node
         AddChild(_edge);
         GD.Print($"Mapa carregado: {_data.Map.Width}x{_data.Map.Height}");
 
-        _hud.SpeedChosen += SetSpeed;
+        _hud.SpeedChosen += ChooseSpeed;
         _hud.BuildChosen += kind => SelectTool(_placing == kind ? null : kind, demolish: false);
         _hud.CampChosen += () => SelectCampTool(!_isChoosingCamp);
         _hud.FireChosen += () => Report(_colony.LightFireWithFounder());
@@ -130,8 +134,7 @@ public partial class Main : Node
         {
             if (_colony.FindPerson(id) is { } person)
             {
-                _camera.ShowPlace(_view.PositionOf(person));
-                _stage?.ShowPlace(_view.PositionOf(person));
+                ShowPlace(_view.PositionOf(person));
             }
         };
         _hud.MarriageChosen += AskMarriage;
@@ -282,15 +285,15 @@ public partial class Main : Node
         }
         else if (@event.IsActionPressed("time_normal"))
         {
-            SetSpeed(1);
+            ChooseSpeed(1);
         }
         else if (@event.IsActionPressed("time_fast"))
         {
-            SetSpeed(2);
+            ChooseSpeed(2);
         }
         else if (@event.IsActionPressed("time_fastest"))
         {
-            SetSpeed(3);
+            ChooseSpeed(3);
         }
         else if (@event.IsActionPressed("game_save"))
         {
@@ -521,6 +524,7 @@ public partial class Main : Node
         _pendingMinutes = 0;
         SetSpeed(0);
         _speedBeforePause = 1;
+        (_isSleepFast, _wasAsleep) = (false, colony.IsFounderAsleep);
         SelectTool(null, demolish: false);
         _view.LandAt = _world.LandAt;
         _view.Show(colony, _data.Arrival, _data.Cast, _world.ToWorld);
@@ -543,6 +547,13 @@ public partial class Main : Node
         _stage?.JumpTo(place);
     }
 
+    /// <summary>Mostra um lugar e fica nele até o fundador andar.</summary>
+    private void ShowPlace(Vector2 place)
+    {
+        _camera.ShowPlace(place);
+        _stage?.ShowPlace(place);
+    }
+
     private void AdvanceTime(double delta)
     {
         if (_colony.IsOver || !_isPlaying || _hud.Menu.Visible)
@@ -559,6 +570,7 @@ public partial class Main : Node
             var (wasTrustKnown, wasRooted) = (_colony.IsTrustKnown, _colony.IsRooted);
             var lastEvent = _colony.Events.LastOrDefault();
             _colony.Tick();
+            FollowSleep();
             if (_colony.PendingSuccession is not null)
             {
                 break;
@@ -570,7 +582,7 @@ public partial class Main : Node
                 AutoSave();
             }
 
-            if (PresentFirstNight(lastEvent) || PresentFamily(lastEvent) || PresentTrades(lastEvent) || PresentLedger(lastEvent) || PresentMarket(lastEvent) || PresentBusinesses(lastEvent))
+            if (PresentFirstNight(lastEvent) || PresentFirstWeek(lastEvent) || PresentFamily(lastEvent) || PresentTrades(lastEvent) || PresentLedger(lastEvent) || PresentMarket(lastEvent) || PresentBusinesses(lastEvent))
             {
                 break;
             }
@@ -777,6 +789,29 @@ public partial class Main : Node
         var speed = _speed == 0 ? _speedBeforePause : _speed;
         SetSpeed(0);
         _hud.ShowDialog(Texts.FirstMorning(_colony, night), ("Continuar", () => SetSpeed(Math.Min(speed, 1))));
+        return true;
+    }
+
+    /// <summary>Uma história junto do fogo ou o balanço da semana. Falso se não foi agora.</summary>
+    private bool PresentFirstWeek(GameEvent? lastEvent)
+    {
+        var news = _colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent))
+            .FirstOrDefault(e => e.Kind is EventKind.StoryTold or EventKind.FirstWeekOver);
+        if (news is null)
+        {
+            return false;
+        }
+
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        if (news.Kind == EventKind.StoryTold)
+        {
+            ShowPlace(_world.ToWorld(_colony.Camp));
+        }
+
+        _hud.ShowDialog(
+            news.Kind == EventKind.StoryTold ? Texts.StoryText(_colony, _colony.FindPerson(news.PersonId!.Value)!) : Texts.FirstWeekSummary(_colony),
+            ("Continuar", () => SetSpeed(speed)));
         return true;
     }
 
@@ -1035,6 +1070,41 @@ public partial class Main : Node
         }
 
         return (judged.Text, judged.IsAllowed);
+    }
+
+    /// <summary>A velocidade que o jogador escolhe vale mais que a do sono, até a próxima noite.</summary>
+    private void ChooseSpeed(int speed)
+    {
+        _isSleepFast = _isSleepFast && speed == 0;
+        SetSpeed(speed);
+    }
+
+    /// <summary>
+    /// Quando o fundador adormece no tempo normal, o tempo corre; ao amanhecer, volta ao normal. Acordá-lo com uma ordem
+    /// não mexe na velocidade.
+    /// </summary>
+    private void FollowSleep()
+    {
+        var isAsleep = _colony.IsFounderAsleep;
+        if (isAsleep && !_wasAsleep)
+        {
+            _isSleepFast = _speed == 1;
+            if (_isSleepFast)
+            {
+                SetSpeed(2);
+            }
+        }
+        else if (!isAsleep && _wasAsleep)
+        {
+            if (_isSleepFast && !_colony.IsNight)
+            {
+                SetSpeed(1);
+            }
+
+            _isSleepFast = false;
+        }
+
+        _wasAsleep = isAsleep;
     }
 
     private void SetSpeed(int speed)

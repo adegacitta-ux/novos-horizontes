@@ -99,6 +99,8 @@ public sealed partial class Colony
             ChronicleKind.PromiseKept => isMine ? 72 : 35,
             ChronicleKind.PromiseRefused => isMine ? 40 : 0,
             ChronicleKind.Friends or ChronicleKind.Rivals => isMine ? 50 : 0,
+            ChronicleKind.WishGranted => isMine ? 82 : 20,
+            ChronicleKind.StoryTold => isMine ? 60 : 30,
             ChronicleKind.Arrival => 75,
             ChronicleKind.Choice => 45,
             ChronicleKind.Feast => 40,
@@ -124,6 +126,8 @@ public sealed partial class Colony
             },
             EventKind.BuildingCompleted when happened.Building != BuildingKind.Tent
                 && !_chronicle.Exists(e => e.Kind == ChronicleKind.FirstBuilding && e.Building == happened.Building) => ChronicleKind.FirstBuilding,
+            EventKind.StoryTold => ChronicleKind.StoryTold,
+            EventKind.WishGranted => ChronicleKind.WishGranted,
             EventKind.DecisionMade => ChronicleKind.Choice,
             EventKind.SeasonStarted when happened.Season == Season.Spring && Time.Day > Rules.DaysPerSeason => ChronicleKind.WinterEndured,
             EventKind.AnimalPenned when !_chronicle.Exists(e => e.Animal == happened.Animal) => ChronicleKind.FirstTamed,
