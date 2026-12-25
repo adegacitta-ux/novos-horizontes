@@ -288,6 +288,7 @@ public sealed partial class Colony
     public CommandResult MoveFounder(GridPosition cell) =>
         !Pathfinder.IsWalkable(Map, cell)
             ? CommandResult.Unreachable
+            : IsCircleAt(cell) ? SitWithFounder(cell)
             : GiveFounderOrder(new Order(OrderKind.Move, cell), cell, p => p == cell);
 
     public CommandResult GatherWithFounder(int nodeId)
@@ -356,6 +357,11 @@ public sealed partial class Colony
         if (building.Kind == BuildingKind.Workshop)
         {
             return UseWorkshopWithFounder(building);
+        }
+
+        if (building.Kind == BuildingKind.Benches)
+        {
+            return SitWithFounder(building.Position);
         }
 
         if (building.Kind != BuildingKind.Tent)
@@ -440,7 +446,8 @@ public sealed partial class Colony
             return CommandResult.InvalidPlace;
         }
 
-        if (kind == BuildingKind.Benches && !BenchSeats.Take(4).All(s => IsFree(new GridPosition(cell.X + s.X, cell.Y + s.Y))))
+        if ((kind == BuildingKind.Benches && (!Around(cell).All(IsFree) || _buildings.Exists(b => b.Kind == BuildingKind.Storehouse && IsCircleAgainstStorehouse(cell, b.Position))))
+            || (kind == BuildingKind.Storehouse && _buildings.Exists(b => b.Kind == BuildingKind.Benches && IsCircleAgainstStorehouse(b.Position, cell))))
         {
             return CommandResult.NeedsRoom;
         }
@@ -534,7 +541,8 @@ public sealed partial class Colony
         && cell != Camp && NodeAt(cell) is null && BuildingAt(cell) is null
         && !_buildings.Exists(b => (Rules.Buildings[b.Kind].Size > 1 && GateOf(b) == cell)
             || (b.Kind == BuildingKind.Market && CounterAt(b.Position) == cell)
-            || (b.Kind == BuildingKind.Workshop && IsYardOf(b.Position, cell)));
+            || (b.Kind == BuildingKind.Workshop && IsYardOf(b.Position, cell))
+            || (b.Kind == BuildingKind.Benches && b.Position.DistanceTo(cell) <= 1));
 
     private static ResourceKind ResourceFor(NeedKind need) => need switch
     {
