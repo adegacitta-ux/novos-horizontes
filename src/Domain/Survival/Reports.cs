@@ -384,4 +384,7 @@ public enum CommandResult
 
     /// <summary>Antes dos negócios vem a banca, onde eles vendem.</summary>
     NeedsMarket,
+
+    /// <summary>Todos os bancos da roda estão ocupados.</summary>
+    NoSeat,
 }
