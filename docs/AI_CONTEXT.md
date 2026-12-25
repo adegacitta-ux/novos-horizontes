@@ -20,6 +20,7 @@ Godot 4.8 .NET e C# (.NET 10) para domínio/simulação. GDScript pode ser usado
 8. Não alterar arquivos de outro agente sem coordenar.
 9. Não fazer commit direto em main; trabalhar em branch e abrir PR.
 10. Atualizar documentação após decisões aprovadas.
+14. Ferramentas e equipamentos comunitários seguem `docs/EQUIPMENT_AND_SHARED_INVENTORY.md`: estoque compartilhado, reserva exclusiva por unidade, durabilidade e manutenção; não criar inventários individuais paralelos sem decisão documentada.
 11. Capricho nos detalhes (regra do Ronan para o jogo inteiro): toda ação aparece na tela com o objeto certo, como o balde de quem busca água; nada flutua, ninguém fica sobreposto e ninguém atravessa construções. Conferir de perto, na tela, cada recurso novo.
 12. Memória, crônica e jornal só contam fatos da simulação; nada é inventado.
 13. Não criar dinheiro, empresas ou bancos antes do Marco 3. As regras aprovadas estão em docs/ECONOMY.md.
