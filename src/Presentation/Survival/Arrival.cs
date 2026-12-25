@@ -75,5 +75,13 @@ public sealed class Arrival
             : (_walk[step].Lerp(_walk[step + 1], distance - step), _walk[step + 1] - _walk[step]);
     }
 
+    /// <summary>Quanto do pulo do barco para a praia já passou: abaixo de 0, ainda a bordo; de 1 em diante, em terra.</summary>
+    public float LandingOf(int index) => (Elapsed - DisembarkAt(index)) / LandingSeconds;
+
+    /// <summary>Rumo do barco, do mar para a praia, e onde o grupo pisa.</summary>
+    public Vector2 Heading => _mooring - _sea;
+
+    public Vector2 Shore => _walk[0];
+
     private static float DisembarkAt(int index) => SailSeconds + 0.4f + (index * SecondsBetweenPeople);
 }

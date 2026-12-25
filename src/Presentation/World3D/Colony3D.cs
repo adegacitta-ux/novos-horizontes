@@ -1,0 +1,897 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NovosHorizontes.Domain.Survival;
+using NovosHorizontes.Domain.World;
+using NovosHorizontes.Presentation.Survival;
+
+namespace NovosHorizontes.Presentation.World3D;
+
+/// <summary>
+/// Mata, construções, estoque, bichos e pessoas em 3D. O que cada pessoa faz e onde ela fica vem de <see cref="ColonyView"/>;
+/// aqui só se escolhe a forma. Não altera o domínio.
+/// </summary>
+public partial class Colony3D : Node3D
+{
+    /// <summary>Metros por pixel de altura do plano do jogo.</summary>
+    public const float PixelHeight = Ground3D.Cell / 39.2f;
+
+    /// <summary>Quanto o banco da roda levanta quem se senta nele.</summary>
+    private const float BenchSeat = 0.3f;
+
+    /// <summary>Pedra e lona são mais claras que o resto: aqui voltam ao tom certo.</summary>
+    private static readonly Color Stone = new(0.82f, 0.79f, 0.74f);
+    private static readonly Color Canvas = new(0.74f, 0.71f, 0.66f);
+
+    /// <summary>Ponta da cumeeira sobre a entrada da barraca, a partir do meio dela.</summary>
+    private static readonly Vector3 RidgeEnd = new(1.14f, 1.87f, 0);
+
+    /// <summary>Começo do nome dos desenhos pintados nas placas; o resto é o ícone.</summary>
+    private const string PaintedSign = "sign_";
+
+    private static readonly Color Gold = new("d9b25a");
+
+    private readonly PropBatch _props = new();
+    private readonly PropBatch _air = new() { MeshOf = AirMesh, CastsShadow = false };
+    private readonly Dictionary<int, Figure3D> _people = [];
+    private readonly Dictionary<int, Beast> _beasts = [];
+    private readonly List<OmniLight3D> _lights = [];
+    private readonly ImmediateMesh _threads = new();
+    private readonly MeshInstance3D _ghost = new() { Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+    private readonly StandardMaterial3D _ghostPaint = new()
+    {
+        Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+        ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+    };
+
+    private readonly List<(Vector3 At, Sign3D Sign)> _signs = [];
+    private readonly List<(GridPosition Cell, string Model)> _rocks = [];
+    private Colony _colony = null!;
+    private ColonyView _view = null!;
+    private Ground3D _ground = null!;
+    private float _night;
+    private bool _castsFireShadow;
+
+    /// <summary>Cada bicho, com o material que move só as patas dele.</summary>
+    private sealed class Beast(MeshInstance3D node, ShaderMaterial paint, string model)
+    {
+        public MeshInstance3D Node { get; } = node;
+
+        public ShaderMaterial Paint { get; } = paint;
+
+        public string Model { get; } = model;
+
+        public Vector3 Last { get; set; }
+
+        public float Yaw { get; set; }
+
+        public float Phase { get; set; }
+    }
+
+    /// <summary>Barras e avisos deste quadro, para quem desenha a tela por cima.</summary>
+    public IReadOnlyList<(Vector3 At, Sign3D Sign)> Signs => _signs;
+
+    public override void _Ready()
+    {
+        AddChild(_props);
+        AddChild(_air);
+        AddChild(_ghost);
+        AddChild(new MeshInstance3D
+        {
+            Mesh = _threads,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            MaterialOverride = new StandardMaterial3D
+            {
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                VertexColorUseAsAlbedo = true,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+            },
+        });
+        _ghost.MaterialOverride = _ghostPaint;
+    }
+
+    public void SetQuality(int quality)
+    {
+        _castsFireShadow = quality > 1;
+        foreach (var light in _lights)
+        {
+            light.ShadowEnabled = _castsFireShadow;
+        }
+    }
+
+    public void Show(Colony colony, ColonyView view, Ground3D ground)
+    {
+        (_colony, _view, _ground) = (colony, view, ground);
+        foreach (var node in _people.Values.Cast<Node>().Concat(_beasts.Values.Select(b => b.Node)))
+        {
+            node.QueueFree();
+        }
+
+        _people.Clear();
+        _beasts.Clear();
+        _rocks.Clear();
+        _rocks.AddRange(colony.Map.Positions()
+            .Where(p => colony.Map.GetTerrain(p) == TerrainType.Rock && colony.NodeAt(p) is null)
+            .Select(p => (Cell: p, Roll: Sprites.Vary(p.X, p.Y, 1, 10)))
+            .Where(r => r.Roll < 7)
+            .Select(r => (r.Cell, r.Roll < 4 ? "rock_large" : "rock_small")));
+    }
+
+    public void Refresh(float night, double delta)
+    {
+        _night = night;
+        _signs.Clear();
+        _threads.ClearSurfaces();
+        PutNature();
+        PutBuildings();
+        PutCamp();
+        PutBoats();
+        PutBeasts((float)delta);
+        PutPeople(delta);
+        PutFootprints();
+        _props.Flush();
+        _air.Flush();
+    }
+
+    /// <summary>Como ficaria a construção escolhida; nulo esconde.</summary>
+    public void SetGhost(BuildingKind? kind, GridPosition cell, bool isAllowed)
+    {
+        _ghost.Visible = kind is not null;
+        if (kind is { } value)
+        {
+            _ghost.Mesh = Models3D.Get(PenOf(value) is { } pen ? $"{pen}_back" : value == BuildingKind.Tent ? $"tent_{_view.LookFor(_colony.Founder) % 6}" : value.ToString().ToLowerInvariant());
+            _ghost.Transform = PropBatch.Standing(PenOf(value) is null ? _ground.At(cell) : PenCenter(cell), 0f);
+            _ghostPaint.AlbedoColor = isAllowed ? new Color(0.55f, 0.95f, 0.6f, 0.5f) : new Color(1f, 0.35f, 0.3f, 0.5f);
+        }
+    }
+
+    /// <summary>Seta sobre o lugar que o passo atual sugere.</summary>
+    public void PutMarker(Vector3 tip) => _air.Put("marker", new Transform3D(Basis.Identity, tip + new Vector3(0, 0.12f + (0.28f * Mathf.Abs(Mathf.Sin((float)Time.GetTicksMsec() * 0.003f))), 0)), Gold);
+
+    /// <summary>A célula do que o raio toca antes do chão: copas, paredes e bichos também respondem ao clique.</summary>
+    public (GridPosition Cell, float Far)? Hit(Vector3 from, Vector3 way)
+    {
+        (GridPosition Cell, float Far)? best = null;
+
+        void Try(GridPosition cell, Vector3 foot, float radius, float height)
+        {
+            // Distância do raio ao eixo de pé sobre o lugar.
+            var flat = new Vector2(way.X, way.Z);
+            var gap = new Vector2(foot.X - from.X, foot.Z - from.Z);
+            if (flat.LengthSquared() < 1e-6f)
+            {
+                return;
+            }
+
+            var far = gap.Dot(flat) / flat.LengthSquared();
+            var at = from + (way * far);
+            if (far > 0f && new Vector2(at.X - foot.X, at.Z - foot.Z).Length() < radius && at.Y > foot.Y - 0.1f && at.Y < foot.Y + height && far < (best?.Far ?? float.MaxValue))
+            {
+                best = (cell, far);
+            }
+        }
+
+        foreach (var node in _colony.Nodes)
+        {
+            if (node.Kind == NodeKind.Tree && node.Amount > 0)
+            {
+                Try(node.Position, _ground.At(node.Position), 0.45f, 3.4f);
+            }
+            else if (node.Kind is NodeKind.BerryBush or NodeKind.Boulder)
+            {
+                Try(node.Position, _ground.At(node.Position), 0.7f, 0.9f);
+            }
+        }
+
+        foreach (var building in _colony.Buildings.Where(b => PenOf(b.Kind) is null))
+        {
+            Try(building.Position, _ground.At(building.Position), building.Kind == BuildingKind.Torch ? 0.3f : 0.85f, building.Kind switch
+            {
+                BuildingKind.Storehouse => 3f,
+                BuildingKind.Torch => 2.4f,
+                BuildingKind.Tent => 1.6f,
+                _ => 0.8f,
+            });
+        }
+
+        foreach (var animal in _colony.Animals.Where(a => _beasts.ContainsKey(a.Id)))
+        {
+            Try(animal.Position, _beasts[animal.Id].Node.Position, 0.5f, 0.9f);
+        }
+
+        return best;
+    }
+
+    private static Mesh AirMesh(string name)
+    {
+        switch (name)
+        {
+            case "mote":
+                return new QuadMesh { Size = Vector2.One, Material = new ShaderMaterial { Shader = Models3D.Shader("mote") } };
+            case "flame":
+                var fire = new ShaderMaterial { Shader = Models3D.Shader("flame") };
+                fire.SetShaderParameter("noise", Models3D.Texture("noise"));
+                return new QuadMesh { Size = Vector2.One, CenterOffset = new Vector3(0, 0.5f, 0), Material = fire };
+            case "ring":
+                return new TorusMesh { InnerRadius = 0.36f, OuterRadius = 0.40f, Rings = 40, RingSegments = 4, Material = Flat() };
+            case "print":
+                return new SphereMesh { Radius = 0.5f, Height = 1f, RadialSegments = 8, Rings = 4, Material = Flat() };
+            case "marker":
+                return new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0f, Height = 0.42f, RadialSegments = 14, Material = Flat() };
+            case var sign when sign.StartsWith(PaintedSign, StringComparison.Ordinal):
+                return new QuadMesh
+                {
+                    Size = Vector2.One * 0.26f,
+                    Material = new StandardMaterial3D
+                    {
+                        AlbedoTexture = Sprites.Icon(sign[PaintedSign.Length..]),
+                        AlbedoColor = new Color(0.9f, 0.85f, 0.76f),
+                        Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                        Roughness = 0.95f,
+                    },
+                };
+            default:
+                return Models3D.Get(name);
+        }
+
+        static StandardMaterial3D Flat() => new()
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            VertexColorUseAsAlbedo = true,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+        };
+    }
+
+    private void Mote(Vector3 at, float size, Color color) => _air.Put("mote", new Transform3D(Basis.FromScale(Vector3.One * size), at), color);
+
+    /// <summary>A mata não fica em fila: cada planta se afasta um pouco do meio da célula.</summary>
+    private Vector3 Scatter(GridPosition cell, float amount) => _ground.OnGround(
+        (cell.X * Ground3D.Cell) + (((Sprites.Vary(cell.X, cell.Y, 2, 101) / 50f) - 1f) * amount),
+        (cell.Y * Ground3D.Cell) + (((Sprites.Vary(cell.X, cell.Y, 3, 101) / 50f) - 1f) * amount));
+
+    private static float YawOf(GridPosition cell) => Sprites.Vary(cell.X, cell.Y, 6, 360) * Mathf.Pi / 180f;
+
+    private void PutNature()
+    {
+        var season = _colony.Season switch { Season.Winter => "_winter", Season.Autumn => "_autumn", _ => "" };
+        foreach (var (cell, model) in _rocks)
+        {
+            var size = 1.05f + (Sprites.Vary(cell.X, cell.Y, 9, 90) / 100f);
+            _props.Put(model, PropBatch.Standing(Scatter(cell, 0.4f) - new Vector3(0, 0.25f, 0), YawOf(cell), size), Stone);
+        }
+
+        foreach (var node in _colony.Nodes)
+        {
+            switch (node.Kind)
+            {
+                case NodeKind.Tree:
+                    PutTree(node, season);
+                    break;
+                case NodeKind.BerryBush:
+                    PutBush(node, season);
+                    break;
+                case NodeKind.Boulder:
+                    var left = (float)node.Amount / _colony.Rules.Nodes[node.Kind].Capacity;
+                    _props.Put(left > 0.5f ? "rock_large" : left > 0 ? "rock_small" : "pebbles", PropBatch.Standing(Scatter(node.Position, 0.15f), YawOf(node.Position), left > 0.5f ? 0.95f : 1.05f), Stone);
+                    break;
+                case NodeKind.FishSpot:
+                    PutShoal(node);
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    private void PutTree(ResourceNode node, string season)
+    {
+        var at = Scatter(node.Position, 0.2f);
+        var yaw = YawOf(node.Position);
+        if (node.Amount == 0)
+        {
+            _props.Put("stump", PropBatch.Standing(at, yaw, 1.1f));
+            if (node.IsPlanted)
+            {
+                _props.Put("sapling", PropBatch.Standing(at + new Vector3(0.45f, 0, 0.1f), yaw, 1.2f));
+            }
+
+            return;
+        }
+
+        var kind = Sprites.Vary(node.Position.X, node.Position.Y, 7, 10) switch { < 4 => "pine_a", < 7 => "pine_b", < 9 => $"oak_a{season}", _ => $"oak_b{season}" };
+
+        // A árvore encolhe conforme a madeira é retirada.
+        var fullness = (float)node.Amount / _colony.Rules.Nodes[node.Kind].Capacity;
+        var size = (0.82f + (Sprites.Vary(node.Position.X, node.Position.Y, 4, 36) / 100f)) * Mathf.Lerp(0.66f, 1f, fullness);
+        var tone = 0.86f + (Sprites.Vary(node.Position.X, node.Position.Y, 8, 28) / 100f);
+        _props.Put(kind, PropBatch.Standing(at, yaw, size), new Color(tone, tone, tone * 0.98f));
+    }
+
+    private void PutBush(ResourceNode node, string season)
+    {
+        var at = _ground.At(node.Position);
+        var yaw = YawOf(node.Position);
+        _props.Put($"bush{season}", PropBatch.Standing(at, yaw));
+        for (var i = 0; i < node.Amount && _view.IsNearEnough; i++)
+        {
+            // As frutas ficam por fora da folhagem, todas à vista.
+            var around = Sprites.Vary(node.Id, i, 5, 360) * Mathf.Pi / 180f;
+            var high = 0.2f + (Sprites.Vary(node.Id, i, 6, 100) * 0.004f);
+            var wide = Mathf.Lerp(0.5f, 0.28f, Mathf.Clamp((high - 0.35f) / 0.45f, 0f, 1f));
+            _props.Put("berry", PropBatch.Standing(at + new Vector3(Mathf.Cos(around) * wide, high, Mathf.Sin(around) * wide), around, 0.62f));
+        }
+
+        if (!_view.IsNearEnough || _colony.IsRaining || !_colony.IsNight || _colony.Season is not (Season.Spring or Season.Summer))
+        {
+            return;
+        }
+
+        for (var i = 0; i < Sprites.Vary(node.Id, 1, 51, 4); i++)
+        {
+            var time = (float)_view.Clock + (Sprites.Vary(node.Id, i, 52, 100) * 0.7f);
+            var place = at + new Vector3(Mathf.Sin(time * 0.43f) * 1.3f, 0.9f + (Mathf.Sin(time * 0.9f) * 0.4f), Mathf.Cos(time * 0.37f) * 1.3f);
+            Mote(place, 0.09f, new Color(1f, 1f, 0.45f, Mathf.Max(0f, Mathf.Sin(time * 1.9f))));
+        }
+    }
+
+    /// <summary>Peixes logo abaixo da água, nadando em roda, e um que salta de vez em quando.</summary>
+    private void PutShoal(ResourceNode node)
+    {
+        if (!_view.IsNearEnough)
+        {
+            return;
+        }
+
+        var center = _ground.At(node.Position) with { Y = 0f };
+        var time = (float)_view.Clock;
+        var count = Math.Min(5, (node.Amount + 1) / 2);
+        for (var i = 0; i < count; i++)
+        {
+            var angle = (time * 0.7f) + (i * Mathf.Tau / count) + node.Id;
+            var at = center + new Vector3(Mathf.Cos(angle) * 0.6f, -0.07f, Mathf.Sin(angle) * 0.6f);
+            _props.Put("fish", PropBatch.Standing(at, -angle + (Mathf.Pi / 4f), 0.9f), new Color(0.5f, 0.6f, 0.65f));
+        }
+
+        var jump = Mathf.PosMod((time * 0.22f) + (node.Id * 0.37f), 1f) * 5f;
+        if (count > 0 && jump < 1f)
+        {
+            var turn = new Basis(Vector3.Up, Mathf.Pi / 4f) * new Basis(Vector3.Right, (jump - 0.5f) * 1.8f);
+            _props.Put("fish", new Transform3D(turn, center + new Vector3(0.4f - (jump * 0.8f), Mathf.Sin(jump * Mathf.Pi) * 0.6f, 0)));
+        }
+    }
+
+    private static string? PenOf(BuildingKind kind) => kind switch { BuildingKind.HenHouse => "hen_house", BuildingKind.PigPen => "pig_pen", _ => null };
+
+    /// <summary>O cercado ocupa quatro células; a dele é a do fundo.</summary>
+    private Vector3 PenCenter(GridPosition cell) => _ground.OnGround((cell.X + 0.5f) * Ground3D.Cell, (cell.Y + 0.5f) * Ground3D.Cell);
+
+    private Color WearOf(Building building)
+    {
+        var worn = Mathf.Lerp(0.78f, 1f, Mathf.Clamp(building.Condition / (float)_colony.Rules.Upkeep.RepairBelow, 0f, 1f));
+        return new Color(worn, worn, worn);
+    }
+
+    private void PutBuildings()
+    {
+        var torches = 0;
+        foreach (var building in _colony.Buildings)
+        {
+            var at = _ground.At(building.Position);
+            var progress = (float)building.WorkDone / _colony.Rules.Buildings[building.Kind].WorkMinutes;
+            if (PenOf(building.Kind) is { } pen)
+            {
+                at = PenCenter(building.Position);
+                if (building.IsComplete)
+                {
+                    _props.Put($"{pen}_back", PropBatch.Standing(at, 0f), WearOf(building));
+                    _props.Put($"{pen}_front", PropBatch.Standing(at, 0f), WearOf(building));
+                }
+                else
+                {
+                    _props.Put($"{pen}_{(progress < 0.5f ? 0 : 1)}", PropBatch.Standing(at, 0f));
+                }
+
+                PutWorkSign(building, at + new Vector3(0, 1.6f, 0), progress);
+                continue;
+            }
+
+            var (name, stages, height) = building.Kind switch
+            {
+                BuildingKind.Tent => ("tent", 3, 2.2f),
+                BuildingKind.Workbench => ("workbench", 2, 1.6f),
+                BuildingKind.Benches => ("benches", 2, 1.4f),
+                BuildingKind.Torch => ("torch", 1, 3.2f),
+                _ => ("storehouse", 6, 4.1f),
+            };
+            PutWorkSign(building, at + new Vector3(0, height, 0), progress);
+            if (!building.IsComplete)
+            {
+                _props.Put(stages == 1 ? "torch_work" : $"{name}_work_{Math.Min((int)(progress * stages), stages - 1)}", PropBatch.Standing(at, 0f));
+                continue;
+            }
+
+            var look = building.Kind == BuildingKind.Tent && building.OwnerId is { } id && _colony.FindPerson(id) is { } owner ? _view.LookFor(owner) : 0;
+            _props.Put(building.Kind == BuildingKind.Tent ? $"tent_{look % 6}" : name, PropBatch.Standing(at, 0f), building.Kind == BuildingKind.Tent ? WearOf(building) * Canvas : WearOf(building));
+            switch (building.Kind)
+            {
+                case BuildingKind.Tent:
+                    PutComforts(building, at);
+                    PutTradeSign(building, at);
+                    if (_view.IsSleepingIn(building))
+                    {
+                        // Lanterna acesa lá dentro.
+                        Mote(at + new Vector3(0.62f, 0.45f, 0), 0.9f, new Color(1f, 0.62f, 0.25f, 0.12f + (0.5f * _night)));
+                    }
+
+                    break;
+                case BuildingKind.Benches:
+                    PutBenches(building.Position, at);
+                    break;
+                case BuildingKind.Torch when _colony.IsTorchLit(building):
+                    var top = at + new Vector3(0, 2.42f, 0);
+                    Flame(top, 0.5f, 0.85f, building.Id);
+                    LightAt(1 + torches++, top + new Vector3(0, 0.3f, 0), 6.5f, 1.5f * _night, building.Id);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        for (var i = 1 + torches; i < _lights.Count; i++)
+        {
+            _lights[i].Visible = false;
+        }
+
+        if (_colony.CraftJobs.Count > 0)
+        {
+            var job = _colony.CraftJobs[0];
+            _signs.Add((_ground.At(_colony.CraftPosition, 1.7f), new Sign3D(Sprites.Icon(job.Kind), (float)job.WorkDone / _colony.Rules.Tools[job.Kind].WorkMinutes)));
+        }
+    }
+
+    private void PutWorkSign(Building building, Vector3 at, float progress)
+    {
+        if (!building.IsComplete)
+        {
+            _signs.Add((at, new Sign3D(Sprites.Icon("hammer"), progress)));
+        }
+        else if (_colony.IsLeaking(building))
+        {
+            _signs.Add((at, new Sign3D(Sprites.Icon("hammer"), null)));
+        }
+    }
+
+    /// <summary>A placa do ofício, pregada na ponta da cumeeira, por cima de quem entra.</summary>
+    private void PutTradeSign(Building tent, Vector3 at)
+    {
+        if (_view.TradeAt(tent) is { } goal)
+        {
+            _props.Put("trade_sign", PropBatch.Standing(at + RidgeEnd, 0f));
+            _air.Put($"{PaintedSign}{ColonyView.TradeIcon(goal)}", PropBatch.Standing(at + RidgeEnd + new Vector3(0.02f, 0, 0), Mathf.Pi / 2f));
+        }
+    }
+
+    private void PutComforts(Building tent, Vector3 at)
+    {
+        for (var i = 0; i < tent.Comfort; i++)
+        {
+            _props.Put(i switch { 0 => "home_rug", 1 => "home_line", _ => _colony.Season == Season.Winter ? "home_garden_winter" : "home_garden" }, PropBatch.Standing(at, 0f));
+        }
+
+        if (tent.ComfortWork > 0)
+        {
+            _props.Put("logs", PropBatch.Standing(_ground.OnGround(at.X + 1.05f, at.Z + (tent.Comfort == 1 ? 0.95f : -0.5f)), 0.6f, 0.6f));
+        }
+    }
+
+    /// <summary>A mesa e um banco em cada lado livre, na altura de quem se senta.</summary>
+    private void PutBenches(GridPosition table, Vector3 at)
+    {
+        foreach (var (dx, dy) in new[] { (0, -1), (1, 0), (0, 1), (-1, 0) })
+        {
+            var cell = new GridPosition(table.X + dx, table.Y + dy);
+            if (Pathfinder.IsWalkable(_colony.Map, cell) && _colony.BuildingAt(cell) is null && _colony.NodeAt(cell) is null && cell != _colony.Camp)
+            {
+                _props.Put("bench", PropBatch.Standing(_ground.At(cell), dx == 0 ? 0f : Mathf.Pi / 2f));
+            }
+        }
+
+        if (_colony.IsFeasting)
+        {
+            _props.Put("meat", PropBatch.Standing(at + new Vector3(-0.3f, 0.68f, 0.1f), 0.4f, 0.8f));
+            _props.Put("basket", PropBatch.Standing(at + new Vector3(0.3f, 0.68f, -0.15f), 0f, 0.7f));
+            _props.Put("fish_basket", PropBatch.Standing(at + new Vector3(0.05f, 0.68f, 0.28f), 1f, 0.65f));
+        }
+    }
+
+    private void Flame(Vector3 at, float wide, float high, int seed) =>
+        _air.Put("flame", new Transform3D(Basis.FromScale(new Vector3(wide, high, wide)), at), new Color(seed * 0.137f % 1f, 0, 0, 1));
+
+    private void LightAt(int index, Vector3 at, float range, float energy, int seed)
+    {
+        while (_lights.Count <= index)
+        {
+            var made = new OmniLight3D { LightColor = new Color(1f, 0.56f, 0.24f), OmniAttenuation = 1.3f, ShadowEnabled = _castsFireShadow, ShadowBias = 0.06f };
+            AddChild(made);
+            _lights.Add(made);
+        }
+
+        var time = (float)_view.Clock + seed;
+        var light = _lights[index];
+        light.Visible = energy > 0.02f;
+        light.Position = at;
+        light.OmniRange = range;
+        light.LightEnergy = energy * (1f + (Mathf.Sin(time * 9f) * 0.06f) + (Mathf.Sin(time * 15.7f) * 0.04f));
+    }
+
+    private void PutCamp()
+    {
+        var camp = _ground.At(_colony.Camp);
+        if (_view.Arrival is not null)
+        {
+            LightAt(0, camp, 1f, 0f, 0);
+            return;
+        }
+
+        _props.Put("fire_ring", PropBatch.Standing(camp, 0f, 1.25f));
+        foreach (var (name, at) in _view.Goods)
+        {
+            _props.Put(name, PropBatch.Standing(_ground.At(at), Sprites.Vary((int)at.X, (int)at.Y, 12, 100) * 0.012f, 1.05f));
+        }
+
+        if (!_colony.IsFireLit)
+        {
+            LightAt(0, camp, 1f, 0f, 0);
+            return;
+        }
+
+        Flame(camp + new Vector3(0, 0.08f, 0), 0.85f, 1.15f, 1);
+        Flame(camp + new Vector3(0.1f, 0.06f, 0.08f), 0.55f, 0.75f, 4);
+        LightAt(0, camp + new Vector3(0, 0.95f, 0), 13f, 0.25f + (3.1f * _night), 0);
+        var time = (float)_view.Clock;
+        for (var i = 0; i < 9; i++)
+        {
+            var rise = Mathf.PosMod((time * 0.13f) + (i / 9f), 1f);
+            var drift = new Vector3((rise * 0.9f) + (Mathf.Sin((rise * 7f) + i) * 0.12f), 0.9f + (rise * 3.4f), rise * -0.35f);
+            var gray = Mathf.Lerp(0.55f, 0.08f, _night);
+            Mote(camp + drift, 0.45f + (rise * 1.5f), new Color(gray, gray, gray * 0.97f, 0.26f * (1f - rise) * Mathf.Min(1f, rise * 6f)));
+        }
+
+        for (var i = 0; i < 10 && _view.IsNearEnough; i++)
+        {
+            var rise = Mathf.PosMod((time * (0.35f + (i * 0.03f))) + (i * 0.37f), 1f);
+            var place = new Vector3(Mathf.Sin((rise * 6f) + (i * 2.1f)) * (0.12f + (rise * 0.3f)), 0.5f + (rise * 1.9f), Mathf.Cos((rise * 5f) + (i * 1.3f)) * 0.2f);
+            Mote(camp + place, 0.045f * (1.3f - rise), new Color(1f, 0.55f, 0.15f, (1f - rise) * (0.35f + (0.65f * _night))));
+        }
+    }
+
+    private void PutBoats()
+    {
+        var (own, passing) = _view.Boats;
+        PutBoat(own, _view.Arrival?.Heading ?? new Vector2(1, -0.5f), 0f);
+        if (passing is { } other)
+        {
+            PutBoat(other, _colony.Boat?.LeftAt is null ? _view.PassingHeading : -_view.PassingHeading, 2f);
+        }
+    }
+
+    private void PutBoat(Vector2 at, Vector2 heading, float phase)
+    {
+        var time = (float)Time.GetTicksMsec() * 0.001f;
+        var way = Ground3D.DirectionOf(heading);
+        var turn = new Basis(Vector3.Up, Mathf.Atan2(way.X, way.Z))
+            * new Basis(Vector3.Back, Mathf.Sin((time * 0.9f) + phase) * 0.035f) * new Basis(Vector3.Right, Mathf.Sin((time * 0.7f) + phase) * 0.02f);
+        _props.Put("boat", new Transform3D(turn, BoatPlace(at, time + phase)));
+    }
+
+    private Vector3 BoatPlace(Vector2 at, float time) => _ground.At(at) with { Y = -0.08f + (Mathf.Sin(time * 1.1f) * 0.035f) };
+
+    private void PutBeasts(float delta)
+    {
+        foreach (var gone in _beasts.Keys.Where(id => _colony.Animals.All(a => a.Id != id)).ToList())
+        {
+            _beasts[gone].Node.QueueFree();
+            _beasts.Remove(gone);
+        }
+
+        foreach (var animal in _colony.Animals)
+        {
+            var name = animal.Kind == AnimalKind.Hen && animal.Id % 3 == 0 ? "hen_pale" : animal.Kind.ToString().ToLowerInvariant();
+            if (!_beasts.TryGetValue(animal.Id, out var beast) || beast.Model != name)
+            {
+                beast?.Node.QueueFree();
+                var paint = Models3D.OwnWorn();
+                paint.SetShaderParameter("hip", animal.Kind switch
+                {
+                    AnimalKind.Wolf => 0.56f,
+                    AnimalKind.Boar => 0.36f,
+                    AnimalKind.Rabbit => 0.09f,
+                    AnimalKind.Hen => 0.14f,
+                    _ => 0.3f,
+                });
+                var node = new MeshInstance3D { Mesh = Models3D.Get(name), MaterialOverride = paint };
+                AddChild(node);
+                _beasts[animal.Id] = beast = new Beast(node, paint, name) { Last = _ground.At(_view.PositionOf(animal)), Yaw = animal.Id };
+            }
+
+            PutBeast(animal, beast, delta);
+        }
+    }
+
+    private void PutBeast(Animal animal, Beast beast, float delta)
+    {
+        var plane = _view.PositionOf(animal);
+        var at = _ground.At(plane);
+        if (_colony.Buildings.FirstOrDefault(b => b.Id == animal.PenId) is { } pen)
+        {
+            // De noite os bichos dormem na casinha, que fica na célula do fundo.
+            beast.Node.Visible = !_colony.IsNight && !(animal.Position == pen.Position && animal.StepTarget is null);
+            at = _ground.OnGround(at.X + ((animal.Id % 3 * 0.35f) - 0.35f), at.Z + ((animal.Id % 2 * 0.4f) - 0.1f));
+        }
+        else
+        {
+            beast.Node.Visible = true;
+        }
+
+        var moved = new Vector3(at.X - beast.Last.X, 0, at.Z - beast.Last.Z);
+        beast.Last = at;
+        var isMoving = animal.StepTarget is not null;
+        if (moved.LengthSquared() > 1e-6f)
+        {
+            beast.Yaw = Mathf.LerpAngle(beast.Yaw, Mathf.Atan2(moved.X, moved.Z), 1f - Mathf.Exp(-9f * delta));
+            beast.Phase += Mathf.Min(moved.Length() * (animal.Kind is AnimalKind.Hen or AnimalKind.Rabbit ? 9f : 4.6f), 20f * delta);
+        }
+
+        var time = (float)_view.Clock;
+        var hop = isMoving && animal.Kind == AnimalKind.Rabbit ? Mathf.Abs(Mathf.Sin(beast.Phase)) * 0.2f : 0f;
+        var pitch = 0f;
+        if (!isMoving && animal.Kind is not (AnimalKind.Wolf or AnimalKind.Rabbit))
+        {
+            // Parado, cisca ou fuça o chão de tempos em tempos.
+            var searching = Mathf.PosMod((time * 0.22f) + (animal.Id * 0.41f), 1f) < 0.4f;
+            pitch = searching ? animal.Kind == AnimalKind.Hen ? 0.35f + (0.3f * Mathf.Abs(Mathf.Sin(time * 5f))) : 0.1f + (0.04f * Mathf.Sin(time * 6f)) : 0f;
+        }
+
+        var size = _colony.IsYoung(animal) ? 0.6f : 1f;
+        var breath = 1f + (isMoving ? 0f : 0.012f * Mathf.Sin((time * 2.4f) + animal.Id));
+        beast.Node.Transform = new Transform3D(
+            (new Basis(Vector3.Up, beast.Yaw) * new Basis(Vector3.Right, pitch)).Scaled(new Vector3(size, size * breath, size)), at + new Vector3(0, hop, 0));
+        beast.Paint.SetShaderParameter("stride", isMoving ? Mathf.Sin(beast.Phase) * 0.55f : 0f);
+        if (!beast.Node.Visible)
+        {
+            return;
+        }
+
+        if (animal.Kind == AnimalKind.Wolf && _night > 0.5f)
+        {
+            // Os olhos brilham no escuro.
+            foreach (var side in (ReadOnlySpan<float>)[-0.08f, 0.08f])
+            {
+                Mote(beast.Node.Transform * new Vector3(side, 0.94f, 0.83f), 0.05f, new Color(1f, 0.85f, 0.3f));
+            }
+        }
+
+        if (animal.LeaderId is { } leader && _people.TryGetValue(leader, out var person))
+        {
+            Thread([person.Hand, person.Hand.Lerp(at + new Vector3(0, 0.45f, 0), 0.5f) - new Vector3(0, 0.12f, 0), at + new Vector3(0, 0.45f, 0)], new Color("8a7350"), 0.012f);
+        }
+    }
+
+    private void PutPeople(double delta)
+    {
+        var figures = _view.Figures.ToList();
+        foreach (var gone in _people.Keys.Where(id => figures.All(f => f.Person.Id != id || !f.Person.IsAlive)).ToList())
+        {
+            _people[gone].QueueFree();
+            _people.Remove(gone);
+        }
+
+        foreach (var figure in figures)
+        {
+            var person = figure.Person;
+            if (!person.IsAlive)
+            {
+                _props.Put("grave", PropBatch.Standing(_ground.At(figure.At), 0.4f));
+                continue;
+            }
+
+            if (!_people.TryGetValue(person.Id, out var body))
+            {
+                body = Figure3D.Create(_view.LookFor(person));
+                AddChild(body);
+                _people[person.Id] = body;
+            }
+
+            var (size, stage) = _view.BodyOf(person);
+            body.SetAge(size, stage);
+            body.SetCoat(_colony.HasCoat(person));
+            var (place, facing) = (_ground.At(figure.At), Ground3D.DirectionOf(figure.Facing));
+            if (_view.Arrival is { } arrival && arrival.LandingOf(person.Id - 1) < 1f)
+            {
+                (place, facing) = Landing(arrival, person.Id - 1);
+            }
+
+            var isOnBench = figure.IsSitting && _view.IsBenchSeat(person);
+            body.Show(place, facing, figure.Pose, figure.Held, isOnBench ? BenchSeat : 0f, delta);
+            if (figure.Beside is { } item)
+            {
+                var side = facing.Cross(Vector3.Up);
+                _props.Put($"held_{item}", new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(facing.X, facing.Z)), _ground.OnGround(place.X + (side.X * 0.55f), place.Z + (side.Z * 0.55f), RestHeightOf(item))));
+            }
+
+            if (_view.Arrival is null)
+            {
+                PutDetails(figure, body, place, facing);
+            }
+        }
+    }
+
+    /// <summary>Da mão ao fundo de cada objeto, para ele se apoiar no chão.</summary>
+    private static float RestHeightOf(string item) => item switch
+    {
+        "logs" => 0.09f,
+        "bucket_empty" or "bucket_full" => 0.48f,
+        "waterskin" => 0.52f,
+        "axe" or "hammer" or "spear" or "rod" => 0.05f,
+        "meat" => 0.05f,
+        _ => 0.21f,
+    };
+
+    /// <summary>A bordo, cada um no seu lugar do convés; depois, o pulo para a praia.</summary>
+    private (Vector3 Place, Vector3 Facing) Landing(Arrival arrival, int index)
+    {
+        var ahead = Ground3D.DirectionOf(arrival.Heading);
+        var side = ahead.Cross(Vector3.Up);
+        var deck = BoatPlace(arrival.Boat, (float)Time.GetTicksMsec() * 0.001f) + (ahead * (1.15f - (index * 0.72f))) + (side * (index % 2 == 0 ? 0.22f : -0.22f)) + new Vector3(0, 0.14f, 0);
+        var landing = arrival.LandingOf(index);
+        if (landing <= 0f)
+        {
+            return (deck, ahead);
+        }
+
+        var shore = _ground.At(arrival.Shore);
+        return (deck.Lerp(shore, landing) + new Vector3(0, Mathf.Sin(landing * Mathf.Pi) * 0.45f, 0), shore - deck);
+    }
+
+    private void PutDetails(Figure figure, Figure3D body, Vector3 place, Vector3 facing)
+    {
+        var person = figure.Person;
+        if (person.IsFounder || person.IsVisitor)
+        {
+            _air.Put("ring", new Transform3D(Basis.FromScale(new Vector3(1f, 0.15f, 1f)), place + new Vector3(0, 0.04f, 0)),
+                person.IsFounder ? Gold with { A = 0.65f } : new Color(0.62f, 0.74f, 0.8f, 0.5f));
+        }
+
+        var head = place + new Vector3(0, (figure.IsSitting ? 1.1f : 1.72f) * _view.BodyOf(person).Size, 0);
+        if (person.Health < Domain.Rules.GameRules.Full * 6 / 10)
+        {
+            _signs.Add((head + new Vector3(0, 0.45f, 0), new Sign3D(null, (float)person.Health / Domain.Rules.GameRules.Full, IsHealth: true)));
+        }
+
+        if (!_view.IsNearEnough)
+        {
+            return;
+        }
+
+        var time = (float)_view.Clock;
+        if (_view.IsStriking(figure))
+        {
+            var flight = Mathf.Clamp((_view.StrokeFor(person) - 0.55f) / 0.45f, 0f, 1f);
+            var hit = body.TipOf(0.45f);
+            for (var i = 0; i < 6; i++)
+            {
+                var way = new Vector3(Mathf.Sin(i * 2.4f) * 0.5f, 0.35f + (i % 3 * 0.18f), Mathf.Cos(i * 2.4f) * 0.5f) - (facing * 0.25f);
+                Mote(hit + (way * flight) - new Vector3(0, 0.9f * flight * flight, 0), 0.055f * (1f - (flight * 0.5f)), new Color(0.78f, 0.62f, 0.40f, 1f - (flight * flight)));
+            }
+        }
+
+        if (person.Energy < _colony.Rules.Energy.TiredBelow)
+        {
+            for (var i = 0; i < 3; i++)
+            {
+                var fall = Mathf.PosMod((time * 0.8f) + (i / 3f) + (person.Id * 0.13f), 1f);
+                var turn = (i * 2.1f) + person.Id;
+                Mote(head + new Vector3(Mathf.Cos(turn) * (0.13f + (fall * 0.12f)), -0.05f + (fall * 0.12f) - (fall * fall * 0.5f), Mathf.Sin(turn) * (0.13f + (fall * 0.12f))),
+                    0.04f, new Color(0.72f, 0.88f, 0.96f, 0.9f * (1f - (fall * fall))));
+            }
+        }
+
+        if (_colony.Season == Season.Winter)
+        {
+            var puff = Mathf.PosMod((time * 0.4f) + (person.Id * 0.29f), 1f) * 2f;
+            if (puff < 1f)
+            {
+                Mote(head + (facing * (0.18f + (puff * 0.4f))) + new Vector3(0, -0.1f + (puff * 0.1f), 0), 0.08f + (puff * 0.25f), new Color(0.92f, 0.94f, 1f, 0.32f * (1f - puff)));
+            }
+        }
+
+        if (_colony.HasMood(person) && _colony.MoodOf(person) == MoodLevel.Stressed)
+        {
+            for (var i = 0; i < 3; i++)
+            {
+                Mote(head + new Vector3((i - 1) * 0.12f, 0.42f + (i == 1 ? 0.06f : 0f) + (Mathf.Sin(time * 1.6f) * 0.03f), 0), 0.3f, new Color(0.10f, 0.09f, 0.10f, 0.75f));
+            }
+        }
+
+        if (figure.Work is { } spot && _colony.NodeAt(spot)?.Kind == NodeKind.FishSpot)
+        {
+            PutFishing(person, body, _ground.At(spot) with { Y = 0.02f });
+        }
+    }
+
+    /// <summary>Linha e boia da vara, ou a rede aberta sobre o cardume.</summary>
+    private void PutFishing(Person person, Figure3D body, Vector3 water)
+    {
+        var time = (float)_view.Clock;
+        var thread = new Color(0.86f, 0.85f, 0.78f, 0.75f);
+        if (_colony.ToolOf(person)?.Kind == ToolKind.Net)
+        {
+            var open = 0.55f + (0.12f * Mathf.Sin((time * 1.6f) + person.Id));
+            for (var ring = 1; ring <= 4; ring++)
+            {
+                Thread([.. Enumerable.Range(0, 21).Select(i => water + (new Vector3(Mathf.Cos(i * Mathf.Tau / 20f), 0, Mathf.Sin(i * Mathf.Tau / 20f)) * open * ring / 4f))], thread, 0.008f);
+            }
+
+            for (var i = 0; i < 10; i++)
+            {
+                Thread([water, water + (new Vector3(Mathf.Cos(i * Mathf.Tau / 10f), 0, Mathf.Sin(i * Mathf.Tau / 10f)) * open)], thread, 0.008f);
+            }
+
+            Thread([body.Hand, body.Hand.Lerp(water, 0.5f) - new Vector3(0, 0.15f, 0), water], thread, 0.012f);
+            return;
+        }
+
+        if (_colony.ToolOf(person)?.Kind != ToolKind.FishingRod)
+        {
+            return;
+        }
+
+        var isPulling = _view.IsPullingLine(person);
+        var tip = body.TipOf(0.78f * Figure3D.Height);
+        var floater = water + new Vector3(0, isPulling ? 0.45f : Mathf.Sin(time * 3f) * 0.02f, 0);
+        Thread([tip, tip.Lerp(floater, 0.5f) - new Vector3(0, isPulling ? 0f : 0.25f, 0), floater], thread, 0.01f);
+        Mote(floater, 0.09f, new Color(0.70f, 0.20f, 0.12f));
+        if (isPulling)
+        {
+            _props.Put("fish", new Transform3D(new Basis(Vector3.Right, 1.3f), floater - new Vector3(0, 0.25f, 0)));
+        }
+    }
+
+    /// <summary>Fio: uma tira fina por trecho, visível dos lados.</summary>
+    private void Thread(Vector3[] path, Color color, float wide)
+    {
+        _threads.SurfaceBegin(Mesh.PrimitiveType.Triangles);
+        for (var i = 1; i < path.Length; i++)
+        {
+            var way = (path[i] - path[i - 1]).Normalized();
+            foreach (var across in (ReadOnlySpan<Vector3>)[Vector3.Up, Vector3.Right])
+            {
+                var side = way.Cross(across);
+                side = side.LengthSquared() < 1e-6f ? Vector3.Back * wide : side.Normalized() * wide;
+                foreach (var corner in (ReadOnlySpan<Vector3>)[path[i - 1] - side, path[i - 1] + side, path[i] + side, path[i - 1] - side, path[i] + side, path[i] - side])
+                {
+                    _threads.SurfaceSetColor(color);
+                    _threads.SurfaceAddVertex(corner);
+                }
+            }
+        }
+
+        _threads.SurfaceEnd();
+    }
+
+    private void PutFootprints()
+    {
+        foreach (var (at, heading, left, isSnow) in _view.Footprints)
+        {
+            var way = Ground3D.DirectionOf(heading);
+            var basis = new Basis(Vector3.Up, Mathf.Atan2(way.X, way.Z)).ScaledLocal(new Vector3(0.11f, 0.012f, 0.27f));
+            _air.Put("print", new Transform3D(basis, _ground.At(at, 0.012f)), isSnow ? new Color(0.36f, 0.42f, 0.54f, 0.55f * left) : new Color(0.26f, 0.20f, 0.13f, 0.4f * left));
+        }
+    }
+}
+
+/// <summary>Barra de andamento ou de saúde, com um desenho ao lado. Sem andamento, só o desenho.</summary>
+public readonly record struct Sign3D(Texture2D? Icon, float? Progress, bool IsHealth = false);

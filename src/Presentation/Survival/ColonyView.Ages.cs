@@ -33,7 +33,7 @@ public partial class ColonyView
     private bool IsPlaying(Person person) => Arrival is null && person.Order?.Kind == OrderKind.Move && IsChild(person) && !_colony!.IsRaining;
 
     /// <summary>Folhas que mostram a pessoa nesta idade, e o tamanho em que são desenhadas.</summary>
-    private (string Group, float Scale) FigureOf(Person person)
+    private (string Group, float Scale) SheetOf(Person person)
     {
         var age = _colony!.AgeOf(person);
         return _colony.StageOf(person) switch

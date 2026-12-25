@@ -105,7 +105,7 @@ public partial class ColonyView
     /// </summary>
     private Vector2? ShoreSpotOf(Person person, GridPosition water, float along)
     {
-        var (group, scale) = FigureOf(person);
+        var (group, scale) = SheetOf(person);
         var key = (person.Position, water, along, group, scale);
         if (!_shoreSpots.TryGetValue(key, out var spot))
         {
@@ -126,6 +126,13 @@ public partial class ColonyView
             if (LandAt(center + at) > 0.44f)
             {
                 continue;
+            }
+
+            if (Is3D)
+            {
+                // Quem pega água pisa na beira, para o balde entrar nela; quem pesca fica um passo antes.
+                var cells = Mathf.Sqrt(((water.X - from.X) * (water.X - from.X)) + ((water.Y - from.Y) * (water.Y - from.Y)));
+                return at + (way / cells * (_colony!.NodeAt(water)?.Kind == NodeKind.FishSpot ? -0.1f : 0.16f));
             }
 
             if (_colony!.NodeAt(water)?.Kind == NodeKind.FishSpot)

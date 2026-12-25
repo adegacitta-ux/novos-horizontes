@@ -20,6 +20,9 @@ public partial class Weather : ColorRect
     /// <summary>Neve no chão, de 0 a 1.</summary>
     public float Snow => _snow;
 
+    /// <summary>Cores do outono, de 0 a 1.</summary>
+    public float Autumn => _autumn;
+
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

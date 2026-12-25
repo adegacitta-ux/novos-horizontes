@@ -251,6 +251,18 @@ def tent(index, stage=3):
     cloth(grid, trim, .008)
 
 
+def trade_sign():
+    """Placa de duas tábuas, com moldura e pregos, virada para +x; o desenho do ofício é pintado pelo jogo."""
+    wood, frame, iron = material("#8a6a45", .3, 14, bump=.35), material("#4b3827", .3, 12, bump=.3), material("#3a3632", .2, 20)
+    for z in (-.049, .049):
+        box((0, 0, z), (.018, .23, .094), wood)
+    for side in (-1, 1):
+        box((.004, side * .115, 0), (.026, .02, .212), frame)
+        box((.004, 0, side * .098), (.026, .25, .02), frame)
+        for z in (-.098, .098):
+            ball((.019, side * .115, z), .006, iron)
+
+
 def plank_wall(start, end, z0, z1, rng, wood, tilt_gable=None, n=9, uneven=.012):
     """Tábuas verticais de tons e alturas um pouco diferentes."""
     start, end = Vector(start), Vector(end)

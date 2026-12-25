@@ -19,12 +19,26 @@ public partial class ColonyView
     private static readonly Color BoardEdge = new("3a2c1f");
     private static readonly Color PaintColor = new(1f, 0.95f, 0.85f, 0.95f);
 
+    /// <summary>Do que vive a casa desta barraca; nulo sem ofício. Vale para os dois mundos.</summary>
+    public Goal? TradeAt(Building tent) => _colony!.People.FirstOrDefault(p => p.IsAlive && p.Id == tent.OwnerId)?.Trade?.Goal;
+
+    /// <summary>O desenho pintado na placa de cada ofício.</summary>
+    public static string TradeIcon(Goal goal) => goal switch
+    {
+        Goal.Water => "water",
+        Goal.Food => "food",
+        Goal.Wood => "wood",
+        Goal.Stone => "stone",
+        Goal.Animals => "animals",
+        _ => "hammer",
+    };
+
     private void AddTradeSign(Building tent, Vector2 at, List<(float Depth, Action Draw)> items)
     {
-        if (_colony!.People.FirstOrDefault(p => p.IsAlive && p.Id == tent.OwnerId)?.Trade is { } trade)
+        if (TradeAt(tent) is { } goal)
         {
             // Logo depois da própria barraca, para quem passa na frente cobrir a placa.
-            items.Add((at.Y + 0.5f, () => DrawTradeSign(at + SignHook, trade.Goal)));
+            items.Add((at.Y + 0.5f, () => DrawTradeSign(at + SignHook, goal)));
         }
     }
 
@@ -36,16 +50,6 @@ public partial class ColonyView
         DrawRect(board, BoardColor);
         DrawLine(board.Position + new Vector2(0, SignSize.Y / 2), board.Position + new Vector2(SignSize.X, SignSize.Y / 2), new Color(BoardEdge, 0.4f), 0.8f);
         DrawRect(board, BoardEdge, false, 0.9f);
-        DrawSprite(SignIcon(goal), board.GetCenter(), 0.38f, PaintColor);
+        DrawSprite($"icon_{TradeIcon(goal)}", board.GetCenter(), 0.38f, PaintColor);
     }
-
-    private static string SignIcon(Goal goal) => goal switch
-    {
-        Goal.Water => "icon_water",
-        Goal.Food => "icon_food",
-        Goal.Wood => "icon_wood",
-        Goal.Stone => "icon_stone",
-        Goal.Animals => "icon_animals",
-        _ => "icon_hammer",
-    };
 }

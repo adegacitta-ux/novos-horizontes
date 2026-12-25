@@ -1,7 +1,7 @@
 # GDD — NOVOS HORIZONTES
 
 ## 1. High concept
-Um simulador 2D isométrico de sobrevivência, colonização e civilização. O jogador lidera o início de uma comunidade numa ilha desconhecida e acompanha sua transformação em uma sociedade complexa, com famílias, empresas, ciência, governo, comércio e relações internacionais.
+Um simulador, hoje em 2D isométrico e em passagem para 3D, de sobrevivência, colonização e civilização. O jogador lidera o início de uma comunidade numa ilha desconhecida e acompanha sua transformação em uma sociedade complexa, com famílias, empresas, ciência, governo, comércio e relações internacionais.
 
 ## 2. Fantasia do jogador
 “Eu comecei com quase nada e ajudei uma sociedade a nascer, crescer, prosperar e deixar um legado.”

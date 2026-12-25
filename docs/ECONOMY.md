@@ -22,7 +22,7 @@ A economia nasce das necessidades da cidade. Quando falta algo, por exemplo made
 ### Ofícios (0.18)
 O primeiro passo, ainda sem dinheiro. A partir do dia 28, cada hora do dia com uma meta em aberto soma falta; prioridade alta conta em dobro, e parte da falta se esquece de um dia para o outro. Com falta bastante, quem mais trabalhou naquilo e tem casa própria decide viver disso, e o par vai junto se ainda não tiver ofício. Surge no máximo um ofício a cada três dias, e uma parte dos moradores continua fazendo de tudo.
 
-Quem tem ofício cuida dele antes do resto, e os outros deixam esse serviço para ele, menos quando falta para o dia. Com o tempo, passa de iniciante a mestre e rende até 20% a mais. O filho que leva jeito segue o ofício ao fazer 12 anos. Depois de cinco dias sem serviço, a pessoa volta a fazer de tudo. A placa na entrada da barraca, o painel da pessoa, as Prioridades e a Crônica mostram quem vive de quê.
+Quem tem ofício cuida dele antes do resto, e os outros deixam esse serviço para ele, menos quando falta para o dia. Com o tempo, passa de iniciante a mestre e rende até 20% a mais. O filho que leva jeito segue o ofício ao fazer 12 anos. Depois de cinco dias sem serviço, a pessoa volta a fazer de tudo. A placa na entrada da barraca (no 2D e no 3D), o painel da pessoa, as Prioridades e a Crônica mostram quem vive de quê.
 
 Regras em `Colony.Trades.cs`, números no bloco `trades` de `data/rules/survival.json`.
 

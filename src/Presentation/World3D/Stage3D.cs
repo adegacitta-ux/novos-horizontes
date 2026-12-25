@@ -1,0 +1,155 @@
+using System;
+using Godot;
+using NovosHorizontes.Domain.Survival;
+using NovosHorizontes.Domain.World;
+using NovosHorizontes.Presentation.Survival;
+using NovosHorizontes.Presentation.World;
+
+namespace NovosHorizontes.Presentation.World3D;
+
+/// <summary>
+/// O mundo em 3D, que vive ao lado do 2D e mostra a mesma partida. Enquanto ele não faz tudo o que o 2D faz, o jogador escolhe
+/// qual dos dois quer ver. É criado só quando alguém o liga.
+/// </summary>
+public partial class Stage3D : Node3D
+{
+    private readonly Island3D _island = new();
+    private readonly Colony3D _colony = new();
+    private readonly Sky3D _sky = new();
+    private readonly Signs3D _signs = new();
+    private WorldView _world = null!;
+    private ColonyView _view = null!;
+    private Colony? _shown;
+    private int _trails = -1;
+    private Color _cursorColor = Colors.White;
+
+    /// <summary>Se o jogador está escolhendo um lugar no chão; aí árvores e paredes não atrapalham o clique.</summary>
+    public bool IsPlacing { get; set; }
+
+    public OrbitCamera Camera { get; } = new();
+
+    private Ground3D Ground => _island.Ground;
+
+    public void Build(WorldMap map, WorldView world, ColonyView view, Node overlay)
+    {
+        (_world, _view) = (world, view);
+        foreach (var part in new Node[] { _sky, _island, _colony, Camera })
+        {
+            AddChild(part);
+        }
+
+        overlay.AddChild(_signs);
+        overlay.MoveChild(_signs, 0);
+        _island.Render(map, world);
+        Camera.Frame(Ground, map.Width, map.Height);
+    }
+
+    /// <summary>Liga ou desliga; desligado, não gasta nada.</summary>
+    public void SetOn(bool isOn)
+    {
+        Visible = isOn;
+        _signs.Visible = isOn;
+        Camera.Current = isOn;
+        _view.Is3D = isOn;
+        _view.Projection = isOn ? OnScreen : null;
+        _world.Picker = isOn ? CellAt : null;
+    }
+
+    /// <summary>0: computador simples; 1: médio; 2: tudo ligado.</summary>
+    public void SetQuality(int level)
+    {
+        _sky.SetQuality(level);
+        _island.SetQuality(level);
+        _colony.SetQuality(level);
+        var viewport = GetViewport();
+        viewport.Scaling3DScale = level == 0 ? 0.75f : 1f;
+        viewport.Msaa3D = level switch { 0 => Viewport.Msaa.Disabled, 1 => Viewport.Msaa.Msaa2X, _ => Viewport.Msaa.Msaa4X };
+    }
+
+    public void Show(Colony colony)
+    {
+        _shown = colony;
+        _trails = -1;
+        _colony.Show(colony, _view, Ground);
+    }
+
+    /// <summary>Atualiza a cena depois de <see cref="ColonyView.Refresh"/>.</summary>
+    /// <param name="day">De 0, amanhecer, a 1, anoitecer.</param>
+    public void Refresh(float day, float night, float overcast, float autumn, float snow, (Vector2 Ground, float Height)? marker, double delta)
+    {
+        if (_shown is null)
+        {
+            return;
+        }
+
+        if (_trails != _shown.TrailVersion)
+        {
+            _trails = _shown.TrailVersion;
+            _island.ShowTrails(_shown.IsTrail);
+        }
+
+        _sky.SetTime(day, night, overcast, snow);
+        _sky.SetReach(Camera.Distance);
+        _island.SetWeather(autumn, snow, overcast);
+        _island.SetSky(_sky.Horizon);
+        Models3D.SetWeather(autumn, snow, overcast * (1f - snow));
+        _view.SetZoom(33f / Camera.Distance);
+        if (marker is { } place)
+        {
+            _colony.PutMarker(Ground.At(place.Ground, place.Height * Colony3D.PixelHeight));
+        }
+
+        _colony.Refresh(night, delta);
+        _island.ShowCursor(_world.IsCursorEnabled ? _world.CellUnderMouse() : null, _cursorColor);
+        _signs.Show(_colony.Signs, Camera);
+    }
+
+    /// <summary>Leva a câmera atrás de alguém, a partir do lugar dele no plano, e abre a mata na frente dele.</summary>
+    public void Follow(Vector2 plane, double delta)
+    {
+        var place = Ground.At(plane);
+        Camera.Follow(place, delta);
+        Models3D.SetFocus(place + Vector3.Up, Mathf.Clamp(Camera.Distance * 0.11f, 0.9f, 2.6f));
+    }
+
+    public void JumpTo(Vector2 plane) => Camera.JumpTo(Ground.At(plane));
+
+    public void ShowPlace(Vector2 plane) => Camera.ShowPlace(Ground.At(plane));
+
+    /// <summary>Onde a câmera olha, no plano do jogo, para os sons virem do lado certo.</summary>
+    public Vector2 Listener => Ground.PlaneOf(Camera.Focus);
+
+    public void SetCursorColor(Color color) => _cursorColor = color;
+
+    public void SetGhost(BuildingKind? kind, GridPosition cell, bool isAllowed) => _colony.SetGhost(kind, cell, isAllowed);
+
+    /// <summary>A célula em um ponto da tela, ou nulo fora do mapa.</summary>
+    public GridPosition? CellAt(Vector2 screen)
+    {
+        if (_shown is null)
+        {
+            return null;
+        }
+
+        var (from, way) = (Camera.ProjectRayOrigin(screen), Camera.ProjectRayNormal(screen));
+        var ground = Ground.Hit(from, way);
+        if (!IsPlacing && _colony.Hit(from, way) is { } thing && (ground is not { } floor || thing.Far < from.DistanceTo(floor)))
+        {
+            return thing.Cell;
+        }
+
+        if (ground is not { } at)
+        {
+            return null;
+        }
+
+        var cell = new GridPosition(Mathf.RoundToInt(at.X / Ground3D.Cell), Mathf.RoundToInt(at.Z / Ground3D.Cell));
+        return _shown.Map.Contains(cell) ? cell : null;
+    }
+
+    private Vector2? OnScreen(Vector2 plane, float height)
+    {
+        var at = Ground.At(plane, height * Colony3D.PixelHeight);
+        return Camera.IsPositionBehind(at) ? null : Camera.UnprojectPosition(at);
+    }
+}
