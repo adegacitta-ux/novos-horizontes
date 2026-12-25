@@ -4,7 +4,7 @@
 Roadmap orientado a marcos verificáveis. Estimar datas apenas quando equipe, disponibilidade e experiência forem conhecidas.
 
 ## Regra dos desafios
-Em todos os marcos, cada novo sistema entra aos poucos na partida, com aviso ao jogador. Os sistemas são desenvolvidos de forma independente, mas precisam afetar uns aos outros.
+Em todos os marcos, cada novo sistema entra aos poucos na partida, com aviso ao jogador. Os sistemas podem ser desenvolvidos em módulos separados, mas fazem parte do mesmo ecossistema e precisam afetar uns aos outros por relações causais justificadas. Seguir `docs/ECOSYSTEM_PRINCIPLES.md`: cada marco deve conectar a novidade aos sistemas existentes, testar os ciclos relevantes e registrar simplificações, efeitos indiretos e limites. Não implementar toda a complexidade de uma vez nem criar integrações artificiais.
 
 ## Marco 0 — Pré-produção técnica
 Confirmar plataforma e Godot .NET; criar repositório/estrutura; convenções e testes; cena vazia e build; protótipo de grid/isométrico e câmera.
