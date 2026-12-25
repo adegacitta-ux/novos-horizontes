@@ -16,10 +16,16 @@ public sealed record Sprite(Texture2D Texture, Vector2 Anchor)
     public Rect2 At(Vector2 ground, float scale = 1f) => new(ground - (Anchor * scale), Size * scale);
 }
 
+/// <summary>Um quadro de uma folha: o pedaço da imagem e onde desenhá-lo a partir do apoio, em pixels do jogo.</summary>
+/// <param name="Grip">Nas pessoas, onde a mão ou o ombro segura a carga, a partir do chão.</param>
+/// <param name="Drop">No que se leva, o quanto ele desce abaixo da mão.</param>
+public readonly record struct Frame(Rect2 Region, Rect2 At, Vector2 Grip, float Drop);
+
 /// <summary>Desenhos de assets/sprites, gerados pelos programas de tools/art.</summary>
 public static class Sprites
 {
     private const string PeopleLayout = "res://data/sprites/people.json";
+    private const string HeldLayout = "res://data/sprites/held.json";
 
     private static readonly Dictionary<string, Vector2> Anchors = new()
     {
@@ -106,6 +112,7 @@ public static class Sprites
         ["meat"] = new(12, 15),
         ["fire_out"] = new(16, 30),
         ["boat"] = new(62, 88),
+        ["held"] = new(0, 0),
         ["people_0"] = new(0, 0),
         ["people_1"] = new(0, 0),
         ["people_2"] = new(0, 0),
@@ -150,7 +157,8 @@ public static class Sprites
         ["icon_mute"] = new(12, 12),
     };
 
-    private static readonly Dictionary<(string Pose, bool HasCoat, bool IsBack), (Rect2 Region, Rect2 At)> PersonFrames = LoadPersonFrames();
+    private static readonly Dictionary<(string Pose, bool HasCoat, bool IsBack), Frame> PersonFrames = LoadPersonFrames();
+    private static readonly Dictionary<string, Frame> HeldFrames = LoadFrames(HeldLayout);
     private static readonly Dictionary<string, Sprite> Loaded = [];
     private static readonly Dictionary<string, Sprite> LoadedSnowy = [];
 
@@ -172,21 +180,40 @@ public static class Sprites
     }
 
     /// <summary>Pedaço das folhas people_N.png com a pose, e onde desenhá-lo em relação ao chão, em pixels do jogo.</summary>
-    public static (Rect2 Region, Rect2 At) PersonFrame(string pose, bool hasCoat, bool isBack) => PersonFrames[(pose, hasCoat, isBack)];
+    public static Frame PersonFrame(string pose, bool hasCoat, bool isBack) => PersonFrames[(pose, hasCoat, isBack)];
 
-    /// <summary>Lê a arrumação das folhas; o arquivo traz lugar, tamanho e ponto do chão de cada quadro, em pontos da imagem.</summary>
-    private static Dictionary<(string Pose, bool HasCoat, bool IsBack), (Rect2 Region, Rect2 At)> LoadPersonFrames()
+    /// <summary>Pedaço da folha held.png com o que alguém leva nas mãos, em relação à mão.</summary>
+    public static Frame HeldFrame(string name, bool isBack) => HeldFrames[isBack ? $"back_{name}" : name];
+
+    private static Dictionary<(string Pose, bool HasCoat, bool IsBack), Frame> LoadPersonFrames()
     {
-        var frames = new Dictionary<(string, bool, bool), (Rect2, Rect2)>();
-        foreach (var (key, box) in JsonSerializer.Deserialize<Dictionary<string, float[]>>(FileAccess.GetFileAsString(PeopleLayout))!)
+        var frames = new Dictionary<(string, bool, bool), Frame>();
+        foreach (var (key, frame) in LoadFrames(PeopleLayout))
         {
             var hasCoat = key.StartsWith("coat_", System.StringComparison.Ordinal);
             var name = hasCoat ? key["coat_".Length..] : key;
             var isBack = name.StartsWith("back_", System.StringComparison.Ordinal);
+            frames[(isBack ? name["back_".Length..] : name, hasCoat, isBack)] = frame;
+        }
+
+        return frames;
+    }
+
+    /// <summary>
+    /// Lê a arrumação de uma folha: lugar, tamanho e ponto de apoio de cada quadro, em pontos da imagem. Depois vêm, nas pessoas,
+    /// o ponto em que seguram a carga e, no que elas levam, o quanto ele desce abaixo da mão.
+    /// </summary>
+    private static Dictionary<string, Frame> LoadFrames(string path)
+    {
+        var frames = new Dictionary<string, Frame>();
+        foreach (var (key, box) in JsonSerializer.Deserialize<Dictionary<string, float[]>>(FileAccess.GetFileAsString(path))!)
+        {
             var size = new Vector2(box[2], box[3]);
-            frames[(isBack ? name["back_".Length..] : name, hasCoat, isBack)] = (
+            frames[key] = new Frame(
                 new Rect2(new Vector2(box[0], box[1]), size),
-                new Rect2(-new Vector2(box[4], box[5]) / Sprite.ImportScale, size / Sprite.ImportScale));
+                new Rect2(-new Vector2(box[4], box[5]) / Sprite.ImportScale, size / Sprite.ImportScale),
+                (box.Length > 7 ? new Vector2(box[6], box[7]) : Vector2.Zero) / Sprite.ImportScale,
+                box.Length == 7 ? box[6] / Sprite.ImportScale : 0f);
         }
 
         return frames;

@@ -433,6 +433,16 @@ public static partial class Texts
         }
 
         var cargo = person.Cargo is { } load ? $" ({load.Amount} {Name(load.Resource).ToLowerInvariant()})" : "";
+        if (person.Refreshing is { } pause)
+        {
+            return (pause.Need == NeedKind.Water ? "Bebendo água" : "Comendo") + cargo;
+        }
+
+        if (person.StoringMinutes > 0)
+        {
+            return "Guardando no estoque" + cargo;
+        }
+
         if (person.IsTakingBreak)
         {
             return "Recuperando o fôlego" + cargo;

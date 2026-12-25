@@ -497,12 +497,13 @@ public sealed partial class Colony
         }
 
         var start = Founder.StepTarget ?? Founder.Position;
-        if (Pathfinder.Find(Map, start, isGoal, IsTrail, IsFenced) is not { } path)
+        if (Pathfinder.Find(Map, start, isGoal, IsTrail, IsAvoided) is not { } path)
         {
             return CommandResult.Unreachable;
         }
 
         Founder.SetOrder(order);
+        Founder.Refreshing = null;
         if (order.Kind is not (OrderKind.Gather or OrderKind.Hunt or OrderKind.Capture))
         {
             Founder.Path = path;

@@ -165,6 +165,10 @@ public sealed record PersonSnapshot
 
     public int GatherProgress { get; init; }
 
+    public Refreshment? Refreshing { get; init; }
+
+    public int StoringMinutes { get; init; }
+
     public IReadOnlyList<GridPosition> Path { get; init; } = [];
 
     public GridPosition? PathTarget { get; init; }

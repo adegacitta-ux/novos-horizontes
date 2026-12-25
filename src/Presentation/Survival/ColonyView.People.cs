@@ -20,8 +20,6 @@ public partial class ColonyView
     private const int MaxFootprints = 500;
     private const double FootprintSeconds = 22;
 
-    private static readonly string[] Walk = [.. Enumerable.Range(0, 8).Select(i => $"walk_{i}")];
-    private static readonly string[] Carry = [.. Enumerable.Range(0, 8).Select(i => $"carry_{i}")];
     private static readonly string[] Hammer = ["hammer_0", "hammer_1", "hammer_2", "hammer_3"];
     private static readonly string[] Axe = ["axe_0", "axe_1", "axe_2", "axe_3"];
     private static readonly string[] Reach = ["reach_0", "reach_1", "reach_2"];
@@ -40,7 +38,7 @@ public partial class ColonyView
     /// <summary>Ponto logo acima da cabeça, para o balão de fala; nulo se a pessoa não aparece ou a câmera está longe.</summary>
     public Vector2? HeadOf(Person person) => !IsClose || Arrival is not null || !person.IsAlive || IsInside(person)
         ? null
-        : PositionOf(person) + _offsets.GetValueOrDefault(person.Id) - new Vector2(0, person.IsTakingBreak || IsSitting(person) ? 31 : 46);
+        : PositionOf(person) + _offsets.GetValueOrDefault(person.Id) - new Vector2(0, IsSeated(person) && !_shuffles.ContainsKey(person.Id) ? 31 : 46);
 
     /// <summary>Tom da voz conforme o desenho da pessoa: nas folhas ímpares ele é mais agudo.</summary>
     public bool HasHighVoice(Person person) => LookOf(person) % 2 == 1;
@@ -75,7 +73,7 @@ public partial class ColonyView
 
             if (DirectionOf(person) is null)
             {
-                if (WorkTargetOf(person) is null && !person.IsTakingBreak && !IsSitting(person))
+                if (WorkTargetOf(person) is null && person.Refreshing is null && person.StoringMinutes == 0 && !IsSeated(person))
                 {
                     _standing.Add((person.Id, at));
                 }
@@ -124,7 +122,12 @@ public partial class ColonyView
         if (isMoving)
         {
             var frame = (int)(_strides.GetValueOrDefault(person.Id).Strides * 8f) % 8;
-            return (person.Cargo is not null && Arrival is null ? Carry : Walk)[frame];
+            return $"{(Arrival is null && CarriedBy(person) is { } load ? GripOf(load) : "walk")}_{frame}";
+        }
+
+        if (Arrival is null && PausePoseOf(person, isSitting) is { } pause)
+        {
+            return pause;
         }
 
         // De longe os gestos não se veriam.
@@ -140,6 +143,18 @@ public partial class ColonyView
     private string WorkPoseOf(Person person)
     {
         var stroke = StrokeOf(person);
+        if (GatheredBy(person) == NodeKind.FreshWater)
+        {
+            // Mergulha o balde, deixa encher e ergue.
+            return stroke switch { < 0.6f => "dip_0", < 0.7f => "dip_1", < 0.9f => "haul_stand", _ => "dip_1" };
+        }
+
+        if (person.Order?.Kind == OrderKind.Tend)
+        {
+            // Abaixa o cesto para servir a comida.
+            return stroke < 0.55f ? "dip_0" : stroke < 0.65f ? "dip_1" : "carry_stand";
+        }
+
         switch (WorkFrameOf(person))
         {
             case HammerFrame or HammerFrame + 1:
@@ -173,6 +188,11 @@ public partial class ColonyView
 
     private string SittingPoseOf(Person person)
     {
+        if (IsDozing(person))
+        {
+            return "sit_sleep";
+        }
+
         var roll = GestureRoll(person, 2.8);
         if (person.IsTakingBreak)
         {
@@ -232,26 +252,5 @@ public partial class ColonyView
         }
 
         return nearest;
-    }
-
-    /// <summary>Carga nas duas mãos, à frente do corpo; de costas, ela fica atrás da pessoa no desenho.</summary>
-    private void DrawCargo(Person person, Vector2 at, bool looksLeft, bool isBack)
-    {
-        if (person.Cargo is not { } cargo)
-        {
-            return;
-        }
-
-        var sprite = cargo.Resource switch
-        {
-            ResourceKind.Water => "barrel",
-            ResourceKind.Food when cargo.Source == FoodSource.Eggs => "eggs",
-            ResourceKind.Food when cargo.Source == FoodSource.Meat => "meat",
-            ResourceKind.Food => _colony!.ToolOf(person)?.Kind is ToolKind.FishingRod or ToolKind.Net ? "fish_basket" : "basket",
-            ResourceKind.Stone => "stones",
-            _ => "logs",
-        };
-        var bob = Mathf.Sin(_strides.GetValueOrDefault(person.Id).Strides * Mathf.Tau * 2f) * 0.6f;
-        DrawSprite(sprite, at + new Vector2(looksLeft ? -9 : 9, (isBack ? -19 : -13) + bob), 0.62f);
     }
 }

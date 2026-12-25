@@ -5,6 +5,7 @@
   "freeTimeHour": 15,
   "minutesPerStraightStep": 2,
   "carryCapacity": 5,
+  "storeMinutes": 3,
   "baseStorage": 40,
   "demolitionRefundPercent": 50,
   "health": { "lossPerMinute": 4, "recoveryPerMinute": 2, "recoverAbove": 3000 },
@@ -27,8 +28,8 @@
   },
   // startDay: um desafio por vez, para o jogador aprender aos poucos.
   "needs": {
-    "Water": { "startDay": 1, "lossPerMinute": 6, "restoredPerUnit": 2500, "consumeBelow": 6000 },
-    "Food": { "startDay": 2, "lossPerMinute": 3, "restoredPerUnit": 2500, "consumeBelow": 6000 },
+    "Water": { "startDay": 1, "lossPerMinute": 6, "restoredPerUnit": 2500, "consumeBelow": 6000, "consumeMinutes": 10 },
+    "Food": { "startDay": 2, "lossPerMinute": 3, "restoredPerUnit": 2500, "consumeBelow": 6000, "consumeMinutes": 18 },
     "Shelter": { "startDay": 4, "lossPerMinute": 10, "recoveryPerMinute": 4 }
   },
   "nodes": {

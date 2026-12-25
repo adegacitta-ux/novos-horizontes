@@ -569,6 +569,26 @@ def fish_basket():
         mesh([c - w * .1 + Vector((0, 0, .02)), c - w * .16 + n * .04 + Vector((0, 0, .04)), c - w * .16 - n * .04 + Vector((0, 0, .03))], [(0, 1, 2)], dark)
 
 
+def bucket(has_water):
+    """Balde de aduelas com alça de corda."""
+    staves = material("#7a5f40", .35, 7, bump=.5, stretch=(5, 5, .8))
+    tube([(0, 0, 0), (0, 0, .11), (0, 0, .22)], [.095, .112, .13], staves, 20, False)
+    for z, r in ((.05, .105), (.18, .127)):
+        tube([(0, 0, z - .012), (0, 0, z + .012)], r + .003, material("#3f3d3b", .3, 8, .5), 20, False)
+    level = .195 if has_water else .05
+    tube([(0, 0, level), (0, 0, level + .004)], .12 if has_water else .098, material("#4d8194" if has_water else "#3b2d1f", .2, 4, .08 if has_water else .9, bump=0), 20)
+    tube([(.128 * math.cos(a), 0, .2 + .17 * math.sin(a)) for a in np.linspace(0, math.pi, 13)], .011, material("#a08a63", .3, 30, bump=.6), 8)
+
+
+def waterskin():
+    """Cantil de couro com rolha e alça, para quem ainda não tem balde."""
+    hide = material("#6e4a2f", .35, 9, .6, bump=.4)
+    ball((0, 0, .1), .105, hide, (1.05, .62, .95), .06, 3)
+    tube([(.03, 0, .17), (.07, 0, .23), (.085, 0, .26)], [.04, .026, .024], hide, 12)
+    tube([(.085, 0, .255), (.097, 0, .29)], .017, material("#b0966b", .3, 12), 10)
+    tube([(.06, 0, .22), (0, 0, .33), (-.08, 0, .27), (-.1, 0, .13)], .009, material("#3b2a1c", .3, 12), 8)
+
+
 def eggs():
     basket(False)
     shell = [material(c, .08, 5, .5, bump=0) for c in ("#d8c3a2", "#c9a987", "#e2d6c0")]

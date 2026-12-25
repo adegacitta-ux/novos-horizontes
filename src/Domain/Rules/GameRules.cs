@@ -24,6 +24,9 @@ public sealed record GameRules
 
     public required int CarryCapacity { get; init; }
 
+    /// <summary>Minutos diante do estoque para guardar a carga.</summary>
+    public int StoreMinutes { get; init; }
+
     public required int BaseStorage { get; init; }
 
     /// <summary>Parte do custo devolvida ao demolir uma construção pronta, em porcentagem.</summary>
@@ -306,6 +309,9 @@ public sealed record NeedRule
 
     /// <summary>O habitante consome quando a necessidade cai abaixo deste valor.</summary>
     public int ConsumeBelow { get; init; }
+
+    /// <summary>Quanto dura a pausa para beber ou comer.</summary>
+    public int ConsumeMinutes { get; init; }
 }
 
 public sealed record NodeRule
