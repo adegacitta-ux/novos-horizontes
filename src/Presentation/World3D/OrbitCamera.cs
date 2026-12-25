@@ -22,6 +22,9 @@ public partial class OrbitCamera : Camera3D
     private float _wanted = 21f;
     private float _tilt = 38f;
 
+    /// <summary>Ponto do mundo que fica parado na tela enquanto a câmera se aproxima ou se afasta.</summary>
+    private Vector3 _anchor;
+
     /// <summary>Ponto que a câmera olha.</summary>
     public Vector3 Focus { get; private set; }
 
@@ -58,7 +61,11 @@ public partial class OrbitCamera : Camera3D
 
     public void Follow(Vector3 target, double delta)
     {
+        var before = _distance;
         _distance = Mathf.Lerp(_distance, _wanted, 1f - Mathf.Exp(-12f * (float)delta));
+
+        // Mantém o mesmo ponto do mundo sob o cursor, como no 2D.
+        MoveTo(_anchor + ((Focus - _anchor) * (_distance / before)));
         if (!_isDetached)
         {
             MoveTo(Focus.Lerp(target, 1f - Mathf.Exp(-FollowSpeed * (float)delta)));
@@ -126,12 +133,24 @@ public partial class OrbitCamera : Camera3D
         }
         else if (@event.IsActionPressed("camera_zoom_in"))
         {
-            _wanted = Mathf.Max(_wanted / 1.15f, NearLimit);
+            ZoomBy(1f / 1.15f, @event);
         }
         else if (@event.IsActionPressed("camera_zoom_out"))
         {
-            _wanted = Mathf.Min(_wanted * 1.15f, FarLimit);
+            ZoomBy(1.15f, @event);
         }
+    }
+
+    private void ZoomBy(float factor, InputEvent wheel)
+    {
+        _wanted = Mathf.Clamp(_wanted * factor, NearLimit, FarLimit);
+
+        // O ponto sob o cursor, na altura para a qual a câmera olha; acima do horizonte não há um, e vale o centro.
+        var mouse = wheel is InputEventMouse { Position: var at } ? at : GetViewport().GetMousePosition();
+        var level = new Plane(Vector3.Up, Position.Y - (Basis.Z.Y * _distance));
+        _anchor = level.IntersectsRay(ProjectRayOrigin(mouse), ProjectRayNormal(mouse)) is { } hit && hit.DistanceTo(Focus) < _distance * 2f
+            ? hit with { Y = Focus.Y }
+            : Focus;
     }
 
     private void MoveTo(Vector3 place) => Focus = new Vector3(

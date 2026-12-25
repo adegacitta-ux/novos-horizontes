@@ -287,11 +287,7 @@ public class FamilyTests
         var start = CommunityTests.Start(Day).ToSnapshot();
         var guests = TestGame.Scenario.Visitors.Select((v, i) => start.People[1] with
         {
-            Id = 20 + i,
-            Name = v.Name,
-            BirthDay = Day - (70 * TestGame.Rules.Succession.DaysPerYearOfLife),
-            DepartedAt = 0,
-            IsVisitor = true,
+            Id = 20 + i, Name = v.Name, BirthDay = Day - (70 * TestGame.Rules.Succession.DaysPerYearOfLife), DepartedAt = 0, IsVisitor = true,
         });
         var colony = Colony.FromSnapshot(
             TestGame.Rules, TestGame.Map, start with { Departed = [.. guests], NextBoatDay = 0 }, TestGame.Scenario);
