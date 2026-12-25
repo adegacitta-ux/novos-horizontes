@@ -32,6 +32,12 @@ Os Marcos 0, 1, 1B, 2 e 2B estão implementados, e o Marco 3 está em andamento,
 ## Rotinas e comportamentos emergentes
 Seguir `docs/EMERGENT_BEHAVIOR.md` ao propor ou implementar rotinas e comportamentos autônomos. Distinguir claramente o que já existe das propostas futuras; não duplicar sistemas, não tratar propostas como funcionalidades implementadas e manter decisões no domínio, determinismo, explicabilidade e desempenho.
 
+## Governo, sucessão e expansão territorial
+
+Seguir `docs/POLITICAL_SYSTEM.md`, `docs/SUCCESSION_AND_LEGACY.md` e `docs/TERRITORIAL_GOVERNANCE.md` ao propor ou implementar governo, regimes, instituições, leis, sucessão, diplomacia, colonização ou conflitos. A direção aprovada é sistema de governo flexível, com vários regimes, e sucessão conforme o regime vigente. O jogo começa com controle direto do fundador e migra gradualmente para administração da sociedade; a morte do fundador não encerra a partida.
+
+Distinguir sempre especificação futura de implementação existente. Não tratar democracia como sinônimo de república, império como regime único, conquista como integração automática ou presença militar como legitimidade. Expansão política e militar exige recursos, população, instituições, logística e consequências. Populações locais têm agência e diversidade; conflitos precisam de causas reproduzíveis. Não inventar fatos na crônica.
+
 ## O que evitar
 Reclamações mais comuns de quem joga títulos parecidos. Conferir a cada versão se o trabalho feito cai em alguma delas e dizer no PR o que foi conferido.
 
