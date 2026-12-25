@@ -143,9 +143,9 @@ public partial class ColonyView
     private string WorkPoseOf(Person person)
     {
         var stroke = StrokeOf(person);
-        if (GatheredBy(person) == NodeKind.FreshWater)
+        if (GatheredBy(person) == NodeKind.FreshWater || (GatheredBy(person) == NodeKind.FishSpot && _colony!.ToolOf(person)?.Kind == ToolKind.Net))
         {
-            // Mergulha o balde, deixa encher e ergue.
+            // Mergulha o balde, deixa encher e ergue; com a rede, abaixa e puxa.
             return stroke switch { < 0.6f => "dip_0", < 0.7f => "dip_1", < 0.9f => "haul_stand", _ => "dip_1" };
         }
 

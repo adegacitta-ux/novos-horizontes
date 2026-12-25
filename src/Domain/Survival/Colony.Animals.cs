@@ -150,12 +150,17 @@ public sealed partial class Colony
             return;
         }
 
-        if (next != animal.Position && next.DistanceTo(animal.Home) <= rule.Range && next != Camp
+        if (next != animal.Position && next.DistanceTo(animal.Home) <= rule.Range && !IsAmongPeople(animal, next)
             && Pathfinder.CanStep(Map, animal.Position, next) && BuildingAt(next) is null)
         {
             animal.StepTarget = next;
         }
     }
+
+    /// <summary>Bicho solto não passeia pela roda da fogueira nem por cima de alguém; quem já está lá pode sair.</summary>
+    private bool IsAmongPeople(Animal animal, GridPosition next) =>
+        next.DistanceTo(Camp) <= Math.Min(1, animal.Position.DistanceTo(Camp))
+        || _people.Exists(p => p.IsAlive && p.Position == next);
 
     /// <summary>Se um caçador já chegou até o animal.</summary>
     private bool IsCornered(Animal animal) => animal is { FleeTarget: null, LeaderId: null } && _people.Exists(

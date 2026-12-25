@@ -408,6 +408,7 @@ public partial class Main : Node
         SetSpeed(0);
         _speedBeforePause = 1;
         SelectTool(null, demolish: false);
+        _view.LandAt = _world.LandAt;
         _view.Show(colony, _data.Arrival, _data.Cast, _world.ToWorld);
         _speech.Show(colony, _view);
         _world.ShowTrails(colony);

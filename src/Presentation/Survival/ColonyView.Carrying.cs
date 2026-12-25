@@ -7,6 +7,9 @@ namespace NovosHorizontes.Presentation.Survival;
 /// <summary>O que as pessoas levam: madeira no ombro, balde e ferramenta pela mão, cesto nos braços. E as pausas para beber, comer e guardar.</summary>
 public partial class ColonyView
 {
+    /// <summary>Da alça do balde ou do cantil até o fundo, em pixels do jogo.</summary>
+    private const float VesselDrop = 10f;
+
     /// <summary>O que a pessoa coleta ou vai coletar; nulo se a ordem é outra.</summary>
     private NodeKind? GatheredBy(Person person) => person.Order is { Kind: OrderKind.Gather } order
         ? _colony!.Nodes.FirstOrDefault(n => n.Id == order.TargetId)?.Kind
@@ -69,9 +72,13 @@ public partial class ColonyView
     {
         if (person.Refreshing is { } pause)
         {
-            // Leva à boca, abaixa e repete.
-            var isAtMouth = Mathf.PosMod((_clock * 0.75) + (person.Id * 0.37), 1.0) < 0.55;
-            return $"{(isSitting ? "sit_" : "")}{(pause.Need == NeedKind.Water ? "drink" : "eat")}_{(isAtMouth ? 1 : 0)}";
+            return $"{(isSitting ? "sit_" : "")}{(pause.Need == NeedKind.Water ? "drink" : "eat")}_{BiteOf(person)}";
+        }
+
+        // Na festa, a mesa está posta: quem senta come e bebe com os outros.
+        if (isSitting && _colony!.IsFeasting && IsSitting(person))
+        {
+            return $"sit_{(Mathf.PosMod((_clock * 0.12) + (person.Id * 0.31), 1.0) < 0.6 ? "eat" : "drink")}_{BiteOf(person)}";
         }
 
         if (isSitting || CarriedBy(person) is not { } item)
@@ -82,6 +89,9 @@ public partial class ColonyView
         // Ao guardar, abaixa a carga até o chão.
         return person.StoringMinutes > 0 ? person.StoringMinutes == 1 ? "dip_1" : "dip_0" : $"{GripOf(item)}_stand";
     }
+
+    /// <summary>Leva à boca (1), abaixa (0) e repete.</summary>
+    private int BiteOf(Person person) => Mathf.PosMod((_clock * 0.75) + (person.Id * 0.37), 1.0) < 0.55 ? 1 : 0;
 
     /// <summary>O que aparece preso à mão, ao ombro ou aos braços na pose escolhida.</summary>
     private string? HeldBy(Person person, bool isWorking, bool isStill, bool isSitting)
@@ -108,7 +118,7 @@ public partial class ColonyView
     }
 
     /// <summary>O que a pessoa apoiou no chão ao lado: a carga de quem descansa ou bebe, e o que ela junta enquanto trabalha.</summary>
-    private void DrawBeside(Person person, Vector2 at, float side, bool isBack, bool isWorking, string? held)
+    private void DrawBeside(Person person, Vector2 at, float side, bool isBack, bool isWorking, string? held, Vector2 grip)
     {
         if (Arrival is not null || person.StepTarget is not null || _shuffles.ContainsKey(person.Id))
         {
@@ -119,7 +129,7 @@ public partial class ColonyView
         {
             if (IsClose && StrokeOf(person) < 0.6f)
             {
-                DrawRipple(at + new Vector2(side * 15f, isBack ? -9f : 6f), StrokeOf(person));
+                DrawRipple(at + (grip * new Vector2(side, 1f)) + new Vector2(0, VesselDrop), StrokeOf(person));
             }
 
             return;
@@ -134,6 +144,12 @@ public partial class ColonyView
 
         var frame = Sprites.HeldFrame(item, isBack: false);
         var ground = at + new Vector2(side * -15f, 3f);
+        if (Gap(ground, _toWorld(_colony!.Camp)) < 30f)
+        {
+            // Do outro lado, longe do fogo.
+            ground = at + new Vector2(side * 15f, 3f);
+        }
+
         DrawSetTransform(ground, 0f, new Vector2(side, 1f));
         DrawTextureRectRegion(
             Sprites.Get("held").Texture, new Rect2(frame.At.Position - new Vector2(0, frame.Drop), frame.At.Size), frame.Region);

@@ -7,6 +7,10 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
 | 2026-12-24 | Toda ação aparece na tela com o objeto certo, e ninguém fica sobreposto nem atravessa construção. Vale para o jogo inteiro | Pedido do Ronan: "seja detalhista, sou chato com isso nos jogos" |
+| 2026-12-25 | Beber, comer e guardar levam alguns minutos do jogo, em que a pessoa para e o gesto aparece. Uma ordem do jogador interrompe a pausa do fundador | Pedido do Ronan: não se via ninguém comer nem beber. Em 12 partidas simuladas de 70 dias, a dificuldade ficou parecida |
+| 2026-12-25 | Os caminhos contornam a fogueira e as construções quando há volta, e bicho solto não passeia em volta da fogueira nem por cima de alguém | Pessoas atravessavam barracas e fogo |
+| 2026-12-25 | No domínio várias pessoas cabem na mesma célula; o lugar exato de cada uma parada é só do desenho, em `ColonyView.Spots.cs` | A simulação continua simples e independente da tela |
+| 2026-12-25 | O que se leva na mão é desenhado à parte (`held.png`) e preso ao ponto da mão ou do ombro gravado em cada pose de `data/sprites/people.json` | Um objeto novo não exige refazer as folhas de todas as pessoas |
 | 2026-12-24 | A crônica guarda só fatos da simulação, com identificador, minuto e participantes. As memórias dos moradores leem a mesma lista: umas perdem força, as marcantes nunca somem | Memória seletiva, aprovada pelo Ronan no Observatório |
 | 2026-12-24 | A confiança no fundador começa a contar no dia 23. Quem confia rende um pouco mais; quem desconfia ignora as prioridades do jogador, mas continua trabalhando | A promessa precisa de consequência, sem travar o assentamento |
 | 2026-12-24 | Quem pede a promessa é o morador, uma de cada vez e com prazo; recusar custa pouco, e quebrar custa caro | Escolha com efeito e sem cobrança repentina |

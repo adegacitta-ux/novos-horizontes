@@ -19,6 +19,7 @@ public class HuntingTests
             {
                 Assert.True(Pathfinder.IsWalkable(colony.Map, a.Position));
                 Assert.True(a.Position.DistanceTo(a.Home) <= colony.Rules.Animals[a.Kind].Range);
+                Assert.True(a.Position.DistanceTo(colony.Camp) > 1);
             });
         }
 
