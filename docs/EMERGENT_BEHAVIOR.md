@@ -192,3 +192,43 @@ Este documento não autoriza, por si só:
 - reescrever a arquitetura ou duplicar sistemas existentes.
 
 Cada comportamento deve ser proposto em uma etapa pequena, ligado ao roadmap, com escopo, critérios de aceite e testes próprios.
+
+## 10. Acontecimentos que continuam
+
+**Princípio:** um acontecimento nasce do estado do mundo, muda esse estado e segue tendo efeito depois que a janela fecha. A partida não deve parecer uma lista de missões soltas.
+
+### 10.1 Causa e consequência
+- Todo acontecimento importante tem uma causa que a simulação conhece: ambiente, necessidade, decisão, relação ou recurso. A tela revela o que aconteceu, mas não o provoca.
+- A escolha do jogador muda algo real, como pessoas, relações, estoque ou tarefas, e o efeito pode gerar situações novas.
+- O efeito é proporcional. Não se inventa consequência só para a escolha parecer importante.
+
+### 10.2 Nem tudo pede uma decisão
+
+| Tipo | Quando usar | Como aparece |
+| --- | --- | --- |
+| Decisão | O jogo precisa da escolha do jogador, como em um dilema | Janela, com o tempo parado |
+| Aviso | Há risco, bloqueio ou mudança importante | Alerta, com causa e solução |
+| Observação | Algo interessante foi visto e nada é exigido | Balão, sinal no mapa ou crônica |
+| Resposta dos moradores | O grupo sabe resolver sozinho | Ação visível, sem interromper |
+
+Valem as regras de pausa de `docs/UI_UX.md` e dos dilemas.
+
+### 10.3 Pessoas com história
+- O que se diz de alguém precisa valer no jogo. Hoje a história dos visitantes é só texto: Glória "conhece ervas e plantio", mas isso só aparece como aptidão para a natureza. Quando houver plantio e ervas, o conhecimento dela passa a contar.
+- Quem chega, fica ou parte tem motivo ligado à própria história e às condições da comunidade.
+- Depois de aceita, a pessoa continua mudando: aprende, faz amigos, discorda e contribui. Ela não vira um bônus.
+- Se a simulação não conhece um pensamento, um parentesco ou uma lembrança, o jogo não o afirma.
+
+### 10.4 Animais
+Avistar um bicho não vira missão nem janela. Descobertas, fugas, ataques e filhotes vêm das populações da ilha, conforme `docs/ISLAND_ECOSYSTEM.md`.
+
+### 10.5 Exemplos
+- **Galinhas:** hoje elas surgem no dia 18, vindas de um naufrágio. No futuro, os moradores podem ouvir cacarejos ou achar rastros antes. O jogador decide se faz o galinheiro; depois, trato, fugas e filhotes seguem sozinhos.
+- **Viajante:** chega com motivo e história. Se fica, passa a fazer parte das relações e do trabalho. Se é recusada, segue viagem, e quem a conheceu pode se lembrar.
+
+### 10.6 Pronto quando
+- A causa pode ser apontada no estado da simulação.
+- A janela com o tempo parado só aparece quando há uma decisão a tomar.
+- As opções oferecidas são ações que o jogo sabe executar.
+- O efeito continua depois de salvar e carregar, e a mesma semente dá o mesmo resultado.
+- A crônica conta só o que aconteceu.
