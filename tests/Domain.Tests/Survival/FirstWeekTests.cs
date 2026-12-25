@@ -64,6 +64,61 @@ public class FirstWeekTests
     }
 
     [Fact]
+    public void Sparing_cuts_hunger_to_the_promised_share_and_not_below_it()
+    {
+        var normal = OnDay(2);
+        normal.RunUntilTime(2, 10);
+        var sparing = Decided(DilemmaChoice.SaveProvisions, out _);
+        sparing.RunUntilTime(2, 10);
+        var (usual, less) = (HungerInAnHour(normal), HungerInAnHour(sparing));
+        Assert.Equal(usual * TestGame.Rules.FirstWeek.SparingHungerPercent / 100, less);
+
+        // Salvar no meio não muda a conta, e o efeito acaba junto com os três dias.
+        sparing.RunUntilTime(3, 12);
+        var reloaded = Reload(sparing, s => s);
+        sparing.RunUntilTime(5, 1);
+        reloaded.RunUntilTime(5, 1);
+        Assert.Equal(SaveFile.Serialize(sparing.ToSnapshot()), SaveFile.Serialize(reloaded.ToSnapshot()));
+        Assert.False(reloaded.IsSparing);
+        Assert.Equal(usual, HungerInAnHour(reloaded));
+
+        static int HungerInAnHour(Colony colony)
+        {
+            var full = Reload(colony, s => s with
+            {
+                People = [.. s.People.Select(p => p with { Needs = p.Needs.ToDictionary(n => n.Key, _ => new Need(GameRules.Full, 0)) })],
+            });
+            var before = full.People[1].GetNeed(NeedKind.Food).Value;
+            for (var minute = 0; minute < 60; minute++)
+            {
+                full.Tick();
+            }
+
+            return before - full.People[1].GetNeed(NeedKind.Food).Value;
+        }
+    }
+
+    [Fact]
+    public void The_question_counts_what_was_gathered_and_the_meal_takes_exactly_its_price()
+    {
+        // Os 12 do barco mais uma moita inteira: 22 na pergunta é estoque de verdade.
+        var boat = TestGame.Scenario.Stock[ResourceKind.Food];
+        var bush = TestGame.Rules.Nodes[NodeKind.BerryBush].Capacity;
+        var colony = OnDay(2, s => s with { Stock = Stocked(boat + bush) });
+        colony.RunUntil(() => colony.PendingDilemma is not null, 300);
+        Assert.Equal(22, colony.Stock[ResourceKind.Food]);
+        var price = colony.ProvisionsMeal;
+
+        var sparing = Reload(colony, s => s);
+        Assert.Equal(DilemmaKind.Provisions, sparing.PendingDilemma);
+        sparing.Decide(DilemmaChoice.SaveProvisions);
+        Assert.Equal(22, sparing.Stock[ResourceKind.Food]);
+        colony.Decide(DilemmaChoice.ShareProvisions);
+        Assert.Equal(22 - price, colony.Stock[ResourceKind.Food]);
+        Assert.Equal(price, colony.FlowsOf(ResourceKind.Food, 1).Single(f => f.Flow == StockFlow.Shared).Amount);
+    }
+
+    [Fact]
     public void At_dusk_everyone_leaves_the_work_and_listens_to_one_story_a_day()
     {
         var colony = OnDay(3);
