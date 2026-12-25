@@ -40,6 +40,7 @@ public static partial class Texts
         "No mundo em 3D: Q, E ou o botão direito arrastado giram a câmera\n" +
         "Espaço: pausar. Teclas 1, 2 e 3: velocidade\n" +
         "F5: salvar. F9: carregar\n" +
+        "Tab: recolher ou abrir as colunas dos lados\n" +
         "F11: tela cheia. M: silenciar\n" +
         "Esc: fechar o painel, tirar o destaque ou abrir o menu";
 
@@ -542,7 +543,7 @@ public static partial class Texts
                 : colony.IsNight ? "Dormindo na barraca" : "Se aquecendo na barraca",
             _ => person.StepTarget is not null ? (IsPlaying(colony, person) ? "Correndo por aí" : "Andando") : Idle(colony, person),
         };
-        return activity + cargo + (colony.FullStockBehind(person) is { } full ? $"\n{Name(full)} cheia: ajudando onde falta" : Reason(colony, person));
+        return activity + cargo + (colony.FullStockBehind(person) is { } full ? $"\n{Name(full)} cheia: ajudando onde falta" : Reason(colony, person) + Cutting(colony, person));
     }
 
     /// <summary>O que a pessoa faz por gosto, e com quem.</summary>

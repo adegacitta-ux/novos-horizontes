@@ -179,6 +179,9 @@ public sealed class Person
 
     public Order? Order { get; internal set; }
 
+    /// <summary>Por que quem lidera parou de cortar árvores; nulo se não parou ou se já recebeu outra ordem.</summary>
+    public IdleCause? CuttingHalt { get; internal set; }
+
     public Cargo? Cargo { get; internal set; }
 
     internal Dictionary<NeedKind, Need> Needs { get; }
