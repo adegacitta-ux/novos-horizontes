@@ -50,6 +50,18 @@ Os desafios entram aos poucos na partida, nunca todos no início. O começo é r
 ### Tempo
 O jogador controla a velocidade do tempo: pode pausar, jogar na velocidade normal ou acelerar.
 
+### Tempo
+O jogador controla a velocidade do tempo: pode pausar, jogar na velocidade normal ou acelerar.
+
+#### Aceleração automática durante o descanso do fundador
+- A aceleração automática começa somente quando o fundador entra efetivamente no estado de sono, não quando recebe uma ordem para dormir.
+- Se o tempo estiver em velocidade normal ou rápida, passa para 3x ao começar o sono. Se já estiver em 3x, permanece nessa velocidade.
+- Ao despertar naturalmente, o tempo retorna para 1x.
+- Se o jogador alterar manualmente a velocidade enquanto o fundador dorme, essa intervenção cancela a automação pelo restante daquele ciclo de sono: o jogo respeita a velocidade escolhida e não a altera automaticamente ao despertar.
+- A automação nunca muda o estado de pausa global. Se o jogo estiver pausado, permanece pausado; dilemas e eventos com pausa própria continuam obedecendo às suas regras.
+- O sono ou despertar de outros habitantes não altera a velocidade do tempo.
+- Uma ordem do jogador que interrompa o sono não deve ser tratada como despertar natural para fins de retorno automático a 1x.
+
 ### Quando a cidade não couber na ilha
 A falta de espaço é um desafio do jogo. A expansão acontece em fases, cada uma dependendo do que a cidade já aprendeu:
 1. **Aproveitar melhor a ilha:** derrubar mata, aterrar partes do mar e construir prédios mais altos.
