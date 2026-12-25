@@ -139,7 +139,7 @@ novos-horizontes/
 ```
 
 ## Mundo em 3D
-Fica em `src/Presentation/World3D` e só é montado quando o jogador o liga.
+Fica em `src/Presentation/World3D` e é o padrão, na qualidade média. É montado na primeira vez em que aparece; quem escolhe o 2D em Opções não gasta com ele.
 
 - `Stage3D` junta as partes e é o que `Main` conhece; `OrbitCamera` gira em volta de quem se acompanha.
 - `Ground3D` cria o relevo a partir do mapa e converte entre o plano do 2D, em pixels, e o espaço, em metros (célula de 1,75 m).
@@ -151,7 +151,7 @@ Fica em `src/Presentation/World3D` e só é montado quando o jogador o liga.
 - Corpos: cada `person_N.glb` tem uma malha para o rosto (formas de idoso e de criança) e outra para a roupa (forma recolhida, para caber sob o casaco). O casaco de pele é um modelo à parte, com uma forma para quem se senta.
 - No 3D leve, os modelos trocam mais cedo pela versão com menos triângulos e cai menos chuva (`Stage3D.SetQuality`).
 
-Falta para o 3D substituir o 2D: medir em um PC com placa de vídeo e o retorno do Ronan.
+O 3D rodou liso no PC do Ronan em 2026-12-25. O 2D continua em Opções, para computadores mais simples, e toda novidade visível aparece nos dois.
 
 ## Decisões pendentes
 Desempenho no PC de referência; formato dos dados de recursos e construções.

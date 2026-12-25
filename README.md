@@ -15,19 +15,19 @@ A identidade do jogo está na simulação de uma **sociedade viva**: pessoas tê
 
 ## Direção inicial
 - Plataforma: PC, Windows como alvo prioritário.
-- Visual: 2D isométrico, em passagem para 3D. O 3D está em teste e se liga em Opções, no menu.
+- Visual: 3D, em três qualidades. Em Opções, no menu, dá para trocar para o 2D isométrico, mais leve.
 - Engine: Godot 4.8 .NET.
 - Linguagem principal: C# (.NET 10) para simulação e sistemas de domínio.
 - GDScript: cenas, integração e protótipos quando simplificar o trabalho.
 - Salvamentos locais versionados.
-- Arte: 2D legível, modular e escalável; desenhos feitos a partir de modelos 3D, em tons de terra.
+- Arte: legível, modular e escalável, em tons de terra; os desenhos do 2D também saem de modelos 3D.
 
 ## Como executar
 Requisitos: [Godot 4.8 .NET](https://godotengine.org/download) e [SDK do .NET 10](https://dotnet.microsoft.com/download).
 
 1. Abra a pasta do repositório no Godot e pressione F5.
 2. Para rodar os testes de domínio: `dotnet test`.
-3. Para rodar os testes de cena: `godot --path . -s tests/Scenes/map_and_camera_test.gd`.
+3. Para rodar os testes de cena: `godot --path . -s tests/Scenes/map_and_camera_test.gd -- --mundo=0` e `godot --fixed-fps 30 --path . -s tests/Scenes/world_3d_test.gd -- --mundo=1`.
 4. Para gerar a versão Windows: instale os modelos de exportação do Godot, crie a pasta `build/windows` e rode `godot --headless --export-release Windows`.
 
 ### Controles

@@ -1,7 +1,8 @@
 extends SceneTree
 ## Abre a cena principal e confere mapa, tempo, fundador e câmera com entrada simulada.
 ## Precisa de janela: com --headless, as coordenadas do mouse são inválidas.
-## Uso: godot --path . -s tests/Scenes/map_and_camera_test.gd
+## Confere o mundo em 2D; o 3D tem o seu teste.
+## Uso: godot --path . -s tests/Scenes/map_and_camera_test.gd -- --mundo=0
 
 var _failures := 0
 

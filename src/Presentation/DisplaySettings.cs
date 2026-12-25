@@ -8,6 +8,9 @@ public sealed class DisplaySettings
 {
     private const string Section = "tela";
 
+    /// <summary>Quem nunca escolheu vê o mundo no 3D médio.</summary>
+    private const int DefaultWorld = 2;
+
     private readonly Preferences _preferences;
     private readonly Window _window;
 
@@ -16,7 +19,7 @@ public sealed class DisplaySettings
         _preferences = preferences;
         _window = window;
         TextSize = Math.Clamp(preferences.Read(Section, "texto", 0).AsInt32(), 0, Scales.Length - 1);
-        World = Math.Clamp(preferences.Read(Section, "mundo", 0).AsInt32(), 0, WorldNames.Length - 1);
+        World = Math.Clamp(preferences.Read(Section, "mundo", DefaultWorld).AsInt32(), 0, WorldNames.Length - 1);
         if (preferences.Read(Section, "cheia", false).AsBool())
         {
             IsFullscreen = true;
@@ -29,7 +32,7 @@ public sealed class DisplaySettings
     /// <summary>Posição em <see cref="Scales"/>.</summary>
     public int TextSize { get; private set; }
 
-    /// <summary>Jeitos de ver o mundo: o 2D e, enquanto está em teste, o 3D em três qualidades.</summary>
+    /// <summary>Jeitos de ver o mundo: o 3D em três qualidades e o 2D, para computadores mais simples.</summary>
     public static string[] WorldNames { get; } = ["2D", "3D leve", "3D médio", "3D máximo"];
 
     /// <summary>Posição em <see cref="WorldNames"/>.</summary>

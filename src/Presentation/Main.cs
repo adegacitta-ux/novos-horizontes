@@ -38,7 +38,7 @@ public partial class Main : Node
     private ColonyView _view = null!;
     private CameraController _camera = null!;
 
-    /// <summary>O mundo em 3D; só existe depois que o jogador o escolhe.</summary>
+    /// <summary>O mundo em 3D; só existe depois que aparece pela primeira vez.</summary>
     private Stage3D? _stage;
     private CanvasModulate _light = null!;
     private Campfire _campfire = null!;

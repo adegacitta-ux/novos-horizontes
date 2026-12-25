@@ -1,7 +1,7 @@
 # Contexto compartilhado para agentes de IA
 
 ## Projeto
-NOVOS HORIZONTES é um simulador para PC, em 2D isométrico e em passagem para 3D (ver DECISIONS.md), sobre sobrevivência, colonização, construção de cidades e civilização. O jogador começa em uma ilha/território desconhecido com poucos sobreviventes e desenvolve sociedade com população, famílias, empresas, ciência, governo, ambiente e diplomacia.
+NOVOS HORIZONTES é um simulador para PC, em 3D, com o 2D isométrico como opção mais leve (ver DECISIONS.md), sobre sobrevivência, colonização, construção de cidades e civilização. O jogador começa em uma ilha/território desconhecido com poucos sobreviventes e desenvolve sociedade com população, famílias, empresas, ciência, governo, ambiente e diplomacia.
 
 ## Pilares
 Sociedade; Economia; Civilização; Ciência e Tecnologia; Diplomacia; Ambiente.
