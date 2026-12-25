@@ -67,7 +67,7 @@ public partial class ChroniclePanel : VBoxContainer
             if (entryDay != day)
             {
                 day = entryDay;
-                _entries.AddChild(Line($"Dia {entryDay}, {Texts.Name(colony.Rules.SeasonOf(entryDay)).ToLowerInvariant()}", Gold));
+                _entries.AddChild(Line(Texts.Date(colony.Rules, entryDay), Gold));
             }
 
             _entries.AddChild(Line(Texts.Describe(entry, colony), colony.Followed.Any(entry.Involves) ? new Color("ecd9a4") : Colors.White));

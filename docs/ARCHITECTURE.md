@@ -57,8 +57,13 @@ Balanceamento em `data/rules/survival.json`, incluindo o dia em que cada desafio
 ## Módulos
 World; Survival; Construction; Population; Society; Economy; Businesses; Technology; Infrastructure; Government; Diplomacy; Environment; Simulation.
 
+Os módulos são fronteiras de responsabilidade de um só mundo, conforme `docs/ECOSYSTEM_PRINCIPLES.md`. Um módulo não escreve no estado de outro: a mudança passa por comandos, eventos e operações do domínio. Só se cria uma dependência quando há relação de causa no mundo.
+
 ## Simulação
 Adotar eventos e ticks de frequências diferentes. Renderização pode rodar a 60 FPS, mas sistemas não precisam atualizar no mesmo ritmo. Frequências finais devem ser definidas por testes. Exemplos: visual por frame; movimento próximo várias vezes por segundo; necessidades em intervalos curtos; produção/consumo por período; economia agregada por hora/dia; envelhecimento por evento.
+
+## Governo e territórios (futuro)
+Government e Diplomacy ficam no domínio em C# puro. O regime é o conjunto de leis, cargos e instituições, não um único valor. Quem governa é um personagem da simulação: a troca dele não apaga empresas, contas, famílias, territórios nem acordos. Territórios, rotas e tratados têm identificador estável, e lugares distantes podem ter cálculo agregado que preserve os totais. Especificação em `docs/POLITICAL_SYSTEM.md`, `docs/SUCCESSION_AND_LEGACY.md` e `docs/TERRITORIAL_GOVERNANCE.md`.
 
 ## Decisões dos moradores
 A escolha de trabalho fica no domínio (`Colony.Settlement.cs`), é determinística e testada sem a interface. Cada morador reavalia a cada hora de jogo, em minutos diferentes, para não recalcular todos no mesmo tick. A nota de cada meta soma a falta no estoque, o peso da meta, a prioridade do jogador, a aptidão, quem já está nela e a distância. O motivo principal vai junto com a escolha (`WorkChoice`), entra no save e aparece no painel do grupo.
@@ -89,6 +94,8 @@ Os próximos sistemas autônomos seguem o mesmo desenho: poucos fatores que impo
 Crises precisam de causa reproduzível. Cada marco testa um cenário de pressão e também a recuperação.
 
 **O que existe (0.15).** `Chronicle.cs` define `ChronicleEntry` (id, tipo, minuto, pessoas, lugar e detalhes) e `Memory`. `Colony.Chronicle.cs` registra os fatos e calcula na hora as memórias de cada um (`MemoriesOf`), sem guardar cópias; o peso depende de quem participou e do tempo. `Colony.Promises.cs` cuida de confiança, pedidos, promessas e festas, e `Colony.Community.cs`, do roubo, da mata, do ritmo de trabalho e das tochas. Os textos nascem em `Texts.Describe(ChronicleEntry)`, na apresentação. Partidas da 0.14 abrem com uma crônica refeita a partir do que estava salvo. O jornal ainda não existe.
+
+**Primeira missão (0.22).** `Colony.Mission` diz a etapa: na praia, montando o acampamento ou encerrada; partidas antigas abrem sem missão e com a fogueira pronta. `Colony.FirstMission.cs` cuida da escolha do lugar (`SurveyFrom`, `CanCamp`, `ChooseCamp`), da fogueira e do relato da primeira noite (`FirstNight`); `Guide.MissionGoals` dá a lista de objetivos que a tela mostra. `Colony.Hauling.cs` faz o material de uma obra sair do estoque nas mãos (`CargoUse.ForSite`): a obra só avança até onde o material entregue permite, e uma carga interrompida volta ao estoque. Os números estão em `firstMission` e `hauling`, em `survival.json`. Todo desenho novo do 2D precisa do ponto de apoio em `Sprites.Anchors`; sem ele, aparece fora do lugar.
 
 **Negócios (0.21).** `Business` é uma entidade própria, com id, dono, oficina, caixa, quem trabalha nela e as contas dos últimos dias; fechado, continua salvo, porque a crônica e as memórias o citam. `Colony.Business.cs` cuida da abertura, da contratação, do preparo, do acerto das 18h e da herança. `Order.BusinessId`, `Cargo.BusinessId` e `MarketLot.BusinessId` ligam o trabalho, a carga e a mercadoria ao negócio. O caixa entra na soma conferida de `CoinsIssued`. `StateOf` diz por que um negócio está parado, para a tela não adivinhar.
 
@@ -155,6 +162,9 @@ Os mesmos modelos de pessoas são a fonte das folhas do 2D: `tools/art/render_sh
 - Corpos: cada `person_N.glb` tem uma malha para o rosto (formas de idoso e de criança) e outra para a roupa (forma recolhida, para caber sob o casaco). O casaco de pele é um modelo à parte, com uma forma para quem se senta.
 - No 3D leve, os modelos trocam mais cedo pela versão com menos triângulos e cai menos chuva (`Stage3D.SetQuality`).
 
+
+## Evolução das decisões dos moradores
+Especificada em `docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md` e ainda não implementada. Parte do que existe em `Colony.Settlement.cs` (`WorkChoice`, `HasEnoughHands`, `HasRoomFor`) e em `LivestockTasks`, sem um segundo planejador nem estoque paralelo.
 
 ## Decisões pendentes
 Desempenho no PC de referência; formato dos dados de recursos e construções.

@@ -13,8 +13,11 @@ uniform float hip = 0.0;
 uniform float glow = 0.0;
 // As cores vêm da arte em 2D, feita para uma luz mais forte que a do jogo.
 uniform float lift = 1.75;
+// Quem o jogador acompanha: o que fica entre a câmera e essa pessoa fica vazado. w é o raio da abertura, 0 desliga.
+uniform vec4 focus = vec4(0.0);
 
 varying float up;
+varying vec3 place;
 
 void vertex() {
 	if (hip > 0.0 && VERTEX.y < hip) {
@@ -22,10 +25,22 @@ void vertex() {
 		float side = sign(VERTEX.x) * sign(VERTEX.z);
 		VERTEX.z += stride * side * (hip - VERTEX.y);
 	}
+	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	up = (MODEL_MATRIX * vec4(NORMAL, 0.0)).y / length(MODEL_MATRIX[1].xyz);
 }
 
 void fragment() {
+	if (focus.w > 0.0) {
+		vec3 sight = focus.xyz - CAMERA_POSITION_WORLD;
+		float far = length(sight);
+		sight /= far;
+		float along = dot(place - CAMERA_POSITION_WORLD, sight);
+		float aside = length(place - CAMERA_POSITION_WORLD - sight * along);
+		float open = smoothstep(focus.w, focus.w * 0.6, aside) * smoothstep(far - 0.5, far - 0.9, along);
+		if (open * 0.8 > fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))))) {
+			discard;
+		}
+	}
 	vec2 mark = texture(grain, UV).rg;
 	float vary = COLOR.a;
 	float tone = mix(1.0 - vary * 0.8, 1.0 + vary * 0.75, smoothstep(0.18, 0.82, mark.r)) * mix(1.0 - vary * 0.3, 1.0 + vary * 0.3, mark.g);

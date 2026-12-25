@@ -73,6 +73,12 @@ public sealed class SaveFileTests : IDisposable
     public void Version_1_shelters_become_tents()
     {
         var colony = TestGame.StartWithWood();
+        foreach (var person in colony.People.Skip(1))
+        {
+            // Só a barraca do fundador neste save.
+            colony.Assign(person.Id, Assignment.Water);
+        }
+
         colony.Place(BuildingKind.Tent, new(18, 21));
         colony.UseBuildingWithFounder(1);
         colony.RunUntil(() => colony.Buildings[0].IsComplete);

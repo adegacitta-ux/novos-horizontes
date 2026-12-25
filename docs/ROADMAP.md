@@ -4,7 +4,7 @@
 Roadmap orientado a marcos verificáveis. Estimar datas apenas quando equipe, disponibilidade e experiência forem conhecidas.
 
 ## Regra dos desafios
-Em todos os marcos, cada novo sistema entra aos poucos na partida, com aviso ao jogador. Os sistemas são desenvolvidos de forma independente, mas precisam afetar uns aos outros.
+Em todos os marcos, cada novo sistema entra aos poucos na partida, com aviso ao jogador. Os sistemas são desenvolvidos de forma independente, mas precisam afetar uns aos outros por causas reais, conforme `docs/ECOSYSTEM_PRINCIPLES.md`.
 
 ## Marco 0 — Pré-produção técnica
 Confirmar plataforma e Godot .NET; criar repositório/estrutura; convenções e testes; cena vazia e build; protótipo de grid/isométrico e câmera.
@@ -45,7 +45,7 @@ Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados;
 O dinheiro surge aqui, em moedas. As empresas são semiautônomas: contratam, produzem e ajustam preços dentro de limites, e podem prosperar ou falir. Depois que esse ciclo funcionar, entram a primeira versão do jornal e o primeiro banco, com depósitos e crédito simples para empresas.
 **Pronto quando:** trabalho, produção e consumo formam ciclo coerente.
 
-**Em andamento.** A versão 0.18 traz os ofícios, a 0.19, as contas do estoque e o material guardado para obras, a 0.20, as moedas e a banca em que as casas trocam, e a 0.21, os primeiros negócios, com oficina, contratação e pagamento. As etapas propostas estão em `docs/ECONOMY.md`.
+**Em andamento.** A versão 0.18 traz os ofícios, a 0.19, as contas do estoque e o material guardado para obras, a 0.20, as moedas e a banca em que as casas trocam, e a 0.21, os primeiros negócios, com oficina, contratação e pagamento. A 0.22 volta ao começo da partida, a pedido do Ronan, com a primeira missão. As etapas propostas estão em `docs/ECONOMY.md`.
 
 ## Marco 4 — Infraestrutura e tecnologia
 Problemas de água/saneamento; pesquisa; formação profissional e atração de especialistas; construção/manutenção; efeitos sobre saúde e produtividade. Doenças precisam de diagnóstico e pesquisa de vacinas e curas, e afetam a produção.
@@ -67,8 +67,14 @@ Cidades independentes, comércio internacional, rotas, contratos, diplomacia e a
 
 A cidade se expande para ilhas vizinhas e depois para o continente, conforme o GDD.
 
+## Governo e expansão, entre os marcos
+Instituições, orçamento e os primeiros regimes entram no Marco 5; sucessão conforme o regime, no Marco 6; outras sociedades, diplomacia, rotas e exército, no Marco 7. Federações, impérios e vários continentes vêm depois, sem data. Detalhes em `docs/POLITICAL_SYSTEM.md`, `docs/SUCCESSION_AND_LEGACY.md` e `docs/TERRITORIAL_GOVERNANCE.md`.
+
 ## Marco 8 — Alpha e produto
 Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilidade, saves robustos e preparação para distribuição. Mapas e cenários variados, e três configurações de partida: Construtor, com menos pressão; Administrador, com mais economia; e Sobrevivente, com mais escassez. Modificações da comunidade ficam para depois.
 
+## Autonomia dos moradores
+Atravessa os marcos, sem substituí-los. Começa por testar e tornar estável a escolha de trabalho atual; dependências curtas, cooperação, logística e aprendizado entram com os marcos correspondentes. Etapas em `docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md`.
+
 ## Critério de avanço
-Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho.
+Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho. O começo da partida também é avaliado pelas metas dos primeiros 45 minutos, em `docs/OPENING_EXPERIENCE.md`, seção 13.1.
