@@ -59,7 +59,7 @@ Alguns lobos vivem sozinhos e outros em grupo, como escolheu o Ronan.
 ### 3.3 Mata, água e estações
 - Coleta e corte reduzem a cobertura, que volta com o tempo. Áreas degradadas sustentam menos bichos.
 - A água influencia por onde os animais andam.
-- Cada espécie sente as estações do seu jeito.
+- Cada espécie sente as estações do seu jeito, dentro do clima descrito na seção 11.
 - Começar por poucas medidas simples, sem um sistema complexo de solo ou de sementes.
 
 ### 3.4 Pessoas e animais
@@ -129,3 +129,18 @@ Sem datas; cada uma precisa de escopo próprio.
 
 ## 9. Fora deste documento
 Genética e hierarquia de lobos, doenças de animais, migração, combate elaborado, zoológicos e veterinários. As vacas ficam para uma versão própria, com o comércio.
+
+## 10. Realismo biológico
+A ilha é inventada, mas os bichos e as plantas devem se comportar como os do mundo real.
+- As espécies atuais ficam. Quando fizer falta, o jogo explica de onde vieram, como as galinhas que escaparam de um naufrágio.
+- Antes de incluir uma espécie nova, registrar com fontes confiáveis: onde vive, o que come, como se reproduz, como sente as estações, quem a caça e quem ela caça. Isso evita uma "gaivota genérica".
+- Não juntar espécies só pela variedade. O conjunto precisa poder viver no mesmo lugar.
+- Animais e plantas trazidos por pessoas são tratados como introduzidos, com efeito sobre os nativos.
+- Simplificar é permitido, desde que não contradiga o essencial da biologia. O texto diz o que é fato, o que é suposição e o que é simplificação.
+
+## 11. Clima da ilha
+**Subtropical com influência do mar e inverno frio.** É uma direção, não um lugar real; latitude, tamanho e lista de espécies ficam em aberto.
+- As quatro estações são perceptíveis. O verão é quente e úmido, e o inverno traz frio, geada e noites perigosas.
+- A neve cai só nos dias mais frios do inverno e derrete depois. Hoje, toda chuva do inverno é neve, e o chão fica branco durante a estação inteira. A mudança aos poucos está em `docs/GDD.md`, seção 10.
+- O inverno continua um desafio: lenha, comida guardada e roupa de pele seguem importando mesmo em dias sem neve. Os valores do frio não mudam por causa deste documento.
+- Litoral, praias, lagos, campos e matas têm vida própria, de acordo com o relevo e a água.
