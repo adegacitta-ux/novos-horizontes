@@ -36,6 +36,10 @@ void fragment() {
 	vec4 c = texture(albedo, UV);
 	vec3 color = c.rgb * COLOR.rgb * 1.6 * tint * mix(vec3(1.0), vec3(1.15, 0.93, 0.68), autumn * rooted);
 	ALBEDO = mix(color, vec3(0.52, 0.56, 0.62), snow * 0.85 * smoothstep(0.4, 0.85, up + (c.g - 0.3) * 1.6));
+	float near = distance(place, CAMERA_POSITION_WORLD);
+	if (fade == 0.0 && near < 1.6 + 2.2 * fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))))) {
+		discard;
+	}
 	if (focus.w > 0.0) {
 		vec3 sight = focus.xyz - CAMERA_POSITION_WORLD;
 		float far = length(sight);

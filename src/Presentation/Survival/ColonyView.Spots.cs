@@ -130,9 +130,9 @@ public partial class ColonyView
 
             if (Is3D)
             {
-                // A pessoa olha para a água, e a mão alcança pouco além do pé.
+                // Quem pega água pisa na beira, para o balde entrar nela; quem pesca fica um passo antes.
                 var cells = Mathf.Sqrt(((water.X - from.X) * (water.X - from.X)) + ((water.Y - from.Y) * (water.Y - from.Y)));
-                return at - (way / cells * (_colony!.NodeAt(water)?.Kind == NodeKind.FishSpot ? 0.18f : 0.12f));
+                return at + (way / cells * (_colony!.NodeAt(water)?.Kind == NodeKind.FishSpot ? -0.1f : 0.16f));
             }
 
             if (_colony!.NodeAt(water)?.Kind == NodeKind.FishSpot)

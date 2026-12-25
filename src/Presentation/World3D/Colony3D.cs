@@ -301,8 +301,8 @@ public partial class Colony3D : Node3D
         {
             // As frutas ficam por fora da folhagem, todas à vista.
             var around = Sprites.Vary(node.Id, i, 5, 360) * Mathf.Pi / 180f;
-            var high = 0.25f + (Sprites.Vary(node.Id, i, 6, 100) * 0.0055f);
-            var wide = Mathf.Lerp(0.66f, 0.36f, Mathf.Clamp((high - 0.35f) / 0.45f, 0f, 1f));
+            var high = 0.2f + (Sprites.Vary(node.Id, i, 6, 100) * 0.004f);
+            var wide = Mathf.Lerp(0.5f, 0.28f, Mathf.Clamp((high - 0.35f) / 0.45f, 0f, 1f));
             _props.Put("berry", PropBatch.Standing(at + new Vector3(Mathf.Cos(around) * wide, high, Mathf.Sin(around) * wide), around, 0.62f));
         }
 
@@ -823,7 +823,7 @@ public partial class Colony3D : Node3D
         var isPulling = _view.IsPullingLine(person);
         var tip = body.TipOf(0.78f * Figure3D.Height);
         var floater = water + new Vector3(0, isPulling ? 0.45f : Mathf.Sin(time * 3f) * 0.02f, 0);
-        Thread([tip, tip.Lerp(floater, 0.5f) - new Vector3(0, isPulling ? 0f : 0.25f, 0), floater], thread, 0.006f);
+        Thread([tip, tip.Lerp(floater, 0.5f) - new Vector3(0, isPulling ? 0f : 0.25f, 0), floater], thread, 0.01f);
         Mote(floater, 0.09f, new Color(0.70f, 0.20f, 0.12f));
         if (isPulling)
         {
