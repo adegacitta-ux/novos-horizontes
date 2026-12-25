@@ -225,3 +225,24 @@ Não implementar de uma vez:
 - IA generativa para decidir comportamentos.
 
 A prioridade é uma autonomia pequena, confiável, explicável e escalável, que evolua com a sociedade.
+
+## 13. Formação autônoma de ofícios e transmissão de conhecimento
+
+Os ofícios devem emergir da interação entre necessidades recorrentes, oportunidades reais e decisões dos moradores. O jogador não escolhe uma profissão para cada pessoa. Ele influencia prioridades, infraestrutura, políticas e condições gerais; os habitantes percebem demandas, avaliam sua aptidão e experiência e podem decidir especializar-se quando a atividade for viável.
+
+A decisão deve usar sinais já existentes no domínio, como falta recorrente, metas em aberto, histórico de trabalho, aptidões, experiência, disponibilidade, ferramentas, materiais, instalações, acesso e condições ambientais. Uma necessidade pontual não basta para criar automaticamente uma profissão. Não inventar demanda, recursos, conhecimento ou motivação que a simulação não sustente.
+
+Quando alguém assume um ofício:
+- passa a priorizar a atividade profissional, respeitando necessidades críticas, urgências e exceções do próprio sistema;
+- desenvolve capacidade por prática real e resultados, sem progresso por mera animação;
+- pode dar identidade profissional à casa, exibida de forma consistente na interface e na crônica;
+- pode ensinar e transmitir conhecimento a familiares ou outros moradores quando houver oportunidade real;
+- pode reavaliar a especialização se a demanda, os insumos ou a viabilidade desaparecerem por tempo relevante.
+
+A continuidade familiar é possível, não automática nem obrigatória. Filhos podem aprender com os pais, mas só seguem o ofício se tiverem aptidão, oportunidade, conhecimento e condições compatíveis. Também podem escolher outro caminho. A morte, partida ou ausência de um profissional não deve garantir sucessão artificial: a atividade pode continuar por outro trabalhador, mudar de mãos, reduzir-se ou desaparecer.
+
+O mesmo princípio vale para agricultura, pastoreio, pesca, coleta, construção, artesanato, comércio e futuras atividades. A agricultura, por exemplo, depende de terreno apropriado, água, sementes, conhecimento, trabalho e demanda; não deve surgir apenas por converter visualmente uma área de grama.
+
+A interface deve explicar as causas confirmadas: qual demanda foi percebida, por que a pessoa era apta, quais condições permitiram a especialização e por que o ofício mudou ou terminou. Se a causa não for conhecida, mostrar a incerteza em vez de inventar uma explicação.
+
+A implementação deve reaproveitar o sistema de ofícios existente e evoluir em etapas pequenas. Não substituir as regras atuais nem criar um planejador paralelo sem necessidade demonstrada. Qualquer nova mecânica deve preservar determinismo, save/load, memória e Crônica, e ter testes para formação, especialização, exceções, transmissão, abandono e recuperação após mudanças de contexto.
