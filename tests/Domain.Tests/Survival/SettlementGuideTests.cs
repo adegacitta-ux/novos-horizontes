@@ -25,6 +25,24 @@ public class SettlementGuideTests
     }
 
     [Fact]
+    public void Benches_require_the_community_to_have_learned_about_mood()
+    {
+        var colony = StartRich();
+        Play(colony, untilDay: 13, untilHour: 7);
+
+        Assert.True(colony.IsSettlement);
+        Assert.False(colony.IsMoodKnown);
+        Assert.False(colony.IsAvailable(BuildingKind.Benches));
+
+        while (!colony.IsMoodKnown)
+        {
+            colony.Tick();
+        }
+
+        Assert.True(colony.IsAvailable(BuildingKind.Benches));
+    }
+
+    [Fact]
     public void The_settlement_always_has_a_next_step()
     {
         var colony = StartRich();
