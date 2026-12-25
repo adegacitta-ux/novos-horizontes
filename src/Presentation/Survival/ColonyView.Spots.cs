@@ -88,8 +88,9 @@ public partial class ColonyView
     {
         if (PlaceOfWork(person) is { } place && _colony!.NodeAt(place)?.Kind is NodeKind.FreshWater or NodeKind.FishSpot)
         {
-            float[] along = [PersonalSpace, -PersonalSpace, 2 * PersonalSpace, -2 * PersonalSpace];
-            return along.Select(a => ShoreSpotOf(person, place, a)).OfType<Vector2>().Select(p => p + _toWorld(person.Position));
+            // Dos mais perto aos mais longe, para os dois lados; a margem é curva, e nem toda distância serve.
+            var along = Enumerable.Range(4, 13).SelectMany(i => new[] { i * 8f, i * -8f });
+            return along.Select(a => ShoreSpotOf(person, place, a)).OfType<Vector2>().Select(p => p + _toWorld(person.Position)).Concat(Around(wanted).Where(CanStandAt));
         }
 
         return Around(wanted).Where(CanStandAt);
@@ -115,9 +116,9 @@ public partial class ColonyView
         var center = _toWorld(from);
         var way = _toWorld(water) - center;
         var aside = way.Orthogonal().Normalized() * along;
-        for (var part = -0.3f; part <= 1.2f; part += 0.05f)
+        for (var step = -30f; step <= 76f; step += 2f)
         {
-            var at = aside + (way * part);
+            var at = aside + (way.Normalized() * step);
             if (LandAt(center + at) > 0.44f)
             {
                 continue;

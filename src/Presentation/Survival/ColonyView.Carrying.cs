@@ -127,9 +127,10 @@ public partial class ColonyView
 
         if (isWorking && GatheredBy(person) == NodeKind.FreshWater)
         {
-            if (IsClose && StrokeOf(person) < 0.6f)
+            var bucket = at + (grip * new Vector2(side, 1f)) + new Vector2(0, VesselDrop);
+            if (IsClose && StrokeOf(person) < 0.6f && LandAt(bucket) < 0.5f)
             {
-                DrawRipple(at + (grip * new Vector2(side, 1f)) + new Vector2(0, VesselDrop), StrokeOf(person));
+                DrawRipple(bucket, StrokeOf(person));
             }
 
             return;
