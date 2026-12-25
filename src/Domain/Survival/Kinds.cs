@@ -153,12 +153,24 @@ public enum PastimeKind
     Read,
 }
 
+/// <summary>Corte do fundador, que segue de árvore em árvore até a meta de madeira.</summary>
+public enum CuttingStep
+{
+    /// <summary>A árvore em que o jogador clicou: é cortada até o fim, mesmo com a meta cumprida.</summary>
+    Asked,
+
+    /// <summary>Uma das seguintes, escolhida por ele: só enquanto falta madeira.</summary>
+    Following,
+}
+
 /// <summary>Ação em andamento. <paramref name="TargetId"/> é a fonte, a construção, a fabricação ou o animal, conforme o tipo.
 /// <paramref name="ForHome"/> marca o trabalho por conta própria, na barraca de quem o faz.
 /// No passatempo, o alvo é a construção ou a companhia, e <paramref name="Skill"/> é o assunto da lição.
 /// <paramref name="ForSale"/> marca o que se busca para vender; na compra, <paramref name="Good"/> é a mercadoria, e
 /// <paramref name="ForGroup"/> diz que quem paga é a caixa comum. <paramref name="BusinessId"/> é o negócio para o qual se busca.
-/// <paramref name="IsSure"/> diz que o jogador confirmou caçar ou pegar um dos últimos de uma espécie.</summary>
+/// <paramref name="IsSure"/> diz que o jogador confirmou caçar ou pegar um dos últimos de uma espécie.
+/// <paramref name="Cutting"/> marca o corte que continua até a meta.</summary>
 public sealed record Order(
     OrderKind Kind, World.GridPosition? Cell = null, int? TargetId = null, bool ForHome = false,
-    PastimeKind? Pastime = null, SkillKind? Skill = null, bool ForSale = false, ResourceKind? Good = null, bool ForGroup = false, int? BusinessId = null, bool IsSure = false);
+    PastimeKind? Pastime = null, SkillKind? Skill = null, bool ForSale = false, ResourceKind? Good = null, bool ForGroup = false, int? BusinessId = null, bool IsSure = false,
+    CuttingStep? Cutting = null);

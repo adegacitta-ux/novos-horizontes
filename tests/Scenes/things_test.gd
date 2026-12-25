@@ -47,6 +47,7 @@ func _run() -> void:
 		await _check_closing()
 		await _check_orders()
 		await _check_tools()
+		await _check_columns()
 
 	# O modo escolhido fica gravado nas preferências; os outros testes esperam o 2D.
 	await _tap(KEY_ESCAPE)
@@ -154,6 +155,27 @@ func _check_tools() -> void:
 	await _click_at(Vector2i(18, 20), 20)
 	await _click_at(Vector2i(18, 20), 20)
 	_check(_title() != "Tocha", "demolir continua demolindo o que se vê")
+
+
+## As colunas dos lados recolhem com o botão e com a tecla, e somem atrás de uma decisão.
+func _check_columns() -> void:
+	_main.call("SetSpeed", 0)
+	var clock: Label = _main.find_child("Clock", true, false)
+	var before := clock.text
+	var people: Control = _hud.find_child("Mood1", true, false)
+	var reports: Control = _hud.find_child("Reports", true, false)
+	_check(people.is_visible_in_tree() and _words(reports).has("Acontecimentos"), "as duas colunas começam abertas")
+	await _tap(KEY_TAB)
+	await _frames(3)
+	_check(not people.is_visible_in_tree() and not _words(reports).has("Acontecimentos"), "Tab recolhe as duas")
+	_check(_words(reports).size() > 0, "recolhida, a da direita ainda diz o objetivo")
+	await _click(_center(_hud.find_child("PeopleHeader", true, false)))
+	await _frames(3)
+	_check(people.is_visible_in_tree() and not _words(reports).has("Acontecimentos"), "o botão abre só a lista de moradores")
+	await _click(_center(_hud.find_child("ReportsHeader", true, false)))
+	await _frames(3)
+	_check(_words(reports).has("Acontecimentos"), "e o outro abre o andamento")
+	_check(clock.text == before, "mexer nas colunas não faz o tempo andar")
 
 
 ## Leva a câmera até a célula e clica nela, a uma altura do chão. A altura vem em pixels do 2D.

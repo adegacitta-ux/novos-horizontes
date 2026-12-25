@@ -36,6 +36,26 @@ public static partial class Texts
         return what.Length == 0 ? why : $"{why}\n{what}";
     }
 
+    /// <summary>A linha de baixo do fundador: até onde vai o corte ou por que ele parou.</summary>
+    private static string Cutting(Colony colony, Person person) =>
+        person is { Order: null, CuttingHalt: { } halt } ? "\n" + CuttingHalt(halt)
+        : person.Order?.Cutting is not null && colony.Priorities[Goal.Wood] != PriorityLevel.Stopped
+            && colony.ProgressOf(Goal.Wood) < colony.TargetOf(Goal.Wood)
+                ? $"\nSegue até a meta: {colony.ProgressOf(Goal.Wood)} de {colony.TargetOf(Goal.Wood)} de madeira" : "";
+
+    private static string CuttingHalt(IdleCause cause) => "Motivo: " + (cause.Kind switch
+    {
+        IdleKind.GoalsMet => "a meta de madeira está cumprida",
+        IdleKind.Stopped => "Madeira está em Parar",
+        IdleKind.Nightfall => "anoiteceu; volta ao corte de manhã",
+        IdleKind.StockFull => "o estoque de madeira está cheio",
+        IdleKind.NoTool or IdleKind.ToolInUse => "falta machado livre",
+        IdleKind.SourceEmpty => "não há árvore para cortar",
+        IdleKind.EnoughHands => "já há gente nas árvores que restam",
+        IdleKind.Unreachable => "não há caminho até as árvores",
+        _ => "parou de cortar",
+    });
+
     private static string Tool(IdleCause cause) => cause.Tool is { } tool ? Name(tool).ToLowerInvariant() : "ferramenta";
 
     private static string ToolNeeded(IdleCause cause) => cause.Work switch

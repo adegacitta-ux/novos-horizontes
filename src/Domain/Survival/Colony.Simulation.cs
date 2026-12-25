@@ -332,7 +332,7 @@ public sealed partial class Colony
 
         if (person.Order is { } order && !Execute(person, order))
         {
-            person.SetOrder(null);
+            person.SetOrder(order.Cutting is null ? null : KeepCutting(person));
         }
     }
 
@@ -372,6 +372,11 @@ public sealed partial class Colony
 
             // Sem barraca, passa a noite junto da fogueira, e não em cima dela.
             return person.IsFounder || person.Position.DistanceTo(Camp) <= 1 ? null : new Order(OrderKind.Move, FiresideFor(person));
+        }
+
+        if (person is { IsFounder: true, CuttingHalt.Kind: IdleKind.Nightfall })
+        {
+            return KeepCutting(person);
         }
 
         if (person.IsFounder || Mission == MissionStage.Landing)
@@ -714,6 +719,12 @@ public sealed partial class Colony
     private bool Gather(Person person, Order order)
     {
         if (_nodes.Find(n => n.Id == order.TargetId) is not { } node)
+        {
+            return false;
+        }
+
+        // Entre uma carga e outra, para se já não falta madeira ou se anoiteceu.
+        if (order.Cutting == CuttingStep.Following && person.Cargo is null && person.GatherProgress == 0 && WhyStopCutting(person) is not null)
         {
             return false;
         }
