@@ -70,3 +70,5 @@ GitHub é fonte única da verdade. Cada agente trabalha em branch própria com t
 
 ## Pendências
 Época inicial; geração de mapas; classificação etária; combate; campanha/sandbox.
+
+30. Moradores selecionáveis devem abrir perfil individual ao clique, sem pausar a simulação. O perfil lê o estado real do domínio, funciona em 2D e 3D e mostra apenas dados existentes. Auditar hit-testing, camadas que interceptam cliques e seleção de entidade antes de implementar; reutilizar sistemas existentes. Consultar `docs/RESIDENT_PROFILES.md`.
