@@ -37,7 +37,9 @@ public sealed partial class Colony
     /// <summary>Conta um minuto de trabalho e devolve quanto o ofício ajuda nele.</summary>
     private int PracticeTrade(Person person)
     {
-        if (person.Choice?.Goal is not { } goal || person.Order is { Kind: OrderKind.Pastime } or { ForHome: true })
+        // O que se busca para vender também é prática do ofício.
+        var own = person.Order is { ForSale: true, Good: { } good } ? (Goal?)(good == ResourceKind.Food ? Goal.Food : Goal.Wood) : null;
+        if ((own ?? person.Choice?.Goal) is not { } goal || person.Order is { Kind: OrderKind.Pastime } or { ForHome: true })
         {
             return 100;
         }

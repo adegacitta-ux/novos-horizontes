@@ -87,6 +87,7 @@ public static partial class Texts
         BuildingKind.HenHouse => "Galinheiro",
         BuildingKind.PigPen => "Chiqueiro",
         BuildingKind.Torch => "Tocha",
+        BuildingKind.Market => "Banca de trocas",
         _ => building.ToString(),
     };
 
@@ -246,6 +247,7 @@ public static partial class Texts
     {
         MoodCause.Overwork => "Muito trabalho, pouco lazer",
         MoodCause.CozyHome => "Barraca bem cuidada",
+        MoodCause.GoodMeal => "Uma refeição comprada na banca",
         MoodCause.OwnTrade => "Tem um ofício que é seu",
         MoodCause.Thirst => "Sede",
         MoodCause.Hunger => "Fome",
@@ -441,6 +443,12 @@ public static partial class Texts
             return (pause.Need == NeedKind.Water ? "Bebendo água" : "Comendo") + cargo;
         }
 
+        if (!person.IsTakingBreak && Dealing(colony, person) is { } dealing)
+        {
+            var end = dealing.IndexOf('\n', StringComparison.Ordinal);
+            return end < 0 ? dealing + cargo : dealing[..end] + cargo + dealing[end..];
+        }
+
         if (person.StoringMinutes > 0)
         {
             return "Guardando no estoque" + cargo;
@@ -519,12 +527,15 @@ public static partial class Texts
     private static string PenName(Colony colony, int? id) =>
         BuildingIn(colony, id) is { } pen ? Name(pen.Kind).ToLowerInvariant() : "cercado";
 
+    private static bool IsFeminine(BuildingKind kind) =>
+        kind is BuildingKind.Tent or BuildingKind.Workbench or BuildingKind.Benches or BuildingKind.Torch or BuildingKind.Market;
+
     /// <summary>"o galinheiro", "a barraca de Ana".</summary>
     private static string WithArticle(Colony colony, GameEvent gameEvent) => gameEvent.Building switch
     {
         BuildingKind.Tent when gameEvent.PersonId == colony.Founder.Id => "A sua barraca",
         BuildingKind.Tent => $"A barraca de {NameOf(colony, gameEvent.PersonId)}",
-        { } kind => $"O {Name(kind).ToLowerInvariant()}",
+        { } kind => $"{(IsFeminine(kind) ? "A" : "O")} {Name(kind).ToLowerInvariant()}",
         _ => "Uma construção",
     };
 
@@ -802,6 +813,9 @@ public static partial class Texts
         EventKind.TradeImproved => $"{NameOf(colony, gameEvent.PersonId)}, que vive {TradeOf(gameEvent.Goal!.Value)}, "
             + (gameEvent.Amount == (int)TradeLevel.Master ? "virou mestre no ofício." : "pegou boa prática no ofício."),
         EventKind.TradeLeft => $"Sem serviço há dias, {NameOf(colony, gameEvent.PersonId)} deixou de viver {TradeOf(gameEvent.Goal!.Value)} e voltou a fazer de tudo.",
+        EventKind.MarketOpened => $"A banca abriu, e cada pessoa ficou com {Coins(gameEvent.Amount)}. As casas já podem vender e comprar.",
+        EventKind.FirstSale => DescribeFirstSale(colony, gameEvent.PersonId, gameEvent.OtherId, gameEvent.Good),
+        EventKind.ChestSpent => $"{NameOf(colony, gameEvent.PersonId)} usou {Coins(gameEvent.Amount)} da caixa comum para comprar {Name(gameEvent.Good!.Value).ToLowerInvariant()} para o grupo.",
         EventKind.LedgerLearned => "O grupo passou a anotar tudo o que entra e sai do estoque. Veja no botão Estoque.",
         EventKind.SavingsReady => $"O material guardado já paga a obra: {Name(gameEvent.Building!.Value).ToLowerInvariant()}. Escolha o lugar.",
         EventKind.LeaderChanged => DescribeChange(colony, gameEvent.PersonId, gameEvent.OtherId, gameEvent.Succession),
@@ -936,7 +950,7 @@ public static partial class Texts
             ChronicleKind.Rivals => $"{who} e {NameOf(colony, entry.OtherId)} brigaram e não se falam.",
             ChronicleKind.FirstBuilding => entry.Building switch
             {
-                BuildingKind.Workbench or BuildingKind.Benches or BuildingKind.Torch => $"Ficou pronta a primeira {Name(entry.Building.Value).ToLowerInvariant()}.",
+                { } kind when IsFeminine(kind) => $"Ficou pronta a primeira {Name(kind).ToLowerInvariant()}.",
                 { } kind => $"Ficou pronto o primeiro {Name(kind).ToLowerInvariant()}.",
                 _ => "Ficou pronta uma construção.",
             },
@@ -955,6 +969,7 @@ public static partial class Texts
             ChronicleKind.TradeStarted => DescribeTradeStart(colony, entry.PersonId, entry.OtherId, entry.Goal!.Value),
             ChronicleKind.TradeLearned => DescribeTradeLesson(colony, entry.PersonId, entry.OtherId, entry.Goal!.Value),
             ChronicleKind.TradeMastered => $"{who} virou mestre no ofício {TradeOf(entry.Goal!.Value)}.",
+            ChronicleKind.FirstSale => DescribeFirstSale(colony, entry.PersonId, entry.OtherId, null),
             ChronicleKind.LeaderChanged => DescribeChange(colony, entry.PersonId, entry.OtherId, entry.Succession),
             ChronicleKind.Milestone => $"Meta alcançada: {Name(entry.Milestone!.Value)}.",
             _ => entry.Kind.ToString(),
@@ -1116,6 +1131,15 @@ public static partial class Texts
         ObjectiveKind.FinishTorch => (
             $"Termine a tocha: {Percent(objective)}%",
             "Clique na obra. A tocha acende ao anoitecer e queima uma madeira por noite."),
+        ObjectiveKind.WoodForMarket => (
+            $"Junte madeira para a banca: {objective.Progress} de {objective.Target}",
+            "As casas já vivem de coisas diferentes. Em uma banca, elas podem trocar o que sobra pelo que falta. O grupo busca a madeira."),
+        ObjectiveKind.PlaceMarket => (
+            "Construa a banca de trocas",
+            "Clique no botão Banca de trocas, embaixo, e depois em um lugar livre perto das barracas."),
+        ObjectiveKind.FinishMarket => (
+            $"Termine a banca: {Percent(objective)}%",
+            "Clique na obra ou aumente Obras em Prioridades. Quando ela abrir, as moedas do barco serão divididas."),
         ObjectiveKind.ChangeTask => (
             objective.Target == 1 ? "Mude a tarefa de alguém" : $"Mude a tarefa de {objective.Target} pessoas",
             "O que elas buscam já enche o estoque. No painel do grupo, à esquerda, escolha outra tarefa, como Madeira ou Pedra."),
@@ -1148,6 +1172,7 @@ public static partial class Texts
         CommandResult.NotAvailableYet => "Ainda não disponível.",
         CommandResult.InvalidPlace => "Não dá para construir aqui.",
         CommandResult.NeedsRoom => "Os bancos precisam de chão livre nos quatro lados.",
+        CommandResult.NeedsCounter => "O balcão da banca precisa de chão livre na frente, longe das pilhas do armazém.",
         CommandResult.NeedsGate => "Precisa de chão livre diante da porteira.",
         CommandResult.NeedsPen => "Precisa de um cercado pronto com lugar.",
         CommandResult.NoAnimals => "Não há bicho para criar por perto agora.",
@@ -1164,6 +1189,9 @@ public static partial class Texts
         CommandResult.NeedsTool => "Precisa de uma vara ou rede de pesca livre.",
         CommandResult.QueueFull => "Já há três ferramentas na fila. Termine uma primeiro.",
         CommandResult.Unreachable => "Não há caminho até lá.",
+        CommandResult.MarketFull => "A banca já está cheia disso.",
+        CommandResult.NothingToTrade => "Traga comida ou madeira para vender, ou volte com fome para comprar uma refeição.",
+        CommandResult.NotEnoughCoins => "Faltam moedas na sua casa.",
         CommandResult.NothingToDo => "Não há nada para coletar aqui agora.",
         CommandResult.AlreadyBuilt => "O grupo já tem essa construção.",
         CommandResult.NotYours => "Esta barraca é de outra pessoa.",
@@ -1201,6 +1229,7 @@ public static partial class Texts
             var rule = colony.Rules.Buildings[building.Kind];
             return building.IsComplete
                 ? (building.Kind == BuildingKind.Storehouse ? $"Armazém: {StockText(colony)}"
+                    : building.Kind == BuildingKind.Market ? MarketText(colony)
                     : colony.SpeciesOf(building.Kind) is not null ? PenText(colony, building)
                     : building.Kind == BuildingKind.Torch
                         ? (colony.IsTorchLit(building) ? "Tocha acesa: os lobos não chegam perto" : colony.IsNight ? "Tocha apagada: faltou madeira" : "Tocha: acende ao anoitecer, com uma madeira do estoque")

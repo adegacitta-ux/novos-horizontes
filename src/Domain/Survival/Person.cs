@@ -9,8 +9,24 @@ public readonly record struct Need(int Value, int MinutesEmpty)
     public static readonly Need Satisfied = new(GameRules.Full, 0);
 }
 
+/// <summary>De quem é a carga e, por isso, onde ela vai parar.</summary>
+public enum CargoUse
+{
+    /// <summary>Do grupo: vai para o estoque.</summary>
+    Group,
+
+    /// <summary>Da casa de quem carrega: vai para a banca.</summary>
+    ForSale,
+
+    /// <summary>Comprada para a própria casa.</summary>
+    ForHouse,
+
+    /// <summary>Comprada pela caixa comum: vai para o estoque.</summary>
+    Bought,
+}
+
 /// <summary>O que a pessoa carrega; a caça traz também as peles, e a comida lembra de onde veio.</summary>
-public readonly record struct Cargo(ResourceKind Resource, int Amount, int Hides = 0, FoodSource? Source = null);
+public readonly record struct Cargo(ResourceKind Resource, int Amount, int Hides = 0, FoodSource? Source = null, CargoUse Use = CargoUse.Group);
 
 /// <summary>Pausa curta para beber ou comer, com os minutos que faltam. O consumo já aconteceu, no começo dela.</summary>
 public readonly record struct Refreshment(NeedKind Need, int MinutesLeft);
@@ -130,6 +146,12 @@ public sealed class Person
 
     /// <summary>Quando foi punido por roubar; nulo para quem nunca foi.</summary>
     public long? PunishedAt { get; internal set; }
+
+    /// <summary>Moedas no bolso. A casa gasta junto: ver <see cref="Colony.PurseOf"/>.</summary>
+    public int Coins { get; internal set; }
+
+    /// <summary>Dia da última refeição comprada na banca.</summary>
+    public int MealDay { get; internal set; }
 
     /// <summary>Dia do último passeio; um por dia basta.</summary>
     internal int StrolledDay { get; set; }

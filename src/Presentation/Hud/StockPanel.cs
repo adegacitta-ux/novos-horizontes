@@ -16,6 +16,9 @@ public partial class StockPanel : VBoxContainer
 
     private readonly Dictionary<ResourceKind, Button> _tabs = [];
     private readonly Dictionary<int, Button> _periods = [];
+    private readonly Button _coins = GameHud.CreateButton("Moedas", toggle: true);
+    private readonly CoinsPanel _coinsPanel = new();
+    private readonly VBoxContainer _ledger = new();
     private readonly HBoxContainer _periodBar = new();
     private readonly Label _pace = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly Label _inTitle = new();
@@ -28,6 +31,7 @@ public partial class StockPanel : VBoxContainer
     private readonly Dictionary<BuildingKind, Button> _workButtons = [];
     private readonly Label _savings = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private ResourceKind _resource = ResourceKind.Food;
+    private bool _showsCoins;
     private int _days = 3;
     private string _shown = "";
 
@@ -46,11 +50,17 @@ public partial class StockPanel : VBoxContainer
             header.AddChild(tab);
         }
 
+        _coins.Name = "StockCoins";
+        GameHud.SetIcon(_coins, Sprites.Icon("coins"), 17);
+        _coins.Pressed += SelectCoins;
+        header.AddChild(_coins);
         header.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         header.AddChild(_periodBar);
         AddChild(header);
-        AddChild(_pace);
-        AddChild(new HSeparator());
+        AddChild(_coinsPanel);
+        AddChild(_ledger);
+        _ledger.AddChild(_pace);
+        _ledger.AddChild(new HSeparator());
 
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", 20);
@@ -60,14 +70,14 @@ public partial class StockPanel : VBoxContainer
         side.AddChild(new Label { Text = "Dia a dia" });
         side.AddChild(_chart);
         columns.AddChild(side);
-        AddChild(columns);
+        _ledger.AddChild(columns);
 
-        AddChild(new HSeparator());
+        _ledger.AddChild(new HSeparator());
         _saving.AddThemeConstantOverride("separation", 10);
         _saving.AddChild(new Label { Text = "Guardar para", SizeFlagsVertical = SizeFlags.ShrinkBegin });
         _works.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _saving.AddChild(_works);
-        AddChild(_saving);
+        _ledger.AddChild(_saving);
         foreach (var kind in Enum.GetValues<BuildingKind>())
         {
             var button = GameHud.CreateButton(Texts.Name(kind), toggle: true);
@@ -79,7 +89,7 @@ public partial class StockPanel : VBoxContainer
 
         _savings.AddThemeFontSizeOverride("font_size", 12);
         _savings.AddThemeColorOverride("font_color", new Color("d9bd78"));
-        AddChild(_savings);
+        _ledger.AddChild(_savings);
     }
 
     /// <summary>A obra para a qual guardar; nulo deixa de guardar.</summary>
@@ -88,15 +98,29 @@ public partial class StockPanel : VBoxContainer
     public void Select(ResourceKind resource)
     {
         _resource = resource;
+        _showsCoins = false;
         _shown = "";
     }
+
+    public void SelectCoins() => _showsCoins = true;
 
     public void Refresh(Colony colony)
     {
         foreach (var (resource, tab) in _tabs)
         {
             tab.Visible = GameHud.IsResourceShown(colony, resource);
-            tab.SetPressedNoSignal(resource == _resource);
+            tab.SetPressedNoSignal(resource == _resource && !_showsCoins);
+        }
+
+        _showsCoins &= colony.AreCoinsKnown;
+        _coins.Visible = colony.AreCoinsKnown;
+        _coins.SetPressedNoSignal(_showsCoins);
+        _coinsPanel.Visible = _showsCoins;
+        _ledger.Visible = _periodBar.Visible = !_showsCoins;
+        if (_showsCoins)
+        {
+            _coinsPanel.Refresh(colony);
+            return;
         }
 
         foreach (var (kind, button) in _workButtons)
@@ -152,26 +176,10 @@ public partial class StockPanel : VBoxContainer
     private void Fill(GridContainer list, Label title, string name, List<(StockFlow Flow, int Amount)> flows, int most, Color color)
     {
         title.Text = $"{name}: {flows.Sum(f => f.Amount)}";
-        foreach (var child in list.GetChildren())
-        {
-            list.RemoveChild(child);
-            child.QueueFree();
-        }
-
+        Clear(list);
         foreach (var (flow, amount) in flows)
         {
-            list.AddChild(Small(Texts.Name(flow, _resource)));
-            var bar = new Control { CustomMinimumSize = new Vector2(BarWidth, 0) };
-            var fill = new Panel { MouseFilter = MouseFilterEnum.Ignore };
-            var style = new StyleBoxFlat { BgColor = color, CornerRadiusTopRight = 3, CornerRadiusBottomRight = 3 };
-            fill.AddThemeStyleboxOverride("panel", style);
-            bar.AddChild(fill);
-            fill.Position = new Vector2(0, 4);
-            fill.Size = new Vector2(Math.Max(2f, BarWidth * (float)amount / most), 9);
-            list.AddChild(bar);
-            var number = Small($"{amount}");
-            number.HorizontalAlignment = HorizontalAlignment.Right;
-            list.AddChild(number);
+            AddBar(list, Small(Texts.Name(flow, _resource)), amount, most, BarWidth, color);
         }
 
         if (flows.Count == 0)
@@ -180,7 +188,33 @@ public partial class StockPanel : VBoxContainer
         }
     }
 
-    private static Label Small(string text)
+    /// <summary>Uma linha da lista: o nome, a barra e o número.</summary>
+    internal static void AddBar(GridContainer list, Label name, int amount, int most, int width, Color color)
+    {
+        list.AddChild(name);
+        var bar = new Control { CustomMinimumSize = new Vector2(width, 0) };
+        var fill = new Panel { MouseFilter = MouseFilterEnum.Ignore };
+        var style = new StyleBoxFlat { BgColor = color, CornerRadiusTopRight = 3, CornerRadiusBottomRight = 3 };
+        fill.AddThemeStyleboxOverride("panel", style);
+        bar.AddChild(fill);
+        fill.Position = new Vector2(0, 4);
+        fill.Size = new Vector2(Math.Max(2f, width * (float)amount / most), 9);
+        list.AddChild(bar);
+        var number = Small($"{amount}");
+        number.HorizontalAlignment = HorizontalAlignment.Right;
+        list.AddChild(number);
+    }
+
+    internal static void Clear(Container list)
+    {
+        foreach (var child in list.GetChildren())
+        {
+            list.RemoveChild(child);
+            child.QueueFree();
+        }
+    }
+
+    internal static Label Small(string text)
     {
         var label = new Label { Text = text };
         label.AddThemeFontSizeOverride("font_size", 12);
@@ -188,7 +222,7 @@ public partial class StockPanel : VBoxContainer
         return label;
     }
 
-    private static GridContainer CreateList()
+    internal static GridContainer CreateList()
     {
         var list = new GridContainer { Columns = 3 };
         list.AddThemeConstantOverride("h_separation", 8);

@@ -55,6 +55,7 @@ public sealed partial class Colony
         AddIf(MoodCause.LeakyTent, TentOf(person) is { } tent && IsLeaking(tent));
         Add(MoodCause.CozyHome, rule.Weights[MoodCause.CozyHome] * (TentOf(person)?.Comfort ?? 0));
         AddIf(MoodCause.OwnTrade, person.Trade is not null);
+        AddIf(MoodCause.GoodMeal, person.MealDay > 0 && Time.Day - person.MealDay <= 1);
         AddIf(MoodCause.SameFood, IsVarietyKnown && RecentFoods.Count == 1);
         AddIf(MoodCause.VariedFood, IsVarietyKnown && RecentFoods.Count >= Rules.Upkeep.VariedFrom);
         AddMemory(MoodCause.CastawaysRefused, DilemmaChoice.Refuse);

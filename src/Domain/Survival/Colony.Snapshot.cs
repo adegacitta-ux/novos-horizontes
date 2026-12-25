@@ -28,7 +28,7 @@ public sealed partial class Colony
         [
             .. _buildings.Select(b => new BuildingSnapshot(
                 b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete, b.OwnerId, b.Condition, b.TendedDay, b.Eggs,
-                b.CaredDay, b.Comfort, b.ComfortWork)),
+                b.CaredDay, b.Comfort, b.ComfortWork, b.Wood)),
         ],
         Tools = [.. _tools.Select(t => new ToolSnapshot(t.Id, t.Kind, t.UsesLeft, t.HolderId))],
         CraftJobs = [.. _craftJobs.Select(j => new CraftJobSnapshot(j.Id, j.Kind, j.WorkDone))],
@@ -60,6 +60,12 @@ public sealed partial class Colony
         LedgerSince = _ledgerSince,
         SavingFor = SavingFor,
         AreSavingsReported = _areSavingsReported,
+        Chest = Chest,
+        CoinsIssued = CoinsIssued,
+        IsFirstSaleDone = _isFirstSaleDone,
+        ForSale = [.. _forSale],
+        Prices = new Dictionary<ResourceKind, int>(_prices),
+        MarketDays = [.. _marketDays],
         Events = [.. _events],
     };
 
@@ -116,6 +122,7 @@ public sealed partial class Colony
                 CaredDay = b.CaredDay,
                 Comfort = b.Comfort,
                 ComfortWork = b.ComfortWork,
+                Wood = b.Wood,
             }));
         colony._bonds.AddRange(snapshot.Bonds);
         colony._events.AddRange(snapshot.Events);
@@ -139,6 +146,14 @@ public sealed partial class Colony
         foreach (var entry in snapshot.Ledger)
         {
             colony._ledger[(entry.Day, entry.Resource, entry.Flow)] = entry.Amount;
+        }
+
+        (colony.Chest, colony.CoinsIssued, colony._isFirstSaleDone) = (snapshot.Chest, snapshot.CoinsIssued, snapshot.IsFirstSaleDone);
+        colony._forSale.AddRange(snapshot.ForSale);
+        colony._marketDays.AddRange(snapshot.MarketDays);
+        foreach (var (good, price) in snapshot.Prices)
+        {
+            colony._prices[good] = price;
         }
 
         foreach (var (goal, hours) in snapshot.TradeNeed)
@@ -219,6 +234,8 @@ public sealed partial class Colony
         Trust = p.Trust,
         PunishedAt = p.PunishedAt,
         StrolledDay = p.StrolledDay,
+        Coins = p.Coins,
+        MealDay = p.MealDay,
         Assignment = p.Assignment,
         Choice = p.Choice,
         Aptitudes = p.Aptitudes,
@@ -262,6 +279,8 @@ public sealed partial class Colony
             Trust = saved.Trust,
             PunishedAt = saved.PunishedAt,
             StrolledDay = saved.StrolledDay,
+            Coins = saved.Coins,
+            MealDay = saved.MealDay,
             Assignment = saved.Assignment,
             Choice = saved.Choice,
             Aptitudes = saved.Aptitudes ?? AptitudesOf(scenario, saved.Name),
@@ -290,6 +309,11 @@ public sealed partial class Colony
         Require(snapshot.Minute >= 0, "tempo negativo");
         Require(snapshot.People.Count(p => p.IsFounder) == 1, "falta quem lidera");
         Require(snapshot.Stock.Values.All(amount => amount >= 0), "estoque negativo");
+        Require(
+            snapshot.CoinsIssued == snapshot.Chest + snapshot.People.Concat(snapshot.Visitors).Concat(snapshot.Departed).Sum(p => p.Coins)
+                && snapshot.Chest >= 0 && snapshot.People.All(p => p.Coins >= 0),
+            "as moedas não fecham");
+        Require(snapshot.ForSale.All(l => l.Amount > 0), "mercadoria sem quantidade");
         Require(snapshot.Ledger.All(e => e.Amount > 0), "contas do estoque com valor inválido");
         Require(
             snapshot.People.Concat(snapshot.Visitors).Select(p => p.Position).Append(snapshot.Camp)

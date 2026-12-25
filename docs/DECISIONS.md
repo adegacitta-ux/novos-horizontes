@@ -6,6 +6,9 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-25 | As moedas entram no dia 31, com a banca: divididas uma vez por cabeça, com uma parte para a caixa comum. Nenhuma operação cria ou some com moedas, e a partida salva é recusada se a soma não fecha | Terceira etapa do Marco 3, que o Ronan mandou avançar. Atende à regra já decidida de que o dinheiro não aparece nem some por engano |
+| 2026-12-25 | O dinheiro complementa o estoque comum em vez de substituí-lo: ninguém passa fome por falta de moedas. A casa é a pessoa ou o casal com os filhos menores, e só vende quando o grupo está abastecido | Escolha do Claude, para a economia entrar aos poucos. Números em `data/rules/survival.json`; o Ronan pode mudar |
+| 2026-12-25 | O chão diante do balcão fica livre: nada se constrói ali, nem um armazém que empilharia mercadoria nele | Quem compra e quem vende precisa aparecer diante da banca, sem ninguém sobreposto |
 | 2026-12-25 | Toda entrada e saída do estoque leva um motivo e fica anotada por dia. O jogador passa a ver as contas no dia 17, um dia sem outra novidade | Segunda etapa do Marco 3, que o Ronan mandou avançar. Atende à regra de explicar para onde foi cada recurso e prepara as trocas |
 | 2026-12-25 | O jogador pode guardar material para uma obra por vez. A reserva pesa na meta e trava só gastos por gosto; fogueira, consertos e ferramentas passam na frente | Escolha do Claude: guardar não pode deixar ninguém no frio. Números em `data/rules/survival.json` |
 | 2026-12-25 | O Marco 3 começa por ofícios, sem dinheiro: a partir do dia 28, uma casa se dedica por conta própria ao que mais falta. As etapas seguintes estão propostas em `docs/ECONOMY.md` | Escolha do Claude, para não parar à espera; o Ronan pode mudar. Segue a direção dele: as famílias atendem à falta de algo, e daí nascem os negócios |

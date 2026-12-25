@@ -57,6 +57,11 @@ public sealed partial class Colony
             return null;
         }
 
+        if (PlanSupply(person) is { } supply)
+        {
+            return supply;
+        }
+
         var first = Roll(turn, PastimeRoll + person.Id, Pastimes.Length);
         for (var i = 0; i < Pastimes.Length; i++)
         {
@@ -81,19 +86,25 @@ public sealed partial class Colony
     /// <summary>Primeiro a própria barraca; depois, a do fundador, se a pessoa confia nele.</summary>
     private Order? PlanHomeCare(Person person)
     {
-        if (_priorities[Goal.Works] == PriorityLevel.Stopped || !IsMet(Goal.Wood) || !CanPayComfort())
+        if (_priorities[Goal.Works] == PriorityLevel.Stopped)
         {
             return null;
         }
 
         var home = new[] { TentOf(person), Trusts(person) ? TentOf(Founder) : null }
             .FirstOrDefault(t => t is { IsComplete: true } && t.Comfort < Rules.Pastimes.HomeLevels && !NeedsRepair(t)
+                && (HasOwnComfortWood(t) || (IsMet(Goal.Wood) && CanPayComfort(t)))
                 && !_people.Exists(p => p != person && p.Order is { Pastime: PastimeKind.Home } o && o.TargetId == t.Id));
         return home is null ? null : new Order(OrderKind.Pastime, TargetId: home.Id, Pastime: PastimeKind.Home);
     }
 
-    /// <summary>Só gasta madeira que sobra, fora a que está guardada para uma obra.</summary>
-    private bool CanPayComfort() => _stock[ResourceKind.Wood] >= Rules.Pastimes.HomeWoodCost + ReservedOf(ResourceKind.Wood) + Math.Max(FirewoodPerNight, TargetOf(Goal.Wood) / 2);
+    private bool HasOwnComfortWood(Building home) => home.Wood >= Rules.Pastimes.HomeWoodCost;
+
+    /// <summary>
+    /// Só gasta madeira do grupo que sobra, fora a que está guardada para uma obra. Com a banca aberta, enfeitar a casa
+    /// é despesa de cada um; a barraca de quem lidera continua por conta do grupo, que a ajeita por confiança.
+    /// </summary>
+    private bool CanPayComfort(Building home) => (Market is null || home == TentOf(Founder)) && _stock[ResourceKind.Wood] >= Rules.Pastimes.HomeWoodCost + ReservedOf(ResourceKind.Wood) + Math.Max(FirewoodPerNight, TargetOf(Goal.Wood) / 2);
 
     /// <summary>Quem tem talento chama alguém que sabe menos, e os dois vão para onde o trabalho é feito.</summary>
     private Order? PlanLesson(Person teacher)
@@ -340,7 +351,7 @@ public sealed partial class Colony
     private bool CareForHome(Person person, Order order)
     {
         var rule = Rules.Pastimes;
-        if (HomeOf(order) is not { } home || home.Comfort >= rule.HomeLevels || !CanPayComfort())
+        if (HomeOf(order) is not { } home || home.Comfort >= rule.HomeLevels || !(HasOwnComfortWood(home) || CanPayComfort(home)))
         {
             return false;
         }
@@ -366,7 +377,15 @@ public sealed partial class Colony
 
         home.ComfortWork = 0;
         home.Comfort++;
-        TakeFromStock(ResourceKind.Wood, rule.HomeWoodCost, StockFlow.Homes);
+        if (HasOwnComfortWood(home))
+        {
+            home.Wood -= rule.HomeWoodCost;
+        }
+        else
+        {
+            TakeFromStock(ResourceKind.Wood, rule.HomeWoodCost, StockFlow.Homes);
+        }
+
         Report(new GameEvent(EventKind.HomeImproved, Time.TotalMinutes, home.OwnerId, Amount: home.Comfort, OtherId: person.Id));
         return false;
     }

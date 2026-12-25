@@ -15,6 +15,9 @@ public enum StockFlow
     /// <summary>Material devolvido por uma construção demolida.</summary>
     Salvaged,
 
+    /// <summary>Comprado na banca com a caixa comum.</summary>
+    Bought,
+
     /// <summary>Comida ou bebida do dia a dia.</summary>
     Consumed,
     Campfire,

@@ -112,6 +112,11 @@ public partial class ColonyView
         {
             facing = partner - at;
         }
+        else if (direction is null && !isSitting && StallOf(person) is { } stall)
+        {
+            // De frente para o balcão.
+            facing = _toWorld(stall.Position) - at;
+        }
         else if (direction is null && SeaFrom(person) is { } sea)
         {
             facing = sea;

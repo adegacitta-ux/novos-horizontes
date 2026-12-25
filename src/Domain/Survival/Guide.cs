@@ -46,6 +46,10 @@ public enum ObjectiveKind
     PlaceTorch,
     FinishTorch,
 
+    WoodForMarket,
+    PlaceMarket,
+    FinishMarket,
+
     /// <summary>Alguém cuida do que já está cheio enquanto falta madeira ou pedra.</summary>
     ChangeTask,
 }
@@ -141,6 +145,14 @@ public static class Guide
             return ForBuilding(
                 colony, BuildingKind.Torch, torch,
                 ObjectiveKind.WoodForTorch, ObjectiveKind.PlaceTorch, ObjectiveKind.FinishTorch);
+        }
+
+        var market = colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Market);
+        if (colony.IsAvailable(BuildingKind.Market) && market is not { IsComplete: true })
+        {
+            return ForBuilding(
+                colony, BuildingKind.Market, market,
+                ObjectiveKind.WoodForMarket, ObjectiveKind.PlaceMarket, ObjectiveKind.FinishMarket);
         }
 
         if (!colony.IsSettlement && colony.AreWolvesKnown && !colony.IsNight && colony.Stock[ResourceKind.Wood] < colony.FirewoodPerNight)

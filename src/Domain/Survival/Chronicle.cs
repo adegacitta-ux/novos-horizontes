@@ -43,6 +43,9 @@ public enum ChronicleKind
     TradeStarted,
     TradeLearned,
     TradeMastered,
+
+    /// <summary>A primeira venda na banca, de uma casa para outra.</summary>
+    FirstSale,
 }
 
 /// <summary>

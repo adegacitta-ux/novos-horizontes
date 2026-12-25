@@ -33,11 +33,26 @@ No mesmo painel, o jogador escolhe uma obra para guardar material. O grupo busca
 
 Regras em `Colony.Ledger.cs`, números no bloco `ledger` de `data/rules/survival.json`.
 
+### Moedas e banca (0.20)
+A partir do dia 31, depois do primeiro ofício, o grupo pode construir a banca de trocas. Quando ela fica pronta, as moedas que vieram no barco são divididas uma única vez: uma parte por pessoa e outra para a caixa comum. Depois disso, moedas só mudam de bolso. Quem vem morar traz algumas, e quem parte leva as suas.
+
+- **Casa:** uma pessoa ou um casal, com os filhos menores. Gasta junto.
+- **Vender:** com as metas de comida e madeira do grupo cumpridas, quem vive de um desses ofícios, ou tem pouco dinheiro, busca uma carga por conta própria e a põe à venda. Cada casa tem uma carga por vez, para todas poderem ganhar.
+- **Comprar:** cada adulto compra uma refeição por dia, que melhora o humor. A casa compra madeira para consertar e melhorar a própria barraca, e com a banca aberta as melhorias saem só dessa madeira.
+- **Preço:** às 18h, sobe uma moeda se alguém quis comprar e não achou, e cai uma se sobrou mais do que se vendeu, entre 1 e 6.
+- **Caixa comum:** compra para o estoque quando ele não chega ao fim do dia.
+- **Quem lidera:** clica na banca para vender o que carrega ou comprar uma refeição.
+- **Herança:** moedas e mercadorias ficam com o par, com o filho mais velho ou com a caixa comum.
+
+Ninguém depende de dinheiro para viver: o estoque comum continua alimentando todos. A aba Moedas do botão Estoque mostra o que cada casa tem, a caixa comum e o preço dia a dia.
+
+Regras em `Colony.Market.cs`, números no bloco `market` de `data/rules/survival.json`.
+
 ### Etapas do Marco 3 (proposta)
 Uma versão pequena por vez, na ordem em que cada uma depende da anterior:
 1. **Ofícios (0.18):** feito, como acima.
 2. **De onde veio e para onde foi (0.19):** feito, como acima.
-3. **Moedas e trocas:** a casa guarda o que produz, vende o que sobra em uma banca e compra o que falta. Nenhuma operação cria ou some com dinheiro.
+3. **Moedas e trocas (0.20):** feito, como acima.
 4. **Primeiros negócios:** um mestre abre o seu, contrata, paga salário, ajusta o preço e pode fechar. O fundador e a família dele também podem. As vacas chegam pelo comércio.
 5. **Jornal e primeiro banco,** quando o ciclo funcionar.
 

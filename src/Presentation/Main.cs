@@ -528,7 +528,7 @@ public partial class Main : Node
                 break;
             }
 
-            if (PresentFamily(lastEvent) || PresentTrades(lastEvent) || PresentLedger(lastEvent))
+            if (PresentFamily(lastEvent) || PresentTrades(lastEvent) || PresentLedger(lastEvent) || PresentMarket(lastEvent))
             {
                 break;
             }
@@ -752,6 +752,17 @@ public partial class Main : Node
         return true;
     }
 
+    private bool PresentMarket(GameEvent? lastEvent)
+    {
+        if (_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).FirstOrDefault(e => e.Kind == EventKind.MarketOpened) is not { } opened)
+        {
+            return false;
+        }
+
+        Present(Texts.MarketIntro(_colony, opened.Amount), "Ver as moedas", _hud.OpenCoins);
+        return true;
+    }
+
     private void AskMarriage(int personId)
     {
         if (_colony.CanMarry(personId) is not CommandResult.Ok and var problem)
@@ -951,7 +962,7 @@ public partial class Main : Node
         ObjectiveKind.GetFood or ObjectiveKind.StoreFoodForWinter => Above(NearestNode(NodeKind.BerryBush), 30),
         ObjectiveKind.WoodForTent or ObjectiveKind.WoodForWarehouse or ObjectiveKind.WoodForWorkbench or ObjectiveKind.WoodForBucket or ObjectiveKind.GetFirewood
             or ObjectiveKind.StoreWoodForWinter or ObjectiveKind.WoodForBenches or ObjectiveKind.WoodForHenHouse or ObjectiveKind.WoodForPigPen
-            or ObjectiveKind.WoodForTorch =>
+            or ObjectiveKind.WoodForTorch or ObjectiveKind.WoodForMarket =>
              Above(NearestNode(NodeKind.Tree), 66),
         ObjectiveKind.FinishTent or ObjectiveKind.WarmUp => Above(_colony.TentOf(_colony.Founder)?.Position, 68),
         ObjectiveKind.FinishWarehouse => Above(
@@ -961,6 +972,8 @@ public partial class Main : Node
             _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Workbench)?.Position, 58),
         ObjectiveKind.FinishBenches => Above(
             _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Benches)?.Position, 58),
+        ObjectiveKind.FinishMarket => Above(
+            _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Market)?.Position, 72),
         ObjectiveKind.FinishHenHouse => Above(
             _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.HenHouse)?.Position, 46),
         ObjectiveKind.FinishPigPen => Above(

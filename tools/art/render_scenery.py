@@ -396,6 +396,61 @@ def workbench(stage=2):
     tube([(.42, -.32, 0), (.36, -.12, .95)], [.014, .009], dark)
 
 
+def market(stage=2):
+    """
+    Banca de feira: balcão virado para a direita, toldo de vela remendada e a caixinha das moedas. As mercadorias são
+    postas pelo jogo, conforme o que há para vender. Na obra: material no chão e, depois, o balcão sem o toldo.
+    """
+    wood = [material(c, .3, 7, bump=.5, stretch=(6, .7, 6)) for c in ("#7c6447", "#6d573e", "#866d4e")]
+    dark, rope = material("#54432f", .35, 9, bump=.6), material("#a08a63", .3, 30, bump=.6)
+    if stage == 0:
+        for i in range(4):
+            box((-.3 + i * .15, .02 * (i % 2), .03), (.13, .8, .04), wood[i % 3], .04 * (-1) ** i)
+        for i in range(3):
+            tube([(-.2 + i * .13, -.4, .085), (-.12 + i * .1, .4, .085)], .026, dark, 10)
+        return
+    back, front, side = -.34, .16, .4
+    for y in (-side, side):
+        tube([(back, y, 0), (back - .01, y, .55), (back, y, 1.08)], [.03, .026, .022], dark, 10)
+        tube([(front, y, 0), (front + .01, y, .5), (front, y, .93)], [.03, .026, .022], dark, 10)
+        tube([(back, y, 1.05), (front + .12, y, .875)], [.018, .015], dark, 8)
+    tube([(back, -side - .05, 1.07), (back, side + .05, 1.07)], .019, dark, 8)
+    tube([(front, -side - .05, .92), (front, side + .05, .92)], .019, dark, 8)
+    # Balcão: tampo de tábuas ao comprido, frente fechada e uma prateleira atrás.
+    for i in range(3 if stage == 2 else 2):
+        box((.1 + i * .115, 0, .4), (.108, .86, .035), wood[i % 3])
+    for i in range(6 if stage == 2 else 3):
+        box((.3, -.345 + i * .138, .19), (.028, .13, .34), wood[(i * 2) % 3])
+    for y in (-.38, .38):
+        box((.2, y, .19), (.2, .035, .38), dark)
+    if stage == 1:
+        box((-.12, -.02, .03), (.13, .7, .04), wood[1], .1)
+        return
+    # Toldo: a vela velha do barco, com faixas de pano tingido, um remendo e a barra solta na frente.
+    sail, dyed, patch = (material(c, .22, 11, bump=.35) for c in ("#c4b48f", "#8a5a42", "#7f8a72"))
+    bands, rng = 7, random.Random(8)
+    for i in range(bands):
+        y0, y1 = -.47 + i * .94 / bands, -.47 + (i + 1) * .94 / bands
+        rows = []
+        for x, z in ((back - .06, 1.13), (back + .16, 1.05), (front - .08, .985), (front + .13, .925)):
+            sag = 0 if x in (back - .06, front + .13) else .012
+            rows.append([(x, y0 + (y1 - y0) * k / 3, z - sag * math.sin(math.pi * ((i + k / 3) / bands))) for k in range(4)])
+        hem = .095 + rng.uniform(-.012, .012)
+        rows.append([(front + .145, y0 + (y1 - y0) * k / 3, .925 - hem * (.72 if k in (0, 3) else 1)) for k in range(4)])
+        cloth(rows, dyed if i % 2 else sail)
+    cloth([[(back + .1, -.2, 1.09), (back + .1, -.06, 1.09)], [(back + .27, -.21, 1.036), (back + .27, -.05, 1.036)]], patch)
+    for y in (-side, side):
+        tube([(front + .1, y, .92), (front + .02, y * 1.04, .8), (front, y * 1.02, .7)], .006, rope, 6)
+    # A caixinha das moedas, com tampa de fenda, e duas moedas esquecidas ao lado.
+    chest, iron = material("#5a3c28", .3, 10, bump=.4), material("#565b60", .25, 9, .5)
+    box((.25, -.34, .455), (.1, .11, .075), chest)
+    box((.25, -.34, .497), (.112, .122, .016), iron)
+    box((.25, -.34, .506), (.012, .05, .004), material("#15100c", 0, 1, bump=0))
+    coin = material("#b48a3c", .15, 20, .35, bump=0)
+    for x, y in ((.29, -.255), (.255, -.235)):
+        tube([(x, y, .418), (x, y, .424)], .017, coin, 12)
+
+
 def benches(stage=2):
     """Mesa da roda de conversa, com um jogo de pedrinhas; na obra, toras no chão e o tampo por montar."""
     wood = [material(c, .3, 7, bump=.5, stretch=(.7, 6, 6)) for c in ("#7c6447", "#6d573e", "#866d4e")]
@@ -966,6 +1021,7 @@ SPRITES = {
     "benches": (60, 46, 30, 30, benches), "bench_a": (62, 46, 31, 27, lambda: bench(True)), "bench_b": (62, 46, 31, 27, lambda: bench(False)),
     **{f"benches_work_{i}": (60, 46, 30, 30, lambda i=i: benches(i)) for i in range(2)},
     **{f"workbench_work_{i}": (76, 60, 38, 40, lambda i=i: workbench(i)) for i in range(2)},
+    "market": (84, 84, 42, 60, market), **{f"market_work_{i}": (84, 84, 42, 60, lambda i=i: market(i)) for i in range(2)},
     "berry": (8, 8, 4, 5, berry), "fish": (28, 16, 14, 8, fish), "grave": (36, 40, 17, 29, grave),
     "fish_basket": (24, 20, 12, 15, fish_basket), "meat": (24, 20, 12, 15, meat), "boat": (136, 124, 62, 88, boat),
     **{f"hen_{i}": (28, 26, 13, 21, lambda i=i: hen(i)) for i in range(2)},
@@ -982,7 +1038,7 @@ SPRITES |= {f"{name}_winter": SPRITES[name] for name in
             ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "logs", "stones", "stump", "grave", "boat",
              *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1",
              *(f"{name}_{part}" for name in ("hen_house", "pig_pen") for part in ("back", "front", "work_0", "work_1")),
-             "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "home_rug", "home_line", "sapling")}
+             "market", "market_work_0", "market_work_1", "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "home_rug", "home_line", "sapling")}
 SPRITES["oak_winter"] = (76, 84, 36, 74, bare_oak)
 SPRITES["home_garden_winter"] = (112, 92, 48, 52, lambda: home_garden(True))
 SPRITES["oak_autumn"] = (76, 84, 36, 74, lambda: oak(3, "#8a6432", 6500))

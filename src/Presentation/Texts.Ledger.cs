@@ -30,6 +30,7 @@ public static partial class Texts
         StockFlow.Eggs => "Ovos",
         StockFlow.Rain => "Chuva",
         StockFlow.Salvaged => "Demolição",
+        StockFlow.Bought => "Comprada na banca",
         StockFlow.Consumed => resource == ResourceKind.Water ? "O grupo bebeu" : "O grupo comeu",
         StockFlow.Campfire => "Fogueira",
         StockFlow.Torches => "Tochas",

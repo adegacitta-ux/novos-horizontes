@@ -102,6 +102,20 @@ public sealed record ColonySnapshot
 
     public bool AreSavingsReported { get; init; }
 
+    /// <summary>Moedas da caixa comum.</summary>
+    public int Chest { get; init; }
+
+    /// <summary>Todas as moedas que existem; zero enquanto a banca não abriu.</summary>
+    public int CoinsIssued { get; init; }
+
+    public bool IsFirstSaleDone { get; init; }
+
+    public IReadOnlyList<MarketLot> ForSale { get; init; } = [];
+
+    public IReadOnlyDictionary<ResourceKind, int> Prices { get; init; } = new Dictionary<ResourceKind, int>();
+
+    public IReadOnlyList<MarketDay> MarketDays { get; init; } = [];
+
     public required IReadOnlyList<GameEvent> Events { get; init; }
 }
 
@@ -167,6 +181,10 @@ public sealed record PersonSnapshot
 
     public int StrolledDay { get; init; }
 
+    public int Coins { get; init; }
+
+    public int MealDay { get; init; }
+
     public Assignment Assignment { get; init; }
 
     public WorkChoice? Choice { get; init; }
@@ -209,4 +227,4 @@ public sealed record NodeSnapshot(int Id, NodeKind Kind, GridPosition Position, 
 
 public sealed record BuildingSnapshot(
     int Id, BuildingKind Kind, GridPosition Position, int WorkDone, bool IsComplete, int? OwnerId = null, int Condition = 100,
-    int TendedDay = 0, int Eggs = 0, int CaredDay = 0, int Comfort = 0, int ComfortWork = 0);
+    int TendedDay = 0, int Eggs = 0, int CaredDay = 0, int Comfort = 0, int ComfortWork = 0, int Wood = 0);

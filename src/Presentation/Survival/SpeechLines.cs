@@ -83,9 +83,16 @@ public static class SpeechLines
                 : ["É disso que eu vivo agora.", "Cada dia sai melhor."];
         }
 
+        // Diante do balcão, conversa de quem compra e de quem vende.
+        if (person.StepTarget is null && person.Cargo?.Use == CargoUse.ForSale && person.StoringMinutes > 0)
+        {
+            return ["Fresquinho, de hoje.", "Faço por um preço justo.", "Quem leva?"];
+        }
+
         // Do trabalho, só fala quem já chegou nele.
         return (person.StepTarget is null ? person.Order?.Kind : null) switch
         {
+            OrderKind.Shop => ["Quanto está hoje?", "Subiu de novo?", "Esse aqui eu levo."],
             OrderKind.Build => ["Segura firme essa ponta.", "Mais um pouco e fica de pé.", "Essa aqui vai durar."],
             OrderKind.Craft => ["Falta afiar.", "Boa madeira, essa."],
             OrderKind.Hunt => ["Silêncio.", "Passou por aqui faz pouco."],

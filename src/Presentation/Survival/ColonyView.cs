@@ -215,6 +215,7 @@ public partial class ColonyView : Node2D
         _shoreSpots.Clear();
         _animalLooksLeft.Clear();
         _lastWorkFrame.Clear();
+        _soldBefore = colony.MarketDays.Sum(d => d.Sold);
         ForgetMotion();
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         _rocks =
@@ -242,6 +243,7 @@ public partial class ColonyView : Node2D
         {
             AdvanceStrides(delta);
             SoundWork();
+            SoundSales();
         }
 
         QueueRedraw();
@@ -337,6 +339,11 @@ public partial class ColonyView : Node2D
             {
                 AddComforts(building, at, items);
                 AddTradeSign(building, at, items);
+            }
+
+            if (building == _colony.Market)
+            {
+                AddGoodsOnSale(at, items);
             }
 
             if (building is { Kind: BuildingKind.Benches, IsComplete: true })
@@ -507,6 +514,11 @@ public partial class ColonyView : Node2D
         if (IsOnBench(person))
         {
             return BenchSpotOf(person);
+        }
+
+        if (StallOf(person) is { } stall)
+        {
+            return CounterSpotOf(person, stall);
         }
 
         if (PlaceOfWork(person) is not { } target)
@@ -1046,6 +1058,7 @@ public partial class ColonyView : Node2D
             BuildingKind.Tent => ("tent_work", 3, 58f),
             BuildingKind.Workbench => ("workbench_work", 2, 48f),
             BuildingKind.Benches => ("benches_work", 2, 42f),
+            BuildingKind.Market => ("market_work", 2, 62f),
             _ => ("storehouse_work", 6, 98f),
         };
         DrawSprite($"{name}_{Math.Min((int)(progress * stages), stages - 1)}", at);

@@ -66,6 +66,9 @@ public enum MoodCause
 
     /// <summary>Tem um ofício que é seu.</summary>
     OwnTrade,
+
+    /// <summary>Comeu algo escolhido na banca.</summary>
+    GoodMeal,
 }
 
 /// <summary>Peso de uma causa no estresse: positivo piora, negativo alivia.</summary>

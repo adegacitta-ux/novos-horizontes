@@ -43,4 +43,7 @@ public sealed class Building
 
     /// <summary>Trabalho já feito na próxima melhoria.</summary>
     public int ComfortWork { get; internal set; }
+
+    /// <summary>Madeira que a casa comprou para cuidar da própria barraca.</summary>
+    public int Wood { get; internal set; }
 }
