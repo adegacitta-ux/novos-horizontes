@@ -252,6 +252,40 @@ Cada dia do jogo dura 4 minutos na velocidade normal. Referência de ritmo, suje
 
 O começo é rápido, e o ritmo fica mais lento depois. A duração real depende da velocidade do tempo escolhida pelo jogador. Não atrelar a conclusão de objetivos a um cronômetro rígido.
 
+
+## 13.1 Metas de envolvimento nos primeiros 45 minutos reais
+
+Além do ritmo dos dias dentro do jogo, a abertura deve considerar o tempo real que uma pessoa passa jogando. O objetivo é despertar curiosidade cedo, dar decisões com consequências perceptíveis e criar vínculo com a comunidade. Estes números são **metas de design a validar com testes de jogadores**, não métricas já medidas nem garantias de retenção.
+
+| Tempo real desde o início | Resultado esperado |
+|---|---|
+| Até 5 minutos | Primeira descoberta interessante: um detalhe do território, recurso, pessoa ou situação que desperte vontade de explorar. |
+| Até 10 minutos | Primeira decisão significativa: uma escolha com alternativas compreensíveis e efeito perceptível no grupo ou no ambiente. |
+| Até 15 minutos | Primeiro ciclo claro de causa e consequência: o jogador age, o mundo reage e o resultado fica visível e explicável. |
+| Até 30 minutos | Primeiro vínculo com moradores: o jogador reconhece pessoas, acompanha uma característica, relação, necessidade ou acontecimento que as diferencie. |
+| Até 45 minutos | Desejo de continuar: o jogador tem um objetivo próprio ou uma pergunta sobre o futuro da comunidade que o motive a jogar mais. |
+
+### Princípios de ritmo
+
+- Não confundir envolvimento com velocidade constante ou excesso de estímulos. A experiência pode ter momentos calmos, desde que ofereçam observação, planejamento ou expectativa.
+- Evitar tempos mortos em que o jogador apenas espera uma tarefa terminar. Durante construções e deslocamentos, deve ser possível explorar, observar pessoas, planejar ou agir em outra frente.
+- Não acelerar artificialmente a simulação só para cumprir as metas. O ritmo deve vir de decisões relevantes, feedback claro e atividades paralelas coerentes.
+- A primeira descoberta e a primeira decisão não precisam ser eventos roteirizados: podem emergir do mapa, dos habitantes e das necessidades reais.
+- Criar apego sem forçar relações ou acontecimentos. Mostrar individualidade e consequências reais, sem fabricar drama.
+- Aos 30–45 minutos, o jogador deve conseguir imaginar o que deseja fazer em seguida e entender por que isso importa.
+
+### Validação com jogadores
+
+Em testes de primeira experiência, observar e registrar:
+- em que minuto ocorre a primeira descoberta que o jogador considera interessante;
+- quando ele toma uma decisão que reconhece como significativa;
+- se consegue explicar uma cadeia de causa e consequência;
+- se identifica pelo menos um morador por algo além do nome;
+- se, ao final de 45 minutos, consegue dizer espontaneamente o que quer fazer depois;
+- momentos de espera, confusão, alertas ignorados, objetivos pouco claros e ações sem feedback.
+
+Não tratar o tempo isolado como prova de sucesso. Registrar também o que o jogador fez, entendeu e sentiu em cada marco. Se uma meta não for atingida, investigar a causa antes de adicionar tutoriais, recompensas ou estímulos.
+
 ## 14. Interface e feedback necessários
 
 Durante a abertura, a interface deve:
@@ -297,6 +331,14 @@ Objetivos devem consultar estado real da simulação e não manter contadores pa
 8. Evitar mudanças amplas em sistemas não necessários para a abertura.
 
 ## 16. Critérios de aceite da experiência
+
+### 16.1 Envolvimento inicial (metas a validar)
+- Há uma descoberta interessante até 5 minutos reais.
+- Há uma decisão significativa até 10 minutos reais.
+- O jogador percebe um ciclo de causa e consequência até 15 minutos reais.
+- O jogador começa a criar vínculo com pelo menos um morador até 30 minutos reais.
+- Até 45 minutos reais, consegue apontar uma razão própria para continuar a partida.
+- Os testes registram tempos, ações e compreensão; as metas não são declaradas cumpridas sem observação de jogadores.
 
 - O jogador entende por que chegou à ilha e qual é sua responsabilidade.
 - O primeiro objetivo é construir uma barraca funcional, montada pelo grupo à vista do jogador.
