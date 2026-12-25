@@ -305,3 +305,80 @@ Objetivos devem consultar estado real da simulação e não manter contadores pa
 - Sistemas completos de educação, saúde e saneamento.
 
 Esses sistemas pertencem a fases posteriores da progressão e devem ser apresentados quando o desenvolvimento da sociedade criar contexto para eles.
+
+## 18. Controle de câmera
+
+A câmera deve permitir observar a comunidade de perto e planejar a expansão em escala ampla, mantendo a leitura clara do mapa isométrico 2.5D.
+
+### 18.1 Perspectiva e orientação
+
+- Manter perspectiva isométrica 2.5D.
+- Usar orientação fixa como padrão, sem rotação livre.
+- Preservar consistência entre câmera, seleção, posicionamento de construções e coordenadas do mundo.
+- Considerar rotação em quatro direções apenas como possibilidade futura, sujeita a testes de usabilidade e impacto técnico.
+
+### 18.2 Controles padrão
+
+| Entrada | Ação |
+|---|---|
+| W / seta para cima | Mover a câmera para cima |
+| S / seta para baixo | Mover a câmera para baixo |
+| A / seta para esquerda | Mover a câmera para esquerda |
+| D / seta para direita | Mover a câmera para direita |
+| Mouse nas bordas da tela | Deslocar a câmera, se a opção estiver habilitada |
+| Botão do meio + arrastar | Arrastar o mapa |
+| Scroll para cima | Aproximar |
+| Scroll para baixo | Afastar |
+| Home | Centralizar na comunidade ou área principal |
+| Espaço | Centralizar no fundador selecionado |
+
+Os controles devem respeitar o contexto da interface: quando o jogador estiver digitando em um campo, por exemplo, as teclas de movimento não devem deslocar a câmera.
+
+### 18.3 Zoom progressivo
+
+O zoom deve oferecer três faixas funcionais de observação:
+
+- **Próximo:** habitantes, atividades, animações e detalhes das construções.
+- **Intermediário:** bairros, construções, produção e circulação de pessoas.
+- **Distante:** visão ampla do assentamento, território, recursos e áreas de expansão.
+
+O nível de detalhe visual pode variar com a distância, mas informações essenciais e estados importantes não devem desaparecer sem alternativa de consulta. O zoom deve ser suave, limitado por valores mínimo e máximo testados e, preferencialmente, aproximar ou afastar em relação à posição do cursor.
+
+### 18.4 Foco e navegação contextual
+
+- Permitir selecionar um habitante e centralizar a câmera nele.
+- Permitir selecionar uma construção e centralizar a câmera nela.
+- Oferecer duplo clique para centralizar rapidamente no objeto selecionado, se não conflitar com outras ações.
+- Permitir voltar à área principal com Home.
+- Espaço deve centralizar no fundador quando ele estiver disponível e identificável.
+- Prever minimapa clicável para navegação em mapas maiores; sua implementação pode ser posterior se o tamanho atual do mapa não justificar.
+
+### 18.5 Movimento e limites
+
+- Movimento suave, responsivo e sem inércia excessiva.
+- Velocidade de deslocamento ajustável ou, no mínimo, consistente entre níveis de zoom.
+- Limitar a câmera à área explorável, evitando mostrar regiões inválidas ou vazias além dos limites do mundo.
+- Definir como a câmera se comporta junto às bordas do mapa.
+- Manter seleção, cursor, grade de tiles e posicionamento de construções alinhados em todos os níveis de zoom.
+- A projeção isométrica deve ser respeitada: deslocamentos e conversões entre tela e mundo não podem tratar o mapa como uma grade cartesiana 2D convencional.
+
+### 18.6 Requisitos técnicos e de usabilidade
+
+O projeto utiliza tiles isométricos de 64×32. Antes de alterar a câmera, verificar a implementação existente e reutilizar seus sistemas de projeção, viewport e seleção. Não criar um controlador paralelo.
+
+Testar:
+1. Movimento por teclado e arrasto em diferentes níveis de zoom.
+2. Zoom no cursor sem saltos inesperados.
+3. Seleção correta de habitantes e construções após mover ou ampliar a câmera.
+4. Alinhamento de grade, terreno, objetos e hit testing.
+5. Limites da câmera em todos os cantos do mapa.
+6. Foco no fundador e em construções selecionadas.
+7. Comportamento de entradas quando a interface está em foco.
+8. Desempenho e legibilidade nos níveis próximo, intermediário e distante.
+
+### 18.7 Diretriz de produto
+
+A câmera deve favorecer planejamento e leitura da simulação, sem competir com ela. A prioridade é uma experiência previsível, confortável e precisa; efeitos visuais ou opções adicionais não devem comprometer seleção, construção ou navegação.
+
+**Configuração recomendada para a primeira versão:** câmera isométrica fixa, movimento por WASD/setas, arrasto com botão do meio, zoom por scroll, foco no fundador e em construções, limites do mapa e zoom progressivo. Minimapa e rotação em quatro direções ficam sujeitos à escala do mapa e a validação posterior.
+
