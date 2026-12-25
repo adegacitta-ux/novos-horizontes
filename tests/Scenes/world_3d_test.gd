@@ -12,7 +12,7 @@ func _run() -> void:
 	root.add_child(main)
 	await _frames(2)
 	_check(root.disable_3d, "a tela de abertura não gasta com o 3D")
-	await _press_button(main, "Nova partida")
+	await _press_button(main, "Nova Partida")
 	await _press_button(main, "Embarcar")
 	var stage: Node3D = main.get_node("Stage")
 	var camera: Camera3D = root.get_camera_3d()

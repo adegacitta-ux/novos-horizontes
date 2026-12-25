@@ -1,5 +1,5 @@
 shader_type canvas_item;
-// Céu e mar do amanhecer da tela de abertura. As distâncias são medidas em alturas da tela.
+// Céu e mar do pôr do sol da tela de abertura. As distâncias são medidas em alturas da tela.
 
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform vec2 size = vec2(1280.0, 720.0);
@@ -7,11 +7,11 @@ uniform float horizon = 0.6;
 // Lugar do sol, em alturas da tela a partir do canto de cima.
 uniform vec2 sun = vec2(0.9, 0.56);
 
-const vec3 ZENITH = vec3(0.075, 0.11, 0.165);
-const vec3 UPPER = vec3(0.20, 0.25, 0.31);
-const vec3 LOWER = vec3(0.62, 0.45, 0.33);
-const vec3 GLOW = vec3(1.0, 0.68, 0.36);
-const vec3 SEA = vec3(0.035, 0.07, 0.095);
+const vec3 ZENITH = vec3(0.085, 0.095, 0.165);
+const vec3 UPPER = vec3(0.36, 0.25, 0.29);
+const vec3 LOWER = vec3(0.80, 0.42, 0.24);
+const vec3 GLOW = vec3(1.0, 0.60, 0.26);
+const vec3 SEA = vec3(0.04, 0.06, 0.08);
 
 float n(vec2 p) {
 	return texture(noise, p).r;
@@ -42,8 +42,8 @@ void fragment() {
 		float cloud = smoothstep(0.48, 0.70, body) * smoothstep(0.02, 0.16, up) * smoothstep(1.15, 0.5, up);
 		float below = n(q + vec2(0.0, -0.035)) * 0.6 + n((q + vec2(0.0, -0.035)) * vec2(2.3, 2.7) + vec2(TIME * 0.0016, 0.4)) * 0.28 + 0.06;
 		float edge = clamp((body - below) * 5.0 + 0.45, 0.0, 1.0);
-		vec3 dark = mix(vec3(0.17, 0.18, 0.225), color * 0.72, 0.4);
-		vec3 lit = mix(vec3(0.62, 0.45, 0.37), GLOW * 1.05, exp(-distance_to_sun * 1.6));
+		vec3 dark = mix(vec3(0.21, 0.155, 0.205), color * 0.72, 0.4);
+		vec3 lit = mix(vec3(0.74, 0.40, 0.30), GLOW * 1.05, exp(-distance_to_sun * 1.6));
 		color = mix(color, mix(dark, lit, edge * exp(-distance_to_sun * 0.9)), cloud * 0.8);
 		color += vec3(1.0, 0.86, 0.62) * smoothstep(0.034, 0.028, distance_to_sun) * (1.0 - cloud * 0.5);
 	} else {
@@ -67,6 +67,6 @@ void fragment() {
 
 	// Névoa fina no horizonte.
 	float mist = exp(-abs(p.y - horizon) * 42.0) * (0.45 + 0.5 * n(vec2(p.x * 0.3 - TIME * 0.004, 0.7)));
-	color = mix(color, mix(vec3(0.60, 0.47, 0.38), GLOW, exp(-aside * aside * 5.0) * 0.6), mist * 0.6);
+	color = mix(color, mix(vec3(0.70, 0.43, 0.30), GLOW, exp(-aside * aside * 5.0) * 0.6), mist * 0.6);
 	COLOR = vec4(color, 1.0);
 }

@@ -34,6 +34,7 @@ public partial class Soundscape : Node
     private readonly AudioStreamPlayer2D _fire = new() { Name = "Fire", Bus = AudioSettings.EffectsBus, MaxDistance = 700 };
     private readonly AudioStreamPlayer _notice = new() { Name = "Notice", Bus = AudioSettings.EffectsBus };
     private readonly AudioStreamPlayer _click = new() { Name = "Click", Bus = AudioSettings.EffectsBus };
+    private readonly AudioStreamPlayer _select = new() { Name = "Select", Bus = AudioSettings.EffectsBus, VolumeDb = -12, PitchScale = 0.7f };
     private readonly AudioStreamPlayer _music = new() { Name = "Music", Bus = AudioSettings.MusicBus };
     private List<Vector2> _sea = [];
     private Colony? _colony;
@@ -70,6 +71,8 @@ public partial class Soundscape : Node
         AddChild(_notice);
         _click.Stream = Stream("click");
         AddChild(_click);
+        _select.Stream = _click.Stream;
+        AddChild(_select);
         AddChild(_music);
         _music.Finished += () => _silentSince = _clock;
     }
@@ -96,6 +99,9 @@ public partial class Soundscape : Node
     public void PlayTitle() => PlayMusic("title");
 
     public void PlayClick() => _click.Play();
+
+    /// <summary>O mesmo clique, mais grave e baixo, quando outro item do menu fica escolhido.</summary>
+    public void PlaySelect() => _select.Play();
 
     /// <summary>Som de uma ação no mapa, como um golpe de machado; <paramref name="name"/> tem três variações.</summary>
     public void PlayAt(string name, Vector2 position, float pitch = 1f)

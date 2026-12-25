@@ -315,6 +315,8 @@ public partial class Main : Node
     {
         menu.Saves = () => _data.Saves;
         menu.DescribeSave = _data.Describe;
+        menu.Summarize = _data.Summarize;
+        menu.ItemSelected += _sound.PlaySelect;
         menu.Display = _display;
         menu.Resumed += () =>
         {

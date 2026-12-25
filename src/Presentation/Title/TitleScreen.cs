@@ -2,7 +2,7 @@ using Godot;
 
 namespace NovosHorizontes.Presentation.Title;
 
-/// <summary>Cenário da tela de abertura: o amanhecer no mar, a ilha ao longe e o barco do grupo chegando.</summary>
+/// <summary>Cenário da tela de abertura: o pôr do sol no mar, a serra e a ilha, o barco do grupo chegando e um galho de outono.</summary>
 public partial class TitleScreen : Control
 {
     /// <summary>Linha do horizonte e lugar do sol, em alturas da tela.</summary>
@@ -14,6 +14,9 @@ public partial class TitleScreen : Control
     /// <summary>Quanto o barco leva para se aproximar da ilha; depois ele só balança.</summary>
     private const double ApproachSeconds = 70;
 
+    private TextureRect _range = null!;
+    private TextureRect _rangeReflection = null!;
+    private TextureRect _branch = null!;
     private TextureRect _island = null!;
     private TextureRect _islandReflection = null!;
     private TextureRect _boat = null!;
@@ -27,6 +30,9 @@ public partial class TitleScreen : Control
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
+        _range = GetNode<TextureRect>("Range");
+        _rangeReflection = GetNode<TextureRect>("RangeReflection");
+        _branch = GetNode<TextureRect>("Branch");
         _island = GetNode<TextureRect>("Island");
         _islandReflection = GetNode<TextureRect>("IslandReflection");
         _boat = GetNode<TextureRect>("Boat");
@@ -72,12 +78,16 @@ public partial class TitleScreen : Control
         var height = Size.Y;
         var time = (float)_clock;
         var approach = 1f - Mathf.Pow(1f - (float)Mathf.Min(_clock / ApproachSeconds, 1), 2f);
-        var middle = Mathf.Max(Size.X * 0.5f, Size.X - (height * 0.62f));
+        // Em janelas quase quadradas a ilha sai um pouco pela direita, para o barco não ficar atrás do menu.
+        var middle = Mathf.Max(height * 0.74f, Size.X - (height * 0.62f));
         var sun = new Vector2((middle / height) - 0.17f, SunHeight - (0.012f * approach));
         _sky.SetShaderParameter("size", Size);
         _sky.SetShaderParameter("horizon", Horizon);
         _sky.SetShaderParameter("sun", sun);
         _veil.SetShaderParameter("fade", 1f - Mathf.SmoothStep(0f, 1f, (float)(_clock / FadeSeconds)));
+
+        // A serra fica parada no fundo: é a ilha, mais perto, que cresce, e daí vem a sensação de distância.
+        Place(_range, _rangeReflection, new Vector2(middle - (height * 0.02f), height * (Horizon + 0.003f)), height * 1.75f, 0.35f);
 
         // A ilha cresce muito devagar, como para quem se aproxima dela.
         var islandWidth = height * (1.02f + (0.05f * approach));
@@ -93,6 +103,13 @@ public partial class TitleScreen : Control
         _boatReflection.PivotOffset = new Vector2(_boat.Size.X * 0.5f, 0);
         _boatReflection.Rotation = -_boat.Rotation;
         _gulls.QueueRedraw();
+
+        // O galho entra pelo canto de cima, preso fora da tela, e balança com a brisa.
+        var branch = _branch.Texture.GetSize();
+        _branch.Size = new Vector2(height * 0.56f, height * 0.56f * branch.Y / branch.X);
+        _branch.Position = new Vector2(Size.X - (_branch.Size.X * 0.9f), -_branch.Size.Y * 0.14f);
+        _branch.PivotOffset = new Vector2(_branch.Size.X, 0);
+        _branch.Rotation = (Mathf.Sin(time * 0.47f) * 0.010f) + (Mathf.Sin(time * 1.13f) * 0.004f);
     }
 
     /// <param name="waterline">Meio da base do desenho, sobre a linha d'água.</param>
