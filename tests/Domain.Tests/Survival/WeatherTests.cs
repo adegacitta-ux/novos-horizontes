@@ -77,6 +77,7 @@ public class WeatherTests
         var colony = Settled(TestGame.Rules with
         {
             DaysPerYear = 8,
+            CraftingDay = 30,
             Seasons = TestGame.Rules.Seasons.ToDictionary(
                 s => s.Key, s => s.Key == Season.Winter ? s.Value with { HungerPercent = 2000 } : s.Value),
         });

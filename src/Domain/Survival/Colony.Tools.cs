@@ -32,7 +32,7 @@ public sealed partial class Colony
     public GridPosition CraftPosition =>
         _buildings.Find(b => b is { Kind: BuildingKind.Workbench, IsComplete: true })?.Position ?? Camp;
 
-    private long CraftingStartMinute => ((Rules.CraftingDay - 1L) * GameTime.MinutesPerDay) + (Rules.NightEndHour * 60);
+    private long CraftingStartMinute => ((Rules.CraftingDay - 1L) * GameTime.MinutesPerDay) + (Rules.CraftingHour * 60);
 
     /// <summary>A ferramenta que a pessoa está usando, se houver.</summary>
     public Tool? ToolOf(Person person) =>

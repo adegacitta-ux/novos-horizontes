@@ -182,6 +182,7 @@ public sealed partial class Colony
     public bool IsAvailable(Assignment assignment) => assignment switch
     {
         Assignment.Food => IsNeedKnown(NeedKind.Food),
+        Assignment.Wood when IsCraftingKnown => true,
         Assignment.Wood or Assignment.Build => Enum.GetValues<BuildingKind>().Any(IsAvailable),
         Assignment.Stone => IsCraftingKnown,
         Assignment.Hunt => IsHuntingKnown,

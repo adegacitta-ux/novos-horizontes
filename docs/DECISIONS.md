@@ -6,6 +6,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-25 | O início fica mais rápido e o ritmo desacelera depois: ferramentas na tarde do dia 1, barraca no dia 2, frio e bancada (com a pesca) no dia 3, caça e primeira chuva no dia 4, lobos no dia 6. Do dia 10 em diante as datas não mudam, e o outono fica livre para preparar o inverno | Pedido do Ronan: no começo passavam vários dias, e a estação, antes da primeira ferramenta. As datas são escolha do Claude e substituem as anteriores (ferramentas no dia 6, bancada no 7, caça no 8, lobos no 9) |
 | 2026-12-25 | O tempo livre vira ocupação visível a partir do dia 14: barraca, lições, bichos, mudas e passeios; o calçamento das trilhas chega no dia 26. Nada disso gasta madeira ou pedra que faça falta | O grupo equipado passava mais da metade do tempo parado. Escolha do Claude: ocupar as pessoas em vez de cortar recursos |
 | 2026-12-25 | As rochas voltam a dar pedra em três dias | A pedra da ilha era finita e acabaria com o calçamento e as ferramentas |
 | 2026-12-25 | A sucessão do fundador (Marco 2B) entra na 0.17 | A 0.16 trata primeiro do que o Ronan apontou jogando |
