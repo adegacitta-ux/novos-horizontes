@@ -15,6 +15,9 @@ public sealed record Scenario
 
     public required GridPosition Camp { get; init; }
 
+    /// <summary>Se a partida começa na praia, com a primeira missão, em vez de já no acampamento.</summary>
+    public bool FirstMission { get; init; }
+
     /// <summary>Caminho do barco na abertura e lugar dos barcos de passagem.</summary>
     public required ScenarioArrival Arrival { get; init; }
 

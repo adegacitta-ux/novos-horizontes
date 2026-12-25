@@ -374,8 +374,8 @@ public partial class ColonyView : Node2D
         if (Arrival is null)
         {
             var camp = _toWorld(_colony.Camp);
-            items.Add((camp.Y, () => DrawSprite(_colony.IsFireLit ? $"fire_{(int)(_clock * 7) % 3}" : "fire_out", camp)));
-            if (_colony.CraftPosition == _colony.Camp)
+            items.Add((camp.Y, () => DrawFireplace(camp)));
+            if (_colony.Mission != MissionStage.Landing && _colony.CraftPosition == _colony.Camp)
             {
                 items.Add((camp.Y + 40f, () => DrawCraft(camp)));
             }
@@ -420,6 +420,7 @@ public partial class ColonyView : Node2D
             draw();
         }
 
+        ShowFounderThrough();
         if (Arrival is null && _colony.IsFireLit)
         {
             DrawSmoke(_toWorld(_colony.Camp));
@@ -442,6 +443,7 @@ public partial class ColonyView : Node2D
                 new Color("d9b25a"));
         }
 
+        DrawCampGhost();
         if (_ghost is { } ghost)
         {
             var tint = ghost.IsAllowed ? new Color(0.75f, 1f, 0.75f, 0.65f) : new Color(1f, 0.45f, 0.4f, 0.55f);
@@ -453,6 +455,10 @@ public partial class ColonyView : Node2D
             else
             {
                 DrawSprite(SpriteFor(ghost.Kind, _colony.Founder.Id), _toWorld(ghost.Cell), 1f, tint);
+                foreach (var side in ghost.Kind == BuildingKind.Benches ? Colony.BenchSides : [])
+                {
+                    DrawSprite(side.X == 0 ? "bench_a" : "bench_b", _toWorld(new GridPosition(ghost.Cell.X + side.X, ghost.Cell.Y + side.Y)), 1f, tint);
+                }
             }
         }
     }
@@ -561,6 +567,11 @@ public partial class ColonyView : Node2D
             return fromTarget + PastimeSpotOf(person, index);
         }
 
+        if (person.Order.Kind == OrderKind.LightFire)
+        {
+            return fromTarget + new Vector2(index % 2 == 0 ? 23 : -14, index % 2 == 0 ? 7 : -17);
+        }
+
         if (person.Order.Kind is OrderKind.Build or OrderKind.Craft or OrderKind.Repair)
         {
             // O lado de sempre; se ele cai em outra construção, o próximo livre.
@@ -583,7 +594,8 @@ public partial class ColonyView : Node2D
 
     /// <summary>A obra ou a fonte em que a pessoa já está trabalhando; nulo se ela anda ou descansa.</summary>
     private GridPosition? WorkTargetOf(Person person) =>
-        person.IsTakingBreak || person.Refreshing is not null || (person.StoringMinutes > 0 && WorkshopOf(person) is null) || _shuffles.ContainsKey(person.Id)
+        person.IsTakingBreak || person.Refreshing is not null || (person.StoringMinutes > 0 && WorkshopOf(person) is null)
+            || _colony!.IsWaitingForMaterial(person) || _shuffles.ContainsKey(person.Id)
             ? null
             : PlaceOfWork(person);
 
@@ -603,7 +615,9 @@ public partial class ColonyView : Node2D
 
         var target = order.Kind switch
         {
+            OrderKind.Build when person.Cargo is { Use: CargoUse.ForSite } || Colony.IsPickingUp(person) => null,
             OrderKind.Build or OrderKind.Repair => WorkCellOf(order.TargetId),
+            OrderKind.LightFire when person.Cargo is null => _colony!.Camp,
             OrderKind.Tend or OrderKind.Slaughter when person.Cargo is null => WorkCellOf(order.TargetId),
             OrderKind.Gather => _colony!.Nodes.FirstOrDefault(n => n.Id == order.TargetId)?.Position,
             OrderKind.Craft => _colony!.CraftPosition,
@@ -732,15 +746,10 @@ public partial class ColonyView : Node2D
     /// <summary>Um banco em cada lado da mesa, onde o chão está livre.</summary>
     private void AddBenches(GridPosition table, List<(float Depth, Action Draw)> items)
     {
-        foreach (var (dx, dy) in new[] { (0, -1), (1, 0), (0, 1), (-1, 0) })
+        foreach (var side in Colony.BenchSides.Where(s => _colony!.HasBench(table, s)))
         {
-            var cell = new GridPosition(table.X + dx, table.Y + dy);
-            if (Pathfinder.IsWalkable(_colony!.Map, cell) && _colony.BuildingAt(cell) is null && _colony.NodeAt(cell) is null
-                && cell != _colony.Camp)
-            {
-                var at = _toWorld(cell);
-                items.Add((at.Y - 14f, () => DrawSprite(dx == 0 ? "bench_a" : "bench_b", at)));
-            }
+            var at = _toWorld(new GridPosition(table.X + side.X, table.Y + side.Y));
+            items.Add((at.Y - 14f, () => DrawSprite(side.X == 0 ? "bench_a" : "bench_b", at)));
         }
     }
 
@@ -768,9 +777,10 @@ public partial class ColonyView : Node2D
     }
 
     private bool IsOnBench(Person person) =>
-        IsSitting(person) && _colony!.LeisurePosition != _colony.Camp && person.Position.DistanceTo(_colony.LeisurePosition) == 1;
+        IsSitting(person) && _colony!.IsBenchSeat(person.Position);
 
-    private bool IsSitting(Person person) => Arrival is null && !person.IsFounder && _colony!.IsAtLeisure(person);
+    /// <summary>Quem lidera só se senta nos bancos: parado em outro lugar, espera de pé.</summary>
+    private bool IsSitting(Person person) => Arrival is null && (person.IsFounder ? _colony!.IsFounderOnBench : _colony!.IsAtLeisure(person));
 
     /// <summary>Senta para descansar, para comer, na roda e, sem barraca, para dormir.</summary>
     private bool IsSeated(Person person) =>
@@ -1080,7 +1090,21 @@ public partial class ColonyView : Node2D
             BuildingKind.Workshop => ("workshop_work", 3, 70f),
             _ => ("storehouse_work", 6, 98f),
         };
-        DrawSprite($"{name}_{Math.Min((int)(progress * stages), stages - 1)}", at);
+        var (cleared, raised, hasPile) = SiteOf(building);
+        if (raised is { } share)
+        {
+            DrawSprite($"{name}_{Math.Min((int)(share * stages), stages - 1)}", at);
+        }
+        else
+        {
+            DrawSprite("tent_ground", at, 1f, new Color(1, 1, 1, Mathf.Lerp(0.35f, 1f, cleared)));
+        }
+
+        if (hasPile)
+        {
+            DrawSprite("logs", at + new Vector2(top > 90f ? 46f : 34f, -4f), 0.8f);
+        }
+
         DrawSprite("icon_hammer", at + new Vector2(-27, 2 - top), 0.7f);
         DrawBar(at + new Vector2(-16, -top), 36f, progress, new Color("f2d15c"));
     }
@@ -1125,7 +1149,7 @@ public partial class ColonyView : Node2D
         var isAtShore = IsAtShore(work);
         var isStill = !figure.IsMoving;
         var isBack = !isSitting && facing.Y < -0.1f && (work is null || isAtShore || facing.Y < -16f);
-        if (person.IsFounder && Arrival is null)
+        if (person.IsFounder && Arrival is null && _seeThrough is null)
         {
             DrawSetTransform(at, 0f, new Vector2(1f, 0.5f));
             DrawArc(Vector2.Zero, 13f, 0, Mathf.Tau, 32, new Color(0.85f, 0.74f, 0.45f, 0.7f), 1.3f, true);
@@ -1146,7 +1170,7 @@ public partial class ColonyView : Node2D
         // Quem está parado respira.
         var side = looksLeft ? -1f : 1f;
         var breath = isStill ? 1f + (0.018f * Mathf.Sin((float)(_clock * 2.2) + person.Id)) : 1f;
-        var tint = new Color(1, 1, 1, OpacityOf(person));
+        var tint = new Color(1, 1, 1, OpacityOf(person) * (_seeThrough ?? 1f));
         var sheet = Sprites.Get($"{group}_{LookOf(person)}").Texture;
         var held = figure.Held;
         DrawBeside(person, at, side, isBack, work is not null, held, frame.Grip * scale);
@@ -1159,7 +1183,11 @@ public partial class ColonyView : Node2D
             DrawHeld(held, frame.Grip, isBack, at, side, scale, tint);
         }
 
-        _casters.Add((sheet, new Rect2(frame.At.Position * scale, frame.At.Size * scale), frame.Region, at, side));
+        if (_seeThrough is null)
+        {
+            _casters.Add((sheet, new Rect2(frame.At.Position * scale, frame.At.Size * scale), frame.Region, at, side));
+        }
+
         DrawTextureRectRegion(sheet, frame.At, frame.Region, tint);
         if (held is not null && !isHidden)
         {
@@ -1231,7 +1259,7 @@ public partial class ColonyView : Node2D
             return held == ToolKind.Spear ? SpearFrame + (isStriking ? 1 : 0) : isStriking ? ReachFrame : StandFrame;
         }
 
-        if (person.Order.Kind is OrderKind.Tend or OrderKind.Capture or OrderKind.Slaughter)
+        if (person.Order.Kind is OrderKind.Tend or OrderKind.Capture or OrderKind.Slaughter or OrderKind.LightFire)
         {
             return StrokeOf(person) < 0.6f ? ReachFrame : StandFrame;
         }
@@ -1252,7 +1280,7 @@ public partial class ColonyView : Node2D
     /// <summary>Encher o balde e colher com as mãos são gestos mais lentos que os golpes.</summary>
     private double StrokesPerSecond(Person person) => person.Order switch
     {
-        { Kind: OrderKind.Tend } => 0.8,
+        { Kind: OrderKind.Tend or OrderKind.LightFire } => 0.8,
         { Kind: OrderKind.Gather } => GatheredBy(person) switch { NodeKind.FreshWater => 0.45, NodeKind.BerryBush => 0.8, _ => 1.9 },
         _ => 1.9,
     };

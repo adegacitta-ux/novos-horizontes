@@ -2,13 +2,18 @@
 
 > Documento de direção de design. Define como as plantas participam do ecossistema e como a sociedade pode aprender a utilizá-las. Não afirma que todas as mecânicas estejam implementadas nem autoriza adicionar espécies sem validação biológica.
 
+## Como é hoje e quando entra
+Na versão 0.22 há frutas que crescem conforme a estação, mata que pode ser derrubada e mudas plantadas no tempo livre. Não há plantações, doenças, remédios nem pesquisa.
+
+As plantas medicinais entram no **Marco 4**, junto com saúde, doenças e pesquisa, como decidido em 2026-12-25. Antes disso, este documento só orienta escolhas que não devem atrapalhar o futuro. Começar com poucas plantas e efeitos simples; a lista completa das seções seguintes é referência, não requisito da primeira versão.
+
 ## 1. Princípio
 
 **As plantas são organismos vivos do ecossistema, não recursos estáticos espalhados pelo mapa.** Elas crescem, competem, reproduzem-se, respondem ao clima e ao solo, interagem com animais e pessoas e podem ser afetadas pela exploração humana.
 
 Algumas espécies podem ter usos alimentares, medicinais, aromáticos, construtivos, têxteis ou culturais. Esses usos devem decorrer de características reais da espécie e de conhecimento adquirido pela sociedade.
 
-A ilha é fictícia, com inspiração subtropical e influência oceânica. Toda espécie vegetal deve ser compatível com a base biogeográfica e com o habitat em que aparece.
+A ilha é fictícia, com clima subtropical, influência do mar e inverno frio. Toda espécie vegetal deve ser compatível com a base biogeográfica e com o habitat em que aparece.
 
 ## 2. Dinâmica ecológica das plantas
 

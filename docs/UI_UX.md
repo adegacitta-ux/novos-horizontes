@@ -157,7 +157,7 @@ Os painéis não devem inventar valores nem sugerir causas que o domínio não c
 A densidade deve evoluir junto com a complexidade real da partida:
 
 ### Início — sobrevivência
-Priorizar população, água, comida, madeira, abrigo, ferramentas, clima, alertas e próximos passos. O HUD deve manter a temperatura atual em °C visível durante a partida, com tendência de aquecimento/resfriamento/estabilidade quando calculável. Evitar mostrar categorias de economia avançada, governo ou ciência antes de existirem.
+Priorizar população, água, comida, madeira, abrigo, ferramentas, clima, alertas e próximos passos. Quando a simulação calcular temperatura, ela fica sempre visível em °C, com a tendência, conforme `docs/GDD.md`, seção 10. Evitar mostrar categorias de economia avançada, governo ou ciência antes de existirem.
 
 ### Assentamento
 Introduzir prioridades de trabalho, humor, relações, estoques, construções e informações comunitárias conforme os sistemas entram em jogo.
@@ -191,7 +191,7 @@ Adaptabilidade não significa esconder funções essenciais arbitrariamente. O j
 
 **Clique fora e propagação de entrada**
 - Um clique em área vazia do mapa fecha o painel lateral, mas não executa uma ordem de movimento, coleta ou interação no mundo no mesmo clique. O jogador precisa clicar novamente para emitir a ordem.
-- Um clique em um habitante ou construção pronta substitui o painel contextual e abre o painel do objeto clicado; não deve também emitir uma ordem ao fundador. Lugares de trabalho e a barraca do fundador seguem a regra da seção 9: o clique dá a ordem e não abre painel.
+- Um clique em um habitante ou construção pronta substitui o painel contextual e abre o painel do objeto clicado; não deve também emitir uma ordem ao fundador. Lugares de trabalho e a barraca do fundador seguem a regra da seção 9: o clique dá a ordem e não abre painel. A roda de conversa faz as duas coisas: o clique senta o fundador e abre o painel dela.
 - A entrada é roteada para uma única finalidade por interação: controle da interface, ferramenta ativa ou mundo. Não propagar o mesmo clique para duas camadas.
 - Ferramentas ativas, como posicionamento de construção, têm prioridade sobre o fechamento por clique externo e recebem o clique conforme seu fluxo. A interface deve indicar claramente qual ferramenta está ativa.
 

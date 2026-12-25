@@ -47,6 +47,18 @@ A cidade evolui por inteiro, não só nas construções: vestimentas, saúde e e
 ### Desafios graduais
 Os desafios entram aos poucos na partida, nunca todos no início. O começo é rápido, com a primeira ferramenta já no primeiro dia, e o ritmo fica mais lento depois. O jogo avisa antes de cada um e só então apresenta as ferramentas para enfrentá-lo.
 
+A partida começa pela primeira missão, "Um lugar para chamar de abrigo", que ocupa o dia 1 (0.22):
+
+1. O grupo desembarca com a água e a comida nas mãos. O fundador anda pelas redondezas e reconhece água, mata, frutas e bichos.
+2. O jogador escolhe o lugar do acampamento, uma vez só. Antes do clique, o jogo diz a que distância ficam a água, a mata, as frutas e os perigos. Sem escolha até as 15h, o grupo se instala sozinho perto da praia.
+3. Todos levam os pertences até lá e juntam madeira.
+4. A primeira barraca é erguida pelo grupo inteiro: o material vai nas mãos, da pilha até a obra, enquanto alguém prepara o chão.
+5. A fogueira é montada com pedras e lenha e só então acesa.
+6. À tarde, a primeira ferramenta e uma barraca para cada um, até onde o dia permitir.
+7. De manhã, o jogo conta como foi a noite de verdade: quem dormiu sob um teto, quem ficou ao relento e o que ficou por fazer.
+
+A fome só começa no dia 2, e a água do barco dura o primeiro dia. O que não ficou pronto não termina a partida. O roteiro completo da primeira semana está em `docs/OPENING_EXPERIENCE.md`.
+
 ### Tempo
 O jogador controla a velocidade do tempo: pode pausar, jogar na velocidade normal (1x) ou acelerar (3x e 10x).
 
@@ -138,24 +150,21 @@ Recursos renováveis e não renováveis, água, fertilidade, biodiversidade, cli
 ### Clima, estações e noite
 O clima e o ciclo de dia e noite afetam a sobrevivência. O grupo precisa se proteger da chuva e do inverno. As estações mudam a oferta: em algumas há poucas frutas e menos peixes. À noite, animais podem ameaçar o grupo no início da partida. Com a sociedade formada eles já não atacam, mas a cidade precisa pensar em como controlar as ameaças. Em uma fase avançada, ligada à pesquisa, isso pode incluir veterinários, zoológicos e redirecionamento dos animais.
 
-#### Transições climáticas graduais
-A mudança de estação não pode funcionar como uma troca instantânea de temperatura, aparência ou estado de congelamento. A estação é um contexto sazonal; temperatura, precipitação, geada, neve, degelo e congelamento devem evoluir segundo condições climáticas simuladas.
+#### Mudança de estação aos poucos
+**Como é hoje.** A estação muda à meia-noite, a cada três dias. O chão fica branco em cerca de 5 segundos, e as árvores trocam de aparência de uma vez. Toda chuva do inverno é neve. A água não congela, e o jogo não calcula temperatura: cada estação tem um peso próprio para o frio.
 
-- A temperatura deve variar gradualmente ao longo dos dias e períodos, com variação diária e influência de clima, exposição, altitude e proximidade da água quando esses fatores forem modelados.
-- A virada do calendário não congela automaticamente rios, lagos, solo ou vegetação. Geada e gelo dependem de condições térmicas e ambientais adequadas e persistentes.
-- Neve só ocorre quando temperatura e precipitação permitirem; sua acumulação e derretimento devem ser graduais e coerentes.
-- Água deve responder à temperatura local e à duração do frio; não congelar todos os corpos d'água simultaneamente por uma simples troca de estação.
-- Flora, fauna, disponibilidade de alimento e necessidades dos habitantes respondem às mudanças climáticas conforme a biologia e os sistemas existentes.
-- O jogo deve dar sinais perceptíveis e antecipados da aproximação do frio, permitindo preparação sem eliminar desafios.
-- Eventos extremos podem provocar mudanças rápidas, mas precisam ter causa climática explícita e ser excepcionais, não o comportamento normal da estação.
-- A apresentação 2D e 3D deve refletir o mesmo estado climático da simulação.
+**Como deve ser.**
+- A temperatura muda aos poucos, ao longo dos dias, com noites mais frias que os dias.
+- A neve só cai quando faz frio bastante. Ela se acumula enquanto neva e derrete quando esquenta. O mesmo vale para a geada e para o gelo, se a água vier a congelar.
+- Árvores e chão mudam gradualmente, sem trocar todos de uma vez.
+- O jogador percebe o frio chegando e tem tempo de se preparar.
+- Mudanças bruscas são raras e têm causa, como uma frente fria avisada antes.
+- O estado do tempo é um só, na simulação, e o 2D e o 3D mostram o mesmo.
 
-#### Indicador climático na interface
-A interface principal deve exibir a temperatura atual em graus Celsius (°C), sem exigir a abertura de um painel. Junto ao valor, apresentar uma tendência simples — subindo, caindo ou estável — somente quando houver dados suficientes para determiná-la. Alertas contextuais devem comunicar risco de geada, frio intenso ou neve quando as condições simuladas justificarem. Um histórico recente pode ser consultado em painel climático, se os dados estiverem disponíveis. Previsões futuras, quando implementadas, devem ser identificadas claramente como estimativas, nunca como fatos.
+**Etapas.** (1) A simulação passa a ter temperatura e neve acumulada, calculadas da semente, da estação e da hora. (2) Chão, árvores e som seguem esses valores. (3) A temperatura aparece na tela. A dificuldade do inverno não muda sem novas simulações, e partidas salvas continuam abrindo.
 
-O indicador deve ler o estado climático real do domínio, não manter valores paralelos na interface. Se o modelo atual ainda não fornecer temperatura numérica, não inventar um número: a implementação deve primeiro introduzir ou expor uma medida fundamentada no sistema climático. A apresentação deve ser compacta, legível e visível durante a partida.
-
-A implementação deve primeiro auditar a origem do congelamento atual e identificar se há um salto de estado na virada da estação. Não mascarar um salto lógico apenas com efeitos visuais. Definir parâmetros numéricos somente após inspecionar o modelo climático e testar a duração das estações, preservando determinismo e compatibilidade dos salvamentos.
+#### Temperatura na tela
+A temperatura atual, em °C, fica sempre visível durante a partida, com uma seta para subindo, caindo ou estável. O número vem da simulação; a tela não o inventa nem o calcula. Alertas de geada, frio intenso ou neve só aparecem quando o risco é real, e uma previsão é sempre apresentada como estimativa.
 
 ## 11. O jogo registra a própria história
 Direção proposta pelo Ronan: os acontecimentos históricos, a memória das famílias e, mais tarde, um jornal da cidade fazem parte central da experiência, para o jogador acompanhar a civilização ao longo de gerações. Tudo o que se conta vem de fatos da simulação, nunca de textos aleatórios. Começa pequeno, com uma crônica do assentamento; o jornal chega com a economia, no Marco 3.

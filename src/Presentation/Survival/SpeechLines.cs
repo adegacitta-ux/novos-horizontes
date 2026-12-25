@@ -75,6 +75,18 @@ public static class SpeechLines
             return colony.IsSnowing ? ["Mais neve.", "Esse frio não acaba."] : ["Lá vem água.", "A lenha vai molhar."];
         }
 
+        // Na primeira missão, a conversa é sobre onde passar a noite.
+        if (colony.Mission == MissionStage.Landing)
+        {
+            return ["Onde vamos ficar?", "Estamos em terra firme.", "Precisamos de água por perto.", "Será que mora alguém aqui?"];
+        }
+
+        if (colony.Mission == MissionStage.Camping && person.Order is null)
+        {
+            return colony.IsFireBuilt ? ["Pelo menos temos fogo.", "Nunca vi tantas estrelas.", "Amanhã a gente vê o resto."]
+                : ["Vai escurecer sem fogo?", "Falta tanta coisa ainda."];
+        }
+
         // De vez em quando, quem tem ofício fala dele no meio do serviço.
         if (person.Trade is { } trade && person.StepTarget is null && person.Choice?.Goal == trade.Goal && (person.Id + colony.Time.Hour) % 3 == 0)
         {
@@ -102,6 +114,7 @@ public static class SpeechLines
         {
             OrderKind.Shop => ["Quanto está hoje?", "Subiu de novo?", "Esse aqui eu levo."],
             OrderKind.Build => ["Segura firme essa ponta.", "Mais um pouco e fica de pé.", "Essa aqui vai durar."],
+            OrderKind.LightFire => ["Só mais um sopro.", "Pega, vai.", "Pedra em volta, lenha no meio."],
             OrderKind.Craft => ["Falta afiar.", "Boa madeira, essa."],
             OrderKind.Hunt => ["Silêncio.", "Passou por aqui faz pouco."],
             OrderKind.Repair => ["Se não cuidar, desaba.", "Troco essa tábua e pronto.", "Essa madeira já deu o que tinha."],

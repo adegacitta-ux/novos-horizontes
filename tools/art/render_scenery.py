@@ -173,7 +173,7 @@ def bundle(at, mat, rope):
 def tent(index, stage=3):
     """
     Lona de vela sobre uma cumeeira de galhos, presa por cordas; a entrada olha para a direita.
-    Etapas 0 a 2 são a obra: estacas e material no chão, armação e um dos lados coberto.
+    Etapas 0 a 2 são a obra: estacas e material no chão, armação e um dos lados coberto. A etapa -1 é só o chão limpo e as estacas.
     """
     rng = random.Random(index)
     canvas = material("#b0a182", .16, 4, bump=.3)
@@ -182,6 +182,14 @@ def tent(index, stage=3):
     sag = lambda u: .055 * math.sin(math.pi * u)
     if stage < 3:
         ball((0, 0, -.01), .5, material("#6d5b42", .3, 9, bump=.5), (1, .95, .05), .3, 7)
+    if stage == -1:
+        for x in (-.4, .4):
+            for side in (-1, 1):
+                tube([(x * 1.15, side * .46, -.01), (x * 1.18, side * .48, .13)], .014, wood, 6)
+        # Pedras e mato arrancados, amontoados na beira.
+        for i, (x, y, r) in enumerate(((-.34, .42, .05), (-.25, .47, .035), (-.4, .34, .03))):
+            rock((x, y, .01), r, (1, 1, .7), 90 + i, "#77726a", None)
+        return
     if stage == 0:
         for i, (x, y) in enumerate(((.0, .06), (.03, .14), (-.03, .22), (.02, -.02))):
             tube([(x - .4, y, .03), (x + .4, y + .03, .03 + .012 * i)], [.018, .013], wood)
@@ -892,6 +900,30 @@ def pebbles():
         rock((x, y, .008), r, (1, 1, .6), 50 + i, "#77726a", None)
 
 
+def fire_work():
+    """A roda de pedras pela metade, com os gravetos ainda por armar."""
+    for i in range(6):
+        a = math.tau * i / 9
+        rock((.23 * math.cos(a), .23 * math.sin(a), .03), .062, (1, 1, .85), 60 + i, "#67625b", None)
+    ball((0, 0, 0), .17, material("#4b3d2c", .4, 20, bump=.8), (1, 1, .1), .2)
+    wood = bark("#5f4c3a")
+    for i, (x, y) in enumerate(((-.03, -.05), (.03, .03), (-.02, .08))):
+        tube([(x - .13, y, .03), (x + .13, y + .03, .035 + .02 * (i % 2))], [.022, .017], wood, 8)
+
+
+def camp_mark():
+    """Estaca com um pano amarrado, no lugar escolhido para o acampamento."""
+    tube([(0, 0, -.01), (.01, 0, .4), (0, .01, .78)], [.026, .023, .018], bark("#5f4c3a"), 8)
+    grid = []
+    for i in range(8):
+        u = i / 7
+        grid.append([Vector((.02 + .3 * u, .03 * math.sin(u * 6 + v * 2), .74 - .2 * v * (1 - .25 * u) - .07 * u * u)) for v in (0, .33, .66, 1)])
+    cloth(grid, material("#8a3f34", .2, 9, bump=.3), .006)
+    for i in range(3):
+        a = math.tau * i / 3
+        rock((.06 * math.cos(a), .06 * math.sin(a), .015), .04, (1, 1, .8), 70 + i, "#67625b", None)
+
+
 def fire_ring():
     """Pedras e lenha queimada; as chamas são pintadas por cima."""
     for i in range(9):
@@ -1086,6 +1118,7 @@ SPRITES = {
     "tuft_a": (20, 16, 10, 12, lambda: tuft(1, "#59623a")), "tuft_b": (20, 16, 10, 12, lambda: tuft(2, "#6d6b41")),
     "flowers_a": (24, 18, 12, 13, lambda: tuft(3, "#5c653c", "#b9b3a0")), "flowers_b": (24, 18, 12, 13, lambda: tuft(4, "#656840", "#a68f4a")),
     "pebbles": (24, 14, 12, 9, pebbles), "fire_out": (32, 40, 16, 30, fire_ring),
+    "fire_work": (32, 40, 16, 30, fire_work), "camp_mark": (36, 48, 12, 40, camp_mark), "tent_ground": (80, 66, 40, 46, lambda: tent(0, -1)),
     "pine_a": (56, 84, 26, 74, lambda: pine(1, "#4b6a45")), "pine_b": (56, 84, 26, 74, lambda: pine(7, "#567048", .4, 1.6)),
     "oak": (76, 84, 36, 74, lambda: oak(3, "#74853f")), "bush": (52, 40, 25, 31, bush), "stump": (28, 20, 13, 13, stump),
     "rock_large": (84, 76, 41, 60, rock_large), "rock_small": (68, 48, 33, 34, rock_small),

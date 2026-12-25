@@ -30,10 +30,14 @@ public sealed partial class Colony
     public Animal? AnimalAt(GridPosition cell) => _animals.Find(
         a => a.PenId is null && (a.Position == cell || a.StepTarget == cell));
 
+    /// <summary>Quantos ainda vivem soltos na ilha.</summary>
+    public int WildCountOf(AnimalKind kind) => _animals.Count(a => a.Kind == kind && a.PenId is null);
+
     /// <summary>Se um morador caçaria esta espécie: há ferramenta para ela, e ela não está ameaçada.</summary>
     public bool IsPlentiful(AnimalKind kind) => CountOf(kind) > BreedingPair;
 
-    public CommandResult HuntWithFounder(int animalId)
+    /// <summary>Manda o fundador caçar. Com a espécie ameaçada, só vai se o jogador confirmar.</summary>
+    public CommandResult HuntWithFounder(int animalId, bool isSure = false)
     {
         if (_animals.Find(a => a.Id == animalId) is not { } animal || Rules.Animals[animal.Kind].CatchMinutes == 0)
         {
@@ -47,8 +51,9 @@ public sealed partial class Colony
 
         return FreeWeapon(Founder, animal.Kind) is null
             ? CommandResult.NeedsWeapon
+            : !isSure && !IsPlentiful(animal.Kind) ? CommandResult.EndangersSpecies
             : GiveFounderOrder(
-                new Order(OrderKind.Hunt, TargetId: animalId), animal.Position,
+                new Order(OrderKind.Hunt, TargetId: animalId, IsSure: isSure), animal.Position,
                 p => p.DistanceTo(animal.Position) <= 1);
     }
 
@@ -238,9 +243,9 @@ public sealed partial class Colony
             return Deposit(person) == Travel.OnTheWay;
         }
 
-        // Outro caçador pode ter pegado um antes; só o jogador escolhe caçar o último casal.
+        // Outro caçador pode ter pegado um antes; só o jogador escolhe caçar o último casal, e depois de confirmar.
         if (_animals.Find(a => a.Id == order.TargetId) is not { } animal
-            || (!person.IsFounder && !IsPlentiful(animal.Kind)))
+            || (!order.IsSure && !IsPlentiful(animal.Kind)))
         {
             return false;
         }

@@ -66,6 +66,7 @@ public static class Models3D
         var own = (ShaderMaterial)Worn.Duplicate();
         own.SetShaderParameter("snow", 0f);
         own.SetShaderParameter("wet", 0f);
+        own.SetShaderParameter("focus", Vector4.Zero);
         return own;
     }
 
@@ -165,9 +166,10 @@ public static class Models3D
         }
     }
 
-    /// <summary>Abre as copas entre a câmera e quem o jogador acompanha.</summary>
+    /// <summary>Abre as copas e, em um círculo menor, as construções entre a câmera e quem o jogador acompanha.</summary>
     public static void SetFocus(Vector3 place, float radius)
     {
+        Worn.SetShaderParameter("focus", new Vector4(place.X, place.Y, place.Z, Mathf.Min(radius * 0.7f, 1.4f)));
         foreach (var name in LeafTints.Keys)
         {
             if (Materials.TryGetValue(name, out var material))

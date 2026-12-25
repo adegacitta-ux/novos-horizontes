@@ -51,12 +51,22 @@ func _run() -> void:
 	await _frames(60)
 	_check(clock.text == paused_at, "Espaço pausa o tempo")
 
+	await _tap(KEY_1)
+	for cell: Vector2i in [Vector2i(18, 29), Vector2i(19, 26), Vector2i(20, 24)]:
+		await _click(terrain.get_global_transform_with_canvas() * terrain.map_to_local(cell))
+		await _frames(150)
+	await _press_button(main, "Escolher o lugar do acampamento")
+	await _click(terrain.get_global_transform_with_canvas() * terrain.map_to_local(Vector2i(20, 21)))
+	await _frames(5)
+	_check(_button(main, "Escolher o lugar do acampamento") == null, "clicar no chão escolhe o lugar do acampamento")
+	resting = camera.position
 	await _tap(KEY_3)
 	await _click(terrain.get_global_transform_with_canvas() * terrain.map_to_local(Vector2i(24, 21)))
 	await _frames(90)
 	_check(clock.text != paused_at, "a tecla 3 faz o tempo correr")
 	_check(camera.position.x > resting.x + 50.0, "clicar leva o fundador até a célula, com a câmera")
 
+	await _tap(KEY_1)
 	for step: Array in [[KEY_D, Vector2.RIGHT], [KEY_A, Vector2.LEFT], [KEY_W, Vector2.UP], [KEY_S, Vector2.DOWN]]:
 		await _frames(60)
 		var before := camera.position
@@ -124,7 +134,7 @@ func _check_menu(main: Node, clock: Label) -> void:
 
 	await _tap(KEY_ESCAPE)
 	await _press_button(main, "Salvar partida")
-	await _click(_center(_button_starting(main, "1. Dia ")))
+	await _click(_center(_button_starting(main, "1. Ano ")))
 	_check(_button(main, "Gravar por cima") != null, "um espaço usado pede confirmação")
 	await _press_button(main, "Cancelar")
 	await _tap(KEY_ESCAPE)
