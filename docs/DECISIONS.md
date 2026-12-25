@@ -186,3 +186,5 @@ Aprovadas com o plano em 2026-12-24 como ponto de partida, a confirmar jogando.
 | Primeiras pesquisas | Pagas pela comunidade, antes de haver governo | Marco 4 |
 | Intervalo do jornal | Uma edição por estação. O Observatório sugere edição semanal ou mensal, mas o ano do jogo tem 12 dias, sem semanas nem meses | Marco 3 |
 | PC de referência | O PC do Ronan | Fechamento do Marco 0 |
+
+| 2026-12-25 | Areia é sedimento costeiro dinâmico e recurso utilizável apenas conforme composição, disponibilidade, impacto ecológico, conhecimento e tecnologia; usos avançados como vidro ficam para etapas posteriores | Escolha do Ronan |
