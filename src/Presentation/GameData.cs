@@ -28,6 +28,9 @@ public sealed class GameData
 
     public ScenarioArrival Arrival => _scenario.Arrival;
 
+    /// <summary>O lugar que o jogo sugere para o acampamento.</summary>
+    public GridPosition SuggestedCamp => _scenario.Camp;
+
     /// <summary>Todos os que podem aparecer, na ordem das folhas de desenho das pessoas.</summary>
     public IReadOnlyList<string> Cast =>
         [.. _scenario.People.Concat(_scenario.Castaways).Concat(_scenario.Visitors).Select(p => p.Name)];
@@ -53,7 +56,7 @@ public sealed class GameData
 
         var day = new GameTime(game.Minute).Day;
         var living = game.People.Count(p => p.DeathCause is null && p.DiedAt is null);
-        return $"Dia {day}, {Texts.Name(_rules.SeasonOf(day)).ToLowerInvariant()}, " +
+        return $"{Texts.Date(_rules, day)}, " +
             $"{living} {(living == 1 ? "pessoa" : "pessoas")} ({when})";
     }
 

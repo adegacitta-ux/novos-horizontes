@@ -10,7 +10,7 @@ public sealed record GameRules
 {
     public const int Full = 10_000;
 
-    /// <summary>Dias de jogo que somam um ano de idade.</summary>
+    /// <summary>Dias de um ano no calendário; a idade das pessoas anda por <see cref="SuccessionRule.DaysPerYearOfLife"/>.</summary>
     public required int DaysPerYear { get; init; }
 
     public required int NightStartHour { get; init; }
@@ -42,6 +42,9 @@ public sealed record GameRules
 
     /// <summary>Dias de cada uma das quatro estações.</summary>
     public int DaysPerSeason => Math.Max(1, DaysPerYear / 4);
+
+    /// <summary>Ano do calendário em um dia da partida, a partir de 1.</summary>
+    public int YearOf(int day) => ((day - 1) / DaysPerYear) + 1;
 
     public Season SeasonOf(int day) => (Season)((day - 1) / DaysPerSeason % Enum.GetValues<Season>().Length);
 
@@ -105,6 +108,10 @@ public sealed record GameRules
     public required BusinessRule Businesses { get; init; }
 
     public required TorchRule Torches { get; init; }
+
+    public required FirstMissionRule FirstMission { get; init; }
+
+    public required HaulingRule Hauling { get; init; }
 
     /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>
     public void Validate()

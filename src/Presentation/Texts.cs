@@ -13,14 +13,16 @@ namespace NovosHorizontes.Presentation;
 public static partial class Texts
 {
     public const string Intro =
-        "Você e mais três sobreviventes chegaram a uma ilha desconhecida.\n\n" +
-        "O primeiro desafio é a água. Os outros chegam aos poucos.\n\n" +
+        "UM LUGAR PARA CHAMAR DE ABRIGO\n\n" +
+        "Você e mais três sobreviventes chegaram a uma terra desconhecida, com o pouco que coube no barco. " +
+        "Ninguém sabe o que a noite reserva.\n\n" +
+        "Antes de escurecer, o grupo precisa de um lugar para ficar, de uma barraca e de uma fogueira.\n\n" +
         "Siga o quadro Próximo passo, à direita, e a seta amarela no mapa: eles mostram o que fazer.";
 
     public static readonly string[] ArrivalCaptions =
     [
         "Depois de dias à deriva, quatro sobreviventes avistam terra.",
-        "A ilha parece deserta. É aqui que tudo recomeça.",
+        "A ilha parece deserta. Por enquanto, é aqui que tudo recomeça.",
     ];
 
     public const string SkipArrival = "Clique ou pressione uma tecla para pular";
@@ -169,7 +171,7 @@ public static partial class Texts
         "Alguém ouviu cacarejos na mata. São galinhas soltas, de algum naufrágio.\n\n" +
         "Com um galinheiro, o grupo pega as galinhas vivas e passa a ter ovos, crias e carne sem depender da mata. Em troca, " +
         "elas comem do estoque e precisam de trato todo dia. Se ninguém cuida, elas fogem em " + $"{hens.HungryDays + 1} dias.\n\n" +
-        "Faça o cercado perto da fogueira. Os lobos atacam o que fica fora da luz. Mais tarde, tochas também iluminam.";
+        "Faça o cercado perto da fogueira. Os lobos atacam o que fica fora da luz. Se ele ficar longe do fogo, marque uma tocha ao lado: ela acende sozinha à noite, com uma madeira do estoque.";
 
     public static string VisitIntro(Colony colony)
     {
@@ -422,9 +424,21 @@ public static partial class Texts
         _ => season.ToString(),
     };
 
-    /// <summary>Estação e tempo de agora, como "Outono, chuva".</summary>
+    /// <summary>O céu de agora, como "chuva".</summary>
     public static string Sky(Colony colony) =>
-        $"{Name(colony.Season)}, {(colony.IsSnowing ? "neve" : colony.IsRaining ? "chuva" : colony.IsNight ? "noite" : "sol")}";
+        colony.IsSnowing ? "neve" : colony.IsRaining ? "chuva" : colony.IsNight ? "noite" : "sol";
+
+    /// <summary>A data como o jogo a mostra; o dia conta desde a chegada.</summary>
+    public static string Date(GameRules rules, int day) =>
+        $"Ano {rules.YearOf(day)}, {Name(rules.SeasonOf(day)).ToLowerInvariant()}, dia {day}";
+
+    /// <summary>Como o ano passa e por que as pessoas envelhecem mais depressa do que ele.</summary>
+    public static string CalendarHint(GameRules rules)
+    {
+        var birthdays = rules.DaysPerYear / rules.Succession.DaysPerYearOfLife;
+        return $"O ano tem {rules.DaysPerYear} dias, {rules.DaysPerSeason} em cada estação. O dia conta desde a chegada." +
+            (birthdays > 1 ? $"\nCada pessoa faz {birthdays} aniversários por ano, um a cada {rules.Succession.DaysPerYearOfLife} dias,\npara você ver a família crescer." : "");
+    }
 
     /// <summary>O que a pessoa está fazendo agora.</summary>
     public static string Activity(Colony colony, Person person)
@@ -458,7 +472,8 @@ public static partial class Texts
 
         if (person.StoringMinutes > 0)
         {
-            return "Guardando no estoque" + cargo;
+            return (Colony.IsPickingUp(person) ? "Pegando material para a obra"
+                : person.Cargo is { Use: CargoUse.ForSite } ? "Deixando o material na obra" : "Guardando no estoque") + cargo;
         }
 
         if (person.IsTakingBreak)
@@ -470,7 +485,12 @@ public static partial class Texts
         {
             OrderKind.Move => IsPlaying(colony, person) ? "Correndo por aí" : "Andando",
             OrderKind.Gather => person.Order.ForHome ? "Buscando madeira para a barraca" : Gathering(colony, person),
-            OrderKind.Deposit => "Levando ao estoque",
+            OrderKind.Deposit => person.Cargo is { Use: CargoUse.Belongings } ? "Levando os pertences ao acampamento" : "Levando ao estoque",
+            OrderKind.LightFire => "Montando a fogueira",
+            OrderKind.Build when person.Cargo is { Use: CargoUse.ForSite } => "Levando material para a obra",
+            OrderKind.Build when colony.IsWaitingForMaterial(person) => "Esperando o material da obra",
+            OrderKind.Build when BuildingIn(colony, person.Order.TargetId) is { } site && person.StepTarget is null
+                && site.WorkDone < colony.GroundWorkOf(site) => "Preparando o chão",
             OrderKind.Build => person.Order.ForHome ? "Montando a própria barraca" : "Construindo",
             OrderKind.Hunt when person.Cargo is not null => "Trazendo a caça",
             OrderKind.Hunt => colony.Animals.FirstOrDefault(a => a.Id == person.Order.TargetId) is { } prey
@@ -654,10 +674,10 @@ public static partial class Texts
     {
         EventKind.ChallengeAnnounced => gameEvent.Need switch
         {
-            NeedKind.Food => "Os mantimentos não vão durar. Amanhã a fome começa: procure os arbustos de frutas.",
+            NeedKind.Food => "Os mantimentos do barco não vão durar. Amanhã a fome começa: procure os arbustos de frutas.",
             NeedKind.Shelter =>
-                "O tempo está virando. Amanhã as noites serão frias. Cada um vai montar a própria barraca no tempo livre. " +
-                "Monte a sua também.",
+                "O tempo está virando. Amanhã as noites serão frias, e quem dormir ao relento vai sofrer. " +
+                "Quem ainda não tem barraca monta a sua no tempo livre.",
             _ => "Um novo desafio começa amanhã.",
         },
         EventKind.ChallengeStarted => gameEvent.Need switch
@@ -717,6 +737,16 @@ public static partial class Texts
             $"Um lobo mordeu {NameOf(colony, gameEvent.PersonId)}. À noite, quem está longe da fogueira e fora da barraca corre perigo.",
         EventKind.WolfScared => $"{NameOf(colony, gameEvent.PersonId)} espantou um lobo com a lança.",
         EventKind.WolfStole => $"Os lobos comeram {gameEvent.Amount} de comida do estoque. Mantenha a fogueira acesa com madeira.",
+        EventKind.SightFound => gameEvent.Sight switch
+        {
+            Sight.Water => "Água doce! Dá para beber daqui.",
+            Sight.Trees => "Uma mata fechada: madeira não vai faltar.",
+            Sight.Food => "Arbustos carregados de frutas.",
+            _ => "Javalis na mata. Se ninguém mexer com eles, não atacam, mas é bom acampar longe.",
+        },
+        EventKind.CampChosen => "O lugar está escolhido. Todos levam para lá o que veio no barco.",
+        EventKind.FireLit => $"{NameOf(colony, gameEvent.PersonId)} acendeu a fogueira. Agora há luz e calor no acampamento.",
+        EventKind.FirstNightOver => $"A primeira noite passou: {gameEvent.Amount} de {colony.People.Count(p => p.IsAlive)} dormiram sob um teto.",
         EventKind.FireWentOut => "A fogueira apagou por falta de madeira. Os lobos podem chegar perto, e as barracas esfriam.",
         EventKind.WinterNear =>
             "O inverno chega amanhã. Sem lenha para a noite inteira ou roupa de pele, o grupo passa frio até dentro da " +
@@ -924,7 +954,7 @@ public static partial class Texts
         "Tudo o que marca este lugar fica na Crônica. Clique no rosto de alguém para ver o que essa pessoa lembra e para acompanhar a vida dela.";
 
     public static string RootedText(Colony colony) =>
-        $"Dia {colony.Time.Day}. Vocês chegaram em quatro, num barco à deriva. Hoje são {colony.People.Count(p => p.IsAlive)}.\n\n" +
+        $"{Date(colony.Rules, colony.Time.Day)}. Vocês chegaram em quatro, num barco à deriva. Hoje são {colony.People.Count(p => p.IsAlive)}.\n\n" +
         "Há bichos no cercado, luz na noite e gente que confia em você. O acampamento de náufragos criou raízes.\n\n" +
         "As metas do assentamento estão cumpridas. A vida segue, e a crônica também.";
 
@@ -1051,15 +1081,39 @@ public static partial class Texts
         ObjectiveKind.GetFood => (
             "Garanta comida",
             "Escolha a tarefa Comida para alguém no painel do grupo, ou clique em um arbusto com frutas."),
+        ObjectiveKind.LookAround => (
+            $"Conheça o entorno: {objective.Progress} de {objective.Target}",
+            "Ande com WASD ou clique no chão. Procure água, árvores, frutas e sinais de perigo antes de escolher onde ficar. " +
+            "Se preferir, escolha o lugar agora mesmo, no botão embaixo."),
+        ObjectiveKind.ChooseCamp => (
+            "Escolha o lugar do acampamento",
+            "Clique no botão Escolher o lugar do acampamento e passe o mouse pelo chão: o jogo diz a que distância ficam a água, " +
+            "a mata e os perigos. A seta mostra um bom lugar, mas a escolha é sua, e só se faz uma vez."),
+        ObjectiveKind.Unload => (
+            $"Levem os pertences: {objective.Progress} de {objective.Target}",
+            "Cada um leva ao acampamento o que trouxe do barco: água em barris e comida em cestos."),
         ObjectiveKind.WoodForTent => (
-            $"Junte madeira para a sua barraca: {objective.Progress} de {objective.Target}",
-            "Clique em uma árvore, ou escolha a tarefa Madeira para alguém. Os outros montam as próprias barracas."),
+            $"Juntem madeira para a barraca: {objective.Progress} de {objective.Target}",
+            "Clique em uma árvore para o fundador ajudar. Quem está sem tarefa já vai buscar madeira."),
+        ObjectiveKind.WoodForFire => (
+            $"Junte lenha para a fogueira: {objective.Progress} de {objective.Target}",
+            "Clique em uma árvore, ou espere quem está sem tarefa trazer."),
+        ObjectiveKind.LightFire => (
+            objective.Progress > 0 ? $"Acenda a fogueira: {Percent(objective)}%" : "Acenda a fogueira",
+            "Clique no botão Acender a fogueira, ou na marca do acampamento. Ela dá luz e calor a quem ficar sem teto."),
+        ObjectiveKind.ShelterAll => (
+            $"Um teto para cada um: {objective.Progress} de {objective.Target}",
+            "Quem está sem tarefa monta a própria barraca antes de escurecer. Quem recebe uma tarefa agora só cuida da barraca depois das 15h."),
+        ObjectiveKind.SpendFirstNight => (
+            "Passe a primeira noite",
+            "Ao escurecer, clique na sua barraca para o fundador dormir. De manhã, você vê como cada um passou a noite. " +
+            "As teclas 2 e 3 aceleram o tempo."),
         ObjectiveKind.PlaceTent => (
-            "Monte a sua barraca",
-            "Clique no botão Sua barraca, embaixo, e depois em um lugar livre no chão."),
+            "Escolha onde montar a barraca",
+            "Clique no botão Sua barraca, embaixo, e depois em um lugar livre no chão, perto do acampamento."),
         ObjectiveKind.FinishTent => (
-            $"Termine a sua barraca: {Percent(objective)}%",
-            "Clique na obra para o fundador trabalhar nela. No fim do dia, o grupo ajuda."),
+            $"Montem a barraca: {Percent(objective)}%",
+            "O material vai nas mãos, da pilha até a obra, enquanto alguém prepara o chão. Clique na obra para o fundador ajudar."),
         ObjectiveKind.WoodForWarehouse => (
             $"Junte madeira para o armazém: {objective.Progress} de {objective.Target}",
             "O armazém central guarda mais do que o acampamento. Clique em uma árvore, ou escolha a tarefa Madeira " +
@@ -1195,6 +1249,8 @@ public static partial class Texts
         CommandResult.InvalidPlace => "Não dá para construir aqui.",
         CommandResult.NeedsRoom => "A roda de conversa precisa de chão livre em toda a volta, sem encostar no armazém nem nas pilhas dele.",
         CommandResult.NeedsCounter => "O balcão da banca precisa de chão livre na frente, longe das pilhas do armazém.",
+        CommandResult.NeedsCampRoom => "Aqui não há espaço em volta para as barracas de todos.",
+        CommandResult.ChooseCampFirst => "Antes, escolha o lugar do acampamento, no botão embaixo.",
         CommandResult.NeedsYard => "A oficina precisa de chão livre na frente e do lado, onde o serviço é feito.",
         CommandResult.NoSeat => "Os bancos da roda estão todos ocupados.",
         CommandResult.NeedsMarket => "Antes é preciso ter a banca, onde o negócio vende.",
@@ -1269,8 +1325,13 @@ public static partial class Texts
                 : colony.WildCountOf(animal.Kind) == 1 ? $"{Name(animal.Kind)}: o último da ilha" : $"{Name(animal.Kind)}: um dos dois últimos da ilha";
         }
 
-        if (cell == colony.Camp)
+        if (cell == colony.Camp && colony.Mission != MissionStage.Landing)
         {
+            if (!colony.IsFireBuilt)
+            {
+                return $"Acampamento, ainda sem fogueira: {StockText(colony)}";
+            }
+
             return $"Acampamento: {StockText(colony)}";
         }
 
@@ -1286,7 +1347,8 @@ public static partial class Texts
                         ? (colony.IsTorchLit(building) ? "Tocha acesa: os lobos não chegam perto" : colony.IsNight ? "Tocha apagada: faltou madeira" : "Tocha: acende ao anoitecer, com uma madeira do estoque")
                     : BuildingName(colony, building) + Comforts(building))
                     + (colony.NeedsRepair(building) ? $". Gasto: {building.Condition}%, precisa de conserto" : "")
-                : $"{BuildingName(colony, building)} em obra: {100 * building.WorkDone / rule.WorkMinutes}%";
+                : $"{BuildingName(colony, building)} em obra: {100 * building.WorkDone / rule.WorkMinutes}%"
+                    + (colony.MissingAt(building) is > 0 and var missing ? $". Material a caminho: {missing} de {rule.WoodCost + rule.StoneCost}" : "");
         }
 
         if (colony.NodeAt(cell) is { } node)

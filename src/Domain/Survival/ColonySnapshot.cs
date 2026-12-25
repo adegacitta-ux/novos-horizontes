@@ -40,6 +40,19 @@ public sealed record ColonySnapshot
 
     public HeadStart HeadStart { get; init; }
 
+    /// <summary>Em partidas anteriores à primeira missão, o acampamento e a fogueira já estavam lá.</summary>
+    public MissionStage Mission { get; init; }
+
+    public IReadOnlyList<Sight> Sights { get; init; } = [];
+
+    public bool IsFireBuilt { get; init; } = true;
+
+    public bool HasFireWood { get; init; }
+
+    public int FireWork { get; init; }
+
+    public FirstNight? FirstNight { get; init; }
+
     public int FireFuel { get; init; }
 
     public DilemmaKind? PendingDilemma { get; init; }
@@ -236,4 +249,5 @@ public sealed record NodeSnapshot(int Id, NodeKind Kind, GridPosition Position, 
 
 public sealed record BuildingSnapshot(
     int Id, BuildingKind Kind, GridPosition Position, int WorkDone, bool IsComplete, int? OwnerId = null, int Condition = 100,
-    int TendedDay = 0, int Eggs = 0, int CaredDay = 0, int Comfort = 0, int ComfortWork = 0, int Wood = 0);
+    int TendedDay = 0, int Eggs = 0, int CaredDay = 0, int Comfort = 0, int ComfortWork = 0, int Wood = 0,
+    int WoodToCarry = 0, int StoneToCarry = 0);

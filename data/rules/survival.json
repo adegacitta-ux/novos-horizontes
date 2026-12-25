@@ -147,6 +147,13 @@
     }
   },
   // As contas do estoque: o que entrou e saiu fica guardado por um ano, e as médias usam os últimos dias completos.
+  // Primeira missão: conhecer o entorno, escolher o lugar, montar a primeira barraca e acender a fogueira.
+  "firstMission": {
+    "sightRange": 6, "campRoom": 52, "campReach": 4, "settleHour": 15, "fireWood": 3, "fireMinutes": 40, "urgentWater": 8,
+    "foodNoticeHour": 18, "outdoorsWithFire": 7, "outdoorsWithoutFire": 2
+  },
+  // O material sai do estoque nas mãos: obras pequenas em trips viagens, e as grandes com cargas cheias.
+  "hauling": { "trips": 5, "groundPercent": 20 },
   "ledger": { "startDay": 17, "keepDays": 12, "averageDays": 3, "notablePercent": 20 },
   // Ofícios: a casa que se dedica ao que mais falta. A falta soma uma hora por hora de trabalho com a meta em aberto.
   "trades": {
@@ -207,13 +214,13 @@
     "Coat": { "isClothing": true, "power": 1, "effortPercent": 100, "uses": 1, "woodCost": 0, "stoneCost": 0, "hideCost": 2, "workMinutes": 90, "effort": 10 }
   },
   "buildings": {
-    "Tent": { "availableDay": 2, "woodCost": 5, "workMinutes": 90, "effort": 25 },
+    "Tent": { "availableDay": 2, "woodCost": 5, "workMinutes": 140, "effort": 25 },
     "Storehouse": { "availableDay": 2, "woodCost": 15, "workMinutes": 240, "effort": 25, "storageBonus": 80 },
     "Workbench": { "availableDay": 3, "woodCost": 8, "stoneCost": 6, "workMinutes": 150, "effort": 25 },
     "Benches": { "availableDay": 14, "woodCost": 12, "workMinutes": 120, "effort": 20 },
     "HenHouse": { "availableDay": 18, "woodCost": 24, "workMinutes": 900, "effort": 22, "size": 2 },
     "PigPen": { "availableDay": 21, "woodCost": 36, "stoneCost": 6, "workMinutes": 1400, "effort": 25, "size": 2 },
-    "Torch": { "availableDay": 22, "woodCost": 4, "workMinutes": 60, "effort": 15 },
+    "Torch": { "availableDay": 18, "woodCost": 4, "workMinutes": 60, "effort": 15 },
     "Market": { "availableDay": 31, "woodCost": 16, "stoneCost": 2, "workMinutes": 240, "effort": 20 },
     "Workshop": { "availableDay": 36, "woodCost": 14, "stoneCost": 4, "workMinutes": 360, "effort": 22 }
   }

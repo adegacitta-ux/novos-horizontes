@@ -2,6 +2,8 @@
   "id": "first_landing",
   "map": "prototype_island",
   "startHour": 8,
+  // A partida nova começa na praia, com a escolha do lugar; camp é a sugestão do jogo.
+  "firstMission": true,
   "camp": { "x": 20, "y": 21 },
   // Chegada de barco: de onde ele vem, onde para e onde o grupo pisa na ilha.
   "arrival": {
@@ -12,7 +14,7 @@
     "visitorMooring": { "x": 13, "y": 35 },
     "visitorShore": { "x": 14, "y": 33 }
   },
-  "stock": { "Water": 12, "Food": 12, "Wood": 0 },
+  "stock": { "Water": 20, "Food": 12, "Wood": 0 },
   "tools": [ { "kind": "Axe", "uses": 80 }, { "kind": "Knife", "uses": 25 } ],
   "animals": [
     { "kind": "Rabbit", "position": { "x": 14, "y": 19 } },

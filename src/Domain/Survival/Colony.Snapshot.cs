@@ -28,7 +28,7 @@ public sealed partial class Colony
         [
             .. _buildings.Select(b => new BuildingSnapshot(
                 b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete, b.OwnerId, b.Condition, b.TendedDay, b.Eggs,
-                b.CaredDay, b.Comfort, b.ComfortWork, b.Wood)),
+                b.CaredDay, b.Comfort, b.ComfortWork, b.Wood, b.WoodToCarry, b.StoneToCarry)),
         ],
         Tools = [.. _tools.Select(t => new ToolSnapshot(t.Id, t.Kind, t.UsesLeft, t.HolderId))],
         CraftJobs = [.. _craftJobs.Select(j => new CraftJobSnapshot(j.Id, j.Kind, j.WorkDone))],
@@ -41,6 +41,12 @@ public sealed partial class Colony
         NextAnimalId = _nextAnimalId,
         HeadStart = _headStart,
         FireFuel = FireFuel,
+        Mission = Mission,
+        Sights = [.. _sights],
+        IsFireBuilt = IsFireBuilt,
+        HasFireWood = _hasFireWood,
+        FireWork = FireWork,
+        FirstNight = FirstNight,
         PendingDilemma = PendingDilemma,
         Decisions = [.. _decisions],
         IsSettlement = IsSettlement,
@@ -126,6 +132,8 @@ public sealed partial class Colony
                 Comfort = b.Comfort,
                 ComfortWork = b.ComfortWork,
                 Wood = b.Wood,
+                WoodToCarry = b.WoodToCarry,
+                StoneToCarry = b.StoneToCarry,
             }));
         colony._bonds.AddRange(snapshot.Bonds);
         colony._events.AddRange(snapshot.Events);
@@ -178,6 +186,9 @@ public sealed partial class Colony
         }
 
         colony.FireFuel = snapshot.FireFuel;
+        (colony.Mission, colony.FirstNight) = (snapshot.Mission, snapshot.FirstNight);
+        (colony.IsFireBuilt, colony._hasFireWood, colony.FireWork) = (snapshot.IsFireBuilt, snapshot.HasFireWood, snapshot.FireWork);
+        colony._sights.UnionWith(snapshot.Sights);
         colony._nextAnimalId = snapshot.NextAnimalId;
         colony._animals.AddRange((snapshot.Animals ?? []).Select(a => new Animal(a.Id, a.Kind, a.Home, a.Position)
         {
@@ -323,6 +334,7 @@ public sealed partial class Colony
                     + snapshot.Businesses.Sum(b => b.Coins)
                 && snapshot.Businesses.All(b => b.Coins >= 0) && snapshot.Chest >= 0 && snapshot.People.All(p => p.Coins >= 0),
             "as moedas não fecham");
+        Require(snapshot.Buildings.All(b => b.WoodToCarry >= 0 && b.StoneToCarry >= 0), "material de obra negativo");
         Require(snapshot.ForSale.All(l => l.Amount > 0), "mercadoria sem quantidade");
         Require(
             snapshot.Businesses.All(b => b.IsClosed

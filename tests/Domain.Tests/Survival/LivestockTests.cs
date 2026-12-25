@@ -24,6 +24,7 @@ public class LivestockTests
         Assert.Equal(TestGame.Scenario.LooseHens.Count, colony.CountOf(AnimalKind.Hen));
         Assert.Contains(colony.Events, e => e.Kind == EventKind.HensSighted);
         Assert.True(colony.IsAvailable(BuildingKind.HenHouse));
+        Assert.True(colony.IsAvailable(BuildingKind.Torch));
         Assert.False(colony.IsAvailable(BuildingKind.PigPen));
     }
 

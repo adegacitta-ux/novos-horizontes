@@ -46,4 +46,9 @@ public sealed class Building
 
     /// <summary>Madeira que a casa comprou para cuidar da própria barraca.</summary>
     public int Wood { get; internal set; }
+
+    /// <summary>Material já pago que ainda espera na pilha do estoque.</summary>
+    public int WoodToCarry { get; internal set; }
+
+    public int StoneToCarry { get; internal set; }
 }

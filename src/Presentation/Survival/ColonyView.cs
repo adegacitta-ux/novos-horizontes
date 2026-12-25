@@ -374,8 +374,8 @@ public partial class ColonyView : Node2D
         if (Arrival is null)
         {
             var camp = _toWorld(_colony.Camp);
-            items.Add((camp.Y, () => DrawSprite(_colony.IsFireLit ? $"fire_{(int)(_clock * 7) % 3}" : "fire_out", camp)));
-            if (_colony.CraftPosition == _colony.Camp)
+            items.Add((camp.Y, () => DrawFireplace(camp)));
+            if (_colony.Mission != MissionStage.Landing && _colony.CraftPosition == _colony.Camp)
             {
                 items.Add((camp.Y + 40f, () => DrawCraft(camp)));
             }
@@ -443,6 +443,7 @@ public partial class ColonyView : Node2D
                 new Color("d9b25a"));
         }
 
+        DrawCampGhost();
         if (_ghost is { } ghost)
         {
             var tint = ghost.IsAllowed ? new Color(0.75f, 1f, 0.75f, 0.65f) : new Color(1f, 0.45f, 0.4f, 0.55f);
@@ -566,6 +567,11 @@ public partial class ColonyView : Node2D
             return fromTarget + PastimeSpotOf(person, index);
         }
 
+        if (person.Order.Kind == OrderKind.LightFire)
+        {
+            return fromTarget + new Vector2(index % 2 == 0 ? 23 : -14, index % 2 == 0 ? 7 : -17);
+        }
+
         if (person.Order.Kind is OrderKind.Build or OrderKind.Craft or OrderKind.Repair)
         {
             // O lado de sempre; se ele cai em outra construção, o próximo livre.
@@ -588,7 +594,8 @@ public partial class ColonyView : Node2D
 
     /// <summary>A obra ou a fonte em que a pessoa já está trabalhando; nulo se ela anda ou descansa.</summary>
     private GridPosition? WorkTargetOf(Person person) =>
-        person.IsTakingBreak || person.Refreshing is not null || (person.StoringMinutes > 0 && WorkshopOf(person) is null) || _shuffles.ContainsKey(person.Id)
+        person.IsTakingBreak || person.Refreshing is not null || (person.StoringMinutes > 0 && WorkshopOf(person) is null)
+            || _colony!.IsWaitingForMaterial(person) || _shuffles.ContainsKey(person.Id)
             ? null
             : PlaceOfWork(person);
 
@@ -608,7 +615,9 @@ public partial class ColonyView : Node2D
 
         var target = order.Kind switch
         {
+            OrderKind.Build when person.Cargo is { Use: CargoUse.ForSite } || Colony.IsPickingUp(person) => null,
             OrderKind.Build or OrderKind.Repair => WorkCellOf(order.TargetId),
+            OrderKind.LightFire when person.Cargo is null => _colony!.Camp,
             OrderKind.Tend or OrderKind.Slaughter when person.Cargo is null => WorkCellOf(order.TargetId),
             OrderKind.Gather => _colony!.Nodes.FirstOrDefault(n => n.Id == order.TargetId)?.Position,
             OrderKind.Craft => _colony!.CraftPosition,
@@ -1081,7 +1090,21 @@ public partial class ColonyView : Node2D
             BuildingKind.Workshop => ("workshop_work", 3, 70f),
             _ => ("storehouse_work", 6, 98f),
         };
-        DrawSprite($"{name}_{Math.Min((int)(progress * stages), stages - 1)}", at);
+        var (cleared, raised, hasPile) = SiteOf(building);
+        if (raised is { } share)
+        {
+            DrawSprite($"{name}_{Math.Min((int)(share * stages), stages - 1)}", at);
+        }
+        else
+        {
+            DrawSprite("tent_ground", at, 1f, new Color(1, 1, 1, Mathf.Lerp(0.35f, 1f, cleared)));
+        }
+
+        if (hasPile)
+        {
+            DrawSprite("logs", at + new Vector2(top > 90f ? 46f : 34f, -4f), 0.8f);
+        }
+
         DrawSprite("icon_hammer", at + new Vector2(-27, 2 - top), 0.7f);
         DrawBar(at + new Vector2(-16, -top), 36f, progress, new Color("f2d15c"));
     }
@@ -1236,7 +1259,7 @@ public partial class ColonyView : Node2D
             return held == ToolKind.Spear ? SpearFrame + (isStriking ? 1 : 0) : isStriking ? ReachFrame : StandFrame;
         }
 
-        if (person.Order.Kind is OrderKind.Tend or OrderKind.Capture or OrderKind.Slaughter)
+        if (person.Order.Kind is OrderKind.Tend or OrderKind.Capture or OrderKind.Slaughter or OrderKind.LightFire)
         {
             return StrokeOf(person) < 0.6f ? ReachFrame : StandFrame;
         }
@@ -1257,7 +1280,7 @@ public partial class ColonyView : Node2D
     /// <summary>Encher o balde e colher com as mãos são gestos mais lentos que os golpes.</summary>
     private double StrokesPerSecond(Person person) => person.Order switch
     {
-        { Kind: OrderKind.Tend } => 0.8,
+        { Kind: OrderKind.Tend or OrderKind.LightFire } => 0.8,
         { Kind: OrderKind.Gather } => GatheredBy(person) switch { NodeKind.FreshWater => 0.45, NodeKind.BerryBush => 0.8, _ => 1.9 },
         _ => 1.9,
     };

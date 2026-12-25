@@ -53,6 +53,19 @@ public enum ObjectiveKind
     /// <summary>Alguém cuida do que já está cheio enquanto falta madeira ou pedra.</summary>
     ChangeTask,
 
+    /// <summary>Primeira missão: andar pelas redondezas; o andamento conta o que já foi reconhecido.</summary>
+    LookAround,
+    ChooseCamp,
+
+    /// <summary>Levar ao acampamento o que veio no barco.</summary>
+    Unload,
+    WoodForFire,
+    LightFire,
+
+    /// <summary>Uma barraca para cada sobrevivente.</summary>
+    ShelterAll,
+    SpendFirstNight,
+
     /// <summary>No assentamento: dizer o que vem primeiro.</summary>
     SetPriorities,
 
@@ -80,6 +93,11 @@ public static class Guide
             return null;
         }
 
+        if (MissionStep(colony) is { } mission)
+        {
+            return mission;
+        }
+
         var tent = colony.TentOf(colony.Founder);
         if (tent is { IsComplete: true } && colony.IsNeedActive(NeedKind.Shelter)
             && colony.Founder.GetNeed(NeedKind.Shelter).Value < colony.Rules.Rain.WarmUpBelow
@@ -89,12 +107,13 @@ public static class Guide
         }
 
         // No assentamento, os moradores cuidam da água e da comida por conta própria.
-        if (!colony.IsSettlement && !IsSupplied(colony, NeedKind.Water, ResourceKind.Water, Assignment.Water))
+        var isCamping = colony.Mission == MissionStage.Camping;
+        if (!colony.IsSettlement && !isCamping && !IsSupplied(colony, NeedKind.Water, ResourceKind.Water, Assignment.Water))
         {
             return new Objective(ObjectiveKind.GetWater);
         }
 
-        if (!colony.IsSettlement && colony.IsNeedKnown(NeedKind.Food)
+        if (!colony.IsSettlement && !isCamping && colony.IsNeedKnown(NeedKind.Food)
             && !IsSupplied(colony, NeedKind.Food, ResourceKind.Food, Assignment.Food))
         {
             return new Objective(ObjectiveKind.GetFood);
@@ -103,6 +122,11 @@ public static class Guide
         if (FirstTool(colony, tent) is { } first)
         {
             return first;
+        }
+
+        if (isCamping)
+        {
+            return ShelterStep(colony);
         }
 
         if (colony.IsAvailable(BuildingKind.Tent) && tent is not { IsComplete: true })
@@ -236,13 +260,107 @@ public static class Guide
             : null;
     }
 
+    /// <summary>Os objetivos da primeira missão e o andamento de cada um; vazio em partidas sem ela.</summary>
+    public static IReadOnlyList<(MissionGoal Goal, int Progress, int Target)> MissionGoals(Colony colony)
+    {
+        if (colony.Mission == MissionStage.None)
+        {
+            return [];
+        }
+
+        var tent = colony.TentOf(colony.Founder);
+        var cost = colony.Rules.Buildings[BuildingKind.Tent].WoodCost;
+        var living = colony.People.Count(p => p.IsAlive);
+        return
+        [
+            (MissionGoal.ChooseCamp, colony.Mission == MissionStage.Landing ? 0 : 1, 1),
+            (MissionGoal.GatherWood, tent is not null ? cost : Math.Min(cost, colony.Stock[ResourceKind.Wood]), cost),
+            (MissionGoal.BuildTent, tent is { IsComplete: true } ? 1 : 0, 1),
+            (MissionGoal.LightFire, colony.IsFireBuilt ? 1 : 0, 1),
+            (MissionGoal.FirstTool, colony.Events.Any(e => e.Kind == EventKind.ToolCrafted) ? 1 : 0, 1),
+            (MissionGoal.ShelterAll, colony.People.Count(p => p.IsAlive && colony.TentOf(p) is { IsComplete: true }), living),
+        ];
+    }
+
+    /// <summary>
+    /// Os passos da primeira missão até a fogueira acesa: conhecer o entorno, escolher o lugar, descarregar, montar a
+    /// barraca. Falta de água passa à frente de tudo.
+    /// </summary>
+    private static Objective? MissionStep(Colony colony)
+    {
+        if (colony.Mission == MissionStage.Landing)
+        {
+            // Água e árvores bastam para uma boa escolha; o resto é curiosidade.
+            return colony.Sights.Contains(Sight.Water) && colony.Sights.Contains(Sight.Trees)
+                ? new Objective(ObjectiveKind.ChooseCamp)
+                : new Objective(ObjectiveKind.LookAround, colony.Sights.Count, Enum.GetValues<Sight>().Length);
+        }
+
+        var tent = colony.TentOf(colony.Founder);
+        if (colony.Mission != MissionStage.Camping)
+        {
+            return !colony.IsFireBuilt && tent is { IsComplete: true } ? FireStep(colony) : null;
+        }
+
+        if (colony.StillUnloading is > 0 and var carrying)
+        {
+            var living = colony.People.Count(p => p.IsAlive);
+            return new Objective(ObjectiveKind.Unload, living - carrying, living);
+        }
+
+        if (colony.Stock[ResourceKind.Water] < colony.Rules.FirstMission.UrgentWater
+            && !IsSupplied(colony, NeedKind.Water, ResourceKind.Water, Assignment.Water))
+        {
+            return new Objective(ObjectiveKind.GetWater);
+        }
+
+        if (tent is not { IsComplete: true })
+        {
+            return ForBuilding(
+                colony, BuildingKind.Tent, tent,
+                ObjectiveKind.WoodForTent, ObjectiveKind.PlaceTent, ObjectiveKind.FinishTent);
+        }
+
+        return colony.IsFireBuilt ? null : FireStep(colony);
+    }
+
+    private static Objective FireStep(Colony colony)
+    {
+        var rule = colony.Rules.FirstMission;
+        return colony.IsFireLaid
+            ? new Objective(ObjectiveKind.LightFire, colony.FireWork, rule.FireMinutes)
+            : colony.Stock[ResourceKind.Wood] < rule.FireWood
+                ? new Objective(ObjectiveKind.WoodForFire, colony.Stock[ResourceKind.Wood], rule.FireWood)
+                : new Objective(ObjectiveKind.LightFire, 0, rule.FireMinutes);
+    }
+
+    /// <summary>Com a fogueira acesa, falta um teto para cada um; à noite, resta esperar a manhã.</summary>
+    private static Objective ShelterStep(Colony colony)
+    {
+        var living = colony.People.Count(p => p.IsAlive);
+        var sheltered = colony.People.Count(p => p.IsAlive && colony.TentOf(p) is { IsComplete: true });
+        if (!colony.IsNight && sheltered < living)
+        {
+            return new Objective(ObjectiveKind.ShelterAll, sheltered, living);
+        }
+
+        // Com o dia ainda claro, alguém pode adiantar a água e a comida de amanhã.
+        return colony.IsNight ? new Objective(ObjectiveKind.SpendFirstNight)
+            : !HasHands(colony, Assignment.Water, ResourceKind.Water) ? new Objective(ObjectiveKind.GetWater)
+            : colony.IsNeedKnown(NeedKind.Food) && !HasHands(colony, Assignment.Food, ResourceKind.Food) ? new Objective(ObjectiveKind.GetFood)
+            : new Objective(ObjectiveKind.SpendFirstNight);
+    }
+
+    private static bool HasHands(Colony colony, Assignment assignment, ResourceKind resource) =>
+        colony.People.Any(p => p.IsAlive && p.Assignment == assignment) || colony.Stock[resource] >= colony.StorageCapacity * 3 / 4;
+
     private static Objective Reach(MilestoneKind milestone, int progress = 0, int target = 0) =>
         new(ObjectiveKind.ReachMilestone, progress, target, milestone);
 
     /// <summary>No primeiro dia, um balde ensina a juntar madeira e a fabricar. Depois da barraca, o conselho é outro.</summary>
     private static Objective? FirstTool(Colony colony, Building? tent)
     {
-        if (!colony.IsCraftingKnown || tent is not null || colony.Tools.Any(t => t.Kind is not (ToolKind.Axe or ToolKind.Knife)))
+        if (!colony.IsCraftingKnown || tent is { IsComplete: false } || (tent is not null && colony.Time.Day > 2) || colony.IsNight || colony.Tools.Any(t => t.Kind is not (ToolKind.Axe or ToolKind.Knife)))
         {
             return null;
         }

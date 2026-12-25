@@ -182,6 +182,16 @@ public enum EventKind
 
     /// <summary>Moedas divididas com as outras casas; sem <c>PersonId</c>, saíram da caixa comum. A quantidade é a parte de cada um.</summary>
     CoinsShared,
+
+    /// <summary>O fundador reconheceu algo em volta: água, árvores, frutas ou bichos.</summary>
+    SightFound,
+
+    /// <summary>O lugar do acampamento está escolhido.</summary>
+    CampChosen,
+    FireLit,
+
+    /// <summary>Amanheceu o segundo dia; a quantidade é quantos dormiram sob um teto.</summary>
+    FirstNightOver,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -207,7 +217,8 @@ public sealed record GameEvent(
     SuccessionKind? Succession = null,
     Goal? Goal = null,
     ResourceKind? Good = null,
-    int? BusinessId = null);
+    int? BusinessId = null,
+    Sight? Sight = null);
 
 public enum AlertKind
 {
@@ -364,6 +375,12 @@ public enum CommandResult
 
     /// <summary>A oficina precisa de chão livre na frente para o serviço.</summary>
     NeedsYard,
+
+    /// <summary>Em volta deste lugar não cabem as barracas de todos.</summary>
+    NeedsCampRoom,
+
+    /// <summary>Antes é preciso escolher onde o grupo vai ficar.</summary>
+    ChooseCampFirst,
 
     /// <summary>Antes dos negócios vem a banca, onde eles vendem.</summary>
     NeedsMarket,

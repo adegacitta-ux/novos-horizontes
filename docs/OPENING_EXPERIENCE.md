@@ -2,6 +2,7 @@
 
 > Documento de produto e roteiro para a abertura de NOVOS HORIZONTES.
 > Este documento define a experiência pretendida. Não afirma que as mecânicas descritas já estejam implementadas.
+> Estado: o dia 1 (seção 4) está no jogo desde a versão 0.22. Os outros dias ainda não seguem este roteiro.
 
 ## 1. Objetivo da abertura
 

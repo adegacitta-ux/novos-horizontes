@@ -55,6 +55,8 @@ public partial class Main : Node
     private int _speed;
     private int _speedBeforePause = 1;
     private BuildingKind? _placing;
+    private bool _isChoosingCamp;
+    private (GridPosition Cell, int Sights, string Text, bool IsAllowed)? _judgedCamp;
     private bool _demolishing;
 
     /// <summary>Velocidade a retomar quando o menu fechar.</summary>
@@ -112,6 +114,8 @@ public partial class Main : Node
 
         _hud.SpeedChosen += SetSpeed;
         _hud.BuildChosen += kind => SelectTool(_placing == kind ? null : kind, demolish: false);
+        _hud.CampChosen += () => SelectCampTool(!_isChoosingCamp);
+        _hud.FireChosen += () => Report(_colony.LightFireWithFounder());
         _hud.CraftChosen += kind => Report(_colony.Craft(kind));
         _hud.DemolishChosen += () => SelectTool(null, !_demolishing);
         _hud.PriorityChosen += (goal, level) => Report(_colony.SetPriority(goal, level));
@@ -183,7 +187,8 @@ public partial class Main : Node
         // Sol baixo, de manhã cedo e no fim da tarde, deixa a luz dourada.
         var lowSun = Mathf.Pow(Mathf.Abs((2f * day) - 1f), 3f) * 0.75f;
         _light.Color = DayLight.Lerp(LowSunLight, lowSun).Lerp(RainLight, _weather.Strength).Lerp(NightLight, night);
-        _campfire.Refresh(_colony.IsFireLit ? night : night * 0.12f, _weather.Snow, delta);
+        _campfire.Position = _world.ToWorld(_colony.Camp) + new Vector2(0, -8);
+        _campfire.Refresh(_colony.IsFireLit ? night : _colony.IsFireBuilt ? night * 0.12f : 0f, _weather.Snow, delta);
         RefreshTorches(night, delta);
         var marker = _isPlaying ? MarkerFor(Guide.Next(_colony)) : null;
         _view.SetMarker(marker is { } tip ? tip.Ground - new Vector2(0, tip.Height) : null, delta);
@@ -193,7 +198,7 @@ public partial class Main : Node
             _stage!.Refresh(day, night, _weather.Strength, _weather.Autumn, _weather.Snow, marker, _speed == 0 ? 0 : delta);
         }
 
-        _hud.Refresh(_colony, _speed, _placing, _demolishing, delta);
+        _hud.Refresh(_colony, _speed, _placing, _demolishing, _isChoosingCamp, delta);
         _sound.Refresh(night, _weather.Strength, _weather.Snow, _camera.Position, isArriving: false, delta);
     }
 
@@ -264,7 +269,7 @@ public partial class Main : Node
         else if (@event.IsActionPressed("tool_cancel"))
         {
             // Esc larga a construção escolhida; sem nenhuma, fecha o painel da roda; sem ele, abre o menu.
-            if (_placing is null && !_demolishing && !_hud.CloseCircle())
+            if (_placing is null && !_demolishing && !_isChoosingCamp && !_hud.CloseCircle())
             {
                 OpenMenu(_hud.Menu.OpenPause);
             }
@@ -465,7 +470,7 @@ public partial class Main : Node
     {
         Show(_data.NewGame(founderName));
         _slot = null;
-        _arrival = new Arrival(_data.Map, _data.Arrival, _colony.Camp, _world.ToWorld);
+        _arrival = new Arrival(_data.Map, _data.Arrival, _colony.People.Select(p => p.Position), _world.ToWorld);
         _view.Arrival = _arrival;
         _world.IsCursorEnabled = false;
         _light.Color = DayLight;
@@ -521,7 +526,6 @@ public partial class Main : Node
         _view.Show(colony, _data.Arrival, _data.Cast, _world.ToWorld);
         _speech.Show(colony, _view);
         _world.ShowTrails(colony);
-        _campfire.Position = _world.ToWorld(colony.Camp) + new Vector2(0, -8);
         _weather.Show(colony, _world);
         _sound.Show(colony, _world.ToWorld);
         _hud.Show(colony);
@@ -566,7 +570,7 @@ public partial class Main : Node
                 AutoSave();
             }
 
-            if (PresentFamily(lastEvent) || PresentTrades(lastEvent) || PresentLedger(lastEvent) || PresentMarket(lastEvent) || PresentBusinesses(lastEvent))
+            if (PresentFirstNight(lastEvent) || PresentFamily(lastEvent) || PresentTrades(lastEvent) || PresentLedger(lastEvent) || PresentMarket(lastEvent) || PresentBusinesses(lastEvent))
             {
                 break;
             }
@@ -761,6 +765,21 @@ public partial class Main : Node
     }
 
     /// <summary>Na primeira vez que uma casa escolhe um ofício, explica o que isso muda. Falso se não foi agora.</summary>
+    /// <summary>Na primeira manhã, conta como a noite foi de verdade. Falso se não amanheceu agora.</summary>
+    private bool PresentFirstNight(GameEvent? lastEvent)
+    {
+        if (_colony.FirstNight is not { } night
+            || !_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).Any(e => e.Kind == EventKind.FirstNightOver))
+        {
+            return false;
+        }
+
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        _hud.ShowDialog(Texts.FirstMorning(_colony, night), ("Continuar", () => SetSpeed(Math.Min(speed, 1))));
+        return true;
+    }
+
     private bool PresentTrades(GameEvent? lastEvent)
     {
         if (_colony.Chronicle.Count(e => e.Kind == ChronicleKind.TradeStarted) != 1
@@ -896,7 +915,16 @@ public partial class Main : Node
     {
         // Um clique no mapa fecha o painel da roda; no chão livre, só fecha, e o clique seguinte é que manda andar.
         var wasCircleOpen = _hud.CloseCircle();
-        if (_placing is { } kind)
+        if (_isChoosingCamp)
+        {
+            var result = _colony.ChooseCamp(cell);
+            Report(result);
+            if (result == CommandResult.Ok)
+            {
+                SelectTool(null, demolish: false);
+            }
+        }
+        else if (_placing is { } kind)
         {
             var result = _colony.Place(kind, cell);
             Report(result);
@@ -939,8 +967,9 @@ public partial class Main : Node
         }
         else if (!wasCircleOpen || cell == _colony.Camp)
         {
-            Report(cell == _colony.Camp && _colony.Founder.Cargo is not null
-                ? _colony.DepositWithFounder()
+            var isCamp = cell == _colony.Camp && _colony.Mission != MissionStage.Landing;
+            Report(isCamp && _colony.Founder.Cargo is not null ? _colony.DepositWithFounder()
+                : isCamp && !_colony.IsFireBuilt ? _colony.LightFireWithFounder()
                 : _colony.MoveFounder(cell));
         }
     }
@@ -982,10 +1011,30 @@ public partial class Main : Node
     {
         _placing = placing;
         _demolishing = demolish;
+        _isChoosingCamp = false;
         if (_stage is not null)
         {
             _stage.IsPlacing = placing is not null;
         }
+    }
+
+    private void SelectCampTool(bool isChoosing)
+    {
+        SelectTool(null, demolish: false);
+        _isChoosingCamp = isChoosing;
+    }
+
+    /// <summary>O que se diria deste lugar; só se calcula de novo quando a célula ou o que se conhece muda.</summary>
+    private (string Text, bool IsAllowed) JudgeCamp(GridPosition cell)
+    {
+        if (_judgedCamp is not { } judged || judged.Cell != cell || judged.Sights != _colony.Sights.Count)
+        {
+            var problem = Texts.Describe(_colony.CanCamp(cell));
+            judged = (cell, _colony.Sights.Count, problem ?? Texts.Describe(_colony.SurveyFrom(cell), _colony), problem is null);
+            _judgedCamp = judged;
+        }
+
+        return (judged.Text, judged.IsAllowed);
     }
 
     private void SetSpeed(int speed)
@@ -1002,13 +1051,21 @@ public partial class Main : Node
     {
         var cell = _world.CellUnderMouse();
         SetGhost(null, default, false);
+        _view.SetCampGhost(null, false);
         if (cell is not { } position)
         {
             _hud.ShowCell("");
             return;
         }
 
-        if (_placing is { } kind)
+        if (_isChoosingCamp)
+        {
+            var (text, isAllowed) = JudgeCamp(position);
+            _view.SetCampGhost(position, isAllowed);
+            SetCursorColor(isAllowed ? CursorAllowed : CursorDenied);
+            _hud.ShowCell(text);
+        }
+        else if (_placing is { } kind)
         {
             var problem = Texts.Describe(_colony.CanPlace(kind, position));
             SetGhost(kind, position, problem is null);
@@ -1043,9 +1100,14 @@ public partial class Main : Node
     /// <summary>Lugar do mundo onde clicar para cumprir o passo, e a altura, em pixels, do que deve ser clicado.</summary>
     private (Vector2 Ground, float Height)? MarkerFor(Objective? objective) => objective?.Kind switch
     {
+        ObjectiveKind.LookAround => _colony.Sights.Contains(Sight.Water) ? Above(NearestNode(NodeKind.Tree), 66) : Above(NearestLakeCenter(), 4),
+        ObjectiveKind.ChooseCamp => Above(_data.SuggestedCamp, 34),
+        ObjectiveKind.Unload => Above(_colony.Camp, 44),
+        ObjectiveKind.LightFire => Above(_colony.Camp, 44),
+        ObjectiveKind.SpendFirstNight when _colony.IsNight && _colony.Founder.Order?.Kind != OrderKind.Rest => Above(_colony.TentOf(_colony.Founder)?.Position, 68),
         ObjectiveKind.GetWater => Above(NearestLakeCenter(), 4),
         ObjectiveKind.GetFood or ObjectiveKind.StoreFoodForWinter => Above(NearestNode(NodeKind.BerryBush), 30),
-        ObjectiveKind.WoodForTent or ObjectiveKind.WoodForWarehouse or ObjectiveKind.WoodForWorkbench or ObjectiveKind.WoodForBucket or ObjectiveKind.GetFirewood
+        ObjectiveKind.WoodForTent or ObjectiveKind.WoodForFire or ObjectiveKind.WoodForWarehouse or ObjectiveKind.WoodForWorkbench or ObjectiveKind.WoodForBucket or ObjectiveKind.GetFirewood
             or ObjectiveKind.StoreWoodForWinter or ObjectiveKind.WoodForBenches or ObjectiveKind.WoodForHenHouse or ObjectiveKind.WoodForPigPen
             or ObjectiveKind.WoodForTorch or ObjectiveKind.WoodForMarket =>
              Above(NearestNode(NodeKind.Tree), 66),

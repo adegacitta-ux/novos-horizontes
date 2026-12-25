@@ -281,6 +281,7 @@ public sealed partial class Colony
     {
         Report(new GameEvent(
             EventKind.ResidentLeft, Time.TotalMinutes, person.Id, OtherId: followedId, Mood: MainWorry(person)));
+        HandBack(person);
         if (person.Cargo is { } cargo)
         {
             AddToStock(cargo.Resource, cargo.Amount, FlowFor(cargo.Source));

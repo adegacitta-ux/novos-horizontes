@@ -119,6 +119,9 @@ public enum OrderKind
 
     /// <summary>Ir à banca comprar.</summary>
     Shop,
+
+    /// <summary>Montar e acender a primeira fogueira.</summary>
+    LightFire,
 }
 
 public enum PastimeKind
