@@ -58,7 +58,7 @@ Alguns lobos vivem sozinhos e outros em grupo, como escolheu o Ronan.
 
 ### 3.3 Mata, água e estações
 - Coleta e corte reduzem a cobertura, que volta com o tempo. Áreas degradadas sustentam menos bichos.
-- A água influencia por onde os animais andam.
+- A água influencia por onde os animais andam. Os peixes seguem `docs/FISHERIES_AND_AQUATIC_ECOSYSTEM.md`.
 - Cada espécie sente as estações do seu jeito, dentro do clima descrito na seção 11.
 - Começar por poucas medidas simples, sem um sistema complexo de solo ou de sementes.
 
