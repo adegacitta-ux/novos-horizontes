@@ -6,8 +6,10 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-25 | Cada pessoa envelhece um ano por ano completo do calendário, de 12 dias, e não mais um ano por estação. Substitui a decisão de 2026-12-24. Ainda não está no jogo | Escolha do Ronan: coerência entre calendário, envelhecimento e gerações. O ritmo das gerações, se precisar de ajuste, será uma decisão de balanceamento separada. Detalhes em `docs/LIFE_CYCLE_AND_FAMILIES.md` |
 | 2026-12-25 | A data mostra o ano, como em "Ano 2, primavera, dia 13", no alto da tela, na crônica, nas lembranças e nas partidas salvas. Ao passar o mouse, a data explica que o ano tem 12 dias e que cada pessoa faz aniversário a cada estação | Aprovado pelo Ronan, que perguntou onde ver o ano. Sem a explicação, quatro aniversários por ano pareceriam erro |
 | 2026-12-25 | Tochas a partir do dia 18, junto com o galinheiro, e não mais do dia 22 | Aprovado pelo Ronan. Quem fazia o galinheiro longe da fogueira passava quatro noites sem defesa |
+| 2026-12-25 | Clicar em um morador no mapa abre o painel dele, o mesmo da lista, sem pausar e sem mandar o fundador andar. Já estava na especificação da interface e ainda não está no jogo | Pedido do Ronan, que clicou nos moradores e nada abriu. Detalhes em `docs/UI_UX.md`, seção 6 |
 | 2026-12-25 | A partida começa pela primeira missão, "Um lugar para chamar de abrigo": conhecer o entorno, escolher o acampamento, juntar madeira, montar a primeira barraca com todos, acender a fogueira, fazer a primeira ferramenta e abrigar cada um. A fogueira deixa de vir pronta | Pedido do Ronan: montar a primeira barraca é o primeiro objetivo, com os habitantes carregando materiais, preparando o terreno e montando o abrigo à vista. O dia 1 segue `docs/OPENING_EXPERIENCE.md` |
 | 2026-12-25 | O jogador escolhe o lugar do acampamento uma vez, e o jogo diz antes a que distância ficam a água, a mata, as frutas e os perigos. Sem escolha até as 15h, o grupo se instala sozinho | Escolha do Claude para o pedido acima. A primeira decisão pesa e é informada, e quem se distrai não perde a partida |
 | 2026-12-25 | O material de toda obra vai nas mãos, da pilha até o lugar, e a obra espera por ele | Pedido do Ronan de ver cada ação com o objeto certo. Escolha do Claude: vale para todas as construções, e não só para a primeira barraca |
@@ -182,5 +184,3 @@ Aprovadas com o plano em 2026-12-24 como ponto de partida, a confirmar jogando.
 | Primeiras pesquisas | Pagas pela comunidade, antes de haver governo | Marco 4 |
 | Intervalo do jornal | Uma edição por estação. O Observatório sugere edição semanal ou mensal, mas o ano do jogo tem 12 dias, sem semanas nem meses | Marco 3 |
 | PC de referência | O PC do Ronan | Fechamento do Marco 0 |
-
-| 2026-12-25 | Clicar em um morador deve abrir seu perfil individual sem pausar a simulação, mostrando identidade, estado, habilidades, relações e trajetória conforme os dados disponíveis | Concordância do Ronan após informar que clicar nos moradores não abre nada; detalhes em docs/RESIDENT_PROFILES.md |
