@@ -146,6 +146,8 @@
       "baseTrust": 50, "familyTrustPercent": 50, "outsiderTrustLoss": 15, "trust": { "Supports": 10, "Accepts": 0, "Doubts": -15 }
     }
   },
+  // As contas do estoque: o que entrou e saiu fica guardado por um ano, e as médias usam os últimos dias completos.
+  "ledger": { "startDay": 17, "keepDays": 12, "averageDays": 3, "notablePercent": 20 },
   // Ofícios: a casa que se dedica ao que mais falta. A falta soma uma hora por hora de trabalho com a meta em aberto.
   "trades": {
     "startDay": 28, "hour": 10, "daysBetween": 3, "needFrom": 14, "needKeptPercent": 80, "highPriorityPercent": 200,

@@ -131,7 +131,7 @@ public sealed partial class Colony
         Report(new GameEvent(EventKind.DecisionMade, Time.TotalMinutes, Choice: choice));
         if (choice == DilemmaChoice.GiveFood)
         {
-            _stock[ResourceKind.Food] -= Rules.Dilemmas.FoodGift;
+            TakeFromStock(ResourceKind.Food, Rules.Dilemmas.FoodGift, StockFlow.Shared);
         }
         else if (choice == DilemmaChoice.Welcome)
         {

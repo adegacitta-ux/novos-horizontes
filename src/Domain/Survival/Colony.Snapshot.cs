@@ -56,6 +56,10 @@ public sealed partial class Colony
         HeirNamedDay = _heirNamedDay,
         TradeNeed = new Dictionary<Goal, int>(_tradeNeed),
         LastTradeDay = _lastTradeDay,
+        Ledger = [.. _ledger.Select(e => new LedgerEntry(e.Key.Day, e.Key.Resource, e.Key.Flow, e.Value))],
+        LedgerSince = _ledgerSince,
+        SavingFor = SavingFor,
+        AreSavingsReported = _areSavingsReported,
         Events = [.. _events],
     };
 
@@ -129,6 +133,14 @@ public sealed partial class Colony
         colony._heirId = snapshot.HeirId;
         colony._heirNamedDay = snapshot.HeirNamedDay;
         colony._lastTradeDay = snapshot.LastTradeDay;
+        colony._ledgerSince = snapshot.LedgerSince > 0 ? snapshot.LedgerSince : colony.Time.Day;
+        colony.SavingFor = snapshot.SavingFor;
+        colony._areSavingsReported = snapshot.AreSavingsReported;
+        foreach (var entry in snapshot.Ledger)
+        {
+            colony._ledger[(entry.Day, entry.Resource, entry.Flow)] = entry.Amount;
+        }
+
         foreach (var (goal, hours) in snapshot.TradeNeed)
         {
             colony._tradeNeed[goal] = hours;
@@ -278,6 +290,7 @@ public sealed partial class Colony
         Require(snapshot.Minute >= 0, "tempo negativo");
         Require(snapshot.People.Count(p => p.IsFounder) == 1, "falta quem lidera");
         Require(snapshot.Stock.Values.All(amount => amount >= 0), "estoque negativo");
+        Require(snapshot.Ledger.All(e => e.Amount > 0), "contas do estoque com valor inválido");
         Require(
             snapshot.People.Concat(snapshot.Visitors).Select(p => p.Position).Append(snapshot.Camp)
                 .Concat((snapshot.Animals ?? []).Select(a => a.Position))
