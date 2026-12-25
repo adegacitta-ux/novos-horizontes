@@ -4,6 +4,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 ## Decididas
 
+| 2026-12-25 | O descanso natural do fundador acelera o tempo para 3x quando ele efetivamente entra em sono; ao despertar naturalmente, volta a 1x. Se o jogador mudar manualmente a velocidade durante esse ciclo, a automação é cancelada para o restante do ciclo. A pausa global e dilemas mantêm suas regras próprias. | Escolha do Ronan para reduzir espera sem tirar o controle do jogador. Detalhes em `docs/GDD.md`, seção 4. |
 | 2026-12-25 | Um clique em área vazia que fecha painel não executa ordem no mundo; clique em objeto apenas seleciona e abre seu contexto. Há um painel principal, alterações não aplicadas não são descartadas silenciosamente, Esc segue hierarquia de camadas e ferramenta, e a seleção permanece destacada. | Escolha do Ronan ao consolidar regras de interação. Detalhes em `docs/UI_UX.md`. |
 | 2026-12-25 | Clicar fora de um painel lateral, em área livre do mapa, fecha o painel; clicar em outro objeto substitui o painel contextual, e trocar de categoria alterna o painel. Cliques de ferramentas ativas e controles internos mantêm sua função. | Escolha do Ronan: fechamento contextual sem atrapalhar construção, interação ou preenchimento de campos. Especificação em `docs/UI_UX.md`. |
 | Data | Decisão | Motivo |
