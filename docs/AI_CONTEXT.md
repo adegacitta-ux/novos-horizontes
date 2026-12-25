@@ -70,3 +70,5 @@ GitHub é fonte única da verdade. Cada agente trabalha em branch própria com t
 
 ## Pendências
 Época inicial; geração de mapas; classificação etária; combate; campanha/sandbox.
+
+27. Conflitos sociais devem ter causa rastreável, contexto conhecido, efeitos executáveis e memória persistente. Não inventar motivos nem reações coletivas universais. Quantidades e custos apresentados em eventos devem corresponder ao estoque real; consequências posteriores devem derivar de relações e estados simulados. Consultar seção 10.7 de docs/EMERGENT_BEHAVIOR.md.
