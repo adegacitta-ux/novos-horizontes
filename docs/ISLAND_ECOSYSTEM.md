@@ -157,3 +157,124 @@ A ilha é inventada, mas os bichos e as plantas devem se comportar como os do mu
 - A neve cai só nos dias mais frios do inverno e derrete depois. Hoje, toda chuva do inverno é neve, e o chão fica branco durante a estação inteira. A mudança aos poucos está em `docs/GDD.md`, seção 10.
 - O inverno continua um desafio: lenha, comida guardada e roupa de pele seguem importando mesmo em dias sem neve. Os valores do frio não mudam por causa deste documento.
 - Litoral, praias, lagos, campos e matas têm vida própria, de acordo com o relevo e a água.
+
+
+## 12. Ciclo de água doce, potabilidade e uso comunitário
+
+A água é um sistema natural e compartilhado, não um item infinito que surge diretamente no estoque. Disponibilidade, acesso, qualidade e potabilidade são propriedades diferentes e devem ser representadas separadamente.
+
+### 12.1 Ciclo natural e fontes
+
+A água doce da ilha pode estar presente como:
+- precipitação, que infiltra no solo, escoa pela superfície ou abastece corpos d'água;
+- nascentes, alimentadas por água subterrânea;
+- riachos e rios, com fluxo relacionado a nascentes, precipitação, relevo e estação;
+- lagoas e lagos, com armazenamento e dinâmica próprios;
+- água subterrânea e aquíferos, acessíveis apenas com conhecimento e infraestrutura adequados.
+
+O mar é uma fonte de água salgada. Não pode ser usado como água potável sem dessalinização, tecnologia, energia e manutenção compatíveis, portanto fica fora do MVP.
+
+Fontes não devem ser criadas ou reabastecidas arbitrariamente. Chuva, infiltração, escoamento, evaporação, armazenamento e descarga devem formar um ciclo coerente, inicialmente agregado para preservar desempenho. Vazões, volumes e taxas específicos precisam de calibração e referência; não inventar precisão.
+
+### 12.2 Quatro dimensões distintas
+
+- **Disponibilidade:** água fisicamente presente na fonte ou reservatório.
+- **Acesso:** quantidade que a comunidade consegue alcançar, captar e transportar com os meios existentes.
+- **Qualidade:** condição física, química e microbiológica conhecida ou estimada da água.
+- **Potabilidade:** condição de segurança para consumo humano, estabelecida por conhecimento e tratamento adequados; aparência limpa não comprova potabilidade.
+
+A interface deve distinguir água bruta, água tratada e água cuja segurança ainda é desconhecida. Não declarar uma fonte potável apenas por ser nascente ou parecer limpa.
+
+### 12.3 Consumo e prioridades iniciais
+
+No MVP, a água atende primeiro a:
+1. beber;
+2. preparar alimentos, quando a mecânica de cozinha exigir água.
+
+O consumo deve ser individual ou calculado por necessidades reais dos moradores e contabilizado no estoque. Distância, recipientes, capacidade, tempo de coleta, transporte e acesso afetam a quantidade efetivamente disponível. A falta de água deve ter causa observável e consequências proporcionais, sem criar penalidades ocultas.
+
+### 12.4 Captação, transporte e armazenamento
+
+A progressão começa com coleta manual em fontes acessíveis e recipientes de capacidade limitada. Depois pode incluir:
+- recipientes e estoques comunitários protegidos;
+- coleta de chuva em superfícies adequadas e cisternas;
+- poços, quando geologia, conhecimento, escavação e proteção permitirem;
+- canais, tubulações, bombas e distribuição por gravidade em fases tecnológicas posteriores.
+
+Armazenamento precisa ter capacidade, perdas e risco de contaminação quando esses fatores forem simulados. Reservatórios abertos podem permitir acesso de animais e acumular matéria orgânica; recipientes protegidos reduzem alguns riscos, sem garantir potabilidade automaticamente.
+
+### 12.5 Qualidade, tratamento e contaminação
+
+A qualidade pode ser afetada por dejetos humanos e animais, carcaças, matéria orgânica, escoamento superficial, atividades próximas e armazenamento inadequado. A proximidade de uma fonte de contaminação só produz efeito se o mecanismo estiver representado no modelo.
+
+Tratamentos são distintos:
+- decantação reduz partículas sedimentáveis, mas não remove todos os contaminantes;
+- filtração apropriada pode reduzir partículas e alguns agentes, mas não garante remoção microbiológica ou química;
+- fervura adequada pode inativar muitos agentes patogênicos, mas não remove contaminantes químicos e exige combustível e tempo;
+- tratamentos avançados dependem de conhecimento, materiais, energia, operação e manutenção.
+
+Não usar um único botão genérico de “purificar” que resolva qualquer tipo de contaminação. O método precisa corresponder ao risco conhecido e às limitações do processo. A interface deve mostrar incerteza quando a comunidade não tiver meios para avaliar a água.
+
+### 12.6 Pressão ecológica e regeneração
+
+Captação tem limites. Retirada excessiva pode reduzir vazão, nível de lagoas ou água subterrânea, afetando habitats, fauna, vegetação e usos a jusante. A chuva não repõe instantaneamente qualquer volume retirado. Fontes podem variar sazonalmente e responder com atraso.
+
+A simulação deve relacionar captação à recarga e ao fluxo em escala agregada adequada. Não aplicar secagem automática a qualquer retirada pequena nem permitir extração infinita. Os efeitos precisam ser proporcionais, rastreáveis e testáveis.
+
+### 12.7 Evolução social: higiene e saneamento
+
+Higiene não é uma obrigação detalhada da primeira semana. O sistema inicial prioriza beber e cozinhar. Necessidades de higiene podem surgir nos dias seguintes, por acontecimentos e condições reais: sujeira após trabalho na lama, roupa molhada ou suja, calor, ferimentos que precisam de limpeza e reclamações de desconforto ou odor.
+
+Esses exemplos não são missões roteirizadas. A necessidade deve surgir de estados e eventos reais de pessoas, roupas, ambiente ou saúde. Um morador pode sugerir uma prática ou solução conforme sua experiência e conhecimento, mas não deve receber competência automaticamente por causa de um diálogo.
+
+A evolução pode incluir, gradualmente:
+- lavagem de mãos, utensílios e ferimentos, com água adequada ao uso;
+- lavagem de roupas e locais de limpeza;
+- banho e espaços comunitários;
+- instalações sanitárias, drenagem, coleta e tratamento de resíduos.
+
+Água para higiene compete com outros usos quando a disponibilidade é limitada, mas a prioridade de beber e preparar alimentos deve ser protegida. Água usada para limpeza não deve retornar automaticamente como potável. Saneamento deve evitar que dejetos contaminem fontes e áreas de captação. Não introduzir doença ou bônus de saúde sem mecanismo causal e implementação correspondentes.
+
+### 12.8 Conhecimento, descoberta e observabilidade
+
+Moradores podem conhecer fontes, métodos e riscos diferentes. O conhecimento deve vir de experiência, observação, ensino ou aprendizagem registrados. A comunidade pode descobrir uma nascente, notar alteração na água ou reconhecer uma fonte de contaminação; o evento e a informação precisam ter origem na simulação.
+
+Separar:
+- fato medido ou observado;
+- avaliação feita com conhecimento disponível;
+- suspeita ou relato de um morador;
+- condição desconhecida.
+
+A Crônica não deve afirmar que a água está contaminada ou segura sem evidência disponível ao personagem ou ao sistema.
+
+### 12.9 Implementação incremental
+
+**MVP de água:**
+1. fontes naturais localizadas e diferenciadas;
+2. disponibilidade variável de forma simples e coerente com chuva/estação;
+3. consumo de água para beber;
+4. coleta manual, transporte e recipientes;
+5. estoque comunitário com capacidade;
+6. distinção entre água bruta e água comprovadamente segura;
+7. sinais básicos de risco e proteção das fontes.
+
+**Etapas posteriores:**
+- água para cozinhar, quando a cozinha estiver integrada;
+- captação de chuva e cisternas;
+- conhecimento e métodos de tratamento;
+- poços e água subterrânea;
+- distribuição por canais, gravidade e bombas;
+- higiene, lavanderia, banho e saneamento;
+- monitoramento e gestão comunitária da água.
+
+### 12.10 Regras técnicas e critérios de aceite
+
+- A simulação hídrica pertence ao domínio, não à câmera nem à apresentação.
+- Mesma semente, estado e comandos devem produzir os mesmos resultados.
+- Save/load preserva fontes, estoques, qualidade conhecida, infraestrutura e histórico relevante; partidas antigas exigem migração explícita.
+- Cálculos podem ser agregados por fonte/região e atualizados em frequência compatível com desempenho.
+- 2D e 3D representam o mesmo estado hídrico.
+- Toda retirada, consumo, perda e transferência contabilizada deve ter origem e destino coerentes.
+- O jogador consegue distinguir água disponível, acessível e segura para beber.
+- Fontes não secam nem se recuperam sem causa simulada.
+- Nenhuma mecânica futura de higiene ou saúde é considerada implementada apenas por estar documentada.
