@@ -44,10 +44,9 @@ public partial class Rain3D : Node3D
 
     public void SetQuality(int level) => _count = level switch { 0 => 1000, 1 => 2200, _ => Most };
 
-    public void Refresh(Colony colony, ColonyView view, Ground3D ground, OrbitCamera camera, float strength, float night)
+    public void Refresh(bool isSnow, ColonyView view, Ground3D ground, OrbitCamera camera, float strength, float night)
     {
         _drops.Visible = strength > 0f;
-        var isSnow = colony.Season == Season.Winter;
         if (_drops.Visible)
         {
             // De longe, a mesma quantidade de gotas cobre mais espaço.

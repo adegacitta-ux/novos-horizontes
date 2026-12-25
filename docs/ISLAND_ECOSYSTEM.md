@@ -19,7 +19,7 @@ A ilha deve funcionar como um ecossistema, e não como um cenário com bichos so
 - Enquanto houver ao menos dois da espécie, podem ter filhotes ao amanhecer, fora do inverno, até o limite de cada uma. O jogo não registra sexo nem idade dos bichos soltos, e a comida e o espaço ainda não contam.
 - A caça é liberada no dia 4. O coelho pede faca ou lança; o javali, lança.
 - Os moradores sozinhos poupam o último casal. Quando a espécie fica rara, o jogo avisa.
-- Quando restam dois ou menos, o jogo pergunta antes de o fundador caçar ou pegar um deles e diz o que se perde. A escolha é do jogador: nada é proibido. O aviso fala em "casal" e diz que os dois "voltam a se multiplicar", o que precisa mudar (seção 3.5).
+- Quando restam dois ou menos, o jogo pergunta antes de o fundador caçar ou pegar um deles e diz o que se perde. A escolha é do jogador: nada é proibido. Para os javalis, o aviso não fala em casal nem garante a recuperação (seção 3.5).
 
 ### 1.3 Galinhas e porcos
 - As galinhas soltas aparecem no dia 18, e o chiqueiro é liberado no dia 21.
@@ -58,7 +58,7 @@ Alguns lobos vivem sozinhos e outros em grupo, como escolheu o Ronan.
 
 ### 3.3 Mata, água e estações
 - Coleta e corte reduzem a cobertura, que volta com o tempo. Áreas degradadas sustentam menos bichos.
-- A água influencia por onde os animais andam. Os peixes seguem `docs/FISHERIES_AND_AQUATIC_ECOSYSTEM.md`.
+- A água influencia por onde os animais andam. As fontes e o uso pelas pessoas estão em `docs/FRESHWATER.md`, a praia, em `docs/SAND_AND_COASTAL_SEDIMENTS.md`, e o capim e as lavouras, em `docs/GRASSLAND_AND_AGRICULTURE.md`. Os peixes seguem `docs/FISHERIES_AND_AQUATIC_ECOSYSTEM.md`.
 - Cada espécie sente as estações do seu jeito, dentro do clima descrito na seção 11.
 - Começar por poucas medidas simples, sem um sistema complexo de solo ou de sementes.
 
@@ -70,7 +70,7 @@ Alguns lobos vivem sozinhos e outros em grupo, como escolheu o Ronan.
 ### 3.5 Javalis: importa quem resta
 Javalis não formam casais fixos: um macho pode cruzar com mais de uma fêmea. O que decide o futuro do grupo é quem sobrou, e não só quantos.
 
-**Primeiro passo, só no texto do aviso.** Com dois javalis, não dizer "sem um casal" nem prometer que eles voltam a se multiplicar. Dizer que restam dois, que tirar um acaba com a chance de filhotes na ilha e que deixá-los em paz permite a recuperação, sem garantia.
+**Primeiro passo, só no texto do aviso (feito na 0.24).** Com dois javalis, não dizer "sem um casal" nem prometer que eles voltam a se multiplicar. Dizer que restam dois, que tirar um acaba com a chance de filhotes na ilha e que deixá-los em paz permite a recuperação, sem garantia.
 
 **Depois, com regra própria:**
 - Cada javali tem sexo e fase da vida, ou a população guarda ao menos essas contagens.
@@ -79,6 +79,18 @@ Javalis não formam casais fixos: um macho pode cruzar com mais de uma fêmea. O
 - A pergunta antes da caça mostra o que se sabe: quantos restam, quais são e o que é incerto.
 - Espécie que acaba não reaparece sozinha. Só volta se houver de onde vir.
 - Idades, ninhadas e épocas só entram com fontes registradas, conforme a seção 10.
+
+### 3.6 Mata que volta sozinha, mas não no mesmo lugar
+**Hoje.** Cada árvore da ilha tem lugar fixo e até 8 de madeira. Ela recupera 1 a cada dois dias, no mesmo ponto, mesmo depois de cortada até o fim; com muda plantada, volta duas vezes mais rápido. O acordo de derrubar a mata para isso por uns dias. O corte acaba, a árvore não.
+
+**Direção.** Cortar uma árvore até o fim remove aquela árvore. Outra pode nascer, em outro ponto, se houver de onde vir e condição para crescer.
+- A semente vem de árvores adultas por perto, do vento, da água ou de animais, conforme a espécie. Nem toda muda sobrevive: sombra, seca, pisoteio e bichos contam.
+- Há muda, árvore jovem e adulta, com crescimento aos poucos. Muda não dá madeira de árvore adulta.
+- Clareira enche primeiro de capim, ervas e arbustos. Pode voltar a ser mata, com outra mistura de plantas, ou não.
+- Cada área guarda quanto foi cortada e como se recupera. Cortar sempre no mesmo lugar tira as árvores que dariam sementes e atrasa a volta. Não há prazo igual para toda a ilha.
+- O jogador vê brotos, clareiras e árvores adultas. Previsão aparece como estimativa.
+
+**Etapas:** (1) a árvore cortada até o fim deixa de voltar no mesmo ponto, e a mata nasce por área; (2) muda, jovem e adulta; (3) clima, solo e bichos; (4) taxas e alcances por espécie, só com fontes. As etapas 1 e 2 mudam quanta madeira a ilha dá, então pedem simulação de partidas longas, inclusive do inverno, antes de entrar. O plantio de mudas continua sendo a ajuda dos moradores.
 
 ## 4. Da mata à criação
 
@@ -154,6 +166,23 @@ A ilha é inventada, mas os bichos e as plantas devem se comportar como os do mu
 ## 11. Clima da ilha
 **Subtropical com influência do mar e inverno frio.** É uma direção, não um lugar real; latitude, tamanho e lista de espécies ficam em aberto.
 - As quatro estações são perceptíveis. O verão é quente e úmido, e o inverno traz frio, geada e noites perigosas.
-- A neve cai só nos dias mais frios do inverno e derrete depois. Hoje, toda chuva do inverno é neve, e o chão fica branco durante a estação inteira. A mudança aos poucos está em `docs/GDD.md`, seção 10.
+- A neve cai só nos dias mais frios do inverno e derrete depois. É assim desde a versão 0.24, com os detalhes em `docs/GDD.md`, seção 10. Alguns invernos passam sem neve.
 - O inverno continua um desafio: lenha, comida guardada e roupa de pele seguem importando mesmo em dias sem neve. Os valores do frio não mudam por causa deste documento.
 - Litoral, praias, lagos, campos e matas têm vida própria, de acordo com o relevo e a água.
+
+## 12. Aparência e vida própria dos bichos
+Pedido do Ronan em 2026-12-25, ao ver javalis e coelhos na 0.23.
+
+**Hoje.** Coelhos e javalis já andam, fogem e têm filhotes na simulação, mesmo fora da tela. Não comem, não bebem, não descansam nem procuram abrigo, e por isso nada disso deve aparecer como se acontecesse.
+
+**Aparência**
+- Corpo, proporção, postura, cor e tamanho de acordo com a espécie e a idade, e reconhecíveis de longe.
+- Andar, correr, comer, descansar, ficar alerta e fugir são movimentos próprios. Cada um só aparece quando a simulação diz que está acontecendo.
+- Diferenças entre indivíduos são bem-vindas, sem inventar espécies.
+
+**Vida própria**
+- O bicho vive igual quando ninguém olha. Longe da câmera, o cálculo pode ser mais simples, com o mesmo resultado.
+- O lugar onde ele fica depende de alimento, água, abrigo, risco e gente por perto, conforme cada fator entrar na simulação.
+- Pegadas, trilhas e vegetação comida só aparecem se algo as causou.
+
+**Etapas:** (1) conferir os modelos e movimentos atuais de javalis e coelhos; (2) corrigir proporção, tamanho e movimentos essenciais; (3) comer, descansar e abrigo, com a etapa de alimento da seção 7; (4) as outras espécies.

@@ -270,3 +270,34 @@ Uma promessa é um compromisso com alguém, e não só uma escolha de diálogo.
 - Só reage quem tem motivo que o jogo consegue explicar.
 - Prazo, resultado e efeitos continuam depois de salvar e carregar, e a mesma semente dá o mesmo resultado.
 - Tudo amplia os sistemas atuais de promessas, confiança, relações e crônica, sem um segundo sistema.
+
+### 10.10 Passado, presente e futuro de cada pessoa
+- **Passado:** de onde veio, família, trabalho, perdas e o que viveu na ilha.
+- **Presente:** necessidades, desejos, relações, ofício e como vê o que acontece.
+- **Futuro:** o que pode mudar, aprender ou deixar. É possibilidade, nunca fato certo.
+
+Uma parte influencia a outra. O que alguém viveu explica um desejo, e o resultado muda o que vem depois. Ninguém se resume a um traço.
+
+**Hoje.** Ana, Bento e Clara, que vieram no barco, contam a sua história junto do fogo, entre os dias 3 e 7, e cada um revela um desejo. A história e o desejo ficam no painel da pessoa. O andamento é contado do estado real e aparece nos objetivos da primeira semana. Quando o desejo se cumpre, a pessoa passa a render 10% a mais, sem prazo para acabar, e a Crônica registra.
+
+| Quem | O que viveu | Desejo |
+| --- | --- | --- |
+| Ana | O pomar da família perdido na seca, e a fome | 40 de comida guardada |
+| Bento | O irmão morto em uma noite de geada | Roupa de pele para todos |
+| Clara | As ferramentas que fez, vendidas por outros | Uma bancada |
+
+O que a pessoa viveu explica o desejo, mas não dá ofício nem habilidade que ela não tenha.
+
+**Direção:**
+- Todo desejo tem dono, motivo, condição, andamento e efeito definidos, e pode ser cumprido, abandonado ou trocado por outro, com motivo registrado.
+- O andamento continua à vista depois da primeira semana.
+- Outros moradores também têm desejos, nascidos do que viveram, inclusive na ilha.
+- Um desejo frustrado ou cumprido muda a pessoa só por regra que exista. Sem regra, a história é contada sem prometer efeito.
+- Separar o que aconteceu, o que a pessoa lembra, o que ela acha e o que pode vir.
+- Quem morre ou parte deixa a história na Crônica e nos laços.
+
+### 10.11 Pronto quando, em histórias pessoais
+- O passado mostrado foi estabelecido no jogo, e conversa, painel e Crônica contam a mesma coisa.
+- O efeito anunciado é aplicado uma vez só, com condição e duração ditas na tela.
+- Tudo continua depois de salvar e abrir, com o mesmo resultado para a mesma semente.
+- Amplia memória, relações, promessas e Crônica, sem outro sistema de personalidade.

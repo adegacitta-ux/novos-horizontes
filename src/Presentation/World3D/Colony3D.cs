@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using NovosHorizontes.Domain.Rules;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
 using NovosHorizontes.Presentation.Survival;
+using NovosHorizontes.Presentation.World;
 
 namespace NovosHorizontes.Presentation.World3D;
 
@@ -281,7 +283,6 @@ public partial class Colony3D : Node3D
 
     private void PutNature()
     {
-        var season = _colony.Season switch { Season.Winter => "_winter", Season.Autumn => "_autumn", _ => "" };
         foreach (var (cell, model) in _rocks)
         {
             var size = 1.05f + (Sprites.Vary(cell.X, cell.Y, 9, 90) / 100f);
@@ -293,10 +294,10 @@ public partial class Colony3D : Node3D
             switch (node.Kind)
             {
                 case NodeKind.Tree:
-                    PutTree(node, season);
+                    PutTree(node, Foliage.StageOf(_colony, node.Position));
                     break;
                 case NodeKind.BerryBush:
-                    PutBush(node, season);
+                    PutBush(node, Foliage.StageOf(_colony, node.Position));
                     break;
                 case NodeKind.Boulder:
                     var left = (float)node.Amount / _colony.Rules.Nodes[node.Kind].Capacity;
@@ -333,7 +334,7 @@ public partial class Colony3D : Node3D
         var size = (0.82f + (Sprites.Vary(node.Position.X, node.Position.Y, 4, 36) / 100f)) * Mathf.Lerp(0.66f, 1f, fullness);
         var tone = 0.86f + (Sprites.Vary(node.Position.X, node.Position.Y, 8, 28) / 100f);
         _props.Put(kind, PropBatch.Standing(at, yaw, size), new Color(tone, tone, tone * 0.98f));
-        if (_colony.Season == Season.Autumn && _view.IsNearEnough && kind.StartsWith("oak", StringComparison.Ordinal))
+        if (_view.IsNearEnough && kind.EndsWith("_autumn", StringComparison.Ordinal))
         {
             PutFallingLeaves(node.Id, at, size);
         }
@@ -542,7 +543,7 @@ public partial class Colony3D : Node3D
     {
         for (var i = 0; i < tent.Comfort; i++)
         {
-            _props.Put(i switch { 0 => "home_rug", 1 => "home_line", _ => _colony.Season == Season.Winter ? "home_garden_winter" : "home_garden" }, PropBatch.Standing(at, 0f));
+            _props.Put(i switch { 0 => "home_rug", 1 => "home_line", _ => _colony.SnowCover > ClimateRule.FullSnow / 2 ? "home_garden_winter" : "home_garden" }, PropBatch.Standing(at, 0f));
         }
 
         if (tent.ComfortWork > 0 || tent.Wood > 0)
@@ -931,7 +932,7 @@ public partial class Colony3D : Node3D
             }
         }
 
-        if (_colony.Season == Season.Winter)
+        if (_view.ShowsBreath)
         {
             var puff = Mathf.PosMod((time * 0.4f) + (person.Id * 0.29f), 1f) * 2f;
             if (puff < 1f)

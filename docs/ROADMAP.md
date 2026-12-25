@@ -41,13 +41,16 @@ Fora deste marco: herança de bens, genealogia profunda e dinastias completas.
 ## Passagem para 3D
 Em paralelo aos marcos, a partir de 2026-12-25, por escolha do Ronan. Etapas: (1) a ilha atual inteira em 3D, ligada em Opções, com o 2D como padrão; (2) o Ronan confere no PC dele a aparência e os quadros por segundo; (3) o que falta para igualar o 2D, em ARCHITECTURE.md, com as pessoas refeitas (pronto em 2026-12-25); (4) com paridade suficiente, o 3D vira o padrão e o 2D sai. Até lá, o 2D segue jogável e toda novidade, visual ou de função, aparece nos dois.
 
+## Evolução visual
+Também em paralelo, em uma só frente e em entregas pequenas: interface, natureza da ilha, assentamento, pessoas e movimentos, câmera e luz. Correções do que o Ronan aponta jogando vêm antes. Detalhes em `docs/UI_UX.md`, seções 17 e 18.
+
 ## Marco 3 — Sociedade e economia
 Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias. O entretenimento também pode virar atividade comercial. O fundador e sua família também podem abrir negócios. Relatórios mostram produção, consumo, perdas e gargalos de cada recurso, com estoque reservado para obras importantes. O comércio segue oferta, demanda, encomendas e contratos, sem depender da sorte.
 
 O dinheiro surge aqui, em moedas. As empresas são semiautônomas: contratam, produzem e ajustam preços dentro de limites, e podem prosperar ou falir. Depois que esse ciclo funcionar, entram a primeira versão do jornal e o primeiro banco, com depósitos e crédito simples para empresas.
 **Pronto quando:** trabalho, produção e consumo formam ciclo coerente.
 
-**Em andamento.** A versão 0.18 traz os ofícios, a 0.19, as contas do estoque e o material guardado para obras, a 0.20, as moedas e a banca em que as casas trocam, e a 0.21, os primeiros negócios, com oficina, contratação e pagamento. A 0.22 volta ao começo da partida, a pedido do Ronan, com a primeira missão, e a 0.23 a continua até o dia 7, com uma escolha, as histórias dos companheiros e objetivos por dia. As etapas propostas estão em `docs/ECONOMY.md`.
+**Em andamento.** A versão 0.18 traz os ofícios, a 0.19, as contas do estoque e o material guardado para obras, a 0.20, as moedas e a banca em que as casas trocam, e a 0.21, os primeiros negócios, com oficina, contratação e pagamento. A 0.22 volta ao começo da partida, a pedido do Ronan, com a primeira missão, e a 0.23 a continua até o dia 7, com uma escolha, as histórias dos companheiros e objetivos por dia. A 0.24 traz a temperatura em °C e a neve que se acumula e derrete aos poucos. As etapas propostas estão em `docs/ECONOMY.md`.
 
 ## Marco 4 — Infraestrutura e tecnologia
 Problemas de água/saneamento; pesquisa; formação profissional e atração de especialistas; construção/manutenção; efeitos sobre saúde e produtividade. Doenças precisam de diagnóstico e pesquisa de vacinas e curas, e afetam a produção. As plantas medicinais entram aqui, com o saber vindo da experiência e do estudo, conforme `docs/BOTANY_AND_MEDICINAL_KNOWLEDGE.md`.
@@ -72,11 +75,14 @@ A cidade se expande para ilhas vizinhas e depois para o continente, conforme o G
 ## Governo e expansão, entre os marcos
 Instituições, orçamento e os primeiros regimes entram no Marco 5; sucessão conforme o regime, no Marco 6; outras sociedades, diplomacia, rotas e exército, no Marco 7. Federações, impérios e vários continentes vêm depois, sem data. Detalhes em `docs/POLITICAL_SYSTEM.md`, `docs/SUCCESSION_AND_LEGACY.md` e `docs/TERRITORIAL_GOVERNANCE.md`.
 
+## Natureza da ilha, entre os marcos
+Entra em passos pequenos, um por vez, sem abrir várias frentes. Feno, pasto e as primeiras lavouras começam no Marco 3 (`docs/GRASSLAND_AND_AGRICULTURE.md`). Fontes de água que variam podem vir antes da saúde; água segura, tratamento e saneamento acompanham o Marco 4 (`docs/FRESHWATER.md`). A mata que nasce em outros pontos e a vida própria dos bichos estão em `docs/ISLAND_ECOSYSTEM.md`, seções 3.6 e 12. A areia como material espera a construção e a técnica que a usem (`docs/SAND_AND_COASTAL_SEDIMENTS.md`).
+
 ## Marco 8 — Alpha e produto
 Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilidade, saves robustos e preparação para distribuição. Mapas e cenários variados, e três configurações de partida: Construtor, com menos pressão; Administrador, com mais economia; e Sobrevivente, com mais escassez. Modificações da comunidade ficam para depois.
 
 ## Autonomia dos moradores
-Atravessa os marcos, sem substituí-los. Começa por testar e tornar estável a escolha de trabalho atual; dependências curtas, cooperação, logística e aprendizado entram com os marcos correspondentes. Etapas em `docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md`.
+Atravessa os marcos, sem substituí-los. Começa por testar e tornar estável a escolha de trabalho atual; dependências curtas, cooperação, logística e aprendizado entram com os marcos correspondentes. Etapas em `docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md`. A proposta de o fundador também agir quando está sem ordem espera uma escolha do Ronan (`docs/FOUNDER_AUTONOMY.md`).
 
 ## Critério de avanço
 Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho. O começo da partida também é avaliado pelas metas dos primeiros 45 minutos, em `docs/OPENING_EXPERIENCE.md`, seção 13.1.

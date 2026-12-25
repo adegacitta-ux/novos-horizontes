@@ -38,6 +38,8 @@ public sealed record GameRules
 
     public required RainRule Rain { get; init; }
 
+    public required ClimateRule Climate { get; init; }
+
     public required IReadOnlyDictionary<Season, SeasonRule> Seasons { get; init; }
 
     /// <summary>Dias de cada uma das quatro estações.</summary>
@@ -210,6 +212,8 @@ public sealed record GameRules
             "A chuva precisa caber entre o amanhecer e a meia-noite.");
         Require(Seasons.Values.All(s => s.FirewoodPercent > 0), "FirewoodPercent deve ser positivo.");
         Require(Rain.MinutesPerWaterUnit > 0, "MinutesPerWaterUnit deve ser positivo.");
+        Require(Climate is { ColdestHour: >= 0, DailySwing: >= 0, DayVariation: >= 0, RainCoolingMinutes: > 0, SnowPerHour: >= 0, MeltPerHourPerDegree: > 0, TrendPerHour: > 0 }
+            && Climate.ColdestHour < Climate.WarmestHour && Climate.WarmestHour < 24, "Clima inválido.");
         Require(Rain.WarmUpBelow < Rain.WarmUntil && Rain.WarmUntil <= Full, "WarmUntil deve passar de WarmUpBelow.");
         Require(
             Energy.RestBelow > 0 && Energy.RestBelow < Energy.TiredBelow && Energy.RestBelow < Energy.RestUntil
@@ -278,6 +282,9 @@ public sealed record SeasonRule
 {
     /// <summary>Chance de chover em cada dia.</summary>
     public required int RainPercent { get; init; }
+
+    /// <summary>Temperatura média no meio da estação, em décimos de °C.</summary>
+    public required int Temperature { get; init; }
 
     /// <summary>Ritmo de crescimento das frutas, de 0 a 100.</summary>
     public required int BerryGrowthPercent { get; init; }
