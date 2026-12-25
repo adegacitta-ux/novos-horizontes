@@ -51,6 +51,9 @@ public partial class GameHud : Control
     private readonly Button _priorities = CreateButton("Prioridades", toggle: true);
     private readonly PriorityPanel _priorityPanel = new();
     private PanelContainer _priorityFrame = null!;
+    private readonly Button _accounts = CreateButton("Estoque", toggle: true);
+    private readonly StockPanel _stockPanel = new();
+    private PanelContainer _stockFrame = null!;
     private readonly Button _chronicle = CreateButton("Crônica", toggle: true);
     private readonly ChroniclePanel _chroniclePanel = new();
     private PanelContainer _chronicleFrame = null!;
@@ -87,6 +90,9 @@ public partial class GameHud : Control
     public event Action<Goal, PriorityLevel>? PriorityChosen;
 
     public event Action? FeastChosen;
+
+    /// <summary>O jogador escolheu a obra para a qual guardar material, ou desistiu dela.</summary>
+    public event Action<BuildingKind?>? SavingChosen;
 
     public event Action<int>? FollowToggled;
 
@@ -182,6 +188,7 @@ public partial class GameHud : Control
 
         _toolFrame.Visible &= !isTitle;
         _priorityFrame.Visible &= !isTitle;
+        _stockFrame.Visible &= !isTitle;
         _chronicleFrame.Visible &= !isTitle;
         _personFrame.Visible &= !isTitle;
     }
@@ -199,6 +206,7 @@ public partial class GameHud : Control
     {
         ShowPeople(colony);
         _tools.ButtonPressed = false;
+        _accounts.ButtonPressed = false;
         _priorities.ButtonPressed = false;
         _chronicle.ButtonPressed = false;
         _chroniclePanel.Reset();
@@ -216,6 +224,7 @@ public partial class GameHud : Control
         if (_personShown is not null)
         {
             _tools.ButtonPressed = false;
+            _accounts.ButtonPressed = false;
             _priorities.ButtonPressed = false;
             _chronicle.ButtonPressed = false;
         }
@@ -229,6 +238,13 @@ public partial class GameHud : Control
     }
 
     public void OpenChronicle() => _chronicle.ButtonPressed = true;
+
+    /// <summary>Abre as contas de um recurso.</summary>
+    public void OpenStock(ResourceKind resource)
+    {
+        _stockPanel.Select(resource);
+        _accounts.ButtonPressed = true;
+    }
 
     public void OpenPriorities() => _priorities.ButtonPressed = true;
 
@@ -263,6 +279,8 @@ public partial class GameHud : Control
         foreach (var (resource, item) in _stockItems)
         {
             item.Item.Visible = IsResourceShown(colony, resource);
+            item.Item.TooltipText = Texts.Name(resource) + (colony.IsLedgerKnown ? ". Clique para ver de onde veio e para onde foi" : "");
+            item.Item.MouseDefaultCursorShape = colony.IsLedgerKnown ? CursorShape.PointingHand : CursorShape.Arrow;
             // As peles são poucas; sem o limite, a barra cabe na tela.
             item.Amount.Text = resource == ResourceKind.Hide
                 ? $"{colony.Stock[resource]}"
@@ -329,7 +347,7 @@ public partial class GameHud : Control
         _dialog.Visible = true;
     }
 
-    private static bool IsResourceShown(Colony colony, ResourceKind resource) => resource switch
+    internal static bool IsResourceShown(Colony colony, ResourceKind resource) => resource switch
     {
         ResourceKind.Food => colony.IsNeedKnown(NeedKind.Food),
         ResourceKind.Wood => colony.IsAvailable(Assignment.Wood) || colony.Stock[resource] > 0,
@@ -348,10 +366,6 @@ public partial class GameHud : Control
         }
     }
 
-    private static bool HasBuilt(Colony colony, BuildingKind kind) => kind == BuildingKind.Tent
-        ? colony.TentOf(colony.Founder) is not null
-        : colony.Buildings.Count(b => b.Kind == kind) >= colony.LimitOf(kind);
-
     private void RefreshBuildBar(Colony colony, BuildingKind? placing, bool demolishing)
     {
         foreach (var (kind, button) in _buildButtons)
@@ -359,7 +373,7 @@ public partial class GameHud : Control
             var rule = colony.Rules.Buildings[kind];
             var missing = Texts.Cost(
                 rule.WoodCost - colony.Stock[ResourceKind.Wood], rule.StoneCost - colony.Stock[ResourceKind.Stone]);
-            button.Visible = colony.IsAvailable(kind) && !HasBuilt(colony, kind);
+            button.Visible = colony.IsAvailable(kind) && !colony.HasReachedLimit(kind);
             var name = kind switch
             {
                 BuildingKind.Tent => "Sua barraca",
@@ -367,7 +381,7 @@ public partial class GameHud : Control
                 BuildingKind.Storehouse => "Armazém central",
                 _ => Texts.Name(kind),
             };
-            button.Text = $"{name} ({Texts.Cost(rule.WoodCost, rule.StoneCost)}{(missing != "" ? $"; faltam {missing}" : "")})";
+            button.Text = $"{name} ({Texts.Cost(rule.WoodCost, rule.StoneCost)}{(colony.SavingFor == kind ? "; guardando" : "")}{(missing != "" ? $"; faltam {missing}" : "")})";
             button.Disabled = missing != "" && placing != kind;
             button.SetPressedNoSignal(placing == kind);
         }
@@ -386,6 +400,13 @@ public partial class GameHud : Control
         if (_priorityFrame.Visible)
         {
             _priorityPanel.Refresh(colony);
+        }
+
+        _accounts.Visible = colony.IsLedgerKnown;
+        _stockFrame.Visible = _accounts.Visible && _accounts.ButtonPressed;
+        if (_stockFrame.Visible)
+        {
+            _stockPanel.Refresh(colony);
         }
 
         _chronicle.Visible = colony.IsSettlement;
@@ -506,6 +527,13 @@ public partial class GameHud : Control
                 CustomMinimumSize = new Vector2(IconSize, IconSize),
                 TextureFilter = TextureFilterEnum.LinearWithMipmaps,
             });
+            item.GuiInput += click =>
+            {
+                if (_accounts.Visible && click is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+                {
+                    OpenStock(resource);
+                }
+            };
             var amount = new Label();
             item.AddChild(amount);
             _stock.AddChild(item);
@@ -576,28 +604,27 @@ public partial class GameHud : Control
         _priorityPanel.PriorityChosen += (goal, level) => PriorityChosen?.Invoke(goal, level);
 
         _priorityPanel.FeastChosen += () => FeastChosen?.Invoke();
+        SetIcon(_accounts, "stock");
+        _buildBar.AddChild(_accounts);
+        _stockPanel.SavingChosen += kind => SavingChosen?.Invoke(kind);
         SetIcon(_chronicle, "chronicle");
         _buildBar.AddChild(_chronicle);
 
-        // Os quatro painéis ocupam o mesmo lugar: abrir um fecha os outros.
-        _chronicle.Toggled += isOpen =>
+        // Os cinco painéis ocupam o mesmo lugar: abrir um fecha os outros.
+        Button[] tabs = [_priorities, _accounts, _chronicle, _tools];
+        foreach (var tab in tabs)
         {
-            _tools.ButtonPressed &= !isOpen;
-            _priorities.ButtonPressed &= !isOpen;
-            _personShown = isOpen ? null : _personShown;
-        };
-        _priorities.Toggled += isOpen =>
-        {
-            _chronicle.ButtonPressed &= !isOpen;
-            _tools.ButtonPressed &= !isOpen;
-            _personShown = isOpen ? null : _personShown;
-        };
-        _tools.Toggled += isOpen =>
-        {
-            _chronicle.ButtonPressed &= !isOpen;
-            _priorities.ButtonPressed &= !isOpen;
-            _personShown = isOpen ? null : _personShown;
-        };
+            tab.Toggled += isOpen =>
+            {
+                foreach (var other in tabs.Where(t => isOpen && t != tab))
+                {
+                    other.ButtonPressed = false;
+                }
+
+                _personShown = isOpen ? null : _personShown;
+            };
+        }
+
         _personPanel.Closed += () => _personShown = null;
         _personPanel.FollowToggled += id => FollowToggled?.Invoke(id);
         _personPanel.FindChosen += id => FindChosen?.Invoke(id);
@@ -637,6 +664,11 @@ public partial class GameHud : Control
         _priorityFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         _priorityFrame.Visible = false;
         column.AddChild(_priorityFrame);
+        _stockFrame = CreatePanel();
+        _stockFrame.AddChild(_stockPanel);
+        _stockFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+        _stockFrame.Visible = false;
+        column.AddChild(_stockFrame);
         _chronicleFrame = CreatePanel();
         _chronicleFrame.AddChild(_chroniclePanel);
         _chronicleFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
@@ -649,7 +681,7 @@ public partial class GameHud : Control
         column.AddChild(_personFrame);
 
         // Quase opacos: com o texto grande, passam por cima dos painéis dos lados.
-        foreach (var frame in new[] { _toolFrame, _priorityFrame, _chronicleFrame, _personFrame })
+        foreach (var frame in new[] { _toolFrame, _priorityFrame, _stockFrame, _chronicleFrame, _personFrame })
         {
             ((StyleBoxFlat)frame.GetThemeStylebox("panel")).BgColor = new Color(0.075f, 0.068f, 0.058f, 0.95f);
         }

@@ -394,7 +394,7 @@ public sealed partial class Colony
             return CommandResult.NotAvailableYet;
         }
 
-        if (kind == BuildingKind.Tent ? TentOf(Founder) is not null : _buildings.Count(b => b.Kind == kind) >= LimitOf(kind))
+        if (HasReachedLimit(kind))
         {
             return CommandResult.AlreadyBuilt;
         }
@@ -419,16 +419,21 @@ public sealed partial class Colony
         return CheckMaterials(Rules.Buildings[kind].WoodCost, Rules.Buildings[kind].StoneCost, 0);
     }
 
+    /// <summary>Se já existe tudo o que dá para ter desta construção; a barraca é a de quem lidera.</summary>
+    public bool HasReachedLimit(BuildingKind kind) =>
+        kind == BuildingKind.Tent ? TentOf(Founder) is not null : _buildings.Count(b => b.Kind == kind) >= LimitOf(kind);
+
     /// <summary>Paga o custo e abre a obra. Barracas marcadas pelo jogador são do fundador.</summary>
     public CommandResult Place(BuildingKind kind, GridPosition cell)
     {
         var result = CanPlace(kind, cell);
         if (result == CommandResult.Ok)
         {
-            _stock[ResourceKind.Wood] -= Rules.Buildings[kind].WoodCost;
-            _stock[ResourceKind.Stone] -= Rules.Buildings[kind].StoneCost;
+            TakeFromStock(ResourceKind.Wood, Rules.Buildings[kind].WoodCost, StockFlow.Construction);
+            TakeFromStock(ResourceKind.Stone, Rules.Buildings[kind].StoneCost, StockFlow.Construction);
             _buildings.Add(new Building(
                 _nextBuildingId++, kind, cell, kind == BuildingKind.Tent ? Founder.Id : null));
+            SavingFor = SavingFor == kind ? null : SavingFor;
         }
 
         return result;
@@ -455,8 +460,8 @@ public sealed partial class Colony
         }
 
         _buildings.Remove(building);
-        AddToStock(ResourceKind.Wood, rule.WoodCost * refund / 100);
-        AddToStock(ResourceKind.Stone, rule.StoneCost * refund / 100);
+        AddToStock(ResourceKind.Wood, rule.WoodCost * refund / 100, StockFlow.Salvaged);
+        AddToStock(ResourceKind.Stone, rule.StoneCost * refund / 100, StockFlow.Salvaged);
         foreach (var person in _people.Where(
             p => p.Order is { Kind: OrderKind.Build or OrderKind.Rest or OrderKind.Repair or OrderKind.Tend or OrderKind.Slaughter } order && order.TargetId == buildingId))
         {
@@ -512,13 +517,6 @@ public sealed partial class Colony
         }
 
         return CommandResult.Ok;
-    }
-
-    private int AddToStock(ResourceKind resource, int amount)
-    {
-        var added = Math.Clamp(StorageCapacity - _stock[resource], 0, amount);
-        _stock[resource] += added;
-        return added;
     }
 
     private void Report(GameEvent gameEvent)

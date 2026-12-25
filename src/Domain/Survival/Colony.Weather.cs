@@ -101,7 +101,7 @@ public sealed partial class Colony
         // As calhas do armazém enchem os barris.
         if (!IsSnowing && StoragePosition != Camp && Time.TotalMinutes % Rules.Rain.MinutesPerWaterUnit == 0)
         {
-            AddToStock(ResourceKind.Water, 1);
+            AddToStock(ResourceKind.Water, 1, StockFlow.Rain);
         }
     }
 

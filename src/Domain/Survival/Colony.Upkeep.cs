@@ -59,7 +59,7 @@ public sealed partial class Colony
             Damage(building, rule.WearPerWetHour);
             if (building.Kind == BuildingKind.Storehouse && IsLeaking(building) && _stock[ResourceKind.Food] > 0)
             {
-                _stock[ResourceKind.Food]--;
+                TakeFromStock(ResourceKind.Food, 1, StockFlow.Spoiled);
             }
         }
     }
@@ -116,7 +116,7 @@ public sealed partial class Colony
         }
 
         person.GatherProgress = 0;
-        _stock[ResourceKind.Wood] -= Rules.Upkeep.WoodCost;
+        TakeFromStock(ResourceKind.Wood, Rules.Upkeep.WoodCost, StockFlow.Repairs);
         building.Condition = 100;
         return false;
     }

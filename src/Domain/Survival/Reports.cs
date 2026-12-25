@@ -145,6 +145,12 @@ public enum EventKind
 
     /// <summary>O ofício ficou sem serviço, e a pessoa voltou a fazer de tudo.</summary>
     TradeLeft,
+
+    /// <summary>O jogador passa a ver o que entra e sai do estoque.</summary>
+    LedgerLearned,
+
+    /// <summary>O material guardado já paga a obra.</summary>
+    SavingsReady,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>

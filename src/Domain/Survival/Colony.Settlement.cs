@@ -56,7 +56,7 @@ public sealed partial class Colony
         _ => _stock[ResourceOf(goal)],
     };
 
-    /// <summary>Quanto o grupo quer ter: cresce com a população, com a estação e com a prioridade.</summary>
+    /// <summary>Quanto o grupo quer ter: cresce com a população, com a estação, com a prioridade e com a obra planejada.</summary>
     public int TargetOf(Goal goal)
     {
         if (goal is Goal.Works or Goal.Animals)
@@ -80,7 +80,7 @@ public sealed partial class Colony
             (Goal.Wood, Season.Winter) => Math.Max(reserve, WinterWoodTarget),
             _ => reserve,
         };
-        return Math.Min(target * Rules.Settlement.TargetPercent[_priorities[goal]] / 100, StorageCapacity);
+        return Math.Min((target * Rules.Settlement.TargetPercent[_priorities[goal]] / 100) + ReservedOf(ResourceOf(goal)), StorageCapacity);
     }
 
     /// <summary>Se o estoque está perto da meta e não há obra parada.</summary>
@@ -323,10 +323,10 @@ public sealed partial class Colony
             return tasks.Exists(t => t.Kind == OrderKind.Tend) ? 100 : tasks.Count > 0 ? 50 : 0;
         }
 
-        // Só vale começar quando falta uma parte razoável; quem já começou vai até completar. No outono e com as
-        // peles, qualquer falta conta.
+        // Só vale começar quando falta uma parte razoável; quem já começou vai até completar. No outono, com as
+        // peles e com o que se guarda para uma obra, qualquer falta conta.
         var (stock, target) = (ProgressOf(goal), TargetOf(goal));
-        var startsBelow = isOnIt || goal == Goal.Hides || Season == Season.Autumn ? target : target * Rules.Settlement.RefillBelowPercent / 100;
+        var startsBelow = isOnIt || goal == Goal.Hides || Season == Season.Autumn || ReservedOf(ResourceOf(goal)) > 0 ? target : target * Rules.Settlement.RefillBelowPercent / 100;
         return stock >= startsBelow ? 0 : (100 * (target - stock) / target) + (IsShort(goal) ? 150 : 0);
     }
 

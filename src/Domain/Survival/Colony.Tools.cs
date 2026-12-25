@@ -92,9 +92,9 @@ public sealed partial class Colony
 
     private void StartCraft(ToolKind kind)
     {
-        _stock[ResourceKind.Wood] -= Rules.Tools[kind].WoodCost;
-        _stock[ResourceKind.Stone] -= Rules.Tools[kind].StoneCost;
-        _stock[ResourceKind.Hide] -= Rules.Tools[kind].HideCost;
+        TakeFromStock(ResourceKind.Wood, Rules.Tools[kind].WoodCost, StockFlow.Tools);
+        TakeFromStock(ResourceKind.Stone, Rules.Tools[kind].StoneCost, StockFlow.Tools);
+        TakeFromStock(ResourceKind.Hide, Rules.Tools[kind].HideCost, StockFlow.Tools);
         _craftJobs.Add(new CraftJob(_nextToolId++, kind, 0));
     }
 

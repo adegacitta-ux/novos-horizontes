@@ -64,7 +64,7 @@ public sealed partial class Colony
         FireFuel = Math.Max(0, FireFuel - 1);
         if (FireFuel == 0 && _stock[ResourceKind.Wood] > 0)
         {
-            _stock[ResourceKind.Wood]--;
+            TakeFromStock(ResourceKind.Wood, 1, StockFlow.Campfire);
             FireFuel = MinutesPerWoodIn(Season);
         }
 
@@ -200,7 +200,7 @@ public sealed partial class Colony
     {
         wolf.IsLeaving = true;
         var stolen = Math.Min(_stock[ResourceKind.Food], Rules.Wolves.FoodStolen);
-        _stock[ResourceKind.Food] -= stolen;
+        TakeFromStock(ResourceKind.Food, stolen, StockFlow.Wolves);
         Report(new GameEvent(EventKind.WolfStole, Time.TotalMinutes, Amount: stolen));
     }
 }
