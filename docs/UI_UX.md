@@ -366,3 +366,47 @@ O mundo é o foco. Informação disponível não precisa ficar sempre aberta. Va
 - Toda informação de hoje continua ao alcance com as colunas recolhidas.
 - Recolher, abrir e fechar não muda a simulação nem a velocidade.
 - Testes cobrem recolher, trocar de painel, decisão por cima de painel e tela pequena, no 2D e no 3D.
+
+
+## 18. Evolução visual do mundo e leitura da passagem do tempo
+
+Aprovado pelo Ronan em 2026-12-25 a partir da avaliação visual da versão 0.23. O objetivo é fazer a ilha e o assentamento contarem visualmente a história da comunidade, sem alterar a simulação nem abrir várias frentes grandes em paralelo.
+
+### 18.1 Prioridade de evolução
+
+A evolução visual deve acontecer incrementalmente, nesta ordem:
+
+1. **Interface e HUD:** melhorar leitura, hierarquia, compactação e organização dos recursos, relógio, clima, velocidades e controles.
+2. **Ambiente natural:** aumentar a variedade e a naturalidade da ilha, com distribuição irregular e ecologicamente coerente de árvores, arbustos, vegetação rasteira, pedras, praia e transições entre habitats.
+3. **Identidade do assentamento:** mostrar sinais graduais de ocupação e uso, como trilhas formadas pelo tráfego, áreas de trabalho, materiais armazenados e construções integradas ao terreno.
+4. **Personagens e animações:** melhorar a legibilidade e naturalidade de deslocamento, transporte de materiais, trabalho, construção e interações sociais.
+5. **Câmera e iluminação:** refinar zoom, enquadramento, seleção, profundidade, sombras e iluminação sem prejudicar orientação ou desempenho.
+
+### 18.2 O mundo conta sua história
+
+- O cenário deve comunicar mudanças que realmente ocorreram na simulação: vegetação removida, construções erguidas, caminhos usados, áreas trabalhadas e mudanças ambientais.
+- A aparência não pode antecipar obras, recursos, relações ou acontecimentos que ainda não existem no estado simulado.
+- O assentamento deve parecer construído e usado pelos moradores, não um conjunto de objetos decorativos colocados no mapa.
+- A ilha deve parecer um ambiente natural anterior à chegada humana; evitar padrões artificiais repetidos, distribuição em blocos idênticos e contornos excessivamente regulares.
+- Alterações visuais devem refletir os sistemas ecológicos e históricos documentados, sem inventar efeitos biológicos ou geográficos.
+- A passagem do tempo deve ser perceptível pela acumulação de mudanças reais, não apenas por uma troca cosmética de textura.
+
+### 18.3 Regras de execução
+
+- A simulação e o estado do domínio são a fonte de verdade; a apresentação apenas os representa.
+- Não criar mecânicas de domínio para justificar efeitos visuais.
+- Preservar desempenho, legibilidade e controle do jogador.
+- Manter paridade de informação e comportamento entre 2D e 3D.
+- Trabalhar em uma única frente visual coordenada, com uma melhoria pequena por entrega.
+- Cada etapa começa com auditoria dos componentes existentes e termina com capturas antes/depois, testes visuais e verificação dos fluxos preservados.
+- Reaproveitar testes válidos; não executar a bateria completa de 90 dias para uma alteração exclusivamente visual, salvo risco técnico justificado.
+- Não iniciar grandes expansões visuais enquanto a versão 0.23 estiver em estabilização, exceto correções necessárias observadas durante o jogo.
+
+### 18.4 Critérios de aceite
+
+- O jogador consegue perceber visualmente a evolução do assentamento ao longo da partida.
+- Mudanças no cenário correspondem a acontecimentos reais da simulação.
+- O ambiente apresenta variedade natural sem comprometer coerência ecológica.
+- Moradores, construções, vegetação e recursos permanecem legíveis em diferentes níveis de zoom.
+- A interface não compete com o cenário nem encobre informações espaciais importantes.
+- Não há regressões de controles, interação, desempenho ou paridade 2D/3D.
