@@ -4,7 +4,7 @@ Direção aprovada pelo Ronan em 2026-12-25. Só a seção 1 descreve o jogo atu
 
 ## 1. Como é hoje
 - A água doce da ilha não acaba: buscar água não muda a fonte.
-- Os moradores a trazem no balde, da fonte ao estoque, e bebem do estoque. Depois que há armazém, a chuva também o enche, mas a neve não.
+- Os moradores a trazem no balde, da fonte ao estoque, e bebem do estoque. Depois que há armazém, a chuva também o enche, mas a neve não. No inverno, chove nos dias menos frios.
 - Toda água serve para beber. Não há água suja, doença nem banho, e a comida não gasta água.
 
 ## 2. Quatro coisas diferentes

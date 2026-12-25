@@ -15,16 +15,22 @@
   },
   // O ano tem quatro estações de três dias. No inverno a chuva vira neve.
   "seasons": {
-    "Spring": { "rainPercent": 45, "berryGrowthPercent": 100, "fishGrowthPercent": 100, "coldPercent": 100, "hungerPercent": 100, "wolfPercent": 35 },
-    "Summer": { "rainPercent": 25, "berryGrowthPercent": 100, "fishGrowthPercent": 100, "coldPercent": 80, "hungerPercent": 100, "wolfPercent": 30 },
-    "Autumn": { "rainPercent": 60, "berryGrowthPercent": 40, "fishGrowthPercent": 80, "coldPercent": 120, "hungerPercent": 100, "wolfPercent": 50 },
-    "Winter": { "rainPercent": 75, "berryGrowthPercent": 0, "fishGrowthPercent": 35, "coldPercent": 200, "hungerPercent": 300, "wolfPercent": 80,
+    "Spring": { "temperature": 170, "rainPercent": 45, "berryGrowthPercent": 100, "fishGrowthPercent": 100, "coldPercent": 100, "hungerPercent": 100, "wolfPercent": 35 },
+    "Summer": { "temperature": 260, "rainPercent": 25, "berryGrowthPercent": 100, "fishGrowthPercent": 100, "coldPercent": 80, "hungerPercent": 100, "wolfPercent": 30 },
+    "Autumn": { "temperature": 150, "rainPercent": 60, "berryGrowthPercent": 40, "fishGrowthPercent": 80, "coldPercent": 120, "hungerPercent": 100, "wolfPercent": 50 },
+    "Winter": { "temperature": 0, "rainPercent": 75, "berryGrowthPercent": 0, "fishGrowthPercent": 35, "coldPercent": 200, "hungerPercent": 300, "wolfPercent": 80,
       // A barraca sozinha não segura o frio: é preciso lenha para a noite inteira ou roupa de pele.
       "firewoodPercent": 200, "tentColdPerMinute": 35, "tentColdWithFirePerMinute": 15 }
   },
   "rain": {
     "firstDay": 4, "minHours": 3, "maxHours": 7, "coldPerMinute": 22,
     "warmUpPerMinute": 30, "warmUpBelow": 4000, "warmUntil": 9000, "minutesPerWaterUnit": 20
+  },
+  // Clima subtropical de inverno frio, em décimos de °C: a neve só cai com até snowBelow, junta-se por hora e derrete por
+  // hora e por grau acima de meltAbove. Não muda o frio que as pessoas sentem, que está em coldPercent.
+  "climate": {
+    "coldestHour": 5, "warmestHour": 14, "dailySwing": 40, "dayVariation": 25, "rainCooling": 20, "rainCoolingMinutes": 120,
+    "snowBelow": 15, "snowPerHour": 250, "meltAbove": 20, "meltPerHourPerDegree": 25, "trendPerHour": 3
   },
   // startDay: um desafio por vez, para o jogador aprender aos poucos.
   "needs": {

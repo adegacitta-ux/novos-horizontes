@@ -6,6 +6,7 @@ using Godot;
 using NovosHorizontes.Domain.Rules;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
+using NovosHorizontes.Presentation.World;
 
 namespace NovosHorizontes.Presentation.Survival;
 
@@ -13,6 +14,10 @@ namespace NovosHorizontes.Presentation.Survival;
 public partial class ColonyView : Node2D
 {
     /// <summary>Folhas de pessoas, people_N.webp, e variações da barraca.</summary>
+    /// <summary>Temperaturas, em décimos de °C, em que a respiração aparece e em que as pessoas se aquecem ao fogo de dia.</summary>
+    private const int BreathBelow = 70;
+    private const int ChillyBelow = 100;
+
     private const int PersonLooks = 14;
 
     /// <summary>Quem desembarcou primeiro recebe sempre o primeiro número.</summary>
@@ -86,6 +91,7 @@ public partial class ColonyView : Node2D
     public event Action<string, Vector2>? Sounded;
 
     /// <summary>Sombras projetadas, desenhadas abaixo de tudo; o grupo impede que uma escureça a outra.</summary>
+    private float _snow;
     private readonly List<(Texture2D Texture, Rect2 Rect, Rect2? Region, Vector2 Ground, float Side)> _casters = [];
     private readonly List<(Vector2 Ground, float Reach, Color Color)> _contacts = [];
     private CanvasGroup _shadows = null!;
@@ -231,6 +237,9 @@ public partial class ColonyView : Node2D
     }
 
     /// <summary>A roupa de pele sai do baú com o frio, no outono e no inverno; no calor cada um mostra a sua.</summary>
+    /// <summary>Se o ar está frio a ponto de a respiração aparecer.</summary>
+    public bool ShowsBreath => _colony!.Temperature < BreathBelow;
+
     public bool WearsCoat(Person person) => _colony!.Season is Season.Autumn or Season.Winter && _colony.HasCoat(person);
 
     /// <summary>
@@ -298,7 +307,7 @@ public partial class ColonyView : Node2D
             return;
         }
 
-        Sprites.IsSnowy = _colony.Season == Season.Winter;
+        _snow = (float)_colony.SnowCover / ClimateRule.FullSnow;
 
         // Só se desenha o que aparece na tela, e o detalhe acompanha a aproximação da câmera.
         var toScreen = GetCanvasTransform();
@@ -853,11 +862,12 @@ public partial class ColonyView : Node2D
         }
     }
 
-    /// <summary>Variação do desenho para a estação; pinheiros só mudam com a neve.</summary>
-    private string ForSeason(string sprite) => (_colony!.Season, sprite.StartsWith("pine", StringComparison.Ordinal)) switch
+    /// <summary>Folhas da planta hoje; a neve entra depois, por cima. Pinheiros não mudam.</summary>
+    private string WithLeaves(string sprite, GridPosition cell) => (sprite, Foliage.StageOf(_colony!, cell)) switch
     {
-        (Season.Winter, _) => $"{sprite}_winter",
-        (Season.Autumn, false) => $"{sprite}_autumn",
+        ("oak", "_winter") => "oak_bare",
+        ("oak", "_autumn") => "oak_autumn",
+        ("bush", "_winter" or "_autumn") => "bush_autumn",
         _ => sprite,
     };
 
@@ -865,7 +875,7 @@ public partial class ColonyView : Node2D
     {
         if (node.Kind == NodeKind.BerryBush)
         {
-            DrawSprite(ForSeason("bush"), at, 1f, Colors.White, WindAt(at));
+            DrawSprite(WithLeaves("bush", node.Position), at, 1f, Colors.White, WindAt(at));
             for (var i = 0; i < node.Amount && IsClose; i++)
             {
                 DrawSprite("berry", at + new Vector2(
@@ -911,8 +921,9 @@ public partial class ColonyView : Node2D
             < 7 => "pine_b",
             _ => "oak",
         };
-        DrawSprite(ForSeason(kind), at, variation * Mathf.Lerp(0.7f, 1f, fullness), Colors.White, WindAt(at));
-        if (kind == "oak" && _colony.Season == Season.Autumn && _zoom >= NearZoom)
+        var leaves = WithLeaves(kind, node.Position);
+        DrawSprite(leaves, at, variation * Mathf.Lerp(0.7f, 1f, fullness), Colors.White, WindAt(at));
+        if (leaves == "oak_autumn" && _zoom >= NearZoom)
         {
             DrawFallingLeaves(at, node.Id);
         }
@@ -1214,7 +1225,7 @@ public partial class ColonyView : Node2D
             DrawFishing(person, at, _toWorld(spot), side, isBack, frame.Grip * scale);
         }
 
-        if (_zoom >= NearZoom && _colony!.Season == Season.Winter)
+        if (_zoom >= NearZoom && ShowsBreath)
         {
             DrawBreath(at + new Vector2(facing.X < 0 ? -5 : 5, (isSitting ? -22 : -41) * tall), facing.X < 0 ? -1f : 1f, person.Id);
         }
@@ -1419,7 +1430,18 @@ public partial class ColonyView : Node2D
     {
         var sprite = Sprites.Get(name);
         DrawSetTransform(ground, rotation);
-        DrawTextureRect(sprite.Texture, sprite.At(Vector2.Zero, scale), false, color);
+        var snowy = _snow > 0f ? Sprites.Snowy(name) : null;
+        if (snowy is null || _snow < 1f)
+        {
+            DrawTextureRect(sprite.Texture, sprite.At(Vector2.Zero, scale), false, color);
+        }
+
+        if (snowy is not null)
+        {
+            // A neve se junta sobre o desenho aos poucos.
+            DrawTextureRect(snowy.Texture, snowy.At(Vector2.Zero, scale), false, color with { A = color.A * _snow });
+        }
+
         DrawSetTransform(Vector2.Zero);
         if (color.A >= 1f && !name.StartsWith("icon", StringComparison.Ordinal) && !name.StartsWith("fire", StringComparison.Ordinal)
             && name is not ("berry" or "boat" or "fish"))

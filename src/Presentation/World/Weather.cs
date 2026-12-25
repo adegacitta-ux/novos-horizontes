@@ -1,13 +1,13 @@
 using Godot;
+using NovosHorizontes.Domain.Rules;
 using NovosHorizontes.Domain.Survival;
 
 namespace NovosHorizontes.Presentation.World;
 
-/// <summary>Chuva e neve sobre a tela e as cores da estação no terreno. Só apresentação.</summary>
+/// <summary>Chuva e neve sobre a tela e as cores da estação no terreno. O estado do tempo vem da simulação.</summary>
 public partial class Weather : ColorRect
 {
     private const float RainFadeSeconds = 2f;
-    private const float SeasonFadeSeconds = 5f;
 
     private ShaderMaterial _rain = null!;
     private float _strength;
@@ -19,6 +19,9 @@ public partial class Weather : ColorRect
 
     /// <summary>De 0, céu limpo, a 1, chuva forte; escurece a luz do dia.</summary>
     public float Strength => _strength;
+
+    /// <summary>Se o que cai, ou acabou de cair, é neve.</summary>
+    public bool IsSnow { get; private set; }
 
     /// <summary>Neve no chão, de 0 a 1.</summary>
     public float Snow => _snow;
@@ -40,15 +43,16 @@ public partial class Weather : ColorRect
     {
         var step = (float)delta;
         _strength = Mathf.MoveToward(_strength, colony.IsRaining ? 1f : 0f, step / RainFadeSeconds);
-        _autumn = Mathf.MoveToward(_autumn, colony.Season == Season.Autumn ? 1f : 0f, step / SeasonFadeSeconds);
-        _snow = Mathf.MoveToward(_snow, colony.Season == Season.Winter ? 1f : 0f, step / SeasonFadeSeconds);
+        _autumn = Foliage.DrynessOf(colony);
+        _snow = (float)colony.SnowCover / ClimateRule.FullSnow;
+        IsSnow = colony.IsRaining ? colony.IsSnowing : IsSnow;
         world.SetSeason(_autumn, _snow);
 
         Visible = _strength > 0f && IsFlat;
         if (Visible)
         {
             _rain.SetShaderParameter("strength", _strength * (colony.IsNight ? 0.5f : 0.9f));
-            _rain.SetShaderParameter("is_snow", colony.Season == Season.Winter);
+            _rain.SetShaderParameter("is_snow", IsSnow);
             _rain.SetShaderParameter("screen", Size);
         }
     }
