@@ -28,6 +28,9 @@ public enum DilemmaKind
 
     /// <summary>Os mantimentos do barco: uma refeição farta ou poupar.</summary>
     Provisions,
+
+    /// <summary>O jornal vai sair com uma notícia ruim sobre quem lidera.</summary>
+    BadNews,
 }
 
 public enum DilemmaChoice
@@ -50,6 +53,8 @@ public enum DilemmaChoice
     DeclinePromise,
     ShareProvisions,
     SaveProvisions,
+    LetItOut,
+    HoldItBack,
 }
 
 /// <summary>Uma escolha do jogador. Fica guardada para as pessoas se lembrarem dela.</summary>
@@ -83,6 +88,7 @@ public sealed partial class Colony
         DilemmaKind.Forest => [DilemmaChoice.SpareForest, DilemmaChoice.CutForest],
         DilemmaKind.Rhythm => [DilemmaChoice.PushHarder, DilemmaChoice.KeepRest],
         DilemmaKind.Provisions => [DilemmaChoice.ShareProvisions, DilemmaChoice.SaveProvisions],
+        DilemmaKind.BadNews => [DilemmaChoice.LetItOut, DilemmaChoice.HoldItBack],
         DilemmaKind.Request => [DilemmaChoice.MakePromise, DilemmaChoice.DeclinePromise],
         _ => [DilemmaChoice.Welcome, DilemmaChoice.GiveFood, DilemmaChoice.Refuse],
     };
@@ -148,6 +154,10 @@ public sealed partial class Colony
         else if (choice == DilemmaChoice.ShareProvisions)
         {
             ShareProvisions();
+        }
+        else if (choice is DilemmaChoice.LetItOut or DilemmaChoice.HoldItBack)
+        {
+            SettleBadNews(choice);
         }
         else
         {

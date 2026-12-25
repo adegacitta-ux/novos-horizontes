@@ -494,7 +494,10 @@ public partial class ColonyView : Node2D
             var isNew = _lastWorkFrame.TryGetValue(person.Id, out var last) && last != frame;
             _lastWorkFrame[person.Id] = frame;
             var isTending = person.Order!.Kind is OrderKind.Tend or OrderKind.Capture || WorkshopOf(person) is not null && person.Cargo?.Resource == ResourceKind.Food;
-            if (isNew && (isTending ? frame == ReachFrame ? "rustle" : null : SoundOf(frame, _colony.NodeAt(target)?.Kind)) is { } sound)
+            var heard = person.Order.Kind == OrderKind.Write ? frame == ReachFrame ? "write" : null
+                : isTending ? frame == ReachFrame ? "rustle" : null
+                : SoundOf(frame, _colony.NodeAt(target)?.Kind);
+            if (isNew && heard is { } sound)
             {
                 Sounded?.Invoke(sound, PositionOf(person));
             }
@@ -557,6 +560,11 @@ public partial class ColonyView : Node2D
         if (WorkshopOf(person) is { } workshop)
         {
             return WorkblockSpotOf(person, workshop);
+        }
+
+        if (BoardOf(person) is { } board)
+        {
+            return BoardSpotOf(person, board);
         }
 
         if (PlaceOfWork(person) is not { } target)
@@ -630,6 +638,11 @@ public partial class ColonyView : Node2D
         if (WorkshopOf(person) is { } workshop)
         {
             return workshop.Position;
+        }
+
+        if (BoardOf(person) is { } board)
+        {
+            return board.Position;
         }
 
         var target = order.Kind switch
@@ -1074,7 +1087,7 @@ public partial class ColonyView : Node2D
     {
         if (building.IsComplete)
         {
-            DrawSprite(SpriteFor(building.Kind, building.OwnerId), at, 1f, WearOf(building));
+            DrawSprite(building.Kind == BuildingKind.Board ? BoardLook : SpriteFor(building.Kind, building.OwnerId), at, 1f, WearOf(building));
             DrawRepairSign(building, at - new Vector2(0, building.Kind == BuildingKind.Storehouse ? 90 : 52));
             if (_colony!.People.FirstOrDefault(p => p.Id == building.OwnerId) is { } owner && IsInsideTent(owner))
             {
@@ -1111,6 +1124,7 @@ public partial class ColonyView : Node2D
             BuildingKind.Benches => ("benches_work", 2, 42f),
             BuildingKind.Market => ("market_work", 2, 62f),
             BuildingKind.Workshop => ("workshop_work", 3, 70f),
+            BuildingKind.Board => ("board_work", 2, 66f),
             _ => ("storehouse_work", 6, 98f),
         };
         var (cleared, raised, hasPile) = SiteOf(building);
@@ -1262,6 +1276,12 @@ public partial class ColonyView : Node2D
 
     private int WorkFrameOf(Person person)
     {
+        if (BoardOf(person) is not null)
+        {
+            // Cada traço do carvão é um gesto; quem lê fica parado.
+            return person.Order!.Kind == OrderKind.Write && StrokeOf(person) < 0.62f ? ReachFrame : StandFrame;
+        }
+
         if (person.Order!.Kind == OrderKind.Pastime)
         {
             return PastimeFrameOf(person);
@@ -1308,6 +1328,7 @@ public partial class ColonyView : Node2D
     private double StrokesPerSecond(Person person) => person.Order switch
     {
         { Kind: OrderKind.Tend or OrderKind.LightFire } => 0.8,
+        { Kind: OrderKind.Write } => 0.7,
         { Kind: OrderKind.Gather } => GatheredBy(person) switch { NodeKind.FreshWater => 0.45, NodeKind.BerryBush => 0.8, _ => 1.9 },
         _ => 1.9,
     };

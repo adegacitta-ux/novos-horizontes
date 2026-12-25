@@ -219,6 +219,7 @@ public partial class Colony3D : Node3D
                 BuildingKind.Tent => 1.6f,
                 BuildingKind.Market => 2.8f,
                 BuildingKind.Workshop => 3f,
+                BuildingKind.Board => 3f,
                 _ => 0.8f,
             });
         }
@@ -487,6 +488,7 @@ public partial class Colony3D : Node3D
                 BuildingKind.Benches => ("benches", 2, 1.4f),
                 BuildingKind.Market => ("market", 2, 3.6f),
                 BuildingKind.Workshop => ("workshop", 3, 3.8f),
+                BuildingKind.Board => ("board", 2, 3.6f),
                 BuildingKind.Torch => ("torch", 1, 3.2f),
                 _ => ("storehouse", 6, 4.1f),
             };
@@ -506,7 +508,7 @@ public partial class Colony3D : Node3D
             }
 
             var look = building.Kind == BuildingKind.Tent && building.OwnerId is { } id && _colony.FindPerson(id) is { } owner ? _view.LookFor(owner) : 0;
-            _props.Put(building.Kind == BuildingKind.Tent ? $"tent_{look % 6}" : name, PropBatch.Standing(at, 0f), building.Kind == BuildingKind.Tent ? WearOf(building) * Canvas : WearOf(building));
+            _props.Put(building.Kind == BuildingKind.Tent ? $"tent_{look % 6}" : building.Kind == BuildingKind.Board ? _view.BoardLook : name, PropBatch.Standing(at, 0f), building.Kind == BuildingKind.Tent ? WearOf(building) * Canvas : WearOf(building));
             switch (building.Kind)
             {
                 case BuildingKind.Tent:

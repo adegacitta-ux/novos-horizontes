@@ -184,13 +184,19 @@
   "torches": { "max": 4, "radius": 3, "safeFrom": 3 },
   // Trilhas: passos sobre uma célula até o chão virar caminho, e quanto o mato recupera por dia.
   "trails": { "appearsFrom": 30, "fadesBelow": 12, "maxWear": 150, "regrowPercent": 15, "speedPercent": 150, "noticedFrom": 6 },
-  // Desgaste de barracas, armazéns e cercas, de 100 a 0, e variedade da comida.
+  // Negócios das casas: oficina, contratação e pagamento por carga.
   "businesses": {
     "startDay": 36, "hour": 9, "daysBetween": 4, "peoplePerBusiness": 5, "openCoins": 18, "materialCoins": 8,
     "extraPerLoad": 2, "prepareMinutes": 45, "prepareEffort": 15, "loadsPerDay": 2, "maxWorkers": 3,
     "startWage": 3, "minWage": 2, "maxWage": 12, "wagePercent": 60, "wageDays": 2, "keepCoins": 12,
     "unpaidDays": 2, "idleDays": 5, "closeDays": 7, "hoardPercent": 45, "sharePerAdult": 2, "keepDays": 12
   },
+  // Jornal no mural: uma edição por estação. Confiança em pontos, de 0 a 100.
+  "newspaper": {
+    "hour": 7, "lateHour": 13, "lastHour": 16, "writeMinutes": 60, "readMinutes": 20, "minDays": 2, "firstDays": 6, "maxNews": 5,
+    "goodNewsTrust": 2, "badNewsTrust": 4, "editorTrust": 6, "heldEditorTrust": 12, "leakPercent": 50, "leakDays": 2, "leakTrust": 8
+  },
+  // Desgaste de barracas, armazéns e cercas, de 100 a 0, e variedade da comida.
   "upkeep": {
     "startDay": 15, "wearPerDay": 6, "wearPerWetHour": 1, "repairBelow": 60, "leaksBelow": 25, "woodCost": 3, "repairMinutes": 150,
     "varietyDay": 20, "varietyDays": 3, "variedFrom": 3
@@ -233,6 +239,7 @@
     "PigPen": { "availableDay": 21, "woodCost": 36, "stoneCost": 6, "workMinutes": 1400, "effort": 25, "size": 2 },
     "Torch": { "availableDay": 18, "woodCost": 4, "workMinutes": 60, "effort": 15 },
     "Market": { "availableDay": 31, "woodCost": 16, "stoneCost": 2, "workMinutes": 240, "effort": 20 },
-    "Workshop": { "availableDay": 36, "woodCost": 14, "stoneCost": 4, "workMinutes": 360, "effort": 22 }
+    "Workshop": { "availableDay": 36, "woodCost": 14, "stoneCost": 4, "workMinutes": 360, "effort": 22 },
+    "Board": { "availableDay": 39, "woodCost": 6, "workMinutes": 100, "effort": 15 }
   }
 }

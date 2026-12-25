@@ -92,6 +92,7 @@ public static partial class Texts
         BuildingKind.Torch => "Tocha",
         BuildingKind.Market => "Banca de trocas",
         BuildingKind.Workshop => "Oficina",
+        BuildingKind.Board => "Mural",
         _ => building.ToString(),
     };
 
@@ -536,6 +537,7 @@ public static partial class Texts
                 ? $"Fabricando: {Name(job.Kind).ToLowerInvariant()}"
                 : "Fabricando",
             OrderKind.Pastime => Pastime(colony, person),
+            OrderKind.Write => colony.IsWriting(person) ? $"Escrevendo a folha nº {colony.Editions.Count + 1} no mural" : "Indo escrever a folha do mural",
             OrderKind.Rest => person.StepTarget is not null ? "Indo para a barraca"
                 : colony.IsNight ? "Dormindo na barraca" : "Se aquecendo na barraca",
             _ => person.StepTarget is not null ? (IsPlaying(colony, person) ? "Correndo por aí" : "Andando") : Idle(colony, person),
@@ -557,6 +559,7 @@ public static partial class Texts
             PastimeKind.Learn => $"{(isThere ? "Aprendendo" : "Vai aprender")} com {companion}: {Subject(order.Skill)}",
             PastimeKind.Animals => isThere ? "Mimando os bichos" : "Indo ver os bichos",
             PastimeKind.Pave => isThere ? "Calçando a trilha com pedras" : "Levando pedras para a trilha",
+            PastimeKind.Read => isThere ? "Lendo a folha no mural" : "Indo ler a folha nova",
             PastimeKind.Plant => isThere ? "Plantando uma muda" : "Levando uma muda para a mata",
             _ => (isThere ? "Olhando o mar" : "Passeando até a praia") + (companion is null ? "" : $" com {companion}"),
         } + (colony.WhyIdle(person) is { Kind: not (IdleKind.Deciding or IdleKind.Unknown) } cause ? $"\nMotivo: {Describe(cause, colony).Split('\n')[0].Split(": ")[^1]}" : "\nMotivo: tempo livre");
@@ -856,6 +859,8 @@ public static partial class Texts
             DilemmaChoice.CutForest => "O machado não para. A madeira rende mais, e as árvores não rebrotam por uns dias.",
             DilemmaChoice.PushHarder => "O grupo aperta o ritmo até o inverno.",
             DilemmaChoice.KeepRest => "As folgas ficam, com inverno ou sem inverno.",
+            DilemmaChoice.LetItOut => "A folha saiu como foi escrita, com o que havia contra quem lidera.",
+            DilemmaChoice.HoldItBack => "A folha saiu com um espaço em branco, a pedido de quem lidera.",
             DilemmaChoice.GiveFood => "Os náufragos receberam comida e seguiram viagem, agradecidos.",
             _ => "Os náufragos foram mandados embora.",
         },
@@ -889,6 +894,9 @@ public static partial class Texts
         EventKind.BusinessesLearned => "As casas já podem abrir negócios, e a sua também.",
         EventKind.BusinessPlanned or EventKind.BusinessOpened or EventKind.WorkerHired or EventKind.WorkerLeft or EventKind.BusinessInherited
             or EventKind.BusinessClosed => DescribeBusiness(colony, gameEvent),
+        EventKind.NewspaperLearned => "Já há muito o que contar por aqui. Com um mural, alguém pode escrever as notícias.",
+        EventKind.EditionPublished => $"{NameOf(colony, gameEvent.PersonId)} pregou no mural a folha nº {gameEvent.Amount}.",
+        EventKind.NewsLeaked => "O que foi tirado da folha correu de boca em boca. Todos confiam menos em você.",
         EventKind.CoinsShared => $"{(gameEvent.PersonId is null ? "A caixa comum" : "A sua casa")} dividiu moedas: {gameEvent.Amount} para cada adulto das outras casas.",
         EventKind.FirstSale => DescribeFirstSale(colony, gameEvent.PersonId, gameEvent.OtherId, gameEvent.Good),
         EventKind.ChestSpent => $"{NameOf(colony, gameEvent.PersonId)} usou {Coins(gameEvent.Amount)} da caixa comum para comprar {Name(gameEvent.Good!.Value).ToLowerInvariant()} para o grupo.",
@@ -922,6 +930,7 @@ public static partial class Texts
             "e todos ficam mais tensos.\n" +
             "Manter as folgas: o trabalho segue como está, e o grupo ganha confiança em você.\n\nO que você decide?",
         DilemmaKind.Request when colony.Request is { } request => DescribeRequest(request, colony),
+        DilemmaKind.BadNews => DescribeBadNews(colony),
         _ =>
             $"Dois náufragos chegaram à praia, famintos e feridos. Há {colony.Stock[ResourceKind.Food]} de comida no estoque.\n\n" +
             "Acolher: são mais dois para trabalhar, e mais duas bocas no inverno.\n" +
@@ -1087,6 +1096,8 @@ public static partial class Texts
         DilemmaChoice.PushHarder => "Apertar o ritmo",
         DilemmaChoice.KeepRest => "Manter as folgas",
         DilemmaChoice.MakePromise => "Prometer",
+        DilemmaChoice.LetItOut => "Deixar sair",
+        DilemmaChoice.HoldItBack => "Pedir para tirar",
         DilemmaChoice.DeclinePromise => "Dizer que não dá",
         _ => choice.ToString(),
     };
@@ -1255,6 +1266,15 @@ public static partial class Texts
         ObjectiveKind.FinishMarket => (
             $"Termine a banca: {Percent(objective)}%",
             "Clique na obra ou aumente Obras em Prioridades. Quando ela abrir, as moedas do barco serão divididas."),
+        ObjectiveKind.WoodForBoard => (
+            $"Junte madeira para um mural: {objective.Progress} de {objective.Target}",
+            "Muita coisa acontece sem que todos saibam. Em um mural, alguém do grupo pode escrever as notícias. O grupo busca a madeira."),
+        ObjectiveKind.PlaceBoard => (
+            "Construa o mural",
+            "Clique no botão Mural, embaixo, e depois em um lugar por onde as pessoas passam, com chão livre na frente."),
+        ObjectiveKind.FinishBoard => (
+            $"Termine o mural: {Percent(objective)}%",
+            "Clique na obra ou aumente Obras em Prioridades. A primeira folha sai em uma das manhãs seguintes."),
         ObjectiveKind.ChangeTask => (
             objective.Target == 1 ? "Mude a tarefa de alguém" : $"Mude a tarefa de {objective.Target} pessoas",
             "O que elas buscam já enche o estoque. No painel do grupo, à esquerda, escolha outra tarefa, como Madeira ou Pedra."),
@@ -1310,6 +1330,8 @@ public static partial class Texts
         CommandResult.NeedsTool => "Precisa de uma vara ou rede de pesca livre.",
         CommandResult.QueueFull => "Já há três ferramentas na fila. Termine uma primeiro.",
         CommandResult.Unreachable => "Não há caminho até lá.",
+        CommandResult.NeedsFront => "O mural precisa de chão livre na frente, para quem lê.",
+        CommandResult.NothingToRead => "Ainda não há folha no mural.",
         CommandResult.MarketFull => "A banca já está cheia disso.",
         CommandResult.NothingToTrade => "Traga comida ou madeira para vender, ou volte com fome para comprar uma refeição.",
         CommandResult.NotEnoughCoins => "Faltam moedas na sua casa.",
@@ -1381,6 +1403,7 @@ public static partial class Texts
                 ? (building.Kind == BuildingKind.Storehouse ? $"Armazém: {StockText(colony)}"
                     : building.Kind == BuildingKind.Market ? MarketText(colony)
                     : building.Kind == BuildingKind.Workshop ? WorkshopText(colony, building)
+                    : building.Kind == BuildingKind.Board ? BoardText(colony)
                     : colony.SpeciesOf(building.Kind) is not null ? PenText(colony, building)
                     : building.Kind == BuildingKind.Torch
                         ? (colony.IsTorchLit(building) ? "Tocha acesa: os lobos não chegam perto" : colony.IsNight ? "Tocha apagada: faltou madeira" : "Tocha: acende ao anoitecer, com uma madeira do estoque")

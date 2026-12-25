@@ -79,7 +79,7 @@ Uma versão pequena por vez, na ordem em que cada uma depende da anterior:
 2. **De onde veio e para onde foi (0.19):** feito, como acima.
 3. **Moedas e trocas (0.20):** feito, como acima.
 4. **Primeiros negócios (0.21):** feito, como acima. As vacas pelo comércio ficaram para uma versão própria.
-5. **Jornal e primeiro banco,** quando o ciclo funcionar.
+5. **Jornal e primeiro banco,** quando o ciclo funcionar. O jornal está no jogo desde a 0.25; falta o banco.
 
 ### Quem cria negócios
 Os cidadãos são livres para criar o comércio ou a indústria que quiserem. O fundador e membros de sua família também podem ter negócios próprios. Quando a cidade precisa de uma atividade, políticas podem incentivar sua criação, sem obrigar ninguém.

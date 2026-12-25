@@ -140,6 +140,11 @@ public partial class Main : Node
                 ShowPlace(_view.PositionOf(person));
             }
         };
+        _hud.PlaceChosen += place =>
+        {
+            _camera.ShowPlace(_world.ToWorld(place));
+            _stage?.ShowPlace(_world.ToWorld(place));
+        };
         _hud.MarriageChosen += AskMarriage;
         _hud.HeirChosen += id => Report(_colony.NameHeir(id));
         _hud.MenuChosen += () => OpenMenu(_hud.Menu.OpenPause);
@@ -590,7 +595,8 @@ public partial class Main : Node
                 AutoSave();
             }
 
-            if (PresentFirstNight(lastEvent) || PresentFirstWeek(lastEvent) || PresentFamily(lastEvent) || PresentTrades(lastEvent) || PresentLedger(lastEvent) || PresentMarket(lastEvent) || PresentBusinesses(lastEvent))
+            if (PresentFirstNight(lastEvent) || PresentFirstWeek(lastEvent) || PresentFamily(lastEvent) || PresentTrades(lastEvent) || PresentLedger(lastEvent) || PresentMarket(lastEvent) || PresentBusinesses(lastEvent)
+                || PresentNewspaper(lastEvent))
             {
                 break;
             }
@@ -869,6 +875,18 @@ public partial class Main : Node
         return true;
     }
 
+    /// <summary>A primeira folha do jornal: diz o que ele é e a abre. As seguintes só avisam.</summary>
+    private bool PresentNewspaper(GameEvent? lastEvent)
+    {
+        if (!_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).Any(e => e is { Kind: EventKind.EditionPublished, Amount: 1 }))
+        {
+            return false;
+        }
+
+        Present(Texts.NewspaperIntro(_colony), "Ler a folha", _hud.OpenNewspaper);
+        return true;
+    }
+
     private void AskMarriage(int personId)
     {
         if (_colony.CanMarry(personId) is not CommandResult.Ok and var problem)
@@ -1069,6 +1087,10 @@ public partial class Main : Node
             case SheetCommand.ShowBusinesses:
                 _hud.OpenBusinesses();
                 break;
+            case SheetCommand.ReadNews:
+                Report(_colony.UseBuildingWithFounder(thing.Id));
+                _hud.OpenNewspaper();
+                break;
             default:
                 Report(command switch
                 {
@@ -1258,7 +1280,7 @@ public partial class Main : Node
         ObjectiveKind.GetFood or ObjectiveKind.StoreFoodForWinter => Above(NearestNode(NodeKind.BerryBush), 30),
         ObjectiveKind.WoodForTent or ObjectiveKind.WoodForFire or ObjectiveKind.WoodForWarehouse or ObjectiveKind.WoodForWorkbench or ObjectiveKind.WoodForBucket or ObjectiveKind.GetFirewood
             or ObjectiveKind.StoreWoodForWinter or ObjectiveKind.WoodForBenches or ObjectiveKind.WoodForHenHouse or ObjectiveKind.WoodForPigPen
-            or ObjectiveKind.WoodForTorch or ObjectiveKind.WoodForMarket =>
+            or ObjectiveKind.WoodForTorch or ObjectiveKind.WoodForMarket or ObjectiveKind.WoodForBoard =>
              Above(NearestNode(NodeKind.Tree), 66),
         ObjectiveKind.FinishTent or ObjectiveKind.WarmUp => Above(_colony.TentOf(_colony.Founder)?.Position, 68),
         ObjectiveKind.FinishWarehouse => Above(
@@ -1270,6 +1292,8 @@ public partial class Main : Node
             _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Benches)?.Position, 58),
         ObjectiveKind.FinishMarket => Above(
             _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Market)?.Position, 72),
+        ObjectiveKind.FinishBoard => Above(
+            _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Board)?.Position, 72),
         ObjectiveKind.FinishHenHouse => Above(
             _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.HenHouse)?.Position, 46),
         ObjectiveKind.FinishPigPen => Above(

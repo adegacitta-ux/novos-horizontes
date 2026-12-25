@@ -16,6 +16,9 @@ public enum SheetCommand
     ShowStock,
     ShowCoins,
     ShowBusinesses,
+
+    /// <summary>Ir ao mural e abrir a folha mais nova.</summary>
+    ReadNews,
 }
 
 /// <summary>Um botão do painel; com um problema, aparece apagado e diz por quê.</summary>

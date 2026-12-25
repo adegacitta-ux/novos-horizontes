@@ -47,6 +47,7 @@ public partial class ColonyView
         BuildingKind.Storehouse => 105f,
         BuildingKind.Workshop or BuildingKind.Market => 80f,
         BuildingKind.Tent => 58f,
+        BuildingKind.Board => 56f,
         _ => 0f,
     };
 }

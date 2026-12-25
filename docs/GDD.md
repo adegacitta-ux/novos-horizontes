@@ -190,6 +190,8 @@ Cada morador tem uma confiança no fundador, que vem do bem-estar, das escolhas 
 ### Jornal
 Sai em edições periódicas, com os acontecimentos mais importantes do período. Cada notícia corresponde a um fato, não se repete e leva à pessoa, à empresa ou ao lugar de que fala. Previsão nunca aparece como fato, e as edições antigas continuam disponíveis.
 
+**Como é hoje (0.25).** A partir do dia 39, o grupo pode erguer um mural. Quem tem mais amigos passa a escrever O Horizonte, uma folha por estação, com até cinco fatos da crônica, do mais importante ao menos, e os números de preços, estoque e negócios do período. Os moradores param diante do mural para ler no tempo livre: uma promessa cumprida aumenta a confiança em quem lidera, e uma quebrada diminui. Se a folha traz uma promessa quebrada ou conta que a casa do fundador junta moedas demais, o jogador escolhe entre deixar sair e pedir para tirar. A folha censurada sai com um espaço em branco, quem escreveu não esquece, e a notícia pode correr mesmo assim. Cada notícia leva à pessoa, ao negócio ou ao lugar. Ainda não há previsões nem opinião.
+
 A explorar: seções de sociedade, economia, ciência, governo e ambiente; edições de retrospectiva; um arquivo histórico da cidade, com as primeiras empresas, as famílias fundadoras e as crises; imprensa independente, com interesses próprios.
 
 ## 12. Interface

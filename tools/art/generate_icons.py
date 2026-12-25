@@ -213,6 +213,16 @@ def icons():
             s.ellipse(x, y, 3.3, 3.3, "#2b2f33")
             s.ellipse(x, y, 2.4, 2.4, color)
 
+    def newspaper(s):
+        """Folha com manchete e duas colunas, com a ponta dobrada."""
+        s.poly([(-8, -9.6), (8.4, -9.6), (8.4, 5.6), (4.4, 9.6), (-8, 9.6)], s.grad("#e2d3ab", "#b59c69"), "#2b2f33", 1.2)
+        s.poly([(8.4, 5.6), (4.4, 9.6), (4.4, 5.6)], "#8f7a50", "#2b2f33", .9)
+        s.line([(-5.4, -6.2), (5.8, -6.2)], "#3a3128", 2.4)
+        for y in (-2.4, .4, 3.2, 6):
+            s.line([(-5.4, y), (-1, y)], "#6d5a3c", 1.1)
+            if y < 5:
+                s.line([(1.4, y), (5.8, y)], "#6d5a3c", 1.1)
+
     def chronicle(s):
         """Livro aberto."""
         for side in (-1, 1):
@@ -277,7 +287,7 @@ def icons():
     moods = dict(
         mood_content=mood("#8fae6b", (-1, .7, 1.2), (0, 0)), mood_calm=mood("#b9b08a", (0, .3, .4), (0, 0)),
         mood_tense=mood("#d0a04c", (.4, 0, 0), (-.3, .9)), mood_stressed=mood("#b5523c", (1.6, .2, -.4), (-.8, 1.4)))
-    for name, draw in (moods | dict(camp=camp, fire=fire, people=people, chronicle=chronicle, stock=stock, coins=coins, follow=follow, animals=animals, priorities=priorities, hammer=hammer, sound=sound, mute=mute, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
+    for name, draw in (moods | dict(camp=camp, fire=fire, people=people, chronicle=chronicle, newspaper=newspaper, stock=stock, coins=coins, follow=follow, animals=animals, priorities=priorities, hammer=hammer, sound=sound, mute=mute, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
                            rod=rod, net=net, knife=knife, spear=spear, coat=coat, hide=hide, hunt=lambda s: meat(s, 0, 0, 1.02),
                             fish=lambda s: fish(s, 0, 0, 1.12))).items():
         icon(name, draw)

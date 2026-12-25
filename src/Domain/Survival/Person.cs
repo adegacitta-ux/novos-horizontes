@@ -171,6 +171,9 @@ public sealed class Person
     /// <summary>Dia da última refeição comprada na banca.</summary>
     public int MealDay { get; internal set; }
 
+    /// <summary>Número da última edição do jornal que leu; zero se nenhuma.</summary>
+    public int ReadEdition { get; internal set; }
+
     /// <summary>Dia do último passeio; um por dia basta.</summary>
     internal int StrolledDay { get; set; }
 

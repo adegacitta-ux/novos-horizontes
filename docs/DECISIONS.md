@@ -6,6 +6,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-25 | O jornal se chama O Horizonte e sai no mural, uma folha por estação, a partir do dia 39. Um morador escreve, os outros leem no tempo livre, e o que leem mexe com a confiança em quem lidera. Quando a notícia é contra o fundador, o jogador deixa sair ou pede para tirar, com o risco de ela se espalhar | Primeira versão do jornal aprovado pelo Ronan em 2026-12-24. Nome, dia, números e a escolha sobre a notícia ruim são do Claude, em `newspaper`, em `data/rules/survival.json` |
 | 2026-12-25 | O menu principal destaca Continuar em uma placa com ano, estação, dia, população e qual é o salvamento, lidos do arquivo. Todos os itens do menu, na abertura e na pausa, respondem ao teclado, e só um fica escolhido por vez: o mouse também leva o foco | Pedido do Ronan de refazer o menu. Os botões dos painéis da partida continuam sem foco, porque Espaço pausa |
 | 2026-12-25 | O fundo do menu é um pôr do sol: ilha com mata de outono, serra ao longe, barco à frente e um galho no canto. As figuras são modelos próprios de `tools/art/render_title.py`; céu, mar, reflexos, balanço e aves são feitos pelo jogo | Direção pedida pelo Ronan: cinematográfico, natureza e tons outonais, sem virar uma imagem parada |
 | 2026-12-25 | A coluna do menu encolhe quando a janela é baixa ou estreita, e a janela não fica menor que 960 por 540 | Nenhum botão sai da tela, e o texto continua legível |

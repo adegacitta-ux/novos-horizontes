@@ -138,6 +138,7 @@ MODELS = {
     "market": (scenery.market, grown(1.12, 1.62)), **{f"market_work_{i}": (lambda i=i: scenery.market(i), grown(1.12, 1.62)) for i in range(2)},
     "workshop": (scenery.workshop, grown(1.12, 1.55)), **{f"workshop_work_{i}": (lambda i=i: scenery.workshop(i), grown(1.12, 1.55)) for i in range(3)},
     "workblock": (scenery.workblock, grown(1, 1.25)),
+    "board": (scenery.board, grown(1, 1.5)), **{f"board_{i}": (lambda i=i: scenery.board(sheets=i), grown(1, 1.5)) for i in range(1, 4)}, **{f"board_work_{i}": (lambda i=i: scenery.board(i), grown(1, 1.5)) for i in range(2)},
     "bench": (lambda: scenery.bench(True), None),
     **{name: (getattr(scenery, name), None) for name in ("home_rug", "home_line", "sapling", "stump", "rock_large", "rock_small", "barrel", "basket", "fish_basket",
                                                          "logs", "stones", "hides", "eggs", "meat", "fish", "grave", "pebbles", "fire_ring", "fire_work", "camp_mark", "berry")},
@@ -150,7 +151,7 @@ MODELS = {
     **{name: (lambda build=build, plumage=plumage: build(0, *plumage), TO_FRONT) for name, build, plumage in (
         ("rabbit", scenery.rabbit, ()), ("boar", scenery.boar, ()), ("wolf", scenery.wolf, ()), ("pig", scenery.pig, ()),
         ("hen", scenery.hen, ()), ("hen_pale", scenery.hen, ("#b9a98c", "#6b5f50")))},
-    **{f"held_{kind}": (tool(kind), PERSON_TO_FRONT) for kind in ("hammer", "axe", "spear", "rod", "cup", "food")},
+    **{f"held_{kind}": (tool(kind), PERSON_TO_FRONT) for kind in ("hammer", "axe", "spear", "rod", "cup", "food", "charcoal")},
     **{f"held_{name}": (build, PERSON_TO_FRONT) for name, (build, _) in people.HELD.items() if name not in ("axe", "hammer", "spear", "rod")},
 }
 

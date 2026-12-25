@@ -90,6 +90,9 @@ public static partial class Texts
             case BuildingKind.Workshop:
                 state = AddWorkshop(colony, building, lines, actions);
                 break;
+            case BuildingKind.Board:
+                state = AddBoard(colony, lines, actions);
+                break;
             case var kind when colony.SpeciesOf(kind) is { } species:
                 state = AddPen(colony, building, species, lines, actions);
                 break;
