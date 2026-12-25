@@ -293,3 +293,44 @@ Usar os recursos de interface do Godot adequados a layouts adaptáveis e temas c
 - Introduzir uma pausa automática por conveniência da interface.
 
 A evolução deve ocorrer em etapas, acompanhando o roadmap e validando cada painel com os dados e sistemas realmente existentes.
+
+## 15. Entender a comunidade
+Aprovado pelo Ronan em 2026-12-25 para aproveitar desde já. A interface atual fica como está e melhora aos poucos. Na ordem de prioridade:
+
+### 15.1 Por que alguém está parado ou travado
+**Hoje**, no assentamento, o painel da pessoa diz quando ela descansa, evita um rival, espera espaço no estoque ou já cumpriu as metas. No resto dos casos, mostra só "não há mais o que fazer pelas prioridades".
+
+**Deve** dizer a causa que o sistema de tarefas confirmou:
+
+| Causa | Exemplo de texto |
+| --- | --- |
+| Falta ferramenta | "Não pesca: as duas varas estão em uso" |
+| Falta material | "A obra espera 6 de madeira" |
+| Já há gente bastante | "Três pessoas já buscam água" |
+| Prioridade em Parar | "Há árvores para cortar, mas Madeira está em Parar" |
+| Fonte esgotada | "As frutas ainda não cresceram" |
+| Lugar inacessível | "Não há caminho até a obra" |
+| Descanso ou lazer | "Foi passear na praia" |
+
+- O texto vem junto com o que fazer, quando houver solução.
+- Se a causa não for conhecida, o jogo não inventa uma. Mostra o texto genérico, e isso é tratado como falha a corrigir.
+- A interface não esconde problema da simulação nem cria tarefa só para ocupar alguém.
+
+### 15.2 Quem precisa de atenção
+A lista de moradores destaca necessidade urgente, tarefa travada e acontecimento recente, com a causa. Estados normais não viram alerta. Um clique abre o painel da pessoa.
+
+### 15.3 Crônica que leva aos fatos
+- Cada registro diz o que aconteceu, quando e com quem e, se a simulação souber, onde e por quê.
+- Clicar em uma pessoa ou lugar citado leva até ele.
+- Uma consequência posterior é um registro novo, ligado ao primeiro; o passado não é reescrito.
+- Não repetir registro sem mudança real.
+
+### 15.4 Janelas de explicação
+- Título curto, blocos pequenos e uma ação principal clara. "Abrir a Crônica" não disputa atenção com ela.
+- Uma explicação já entendida não volta sozinha; fica disponível para rever, conforme `docs/TUTORIAL_AND_KNOWLEDGE.md`.
+- Instrução, aviso, previsão e decisão são visualmente diferentes. Quando usar cada um está em `docs/EMERGENT_BEHAVIOR.md`, seção 10.2.
+
+### 15.5 Pronto quando
+- Todo morador parado durante o dia mostra uma causa verdadeira, conferida por teste para cada caso da tabela.
+- O jogador sabe o que mudar para a pessoa voltar a trabalhar, ou entende que ela está descansando.
+- Tudo funciona no 2D e no 3D.
