@@ -53,7 +53,7 @@ O dinheiro surge aqui, em moedas. As empresas são semiautônomas: contratam, pr
 **Em andamento.** A versão 0.18 traz os ofícios, a 0.19, as contas do estoque e o material guardado para obras, a 0.20, as moedas e a banca em que as casas trocam, e a 0.21, os primeiros negócios, com oficina, contratação e pagamento. A 0.22 volta ao começo da partida, a pedido do Ronan, com a primeira missão, e a 0.23 a continua até o dia 7, com uma escolha, as histórias dos companheiros e objetivos por dia. A 0.24 traz a temperatura em °C e a neve que se acumula e derrete aos poucos. As etapas propostas estão em `docs/ECONOMY.md`.
 
 ## Marco 4 — Infraestrutura e tecnologia
-Problemas de água/saneamento; pesquisa; formação profissional e atração de especialistas; construção/manutenção; efeitos sobre saúde e produtividade. Doenças precisam de diagnóstico e pesquisa de vacinas e curas, e afetam a produção. As plantas medicinais entram aqui, com o saber vindo da experiência e do estudo, conforme `docs/BOTANY_AND_MEDICINAL_KNOWLEDGE.md`.
+Problemas de água/saneamento; pesquisa; formação profissional e atração de especialistas; construção/manutenção; efeitos sobre saúde e produtividade. Doenças precisam de diagnóstico e pesquisa de vacinas e curas, e afetam a produção. As plantas medicinais entram aqui, com o saber vindo da experiência e do estudo, conforme `docs/BOTANY_AND_MEDICINAL_KNOWLEDGE.md`. Desgaste, reforma e mudança de uso das construções seguem `docs/BUILDING_LIFECYCLE_AND_REUSE.md`.
 **Pronto quando:** pesquisa resolve problema observável e tem custos recorrentes.
 
 ## Marco 5 — Cidade e governo
