@@ -6,6 +6,9 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-25 | O assentamento sempre tem um próximo passo: primeiro as prioridades, depois a próxima conquista da crônica ao alcance e, por fim, a reserva para o inverno. As ocupações do tempo livre passam do dia 14 para o dia 13 | O Ronan chegou ao dia 13 com o estoque cheio, todos sentados e nenhum objetivo. Em simulação, do dia 23 em diante quase todo o tempo ficava sem próximo passo. A lista é escolha do Claude |
+| 2026-12-25 | Enquanto o tempo está parado, um aviso no meio da tela diz isso e como continuar. Espaço e Enter fecham os avisos que só pedem para continuar; perguntas continuam pedindo o clique | O Ronan achou que tinha perdido o controle do fundador, e era a pausa |
+| 2026-12-25 | Com dois ou menos de uma espécie, o jogo pergunta antes de o fundador caçar ou pegar um deles, e diz o que se perde. Os moradores já poupavam o último casal por conta própria | Pedido do Ronan. Com um só, a espécie não se reproduz, então a pergunta vem no casal |
 | 2026-12-25 | Os negócios entram no dia 36, com oficina, contratação, pagamento por carga e herança. Abre quem já tem boa prática no ofício, e não só mestre, como a proposta dizia | Quarta etapa do Marco 3. Exigir mestre atrasaria a novidade sem ganho para quem joga. Escolha do Claude; o Ronan pode mudar |
 | 2026-12-25 | O negócio não define o próprio preço: vende pelo preço da banca e ajusta o pagamento e a equipe. A proposta dizia que ele ajustaria o preço | Um só preço por mercadoria é mais fácil de entender com dois ou três negócios. Preço próprio volta quando houver lojas |
 | 2026-12-25 | O pagamento é por carga entregue, e uma casa já confortável passa quase todo o ganho a quem trabalha | Em simulação, uma única casa juntava quase todas as moedas, e as trocas paravam |

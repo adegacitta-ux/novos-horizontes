@@ -230,6 +230,11 @@ public partial class Main : Node
             {
                 OpenMenu(_hud.Menu.OpenPause);
             }
+            else if (@event.IsActionPressed("time_pause") || @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Enter or Key.KpEnter })
+            {
+                _hud.ContinueDialog();
+                GetViewport().SetInputAsHandled();
+            }
 
             return;
         }
@@ -555,6 +560,12 @@ public partial class Main : Node
                 break;
             }
 
+            // Antes dos avisos, para a manhã de uma novidade também ficar salva.
+            if (_colony.Time is { Minute: 0 } && _colony.Time.Hour == _colony.Rules.NightEndHour)
+            {
+                AutoSave();
+            }
+
             if (PresentFamily(lastEvent) || PresentTrades(lastEvent) || PresentLedger(lastEvent) || PresentMarket(lastEvent) || PresentBusinesses(lastEvent))
             {
                 break;
@@ -594,11 +605,6 @@ public partial class Main : Node
             {
                 PresentVisit();
                 break;
-            }
-
-            if (_colony.Time is { Minute: 0 } && _colony.Time.Hour == _colony.Rules.NightEndHour)
-            {
-                AutoSave();
             }
         }
 
@@ -909,7 +915,7 @@ public partial class Main : Node
         }
         else if (_colony.AnimalAt(cell) is { Kind: not AnimalKind.Wolf } animal)
         {
-            Report(_colony.PenFor(animal.Kind) is null ? _colony.HuntWithFounder(animal.Id) : _colony.CaptureWithFounder(animal.Id));
+            CatchWithFounder(animal, isSure: false);
         }
         else if (_colony.CraftJobs.Count > 0 && cell == _colony.CraftPosition && _colony.Founder.Cargo is null)
         {
@@ -929,6 +935,39 @@ public partial class Main : Node
                 ? _colony.DepositWithFounder()
                 : _colony.MoveFounder(cell));
         }
+    }
+
+    /// <summary>Caça ou pega um bicho. Quando restam poucos da espécie, para o tempo e pergunta antes.</summary>
+    private void CatchWithFounder(Animal animal, bool isSure)
+    {
+        var isHunt = _colony.PenFor(animal.Kind) is null;
+        var result = isHunt ? _colony.HuntWithFounder(animal.Id, isSure) : _colony.CaptureWithFounder(animal.Id, isSure);
+        if (result != CommandResult.EndangersSpecies)
+        {
+            Report(result);
+            return;
+        }
+
+        var wasPaused = _speed == 0;
+        var speed = _speed;
+        SetSpeed(0);
+        void Resume()
+        {
+            if (!wasPaused)
+            {
+                SetSpeed(speed);
+            }
+        }
+
+        _hud.ShowDialog(
+            Texts.LastOfSpecies(_colony, animal.Kind, isHunt),
+            (isHunt ? "Caçar mesmo assim" : "Pegar mesmo assim", () =>
+            {
+                CatchWithFounder(animal, isSure: true);
+                Resume();
+            }
+        ),
+            ("Deixar viver", Resume));
     }
 
     private void SelectTool(BuildingKind? placing, bool demolish)
