@@ -308,16 +308,20 @@ Esses sistemas pertencem a fases posteriores da progressão e devem ser apresent
 
 ## 18. Controle de câmera
 
-A câmera deve permitir observar a comunidade de perto e planejar a expansão em escala ampla, mantendo a leitura clara do mapa isométrico 2.5D.
+A câmera deve permitir observar a comunidade de perto e planejar a expansão em escala ampla, mantendo a leitura clara do mapa.
+
+O 3D é o destino visual do projeto, e a passagem é feita em etapas (ROADMAP.md, "Passagem para 3D"). Hoje o jogo é jogável em 2D isométrico, e o jogador escolhe entre 2D e 3D em Opções enquanto os dois modos coexistirem. Durante a transição, toda novidade visual e funcional deve funcionar nos dois. Quando o 3D tiver paridade suficiente, substitui o 2D. A câmera 2D descrita aqui vale para a transição, e não como direção definitiva.
 
 ### 18.1 Perspectiva e orientação
 
-- Manter perspectiva isométrica 2.5D.
-- Usar orientação fixa como padrão, sem rotação livre.
-- Preservar consistência entre câmera, seleção, posicionamento de construções e coordenadas do mundo.
-- Considerar rotação em quatro direções apenas como possibilidade futura, sujeita a testes de usabilidade e impacto técnico.
+- **No 2D:** perspectiva isométrica de orientação fixa, sem rotação.
+- **No 3D:** câmera em perspectiva, que gira em volta do ponto observado e se inclina dentro de limites. Ela começa voltada para a mesma direção do 2D, para o jogador não se perder ao trocar de modo.
+- Preservar consistência entre câmera, seleção, posicionamento de construções e coordenadas do mundo, nos dois modos. As coordenadas da simulação são as mesmas.
+- Trocar de modo no meio da partida mantém o lugar observado.
 
 ### 18.2 Controles padrão
+
+Os mesmos comandos valem nos dois modos; só girar e inclinar existem apenas no 3D.
 
 | Entrada | Ação |
 |---|---|
@@ -329,8 +333,13 @@ A câmera deve permitir observar a comunidade de perto e planejar a expansão em
 | Botão do meio + arrastar | Arrastar o mapa |
 | Scroll para cima | Aproximar |
 | Scroll para baixo | Afastar |
+| Q e E, ou botão direito + arrastar | Girar a câmera (só no 3D; arrastar para cima e para baixo inclina) |
 | Home | Centralizar na comunidade ou área principal |
 | Espaço | Centralizar no fundador selecionado |
+
+No 3D, "cima" é o fundo da tela: as teclas de movimento acompanham o giro da câmera.
+
+**Situação em 2026-12-25:** no jogo, W, A, S, D e as setas ainda andam com o fundador, com a câmera atrás dele, e Espaço pausa. A tabela acima descreve o destino. Antes de trocar essas teclas, é preciso decidir como o fundador anda (hoje, também com um clique no chão) e que tecla pausa.
 
 Os controles devem respeitar o contexto da interface: quando o jogador estiver digitando em um campo, por exemplo, as teclas de movimento não devem deslocar a câmera.
 
@@ -342,7 +351,7 @@ O zoom deve oferecer três faixas funcionais de observação:
 - **Intermediário:** bairros, construções, produção e circulação de pessoas.
 - **Distante:** visão ampla do assentamento, território, recursos e áreas de expansão.
 
-O nível de detalhe visual pode variar com a distância, mas informações essenciais e estados importantes não devem desaparecer sem alternativa de consulta. O zoom deve ser suave, limitado por valores mínimo e máximo testados e, preferencialmente, aproximar ou afastar em relação à posição do cursor.
+O nível de detalhe visual pode variar com a distância, mas informações essenciais e estados importantes não devem desaparecer sem alternativa de consulta. As três faixas existem nos dois modos: no 2D, mudam os detalhes desenhados; no 3D, muda a distância da câmera, e os modelos distantes usam versões mais simples. O zoom deve ser suave, limitado por valores mínimo e máximo testados e, preferencialmente, aproximar ou afastar em relação à posição do cursor.
 
 ### 18.4 Foco e navegação contextual
 
@@ -359,14 +368,15 @@ O nível de detalhe visual pode variar com a distância, mas informações essen
 - Velocidade de deslocamento ajustável ou, no mínimo, consistente entre níveis de zoom.
 - Limitar a câmera à área explorável, evitando mostrar regiões inválidas ou vazias além dos limites do mundo.
 - Definir como a câmera se comporta junto às bordas do mapa.
-- Manter seleção, cursor, grade de tiles e posicionamento de construções alinhados em todos os níveis de zoom.
-- A projeção isométrica deve ser respeitada: deslocamentos e conversões entre tela e mundo não podem tratar o mapa como uma grade cartesiana 2D convencional.
+- Manter seleção, cursor, grade e posicionamento de construções alinhados em todos os níveis de zoom e, no 3D, em qualquer giro e inclinação.
+- No 3D, a câmera não atravessa o chão.
+- No 2D, a projeção isométrica deve ser respeitada: deslocamentos e conversões entre tela e mundo não podem tratar o mapa como uma grade cartesiana 2D convencional.
 
 ### 18.6 Requisitos técnicos e de usabilidade
 
-O projeto utiliza tiles isométricos de 64×32. Antes de alterar a câmera, verificar a implementação existente e reutilizar seus sistemas de projeção, viewport e seleção. Não criar um controlador paralelo.
+O 2D utiliza tiles isométricos de 64×32. O 3D já tem a sua câmera e a conversão entre a tela e a célula do mapa (ARCHITECTURE.md, "Mundo em 3D"). Antes de alterar a câmera, verificar a implementação existente de cada modo e reutilizar seus sistemas de projeção, viewport e seleção. Não criar outro controlador além desses dois.
 
-Testar:
+Testar, nos dois modos:
 1. Movimento por teclado e arrasto em diferentes níveis de zoom.
 2. Zoom no cursor sem saltos inesperados.
 3. Seleção correta de habitantes e construções após mover ou ampliar a câmera.
@@ -375,10 +385,11 @@ Testar:
 6. Foco no fundador e em construções selecionadas.
 7. Comportamento de entradas quando a interface está em foco.
 8. Desempenho e legibilidade nos níveis próximo, intermediário e distante.
+9. Troca entre 2D e 3D no meio da partida, mantendo o lugar observado.
+10. No 3D, seleção e construção depois de girar e inclinar a câmera.
 
 ### 18.7 Diretriz de produto
 
 A câmera deve favorecer planejamento e leitura da simulação, sem competir com ela. A prioridade é uma experiência previsível, confortável e precisa; efeitos visuais ou opções adicionais não devem comprometer seleção, construção ou navegação.
 
-**Configuração recomendada para a primeira versão:** câmera isométrica fixa, movimento por WASD/setas, arrasto com botão do meio, zoom por scroll, foco no fundador e em construções, limites do mapa e zoom progressivo. Minimapa e rotação em quatro direções ficam sujeitos à escala do mapa e a validação posterior.
-
+**Configuração recomendada durante a transição:** nos dois modos, movimento por WASD/setas, arrasto com botão do meio, zoom por scroll, foco no fundador e em construções, limites do mapa e zoom progressivo; no 2D, orientação fixa; no 3D, giro e inclinação. O minimapa fica sujeito à escala do mapa e a validação posterior.
