@@ -7,7 +7,7 @@ using NovosHorizontes.Domain.Survival;
 
 namespace NovosHorizontes.Presentation.Survival;
 
-/// <summary>O corpo conforme a idade: as crianças crescem um pouco a cada estação, e o filho puxa aos pais.</summary>
+/// <summary>O corpo conforme a idade: as crianças crescem um pouco a cada ano, e o filho puxa aos pais.</summary>
 public partial class ColonyView
 {
     /// <summary>Altura das figuras das folhas child e kid, em relação à do adulto.</summary>

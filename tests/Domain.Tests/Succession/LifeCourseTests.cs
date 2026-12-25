@@ -15,8 +15,8 @@ public class LifeCourseTests
         Assert.Equal(32, Life.AgeOn(1, founder));
         Assert.Equal(32, Life.AgeOn(year, founder));
         Assert.Equal(33, Life.AgeOn(1 + year, founder));
-        Assert.Equal(0, Life.AgeOn(20, birthDay: 20));
-        Assert.Equal(18, Life.AgeOn(20 + (18 * year), birthDay: 20));
+        Assert.Equal(0, Life.AgeOn(20, ageFromDay: 20));
+        Assert.Equal(18, Life.AgeOn(20 + (18 * year), ageFromDay: 20));
     }
 
     [Theory]
@@ -32,7 +32,7 @@ public class LifeCourseTests
     public void Old_age_kills_within_the_expected_years_and_not_everyone_at_once()
     {
         var ages = Enumerable.Range(1, 200)
-            .Select(id => Life.AgeOn(Life.NaturalDeathDay(id, birthDay: -90), birthDay: -90)).ToList();
+            .Select(id => Life.AgeOn(Life.NaturalDeathDay(id, ageFromDay: -90), ageFromDay: -90)).ToList();
 
         Assert.All(ages, a => Assert.InRange(a, SuccessionData.Rule.MinLifespan, SuccessionData.Rule.MaxLifespan));
         Assert.True(ages.Distinct().Count() > 8);
@@ -41,7 +41,7 @@ public class LifeCourseTests
     [Fact]
     public void The_end_is_announced_before_it_comes()
     {
-        var last = Life.NaturalDeathDay(1, birthDay: 0);
+        var last = Life.NaturalDeathDay(1, ageFromDay: 0);
 
         Assert.False(Life.IsFarewell(1, 0, last - SuccessionData.Rule.FarewellDays - 1));
         Assert.True(Life.IsFarewell(1, 0, last - SuccessionData.Rule.FarewellDays));

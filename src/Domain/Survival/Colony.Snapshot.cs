@@ -228,6 +228,7 @@ public sealed partial class Colony
         Id = p.Id,
         Name = p.Name,
         BirthDay = p.BirthDay,
+        AgeFromDay = p.AgeFromDay == p.BirthDay ? null : p.AgeFromDay,
         ParentIds = [.. p.ParentIds],
         LeaderView = p.LeaderView,
         IsFounder = p.IsFounder,
@@ -273,9 +274,9 @@ public sealed partial class Colony
 
     private Person Load(PersonSnapshot saved, Scenario? scenario)
     {
-        // Em saves antigos, a idade de hoje vira data de nascimento: ninguém envelhece de repente ao abrir a partida.
-        var birthDay = saved.BirthDay ?? Life.BirthDayFor(saved.StartAge + ((Time.Day - 1) / Rules.DaysPerYear), Time.Day);
-        var person = new Person(saved.Id, saved.Name, birthDay, saved.IsFounder, saved.Position)
+        // Antes da sucessão, só se guardava a idade no desembarque, e ela já andava com o calendário.
+        var birthDay = saved.BirthDay ?? Life.BirthDayFor(saved.StartAge, 1);
+        var person = new Person(saved.Id, saved.Name, birthDay, saved.IsFounder, saved.Position, saved.AgeFromDay)
         {
             StepTarget = saved.StepTarget,
             StepElapsed = saved.StepElapsed,

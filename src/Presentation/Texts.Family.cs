@@ -12,7 +12,7 @@ public static partial class Texts
     public static string FamilyIntro(Colony colony)
     {
         var left = colony.Rules.Succession;
-        return $"O tempo passa para todos: a cada estação, as pessoas ficam um ano mais velhas. Você tem {colony.AgeOf(colony.Founder)} anos.\n\n" +
+        return $"O tempo passa para todos: a cada ano do calendário, de {colony.Rules.DaysPerYear} dias, cada pessoa fica um ano mais velha. Você tem {colony.AgeOf(colony.Founder)} anos.\n\n" +
             "Um dia outra pessoa vai cuidar deste lugar. Se você formar uma família, pode ser um filho ou uma filha, com aptidões e " +
             "amizades próprias. Sem família, assume alguém do grupo, e a confiança recomeça baixa.\n\n" +
             $"Para casar, clique no rosto de alguém com quem você fez amizade. Um casal com barraca e comida guardada pode ter até " +

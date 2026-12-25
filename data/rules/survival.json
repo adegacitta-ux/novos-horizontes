@@ -126,8 +126,8 @@
   },
   // Família e sucessão. Idades em anos de vida; prazos em dias de jogo.
   "succession": {
-    // Cada estação de três dias soma um ano de vida; o ano do calendário continua com doze dias.
-    "startDay": 24, "daysPerYearOfLife": 3, "maxCoupleAgeGap": 15, "childFoodPercent": 50, "oldAgeGriefPercent": 40,
+    // Um ano de vida é um ano completo do calendário, daysPerYear. Mudar este número pede converter as partidas salvas (SaveFile).
+    "startDay": 24, "daysPerYearOfLife": 12, "maxCoupleAgeGap": 15, "childFoodPercent": 50, "oldAgeGriefPercent": 40,
     "playsFrom": 2, "youthFrom": 12, "adultFrom": 18, "elderFrom": 60,
     // A velhice dura até uma idade sorteada para cada pessoa. O aviso chega farewellDays antes.
     "minLifespan": 62, "maxLifespan": 74, "farewellDays": 3,

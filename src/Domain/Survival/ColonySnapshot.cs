@@ -151,6 +151,9 @@ public sealed record PersonSnapshot
     /// <summary>Nulo em saves anteriores à sucessão.</summary>
     public int? BirthDay { get; init; }
 
+    /// <summary>De onde a idade é contada, só quando não é do dia do nascimento.</summary>
+    public int? AgeFromDay { get; init; }
+
     public IReadOnlyList<int> ParentIds { get; init; } = [];
 
     public LeaderView? LeaderView { get; init; }

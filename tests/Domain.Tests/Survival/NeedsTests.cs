@@ -85,10 +85,15 @@ public class NeedsTests
     [Fact]
     public void Founder_ages_with_time()
     {
-        var colony = TestGame.Start();
+        // O fundador completa mais um ano no segundo dia.
+        var start = TestGame.Start().ToSnapshot();
+        var colony = Colony.FromSnapshot(TestGame.Rules, TestGame.Map, start with
+        {
+            People = [.. start.People.Select(p => p with { BirthDay = p.BirthDay + 1 - TestGame.Rules.Succession.DaysPerYearOfLife })],
+        }, TestGame.Scenario);
         var age = colony.AgeOf(colony.Founder);
 
-        colony.RunUntilTime(1 + colony.Rules.Succession.DaysPerYearOfLife, 0);
+        colony.RunUntilTime(2, 0);
 
         Assert.Equal(age + 1, colony.AgeOf(colony.Founder));
     }

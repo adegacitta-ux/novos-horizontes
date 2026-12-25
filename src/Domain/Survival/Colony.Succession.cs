@@ -140,7 +140,7 @@ public sealed partial class Colony
         {
             // O herdeiro morreu ou partiu: vale outro filho menor ou, sem nenhum, o regente fica.
             _heirId = _people.Where(p => p is { IsAlive: true, IsFounder: false } && KinshipOf(p) == Kinship.Child)
-                .MinBy(p => p.BirthDay)?.Id;
+                .MinBy(p => p.AgeFromDay)?.Id;
             if (_heirId is null)
             {
                 _terms[^1] = _terms[^1] with { How = SuccessionKind.GroupMemberSucceeds };

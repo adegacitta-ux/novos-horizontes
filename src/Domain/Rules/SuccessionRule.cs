@@ -17,7 +17,7 @@ public sealed record SuccessionRule
     /// <summary>Peso do luto por quem morreu de velhice, em porcentagem do luto por uma morte que podia ser evitada.</summary>
     public required int OldAgeGriefPercent { get; init; }
 
-    /// <summary>Dias de jogo que somam um ano de vida; não muda o ano do calendário.</summary>
+    /// <summary>Dias de jogo que somam um ano de vida: um ano completo do calendário.</summary>
     public required int DaysPerYearOfLife { get; init; }
 
     /// <summary>Antes disso a criança é de colo e fica em casa.</summary>

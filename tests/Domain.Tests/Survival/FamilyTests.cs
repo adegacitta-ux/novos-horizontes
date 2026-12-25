@@ -109,7 +109,7 @@ public class FamilyTests
     [Fact]
     public void A_regent_leads_until_the_child_grows_up()
     {
-        var colony = WithDyingFounder(s => WithChild(s, Rosa, "Rosa", 14));
+        var colony = WithDyingFounder(s => WithChild(s, Rosa, "Rosa", 17));
         colony.RunUntil(() => colony.PendingSuccession is not null, 12 * GameTime.MinutesPerDay);
         var regent = colony.PendingSuccession!.Candidates.Single().PersonId;
         colony.ChooseSuccessor(regent);
@@ -130,7 +130,7 @@ public class FamilyTests
     [Fact]
     public void A_regent_who_stays_leads_for_good()
     {
-        var colony = WithDyingFounder(s => WithChild(s, Rosa, "Rosa", 13));
+        var colony = WithDyingFounder(s => WithChild(s, Rosa, "Rosa", 17));
         colony.RunUntil(() => colony.PendingSuccession is not null, 12 * GameTime.MinutesPerDay);
         var regent = colony.PendingSuccession!.Candidates.Single().PersonId;
         colony.ChooseSuccessor(regent);
@@ -194,7 +194,9 @@ public class FamilyTests
         // Quarenta dias somavam três anos no calendário antigo.
         Assert.Equal([34, 35, 36, 37], colony.People.Select(p => colony.AgeOf(p)));
         Assert.Equal(Founder, colony.Terms.Single().PersonId);
-        colony.RunMinutes(3 * GameTime.MinutesPerDay);
+        colony.RunMinutes(8 * GameTime.MinutesPerDay);
+        Assert.Equal([34, 35, 36, 37], colony.People.Select(p => colony.AgeOf(p)));
+        colony.RunMinutes(GameTime.MinutesPerDay);
         Assert.Equal([35, 36, 37, 38], colony.People.Select(p => colony.AgeOf(p)));
     }
 
