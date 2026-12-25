@@ -8,6 +8,10 @@ public partial class CameraController : Camera2D
     private Rect2 _bounds;
     private bool _isDetached;
 
+    /// <summary>Aproximação pedida, e o ponto da tela, a partir do centro, que fica parado até ela chegar.</summary>
+    private float _wanted;
+    private Vector2 _anchor;
+
     /// <summary>Rapidez com que a câmera alcança o alvo; maior é mais rápido.</summary>
     [Export]
     public float FollowSpeed { get; set; } = 6f;
@@ -23,7 +27,11 @@ public partial class CameraController : Camera2D
     public float MinZoom { get; set; } = 0.4f;
 
     [Export]
-    public float MaxZoom { get; set; } = 3f;
+    public float MaxZoom { get; set; } = 4f;
+
+    /// <summary>Rapidez com que a aproximação chega ao que a roda pediu.</summary>
+    [Export]
+    public float ZoomSpeed { get; set; } = 14f;
 
     /// <summary>Centraliza a câmera e limita seu centro à área informada.</summary>
     public void Frame(Rect2 bounds)
@@ -59,12 +67,37 @@ public partial class CameraController : Camera2D
         }
     }
 
+    /// <summary>Anda um tanto, em pontos da tela, e fica ali até o fundador andar.</summary>
+    public void Pan(Vector2 pixels)
+    {
+        _isDetached = true;
+        MoveTo(Position + (pixels / Zoom.X));
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_wanted == 0f)
+        {
+            return;
+        }
+
+        var next = Mathf.Lerp(Zoom.X, _wanted, 1f - Mathf.Exp(-ZoomSpeed * (float)delta));
+        if (Mathf.Abs(next - _wanted) < _wanted * 0.002f)
+        {
+            (next, _wanted) = (_wanted, 0f);
+        }
+
+        // Mantém o mesmo ponto do mundo sob o cursor.
+        var oldZoom = Zoom.X;
+        Zoom = new Vector2(next, next);
+        MoveTo(Position + (_anchor / oldZoom) - (_anchor / next));
+    }
+
     public override void _UnhandledInput(InputEvent @event)
     {
         if (@event is InputEventMouseMotion motion && Input.IsActionPressed("camera_drag"))
         {
-            _isDetached = true;
-            MoveTo(Position - (motion.Relative / Zoom.X));
+            Pan(-motion.Relative);
         }
         else if (@event.IsActionPressed("camera_zoom_in"))
         {
@@ -78,13 +111,8 @@ public partial class CameraController : Camera2D
 
     private void ZoomBy(float factor)
     {
-        var oldZoom = Zoom.X;
-        var newZoom = Mathf.Clamp(oldZoom * factor, MinZoom, MaxZoom);
-
-        // Mantém o mesmo ponto do mundo sob o cursor.
-        var cursorFromCenter = GetViewport().GetMousePosition() - (GetViewportRect().Size / 2);
-        Zoom = new Vector2(newZoom, newZoom);
-        MoveTo(Position + (cursorFromCenter / oldZoom) - (cursorFromCenter / newZoom));
+        _wanted = Mathf.Clamp((_wanted == 0f ? Zoom.X : _wanted) * factor, MinZoom, MaxZoom);
+        _anchor = GetViewport().GetMousePosition() - (GetViewportRect().Size / 2);
     }
 
     private void MoveTo(Vector2 position) => Position = position.Clamp(_bounds.Position, _bounds.End);

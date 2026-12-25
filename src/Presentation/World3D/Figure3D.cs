@@ -414,6 +414,14 @@ public partial class Figure3D : Node3D
         return angle < 0.01f || axis.LengthSquared() < 1e-6f ? forearm : new Basis(axis.Normalized(), Mathf.Min(angle, Limit)) * forearm;
     }
 
+    /// <summary>Onde fica o que a pessoa leva, em relação à altura dela.</summary>
+    private Vector3 HoldingPlaceOf(string item) => item switch
+    {
+        "logs" => new Vector3(_pose.Lean * 0.45f, _shoulder, 0.885f - _pose.Crouch),
+        "bucket_full" or "bucket_empty" or "waterskin" => _pose.RightHand + new Vector3(0, -GripDepth / Height, -GripReach / Height),
+        _ => (((_pose.RightHand + _pose.LeftHand) / 2f) + new Vector3(0.045f, 0, -0.01f)) with { Y = 0 },
+    };
+
     private void ShowThings(string pose, string? held)
     {
         // O que se empunha gira com a mão; o que se carrega fica de pé.
@@ -431,13 +439,7 @@ public partial class Figure3D : Node3D
             return;
         }
 
-        var place = held switch
-        {
-            "logs" => new Vector3(_pose.Lean * 0.45f, _shoulder, 0.885f - _pose.Crouch),
-            "bucket_full" or "bucket_empty" or "waterskin" => _pose.RightHand + new Vector3(0, -GripDepth / Height, -GripReach / Height),
-            _ => (((_pose.RightHand + _pose.LeftHand) / 2f) + new Vector3(0.045f, 0, -0.01f)) with { Y = 0 },
-        };
-        _load.Position = InModel(place);
+        _load.Position = InModel(HoldingPlaceOf(held!));
     }
 
     private static void Put(MeshInstance3D node, ref string? shown, string? name)

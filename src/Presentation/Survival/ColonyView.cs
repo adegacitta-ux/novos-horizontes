@@ -12,7 +12,7 @@ namespace NovosHorizontes.Presentation.Survival;
 /// <summary>Desenha rochas, fontes, construções e pessoas em um único Node. Não altera o domínio.</summary>
 public partial class ColonyView : Node2D
 {
-    /// <summary>Folhas de pessoas, people_N.png, e variações da barraca.</summary>
+    /// <summary>Folhas de pessoas, people_N.webp, e variações da barraca.</summary>
     private const int PersonLooks = 14;
 
     /// <summary>Quem desembarcou primeiro recebe sempre o primeiro número.</summary>

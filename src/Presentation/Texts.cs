@@ -33,7 +33,7 @@ public static partial class Texts
         "Clique esquerdo: ir, coletar, construir, entrar na barraca\n" +
         "Clique direito: largar a construção escolhida\n" +
         "Roda do mouse: aproximar e afastar\n" +
-        "Botão do meio: arrastar a câmera\n" +
+        "Mouse na borda da tela, ou botão do meio arrastado: andar com a câmera\n" +
         "No mundo em 3D: Q, E ou o botão direito arrastado giram a câmera\n" +
         "Espaço: pausar. Teclas 1, 2 e 3: velocidade\n" +
         "F5: salvar. F9: carregar\n" +
