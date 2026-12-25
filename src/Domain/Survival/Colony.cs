@@ -37,8 +37,8 @@ public sealed partial class Colony
 
     public string ScenarioId { get; }
 
-    /// <summary>Acampamento inicial, onde o grupo guarda recursos.</summary>
-    public GridPosition Camp { get; }
+    /// <summary>Acampamento, onde o grupo guarda recursos; na praia do desembarque até o jogador escolher o lugar.</summary>
+    public GridPosition Camp { get; private set; }
 
     public GameTime Time { get; private set; }
 
@@ -106,6 +106,10 @@ public sealed partial class Colony
         colony._terms.Add(new LeadershipTerm(colony.Founder.Id, null, 1));
         colony.AddTools(scenario);
         colony.AddAnimals(scenario);
+        if (scenario.FirstMission)
+        {
+            colony.BeginMission(scenario);
+        }
 
         foreach (var need in Enum.GetValues<NeedKind>().Where(colony.IsNeedActive))
         {
@@ -175,11 +179,12 @@ public sealed partial class Colony
         IsNeedActive(need) || Time.TotalMinutes >= NoticeMinute(need) || (need == NeedKind.Food && _headStart != HeadStart.None);
 
     public bool IsAvailable(BuildingKind kind) =>
-        (Time.Day >= Rules.Buildings[kind].AvailableDay || (kind == BuildingKind.Storehouse && _headStart == HeadStart.Storehouse))
+        Mission != MissionStage.Landing
+        && (Time.Day >= Rules.Buildings[kind].AvailableDay || (kind == BuildingKind.Tent && Mission == MissionStage.Camping) || (kind == BuildingKind.Storehouse && _headStart == HeadStart.Storehouse))
         && (SpeciesOf(kind) is null || IsLivestockKnown) && (kind != BuildingKind.Market || AreTradesKnown) && (kind != BuildingKind.Workshop || AreBusinessesKnown);
 
     /// <summary>As tarefas aparecem junto com os desafios que elas ajudam a resolver.</summary>
-    public bool IsAvailable(Assignment assignment) => assignment switch
+    public bool IsAvailable(Assignment assignment) => Mission != MissionStage.Landing && assignment switch
     {
         Assignment.Food => IsNeedKnown(NeedKind.Food),
         Assignment.Wood when IsCraftingKnown => true,
@@ -207,6 +212,12 @@ public sealed partial class Colony
         foreach (var need in new[] { NeedKind.Water, NeedKind.Food }.Where(IsNeedActive))
         {
             var resource = ResourceFor(need);
+            if (StillUnloading > 0)
+            {
+                // Os pertences do barco ainda estão nas mãos do grupo.
+                continue;
+            }
+
             if (_stock[resource] == 0)
             {
                 alerts.Add(new Alert(AlertKind.OutOfStock, Need: need, Resource: resource));
@@ -297,6 +308,11 @@ public sealed partial class Colony
             return CommandResult.InvalidTarget;
         }
 
+        if (Mission == MissionStage.Landing)
+        {
+            return CommandResult.ChooseCampFirst;
+        }
+
         if (Rules.Nodes[node.Kind].RequiresTool && !HasFreeTool(Founder, node.Kind))
         {
             return CommandResult.NeedsTool;
@@ -310,13 +326,25 @@ public sealed partial class Colony
 
     public CommandResult DepositWithFounder()
     {
+        if (Founder.Cargo is { Use: CargoUse.ForSite })
+        {
+            // O material volta para a pilha de onde saiu.
+            HandBack(Founder);
+            return CommandResult.Ok;
+        }
+
         if (Founder.Cargo is not { } cargo)
         {
             return CommandResult.NothingToDo;
         }
 
+        if (Mission == MissionStage.Landing)
+        {
+            return CommandResult.ChooseCampFirst;
+        }
+
         // Quem mudou de ideia no caminho da banca entrega ao grupo.
-        Founder.Cargo = cargo with { Use = CargoUse.Group, BusinessId = null };
+        Founder.Cargo = cargo with { Use = cargo.Use == CargoUse.Belongings ? cargo.Use : CargoUse.Group, BusinessId = null };
         return GiveFounderOrder(
             new Order(OrderKind.Deposit), StorageNear(Founder.Position), p => p.DistanceTo(StorageNear(Founder.Position)) <= 1);
     }
@@ -473,7 +501,11 @@ public sealed partial class Colony
             TakeFromStock(ResourceKind.Wood, Rules.Buildings[kind].WoodCost, StockFlow.Construction);
             TakeFromStock(ResourceKind.Stone, Rules.Buildings[kind].StoneCost, StockFlow.Construction);
             _buildings.Add(new Building(
-                _nextBuildingId++, kind, cell, kind == BuildingKind.Tent ? Founder.Id : null));
+                _nextBuildingId++, kind, cell, kind == BuildingKind.Tent ? Founder.Id : null)
+            {
+                WoodToCarry = Rules.Buildings[kind].WoodCost,
+                StoneToCarry = Rules.Buildings[kind].StoneCost,
+            });
             SavingFor = SavingFor == kind ? null : SavingFor;
             if (kind == BuildingKind.Workshop)
             {
@@ -514,6 +546,11 @@ public sealed partial class Colony
             (animal.PenId, animal.Home) = (null, animal.Position);
         }
 
+        foreach (var person in _people.Where(p => p.Cargo is { Use: CargoUse.ForSite } cargo && cargo.SiteId == buildingId))
+        {
+            person.Cargo = null;
+        }
+
         _buildings.Remove(building);
         AddToStock(ResourceKind.Wood, building.Wood, StockFlow.Salvaged);
         ClearMarket(building);
@@ -546,8 +583,9 @@ public sealed partial class Colony
     private long StartMinute(NeedKind need) =>
         ((Rules.Needs[need].StartDay - 1L) * GameTime.MinutesPerDay) + (Rules.NightEndHour * 60);
 
-    /// <summary>O aviso chega ao meio-dia da véspera.</summary>
+    /// <summary>O aviso chega ao meio-dia da véspera; na primeira missão, o da comida espera o acampamento de pé.</summary>
     private long NoticeMinute(NeedKind need) =>
+        need == NeedKind.Food && Mission != MissionStage.None ? Rules.FirstMission.FoodNoticeHour * 60L :
         ((Rules.Needs[need].StartDay - 2L) * GameTime.MinutesPerDay) + (GameTime.MinutesPerDay / 2);
 
     /// <summary>Unidades que uma pessoa consome por dia.</summary>

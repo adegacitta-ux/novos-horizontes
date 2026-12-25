@@ -63,6 +63,11 @@ public partial class GameHud : Control
     private readonly Button _soundButton = CreateButton("", toggle: true);
     private readonly SoundPanel _soundPanel = new();
     private PanelContainer _soundFrame = null!;
+    private readonly Button _camp = CreateButton("Escolher o lugar do acampamento", toggle: true);
+    private readonly Button _fire = CreateButton("");
+    private readonly Label _missionTitle = new() { Text = Texts.MissionTitle };
+    private readonly VBoxContainer _mission = new();
+    private readonly Dictionary<MissionGoal, Label> _missionGoals = [];
     private readonly Button _demolish = CreateButton("Demolir", toggle: true);
     private PanelContainer _toastPanel = null!;
     private Control _dialog = null!;
@@ -80,6 +85,8 @@ public partial class GameHud : Control
     public event Action<int>? SpeedChosen;
 
     public event Action<BuildingKind>? BuildChosen;
+    public event Action? CampChosen;
+    public event Action? FireChosen;
 
     public event Action<ToolKind>? CraftChosen;
 
@@ -293,7 +300,7 @@ public partial class GameHud : Control
         }
     }
 
-    public void Refresh(Colony colony, int speed, BuildingKind? placing, bool demolishing, double delta)
+    public void Refresh(Colony colony, int speed, BuildingKind? placing, bool demolishing, bool isChoosingCamp, double delta)
     {
         _clock.Text = $"Dia {colony.Time.Day}   {colony.Time.Hour:00}:{colony.Time.Minute / 10 * 10:00}" +
             $"   {Texts.Sky(colony)}";
@@ -333,7 +340,7 @@ public partial class GameHud : Control
             (_people.GetChild(_nextRow) as PersonRow)?.Refresh(colony);
         }
 
-        RefreshBuildBar(colony, placing, demolishing);
+        RefreshBuildBar(colony, placing, demolishing, isChoosingCamp);
         RefreshReports(colony);
         RefreshGuide(Guide.Next(colony), colony, delta);
 
@@ -387,7 +394,7 @@ public partial class GameHud : Control
         }
     }
 
-    private void RefreshBuildBar(Colony colony, BuildingKind? placing, bool demolishing)
+    private void RefreshBuildBar(Colony colony, BuildingKind? placing, bool demolishing, bool isChoosingCamp)
     {
         foreach (var (kind, button) in _buildButtons)
         {
@@ -411,6 +418,12 @@ public partial class GameHud : Control
             button.SetPressedNoSignal(placing == kind);
         }
 
+        _camp.Visible = colony.Mission == MissionStage.Landing;
+        _camp.SetPressedNoSignal(isChoosingCamp);
+        _fire.Visible = !colony.IsFireBuilt && colony.Mission != MissionStage.Landing;
+        var shortOfWood = colony.IsFireLaid ? 0 : Math.Max(0, colony.Rules.FirstMission.FireWood - colony.Stock[ResourceKind.Wood]);
+        _fire.Text = $"Acender a fogueira ({Texts.Cost(colony.Rules.FirstMission.FireWood, 0)}{(shortOfWood > 0 ? $"; faltam {Texts.Cost(shortOfWood, 0)}" : "")})";
+        _fire.Disabled = shortOfWood > 0;
         _demolish.Visible = colony.Buildings.Count > 0;
         _demolish.SetPressedNoSignal(demolishing);
         _tools.Visible = colony.IsCraftingKnown;
@@ -451,7 +464,7 @@ public partial class GameHud : Control
         var buttons = _buildBar.GetChildren().OfType<Control>().Where(c => c.Visible).ToList();
         _buildBar.CustomMinimumSize = new Vector2(
             Math.Min(BuildBarWidth, buttons.Sum(b => b.GetCombinedMinimumSize().X + _buildBar.GetThemeConstant("h_separation"))), 0);
-        _buildBar.Visible = _priorities.Visible || _tools.Visible || _demolish.Visible || _buildButtons.Values.Any(b => b.Visible);
+        _buildBar.Visible = _camp.Visible || _fire.Visible || _priorities.Visible || _tools.Visible || _demolish.Visible || _buildButtons.Values.Any(b => b.Visible);
     }
 
     private void RefreshGuide(Objective? objective, Colony colony, double delta)
@@ -476,6 +489,9 @@ public partial class GameHud : Control
             button.Modulate = isNext ? new Color(glow, glow, glow) : Colors.White;
         }
 
+        _camp.Modulate = objective?.Kind == ObjectiveKind.ChooseCamp && !_camp.ButtonPressed ? new Color(glow, glow, glow) : Colors.White;
+        _fire.Modulate = objective?.Kind == ObjectiveKind.LightFire && !colony.IsFireLaid ? new Color(glow, glow, glow) : Colors.White;
+        RefreshMission(colony);
         ToolKind? nextTool = objective?.Kind switch
         {
             ObjectiveKind.CraftAxe => ToolKind.Axe,
@@ -487,6 +503,19 @@ public partial class GameHud : Control
         };
         _tools.Modulate = nextTool is not null && !_tools.ButtonPressed ? new Color(glow, glow, glow) : Colors.White;
         _toolPanel.Highlight(nextTool, new Color(glow, glow, glow));
+    }
+
+    private void RefreshMission(Colony colony)
+    {
+        IReadOnlyList<(MissionGoal Goal, int Progress, int Target)> goals = colony.Mission == MissionStage.Over ? [] : Guide.MissionGoals(colony);
+        _mission.Visible = goals.Count > 0;
+        foreach (var (goal, progress, target) in goals)
+        {
+            var label = _missionGoals[goal];
+            var isDone = progress >= target;
+            label.Text = $"{(isDone ? "✓" : "•")} {Texts.Describe(goal)}{(target > 1 && !isDone ? $": {progress} de {target}" : "")}";
+            label.Modulate = isDone ? new Color("8fae6b") : Colors.White;
+        }
     }
 
     private void RefreshReports(Colony colony)
@@ -595,6 +624,20 @@ public partial class GameHud : Control
         _howTo.CustomMinimumSize = new Vector2(230, 0);
         _guide.AddChild(_howTo);
         _guide.AddChild(new HSeparator());
+        _missionTitle.AddThemeColorOverride("font_color", new Color("d9bd78"));
+        _missionTitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _missionTitle.CustomMinimumSize = new Vector2(230, 0);
+        _mission.AddChild(_missionTitle);
+        foreach (var goal in Enum.GetValues<MissionGoal>())
+        {
+            var label = new Label();
+            label.AddThemeFontSizeOverride("font_size", 12);
+            _missionGoals[goal] = label;
+            _mission.AddChild(label);
+        }
+
+        _mission.AddChild(new HSeparator());
+        reports.AddChild(_mission);
         reports.AddChild(_guide);
         reports.AddChild(new Label { Text = "Situação" });
         reports.AddChild(_alerts);
@@ -615,6 +658,11 @@ public partial class GameHud : Control
     private void AddBottomBar()
     {
         var box = new VBoxContainer();
+        SetIcon(_camp, "camp");
+        _camp.Pressed += () => CampChosen?.Invoke();
+        _buildBar.AddChild(_camp);
+        SetIcon(_fire, "fire");
+        _fire.Pressed += () => FireChosen?.Invoke();
         foreach (var kind in Enum.GetValues<BuildingKind>())
         {
             var button = CreateButton("", toggle: true);
@@ -624,6 +672,7 @@ public partial class GameHud : Control
             _buildBar.AddChild(button);
         }
 
+        _buildBar.AddChild(_fire);
         SetIcon(_priorities, "priorities");
         _buildBar.AddChild(_priorities);
         _priorityPanel.PriorityChosen += (goal, level) => PriorityChosen?.Invoke(goal, level);

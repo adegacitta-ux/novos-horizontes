@@ -27,7 +27,8 @@ public partial class ColonyView
         {
             return cargo.Resource switch
             {
-                ResourceKind.Water => WaterVesselOf(person),
+                // A água do barco vem em barris.
+                ResourceKind.Water => cargo.Use == CargoUse.Belongings ? "barrel" : WaterVesselOf(person),
                 ResourceKind.Food => BasketOf(cargo.Source),
                 ResourceKind.Stone => "stones",
                 _ => "logs",
@@ -46,6 +47,7 @@ public partial class ColonyView
                 NodeKind.FishSpot => tool == ToolKind.FishingRod ? "rod" : "basket_empty",
                 _ => null,
             },
+            OrderKind.Build when Colony.IsPickingUp(person) => "logs",
             OrderKind.Build or OrderKind.Repair or OrderKind.Craft => "hammer",
             OrderKind.Hunt when tool == ToolKind.Spear => "spear",
             OrderKind.Tend => "basket_empty",
@@ -81,7 +83,7 @@ public partial class ColonyView
             return CounterPoseOf(person);
         }
 
-        if (isSitting || CarriedBy(person) is not { } item)
+        if (isSitting || IsWaitingOnBeach(person) || CarriedBy(person) is not { } item)
         {
             return null;
         }
@@ -90,13 +92,21 @@ public partial class ColonyView
         return person.StoringMinutes > 0 ? person.StoringMinutes == 1 ? "dip_1" : "dip_0" : $"{GripOf(item)}_stand";
     }
 
+    /// <summary>Na praia, quem espera a escolha do lugar pousa o que trouxe ao lado.</summary>
+    private bool IsWaitingOnBeach(Person person) => Arrival is null && _colony!.Mission == MissionStage.Landing && person.StepTarget is null;
+
     /// <summary>Leva à boca (1), abaixa (0) e repete.</summary>
     private int BiteOf(Person person) => Mathf.PosMod((_clock * 0.75) + (person.Id * 0.37), 1.0) < 0.55 ? 1 : 0;
 
     /// <summary>O que aparece preso à mão, ao ombro ou aos braços na pose escolhida.</summary>
     private string? HeldBy(Person person, bool isWorking, bool isStill, bool isSitting)
     {
-        if (Arrival is not null || !person.IsAlive || person.Refreshing is not null || (isStill && isSitting))
+        if (Arrival is not null)
+        {
+            return person.Cargo is null ? null : CarriedBy(person);
+        }
+
+        if (!person.IsAlive || (isStill && IsWaitingOnBeach(person)) || person.Refreshing is not null || (isStill && isSitting))
         {
             return null;
         }
@@ -144,7 +154,7 @@ public partial class ColonyView
 
         var frame = Sprites.HeldFrame(item, isBack: false);
         var ground = at + new Vector2(side * -15f, 3f);
-        if (Gap(ground, _toWorld(_colony!.Camp)) < 30f)
+        if (_colony!.Mission != MissionStage.Landing && Gap(ground, _toWorld(_colony.Camp)) < 30f)
         {
             // Do outro lado, longe do fogo.
             ground = at + new Vector2(side * 15f, 3f);

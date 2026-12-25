@@ -106,6 +106,10 @@ public sealed record GameRules
 
     public required TorchRule Torches { get; init; }
 
+    public required FirstMissionRule FirstMission { get; init; }
+
+    public required HaulingRule Hauling { get; init; }
+
     /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>
     public void Validate()
     {

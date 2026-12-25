@@ -28,6 +28,9 @@ public sealed class GameData
 
     public ScenarioArrival Arrival => _scenario.Arrival;
 
+    /// <summary>O lugar que o jogo sugere para o acampamento.</summary>
+    public GridPosition SuggestedCamp => _scenario.Camp;
+
     /// <summary>Todos os que podem aparecer, na ordem das folhas de desenho das pessoas.</summary>
     public IReadOnlyList<string> Cast =>
         [.. _scenario.People.Concat(_scenario.Castaways).Concat(_scenario.Visitors).Select(p => p.Name)];
