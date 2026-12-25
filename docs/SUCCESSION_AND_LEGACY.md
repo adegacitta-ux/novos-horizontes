@@ -1,10 +1,12 @@
 # Sucessão, gerações e legado da civilização
 
 ## Status e propósito
-Este documento define a direção futura para continuidade da partida após a morte ou saída de um governante. Não descreve um sistema completo já implementado. A sucessão simples do fundador para um herdeiro já está prevista/implementada no Marco 2B conforme o estado atual do projeto; as regras políticas amplas aqui descritas são evolução futura.
+Este documento define a direção futura para a continuidade da partida depois da morte ou da saída de um governante.
+
+O que existe hoje está em `docs/SUCCESSION.md`, que vale para o jogo atual: filho adulto escolhido pelo jogador, regente quando só há filhos menores, outro parente ou alguém do grupo. **A partida só termina quando não resta ninguém de 12 anos ou mais.** As regras políticas daqui ampliam esse sistema, sem substituí-lo de uma vez.
 
 ## Princípio central
-O fundador inicia a história, mas não é a própria civilização. A morte do fundador ou de qualquer governante não encerra a partida. O jogador continua acompanhando e influenciando a sociedade por meio das instituições, do sucessor e das decisões disponíveis ao regime vigente.
+O fundador inicia a história, mas não é a própria civilização. A morte do fundador ou de qualquer governante não encerra a partida enquanto houver quem assuma. O jogador continua acompanhando e influenciando a sociedade por meio das instituições, do sucessor e das decisões disponíveis ao regime vigente.
 
 A continuidade da partida não deve depender da existência de descendentes biológicos. Dinastias são uma possibilidade política, não a regra universal.
 
@@ -33,7 +35,7 @@ A sucessão hereditária ocorre dentro dos limites constitucionais. O novo sober
 ### República e democracia
 A chefia de governo ou Estado muda por eleição, substituição institucional ou regra constitucional. A morte do titular pode convocar sucessão interina ou eleição extraordinária, conforme a lei.
 
-O jogador continua acompanhando a civilização e passa a orientar as decisões do sucessor institucional. Não é obrigatório que o personagem jogável seja descendente do fundador.
+O jogador passa a andar com quem foi escolhido e continua orientando a civilização. Não é preciso que essa pessoa seja descendente do fundador.
 
 ### Império
 A sucessão depende da constituição imperial, da dinastia ou do arranjo político. Governadores e autoridades regionais podem reconhecer, contestar ou aproveitar uma transição disputada.
@@ -63,11 +65,9 @@ Possíveis resultados:
 Nenhum resultado deve ser sorteado sem causa. Capacidade, apoio, organização, recursos, informação e contexto determinam o que os atores conseguem fazer.
 
 ## O personagem e o jogador
-No início, o jogador controla diretamente o fundador. No estágio de sucessão simples, passa a controlar o herdeiro previsto no Marco 2B. Conforme a escala política cresce, a interação migra gradualmente do controle de um indivíduo para a orientação de instituições e políticas.
+No início, o jogador controla diretamente o fundador e, na sucessão atual, quem assume o lugar dele. Isso continua valendo em qualquer regime: o jogador sempre pode andar com quem governa, mesmo eleito, nomeado ou sem parentesco com o fundador.
 
-A morte de um personagem jogável não deve exigir que o jogador controle pessoalmente cada governante futuro. A identidade do personagem que ocupa o cargo é parte da simulação; o jogador mantém a continuidade da civilização.
-
-Se o regime permitir eleições, nomeações ou sucessores não familiares, o personagem que assume pode não ter parentesco com o fundador. O jogador não perde a partida por isso.
+Com o crescimento, as decisões passam aos poucos das ordens pessoais para leis, instituições e políticas. Andar com o governante é uma possibilidade, não uma obrigação, e a cidade funciona sem isso.
 
 ## Legado pessoal e histórico
 O legado do fundador pode ser reconhecido por fatos, não por uma pontuação arbitrária:
@@ -124,7 +124,7 @@ E. Desenvolver dinastias, legado e continuidade multigeracional.
 F. Testar transições em sociedades com vários territórios.
 
 ## Critérios de aceite futuros
-- A morte do fundador não encerra nem reinicia a partida.
+- A morte do fundador não encerra nem reinicia a partida enquanto houver alguém de 12 anos ou mais.
 - O mecanismo de sucessão consulta o regime e a lei vigentes.
 - Não há duplicação ou desaparecimento de bens, contas ou instituições.
 - O jogador mantém continuidade de controle e influência.

@@ -44,6 +44,10 @@ public partial class GameHud : Control
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
         CustomMinimumSize = new Vector2(560, 0),
     };
+    private const ulong DialogGuardMsec = 700;
+    private ulong _dialogOpenedAt;
+    private readonly PanelContainer _pausePanel = CreatePanel(0.9f);
+    private readonly Label _pauseText = new() { Text = "Jogo pausado. Aperte Espaço ou clique em Normal para continuar." };
     private readonly HBoxContainer _dialogButtons = new() { Alignment = BoxContainer.AlignmentMode.Center };
     private readonly Button _tools = CreateButton("Ferramentas", toggle: true);
     private readonly ToolPanel _toolPanel = new();
@@ -60,6 +64,9 @@ public partial class GameHud : Control
     private readonly PersonPanel _personPanel = new();
     private PanelContainer _personFrame = null!;
     private int? _personShown;
+    private readonly CirclePanel _circlePanel = new();
+    private PanelContainer _circleFrame = null!;
+    private bool _isCircleShown;
     private readonly Button _soundButton = CreateButton("", toggle: true);
     private readonly SoundPanel _soundPanel = new();
     private PanelContainer _soundFrame = null!;
@@ -198,6 +205,7 @@ public partial class GameHud : Control
         _stockFrame.Visible &= !isTitle;
         _chronicleFrame.Visible &= !isTitle;
         _personFrame.Visible &= !isTitle;
+        _circleFrame.Visible &= !isTitle;
     }
 
     /// <summary>Mostra os volumes atuais no painel e no botão de som.</summary>
@@ -218,6 +226,7 @@ public partial class GameHud : Control
         _chronicle.ButtonPressed = false;
         _chroniclePanel.Reset();
         _personShown = null;
+        _isCircleShown = false;
         _soundButton.ButtonPressed = false;
         _lastEvent = colony.Events.LastOrDefault();
         _toastLeft = 0;
@@ -234,7 +243,27 @@ public partial class GameHud : Control
             _accounts.ButtonPressed = false;
             _priorities.ButtonPressed = false;
             _chronicle.ButtonPressed = false;
+            _isCircleShown = false;
         }
+    }
+
+    /// <summary>Mostra a roda de conversa de perto, no lugar do painel que estiver aberto.</summary>
+    public void OpenCircle()
+    {
+        _tools.ButtonPressed = false;
+        _accounts.ButtonPressed = false;
+        _priorities.ButtonPressed = false;
+        _chronicle.ButtonPressed = false;
+        _personShown = null;
+        _isCircleShown = true;
+    }
+
+    /// <summary>Fecha o painel da roda; falso se ele já estava fechado.</summary>
+    public bool CloseCircle()
+    {
+        var wasShown = _isCircleShown;
+        _isCircleShown = false;
+        return wasShown;
     }
 
     /// <summary>Mostra uma pessoa de perto, mesmo que ela já esteja à mostra.</summary>
@@ -339,6 +368,10 @@ public partial class GameHud : Control
 
         _toastLeft -= delta;
         _toastPanel.Visible = _toastLeft > 0 && !IsDialogOpen;
+
+        // Parado sem querer, o jogo parece travado: o aviso fica até o tempo voltar a correr.
+        _pausePanel.Visible = speed == 0 && !IsBlocking && !colony.IsOver;
+        _pausePanel.Modulate = new Color(1, 1, 1, 0.8f + (0.2f * Mathf.Sin((float)_pulse * 3f)));
     }
 
     public void ShowCell(string text) => _cell.Text = text;
@@ -347,6 +380,19 @@ public partial class GameHud : Control
     {
         _toast.Text = text;
         _toastLeft = ToastSeconds;
+    }
+
+    /// <summary>
+    /// Espaço e Enter fecham um aviso que só pede para continuar. Uma pergunta de verdade precisa do clique, e um aviso que
+    /// acabou de abrir espera um instante, para não sumir com a tecla que o jogador já apertava.
+    /// </summary>
+    public void ContinueDialog()
+    {
+        if (Time.GetTicksMsec() - _dialogOpenedAt > DialogGuardMsec
+            && _dialogButtons.GetChildren().OfType<Button>().LastOrDefault() is { Text: "Continuar" or "Começar" } button)
+        {
+            button.EmitSignal(BaseButton.SignalName.Pressed);
+        }
     }
 
     /// <summary>Abre uma mensagem central com botões; ela fecha quando um deles é usado.</summary>
@@ -365,6 +411,7 @@ public partial class GameHud : Control
             _dialogButtons.AddChild(button);
         }
 
+        _dialogOpenedAt = Time.GetTicksMsec();
         _dialog.Visible = true;
     }
 
@@ -448,6 +495,14 @@ public partial class GameHud : Control
             _personPanel.Refresh(colony, shown);
         }
 
+        // A roda demolida leva o painel com ela.
+        _isCircleShown &= colony.IsCircleAt(colony.LeisurePosition);
+        _circleFrame.Visible = _isCircleShown;
+        if (_isCircleShown)
+        {
+            _circlePanel.Refresh(colony);
+        }
+
         var buttons = _buildBar.GetChildren().OfType<Control>().Where(c => c.Visible).ToList();
         _buildBar.CustomMinimumSize = new Vector2(
             Math.Min(BuildBarWidth, buttons.Sum(b => b.GetCombinedMinimumSize().X + _buildBar.GetThemeConstant("h_separation"))), 0);
@@ -476,6 +531,7 @@ public partial class GameHud : Control
             button.Modulate = isNext ? new Color(glow, glow, glow) : Colors.White;
         }
 
+        _priorities.Modulate = objective?.Kind == ObjectiveKind.SetPriorities && !_priorities.ButtonPressed ? new Color(glow, glow, glow) : Colors.White;
         ToolKind? nextTool = objective?.Kind switch
         {
             ObjectiveKind.CraftAxe => ToolKind.Axe,
@@ -638,7 +694,7 @@ public partial class GameHud : Control
         SetIcon(_chronicle, "chronicle");
         _buildBar.AddChild(_chronicle);
 
-        // Os cinco painéis ocupam o mesmo lugar: abrir um fecha os outros.
+        // Os painéis ocupam o mesmo lugar: abrir um fecha os outros.
         Button[] tabs = [_priorities, _accounts, _chronicle, _tools];
         foreach (var tab in tabs)
         {
@@ -650,9 +706,11 @@ public partial class GameHud : Control
                 }
 
                 _personShown = isOpen ? null : _personShown;
+                _isCircleShown &= !isOpen;
             };
         }
 
+        _circlePanel.Closed += () => _isCircleShown = false;
         _personPanel.Closed += () => _personShown = null;
         _personPanel.FollowToggled += id => FollowToggled?.Invoke(id);
         _personPanel.FindChosen += id => FindChosen?.Invoke(id);
@@ -707,9 +765,14 @@ public partial class GameHud : Control
         _personFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         _personFrame.Visible = false;
         column.AddChild(_personFrame);
+        _circleFrame = CreatePanel();
+        _circleFrame.AddChild(_circlePanel);
+        _circleFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+        _circleFrame.Visible = false;
+        column.AddChild(_circleFrame);
 
         // Quase opacos: com o texto grande, passam por cima dos painéis dos lados.
-        foreach (var frame in new[] { _toolFrame, _priorityFrame, _stockFrame, _chronicleFrame, _personFrame })
+        foreach (var frame in new[] { _toolFrame, _priorityFrame, _stockFrame, _chronicleFrame, _personFrame, _circleFrame })
         {
             ((StyleBoxFlat)frame.GetThemeStylebox("panel")).BgColor = new Color(0.075f, 0.068f, 0.058f, 0.95f);
         }
@@ -750,6 +813,14 @@ public partial class GameHud : Control
         _toastPanel.OffsetTop = 72;
         _toastPanel.MouseFilter = MouseFilterEnum.Ignore;
         _toastPanel.Visible = false;
+        _pauseText.AddThemeColorOverride("font_color", new Color("ecc873"));
+        _pausePanel.AddChild(_pauseText);
+        AddChild(_pausePanel);
+        _pausePanel.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
+        _pausePanel.GrowHorizontal = GrowDirection.Both;
+        _pausePanel.OffsetTop = 128;
+        _pausePanel.MouseFilter = MouseFilterEnum.Ignore;
+        _pausePanel.Visible = false;
     }
 
     private void SetArrivalMode(bool isArriving)

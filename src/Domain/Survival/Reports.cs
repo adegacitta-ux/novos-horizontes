@@ -299,6 +299,9 @@ public enum CommandResult
 {
     Ok,
     GameOver,
+
+    /// <summary>Restam poucos da espécie: só com a confirmação do jogador.</summary>
+    EndangersSpecies,
     NotAvailableYet,
     InvalidPlace,
 
@@ -364,4 +367,7 @@ public enum CommandResult
 
     /// <summary>Antes dos negócios vem a banca, onde eles vendem.</summary>
     NeedsMarket,
+
+    /// <summary>Todos os bancos da roda estão ocupados.</summary>
+    NoSeat,
 }

@@ -67,11 +67,8 @@ Cidades independentes, comércio internacional, rotas, contratos, diplomacia e a
 
 A cidade se expande para ilhas vizinhas e depois para o continente, conforme o GDD.
 
-## Evolução política e expansão de longo prazo
-
-A direção aprovada para a civilização é evoluir de sobrevivência e liderança pessoal para sociedades complexas, com regimes políticos flexíveis e sucessão conforme o regime vigente. O jogador poderá explorar e colonizar outras ilhas e continentes por acordos políticos, integração, alianças ou força militar. A morte do fundador não encerra a partida: a civilização e suas instituições continuam. Esta direção está detalhada em `docs/POLITICAL_SYSTEM.md`, `docs/SUCCESSION_AND_LEGACY.md` e `docs/TERRITORIAL_GOVERNANCE.md`.
-
-A implementação deverá respeitar as dependências dos marcos existentes: primeiro instituições e orçamento no Marco 5; sucessão e gerações no Marco 6; sociedades externas, diplomacia, rotas e exército no Marco 7. Regimes avançados, federações, impérios, administração de múltiplos continentes, logística militar e alta tecnologia são evoluções posteriores, não funcionalidades atuais nem compromisso de datas. Cada etapa precisa de protótipo, testes de causalidade, save/load e desempenho.
+## Governo e expansão, entre os marcos
+Instituições, orçamento e os primeiros regimes entram no Marco 5; sucessão conforme o regime, no Marco 6; outras sociedades, diplomacia, rotas e exército, no Marco 7. Federações, impérios e vários continentes vêm depois, sem data. Detalhes em `docs/POLITICAL_SYSTEM.md`, `docs/SUCCESSION_AND_LEGACY.md` e `docs/TERRITORIAL_GOVERNANCE.md`.
 
 ## Marco 8 — Alpha e produto
 Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilidade, saves robustos e preparação para distribuição. Mapas e cenários variados, e três configurações de partida: Construtor, com menos pressão; Administrador, com mais economia; e Sobrevivente, com mais escassez. Modificações da comunidade ficam para depois.

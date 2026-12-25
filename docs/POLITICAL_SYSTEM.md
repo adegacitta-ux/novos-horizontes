@@ -5,6 +5,9 @@ Este documento registra a direção aprovada para a evolução política de NOVO
 
 A partida começa com sobrevivência e liderança informal do fundador. Conforme a comunidade cresce, surgem regras, instituições, governo e formas mais complexas de representação e concentração de poder. O jogador pode conduzir a sociedade por diferentes regimes e mudar sua organização política ao longo da história.
 
+## O que já existe
+Na versão 0.21, quem lidera tem a confiança de cada morador, faz promessas e enfrenta dilemas. Quando a casa dele junta 45% das moedas, os outros se ressentem, e o jogador pode dividir. Não há governo, leis, impostos nem eleições. A troca de líder segue `docs/SUCCESSION.md`.
+
 ## Princípios
 1. O protagonista de longo prazo é a civilização; o fundador é o primeiro personagem controlado.
 2. Nenhum regime é universalmente superior: cada forma de governo cria capacidades, limitações, incentivos e riscos diferentes.
@@ -28,6 +31,12 @@ A escala exige administração pública, orçamento, serviços, regras comuns, a
 
 ### Sociedade complexa
 Com vários territórios, atividades, infraestrutura e relações externas, o governo coordena regiões, instituições, diplomacia, defesa e políticas de longo prazo.
+
+### Quem o jogador controla
+O jogador sempre pode andar com quem governa e dar ordens a essa pessoa, mesmo que ela tenha sido eleita e seja de outra família. O que muda com o tempo é o peso: no começo, quase tudo se decide pelas mãos do fundador; na cidade e depois dela, cada vez mais por leis, orçamento e políticas. Andar com o governante nunca passa a ser obrigatório para a sociedade funcionar.
+
+### O fundador ganancioso
+É a primeira porta para a mudança de regime. O ressentimento que já existe com a concentração de moedas cresce, no Marco 5, para um pedido de outra forma de governar, como um rei com limites, uma república ou um conselho. O pedido nasce de fatos que os moradores viveram: riqueza concentrada, promessas quebradas, impostos sem retorno. O jogador é avisado antes e pode dividir, negociar, reformar ou resistir, e cada caminho tem consequência.
 
 ## Famílias de regimes
 Os regimes são modelos institucionais, não classes fechadas com efeitos automáticos. Devem poder combinar características e evoluir conforme leis e instituições.

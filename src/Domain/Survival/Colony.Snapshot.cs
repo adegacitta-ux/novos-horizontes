@@ -207,6 +207,7 @@ public sealed partial class Colony
             }
         }
 
+        colony.MoveCircleOffStorehouse();
         colony.PlanSuccession();
         return colony;
     }

@@ -52,10 +52,16 @@ public enum ObjectiveKind
 
     /// <summary>Alguém cuida do que já está cheio enquanto falta madeira ou pedra.</summary>
     ChangeTask,
+
+    /// <summary>No assentamento: dizer o que vem primeiro.</summary>
+    SetPriorities,
+
+    /// <summary>No assentamento: a próxima conquista da crônica.</summary>
+    ReachMilestone,
 }
 
 /// <summary>Próximo passo sugerido, com o andamento quando ele é uma quantidade.</summary>
-public sealed record Objective(ObjectiveKind Kind, int Progress = 0, int Target = 0);
+public sealed record Objective(ObjectiveKind Kind, int Progress = 0, int Target = 0, MilestoneKind? Milestone = null);
 
 /// <summary>
 /// Ensina o jogo aos poucos: indica um passo por vez, só sobre desafios que o jogador já conhece.
@@ -165,6 +171,11 @@ public static class Guide
             return step;
         }
 
+        if (colony.IsSettlement && colony.Season != Season.Autumn)
+        {
+            return SettlementStep(colony);
+        }
+
         if (colony.Season != Season.Autumn)
         {
             return null;
@@ -174,8 +185,59 @@ public static class Guide
         var wood = colony.Stock[ResourceKind.Wood];
         return food < colony.WinterFoodTarget ? new Objective(ObjectiveKind.StoreFoodForWinter, food, colony.WinterFoodTarget)
             : wood < colony.WinterWoodTarget ? new Objective(ObjectiveKind.StoreWoodForWinter, wood, colony.WinterWoodTarget)
+            : colony.IsSettlement ? SettlementStep(colony) : null;
+    }
+
+    /// <summary>
+    /// Entre uma novidade e outra, o assentamento sempre tem um rumo: primeiro as prioridades, depois a próxima conquista
+    /// da crônica que já está ao alcance e, com todas feitas, a reserva do próximo inverno.
+    /// </summary>
+    private static Objective? SettlementStep(Colony colony)
+    {
+        if (!colony.IsMoodKnown && colony.Priorities.Values.All(p => p == PriorityLevel.Normal))
+        {
+            return new Objective(ObjectiveKind.SetPriorities);
+        }
+
+        var living = colony.People.Count(p => p.IsAlive);
+        if (colony.IsTrustKnown && !colony.HasReached(MilestoneKind.Trusted))
+        {
+            return Reach(MilestoneKind.Trusted, colony.AverageTrust, colony.Rules.Trust.TrustsFrom);
+        }
+
+        if (colony.IsAvailable(BuildingKind.PigPen) && !colony.HasReached(MilestoneKind.Herds))
+        {
+            return Reach(MilestoneKind.Herds);
+        }
+
+        if (colony.IsAvailable(BuildingKind.Torch) && !colony.HasReached(MilestoneKind.SafeNights))
+        {
+            return Reach(MilestoneKind.SafeNights, Math.Min(colony.Buildings.Count(b => b is { Kind: BuildingKind.Torch, IsComplete: true }), colony.Rules.Torches.SafeFrom), colony.Rules.Torches.SafeFrom);
+        }
+
+        if (colony.IsMoodKnown && !colony.HasReached(MilestoneKind.FirstCouple))
+        {
+            return Reach(MilestoneKind.FirstCouple);
+        }
+
+        if (colony.Time.Day >= colony.Rules.Visits.FirstDay && !colony.HasReached(MilestoneKind.FullHouse))
+        {
+            return Reach(MilestoneKind.FullHouse, living, colony.Rules.Visits.MaxPeople);
+        }
+
+        if (colony.IsTrustKnown && !colony.HasReached(MilestoneKind.WordKept))
+        {
+            return Reach(MilestoneKind.WordKept);
+        }
+
+        var (food, wood) = (colony.Stock[ResourceKind.Food], colony.Stock[ResourceKind.Wood]);
+        return food < colony.StorageCapacity * 9 / 10 ? new Objective(ObjectiveKind.StoreFoodForWinter, food, colony.StorageCapacity)
+            : wood < colony.StorageCapacity * 9 / 10 ? new Objective(ObjectiveKind.StoreWoodForWinter, wood, colony.StorageCapacity)
             : null;
     }
+
+    private static Objective Reach(MilestoneKind milestone, int progress = 0, int target = 0) =>
+        new(ObjectiveKind.ReachMilestone, progress, target, milestone);
 
     /// <summary>No primeiro dia, um balde ensina a juntar madeira e a fabricar. Depois da barraca, o conselho é outro.</summary>
     private static Objective? FirstTool(Colony colony, Building? tent)
@@ -234,7 +296,7 @@ public static class Guide
                 : ForTool(colony, ToolKind.FishingRod, ObjectiveKind.CraftRod);
         }
 
-        return fishing.All(t => t.UsesLeft == colony.Rules.Tools[t.Kind].Uses && t.HolderId is null)
+        return !colony.IsSettlement && fishing.All(t => t.UsesLeft == colony.Rules.Tools[t.Kind].Uses && t.HolderId is null)
             && colony.People.All(p => p.Assignment != Assignment.Fish)
                 ? new Objective(ObjectiveKind.GoFishing)
                 : null;
