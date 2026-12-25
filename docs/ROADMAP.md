@@ -73,5 +73,8 @@ Instituições, orçamento e os primeiros regimes entram no Marco 5; sucessão c
 ## Marco 8 — Alpha e produto
 Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilidade, saves robustos e preparação para distribuição. Mapas e cenários variados, e três configurações de partida: Construtor, com menos pressão; Administrador, com mais economia; e Sobrevivente, com mais escassez. Modificações da comunidade ficam para depois.
 
+## Autonomia dos moradores
+Atravessa os marcos, sem substituí-los. Começa por testar e tornar estável a escolha de trabalho atual; dependências curtas, cooperação, logística e aprendizado entram com os marcos correspondentes. Etapas em `docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md`.
+
 ## Critério de avanço
 Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho. O começo da partida também é avaliado pelas metas dos primeiros 45 minutos, em `docs/OPENING_EXPERIENCE.md`, seção 13.1.

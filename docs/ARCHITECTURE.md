@@ -161,5 +161,8 @@ Os mesmos modelos de pessoas são a fonte das folhas do 2D: `tools/art/render_sh
 - No 3D leve, os modelos trocam mais cedo pela versão com menos triângulos e cai menos chuva (`Stage3D.SetQuality`).
 
 
+## Evolução das decisões dos moradores
+Especificada em `docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md` e ainda não implementada. Parte do que existe em `Colony.Settlement.cs` (`WorkChoice`, `HasEnoughHands`, `HasRoomFor`) e em `LivestockTasks`, sem um segundo planejador nem estoque paralelo.
+
 ## Decisões pendentes
 Desempenho no PC de referência; formato dos dados de recursos e construções.
