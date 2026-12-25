@@ -181,7 +181,8 @@ public sealed partial class Colony
     public bool IsAvailable(BuildingKind kind) =>
         Mission != MissionStage.Landing
         && (Time.Day >= Rules.Buildings[kind].AvailableDay || (kind == BuildingKind.Tent && Mission == MissionStage.Camping) || (kind == BuildingKind.Storehouse && _headStart == HeadStart.Storehouse))
-        && (SpeciesOf(kind) is null || IsLivestockKnown) && (kind != BuildingKind.Market || AreTradesKnown) && (kind != BuildingKind.Workshop || AreBusinessesKnown);
+        && (SpeciesOf(kind) is null || IsLivestockKnown) && (kind != BuildingKind.Benches || IsMoodKnown)
+        && (kind != BuildingKind.Market || AreTradesKnown) && (kind != BuildingKind.Workshop || AreBusinessesKnown);
 
     /// <summary>As tarefas aparecem junto com os desafios que elas ajudam a resolver.</summary>
     public bool IsAvailable(Assignment assignment) => Mission != MissionStage.Landing && assignment switch
