@@ -58,7 +58,7 @@ Alguns lobos vivem sozinhos e outros em grupo, como escolheu o Ronan.
 
 ### 3.3 Mata, água e estações
 - Coleta e corte reduzem a cobertura, que volta com o tempo. Áreas degradadas sustentam menos bichos.
-- A água influencia por onde os animais andam. Os peixes seguem `docs/FISHERIES_AND_AQUATIC_ECOSYSTEM.md`.
+- A água influencia por onde os animais andam. As fontes e o uso pelas pessoas estão em `docs/FRESHWATER.md`, a praia, em `docs/SAND_AND_COASTAL_SEDIMENTS.md`, e o capim e as lavouras, em `docs/GRASSLAND_AND_AGRICULTURE.md`. Os peixes seguem `docs/FISHERIES_AND_AQUATIC_ECOSYSTEM.md`.
 - Cada espécie sente as estações do seu jeito, dentro do clima descrito na seção 11.
 - Começar por poucas medidas simples, sem um sistema complexo de solo ou de sementes.
 
@@ -79,6 +79,18 @@ Javalis não formam casais fixos: um macho pode cruzar com mais de uma fêmea. O
 - A pergunta antes da caça mostra o que se sabe: quantos restam, quais são e o que é incerto.
 - Espécie que acaba não reaparece sozinha. Só volta se houver de onde vir.
 - Idades, ninhadas e épocas só entram com fontes registradas, conforme a seção 10.
+
+### 3.6 Mata que volta sozinha, mas não no mesmo lugar
+**Hoje.** Cada árvore da ilha tem lugar fixo e até 8 de madeira. Ela recupera 1 a cada dois dias, no mesmo ponto, mesmo depois de cortada até o fim; com muda plantada, volta duas vezes mais rápido. O acordo de derrubar a mata para isso por uns dias. O corte acaba, a árvore não.
+
+**Direção.** Cortar uma árvore até o fim remove aquela árvore. Outra pode nascer, em outro ponto, se houver de onde vir e condição para crescer.
+- A semente vem de árvores adultas por perto, do vento, da água ou de animais, conforme a espécie. Nem toda muda sobrevive: sombra, seca, pisoteio e bichos contam.
+- Há muda, árvore jovem e adulta, com crescimento aos poucos. Muda não dá madeira de árvore adulta.
+- Clareira enche primeiro de capim, ervas e arbustos. Pode voltar a ser mata, com outra mistura de plantas, ou não.
+- Cada área guarda quanto foi cortada e como se recupera. Cortar sempre no mesmo lugar tira as árvores que dariam sementes e atrasa a volta. Não há prazo igual para toda a ilha.
+- O jogador vê brotos, clareiras e árvores adultas. Previsão aparece como estimativa.
+
+**Etapas:** (1) a árvore cortada até o fim deixa de voltar no mesmo ponto, e a mata nasce por área; (2) muda, jovem e adulta; (3) clima, solo e bichos; (4) taxas e alcances por espécie, só com fontes. As etapas 1 e 2 mudam quanta madeira a ilha dá, então pedem simulação de partidas longas, inclusive do inverno, antes de entrar. O plantio de mudas continua sendo a ajuda dos moradores.
 
 ## 4. Da mata à criação
 
@@ -158,123 +170,19 @@ A ilha é inventada, mas os bichos e as plantas devem se comportar como os do mu
 - O inverno continua um desafio: lenha, comida guardada e roupa de pele seguem importando mesmo em dias sem neve. Os valores do frio não mudam por causa deste documento.
 - Litoral, praias, lagos, campos e matas têm vida própria, de acordo com o relevo e a água.
 
+## 12. Aparência e vida própria dos bichos
+Pedido do Ronan em 2026-12-25, ao ver javalis e coelhos na 0.23.
 
-## 12. Ciclo de água doce, potabilidade e uso comunitário
+**Hoje.** Coelhos e javalis já andam, fogem e têm filhotes na simulação, mesmo fora da tela. Não comem, não bebem, não descansam nem procuram abrigo, e por isso nada disso deve aparecer como se acontecesse.
 
-A água é um sistema natural e compartilhado, não um item infinito que surge diretamente no estoque. Disponibilidade, acesso, qualidade e potabilidade são propriedades diferentes e devem ser representadas separadamente.
+**Aparência**
+- Corpo, proporção, postura, cor e tamanho de acordo com a espécie e a idade, e reconhecíveis de longe.
+- Andar, correr, comer, descansar, ficar alerta e fugir são movimentos próprios. Cada um só aparece quando a simulação diz que está acontecendo.
+- Diferenças entre indivíduos são bem-vindas, sem inventar espécies.
 
-### 12.1 Ciclo natural e fontes
+**Vida própria**
+- O bicho vive igual quando ninguém olha. Longe da câmera, o cálculo pode ser mais simples, com o mesmo resultado.
+- O lugar onde ele fica depende de alimento, água, abrigo, risco e gente por perto, conforme cada fator entrar na simulação.
+- Pegadas, trilhas e vegetação comida só aparecem se algo as causou.
 
-A água doce da ilha pode estar presente como:
-- precipitação, que infiltra no solo, escoa pela superfície ou abastece corpos d'água;
-- nascentes, alimentadas por água subterrânea;
-- riachos e rios, com fluxo relacionado a nascentes, precipitação, relevo e estação;
-- lagoas e lagos, com armazenamento e dinâmica próprios;
-- água subterrânea e aquíferos, acessíveis apenas com conhecimento e infraestrutura adequados.
-
-O mar é uma fonte de água salgada. Não pode ser usado como água potável sem dessalinização, tecnologia, energia e manutenção compatíveis, portanto fica fora do MVP.
-
-Fontes não devem ser criadas ou reabastecidas arbitrariamente. Chuva, infiltração, escoamento, evaporação, armazenamento e descarga devem formar um ciclo coerente, inicialmente agregado para preservar desempenho. Vazões, volumes e taxas específicos precisam de calibração e referência; não inventar precisão.
-
-### 12.2 Quatro dimensões distintas
-
-- **Disponibilidade:** água fisicamente presente na fonte ou reservatório.
-- **Acesso:** quantidade que a comunidade consegue alcançar, captar e transportar com os meios existentes.
-- **Qualidade:** condição física, química e microbiológica conhecida ou estimada da água.
-- **Potabilidade:** condição de segurança para consumo humano, estabelecida por conhecimento e tratamento adequados; aparência limpa não comprova potabilidade.
-
-A interface deve distinguir água bruta, água tratada e água cuja segurança ainda é desconhecida. Não declarar uma fonte potável apenas por ser nascente ou parecer limpa.
-
-### 12.3 Consumo e prioridades iniciais
-
-No MVP, a água atende primeiro a:
-1. beber;
-2. preparar alimentos, quando a mecânica de cozinha exigir água.
-
-O consumo deve ser individual ou calculado por necessidades reais dos moradores e contabilizado no estoque. Distância, recipientes, capacidade, tempo de coleta, transporte e acesso afetam a quantidade efetivamente disponível. A falta de água deve ter causa observável e consequências proporcionais, sem criar penalidades ocultas.
-
-### 12.4 Captação, transporte e armazenamento
-
-A progressão começa com coleta manual em fontes acessíveis e recipientes de capacidade limitada. Depois pode incluir:
-- recipientes e estoques comunitários protegidos;
-- coleta de chuva em superfícies adequadas e cisternas;
-- poços, quando geologia, conhecimento, escavação e proteção permitirem;
-- canais, tubulações, bombas e distribuição por gravidade em fases tecnológicas posteriores.
-
-Armazenamento precisa ter capacidade, perdas e risco de contaminação quando esses fatores forem simulados. Reservatórios abertos podem permitir acesso de animais e acumular matéria orgânica; recipientes protegidos reduzem alguns riscos, sem garantir potabilidade automaticamente.
-
-### 12.5 Qualidade, tratamento e contaminação
-
-A qualidade pode ser afetada por dejetos humanos e animais, carcaças, matéria orgânica, escoamento superficial, atividades próximas e armazenamento inadequado. A proximidade de uma fonte de contaminação só produz efeito se o mecanismo estiver representado no modelo.
-
-Tratamentos são distintos:
-- decantação reduz partículas sedimentáveis, mas não remove todos os contaminantes;
-- filtração apropriada pode reduzir partículas e alguns agentes, mas não garante remoção microbiológica ou química;
-- fervura adequada pode inativar muitos agentes patogênicos, mas não remove contaminantes químicos e exige combustível e tempo;
-- tratamentos avançados dependem de conhecimento, materiais, energia, operação e manutenção.
-
-Não usar um único botão genérico de “purificar” que resolva qualquer tipo de contaminação. O método precisa corresponder ao risco conhecido e às limitações do processo. A interface deve mostrar incerteza quando a comunidade não tiver meios para avaliar a água.
-
-### 12.6 Pressão ecológica e regeneração
-
-Captação tem limites. Retirada excessiva pode reduzir vazão, nível de lagoas ou água subterrânea, afetando habitats, fauna, vegetação e usos a jusante. A chuva não repõe instantaneamente qualquer volume retirado. Fontes podem variar sazonalmente e responder com atraso.
-
-A simulação deve relacionar captação à recarga e ao fluxo em escala agregada adequada. Não aplicar secagem automática a qualquer retirada pequena nem permitir extração infinita. Os efeitos precisam ser proporcionais, rastreáveis e testáveis.
-
-### 12.7 Evolução social: higiene e saneamento
-
-Higiene não é uma obrigação detalhada da primeira semana. O sistema inicial prioriza beber e cozinhar. Necessidades de higiene podem surgir nos dias seguintes, por acontecimentos e condições reais: sujeira após trabalho na lama, roupa molhada ou suja, calor, ferimentos que precisam de limpeza e reclamações de desconforto ou odor.
-
-Esses exemplos não são missões roteirizadas. A necessidade deve surgir de estados e eventos reais de pessoas, roupas, ambiente ou saúde. Um morador pode sugerir uma prática ou solução conforme sua experiência e conhecimento, mas não deve receber competência automaticamente por causa de um diálogo.
-
-A evolução pode incluir, gradualmente:
-- lavagem de mãos, utensílios e ferimentos, com água adequada ao uso;
-- lavagem de roupas e locais de limpeza;
-- banho e espaços comunitários;
-- instalações sanitárias, drenagem, coleta e tratamento de resíduos.
-
-Água para higiene compete com outros usos quando a disponibilidade é limitada, mas a prioridade de beber e preparar alimentos deve ser protegida. Água usada para limpeza não deve retornar automaticamente como potável. Saneamento deve evitar que dejetos contaminem fontes e áreas de captação. Não introduzir doença ou bônus de saúde sem mecanismo causal e implementação correspondentes.
-
-### 12.8 Conhecimento, descoberta e observabilidade
-
-Moradores podem conhecer fontes, métodos e riscos diferentes. O conhecimento deve vir de experiência, observação, ensino ou aprendizagem registrados. A comunidade pode descobrir uma nascente, notar alteração na água ou reconhecer uma fonte de contaminação; o evento e a informação precisam ter origem na simulação.
-
-Separar:
-- fato medido ou observado;
-- avaliação feita com conhecimento disponível;
-- suspeita ou relato de um morador;
-- condição desconhecida.
-
-A Crônica não deve afirmar que a água está contaminada ou segura sem evidência disponível ao personagem ou ao sistema.
-
-### 12.9 Implementação incremental
-
-**MVP de água:**
-1. fontes naturais localizadas e diferenciadas;
-2. disponibilidade variável de forma simples e coerente com chuva/estação;
-3. consumo de água para beber;
-4. coleta manual, transporte e recipientes;
-5. estoque comunitário com capacidade;
-6. distinção entre água bruta e água comprovadamente segura;
-7. sinais básicos de risco e proteção das fontes.
-
-**Etapas posteriores:**
-- água para cozinhar, quando a cozinha estiver integrada;
-- captação de chuva e cisternas;
-- conhecimento e métodos de tratamento;
-- poços e água subterrânea;
-- distribuição por canais, gravidade e bombas;
-- higiene, lavanderia, banho e saneamento;
-- monitoramento e gestão comunitária da água.
-
-### 12.10 Regras técnicas e critérios de aceite
-
-- A simulação hídrica pertence ao domínio, não à câmera nem à apresentação.
-- Mesma semente, estado e comandos devem produzir os mesmos resultados.
-- Save/load preserva fontes, estoques, qualidade conhecida, infraestrutura e histórico relevante; partidas antigas exigem migração explícita.
-- Cálculos podem ser agregados por fonte/região e atualizados em frequência compatível com desempenho.
-- 2D e 3D representam o mesmo estado hídrico.
-- Toda retirada, consumo, perda e transferência contabilizada deve ter origem e destino coerentes.
-- O jogador consegue distinguir água disponível, acessível e segura para beber.
-- Fontes não secam nem se recuperam sem causa simulada.
-- Nenhuma mecânica futura de higiene ou saúde é considerada implementada apenas por estar documentada.
+**Etapas:** (1) conferir os modelos e movimentos atuais de javalis e coelhos; (2) corrigir proporção, tamanho e movimentos essenciais; (3) comer, descansar e abrigo, com a etapa de alimento da seção 7; (4) as outras espécies.
