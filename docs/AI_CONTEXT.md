@@ -20,6 +20,7 @@ Godot 4.8 .NET e C# (.NET 10) para domínio/simulação. GDScript pode ser usado
 8. Não alterar arquivos de outro agente sem coordenar.
 9. Não fazer commit direto em main; trabalhar em branch e abrir PR.
 10. Atualizar documentação após decisões aprovadas.
+14. Seguir `docs/UI_UX.md` ao trabalhar na interface: navegação híbrida, menus não pausam o tempo e densidade adaptável. Distinguir abertura de menus das regras independentes de pausa de eventos.
 11. Capricho nos detalhes (regra do Ronan para o jogo inteiro): toda ação aparece na tela com o objeto certo, como o balde de quem busca água; nada flutua, ninguém fica sobreposto e ninguém atravessa construções. Conferir de perto, na tela, cada recurso novo.
 12. Memória, crônica e jornal só contam fatos da simulação; nada é inventado.
 13. Não criar dinheiro, empresas ou bancos antes do Marco 3. As regras aprovadas estão em docs/ECONOMY.md.
