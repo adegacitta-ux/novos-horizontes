@@ -277,9 +277,84 @@ public static class Guide
             (MissionGoal.GatherWood, tent is not null ? cost : Math.Min(cost, colony.Stock[ResourceKind.Wood]), cost),
             (MissionGoal.BuildTent, tent is { IsComplete: true } ? 1 : 0, 1),
             (MissionGoal.LightFire, colony.IsFireBuilt ? 1 : 0, 1),
-            (MissionGoal.FirstTool, colony.Events.Any(e => e.Kind == EventKind.ToolCrafted) ? 1 : 0, 1),
+            (MissionGoal.FirstTool, colony.HasMadeTool ? 1 : 0, 1),
             (MissionGoal.ShelterAll, colony.People.Count(p => p.IsAlive && colony.TentOf(p) is { IsComplete: true }), living),
         ];
+    }
+
+    /// <summary>
+    /// O que cabe ao dia de hoje na primeira semana, mais o que ficou dos dias anteriores e ainda importa. Vazio fora dela.
+    /// </summary>
+    public static IReadOnlyList<WeekTask> WeekTasks(Colony colony)
+    {
+        if (!colony.IsFirstWeek)
+        {
+            return [];
+        }
+
+        var rule = colony.Rules.FirstWeek;
+        var (day, living) = (colony.Time.Day, colony.People.Count(p => p.IsAlive));
+        var tasks = new List<WeekTask>();
+        var supplies = living * rule.SuppliesPerPerson;
+
+        // Só o dia de hoje cobra água e comida: elas voltam a faltar, e os avisos já cuidam disso.
+        if (day == 2)
+        {
+            Add(2, WeekGoal.Provisions, colony.Decisions.Any(d => d.Dilemma == DilemmaKind.Provisions) ? 1 : 0, 1);
+            Add(2, WeekGoal.Water, colony.Stock[ResourceKind.Water], supplies);
+            Add(2, WeekGoal.Food, colony.Stock[ResourceKind.Food], supplies);
+        }
+
+        Add(2, WeekGoal.Tents, colony.People.Count(p => p.IsAlive && colony.TentOf(p) is { IsComplete: true }), living);
+        Add(2, WeekGoal.FirstTool, colony.HasMadeTool ? 1 : 0, 1);
+        if (day == 3)
+        {
+            Add(3, WeekGoal.GiveTasks, colony.People.Count(p => p.IsAlive && !p.IsFounder && p.Assignment != Assignment.None), living - 1);
+        }
+
+        Add(4, WeekGoal.Storehouse, colony.Buildings.Any(b => b is { Kind: BuildingKind.Storehouse, IsComplete: true }) ? 1 : 0, 1);
+        if (day is 5 or 6)
+        {
+            var needed = colony.FirewoodPerNight * 2;
+            Add(day, WeekGoal.Firewood, colony.Stock[ResourceKind.Wood], needed);
+        }
+
+        if (day == 6)
+        {
+            Add(6, WeekGoal.KeepFire, colony.IsFireLit ? 1 : 0, 1);
+        }
+
+        if (day == 7)
+        {
+            Add(7, WeekGoal.WinterFood, colony.Stock[ResourceKind.Food], colony.WinterFoodTarget);
+        }
+
+        if (colony.NextTeller is { } teller)
+        {
+            tasks.Add(new WeekTask(WeekGoal.Story, 0, 1, teller.Id));
+        }
+
+        foreach (var person in colony.People.Where(p => p.IsAlive))
+        {
+            if (colony.WishOf(person) is { } wish)
+            {
+                var (progress, target) = colony.IsWishGranted(person) ? (1, 1) : colony.ProgressOf(wish);
+                tasks.Add(new WeekTask(WeekGoal.Wish, Math.Min(progress, target), target, person.Id));
+            }
+        }
+
+        return tasks;
+
+        void Add(int due, WeekGoal goal, int progress, int target)
+        {
+            // O que já estava feito antes do dia em que caberia não vira tarefa.
+            if (due > day || (due < day && progress >= target))
+            {
+                return;
+            }
+
+            tasks.Add(new WeekTask(goal, Math.Min(progress, target), target, IsLate: due < day));
+        }
     }
 
     /// <summary>

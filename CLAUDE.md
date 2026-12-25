@@ -14,7 +14,7 @@ Você atua como engenheiro de software e parceiro técnico. O objetivo é desenv
 - Mantenha simulação independente da renderização sempre que possível.
 - Não crie Node Godot por cidadão/recurso em grande escala sem benchmark.
 - Inclua testes para regras de domínio e persistência.
-- Execute build e testes antes de concluir.
+- Execute build e testes antes de concluir, só os que a mudança pode afetar: a regra completa está em docs/AI_CONTEXT.md, "Como testar".
 - Confira a lista "O que evitar" de docs/AI_CONTEXT.md ao planejar e ao concluir cada versão.
 - Atualize documentação quando decisões ou contratos mudarem e registre a decisão em docs/DECISIONS.md.
 
@@ -22,7 +22,7 @@ Você atua como engenheiro de software e parceiro técnico. O objetivo é desenv
 1. Diagnóstico do estado atual.
 2. Plano e arquivos que serão alterados.
 3. Implementação limitada ao escopo.
-4. Testes executados e resultados.
+4. Testes executados, testes reaproveitados de resultados anteriores, o que passou e falhou, e o que ainda falta testar.
 5. Riscos, limitações e próximos passos.
 6. Resumo para PR.
 

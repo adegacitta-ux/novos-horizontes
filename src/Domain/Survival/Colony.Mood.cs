@@ -246,9 +246,9 @@ public sealed partial class Colony
     }
 
     /// <summary>Se a pessoa está parada na roda, sem trabalho.</summary>
-    public bool IsAtLeisure(Person person) =>
-        IsSettlement && !IsNight && person is { IsAlive: true, Order: null, StepTarget: null, IsTakingBreak: false }
-        && person.Position.DistanceTo(LeisurePosition) <= LeisureRadius;
+    public bool IsAtLeisure(Person person) => IsByTheFire(person)
+        || (IsSettlement && !IsNight && person is { IsAlive: true, Order: null, StepTarget: null, IsTakingBreak: false }
+        && person.Position.DistanceTo(LeisurePosition) <= LeisureRadius);
 
     /// <summary>Quem fica perto se conhece melhor, e mais depressa no lazer. O gênio dos dois decide para que lado.</summary>
     private void UpdateAffinity()

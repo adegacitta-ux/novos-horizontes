@@ -45,7 +45,6 @@ public partial class PersonRow : VBoxContainer
         var header = new HBoxContainer();
         _mood.Name = $"Mood{person.Id}";
         _mood.Flat = true;
-        _mood.TooltipText = "Ver humor e relações";
         _mood.Pressed += () => Chosen?.Invoke(PersonId);
         header.AddChild(_mood);
         header.AddChild(_follow);
@@ -90,17 +89,18 @@ public partial class PersonRow : VBoxContainer
     {
         var person = colony.FindPerson(PersonId)!;
         _title.Text = $"{person.Name}{(person.IsFounder ? " (você)" : colony.Heir == person ? " (vai suceder)" : "")}, {Texts.Age(colony, person)}";
-        _mood.Visible = colony.IsMoodKnown && person.IsAlive;
+        _mood.Visible = (colony.IsMoodKnown || colony.IsStoryKnown(person)) && person.IsAlive;
         if (_mood.Visible)
         {
             GameHud.SetIcon(_mood, !colony.HasMood(person) ? Sprites.Icon("people") : Sprites.Icon(colony.MoodOf(person)), 18);
         }
 
+        _mood.TooltipText = colony.IsMoodKnown ? "Ver humor e relações" : "Ver a história e as aptidões";
         _follow.Visible = colony.IsFollowed(person);
         _activity.Text = Texts.Activity(colony, person);
 
         // Lugar fixo para o motivo, para o painel não pular quando ele aparece.
-        _activity.CustomMinimumSize = new Vector2(0, colony.IsSettlement && !person.IsFounder && !person.IsVisitor ? 36 : 0);
+        _activity.CustomMinimumSize = new Vector2(0, !person.IsFounder && !person.IsVisitor ? 36 : 0);
 
         // Com muita gente, as barras só aparecem para quem precisa de atenção.
         _bars.Visible = !person.IsVisitor && (person.IsFounder || colony.People.Count(p => p.IsAlive) <= CrowdedFrom

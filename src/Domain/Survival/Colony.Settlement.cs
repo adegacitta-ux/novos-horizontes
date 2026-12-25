@@ -57,7 +57,9 @@ public sealed partial class Colony
     };
 
     /// <summary>Quanto o grupo quer ter: cresce com a população, com a estação, com a prioridade e com a obra planejada.</summary>
-    public int TargetOf(Goal goal)
+    public int TargetOf(Goal goal) => TargetOf(goal, _priorities[goal]);
+
+    private int TargetOf(Goal goal, PriorityLevel level)
     {
         if (goal is Goal.Works or Goal.Animals)
         {
@@ -80,7 +82,7 @@ public sealed partial class Colony
             (Goal.Wood, Season.Winter) => Math.Max(reserve, WinterWoodTarget),
             _ => reserve,
         };
-        return Math.Min((target * Rules.Settlement.TargetPercent[_priorities[goal]] / 100) + ReservedOf(ResourceOf(goal)), StorageCapacity);
+        return Math.Min((target * Rules.Settlement.TargetPercent[level] / 100) + ReservedOf(ResourceOf(goal)), StorageCapacity);
     }
 
     /// <summary>Se o estoque está perto da meta e não há obra parada.</summary>
@@ -168,15 +170,17 @@ public sealed partial class Colony
     private int WorkIn(Person person, SkillKind skill, int power, NodeKind? source = null)
     {
         person.Practice[skill] = person.Practice.GetValueOrDefault(skill) + 1;
+        var spirit = IsWishGranted(person) ? Rules.FirstWeek.GrantedWorkPercent : 100;
         if (!IsSettlement)
         {
-            return power;
+            return Whole((long)power * spirit);
         }
 
-        var percent = (long)power * SkillPercent(person, skill) * MoodWorkPercent(person) / 100
+        return Whole((long)power * spirit / 100 * SkillPercent(person, skill) * MoodWorkPercent(person) / 100
             * PracticeTrade(person) / 100 * PolicyPercent(source) / 100 * (Trusts(person) ? Rules.Trust.TrustedWorkPercent : 100) / 100
-            * Life.WorkPercentOf(AgeOf(person)) / 100;
-        return (int)((Time.TotalMinutes * percent / 100) - ((Time.TotalMinutes - 1) * percent / 100));
+            * Life.WorkPercentOf(AgeOf(person)) / 100);
+
+        int Whole(long percent) => (int)((Time.TotalMinutes * percent / 100) - ((Time.TotalMinutes - 1) * percent / 100));
     }
 
     /// <summary>Reavalia o trabalho a cada hora, em minutos diferentes por pessoa, ou quando ela fica sem nada.</summary>
@@ -307,9 +311,11 @@ public sealed partial class Colony
         Pathfinder.Find(Map, person.Position, p => p == cell, IsTrail, IsAvoided) is not null;
 
     /// <summary>De 0, nada a fazer, a 100, estoque vazio; passa disso quando falta para o dia.</summary>
-    private int UrgencyOf(Goal goal, bool isOnIt)
+    private int UrgencyOf(Goal goal, bool isOnIt) => UrgencyOf(goal, isOnIt, _priorities[goal]);
+
+    private int UrgencyOf(Goal goal, bool isOnIt, PriorityLevel level)
     {
-        if (_priorities[goal] == PriorityLevel.Stopped)
+        if (level == PriorityLevel.Stopped)
         {
             return 0;
         }
@@ -330,7 +336,7 @@ public sealed partial class Colony
 
         // Só vale começar quando falta uma parte razoável; quem já começou vai até completar. No outono, com as
         // peles e com o que se guarda para uma obra, qualquer falta conta.
-        var (stock, target) = (ProgressOf(goal), TargetOf(goal));
+        var (stock, target) = (ProgressOf(goal), TargetOf(goal, level));
         var startsBelow = isOnIt || goal == Goal.Hides || Season == Season.Autumn || ReservedOf(ResourceOf(goal)) > 0 ? target : target * Rules.Settlement.RefillBelowPercent / 100;
         return stock >= startsBelow ? 0 : (100 * (target - stock) / target) + (IsShort(goal) ? 150 : 0);
     }

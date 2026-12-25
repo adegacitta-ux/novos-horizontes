@@ -152,6 +152,11 @@
     "sightRange": 6, "campRoom": 52, "campReach": 4, "settleHour": 15, "fireWood": 3, "fireMinutes": 40, "urgentWater": 8,
     "foodNoticeHour": 18, "outdoorsWithFire": 7, "outdoorsWithoutFire": 2
   },
+  // Primeira semana: poupar os mantimentos faz a comida durar e o corpo render menos; a refeição farta faz o contrário.
+  "firstWeek": {
+    "lastDay": 7, "provisionsDay": 2, "provisionsHour": 9, "provisionsDays": 3, "sparingHungerPercent": 60, "sparingRestPercent": 65,
+    "mealPerPerson": 1, "wellFedEffortPercent": 70, "suppliesPerPerson": 4, "storyHour": 19, "grantedWorkPercent": 110
+  },
   // O material sai do estoque nas mãos: obras pequenas em trips viagens, e as grandes com cargas cheias.
   "hauling": { "trips": 5, "groundPercent": 20 },
   "ledger": { "startDay": 17, "keepDays": 12, "averageDays": 3, "notablePercent": 20 },

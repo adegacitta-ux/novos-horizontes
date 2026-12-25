@@ -111,6 +111,8 @@ public sealed record GameRules
 
     public required FirstMissionRule FirstMission { get; init; }
 
+    public required FirstWeekRule FirstWeek { get; init; }
+
     public required HaulingRule Hauling { get; init; }
 
     /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>

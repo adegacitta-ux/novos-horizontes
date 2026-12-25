@@ -298,9 +298,7 @@ A evolução deve ocorrer em etapas, acompanhando o roadmap e validando cada pai
 Aprovado pelo Ronan em 2026-12-25 para aproveitar desde já. A interface atual fica como está e melhora aos poucos. Na ordem de prioridade:
 
 ### 15.1 Por que alguém está parado ou travado
-**Hoje**, no assentamento, o painel da pessoa diz quando ela descansa, evita um rival, espera espaço no estoque ou já cumpriu as metas. No resto dos casos, mostra só "não há mais o que fazer pelas prioridades".
-
-**Deve** dizer a causa que o sistema de tarefas confirmou:
+No jogo desde a versão 0.23, no painel do grupo, antes e depois do assentamento. A linha da pessoa diz a causa que o sistema de tarefas confirmou e, quando há solução, o que fazer:
 
 | Causa | Exemplo de texto |
 | --- | --- |

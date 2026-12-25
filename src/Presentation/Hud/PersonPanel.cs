@@ -29,6 +29,8 @@ public partial class PersonPanel : VBoxContainer
     private readonly Label _effect = new();
     private readonly VBoxContainer _causes = new();
     private readonly VBoxContainer _causesColumn;
+    private readonly VBoxContainer _pastColumn;
+    private readonly Label _past = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(250, 0) };
     private readonly VBoxContainer _bonds = new();
     private readonly Label _skills = new();
     private readonly Label _trust = new();
@@ -88,6 +90,8 @@ public partial class PersonPanel : VBoxContainer
         AddChild(new HSeparator());
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", 22);
+        _pastColumn = Column("De onde veio", Small(_past), 250);
+        columns.AddChild(_pastColumn);
         _causesColumn = Column("O que pesa no humor", _causes, 250);
         columns.AddChild(_causesColumn);
         var middle = new VBoxContainer();
@@ -141,6 +145,8 @@ public partial class PersonPanel : VBoxContainer
             : person.IsFounder ? "Quem decide o seu humor é você. As suas amizades contam."
             : colony.HasMood(person) ? Texts.Describe(mood, colony.Rules.Mood.WorkPercent[mood]) : "";
         _skills.Text = Texts.Skills(colony, person);
+        _past.Text = Texts.PastNote(colony, person);
+        _pastColumn.Visible = _past.Text != "";
 
         // No humor, peso positivo piora; na visita, atrai. As barras mostram sempre o ruim em vermelho.
         List<(string Text, int Harm)> factors = person.IsVisitor

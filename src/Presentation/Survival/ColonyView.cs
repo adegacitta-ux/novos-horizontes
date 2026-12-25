@@ -520,6 +520,9 @@ public partial class ColonyView : Node2D
         }
     }
 
+    /// <summary>Meia-lua atrás do fogo, na hora das histórias: no 2D, quem se senta sempre mostra o rosto.</summary>
+    private static readonly Vector2[] StorySpots = [new(-48, -8), new(34, -16), new(4, -36), new(-30, -20)];
+
     /// <summary>Deslocamento a partir do centro da célula em que a pessoa está.</summary>
     private Vector2 SpotOf(Person person)
     {
@@ -528,6 +531,11 @@ public partial class ColonyView : Node2D
         if (IsOnBench(person))
         {
             return BenchSpotOf(person);
+        }
+
+        if (_colony!.IsByTheFire(person))
+        {
+            return _toWorld(_colony.Camp) - _toWorld(person.Position) + StorySpots[index % StorySpots.Length];
         }
 
         if (StallOf(person) is { } stall)

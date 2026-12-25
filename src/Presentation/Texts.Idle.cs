@@ -1,0 +1,94 @@
+using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.Survival;
+
+namespace NovosHorizontes.Presentation;
+
+/// <summary>Por que alguém está parado: a causa na primeira linha e, quando há solução, o que fazer na segunda.</summary>
+public static partial class Texts
+{
+    public static string Describe(IdleCause cause, Colony colony)
+    {
+        var (why, what) = cause.Kind switch
+        {
+            IdleKind.NoTask => ("Sem tarefa", "Escolha uma ao lado do nome"),
+            IdleKind.Stopped => ($"Parado: {Name(cause.Goal!.Value)} está em Parar", $"{Waiting(cause.Work)}. Mude em Prioridades"),
+            IdleKind.NoTool => ($"Parado: falta {ToolNeeded(cause)}", "Fabrique em Ferramentas"),
+            IdleKind.ToolInUse => (cause.Count == 1
+                ? $"Parado: a única {Tool(cause)} está em uso"
+                : "Parado: todas as " + (cause.Work == Assignment.Fish ? "varas e redes" : "lanças e facas") + " em uso", "Fabrique mais em Ferramentas"),
+            IdleKind.NoMaterial => ($"Conserto parado: há {cause.Count} de {cause.Target} de madeira", "Aumente Madeira em Prioridades"),
+            IdleKind.StockFull => ("Descansando: estoque cheio", colony.IsSettlement ? "" : "Mude a tarefa ou aumente o armazém"),
+            IdleKind.NoPlaceForTent => ("Parado: não há chão para a barraca", "Abra espaço perto do acampamento"),
+            IdleKind.Unreachable => ($"Parado: não há caminho até {PlaceOf(cause.Work)}", "Demolir algo pode abrir passagem"),
+            IdleKind.NothingToBuild => ("Parado: não há obras", "Construa algo ou mude a tarefa"),
+            IdleKind.SourceEmpty => ("Parado: " + Exhausted(cause.Work), cause.Work switch
+            {
+                Assignment.Food when colony.Season == Season.Winter => "No inverno, só caça e pesca",
+                Assignment.Food or Assignment.Fish => "Volta com os dias",
+                _ => "",
+            }),
+            IdleKind.TooFewAnimals => ("Parado: só restam os últimos animais", "Espera que tenham filhotes"),
+            IdleKind.EnoughHands => ($"Tempo livre: {Others(cause)}", "Por ora, quem está lá dá conta"),
+            IdleKind.GoalsMet => ("Tempo livre: metas cumpridas", "Volta quando algo faltar"),
+            IdleKind.Deciding => ("Escolhendo o que fazer", ""),
+            _ => ("Tempo livre", "Motivo: não há mais o que fazer pelas prioridades"),
+        };
+        return what.Length == 0 ? why : $"{why}\n{what}";
+    }
+
+    private static string Tool(IdleCause cause) => cause.Tool is { } tool ? Name(tool).ToLowerInvariant() : "ferramenta";
+
+    private static string ToolNeeded(IdleCause cause) => cause.Work switch
+    {
+        Assignment.Hunt => "lança ou faca",
+        Assignment.Fish => "vara ou rede",
+        _ => Tool(cause),
+    };
+
+    private static string Waiting(Assignment work) => work switch
+    {
+        Assignment.Water => "Há água para buscar",
+        Assignment.Food => "Há frutas para colher",
+        Assignment.Fish => "Há peixe para pescar",
+        Assignment.Hunt => "Há bichos para caçar",
+        Assignment.Wood => "Há árvores para cortar",
+        Assignment.Stone => "Há pedra para quebrar",
+        Assignment.Tend => "Os bichos esperam alguém",
+        _ => "Há obra ou conserto",
+    };
+
+    private static string PlaceOf(Assignment work) => work switch
+    {
+        Assignment.Water => "a água",
+        Assignment.Food => "as frutas",
+        Assignment.Fish => "os peixes",
+        Assignment.Wood => "as árvores",
+        Assignment.Stone => "a pedra",
+        _ => "a obra",
+    };
+
+    private static string Exhausted(Assignment work) => work switch
+    {
+        Assignment.Food => "as frutas ainda não cresceram",
+        Assignment.Fish => "os peixes ainda não voltaram",
+        Assignment.Wood => "não há árvore para cortar",
+        Assignment.Stone => "a pedra acabou por ora",
+        _ => "a fonte secou",
+    };
+
+    private static string Others(IdleCause cause)
+    {
+        var (one, many) = cause.Work switch
+        {
+            Assignment.Water => ("busca água", "buscam água"),
+            Assignment.Food => ("colhe frutas", "colhem frutas"),
+            Assignment.Fish => ("pesca", "pescam"),
+            Assignment.Hunt => ("caça", "caçam"),
+            Assignment.Wood => ("corta madeira", "cortam madeira"),
+            Assignment.Stone => ("quebra pedra", "quebram pedra"),
+            Assignment.Tend => ("cuida dos bichos", "cuidam dos bichos"),
+            _ => ("cuida das obras", "cuidam das obras"),
+        };
+        return cause.Count == 1 ? $"1 pessoa já {one}" : $"{cause.Count} pessoas já {many}";
+    }
+}

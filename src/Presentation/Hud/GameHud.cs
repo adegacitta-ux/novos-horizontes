@@ -10,6 +10,9 @@ namespace NovosHorizontes.Presentation.Hud;
 public partial class GameHud : Control
 {
     private const int VisibleEvents = 4;
+
+    /// <summary>Com a lista da semana aberta, sobra menos espaço embaixo.</summary>
+    private const int WeekEvents = 2;
     private const double ToastSeconds = 9;
     private const int IconSize = 17;
     private const string ClickMeta = "avisa_clique";
@@ -75,6 +78,10 @@ public partial class GameHud : Control
     private readonly Label _missionTitle = new() { Text = Texts.MissionTitle };
     private readonly VBoxContainer _mission = new();
     private readonly Dictionary<MissionGoal, Label> _missionGoals = [];
+    private readonly Label _weekTitle = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private readonly VBoxContainer _weekTasks = new();
+    private readonly VBoxContainer _week = new();
+    private string _weekShown = "";
     private readonly Button _demolish = CreateButton("Demolir", toggle: true);
     private PanelContainer _toastPanel = null!;
     private Control _dialog = null!;
@@ -517,7 +524,8 @@ public partial class GameHud : Control
             _chroniclePanel.Refresh(colony);
         }
 
-        var shown = colony.IsMoodKnown ? colony.People.Concat(colony.Visitors).FirstOrDefault(p => p.Id == _personShown && p.IsAlive) : null;
+        var shown = colony.People.Concat(colony.Visitors)
+            .FirstOrDefault(p => p.Id == _personShown && p.IsAlive && (colony.IsMoodKnown || colony.IsStoryKnown(p)));
         _personFrame.Visible = shown is not null;
         if (shown is not null)
         {
@@ -563,6 +571,7 @@ public partial class GameHud : Control
         _camp.Modulate = objective?.Kind == ObjectiveKind.ChooseCamp && !_camp.ButtonPressed ? new Color(glow, glow, glow) : Colors.White;
         _fire.Modulate = objective?.Kind == ObjectiveKind.LightFire && !colony.IsFireLaid ? new Color(glow, glow, glow) : Colors.White;
         RefreshMission(colony);
+        RefreshWeek(colony);
         _priorities.Modulate = objective?.Kind == ObjectiveKind.SetPriorities && !_priorities.ButtonPressed ? new Color(glow, glow, glow) : Colors.White;
         ToolKind? nextTool = objective?.Kind switch
         {
@@ -590,6 +599,39 @@ public partial class GameHud : Control
         }
     }
 
+    /// <summary>Os objetivos de hoje e o que ficou de antes, com a lista refeita só quando algo muda.</summary>
+    private void RefreshWeek(Colony colony)
+    {
+        var tasks = Guide.WeekTasks(colony);
+        _week.Visible = tasks.Count > 0;
+        var shown = string.Join("\n", tasks.Select(t => Texts.Describe(t, colony)));
+        if (tasks.Count == 0 || shown == _weekShown)
+        {
+            return;
+        }
+
+        _weekShown = shown;
+        _weekTitle.Text = Texts.WeekTitle(colony.Time.Day);
+        foreach (var child in _weekTasks.GetChildren())
+        {
+            _weekTasks.RemoveChild(child);
+            child.QueueFree();
+        }
+
+        foreach (var task in tasks)
+        {
+            var label = new Label
+            {
+                Text = Texts.Describe(task, colony),
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                CustomMinimumSize = new Vector2(230, 0),
+                Modulate = task.IsDone ? new Color("8fae6b") : task.IsLate ? new Color("cfae6c") : Colors.White,
+            };
+            label.AddThemeFontSizeOverride("font_size", 12);
+            _weekTasks.AddChild(label);
+        }
+    }
+
     private void RefreshReports(Colony colony)
     {
         var alerts = colony.GetAlerts();
@@ -607,7 +649,7 @@ public partial class GameHud : Control
 
             // Fatos repetidos no mesmo dia contam uma vez, para não esconder as novidades.
             .Distinct()
-            .Take(VisibleEvents)
+            .Take(_week.Visible ? WeekEvents : VisibleEvents)
 
             // O que envolve quem o jogador acompanha aparece em destaque.
             .Select(e => e.IsFollowed ? $"[color=#ecc873]{e.Text}[/color]" : e.Text));
@@ -710,6 +752,12 @@ public partial class GameHud : Control
 
         _mission.AddChild(new HSeparator());
         reports.AddChild(_mission);
+        _weekTitle.AddThemeColorOverride("font_color", new Color("d9bd78"));
+        _weekTitle.CustomMinimumSize = new Vector2(230, 0);
+        _week.AddChild(_weekTitle);
+        _week.AddChild(_weekTasks);
+        _week.AddChild(new HSeparator());
+        reports.AddChild(_week);
         reports.AddChild(_guide);
         reports.AddChild(new Label { Text = "Situação" });
         reports.AddChild(_alerts);

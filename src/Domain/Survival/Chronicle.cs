@@ -50,6 +50,12 @@ public enum ChronicleKind
     BusinessOpened,
     BusinessInherited,
     BusinessClosed,
+
+    /// <summary>Alguém contou de onde veio, junto do fogo.</summary>
+    StoryTold,
+
+    /// <summary>O que a pessoa contou querer passou a existir.</summary>
+    WishGranted,
 }
 
 /// <summary>
