@@ -176,7 +176,7 @@ public sealed partial class Colony
 
     public bool IsAvailable(BuildingKind kind) =>
         (Time.Day >= Rules.Buildings[kind].AvailableDay || (kind == BuildingKind.Storehouse && _headStart == HeadStart.Storehouse))
-        && (SpeciesOf(kind) is null || IsLivestockKnown) && (kind != BuildingKind.Market || AreTradesKnown);
+        && (SpeciesOf(kind) is null || IsLivestockKnown) && (kind != BuildingKind.Market || AreTradesKnown) && (kind != BuildingKind.Workshop || AreBusinessesKnown);
 
     /// <summary>As tarefas aparecem junto com os desafios que elas ajudam a resolver.</summary>
     public bool IsAvailable(Assignment assignment) => assignment switch
@@ -230,6 +230,11 @@ public sealed partial class Colony
         if (IsFamilyKnown && !IsRegency && Heir is null && StageOf(Founder) == LifeStage.Elder && living.Exists(p => CanNameHeir(p.Id) == CommandResult.Ok))
         {
             alerts.Add(new Alert(AlertKind.NoHeirNamed, Founder.Id));
+        }
+
+        if (IsLeaderHoarding)
+        {
+            alerts.Add(new Alert(AlertKind.LeaderHoards, Amount: LeaderSharePercent));
         }
 
         var missing = living.Count(p => TentOf(p) is not { IsComplete: true });
@@ -311,7 +316,7 @@ public sealed partial class Colony
         }
 
         // Quem mudou de ideia no caminho da banca entrega ao grupo.
-        Founder.Cargo = cargo with { Use = CargoUse.Group };
+        Founder.Cargo = cargo with { Use = CargoUse.Group, BusinessId = null };
         return GiveFounderOrder(
             new Order(OrderKind.Deposit), StorageNear(Founder.Position), p => p.DistanceTo(StorageNear(Founder.Position)) <= 1);
     }
@@ -346,6 +351,11 @@ public sealed partial class Colony
         if (building.Kind == BuildingKind.Market)
         {
             return UseMarketWithFounder(building);
+        }
+
+        if (building.Kind == BuildingKind.Workshop)
+        {
+            return UseWorkshopWithFounder(building);
         }
 
         if (building.Kind != BuildingKind.Tent)
@@ -411,6 +421,18 @@ public sealed partial class Colony
             return CommandResult.AlreadyBuilt;
         }
 
+        if (kind == BuildingKind.Workshop && PurseOf(Founder) < Rules.Businesses.OpenCoins)
+        {
+            return CommandResult.NotEnoughCoins;
+        }
+
+        return CheckGround(kind, cell) is not CommandResult.Ok and var problem
+            ? problem : CheckMaterials(Rules.Buildings[kind].WoodCost, Rules.Buildings[kind].StoneCost, 0);
+    }
+
+    /// <summary>Se o terreno e o que está em volta deixam a construção ficar ali.</summary>
+    private CommandResult CheckGround(BuildingKind kind, GridPosition cell)
+    {
         var size = Rules.Buildings[kind].Size;
         var ground = Enumerable.Range(0, size * size).Select(i => new GridPosition(cell.X + (i % size), cell.Y + (i / size)));
         if (!ground.All(IsFree) || Pathfinder.Find(Map, Camp, p => p == cell) is null)
@@ -434,12 +456,13 @@ public sealed partial class Colony
             return CommandResult.NeedsCounter;
         }
 
-        return CheckMaterials(Rules.Buildings[kind].WoodCost, Rules.Buildings[kind].StoneCost, 0);
+        return kind == BuildingKind.Workshop && !YardOf(cell).All(IsFree) ? CommandResult.NeedsYard : CommandResult.Ok;
     }
 
     /// <summary>Se já existe tudo o que dá para ter desta construção; a barraca é a de quem lidera.</summary>
     public bool HasReachedLimit(BuildingKind kind) =>
-        kind == BuildingKind.Tent ? TentOf(Founder) is not null : _buildings.Count(b => b.Kind == kind) >= LimitOf(kind);
+        kind == BuildingKind.Tent ? TentOf(Founder) is not null
+        : kind == BuildingKind.Workshop ? FounderBusiness is not null : _buildings.Count(b => b.Kind == kind) >= LimitOf(kind);
 
     /// <summary>Paga o custo e abre a obra. Barracas marcadas pelo jogador são do fundador.</summary>
     public CommandResult Place(BuildingKind kind, GridPosition cell)
@@ -452,6 +475,10 @@ public sealed partial class Colony
             _buildings.Add(new Building(
                 _nextBuildingId++, kind, cell, kind == BuildingKind.Tent ? Founder.Id : null));
             SavingFor = SavingFor == kind ? null : SavingFor;
+            if (kind == BuildingKind.Workshop)
+            {
+                StartBusiness(Founder, GoodMostWanted(), _buildings[^1]);
+            }
         }
 
         return result;
@@ -468,6 +495,16 @@ public sealed partial class Colony
         if (_buildings.Find(b => b.Id == buildingId) is not { } building)
         {
             return CommandResult.InvalidTarget;
+        }
+
+        if (BusinessIn(building) is { } business)
+        {
+            if (!IsFoundersOwn(business))
+            {
+                return CommandResult.NotYours;
+            }
+
+            Close(business, BusinessEnd.Dismantled);
         }
 
         var rule = Rules.Buildings[building.Kind];
@@ -496,7 +533,8 @@ public sealed partial class Colony
         && Map.GetTerrain(cell) is TerrainType.Grass or TerrainType.Sand
         && cell != Camp && NodeAt(cell) is null && BuildingAt(cell) is null
         && !_buildings.Exists(b => (Rules.Buildings[b.Kind].Size > 1 && GateOf(b) == cell)
-            || (b.Kind == BuildingKind.Market && CounterAt(b.Position) == cell));
+            || (b.Kind == BuildingKind.Market && CounterAt(b.Position) == cell)
+            || (b.Kind == BuildingKind.Workshop && IsYardOf(b.Position, cell)));
 
     private static ResourceKind ResourceFor(NeedKind need) => need switch
     {

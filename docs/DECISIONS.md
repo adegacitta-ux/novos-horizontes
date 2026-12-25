@@ -6,6 +6,11 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-25 | Os negócios entram no dia 36, com oficina, contratação, pagamento por carga e herança. Abre quem já tem boa prática no ofício, e não só mestre, como a proposta dizia | Quarta etapa do Marco 3. Exigir mestre atrasaria a novidade sem ganho para quem joga. Escolha do Claude; o Ronan pode mudar |
+| 2026-12-25 | O negócio não define o próprio preço: vende pelo preço da banca e ajusta o pagamento e a equipe. A proposta dizia que ele ajustaria o preço | Um só preço por mercadoria é mais fácil de entender com dois ou três negócios. Preço próprio volta quando houver lojas |
+| 2026-12-25 | O pagamento é por carga entregue, e uma casa já confortável passa quase todo o ganho a quem trabalha | Em simulação, uma única casa juntava quase todas as moedas, e as trocas paravam |
+| 2026-12-25 | Quando a casa de quem lidera junta 45% das moedas, os outros se ressentem, e o jogador pode dividir. É o primeiro passo da ganância do fundador | Direção do Ronan: um fundador ganancioso demais leva a população a pedir outra forma de governar, o que fica para o Marco 5 |
+| 2026-12-25 | As vacas pelo comércio saem da etapa dos negócios e ganham versão própria | Pedem bicho, cercado e arte nos dois mundos; juntas, deixariam a versão grande demais |
 | 2026-12-25 | As moedas entram no dia 31, com a banca: divididas uma vez por cabeça, com uma parte para a caixa comum. Nenhuma operação cria ou some com moedas, e a partida salva é recusada se a soma não fecha | Terceira etapa do Marco 3, que o Ronan mandou avançar. Atende à regra já decidida de que o dinheiro não aparece nem some por engano |
 | 2026-12-25 | O dinheiro complementa o estoque comum em vez de substituí-lo: ninguém passa fome por falta de moedas. A casa é a pessoa ou o casal com os filhos menores, e só vende quando o grupo está abastecido | Escolha do Claude, para a economia entrar aos poucos. Números em `data/rules/survival.json`; o Ronan pode mudar |
 | 2026-12-25 | O chão diante do balcão fica livre: nada se constrói ali, nem um armazém que empilharia mercadoria nele | Quem compra e quem vende precisa aparecer diante da banca, sem ninguém sobreposto |

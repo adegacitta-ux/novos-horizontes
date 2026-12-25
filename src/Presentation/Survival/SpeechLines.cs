@@ -83,6 +83,14 @@ public static class SpeechLines
                 : ["É disso que eu vivo agora.", "Cada dia sai melhor."];
         }
 
+        // No cepo da oficina, o assunto é o serviço.
+        if (colony.IsPreparing(person))
+        {
+            return colony.JobOf(person) is { } job && job.Employees.Any(e => e.PersonId == person.Id)
+                ? ["Mais essa e hoje rendeu.", "Bem feito vende primeiro.", "No fim do dia a gente acerta."]
+                : ["Capricha que o nome é nosso.", "Bem feito vende primeiro."];
+        }
+
         // Diante do balcão, conversa de quem compra e de quem vende.
         if (person.StepTarget is null && person.Cargo?.Use == CargoUse.ForSale && person.StoringMinutes > 0)
         {

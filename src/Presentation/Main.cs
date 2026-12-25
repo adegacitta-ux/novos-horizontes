@@ -114,6 +114,9 @@ public partial class Main : Node
         _hud.DemolishChosen += () => SelectTool(null, !_demolishing);
         _hud.PriorityChosen += (goal, level) => Report(_colony.SetPriority(goal, level));
         _hud.AssignmentChosen += (id, assignment) => Report(_colony.Assign(id, assignment));
+        _hud.WageChosen += wage => Report(_colony.SetWage(wage));
+        _hud.GoodChosen += good => Report(_colony.SetGood(good));
+        _hud.SharingChosen += fromChest => Report(_colony.ShareWithAll(fromChest));
         _hud.SavingChosen += kind => Report(_colony.SaveFor(kind));
         _hud.FeastChosen += () => Report(_colony.HoldFeast());
         _hud.FollowToggled += id => Report(_colony.ToggleFollow(id));
@@ -529,7 +532,7 @@ public partial class Main : Node
                 break;
             }
 
-            if (PresentFamily(lastEvent) || PresentTrades(lastEvent) || PresentLedger(lastEvent) || PresentMarket(lastEvent))
+            if (PresentFamily(lastEvent) || PresentTrades(lastEvent) || PresentLedger(lastEvent) || PresentMarket(lastEvent) || PresentBusinesses(lastEvent))
             {
                 break;
             }
@@ -761,6 +764,17 @@ public partial class Main : Node
         }
 
         Present(Texts.MarketIntro(_colony, opened.Amount), "Ver as moedas", _hud.OpenCoins);
+        return true;
+    }
+
+    private bool PresentBusinesses(GameEvent? lastEvent)
+    {
+        if (!_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).Any(e => e.Kind == EventKind.BusinessesLearned))
+        {
+            return false;
+        }
+
+        Present(Texts.BusinessIntro(_colony), "Ver os negócios", _hud.OpenBusinesses);
         return true;
     }
 

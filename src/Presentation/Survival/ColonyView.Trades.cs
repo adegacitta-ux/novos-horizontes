@@ -38,11 +38,11 @@ public partial class ColonyView
         if (TradeAt(tent) is { } goal)
         {
             // Logo depois da própria barraca, para quem passa na frente cobrir a placa.
-            items.Add((at.Y + 0.5f, () => DrawTradeSign(at + SignHook, goal)));
+            items.Add((at.Y + 0.5f, () => DrawSign(at + SignHook, TradeIcon(goal))));
         }
     }
 
-    private void DrawTradeSign(Vector2 hook, Goal goal)
+    private void DrawSign(Vector2 hook, string icon)
     {
         var board = new Rect2(hook + new Vector2(-SignSize.X / 2, SignCord), SignSize);
         DrawLine(hook, board.Position + new Vector2(2, 0), CordColor, 0.8f);
@@ -50,6 +50,6 @@ public partial class ColonyView
         DrawRect(board, BoardColor);
         DrawLine(board.Position + new Vector2(0, SignSize.Y / 2), board.Position + new Vector2(SignSize.X, SignSize.Y / 2), new Color(BoardEdge, 0.4f), 0.8f);
         DrawRect(board, BoardEdge, false, 0.9f);
-        DrawSprite($"icon_{TradeIcon(goal)}", board.GetCenter(), 0.38f, PaintColor);
+        DrawSprite($"icon_{icon}", board.GetCenter(), 0.38f, PaintColor);
     }
 }

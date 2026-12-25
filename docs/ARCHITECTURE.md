@@ -90,11 +90,13 @@ Crises precisam de causa reproduzível. Cada marco testa um cenário de pressão
 
 **O que existe (0.15).** `Chronicle.cs` define `ChronicleEntry` (id, tipo, minuto, pessoas, lugar e detalhes) e `Memory`. `Colony.Chronicle.cs` registra os fatos e calcula na hora as memórias de cada um (`MemoriesOf`), sem guardar cópias; o peso depende de quem participou e do tempo. `Colony.Promises.cs` cuida de confiança, pedidos, promessas e festas, e `Colony.Community.cs`, do roubo, da mata, do ritmo de trabalho e das tochas. Os textos nascem em `Texts.Describe(ChronicleEntry)`, na apresentação. Partidas da 0.14 abrem com uma crônica refeita a partir do que estava salvo. O jornal ainda não existe.
 
+**Negócios (0.21).** `Business` é uma entidade própria, com id, dono, oficina, caixa, quem trabalha nela e as contas dos últimos dias; fechado, continua salvo, porque a crônica e as memórias o citam. `Colony.Business.cs` cuida da abertura, da contratação, do preparo, do acerto das 18h e da herança. `Order.BusinessId`, `Cargo.BusinessId` e `MarketLot.BusinessId` ligam o trabalho, a carga e a mercadoria ao negócio. O caixa entra na soma conferida de `CoinsIssued`. `StateOf` diz por que um negócio está parado, para a tela não adivinhar.
+
 **Moedas e banca (0.20).** `Colony.Market.cs` guarda as mercadorias à venda (`MarketLot`, com o dono), os preços e o movimento por dia. A casa (`House`) não é salva: sai das relações, com o par e os filhos menores, e soma as moedas de cada um (`Person.Coins`). A madeira da casa fica na barraca (`Building.Wood`). `Cargo.Use` diz de quem é a carga: do grupo, para vender, para casa ou comprada pela caixa comum; só a do grupo e a da caixa entram no estoque. `CoinsIssued` é a soma de todas as moedas que existem, conferida pelos testes a cada minuto e ao abrir uma partida. O que aparece no balcão sai de `ColonyView.GoodsOnSale`, que os dois mundos usam.
 
 **Contas do estoque (0.19).** Nada mexe em `_stock` diretamente: `AddToStock` e `TakeFromStock`, em `Colony.Ledger.cs`, pedem o motivo (`StockFlow`) e anotam por dia, recurso e motivo. Um teste confere a cada hora que as anotações explicam toda mudança no estoque. Só os últimos `keepDays` dias ficam guardados. O save guarda o nome do motivo, e não o número; um motivo novo entra no grupo dele, das entradas ou das saídas. O material guardado para uma obra (`SavingFor`) soma na meta de madeira e pedra e trava só os gastos por gosto.
 
-**Ofícios (0.18).** `Colony.Trades.cs` soma a falta de cada meta por hora e, uma vez por dia, deixa uma casa se dedicar a ela. O ofício é um dado da pessoa (`Trade`) e só pesa na escolha de trabalho, no humor e no rendimento; a empresa ainda não é uma entidade.
+**Ofícios (0.18).** `Colony.Trades.cs` soma a falta de cada meta por hora e, uma vez por dia, deixa uma casa se dedicar a ela. O ofício é um dado da pessoa (`Trade`) e só pesa na escolha de trabalho, no humor e no rendimento.
 
 **Tempo livre (0.16).** `Colony.Pastimes.cs` escolhe um passatempo só depois que não há trabalho, nunca com gente dormindo, em festa ou de folga, e a pessoa o larga quando uma meta precisa dela. Uma lição ou um passeio em dupla são duas ordens que apontam uma para a outra (`Order.TargetId`), e `CompanionOf` devolve o par. O conforto fica em `Building.Comfort`, o calçamento em `TrailCell.IsPaved` e a muda em `ResourceNode.IsPlanted`; partidas antigas abrem sem nenhum deles. Os números estão em `pastimes`, em `data/rules/survival.json`. Na apresentação, `ColonyView.Pastimes.cs` escolhe lugar, gesto e objeto, e o calçamento é pintado pelo shader do chão.
 
@@ -141,6 +143,7 @@ Fica em `src/Presentation/World3D` e só é montado quando o jogador o liga.
 
 - `Stage3D` junta as partes e é o que `Main` conhece; `OrbitCamera` gira em volta de quem se acompanha.
 - `Ground3D` cria o relevo a partir do mapa e converte entre o plano do 2D, em pixels, e o espaço, em metros (célula de 1,75 m).
+- Em `worn.gdshader`, a aspereza abaixo de 0,06 marca a peça que fica debaixo de um telhado e não recebe neve; `things.py` a grava em peças com `sheltered`.
 - `Island3D` desenha chão, mar e capim; `Sky3D`, sol, lua e névoa; `Rain3D`, chuva e neve em volta do que a câmera olha; `Gulls3D`, as gaivotas.
 - `Colony3D` escolhe a forma de cada coisa da partida; `Figure3D` e `PoseBook` movem as pessoas; `Signs3D` desenha barras e avisos.
 - `ColonyView.Figures.cs` entrega lugar, direção, postura e objeto de cada pessoa aos dois mundos. Um gesto novo entra em `tools/art/render_people.py` e vale para ambos.

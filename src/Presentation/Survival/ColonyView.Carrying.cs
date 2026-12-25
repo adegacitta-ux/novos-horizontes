@@ -157,7 +157,8 @@ public partial class ColonyView
     }
 
     /// <summary>O que está no chão ao lado de quem trabalha ou descansa; nulo se não há nada.</summary>
-    private string? RestingItemOf(Person person, bool isWorking) => isWorking && person.Cargo is null
+    private string? RestingItemOf(Person person, bool isWorking) => WorkshopOf(person) is not null ? null
+        : isWorking && person.Cargo is null
             ? IsAt(person, PastimeKind.Pave) ? "stones"
                 : GatheredBy(person) is NodeKind.BerryBush or NodeKind.FishSpot || IsAt(person, PastimeKind.Plant) ? "basket_empty" : null
         : isWorking || person.Cargo is not null || person.Order is not null ? CarriedBy(person) : null;

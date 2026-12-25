@@ -196,6 +196,7 @@ public partial class Colony3D : Node3D
                 BuildingKind.Torch => 2.4f,
                 BuildingKind.Tent => 1.6f,
                 BuildingKind.Market => 2.8f,
+                BuildingKind.Workshop => 3f,
                 _ => 0.8f,
             });
         }
@@ -436,6 +437,7 @@ public partial class Colony3D : Node3D
                 BuildingKind.Workbench => ("workbench", 2, 1.6f),
                 BuildingKind.Benches => ("benches", 2, 1.4f),
                 BuildingKind.Market => ("market", 2, 3.6f),
+                BuildingKind.Workshop => ("workshop", 3, 3.8f),
                 BuildingKind.Torch => ("torch", 1, 3.2f),
                 _ => ("storehouse", 6, 4.1f),
             };
@@ -462,6 +464,9 @@ public partial class Colony3D : Node3D
                     break;
                 case BuildingKind.Market:
                     PutGoodsOnSale(at);
+                    break;
+                case BuildingKind.Workshop:
+                    PutWorkshop(building, at);
                     break;
                 case BuildingKind.Benches:
                     PutBenches(building.Position, at);
@@ -532,6 +537,35 @@ public partial class Colony3D : Node3D
         {
             _props.Put(name, PropBatch.Standing(
                 at + new Vector3(place.X * Wide, place.Z * (isOnCounter ? High : Ground3D.Cell), -place.Y * Wide), place.Y * 3f, isOnCounter ? 0.66f : 0.8f));
+        }
+    }
+
+    /// <summary>A placa, o que já está pronto e os cepos de quem trabalha, cada um com o que está sendo feito em cima.</summary>
+    private void PutWorkshop(Building workshop, Vector3 at)
+    {
+        const float Wide = 1.12f * Ground3D.Cell;
+        const float High = 1.55f * Ground3D.Cell;
+        if (_view.GoodMadeAt(workshop) is not { } good)
+        {
+            return;
+        }
+
+        var hook = at + new Vector3(ColonyView.WorkshopHook.X * Wide, (ColonyView.WorkshopHook.Z * High) - 0.2f, -ColonyView.WorkshopHook.Y * Wide);
+        _props.Put("trade_sign", PropBatch.Standing(hook, 0f));
+        _air.Put($"{PaintedSign}{ColonyView.GoodIcon(good)}", PropBatch.Standing(hook + new Vector3(0.02f, 0, 0), Mathf.Pi / 2f));
+        foreach (var (name, place) in _view.WaresIn(workshop))
+        {
+            _props.Put(name, PropBatch.Standing(at + new Vector3(place.X * Wide, place.Z * (name == "logs" ? Ground3D.Cell : High), -place.Y * Wide), place.Y * 3f, 0.72f));
+        }
+
+        foreach (var (cell, place, item) in _view.WorkblocksAt(workshop))
+        {
+            var block = _ground.At(cell) + new Vector3(place.X * Ground3D.Cell, 0, -place.Y * Ground3D.Cell);
+            _props.Put("workblock", PropBatch.Standing(block, cell.X + cell.Y));
+            if (item is not null)
+            {
+                _props.Put(item, PropBatch.Standing(block + new Vector3(0, ColonyView.WorkblockHeight * 1.25f * Ground3D.Cell, 0), 0.5f, item == "logs" ? 0.42f : 0.6f));
+            }
         }
     }
 

@@ -349,6 +349,11 @@ public partial class ColonyView : Node2D
                 AddGoodsOnSale(at, items);
             }
 
+            if (building is { Kind: BuildingKind.Workshop, IsComplete: true })
+            {
+                AddWorkshop(building, at, items);
+            }
+
             if (building is { Kind: BuildingKind.Benches, IsComplete: true })
             {
                 AddBenches(building.Position, items);
@@ -471,7 +476,7 @@ public partial class ColonyView : Node2D
             var frame = WorkFrameOf(person);
             var isNew = _lastWorkFrame.TryGetValue(person.Id, out var last) && last != frame;
             _lastWorkFrame[person.Id] = frame;
-            var isTending = person.Order!.Kind is OrderKind.Tend or OrderKind.Capture;
+            var isTending = person.Order!.Kind is OrderKind.Tend or OrderKind.Capture || WorkshopOf(person) is not null && person.Cargo?.Resource == ResourceKind.Food;
             if (isNew && (isTending ? frame == ReachFrame ? "rustle" : null : SoundOf(frame, _colony.NodeAt(target)?.Kind)) is { } sound)
             {
                 Sounded?.Invoke(sound, PositionOf(person));
@@ -524,6 +529,11 @@ public partial class ColonyView : Node2D
             return CounterSpotOf(person, stall);
         }
 
+        if (WorkshopOf(person) is { } workshop)
+        {
+            return WorkblockSpotOf(person, workshop);
+        }
+
         if (PlaceOfWork(person) is not { } target)
         {
             if (_colony!.BuildingAt(person.Position) is { Kind: BuildingKind.Storehouse, IsComplete: true })
@@ -573,7 +583,7 @@ public partial class ColonyView : Node2D
 
     /// <summary>A obra ou a fonte em que a pessoa já está trabalhando; nulo se ela anda ou descansa.</summary>
     private GridPosition? WorkTargetOf(Person person) =>
-        person.IsTakingBreak || person.Refreshing is not null || person.StoringMinutes > 0 || _shuffles.ContainsKey(person.Id)
+        person.IsTakingBreak || person.Refreshing is not null || (person.StoringMinutes > 0 && WorkshopOf(person) is null) || _shuffles.ContainsKey(person.Id)
             ? null
             : PlaceOfWork(person);
 
@@ -584,6 +594,11 @@ public partial class ColonyView : Node2D
             || person.Order is not { } order)
         {
             return null;
+        }
+
+        if (WorkshopOf(person) is { } workshop)
+        {
+            return workshop.Position;
         }
 
         var target = order.Kind switch
@@ -1062,6 +1077,7 @@ public partial class ColonyView : Node2D
             BuildingKind.Workbench => ("workbench_work", 2, 48f),
             BuildingKind.Benches => ("benches_work", 2, 42f),
             BuildingKind.Market => ("market_work", 2, 62f),
+            BuildingKind.Workshop => ("workshop_work", 3, 70f),
             _ => ("storehouse_work", 6, 98f),
         };
         DrawSprite($"{name}_{Math.Min((int)(progress * stages), stages - 1)}", at);
@@ -1194,6 +1210,13 @@ public partial class ColonyView : Node2D
         if (person.Order!.Kind == OrderKind.Pastime)
         {
             return PastimeFrameOf(person);
+        }
+
+        if (WorkshopOf(person) is not null)
+        {
+            // Lenha se racha com o machado da oficina; a comida se limpa e se separa com as mãos.
+            return person.Cargo?.Resource == ResourceKind.Wood ? StrokeOf(person) < 0.55f ? AxeFrame : AxeFrame + 1
+                : StrokeOf(person) < 0.7f ? ReachFrame : StandFrame;
         }
 
         var held = _colony!.ToolOf(person)?.Kind;

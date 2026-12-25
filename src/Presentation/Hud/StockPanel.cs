@@ -17,7 +17,7 @@ public partial class StockPanel : VBoxContainer
     private readonly Dictionary<ResourceKind, Button> _tabs = [];
     private readonly Dictionary<int, Button> _periods = [];
     private readonly Button _coins = GameHud.CreateButton("Moedas", toggle: true);
-    private readonly CoinsPanel _coinsPanel = new();
+    private readonly Button _businesses = GameHud.CreateButton("Negócios", toggle: true);
     private readonly VBoxContainer _ledger = new();
     private readonly HBoxContainer _periodBar = new();
     private readonly Label _pace = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -32,6 +32,7 @@ public partial class StockPanel : VBoxContainer
     private readonly Label _savings = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private ResourceKind _resource = ResourceKind.Food;
     private bool _showsCoins;
+    private bool _showsBusinesses;
     private int _days = 3;
     private string _shown = "";
 
@@ -54,10 +55,15 @@ public partial class StockPanel : VBoxContainer
         GameHud.SetIcon(_coins, Sprites.Icon("coins"), 17);
         _coins.Pressed += SelectCoins;
         header.AddChild(_coins);
+        _businesses.Name = "StockBusinesses";
+        GameHud.SetIcon(_businesses, Sprites.Icon("hammer"), 17);
+        _businesses.Pressed += SelectBusinesses;
+        header.AddChild(_businesses);
         header.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         header.AddChild(_periodBar);
         AddChild(header);
-        AddChild(_coinsPanel);
+        AddChild(Coins);
+        AddChild(Businesses);
         AddChild(_ledger);
         _ledger.AddChild(_pace);
         _ledger.AddChild(new HSeparator());
@@ -95,31 +101,47 @@ public partial class StockPanel : VBoxContainer
     /// <summary>A obra para a qual guardar; nulo deixa de guardar.</summary>
     public event Action<BuildingKind?>? SavingChosen;
 
+    public CoinsPanel Coins { get; } = new();
+
+    public BusinessPanel Businesses { get; } = new();
+
     public void Select(ResourceKind resource)
     {
         _resource = resource;
-        _showsCoins = false;
+        _showsCoins = _showsBusinesses = false;
         _shown = "";
     }
 
-    public void SelectCoins() => _showsCoins = true;
+    public void SelectCoins() => (_showsCoins, _showsBusinesses) = (true, false);
+
+    public void SelectBusinesses() => (_showsCoins, _showsBusinesses) = (false, true);
 
     public void Refresh(Colony colony)
     {
         foreach (var (resource, tab) in _tabs)
         {
             tab.Visible = GameHud.IsResourceShown(colony, resource);
-            tab.SetPressedNoSignal(resource == _resource && !_showsCoins);
+            tab.SetPressedNoSignal(resource == _resource && !_showsCoins && !_showsBusinesses);
         }
 
+        _businesses.Visible = colony.AreBusinessesKnown || colony.Businesses.Count > 0;
+        _showsBusinesses &= _businesses.Visible;
+        _businesses.SetPressedNoSignal(_showsBusinesses);
+        Businesses.Visible = _showsBusinesses;
         _showsCoins &= colony.AreCoinsKnown;
         _coins.Visible = colony.AreCoinsKnown;
         _coins.SetPressedNoSignal(_showsCoins);
-        _coinsPanel.Visible = _showsCoins;
-        _ledger.Visible = _periodBar.Visible = !_showsCoins;
+        Coins.Visible = _showsCoins;
+        _ledger.Visible = _periodBar.Visible = !_showsCoins && !_showsBusinesses;
         if (_showsCoins)
         {
-            _coinsPanel.Refresh(colony);
+            Coins.Refresh(colony);
+            return;
+        }
+
+        if (_showsBusinesses)
+        {
+            Businesses.Refresh(colony);
             return;
         }
 

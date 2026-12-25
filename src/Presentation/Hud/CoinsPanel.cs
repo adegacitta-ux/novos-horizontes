@@ -16,6 +16,10 @@ public partial class CoinsPanel : HBoxContainer
     private readonly Label _chest = StockPanel.Small("");
     private readonly VBoxContainer _side = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly Dictionary<ResourceKind, (Label Title, Label Note, Label Moves, PriceChart Chart)> _goods = [];
+    private readonly VBoxContainer _sharing = new();
+    private readonly Label _share = StockPanel.Small("");
+    private readonly Button _shareOwn = GameHud.CreateButton("Dividir as da minha casa");
+    private readonly Button _shareChest = GameHud.CreateButton("Dividir as da caixa");
     private string _shown = "";
 
     public CoinsPanel()
@@ -27,10 +31,23 @@ public partial class CoinsPanel : HBoxContainer
         _chest.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _chest.AddThemeColorOverride("font_color", new Color("d9bd78"));
         left.AddChild(_chest);
+        _share.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _sharing.AddChild(_share);
+        var buttons = new HBoxContainer();
+        (_shareOwn.Name, _shareChest.Name) = ("ShareOwn", "ShareChest");
+        _shareOwn.Pressed += () => SharingChosen?.Invoke(false);
+        _shareChest.Pressed += () => SharingChosen?.Invoke(true);
+        buttons.AddChild(_shareOwn);
+        buttons.AddChild(_shareChest);
+        _sharing.AddChild(buttons);
+        left.AddChild(_sharing);
         AddChild(left);
         _side.AddThemeConstantOverride("separation", 10);
         AddChild(_side);
     }
+
+    /// <summary>Verdadeiro quando as moedas saem da caixa comum.</summary>
+    public event Action<bool>? SharingChosen;
 
     public void Refresh(Colony colony)
     {
@@ -46,6 +63,11 @@ public partial class CoinsPanel : HBoxContainer
         _shown = shown;
         _title.Text = $"Moedas das casas: {houses.Sum(h => h.Coins)}";
         _chest.Text = Texts.ChestNote(colony);
+        _sharing.Visible = colony.AreBusinessesKnown && colony.CostToShare > 0;
+        _share.Text = Texts.ShareNote(colony);
+        _shareOwn.Disabled = colony.PurseOf(colony.Founder) < colony.CostToShare;
+        _shareChest.Disabled = colony.Chest < colony.CostToShare;
+        _shareOwn.TooltipText = _shareChest.TooltipText = Texts.ShareTooltip(colony);
         StockPanel.Clear(_houses);
         var most = Math.Max(1, houses.Max(h => h.Coins));
         foreach (var house in houses)

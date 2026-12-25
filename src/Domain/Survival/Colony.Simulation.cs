@@ -39,6 +39,7 @@ public sealed partial class Colony
         UpdateMood();
         UpdateTrades();
         UpdateMarket();
+        UpdateBusinesses();
         UpdateLedger();
         UpdatePromises();
         UpdateMilestones();
@@ -288,7 +289,7 @@ public sealed partial class Colony
         ReconsiderWork(person);
 
         // No tempo livre, termina a entrega que está fazendo antes de cuidar da barraca.
-        if (person is { Cargo: null, Order: { Kind: OrderKind.Gather or OrderKind.Hunt, ForHome: false } }
+        if (person is { Cargo: null, Order: { Kind: OrderKind.Gather or OrderKind.Hunt, ForHome: false, BusinessId: null } }
             && ChooseFreeTimeWork(person) is { } better)
         {
             person.SetOrder(better);
@@ -362,6 +363,11 @@ public sealed partial class Colony
         if (PlanShopping(person) is { } shopping)
         {
             return shopping;
+        }
+
+        if (PlanJob(person) is { } job)
+        {
+            return job;
         }
 
         if (ChooseFreeTimeWork(person) is { } own)
@@ -680,7 +686,7 @@ public sealed partial class Colony
         {
             person.GatherProgress = 0;
             Wear(tool, person);
-            person.Cargo = new Cargo(rule.Resource, (person.Cargo?.Amount ?? 0) + 1, Source: SourceOf(node.Kind), Use: UseOf(order));
+            person.Cargo = new Cargo(rule.Resource, (person.Cargo?.Amount ?? 0) + 1, Source: SourceOf(node.Kind), Use: UseOf(order), BusinessId: order.BusinessId);
             if (!IsInfinite(node) && --node.Amount == 0)
             {
                 Report(new GameEvent(EventKind.NodeDepleted, Time.TotalMinutes, person.Id, Node: node.Kind));
@@ -779,6 +785,7 @@ public sealed partial class Colony
         }
 
         site.IsComplete = true;
+        OpenWorkshop(site);
         Report(new GameEvent(EventKind.BuildingCompleted, Time.TotalMinutes, site.OwnerId, Building: site.Kind));
         return false;
     }
