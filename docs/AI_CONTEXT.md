@@ -70,3 +70,7 @@ GitHub é fonte única da verdade. Cada agente trabalha em branch própria com t
 
 ## Pendências
 Época inicial; geração de mapas; classificação etária; combate; campanha/sandbox.
+
+
+## Areia e sedimentos costeiros
+Seguir `docs/SAND_AND_COASTAL_SEDIMENTS.md`. Areia é sedimento heterogêneo dentro do ecossistema costeiro, com transporte, deposição, erosão e extração causalmente ligados ao ambiente. Usos dependem de composição, processamento, conhecimento e tecnologia; vidro é avançado e não pode ser produzido de areia genérica. A especificação não significa que esses sistemas já estejam implementados.
