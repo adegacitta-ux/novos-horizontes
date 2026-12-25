@@ -72,3 +72,6 @@ Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilida
 
 ## Critério de avanço
 Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho.
+
+## Critério da experiência inicial
+A abertura também é avaliada pelo tempo real até o jogador se envolver: descoberta interessante até 5 minutos; decisão significativa até 10; primeiro ciclo claro de causa e consequência até 15; vínculo inicial com moradores até 30; e motivação própria para continuar até 45 minutos. São metas de design, não resultados presumidos. Validar com jogadores, registrando ações, compreensão e tempos, conforme `docs/OPENING_EXPERIENCE.md`.
