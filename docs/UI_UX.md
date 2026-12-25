@@ -366,3 +366,64 @@ O mundo é o foco. Informação disponível não precisa ficar sempre aberta. Va
 - Toda informação de hoje continua ao alcance com as colunas recolhidas.
 - Recolher, abrir e fechar não muda a simulação nem a velocidade.
 - Testes cobrem recolher, trocar de painel, decisão por cima de painel e tela pequena, no 2D e no 3D.
+
+
+## 17. Identidade visual cinematográfica da interface
+
+Aprovado pelo Ronan em 2026-12-25. A interface deve compartilhar uma identidade visual adulta, cinematográfica e coerente com o mundo natural de Novos Horizontes. A direção se aplica ao menu principal, HUD, painéis de moradores, tutorial, painéis laterais, diálogos e dilemas, tanto na apresentação 2D quanto na 3D.
+
+### 17.1 Direção de arte
+
+- Paleta baseada em madeira escura, carvão, tons naturais, dourado envelhecido e luz quente. Dourado é acento, não preenchimento dominante.
+- Painéis com transparência e contraste suficientes para preservar a leitura e deixar o cenário visível.
+- Títulos podem usar tipografia serifada de caráter editorial; textos operacionais devem priorizar legibilidade em tamanhos pequenos.
+- Ícones devem ser consistentes, reconhecíveis e adequados ao universo, sem depender apenas da cor.
+- Bordas, ornamentos e texturas devem ser discretos. Evitar excesso decorativo, aparência de jogo mobile genérico ou elementos que disputem atenção com o mapa.
+- Estados interativos (normal, hover, foco, pressionado, desabilitado, alerta) precisam de tratamento visual consistente e acessível.
+
+### 17.2 Hierarquia e aplicação
+
+A reformulação deve começar pelas áreas de maior uso e impacto:
+1. **HUD:** compactar e organizar data, hora, clima, recursos essenciais, velocidade, pausa e menu. Indicadores devem ter hierarquia clara e abrir detalhes quando apropriado.
+2. **Painel de moradores:** reduzir ruído, facilitar comparação e identificação de necessidades, causas de inatividade, profissão e estado, sem esconder informações importantes já disponíveis.
+3. **Tutorial e explicações:** janelas menores e bem hierarquizadas, título, texto em blocos curtos e ação principal evidente. Evitar cobrir desnecessariamente o personagem, o objetivo ou o ponto relevante do mapa.
+4. **Painéis laterais:** objetivos, situação, acontecimentos, estoque e informações contextuais devem compartilhar os mesmos padrões de tipografia, espaçamento, ícones e estados.
+5. **Dilemas e decisões:** apresentação destacada, legível e claramente distinta de avisos e instruções, mantendo a regra de uma decisão principal por vez.
+
+A paisagem e a simulação permanecem protagonistas. A interface deve ocupar apenas o espaço necessário e não pode ocultar informação espacial importante.
+
+### 17.3 Comportamento e acessibilidade
+
+- Preservar integralmente as ações, comandos, atalhos, regras de pausa e fluxos existentes.
+- Não alterar regras de domínio nem duplicar dados para fins de apresentação.
+- Manter alvos de clique confortáveis, foco de teclado visível, contraste adequado e escala de texto configurável.
+- Em resoluções estreitas, painéis devem recolher, adaptar-se ou virar gavetas sem cobrir controles críticos.
+- Animações devem ser curtas, sutis e não bloquear a interação.
+- Efeitos ambientais do menu (água, folhas, nuvens, luz ou partículas) são opcionais e devem ser leves; não podem prejudicar desempenho nem competir com o conteúdo.
+- O mesmo estado e os mesmos componentes devem manter coerência visual e funcional no 2D e no 3D.
+
+### 17.4 Implementação incremental
+
+Não redesenhar todas as telas de uma vez. Auditar primeiro cenas, scripts, temas, fontes, ícones e componentes existentes; reutilizar o que funciona e introduzir tokens/estilos compartilhados quando isso reduzir duplicação.
+
+Ordem inicial:
+1. HUD;
+2. painel de moradores;
+3. tutorial e janelas explicativas;
+4. painéis laterais;
+5. dilemas e confirmações;
+6. menu principal e refinamentos de consistência, alinhados à mesma identidade.
+
+Cada etapa deve produzir capturas de antes/depois e validar os fluxos existentes. A implementação deve ocorrer em uma única frente visual coordenada, com escopo pequeno por entrega, evitando trabalho simultâneo duplicado.
+
+### 17.5 Critérios de aceite
+
+- O jogador reconhece uma identidade visual única no menu e durante a partida.
+- O mapa continua sendo o foco e os painéis não escondem desnecessariamente a ação.
+- Texto e controles permanecem legíveis em resoluções, escalas e tamanhos de texto suportados.
+- Não há sobreposição, corte de conteúdo ou perda de foco/entrada.
+- HUD, moradores, tutorial, painéis e dilemas mantêm hierarquia e estados visuais consistentes.
+- Todos os fluxos e ações anteriores continuam funcionando.
+- A aparência e o comportamento são equivalentes no 2D e no 3D.
+- Testes visuais e funcionais cobrem as telas alteradas; a bateria de simulação completa só é executada se uma alteração de domínio ou risco técnico justificar.
+
