@@ -139,12 +139,14 @@ Fica em `src/Presentation/World3D` e só é montado quando o jogador o liga.
 
 - `Stage3D` junta as partes e é o que `Main` conhece; `OrbitCamera` gira em volta de quem se acompanha.
 - `Ground3D` cria o relevo a partir do mapa e converte entre o plano do 2D, em pixels, e o espaço, em metros (célula de 1,75 m).
-- `Island3D` desenha chão, mar e capim; `Sky3D`, sol, lua e névoa.
+- `Island3D` desenha chão, mar e capim; `Sky3D`, sol, lua e névoa; `Rain3D`, chuva e neve em volta do que a câmera olha; `Gulls3D`, as gaivotas.
 - `Colony3D` escolhe a forma de cada coisa da partida; `Figure3D` e `PoseBook` movem as pessoas; `Signs3D` desenha barras e avisos.
 - `ColonyView.Figures.cs` entrega lugar, direção, postura e objeto de cada pessoa aos dois mundos. Um gesto novo entra em `tools/art/render_people.py` e vale para ambos.
-- Modelos e texturas: `python3 tools/art3d/{textures,plants,things,people}.py`; os dois últimos pedem `bpy` e `imagequant`.
+- Modelos e texturas: `python3 tools/art3d/{textures,plants,things,people}.py`; os dois últimos pedem `bpy` e `imagequant`. `people.py` pede também a pasta do pacote `anny` 0.6.2 do PyPI, extraída, na variável `HUMAN_BASE`; dela `human_base.py` lê só a malha humana do MakeHuman, de licença CC0.
+- Corpos: cada `person_N.glb` tem uma malha para o rosto (formas de idoso e de criança) e outra para a roupa (forma recolhida, para caber sob o casaco). O casaco de pele é um modelo à parte, com uma forma para quem se senta.
+- No 3D leve, os modelos trocam mais cedo pela versão com menos triângulos e cai menos chuva (`Stage3D.SetQuality`).
 
-Falta para o 3D substituir o 2D: gaivotas e folhas ao vento, neve e chuva no espaço em vez de sobre a tela, e medir em um PC com placa de vídeo.
+Falta para o 3D substituir o 2D: medir em um PC com placa de vídeo e o retorno do Ronan.
 
 ## Decisões pendentes
 Desempenho no PC de referência; formato dos dados de recursos e construções.

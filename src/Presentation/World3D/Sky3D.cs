@@ -100,6 +100,7 @@ public partial class Sky3D : Node3D
         _air.AdjustmentSaturation = Mathf.Lerp(0.8f, 0.66f, Mathf.Max(overcast, night * 0.5f));
         _air.FogLightColor = horizon;
         _air.FogLightEnergy = 1f;
+        _air.FogDensity = Mathf.Lerp(0.92f, 1f, overcast);
         _air.FogDepthBegin = Mathf.Lerp(70f, 30f, overcast);
         _air.FogDepthEnd = Mathf.Lerp(520f, 260f, overcast);
     }

@@ -14,6 +14,9 @@ public partial class Weather : ColorRect
     private float _autumn;
     private float _snow;
 
+    /// <summary>Se a chuva é desenhada sobre a tela. No mundo em 3D ela cai no espaço, e aqui só se conta a força dela.</summary>
+    public bool IsFlat { get; set; } = true;
+
     /// <summary>De 0, céu limpo, a 1, chuva forte; escurece a luz do dia.</summary>
     public float Strength => _strength;
 
@@ -41,7 +44,7 @@ public partial class Weather : ColorRect
         _snow = Mathf.MoveToward(_snow, colony.Season == Season.Winter ? 1f : 0f, step / SeasonFadeSeconds);
         world.SetSeason(_autumn, _snow);
 
-        Visible = _strength > 0f;
+        Visible = _strength > 0f && IsFlat;
         if (Visible)
         {
             _rain.SetShaderParameter("strength", _strength * (colony.IsNight ? 0.5f : 0.9f));

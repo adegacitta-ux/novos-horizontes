@@ -37,7 +37,7 @@ Versão simples, antecipada do Marco 6: o fundador forma família, envelhece e m
 Fora deste marco: herança de bens, genealogia profunda e dinastias completas.
 
 ## Passagem para 3D
-Em paralelo aos marcos, a partir de 2026-12-25, por escolha do Ronan. Etapas: (1) a ilha atual inteira em 3D, ligada em Opções, com o 2D como padrão; (2) o Ronan confere no PC dele a aparência e os quadros por segundo; (3) o que falta para igualar o 2D, em ARCHITECTURE.md; (4) o 3D vira o padrão e o 2D sai. Até lá, toda novidade visível precisa aparecer nos dois.
+Em paralelo aos marcos, a partir de 2026-12-25, por escolha do Ronan. Etapas: (1) a ilha atual inteira em 3D, ligada em Opções, com o 2D como padrão; (2) o Ronan confere no PC dele a aparência e os quadros por segundo; (3) o que falta para igualar o 2D, em ARCHITECTURE.md, com as pessoas refeitas (pronto em 2026-12-25); (4) o 3D vira o padrão e o 2D sai. Até lá, toda novidade visível precisa aparecer nos dois.
 
 ## Marco 3 — Sociedade e economia
 Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias. O entretenimento também pode virar atividade comercial. O fundador e sua família também podem abrir negócios. Relatórios mostram produção, consumo, perdas e gargalos de cada recurso, com estoque reservado para obras importantes. O comércio segue oferta, demanda, encomendas e contratos, sem depender da sorte.
