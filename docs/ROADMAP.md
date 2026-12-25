@@ -4,7 +4,7 @@
 Roadmap orientado a marcos verificáveis. Estimar datas apenas quando equipe, disponibilidade e experiência forem conhecidas.
 
 ## Regra dos desafios
-Em todos os marcos, cada novo sistema entra aos poucos na partida, com aviso ao jogador. Os sistemas são desenvolvidos de forma independente, mas precisam afetar uns aos outros por causas reais, conforme `docs/ECOSYSTEM_PRINCIPLES.md`.
+Em todos os marcos, cada novo sistema entra aos poucos na partida, com aviso ao jogador. Os sistemas são desenvolvidos de forma independente, mas precisam afetar uns aos outros por causas reais, conforme `docs/ECOSYSTEM_PRINCIPLES.md`. A passagem da sobrevivência ao city-builder deve mudar o tipo de problema que o jogador resolve: da sobrevivência individual, aos gargalos e à automação comunitária, e então à logística, política e gestão em escala. As decisões iniciais deixam consequências rastreáveis, e o microgerenciamento diminui conforme a autonomia real aumenta. Diretrizes em `docs/SURVIVAL_TO_CITYBUILDER_TRANSITION.md`.
 
 ## Marco 0 — Pré-produção técnica
 Confirmar plataforma e Godot .NET; criar repositório/estrutura; convenções e testes; cena vazia e build; protótipo de grid/isométrico e câmera.
