@@ -57,6 +57,16 @@ Balanceamento em `data/rules/survival.json`, incluindo o dia em que cada desafio
 ## Módulos
 World; Survival; Construction; Population; Society; Economy; Businesses; Technology; Infrastructure; Government; Diplomacy; Environment; Simulation.
 
+## Governo, sucessão e territórios — direção futura
+
+Os módulos Government e Diplomacy devem continuar no domínio C# puro e não depender da apresentação Godot. O estado político futuro deve representar instituições, cargos, competências, leis vigentes, regime, processos de transição, titulares, mandatos e relações entre autoridades. Não usar um único valor de regime como substituto de instituições e regras reais.
+
+A sucessão deve consultar as leis e instituições vigentes. O fundador é um personagem da simulação, não a identidade da partida. A morte ou substituição do governante não reinicia a civilização nem apaga empresas, contas, famílias, infraestrutura, territórios, tratados ou compromissos. Transições e processos em andamento precisam ser persistidos e determinísticos.
+
+Territórios, colônias, províncias, rotas e tratados precisam de IDs estáveis e relações explícitas. Produção, consumo, estoque, orçamento e transporte devem ser rastreáveis por origem e destino. A simulação distante pode ser agregada, desde que preserve balanços, causalidade e resultados reproduzíveis. Exércitos dependem de cadeias logísticas e competem por recursos com a economia civil.
+
+Documentos de referência: `docs/POLITICAL_SYSTEM.md`, `docs/SUCCESSION_AND_LEGACY.md` e `docs/TERRITORIAL_GOVERNANCE.md`. São especificações futuras; não presumir que esses sistemas já existem.
+
 ## Simulação
 Adotar eventos e ticks de frequências diferentes. Renderização pode rodar a 60 FPS, mas sistemas não precisam atualizar no mesmo ritmo. Frequências finais devem ser definidas por testes. Exemplos: visual por frame; movimento próximo várias vezes por segundo; necessidades em intervalos curtos; produção/consumo por período; economia agregada por hora/dia; envelhecimento por evento.
 
