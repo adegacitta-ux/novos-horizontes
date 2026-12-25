@@ -189,3 +189,6 @@ O jogo ensina aos poucos, com o quadro Próximo passo, dicas ao passar o mouse e
 
 ## 13. Questões abertas
 Época inicial; regras da sucessão (escolha do herdeiro, falta de herdeiro, morte precoce do fundador); mapas procedurais ou manuais; combate; modo campanha ou sandbox; classificação etária.
+
+
+A coleta manual de madeira pelo fundador deve ser contínua por meta: após cortar uma árvore, procurar outra válida enquanto faltar madeira para a meta vigente. A atividade termina ao cumprir a meta ou diante de impedimento/interrupção real. Consultar `docs/FOUNDER_CONTINUOUS_GATHERING.md`.
