@@ -4,6 +4,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 ## Decididas
 
+| 2026-12-25 | Ferramentas e equipamentos comunitários ficam em estoque compartilhado; cada unidade só pode ser usada por uma pessoa por vez, tem durabilidade e pode exigir manutenção. Sem unidade disponível, o habitante procura outra atividade viável | O jogador administra a capacidade coletiva, não um inventário individual para cada cidadão; a quantidade de unidades limita o trabalho simultâneo. Regras em `docs/EQUIPMENT_AND_SHARED_INVENTORY.md` |
 | Data | Decisão | Motivo |
 | --- | --- | --- |
 | 2026-12-25 | Os negócios entram no dia 36, com oficina, contratação, pagamento por carga e herança. Abre quem já tem boa prática no ofício, e não só mestre, como a proposta dizia | Quarta etapa do Marco 3. Exigir mestre atrasaria a novidade sem ganho para quem joga. Escolha do Claude; o Ronan pode mudar |
