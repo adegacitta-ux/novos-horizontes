@@ -222,7 +222,7 @@ public partial class PersonPanel : VBoxContainer
             // As que nunca somem aparecem em destaque; as outras vão perdendo a força.
             var line = Small(new Label
             {
-                Text = $"Dia {new GameTime(memory.Entry.Minute).Day}: {Texts.Describe(memory.Entry, colony)}",
+                Text = $"{Texts.Date(colony.Rules, new GameTime(memory.Entry.Minute).Day)}: {Texts.Describe(memory.Entry, colony)}",
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
                 CustomMinimumSize = new Vector2(270, 0),
                 TooltipText = memory.IsLasting ? "Esta lembrança nunca some" : "Esta lembrança perde força com os dias",

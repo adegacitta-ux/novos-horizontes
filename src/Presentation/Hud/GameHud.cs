@@ -14,7 +14,7 @@ public partial class GameHud : Control
     private const int IconSize = 17;
     private const string ClickMeta = "avisa_clique";
 
-    private readonly Label _clock = new() { Name = "Clock" };
+    private readonly Label _clock = new() { Name = "Clock", MouseFilter = MouseFilterEnum.Stop };
     private readonly HBoxContainer _stock = new() { Alignment = BoxContainer.AlignmentMode.Center };
     private readonly Dictionary<ResourceKind, (Control Item, Label Amount)> _stockItems = [];
     private readonly Label _objective = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -151,6 +151,15 @@ public partial class GameHud : Control
     public override void _Ready()
     {
         Theme = new Theme { DefaultFontSize = 13 };
+
+        // O fundo padrão das explicações é transparente e se mistura ao que está embaixo.
+        Theme.SetStylebox("panel", "TooltipPanel", new StyleBoxFlat
+        {
+            BgColor = new Color("1d1b17"),
+            BorderColor = new Color("6b6250"),
+            BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
+            ContentMarginLeft = 9, ContentMarginTop = 6, ContentMarginRight = 9, ContentMarginBottom = 6,
+        });
         SetAnchorsPreset(LayoutPreset.TopLeft);
         MouseFilter = MouseFilterEnum.Ignore;
         AddTopBar();
@@ -331,8 +340,9 @@ public partial class GameHud : Control
 
     public void Refresh(Colony colony, int speed, BuildingKind? placing, bool demolishing, bool isChoosingCamp, double delta)
     {
-        _clock.Text = $"Dia {colony.Time.Day}   {colony.Time.Hour:00}:{colony.Time.Minute / 10 * 10:00}" +
+        _clock.Text = $"{Texts.Date(colony.Rules, colony.Time.Day)}   {colony.Time.Hour:00}:{colony.Time.Minute / 10 * 10:00}" +
             $"   {Texts.Sky(colony)}";
+        _clock.TooltipText = Texts.CalendarHint(colony.Rules);
         foreach (var (resource, item) in _stockItems)
         {
             item.Item.Visible = IsResourceShown(colony, resource);

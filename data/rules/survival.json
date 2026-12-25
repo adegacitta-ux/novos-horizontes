@@ -220,7 +220,7 @@
     "Benches": { "availableDay": 14, "woodCost": 12, "workMinutes": 120, "effort": 20 },
     "HenHouse": { "availableDay": 18, "woodCost": 24, "workMinutes": 900, "effort": 22, "size": 2 },
     "PigPen": { "availableDay": 21, "woodCost": 36, "stoneCost": 6, "workMinutes": 1400, "effort": 25, "size": 2 },
-    "Torch": { "availableDay": 22, "woodCost": 4, "workMinutes": 60, "effort": 15 },
+    "Torch": { "availableDay": 18, "woodCost": 4, "workMinutes": 60, "effort": 15 },
     "Market": { "availableDay": 31, "woodCost": 16, "stoneCost": 2, "workMinutes": 240, "effort": 20 },
     "Workshop": { "availableDay": 36, "woodCost": 14, "stoneCost": 4, "workMinutes": 360, "effort": 22 }
   }

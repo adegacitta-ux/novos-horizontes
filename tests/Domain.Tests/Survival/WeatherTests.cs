@@ -13,6 +13,7 @@ public class WeatherTests
         Assert.Equal(
             [Season.Spring, Season.Summer, Season.Autumn, Season.Winter, Season.Spring],
             new[] { 1, 4, 9, 12, 13 }.Select(colony.SeasonOf));
+        Assert.Equal([1, 1, 2, 2, 3], new[] { 1, 12, 13, 24, 25 }.Select(colony.Rules.YearOf));
 
         colony.Assign(2, Assignment.Water);
         colony.RunUntilTime(4, 10);

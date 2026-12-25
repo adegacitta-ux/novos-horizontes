@@ -171,7 +171,7 @@ public static partial class Texts
         "Alguém ouviu cacarejos na mata. São galinhas soltas, de algum naufrágio.\n\n" +
         "Com um galinheiro, o grupo pega as galinhas vivas e passa a ter ovos, crias e carne sem depender da mata. Em troca, " +
         "elas comem do estoque e precisam de trato todo dia. Se ninguém cuida, elas fogem em " + $"{hens.HungryDays + 1} dias.\n\n" +
-        "Faça o cercado perto da fogueira. Os lobos atacam o que fica fora da luz. Mais tarde, tochas também iluminam.";
+        "Faça o cercado perto da fogueira. Os lobos atacam o que fica fora da luz. Se ele ficar longe do fogo, marque uma tocha ao lado: ela acende sozinha à noite, com uma madeira do estoque.";
 
     public static string VisitIntro(Colony colony)
     {
@@ -424,9 +424,21 @@ public static partial class Texts
         _ => season.ToString(),
     };
 
-    /// <summary>Estação e tempo de agora, como "Outono, chuva".</summary>
+    /// <summary>O céu de agora, como "chuva".</summary>
     public static string Sky(Colony colony) =>
-        $"{Name(colony.Season)}, {(colony.IsSnowing ? "neve" : colony.IsRaining ? "chuva" : colony.IsNight ? "noite" : "sol")}";
+        colony.IsSnowing ? "neve" : colony.IsRaining ? "chuva" : colony.IsNight ? "noite" : "sol";
+
+    /// <summary>A data como o jogo a mostra; o dia conta desde a chegada.</summary>
+    public static string Date(GameRules rules, int day) =>
+        $"Ano {rules.YearOf(day)}, {Name(rules.SeasonOf(day)).ToLowerInvariant()}, dia {day}";
+
+    /// <summary>Como o ano passa e por que as pessoas envelhecem mais depressa do que ele.</summary>
+    public static string CalendarHint(GameRules rules)
+    {
+        var birthdays = rules.DaysPerYear / rules.Succession.DaysPerYearOfLife;
+        return $"O ano tem {rules.DaysPerYear} dias, {rules.DaysPerSeason} em cada estação. O dia conta desde a chegada." +
+            (birthdays > 1 ? $"\nCada pessoa faz {birthdays} aniversários por ano, um a cada {rules.Succession.DaysPerYearOfLife} dias,\npara você ver a família crescer." : "");
+    }
 
     /// <summary>O que a pessoa está fazendo agora.</summary>
     public static string Activity(Colony colony, Person person)
@@ -942,7 +954,7 @@ public static partial class Texts
         "Tudo o que marca este lugar fica na Crônica. Clique no rosto de alguém para ver o que essa pessoa lembra e para acompanhar a vida dela.";
 
     public static string RootedText(Colony colony) =>
-        $"Dia {colony.Time.Day}. Vocês chegaram em quatro, num barco à deriva. Hoje são {colony.People.Count(p => p.IsAlive)}.\n\n" +
+        $"{Date(colony.Rules, colony.Time.Day)}. Vocês chegaram em quatro, num barco à deriva. Hoje são {colony.People.Count(p => p.IsAlive)}.\n\n" +
         "Há bichos no cercado, luz na noite e gente que confia em você. O acampamento de náufragos criou raízes.\n\n" +
         "As metas do assentamento estão cumpridas. A vida segue, e a crônica também.";
 

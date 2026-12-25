@@ -134,7 +134,7 @@ func _check_menu(main: Node, clock: Label) -> void:
 
 	await _tap(KEY_ESCAPE)
 	await _press_button(main, "Salvar partida")
-	await _click(_center(_button_starting(main, "1. Dia ")))
+	await _click(_center(_button_starting(main, "1. Ano ")))
 	_check(_button(main, "Gravar por cima") != null, "um espaço usado pede confirmação")
 	await _press_button(main, "Cancelar")
 	await _tap(KEY_ESCAPE)
