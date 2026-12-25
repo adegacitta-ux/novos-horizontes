@@ -62,6 +62,7 @@ public partial class Main : Node
 
     /// <summary>Se há partida em andamento; no menu inicial, a ilha é só o fundo.</summary>
     private bool _isPlaying;
+    private readonly EdgePan _edge = new() { Name = "EdgePan" };
     private bool _isWorldVisible;
 
     /// <summary>Espaço em que o jogador salvou ou de onde carregou esta partida.</summary>
@@ -106,6 +107,7 @@ public partial class Main : Node
         _world.Render(_data.Map);
         _world.HoveredCellChanged += _ => RefreshCell();
         _camera.Frame(_world.Bounds);
+        AddChild(_edge);
         GD.Print($"Mapa carregado: {_data.Map.Width}x{_data.Map.Height}");
 
         _hud.SpeedChosen += SetSpeed;
@@ -170,6 +172,7 @@ public partial class Main : Node
         _view.Refresh((float)_pendingMinutes, _speed == 0 ? 0 : delta);
         _speech.Refresh(_speed == 0 ? 0 : delta);
         _world.ShowTrails(_colony);
+        PanAtEdge(delta);
         Follow(_view.PositionOf(_colony.Founder), delta);
         var night = NightAt(_colony.Time);
         _weather.Refresh(_colony, _world, _speed == 0 ? 0 : delta);
@@ -315,6 +318,7 @@ public partial class Main : Node
         menu.TitleChosen += () => LeaveGame(ShowTitle, "Voltar ao menu inicial");
         menu.QuitChosen += Quit;
         menu.FullscreenChosen += _display.SetFullscreen;
+        menu.EdgePanChosen += _display.SetEdgePan;
         menu.TextSizeChosen += size =>
         {
             _display.SetTextSize(size);
@@ -375,6 +379,25 @@ public partial class Main : Node
         }
 
         _camera.SetProcessUnhandledInput(!Is3D);
+    }
+
+    /// <summary>Com o mouse encostado na borda da tela, a câmera passeia, também em pausa.</summary>
+    private void PanAtEdge(double delta)
+    {
+        var way = _isPlaying && !_hud.Menu.Visible && _display.HasEdgePan ? _edge.Read(delta) : Vector2.Zero;
+        if (way == Vector2.Zero)
+        {
+            return;
+        }
+
+        if (Is3D)
+        {
+            _stage!.Camera.Pan(way);
+        }
+        else
+        {
+            _camera.Pan(way);
+        }
     }
 
     /// <summary>Acompanha um lugar. A câmera do 2D vai junto com a do 3D, porque é dela que se ouve.</summary>

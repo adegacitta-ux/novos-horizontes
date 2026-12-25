@@ -86,6 +86,14 @@ public partial class OrbitCamera : Camera3D
         return (Mathf.RoundToInt(way.X), Mathf.RoundToInt(way.Z));
     }
 
+    /// <summary>Anda um tanto, em pontos da tela, e fica ali até o fundador andar.</summary>
+    public void Pan(Vector2 pixels)
+    {
+        _isDetached = true;
+        var way = new Vector3(pixels.X, 0, pixels.Y).Rotated(Vector3.Up, Mathf.DegToRad(Turn));
+        MoveTo(Focus + (way * _distance * 0.0011f));
+    }
+
     public override void _Process(double delta)
     {
         if (!Current)
@@ -109,9 +117,7 @@ public partial class OrbitCamera : Camera3D
 
         if (@event is InputEventMouseMotion motion && Input.IsActionPressed("camera_drag"))
         {
-            _isDetached = true;
-            var way = new Vector3(-motion.Relative.X, 0, -motion.Relative.Y).Rotated(Vector3.Up, Mathf.DegToRad(Turn));
-            MoveTo(Focus + (way * _distance * 0.0011f));
+            Pan(-motion.Relative);
         }
         else if (@event is InputEventMouseMotion turning && Input.IsActionPressed("camera_orbit"))
         {
