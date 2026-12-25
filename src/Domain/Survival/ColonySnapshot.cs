@@ -132,6 +132,12 @@ public sealed record ColonySnapshot
 
     public bool AreBusinessesAnnounced { get; init; }
 
+    public IReadOnlyList<Edition> Editions { get; init; } = [];
+
+    public int? EditorId { get; init; }
+
+    public bool IsNewspaperAnnounced { get; init; }
+
     public IReadOnlyDictionary<ResourceKind, int> Prices { get; init; } = new Dictionary<ResourceKind, int>();
 
     public IReadOnlyList<MarketDay> MarketDays { get; init; } = [];
@@ -207,6 +213,8 @@ public sealed record PersonSnapshot
     public int Coins { get; init; }
 
     public int MealDay { get; init; }
+
+    public int ReadEdition { get; init; }
 
     public Assignment Assignment { get; init; }
 

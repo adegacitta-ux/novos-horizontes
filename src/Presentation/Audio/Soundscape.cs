@@ -245,7 +245,7 @@ public partial class Soundscape : Node
                 or EventKind.BoatSighted or EventKind.TrailFormed or EventKind.LeavingConsidered or EventKind.LeavingDecided or EventKind.ResidentLeft
                 or EventKind.UpkeepLearned or EventKind.BuildingWorn or EventKind.HensSighted or EventKind.AnimalEscaped
                 or EventKind.FamilyLearned or EventKind.ChildGrew or EventKind.FarewellNear or EventKind.TrustLearned or EventKind.FoodStolen or EventKind.PromiseBroken or EventKind.TorchesOut
-                or EventKind.BusinessesLearned or EventKind.BusinessClosed
+                or EventKind.BusinessesLearned or EventKind.BusinessClosed or EventKind.NewspaperLearned or EventKind.EditionPublished or EventKind.NewsLeaked
                 or EventKind.TradeLeft or EventKind.LedgerLearned or EventKind.SpeciesScarce or EventKind.SpeciesDoomed:
                 Notify("notice");
                 break;

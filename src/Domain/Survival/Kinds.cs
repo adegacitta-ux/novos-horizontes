@@ -82,6 +82,9 @@ public enum BuildingKind
 
     /// <summary>Oficina de um negócio, onde a carga é preparada antes de ir para a banca.</summary>
     Workshop,
+
+    /// <summary>Mural, onde fica o jornal.</summary>
+    Board,
 }
 
 /// <summary>Tarefa que o jogador dá a um habitante; ele escolhe sozinho onde cumpri-la.</summary>
@@ -122,6 +125,9 @@ public enum OrderKind
 
     /// <summary>Montar e acender a primeira fogueira.</summary>
     LightFire,
+
+    /// <summary>Escrever o jornal, diante do mural.</summary>
+    Write,
 }
 
 public enum PastimeKind
@@ -142,6 +148,9 @@ public enum PastimeKind
 
     /// <summary>Andar até a praia, só ou com um amigo.</summary>
     Stroll,
+
+    /// <summary>Ler o jornal no mural.</summary>
+    Read,
 }
 
 /// <summary>Ação em andamento. <paramref name="TargetId"/> é a fonte, a construção, a fabricação ou o animal, conforme o tipo.

@@ -451,7 +451,21 @@ def coins(rng):
         save(f"coins_{i}", soften(track), peak=0.35)
 
 
+def writing(rng):
+    """Carvão que risca a folha: dois ou três traços curtos e secos."""
+    for i in range(3):
+        track = np.zeros(int(0.7 * RATE))
+        at = 0.02
+        for _ in range(2 + i % 2):
+            length = rng.uniform(0.09, 0.2)
+            x = np.linspace(0, 1, int(length * RATE))
+            grain = 0.6 + 0.4 * np.sin(2 * np.pi * rng.uniform(38, 60) * x * length)
+            add(track, noise(rng, length, 1800, 6500)[:len(x)] * grain * np.sin(np.pi * x) ** 0.6, at)
+            at += length + rng.uniform(0.03, 0.08)
+        save(f"write_{i}", soften(track), peak=0.22)
+
+
 if __name__ == "__main__":
     # Cada grupo tem a própria semente: mexer em um não muda os outros.
-    for seed, make in enumerate((sea, rain, wind, fire, crickets, birds, actions, day, night, winter, dawn, murmurs, coins)):
+    for seed, make in enumerate((sea, rain, wind, fire, crickets, birds, actions, day, night, winter, dawn, murmurs, coins, writing)):
         make(np.random.default_rng(seed))

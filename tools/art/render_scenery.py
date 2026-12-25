@@ -540,6 +540,73 @@ def workblock():
         box((x, y, .301), (.12, .01, .004), mark, turn)
 
 
+def board(stage=2, sheets=0):
+    """
+    Mural do jornal, virado para a direita: dois esteios, um painel de tábuas claras, um telhadinho e a prateleira do carvão.
+    Com folhas, a mais nova fica no meio, com a manchete, e as antigas dos lados. Na obra: material no chão e, depois, os
+    esteios com metade do painel.
+    """
+    rng = random.Random(33)
+    wood = [material(c, .3, 7, bump=.5, stretch=(6, .7, 6)) for c in ("#75603f", "#66523a", "#82694a")]
+    pale = [material(c, .22, 9, bump=.4, stretch=(6, .7, 6)) for c in ("#9a835f", "#8d7655", "#a38c67")]
+    dark = material("#4d3d2d", .35, 9, bump=.6)
+    if stage == 0:
+        for i in range(3):
+            box((-.16 + i * .15, .02 * (i % 2), .03), (.13, .84, .04), pale[i], .04 * (-1) ** i)
+        for i in range(2):
+            tube([(-.1 + i * .16, -.42, .08), (-.06 + i * .13, .42, .08)], .03, dark, 10)
+        return
+    side, low, high = .43, .42, 1.0
+    for y in (-side, side):
+        tube([(-.02, y, 0), (-.01, y, .6), (-.02, y, high + .1)], [.036, .032, .027], dark, 10)
+        rock((.03, y * 1.02, .02), .05, (1.2, 1, .6), int(50 + 9 * y), "#7d7a72")
+    rows = 5
+    for i in range(rows if stage == 2 else 2):
+        box((.02, 0, low + .058 + i * .116), (.03, .84, .11), pale[i % 3], rng.uniform(-.004, .004))
+    if stage == 1:
+        return
+    # Prateleira com o carvão, e o telhadinho de duas tábuas por cima.
+    box((.075, 0, low - .02), (.1, .8, .022), wood[1])
+    coal = material("#1f1c1a", .3, 20, .9)
+    for y, turn in ((.27, .5), (.32, -.2)):
+        box((.085, y, low + .002), (.016, .055, .016), coal, turn)
+    tube([(-.02, -side - .07, high + .115), (-.02, side + .07, high + .115)], .022, dark, 8)
+    for direction in (-1, 1):
+        for i in range(2):
+            x = -.02 + direction * (.05 + i * .085)
+            piece = box((x, 0, high + .125 - i * .055), (.105, 1.04, .02), wood[(i + direction) % 3])
+            piece.rotation_euler = (0, direction * .56, rng.uniform(-.01, .01))
+    if not sheets:
+        return
+    # Debaixo do telhadinho as folhas ficam secas.
+    is_winter, WINTER["on"] = WINTER["on"], False
+    outside = set(bpy.context.scene.objects)
+    paper, old, ink = material("#d8cba6", .12, 14, bump=.15), material("#b7a67e", .16, 14, bump=.15), material("#2b2622", .1, 20, bump=0)
+    WINTER["on"] = is_winter
+    front = .038
+    places = [(0, .735, .31, .44, .02)] + [(-.285, .76, .2, .29, -.05), (.29, .74, .2, .3, .06)][:sheets - 1]
+    for n, (y, z, wide, tall, turn) in enumerate(places):
+        up, across = Vector((0, -math.sin(turn), math.cos(turn))), Vector((0, math.cos(turn), math.sin(turn)))
+        at = lambda a, b, out=0.0: tuple(Vector((front + out, y, z)) + across * (a * wide) + up * (b * tall))
+        # A ponta de baixo se descola um pouco da tábua.
+        curl = lambda b: .004 + .022 * max(0, -b - .2) ** 1.4
+        cloth([[at(-.5 + k / 4, b, curl(b)) for k in range(5)] for b in (.5, .25, 0, -.25, -.5)], paper if n == 0 else old)
+
+        def stroke(a0, a1, b, thick):
+            mesh([at(a, b + d, curl(b) + .012) for a, d in ((a0, -thick), (a1, -thick), (a1, thick), (a0, thick))], [(0, 1, 2, 3)], ink)
+
+        stroke(-.38, .38, .37, .035)
+        if n == 0:
+            stroke(-.38, .2, .27, .022)
+        for i in range(6 if n == 0 else 5):
+            b = .15 - i * .1
+            stroke(-.4, -.05 - .06 * (i % 3 == 2), b, .009)
+            stroke(.05, .4 - .1 * (i % 2), b, .009)
+        box(at(0, .47, .012), (.012, .016, .016), dark)
+    for thing in set(bpy.context.scene.objects) - outside:
+        thing["sheltered"] = True
+
+
 def benches(stage=2):
     """Mesa da roda de conversa, com um jogo de pedrinhas; na obra, toras no chão e o tampo por montar."""
     wood = [material(c, .3, 7, bump=.5, stretch=(.7, 6, 6)) for c in ("#7c6447", "#6d573e", "#866d4e")]
@@ -1138,6 +1205,7 @@ SPRITES = {
     "market": (84, 84, 42, 60, market), **{f"market_work_{i}": (84, 84, 42, 60, lambda i=i: market(i)) for i in range(2)},
     "workshop": (96, 96, 48, 66, workshop), **{f"workshop_work_{i}": (96, 96, 48, 66, lambda i=i: workshop(i)) for i in range(3)},
     "workblock": (32, 30, 16, 21, workblock),
+    "board": (84, 84, 42, 60, board), **{f"board_{i}": (84, 84, 42, 60, lambda i=i: board(sheets=i)) for i in range(1, 4)}, **{f"board_work_{i}": (84, 84, 42, 60, lambda i=i: board(i)) for i in range(2)},
     "berry": (8, 8, 4, 5, berry), "fish": (28, 16, 14, 8, fish), "grave": (36, 40, 17, 29, grave),
     "fish_basket": (24, 20, 12, 15, fish_basket), "meat": (24, 20, 12, 15, meat), "boat": (136, 124, 62, 88, boat),
     **{f"hen_{i}": (28, 26, 13, 21, lambda i=i: hen(i)) for i in range(2)},
@@ -1154,7 +1222,7 @@ SPRITES |= {f"{name}_winter": SPRITES[name] for name in
             ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "logs", "stones", "stump", "grave", "boat",
              *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1",
              *(f"{name}_{part}" for name in ("hen_house", "pig_pen") for part in ("back", "front", "work_0", "work_1")),
-             "market", "market_work_0", "market_work_1", "workshop", "workshop_work_0", "workshop_work_1", "workshop_work_2", "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "home_rug", "home_line", "sapling")}
+             "market", "market_work_0", "market_work_1", "workshop", "workshop_work_0", "workshop_work_1", "workshop_work_2", "board", "board_1", "board_2", "board_3", "board_work_0", "board_work_1", "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "home_rug", "home_line", "sapling")}
 SPRITES["oak_winter"] = (76, 84, 36, 74, bare_oak)
 SPRITES["oak_bare"] = (76, 84, 36, 74, bare_oak)
 SPRITES["home_garden_winter"] = (112, 92, 48, 52, lambda: home_garden(True))

@@ -15,6 +15,7 @@ const BUILDINGS := [
 	["Oficina", Vector2i(26, 20), 30, []],
 	["Tocha", Vector2i(18, 20), 20, ["Ilumina em volta"]],
 	["Galinheiro", Vector2i(26, 23), 12, ["Galinhas", "Comem por dia"]],
+	["Mural", Vector2i(25, 28), 28, ["Folha no mural", "Ana", "Já leram"]],
 	["Bancada", Vector2i(26, 26), 8, ["Rede de pesca"]],
 ]
 
@@ -130,6 +131,14 @@ func _check_orders() -> void:
 	await _press_button(_main, "Trabalhar na peça")
 	_check(await _founder_does("Fabricando"), "a bancada põe o fundador na peça")
 	await _press_button(_main, "Fechar")
+	await _click_at(Vector2i(25, 28), 28)
+	await _press_button(_main, "Ler a folha")
+	var paper: Control = _hud.find_child("Newspaper", true, false)
+	_check(_open_panels() == 0 and paper.is_visible_in_tree() and _words(paper).any(func(text: String) -> bool: return text.contains("cumpriu o que prometeu a Clara")),
+			"o mural abre a folha, com as notícias dela")
+	_check(await _founder_does("Indo ler", "Lendo"), "e o fundador vai até ela")
+	await _click(_center(paper.find_child("CloseNewspaper", true, false)))
+	_check(not paper.is_visible_in_tree(), "a folha fecha")
 	await _click_at(Vector2i(18, 24), 4)
 	_check(_hud.find_child("Circle", true, false).is_visible_in_tree() and _open_panels() == 1, "a roda abre o painel dela")
 

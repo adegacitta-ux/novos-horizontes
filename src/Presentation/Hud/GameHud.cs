@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NovosHorizontes.Domain.Survival;
+using NovosHorizontes.Domain.World;
 
 namespace NovosHorizontes.Presentation.Hud;
 
@@ -78,6 +79,12 @@ public partial class GameHud : Control
     private readonly Button _chronicle = CreateButton("Crônica", toggle: true);
     private readonly ChroniclePanel _chroniclePanel = new();
     private PanelContainer _chronicleFrame = null!;
+    private readonly Button _newspaper = CreateButton("Jornal", toggle: true);
+    private readonly NewspaperPanel _newspaperPanel = new();
+    private PanelContainer _newspaperFrame = null!;
+
+    /// <summary>A última folha que o jogador abriu; as mais novas aparecem no botão.</summary>
+    private int _editionSeen;
     private readonly PersonPanel _personPanel = new();
     private PanelContainer _personFrame = null!;
     private readonly ThingPanel _thingPanel = new();
@@ -144,6 +151,9 @@ public partial class GameHud : Control
 
     /// <summary>O jogador quer ver no mapa onde a pessoa está.</summary>
     public event Action<int>? FindChosen;
+
+    /// <summary>O jogador quer ver um lugar do mapa.</summary>
+    public event Action<GridPosition>? PlaceChosen;
 
     public event Action? MenuChosen;
 
@@ -254,6 +264,7 @@ public partial class GameHud : Control
         _priorityFrame.Visible &= !isTitle;
         _stockFrame.Visible &= !isTitle;
         _chronicleFrame.Visible &= !isTitle;
+        _newspaperFrame.Visible &= !isTitle;
         _personFrame.Visible &= !isTitle;
         _circleFrame.Visible &= !isTitle;
         _thingFrame.Visible &= !isTitle;
@@ -274,6 +285,7 @@ public partial class GameHud : Control
         CloseTabs();
         _chroniclePanel.Reset();
         ClearSelection();
+        _editionSeen = colony.Editions.Count;
         _soundButton.ButtonPressed = false;
         _lastEvent = colony.Events.LastOrDefault();
         _toastLeft = 0;
@@ -330,7 +342,7 @@ public partial class GameHud : Control
         return CloseThing() || hadTab;
     }
 
-    private Button[] Tabs => [_priorities, _accounts, _chronicle, _tools];
+    private Button[] Tabs => [_priorities, _accounts, _chronicle, _newspaper, _tools];
 
     private void CloseTabs()
     {
@@ -362,6 +374,9 @@ public partial class GameHud : Control
         _stockPanel.SelectBusinesses();
         _accounts.ButtonPressed = true;
     }
+
+    /// <summary>Abre a folha mais nova do jornal.</summary>
+    public void OpenNewspaper() => _newspaper.ButtonPressed = true;
 
     public void OpenPriorities() => _priorities.ButtonPressed = true;
 
@@ -566,6 +581,15 @@ public partial class GameHud : Control
             _chroniclePanel.Refresh(colony);
         }
 
+        _newspaper.Visible = colony.Editions.Count > 0;
+        _newspaper.Text = colony.Editions.Count > _editionSeen ? "Jornal (folha nova)" : "Jornal";
+        _newspaperFrame.Visible = _newspaper.Visible && _newspaper.ButtonPressed;
+        if (_newspaperFrame.Visible)
+        {
+            _editionSeen = colony.Editions.Count;
+            _newspaperPanel.Refresh(colony);
+        }
+
         RefreshThing(colony);
 
         var buttons = _buildBar.GetChildren().OfType<Control>().Where(c => c.Visible).ToList();
@@ -577,7 +601,7 @@ public partial class GameHud : Control
     /// <summary>A coluna da direita cede lugar ao painel aberto embaixo dela: encolhe e rola, ou some se não sobra espaço.</summary>
     private void FitReports()
     {
-        PanelContainer[] frames = [_toolFrame, _priorityFrame, _stockFrame, _chronicleFrame, _personFrame, _circleFrame, _thingFrame];
+        PanelContainer[] frames = [_toolFrame, _priorityFrame, _stockFrame, _chronicleFrame, _newspaperFrame, _personFrame, _circleFrame, _thingFrame];
         var open = frames.FirstOrDefault(f => f.Visible);
         var wanted = _reportsScroll.GetChild<Control>(0).GetCombinedMinimumSize();
         var top = _reportsFrame.GlobalPosition.Y / _scale;
@@ -646,7 +670,8 @@ public partial class GameHud : Control
                 (BuildingKind.Tent, ObjectiveKind.PlaceTent) or (BuildingKind.Storehouse, ObjectiveKind.PlaceWarehouse)
                 or (BuildingKind.Workbench, ObjectiveKind.PlaceWorkbench) or (BuildingKind.Benches, ObjectiveKind.PlaceBenches)
                 or (BuildingKind.HenHouse, ObjectiveKind.PlaceHenHouse) or (BuildingKind.PigPen, ObjectiveKind.PlacePigPen)
-                or (BuildingKind.Torch, ObjectiveKind.PlaceTorch) or (BuildingKind.Market, ObjectiveKind.PlaceMarket);
+                or (BuildingKind.Torch, ObjectiveKind.PlaceTorch) or (BuildingKind.Market, ObjectiveKind.PlaceMarket)
+                or (BuildingKind.Board, ObjectiveKind.PlaceBoard);
             button.Modulate = isNext ? new Color(glow, glow, glow) : Colors.White;
         }
 
@@ -892,6 +917,12 @@ public partial class GameHud : Control
         SetIcon(_chronicle, "chronicle");
         _buildBar.AddChild(_chronicle);
 
+        SetIcon(_newspaper, "newspaper");
+        _buildBar.AddChild(_newspaper);
+        _newspaper.Toggled += _ => _newspaperPanel.Reset();
+        _newspaperPanel.Closed += () => _newspaper.ButtonPressed = false;
+        _newspaperPanel.NewsChosen += FollowNews;
+
         // Os painéis ocupam o mesmo lugar: abrir um fecha os outros.
         foreach (var tab in Tabs)
         {
@@ -965,6 +996,12 @@ public partial class GameHud : Control
         _chronicleFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         _chronicleFrame.Visible = false;
         column.AddChild(_chronicleFrame);
+        _newspaperFrame = CreatePanel();
+        _newspaperFrame.AddThemeStyleboxOverride("panel", NewspaperPanel.Paper());
+        _newspaperFrame.AddChild(_newspaperPanel);
+        _newspaperFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+        _newspaperFrame.Visible = false;
+        column.AddChild(_newspaperFrame);
         _personFrame = CreatePanel();
         _personFrame.AddChild(_personPanel);
         _personFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
@@ -982,12 +1019,35 @@ public partial class GameHud : Control
         column.AddChild(_thingFrame);
 
         // Quase opacos: com o texto grande, passam por cima dos painéis dos lados.
+        // A folha do jornal fica de fora: é papel claro, com tinta escura.
         foreach (var frame in new[] { _toolFrame, _priorityFrame, _stockFrame, _chronicleFrame, _personFrame, _circleFrame, _thingFrame })
         {
             ((StyleBoxFlat)frame.GetThemeStylebox("panel")).BgColor = new Color(0.075f, 0.068f, 0.058f, 0.95f);
         }
         column.AddChild(panel);
         _panels.Add(panel);
+    }
+
+    /// <summary>Da notícia para o que ela conta: o negócio, as moedas ou a pessoa, na ficha e no mapa.</summary>
+    private void FollowNews(NewsItem item)
+    {
+        if (item.BusinessId is not null)
+        {
+            OpenBusinesses();
+        }
+        else if (item.AboutCoins)
+        {
+            OpenCoins();
+        }
+        else if (item.PersonId is { } id)
+        {
+            FindChosen?.Invoke(id);
+            OpenPerson(id);
+        }
+        else if (item.Place is { } place)
+        {
+            PlaceChosen?.Invoke(place);
+        }
     }
 
     private void AddSoundPanel()

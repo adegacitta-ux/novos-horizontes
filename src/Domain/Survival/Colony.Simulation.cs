@@ -42,6 +42,7 @@ public sealed partial class Colony
         UpdateTrades();
         UpdateMarket();
         UpdateBusinesses();
+        UpdateNewspaper();
         UpdateLedger();
         UpdatePromises();
         UpdateMilestones();
@@ -399,6 +400,11 @@ public sealed partial class Colony
             return new Order(OrderKind.Deposit);
         }
 
+        if (PlanWriting(person) is { } writing)
+        {
+            return writing;
+        }
+
         if (PlanShopping(person) is { } shopping)
         {
             return shopping;
@@ -701,6 +707,7 @@ public sealed partial class Colony
         OrderKind.Pastime => EnjoyPastime(person, order),
         OrderKind.Shop => Shop(person, order),
         OrderKind.LightFire => LightFire(person),
+        OrderKind.Write => WriteNews(person, order),
         _ => false,
     };
 

@@ -112,6 +112,7 @@ public static class SpeechLines
         // Do trabalho, só fala quem já chegou nele.
         return (person.StepTarget is null ? person.Order?.Kind : null) switch
         {
+            OrderKind.Write => ["Só o que aconteceu, nada mais.", "Essa vai na frente.", "Quem viu isso de perto?"],
             OrderKind.Shop => ["Quanto está hoje?", "Subiu de novo?", "Esse aqui eu levo."],
             OrderKind.Build => ["Segura firme essa ponta.", "Mais um pouco e fica de pé.", "Essa aqui vai durar."],
             OrderKind.LightFire => ["Só mais um sopro.", "Pega, vai.", "Pedra em volta, lenha no meio."],
@@ -128,6 +129,7 @@ public static class SpeechLines
                 PastimeKind.Learn => ["Assim?", "Quase peguei o jeito."],
                 PastimeKind.Animals => ["Vem cá, isso.", "Você me conhece, não é?"],
                 PastimeKind.Pave => ["Essa encaixa aqui.", "Chega de lama no pé."],
+                PastimeKind.Read => ["Escuta só essa.", "Olha o que saiu aqui.", "Disso eu não sabia."],
                 PastimeKind.Plant => ["Essa é para quem vier depois.", "Cresce, pequena."],
                 _ => ["Será que alguém procura por nós?", "O mar está calmo hoje."],
             },

@@ -62,6 +62,11 @@ public sealed partial class Colony
             return supply;
         }
 
+        if (PlanReading(person) is { } reading)
+        {
+            return reading;
+        }
+
         var first = Roll(turn, PastimeRoll + person.Id, Pastimes.Length);
         for (var i = 0; i < Pastimes.Length; i++)
         {
@@ -280,6 +285,9 @@ public sealed partial class Colony
 
                 pen.CaredDay = Time.Day;
                 return false;
+
+            case PastimeKind.Read:
+                return ReadNews(person);
 
             case PastimeKind.Pave:
                 if (!CanPayPaving() || !IsTrail(cell) || IsPaved(cell))

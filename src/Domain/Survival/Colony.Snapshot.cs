@@ -73,6 +73,9 @@ public sealed partial class Colony
         Businesses = [.. _businesses],
         LastBusinessDay = _lastBusinessDay,
         AreBusinessesAnnounced = _areBusinessesAnnounced,
+        Editions = [.. _editions],
+        EditorId = _editorId,
+        IsNewspaperAnnounced = _isNewspaperAnnounced,
         Prices = new Dictionary<ResourceKind, int>(_prices),
         MarketDays = [.. _marketDays],
         Events = [.. _events],
@@ -164,6 +167,9 @@ public sealed partial class Colony
         colony._businesses.AddRange(snapshot.Businesses);
         colony._lastBusinessDay = snapshot.LastBusinessDay;
         colony._areBusinessesAnnounced = snapshot.AreBusinessesAnnounced;
+        colony._editions.AddRange(snapshot.Editions);
+        colony._editorId = snapshot.EditorId;
+        colony._isNewspaperAnnounced = snapshot.IsNewspaperAnnounced;
         colony._marketDays.AddRange(snapshot.MarketDays);
         foreach (var (good, price) in snapshot.Prices)
         {
@@ -255,6 +261,7 @@ public sealed partial class Colony
         StrolledDay = p.StrolledDay,
         Coins = p.Coins,
         MealDay = p.MealDay,
+        ReadEdition = p.ReadEdition,
         Assignment = p.Assignment,
         Choice = p.Choice,
         Aptitudes = p.Aptitudes,
@@ -301,6 +308,7 @@ public sealed partial class Colony
             StrolledDay = saved.StrolledDay,
             Coins = saved.Coins,
             MealDay = saved.MealDay,
+            ReadEdition = saved.ReadEdition,
             Assignment = saved.Assignment,
             Choice = saved.Choice,
             Aptitudes = saved.Aptitudes ?? AptitudesOf(scenario, saved.Name),
@@ -341,6 +349,9 @@ public sealed partial class Colony
             snapshot.Businesses.All(b => b.IsClosed
                 || (snapshot.People.Any(p => p.Id == b.OwnerId) && snapshot.Buildings.Any(w => w.Id == b.WorkshopId && w.Kind == BuildingKind.Workshop))),
             "negócio sem dono ou sem oficina");
+        Require(
+            snapshot.Editions.All(e => e.News.Concat(e.Held).All(id => id >= 1 && id <= (snapshot.Chronicle?.Count ?? 0))),
+            "o jornal cita um fato que não existe");
         Require(snapshot.Ledger.All(e => e.Amount > 0), "contas do estoque com valor inválido");
         Require(
             snapshot.People.Concat(snapshot.Visitors).Select(p => p.Position).Append(snapshot.Camp)

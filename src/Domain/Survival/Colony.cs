@@ -397,6 +397,11 @@ public sealed partial class Colony
             return SitWithFounder(building.Position);
         }
 
+        if (building.Kind == BuildingKind.Board)
+        {
+            return ReadWithFounder(building);
+        }
+
         if (building.Kind != BuildingKind.Tent)
         {
             return MoveFounder(building.Position);
@@ -496,6 +501,11 @@ public sealed partial class Colony
             return CommandResult.NeedsCounter;
         }
 
+        if (kind == BuildingKind.Board && !FrontOf(cell).All(IsFree))
+        {
+            return CommandResult.NeedsFront;
+        }
+
         return kind == BuildingKind.Workshop && !YardOf(cell).All(IsFree) ? CommandResult.NeedsYard : CommandResult.Ok;
     }
 
@@ -569,7 +579,7 @@ public sealed partial class Colony
         AddToStock(ResourceKind.Wood, rule.WoodCost * refund / 100, StockFlow.Salvaged);
         AddToStock(ResourceKind.Stone, rule.StoneCost * refund / 100, StockFlow.Salvaged);
         foreach (var person in _people.Where(
-            p => p.Order is { Kind: OrderKind.Build or OrderKind.Rest or OrderKind.Repair or OrderKind.Tend or OrderKind.Slaughter or OrderKind.Shop } order && order.TargetId == buildingId))
+            p => p.Order is { Kind: OrderKind.Build or OrderKind.Rest or OrderKind.Repair or OrderKind.Tend or OrderKind.Slaughter or OrderKind.Shop or OrderKind.Write } order && order.TargetId == buildingId))
         {
             person.SetOrder(null);
         }
@@ -583,6 +593,7 @@ public sealed partial class Colony
         && cell != Camp && NodeAt(cell) is null && BuildingAt(cell) is null
         && !_buildings.Exists(b => (Rules.Buildings[b.Kind].Size > 1 && GateOf(b) == cell)
             || (b.Kind == BuildingKind.Market && CounterAt(b.Position) == cell)
+            || (b.Kind == BuildingKind.Board && FrontOf(b.Position).Contains(cell))
             || (b.Kind == BuildingKind.Workshop && IsYardOf(b.Position, cell))
             || (b.Kind == BuildingKind.Benches && b.Position.DistanceTo(cell) <= 1));
 

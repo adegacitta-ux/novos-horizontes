@@ -107,6 +107,10 @@ POSES = {
     **{f"rod_{i}": between(*ROD, t) for i, t in enumerate((0, .5, 1))},
     **{f"spear_{i}": between(*SPEAR, t) for i, t in enumerate((0, .5, 1))},
     "look": pose(look=.75, hands=((.04, .15, .47), (.05, -.15, .48))),
+    # Diante do mural: o carvão corre pela folha, e quem lê leva a mão ao queixo.
+    "write_0": pose(tool="charcoal", aim=(.8, 0, .5), hands=((.31, .1, .83), (.05, -.15, .48)), feet=((-.07, .08, 0), (.09, -.07, 0)), lean=.03, nod=-.04),
+    "write_1": pose(tool="charcoal", aim=(.8, 0, .5), hands=((.32, -.03, .75), (.05, -.15, .48)), feet=((-.07, .08, 0), (.09, -.07, 0)), lean=.05, nod=.06),
+    "read": pose(hands=((.115, .035, .845), (.14, .0, .6)), look=.06, nod=.02, lean=-.01),
     "hips": pose(hands=((.03, .11, .53), (.03, -.11, .53)), feet=((.05, .08, 0), (-.03, -.08, 0)), look=-.4, lean=-.03),
     "stretch": pose(hands=((-.05, .13, 1.08), (-.03, -.13, 1.06)), lean=-.07, nod=-.25),
     "wipe": pose(hands=((.1, .03, .94), (.03, -.15, .47)), nod=.15),
@@ -263,6 +267,9 @@ def tool(kind, hand, aim):
         return
     if kind == "food":
         ball(hand + Vector((.025, -.01, .03)), .05, material("#a87a45", .3, 12, .8, bump=.4), (1.3, .9, .75), .15, 4)
+        return
+    if kind == "charcoal":
+        tube([hand - aim * .03, hand + aim * .02, hand + aim * .075], [.013, .015, .008], material("#1f1c1a", .3, 20, .9), 7)
         return
     side = aim.cross(Vector((0, 1, 0))).normalized()
     back, reach = {"hammer": (.05, .24), "axe": (.16, .3), "rod": (.12, .78), "spear": (.42, .46)}[kind]

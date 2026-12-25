@@ -202,6 +202,15 @@ public enum EventKind
 
     /// <summary>Começou a nevar.</summary>
     SnowStarted,
+
+    /// <summary>O grupo já pode ter um jornal.</summary>
+    NewspaperLearned,
+
+    /// <summary>Uma edição foi para o mural; a quantidade é o número dela, e a pessoa é quem escreveu.</summary>
+    EditionPublished,
+
+    /// <summary>A notícia que quem lidera mandou tirar se espalhou.</summary>
+    NewsLeaked,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -331,6 +340,12 @@ public enum CommandResult
 
     /// <summary>O cercado precisa de chão livre diante da porteira.</summary>
     NeedsGate,
+
+    /// <summary>Falta chão livre diante do mural.</summary>
+    NeedsFront,
+
+    /// <summary>Nenhuma edição saiu ainda.</summary>
+    NothingToRead,
 
     /// <summary>Falta chão livre diante do balcão.</summary>
     NeedsCounter,

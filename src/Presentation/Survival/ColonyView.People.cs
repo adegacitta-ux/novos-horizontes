@@ -158,6 +158,11 @@ public partial class ColonyView
     /// <summary>Parte o golpe em quadros. O acerto cai no mesmo instante em que <see cref="WorkFrameOf"/> troca de quadro, junto com o som.</summary>
     private string WorkPoseOf(Person person)
     {
+        if (BoardOf(person) is not null)
+        {
+            return BoardPoseOf(person);
+        }
+
         if (person.Order?.Kind == OrderKind.Pastime && PastimePoseOf(person) is { } pastime)
         {
             return pastime;
