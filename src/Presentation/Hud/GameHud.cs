@@ -63,6 +63,7 @@ public partial class GameHud : Control
     private readonly Button _demolish = CreateButton("Demolir", toggle: true);
     private PanelContainer _toastPanel = null!;
     private Control _dialog = null!;
+    private PanelContainer _buildFrame = null!;
     private readonly List<Control> _panels = [];
     private readonly Label _caption = new() { HorizontalAlignment = HorizontalAlignment.Center };
     private Control _captionPanel = null!;
@@ -277,9 +278,11 @@ public partial class GameHud : Control
             ShowPeople(colony);
         }
 
-        // O painel cresce com o grupo até o limite da tela; depois disso, rola.
+        // O painel cresce com o grupo até o limite da tela ou, se os dois se cruzam, até a barra de construção; depois disso, rola.
         var wanted = _people.GetCombinedMinimumSize();
-        var available = Size.Y - _peopleScroll.GlobalPosition.Y / _scale - 24;
+        var top = _peopleScroll.GlobalPosition / _scale;
+        var isOverBar = _buildFrame.GlobalPosition.X / _scale < top.X + wanted.X + 24;
+        var available = (isOverBar ? _buildFrame.GlobalPosition.Y / _scale : Size.Y) - top.Y - (isOverBar ? 16 : 24);
         var isScrolling = wanted.Y > available;
         _peopleScroll.CustomMinimumSize = new Vector2(wanted.X + (isScrolling ? 14 : 0), Mathf.Min(wanted.Y, available));
 
@@ -612,6 +615,7 @@ public partial class GameHud : Control
         var panel = CreatePanel();
         panel.AddChild(box);
         panel.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        _buildFrame = panel;
 
         // A coluna encosta o painel embaixo e o deixa encolher quando os botões somem.
         var column = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.End, MouseFilter = MouseFilterEnum.Ignore };

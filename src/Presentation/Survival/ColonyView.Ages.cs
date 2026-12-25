@@ -61,18 +61,15 @@ public partial class ColonyView
         }
 
         var parents = _colony!.ParentsOf(person).Select(p => Sprites.Looks[LookOf(p)]).ToList();
-        if (parents.Count == 0)
-        {
-            return (person.Id - 1) % PersonLooks;
-        }
-
         var bornAt = (person.BirthDay - 1L) * GameTime.MinutesPerDay;
         var taken = Enumerable.Range(1, person.Id - 1).Select(_colony.FindPerson).OfType<Person>()
             .Where(p => (p.DiedAt ?? p.DepartedAt ?? long.MaxValue) > bornAt)
             .Select(LookOf).ToHashSet();
         var skin = Blend([.. parents.Select(l => new Color(l.Skin))]);
-        var hair = parents[Sprites.Vary(person.Id, 0, 53, parents.Count)].Hair;
+        var hairs = parents.Where(l => !l.IsGray).DefaultIfEmpty(parents[0]).ToList();
+        var hair = hairs[Sprites.Vary(person.Id, 0, 53, hairs.Count)].Hair;
         var look = Enumerable.Range(0, PersonLooks)
+            .Where(i => !Sprites.Looks[i].IsGray)
             .OrderBy(i => (Difference(new Color(Sprites.Looks[i].Skin), skin) * 3f)
                 + Difference(new Color(Sprites.Looks[i].Hair), new Color(hair)) + (taken.Contains(i) ? 0.35f : 0f))
             .First();

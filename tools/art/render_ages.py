@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Desenha as crianças e os idosos: as mesmas pessoas de render_people.py, em outras idades.
 
-Cada aparência de LOOKS ganha três folhas em assets/sprites: child_N (2 a 6 anos), kid_N (7 a 13) e elder_N. O corpo é
+Cada aparência de LOOKS ganha três folhas em assets/sprites: child_N (até 6 anos), kid_N (7 a 11) e elder_N. As de cabelo
+grisalho são só de adultos e idosos. O corpo é
 montado como o do adulto e depois deformado: na criança, cabeça maior e pernas mais curtas; no idoso, costas curvas,
 cabelo branco e uma bengala na mão livre. A arrumação de cada grupo fica em data/sprites, e as cores de pele e de cabelo,
 que o jogo usa para o filho puxar aos pais, em data/sprites/looks.json.
@@ -91,6 +92,15 @@ def hunched(q, back=False):
     return Vector((q.x + ahead * bow * bow, q.y, q.z - down * bow))
 
 
+def is_gray(look):
+    r, g, b = (int(look["hair"][i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return max(r, g, b) - min(r, g, b) < .06 and r > .45
+
+
+def looks(stage):
+    return [n for n, look in enumerate(people.LOOKS) if stage == "elder" or not is_gray(look)]
+
+
 CHILD_AWAY = ("beard", "hat", "vest", "wide")
 STAGES = {
     # Escala do corpo, deformação, poses e aparência.
@@ -144,7 +154,7 @@ def draw(stage, number, folder):
 
 def pack(stage, folder):
     """Como em render_people.py: a mesma arrumação para todas as folhas do grupo, só que em 256 cores, para ocupar menos."""
-    everyone, names, crops = range(len(people.LOOKS)), [name for name, *_ in frames(stage)], {}
+    everyone, names, crops = looks(stage), [name for name, *_ in frames(stage)], {}
     for name in names:
         boxes = [Image.open(folder / f"{stage}_{n}_{name}.png").getchannel("A").point(lambda a: 255 * (a > 5)).getbbox() for n in everyone]
         crops[name] = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
@@ -168,8 +178,8 @@ def pack(stage, folder):
 
 
 def write_looks():
-    looks = [dict(skin=look["skin"], hair=look["hair"], hasLongHair=bool(look.get("long"))) for look in people.LOOKS]
-    (DATA / "looks.json").write_text("[\n" + ",\n".join(f"  {json.dumps(look)}" for look in looks) + "\n]\n")
+    colors = [dict(skin=look["skin"], hair=look["hair"], isGray=is_gray(look)) for look in people.LOOKS]
+    (DATA / "looks.json").write_text("[\n" + ",\n".join(f"  {json.dumps(look)}" for look in colors) + "\n]\n")
 
 
 if __name__ == "__main__":
@@ -179,7 +189,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as temporary:
         frames_folder = Path(sys.argv[1] if len(sys.argv) > 1 else temporary)
         frames_folder.mkdir(parents=True, exist_ok=True)
-        jobs = [(stage, n) for stage in STAGES for n in range(len(people.LOOKS))]
+        jobs = [(stage, n) for stage in STAGES for n in looks(stage)]
         with ThreadPoolExecutor(os.cpu_count()) as pool:
             list(pool.map(lambda job: subprocess.run(
                 [sys.executable, __file__, "--draw", job[0], str(job[1]), str(frames_folder)], check=True, stdout=subprocess.DEVNULL), jobs))

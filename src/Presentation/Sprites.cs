@@ -22,7 +22,8 @@ public sealed record Sprite(Texture2D Texture, Vector2 Anchor)
 public readonly record struct Frame(Rect2 Region, Rect2 At, Vector2 Grip, float Drop);
 
 /// <summary>Aparência de uma pessoa, a mesma por toda a vida; os filhos puxam a pele e o cabelo dos pais.</summary>
-public sealed record PersonLook(string Skin, string Hair, bool HasLongHair);
+/// <param name="IsGray">Se já chega grisalha à ilha; ninguém nasce assim, e essas não têm desenho de criança.</param>
+public sealed record PersonLook(string Skin, string Hair, bool IsGray);
 
 /// <summary>Desenhos de assets/sprites, gerados pelos programas de tools/art.</summary>
 public static class Sprites

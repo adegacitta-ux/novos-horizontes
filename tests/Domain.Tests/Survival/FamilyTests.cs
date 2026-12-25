@@ -217,6 +217,21 @@ public class FamilyTests
     }
 
     [Fact]
+    public void Children_are_not_called_to_the_pastimes_of_adults()
+    {
+        var colony = CommunityTests.Start(Day, s => WithChild(s, Caio, "Caio", 6));
+        var enjoyed = new HashSet<int>();
+        for (var i = 0; i < 2 * GameTime.MinutesPerDay; i++)
+        {
+            colony.Tick();
+            enjoyed.UnionWith(colony.People.Where(p => p.Order?.Kind == OrderKind.Pastime).Select(p => p.Id));
+        }
+
+        Assert.NotEmpty(enjoyed);
+        Assert.DoesNotContain(Caio, enjoyed);
+    }
+
+    [Fact]
     public void A_grown_child_leaves_the_parents_home_for_one_of_their_own()
     {
         var colony = CommunityTests.Start(Day, s => WithChild(s, Rosa, "Rosa", 17));
