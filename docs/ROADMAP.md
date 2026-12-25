@@ -78,3 +78,7 @@ Atravessa os marcos, sem substituí-los. Começa por testar e tornar estável a 
 
 ## Critério de avanço
 Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho. O começo da partida também é avaliado pelas metas dos primeiros 45 minutos, em `docs/OPENING_EXPERIENCE.md`, seção 13.1.
+
+
+## Perfis individuais dos moradores
+Auditar e corrigir a interação de clique para abrir o perfil do morador selecionado, sem pausar a simulação. Priorizar identificação correta, dados reais do domínio e paridade 2D/3D. Detalhes em `docs/RESIDENT_PROFILES.md`.
