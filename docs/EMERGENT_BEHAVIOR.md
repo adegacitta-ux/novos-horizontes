@@ -293,6 +293,13 @@ Essas camadas devem influenciar umas às outras. Uma experiência passada pode e
 **Exemplo de referência — Ana**
 A lembrança de um pomar familiar, da seca e da escassez de comida ajuda a explicar seu desejo de manter 40 unidades de alimento guardadas. O desejo é individual e deve permanecer no perfil. Quando o estoque real alcança a condição, o sistema deve confirmar o cumprimento e aplicar o efeito anunciado de disposição de trabalho de 10% somente se essa regra estiver implementada, pelo período e com as condições definidos. A história de Ana também pode fundamentar seu interesse pela mata, mas não concede automaticamente habilidade, profissão ou conhecimento que ela ainda não adquiriu.
 
+
+
+**Exemplo de referência — Bento**
+A lembrança de ter trabalhado com pedra por muitos anos e de ter perdido o irmão após uma noite de frio explica sua preocupação com abrigo e proteção antes do inverno. Seu desejo de conseguir roupas de pele para todos deve permanecer individual e consultável, com progresso calculado a partir das pessoas realmente equipadas. A tela observada mostra 3 de 4 pessoas e anuncia +10% de disposição para trabalhar quando a condição for cumprida. Esse bônus só pode ser considerado ativo quando o domínio confirmar o requisito, aplicá-lo uma única vez e definir sua duração e condições. A memória de Bento não concede automaticamente habilidade de caça, costura ou fabricação; conhecimentos e competências precisam ser adquiridos pelos sistemas correspondentes.
+
+Ana e Bento ilustram desejos diferentes nascidos de experiências distintas: segurança alimentar e proteção contra o frio. A comunidade não deve transformar essas diferenças em uma personalidade fixa nem presumir que todos compartilham as mesmas prioridades.
+
 **Causalidade e honestidade narrativa**
 - Diálogos devem usar apenas memórias, relações, desejos e eventos presentes no estado da simulação.
 - Distinguir fatos vividos, lembranças relatadas, interpretações pessoais e possibilidades futuras.
