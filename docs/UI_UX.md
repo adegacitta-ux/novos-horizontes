@@ -157,7 +157,7 @@ Os painéis não devem inventar valores nem sugerir causas que o domínio não c
 A densidade deve evoluir junto com a complexidade real da partida:
 
 ### Início — sobrevivência
-Priorizar população, água, comida, madeira, abrigo, ferramentas, clima, alertas e próximos passos. O HUD deve manter a temperatura atual em °C visível durante a partida, com tendência de aquecimento/resfriamento/estabilidade quando calculável. Evitar mostrar categorias de economia avançada, governo ou ciência antes de existirem.
+Priorizar população, água, comida, madeira, abrigo, ferramentas, clima, alertas e próximos passos. Quando a simulação calcular temperatura, ela fica sempre visível em °C, com a tendência, conforme `docs/GDD.md`, seção 10. Evitar mostrar categorias de economia avançada, governo ou ciência antes de existirem.
 
 ### Assentamento
 Introduzir prioridades de trabalho, humor, relações, estoques, construções e informações comunitárias conforme os sistemas entram em jogo.
@@ -191,7 +191,7 @@ Adaptabilidade não significa esconder funções essenciais arbitrariamente. O j
 
 **Clique fora e propagação de entrada**
 - Um clique em área vazia do mapa fecha o painel lateral, mas não executa uma ordem de movimento, coleta ou interação no mundo no mesmo clique. O jogador precisa clicar novamente para emitir a ordem.
-- Um clique em um habitante ou construção pronta substitui o painel contextual e abre o painel do objeto clicado; não deve também emitir uma ordem ao fundador. Lugares de trabalho e a barraca do fundador seguem a regra da seção 9: o clique dá a ordem e não abre painel.
+- Um clique em um habitante ou construção pronta substitui o painel contextual e abre o painel do objeto clicado; não deve também emitir uma ordem ao fundador. Lugares de trabalho e a barraca do fundador seguem a regra da seção 9: o clique dá a ordem e não abre painel. A roda de conversa faz as duas coisas: o clique senta o fundador e abre o painel dela.
 - A entrada é roteada para uma única finalidade por interação: controle da interface, ferramenta ativa ou mundo. Não propagar o mesmo clique para duas camadas.
 - Ferramentas ativas, como posicionamento de construção, têm prioridade sobre o fechamento por clique externo e recebem o clique conforme seu fluxo. A interface deve indicar claramente qual ferramenta está ativa.
 
@@ -294,42 +294,43 @@ Usar os recursos de interface do Godot adequados a layouts adaptáveis e temas c
 
 A evolução deve ocorrer em etapas, acompanhando o roadmap e validando cada painel com os dados e sistemas realmente existentes.
 
+## 15. Entender a comunidade
+Aprovado pelo Ronan em 2026-12-25 para aproveitar desde já. A interface atual fica como está e melhora aos poucos. Na ordem de prioridade:
 
-## 15. Leitura da comunidade: interface, narrativa e autonomia
+### 15.1 Por que alguém está parado ou travado
+**Hoje**, no assentamento, o painel da pessoa diz quando ela descansa, evita um rival, espera espaço no estoque ou já cumpriu as metas. No resto dos casos, mostra só "não há mais o que fazer pelas prioridades".
 
-A evolução da interface deve preservar a estrutura atual e melhorar progressivamente a hierarquia visual, a leitura rápida e a explicação do estado real da simulação. Não fazer uma reformulação integral sem necessidade demonstrada.
+**Deve** dizer a causa que o sistema de tarefas confirmou:
 
-### 15.1 Janela de explicação e tutorial
-- Explicações importantes devem ter título curto, blocos pequenos e termos-chave destacados.
-- A ação principal deve ser visualmente clara; ações secundárias, como abrir a Crônica, não devem competir com ela.
-- Não repetir explicações já compreendidas a cada abertura. Oferecer acesso posterior à explicação quando útil.
-- Uma janela explicativa deve interromper a partida apenas quando a regra de tutorial ou o evento exigir; não transformar toda informação em modal.
-- O jogador deve conseguir distinguir instrução, informação contextual, aviso e decisão obrigatória.
+| Causa | Exemplo de texto |
+| --- | --- |
+| Falta ferramenta | "Não pesca: as duas varas estão em uso" |
+| Falta material | "A obra espera 6 de madeira" |
+| Já há gente bastante | "Três pessoas já buscam água" |
+| Prioridade em Parar | "Há árvores para cortar, mas Madeira está em Parar" |
+| Fonte esgotada | "As frutas ainda não cresceram" |
+| Lugar inacessível | "Não há caminho até a obra" |
+| Descanso ou lazer | "Foi passear na praia" |
 
-### 15.2 Lista e acompanhamento de moradores
-A lista de moradores deve ajudar a identificar rapidamente quem precisa de atenção, sem reduzir as pessoas a barras e números. Conforme os dados existirem, apresentar estado/atividade, necessidade urgente e causa, tarefa atual ou motivo de tempo livre, bloqueio concreto, relação/confiança relevante e acontecimento recente importante. Dar destaque proporcional à urgência real, sem transformar estados normais em alertas. Permitir abrir o painel contextual e acompanhar a trajetória. Não inventar informação que a simulação não possui.
+- O texto vem junto com o que fazer, quando houver solução.
+- Se a causa não for conhecida, o jogo não inventa uma. Mostra o texto genérico, e isso é tratado como falha a corrigir.
+- A interface não esconde problema da simulação nem cria tarefa só para ocupar alguém.
 
-### 15.3 Explicação de ociosidade e tarefas bloqueadas
-Não exibir apenas “Tempo livre” ou “não há mais o que fazer pelas prioridades” quando o sistema puder identificar a causa. Distinguir, no mínimo quando aplicável: nenhuma tarefa compatível disponível; prioridades sem trabalho elegível; falta de ferramenta ou material; destino inacessível/área indisponível; tarefa concluída ou cancelada; descanso/recuperação/necessidade; atividade de tempo livre escolhida pelo morador.
+### 15.2 Quem precisa de atenção
+A lista de moradores destaca necessidade urgente, tarefa travada e acontecimento recente, com a causa. Estados normais não viram alerta. Um clique abre o painel da pessoa.
 
-A explicação deve refletir a causa confirmada pelo sistema de tarefas. Se a causa ainda não puder ser determinada, mostrar estado desconhecido ou genérico sem afirmar causa falsa. Não criar tarefa artificial só para eliminar a aparência de ociosidade.
+### 15.3 Crônica que leva aos fatos
+- Cada registro diz o que aconteceu, quando e com quem e, se a simulação souber, onde e por quê.
+- Clicar em uma pessoa ou lugar citado leva até ele.
+- Uma consequência posterior é um registro novo, ligado ao primeiro; o passado não é reescrito.
+- Não repetir registro sem mudança real.
 
-### 15.4 Acontecimentos e Crônica
-A lista de acontecimentos deve evoluir gradualmente de mensagens soltas para um registro histórico compreensível. Quando houver dados, cada entrada deve indicar o que ocorreu, quando, onde, quem foi afetado e a causa conhecida. Permitir navegar até moradores, lugares ou entidades relacionados.
+### 15.4 Janelas de explicação
+- Título curto, blocos pequenos e uma ação principal clara. "Abrir a Crônica" não disputa atenção com ela.
+- Uma explicação já entendida não volta sozinha; fica disponível para rever, conforme `docs/TUTORIAL_AND_KNOWLEDGE.md`.
+- Instrução, aviso, previsão e decisão são visualmente diferentes. Quando usar cada um está em `docs/EMERGENT_BEHAVIOR.md`, seção 10.2.
 
-- Distinguir fato observado, interpretação, aviso e previsão.
-- Mostrar consequências posteriores como novos acontecimentos ligados ao fato original, sem reescrever a história.
-- Evitar repetição de mensagens sem mudança real de estado.
-- A Crônica deve refletir somente eventos efetivamente ocorridos na simulação.
-- Não exigir que todo acontecimento abra uma janela modal.
-
-### 15.5 Critérios de aceite
-- A estrutura atual permanece reconhecível; melhorias são incrementais.
-- A janela explicativa tem hierarquia clara e não reaparece desnecessariamente.
-- O jogador identifica moradores que precisam de atenção sem perder a leitura do conjunto.
-- Estados de ociosidade e bloqueio apresentam causas confirmadas quando disponíveis.
-- A interface não mascara falta de tarefa, ferramenta, material ou falha de autonomia com texto decorativo.
-- Acontecimentos são rastreáveis a fatos da simulação e, quando possível, levam ao morador ou local relacionado.
-- Informação, aviso, previsão e decisão são visualmente distinguíveis.
-- Nenhum painel inventa estado, causa, relação ou consequência.
-- As melhorias funcionam nas apresentações 2D e 3D e respeitam responsividade e entrada existentes.
+### 15.5 Pronto quando
+- Todo morador parado durante o dia mostra uma causa verdadeira, conferida por teste para cada caso da tabela.
+- O jogador sabe o que mudar para a pessoa voltar a trabalhar, ou entende que ela está descansando.
+- Tudo funciona no 2D e no 3D.

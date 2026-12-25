@@ -137,10 +137,10 @@ public partial class ColonyView
                 return $"run_{frame}";
             }
 
-            return $"{(Arrival is null && CarriedBy(person) is { } load ? GripOf(load) : "walk")}_{frame}";
+            return $"{((Arrival is null || person.Cargo is not null) && CarriedBy(person) is { } load ? GripOf(load) : "walk")}_{frame}";
         }
 
-        if (Arrival is null && PausePoseOf(person, isSitting) is { } pause)
+        if ((Arrival is null || person.Cargo is not null) && PausePoseOf(person, isSitting) is { } pause)
         {
             return pause;
         }

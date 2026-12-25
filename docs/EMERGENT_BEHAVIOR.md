@@ -193,63 +193,49 @@ Este documento não autoriza, por si só:
 
 Cada comportamento deve ser proposto em uma etapa pequena, ligado ao roadmap, com escopo, critérios de aceite e testes próprios.
 
+## 10. Acontecimentos que continuam
 
-## 10. Acontecimentos causais e histórias que continuam
+**Princípio:** um acontecimento nasce do estado do mundo, muda esse estado e segue tendo efeito depois que a janela fecha. A partida não deve parecer uma lista de missões soltas.
 
-**Princípio:** acontecimentos devem nascer do estado real do mundo, produzir consequências coerentes e continuar influenciando a simulação depois que a janela, notificação ou cena termina. O jogo não deve parecer uma sequência de missões isoladas.
+### 10.1 Causa e consequência
+- Todo acontecimento importante tem uma causa que a simulação conhece: ambiente, necessidade, decisão, relação ou recurso. A tela revela o que aconteceu, mas não o provoca.
+- A escolha do jogador muda algo real, como pessoas, relações, estoque ou tarefas, e o efeito pode gerar situações novas.
+- O efeito é proporcional. Não se inventa consequência só para a escolha parecer importante.
 
-### 10.1 Origem simulada
-- Todo acontecimento relevante deve ter uma origem identificável no domínio: condições ambientais, necessidades, decisões, deslocamentos, relações, disponibilidade de recursos ou outros estados simulados.
-- Não criar encontros, visitantes, animais, descobertas ou crises apenas para entregar conteúdo ao jogador.
-- A apresentação pode revelar um acontecimento ao jogador, mas não pode ser a causa dele.
-- Quando a origem depender de informação ainda não modelada, tratar a ideia como proposta futura, não como fato já simulado.
+### 10.2 Nem tudo pede uma decisão
 
-### 10.2 Consequências e continuidade
-- Uma decisão deve alterar estados reais: pessoas, relações, recursos, tarefas, população, ambiente, conhecimento ou outros sistemas pertinentes.
-- As consequências devem poder persistir, propagar-se e gerar novas situações por relações causais compreensíveis.
-- Um acontecimento não termina quando o jogador fecha a janela. O mundo continua a partir do estado resultante.
-- Consequências devem ser proporcionais e respeitar capacidade, tempo, recursos e regras dos sistemas envolvidos.
-- Não criar consequências artificiais só para tornar a escolha aparentemente importante.
+| Tipo | Quando usar | Como aparece |
+| --- | --- | --- |
+| Decisão | O jogo precisa da escolha do jogador, como em um dilema | Janela, com o tempo parado |
+| Aviso | Há risco, bloqueio ou mudança importante | Alerta, com causa e solução |
+| Observação | Algo interessante foi visto e nada é exigido | Balão, sinal no mapa ou crônica |
+| Resposta dos moradores | O grupo sabe resolver sozinho | Ação visível, sem interromper |
 
-### 10.3 Nem todo acontecimento é uma decisão do jogador
-Classificar a forma de apresentação conforme a natureza e a urgência:
-- **Decisão necessária:** usar uma janela quando uma escolha do jogador for realmente necessária e a simulação precisar aguardar essa decisão, como em um dilema definido pelas regras do jogo.
-- **Observação:** apresentar como avistamento, relato, sinal no ambiente ou item da crônica quando não houver escolha necessária.
-- **Resposta autônoma:** deixar os habitantes ou sistemas agirem conforme suas regras quando tiverem capacidade e autoridade para resolver a situação sem o jogador.
-- **Aviso:** informar risco, bloqueio ou mudança importante sem exigir uma decisão quando o jogador puder apenas acompanhar ou orientar prioridades.
+Valem as regras de pausa de `docs/UI_UX.md` e dos dilemas.
 
-Não interromper a partida com uma janela modal para cada novidade. A pausa deve ser reservada a situações que realmente dependam da decisão do jogador; respeitar as regras próprias de dilemas, eventos e pausa global.
+### 10.3 Pessoas com história
+- O que se diz de alguém precisa valer no jogo. Hoje a história dos visitantes é só texto: Glória "conhece ervas e plantio", mas isso só aparece como aptidão para a natureza. Quando houver plantio e ervas, o conhecimento dela passa a contar.
+- Quem chega, fica ou parte tem motivo ligado à própria história e às condições da comunidade.
+- Depois de aceita, a pessoa vive pelas mesmas regras dos outros: necessidades, abrigo, trabalho, descanso, relações, família e velhice. Ela continua mudando, aprende, faz amigos, discorda, troca de ocupação e deixa legado. Não vira um bônus.
+- Relações vêm da convivência, não do texto de um evento. Gostos e jeito de ser influenciam as escolhas, sem decidir tudo.
 
-### 10.4 Pessoas com história própria
-- Cada pessoa deve ser compreendida como indivíduo persistente, com passado, aptidões, conhecimentos, necessidades, relações e circunstâncias.
-- Motivações e preferências devem influenciar escolhas apenas quando houver estado simulado que as sustente.
-- Conhecimentos declarados em um evento, como experiência com ervas ou plantio, devem corresponder a capacidades utilizáveis no domínio quando essa mecânica existir; não podem ser apenas texto decorativo.
-- A chegada, permanência, partida, acolhimento ou recusa de um visitante deve ter motivos e efeitos coerentes com sua história e com as condições da comunidade.
-- Relações, aprendizados, conflitos e contribuições podem evoluir após o evento inicial; não reduzir personagens a bônus, penalidades ou missões descartáveis.
-- Não inventar pensamentos, memórias, parentescos ou experiências que não estejam registrados ou sustentados pela simulação.
+**Antes de acolher.** A janela mostra só o que a simulação sustenta: se há abrigo e comida, o que mais uma pessoa pesa no estoque, do que ela precisa e em que é boa. Não promete que uma aptidão será útil se não houver trabalho para ela, nem inventa previsões em números.
 
-### 10.5 Animais e acontecimentos ecológicos
-- Animais devem ter origem, habitat, necessidades e comportamento compatíveis com o ecossistema definido para a ilha.
-- Descobertas de fauna, capturas, fugas, ataques, deslocamentos e reprodução devem decorrer de populações e condições ecológicas plausíveis.
-- A domesticação deve ter custos, manejo e consequências próprias, sem apagar a distinção entre fauna selvagem e animais sob cuidado humano.
-- O jogador pode observar animais sem que todo avistamento vire missão ou janela de escolha.
-- Seguir docs/ISLAND_ECOSYSTEM.md para a direção ecológica e distinguir fatos biológicos, inferências e simplificações da simulação.
+**Se for recusada.** A pessoa vai embora no barco e, como já acontece hoje, pode voltar em outra visita. Os laços que ela fez continuam, e só sente falta quem de fato se ligou a ela.
 
-### 10.6 Exemplo de aplicação
-Uma população de galinhas ferais existe em uma área costeira porque há habitat e alimento adequados. Os habitantes podem descobrir rastros, ouvir cacarejos ou avistar as aves. Se a comunidade tiver condições e capacidade, pode organizar uma captura; o jogador pode decidir construir um galinheiro ou deixar as aves livres, conforme as opções realmente implementadas. Depois disso, alimentação, manejo, fugas, reprodução e predação continuam sendo resolvidos pelas regras do mundo.
+Se a simulação não conhece um pensamento, um parentesco ou uma lembrança, o jogo não o afirma.
 
-Uma viajante pode chegar ao assentamento por uma rota e motivo plausíveis. Sua história, habilidades e condições são apresentadas ao jogador. Se for acolhida, passa a integrar a população e suas relações, necessidades e conhecimentos continuam evoluindo; se for recusada, segue seu caminho conforme as regras de deslocamento e sobrevivência existentes. O evento não deve congelar sua história no momento da escolha.
+### 10.4 Animais
+Avistar um bicho não vira missão nem janela. Descobertas, fugas, ataques e filhotes vêm das populações da ilha, conforme `docs/ISLAND_ECOSYSTEM.md`.
 
-Esses exemplos ilustram a direção de design; não afirmam que todas as mecânicas descritas já estejam implementadas.
+### 10.5 Exemplos
+- **Galinhas:** hoje elas surgem no dia 18, vindas de um naufrágio. No futuro, os moradores podem ouvir cacarejos ou achar rastros antes. O jogador decide se faz o galinheiro; depois, trato, fugas e filhotes seguem sozinhos.
+- **Viajante:** chega com motivo e história. Se fica, passa a fazer parte das relações e do trabalho. Se é recusada, segue viagem, e quem a conheceu pode se lembrar.
 
-### 10.7 Critérios de aceite
-- O acontecimento tem causa identificável no estado da simulação.
-- A interface distingue decisão necessária, observação, aviso e resposta autônoma.
-- A janela modal só aparece quando uma decisão do jogador for necessária.
-- As opções oferecidas correspondem a ações realmente disponíveis e consequências sustentadas pelo domínio.
-- A decisão altera estados reais e suas consequências persistem depois que a janela fecha.
-- Pessoas mantêm identidade, conhecimentos, relações e trajetória coerentes após eventos de chegada ou acolhimento.
-- Acontecimentos envolvendo fauna respeitam a ecologia e a origem plausível dos animais.
-- A crônica registra somente fatos que ocorreram, sem criar causas ou motivações retroativamente.
-- A mesma semente, estado e comandos mantêm o determinismo.
-- A simulação continua sem exigir microgerenciamento ou interrupções desnecessárias.
+### 10.6 Pronto quando
+- A causa pode ser apontada no estado da simulação.
+- A janela com o tempo parado só aparece quando há uma decisão a tomar.
+- As opções oferecidas são ações que o jogo sabe executar.
+- Acolher ou recusar muda o estado da partida, e a pessoa mantém identidade e laços depois disso.
+- O efeito continua depois de salvar e carregar, e a mesma semente dá o mesmo resultado.
+- A crônica conta só o que aconteceu.
