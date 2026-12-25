@@ -72,3 +72,7 @@ Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilida
 
 ## Critério de avanço
 Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho.
+
+
+## Evolução do sistema pesqueiro
+A pesca deve evoluir por incrementos conectados à sobrevivência, assentamento, economia e conhecimento: primeiro populações/áreas e captura básica; depois técnicas, especialização e conservação; mais tarde logística, comércio, gestão e, quando houver conhecimento e infraestrutura, aquicultura. Cada etapa depende de ecologia e biogeografia validadas. Consultar `docs/FISHERIES_AND_AQUATIC_ECOSYSTEM.md`. Esta seção é direção de planejamento, não declaração de implementação concluída.
