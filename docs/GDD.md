@@ -138,6 +138,20 @@ Recursos renováveis e não renováveis, água, fertilidade, biodiversidade, cli
 ### Clima, estações e noite
 O clima e o ciclo de dia e noite afetam a sobrevivência. O grupo precisa se proteger da chuva e do inverno. As estações mudam a oferta: em algumas há poucas frutas e menos peixes. À noite, animais podem ameaçar o grupo no início da partida. Com a sociedade formada eles já não atacam, mas a cidade precisa pensar em como controlar as ameaças. Em uma fase avançada, ligada à pesquisa, isso pode incluir veterinários, zoológicos e redirecionamento dos animais.
 
+#### Transições climáticas graduais
+A mudança de estação não pode funcionar como uma troca instantânea de temperatura, aparência ou estado de congelamento. A estação é um contexto sazonal; temperatura, precipitação, geada, neve, degelo e congelamento devem evoluir segundo condições climáticas simuladas.
+
+- A temperatura deve variar gradualmente ao longo dos dias e períodos, com variação diária e influência de clima, exposição, altitude e proximidade da água quando esses fatores forem modelados.
+- A virada do calendário não congela automaticamente rios, lagos, solo ou vegetação. Geada e gelo dependem de condições térmicas e ambientais adequadas e persistentes.
+- Neve só ocorre quando temperatura e precipitação permitirem; sua acumulação e derretimento devem ser graduais e coerentes.
+- Água deve responder à temperatura local e à duração do frio; não congelar todos os corpos d'água simultaneamente por uma simples troca de estação.
+- Flora, fauna, disponibilidade de alimento e necessidades dos habitantes respondem às mudanças climáticas conforme a biologia e os sistemas existentes.
+- O jogo deve dar sinais perceptíveis e antecipados da aproximação do frio, permitindo preparação sem eliminar desafios.
+- Eventos extremos podem provocar mudanças rápidas, mas precisam ter causa climática explícita e ser excepcionais, não o comportamento normal da estação.
+- A apresentação 2D e 3D deve refletir o mesmo estado climático da simulação.
+
+A implementação deve primeiro auditar a origem do congelamento atual e identificar se há um salto de estado na virada da estação. Não mascarar um salto lógico apenas com efeitos visuais. Definir parâmetros numéricos somente após inspecionar o modelo climático e testar a duração das estações, preservando determinismo e compatibilidade dos salvamentos.
+
 ## 11. O jogo registra a própria história
 Direção proposta pelo Ronan: os acontecimentos históricos, a memória das famílias e, mais tarde, um jornal da cidade fazem parte central da experiência, para o jogador acompanhar a civilização ao longo de gerações. Tudo o que se conta vem de fatos da simulação, nunca de textos aleatórios. Começa pequeno, com uma crônica do assentamento; o jornal chega com a economia, no Marco 3.
 
