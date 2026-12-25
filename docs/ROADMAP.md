@@ -3,8 +3,8 @@
 ## Regra
 Roadmap orientado a marcos verificáveis. Estimar datas apenas quando equipe, disponibilidade e experiência forem conhecidas.
 
-## Regra dos desafios
-Em todos os marcos, cada novo sistema entra aos poucos na partida, com aviso ao jogador. Os sistemas são desenvolvidos de forma independente, mas precisam afetar uns aos outros por causas reais, conforme `docs/ECOSYSTEM_PRINCIPLES.md`.
+## Regra dos desafios e passagem entre marcos
+Em todos os marcos, cada novo sistema entra aos poucos na partida, com aviso ao jogador. Os sistemas são desenvolvidos de forma independente, mas precisam afetar uns aos outros por causas reais, conforme `docs/ECOSYSTEM_PRINCIPLES.md`. Cada marco também recebe uma tela de transição narrativa própria quando for alcançado pela primeira vez em cada partida, baseada em fatos reais daquele assentamento, pulável e disponível para revisão. A apresentação segue `docs/MILESTONE_TRANSITION_SCREENS.md`; não altera os critérios de conclusão nem antecipa funcionalidades.
 
 ## Marco 0 — Pré-produção técnica
 Confirmar plataforma e Godot .NET; criar repositório/estrutura; convenções e testes; cena vazia e build; protótipo de grid/isométrico e câmera.
