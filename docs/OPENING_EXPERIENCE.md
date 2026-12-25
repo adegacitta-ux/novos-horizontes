@@ -252,10 +252,9 @@ Cada dia do jogo dura 4 minutos na velocidade normal. Referência de ritmo, suje
 
 O começo é rápido, e o ritmo fica mais lento depois. A duração real depende da velocidade do tempo escolhida pelo jogador. Não atrelar a conclusão de objetivos a um cronômetro rígido.
 
+### 13.1 Metas de envolvimento nos primeiros 45 minutos reais
 
-## 13.1 Metas de envolvimento nos primeiros 45 minutos reais
-
-Além do ritmo dos dias dentro do jogo, a abertura deve considerar o tempo real que uma pessoa passa jogando. O objetivo é despertar curiosidade cedo, dar decisões com consequências perceptíveis e criar vínculo com a comunidade. Estes números são **metas de design a validar com testes de jogadores**, não métricas já medidas nem garantias de retenção.
+Além do ritmo dos dias dentro do jogo, a abertura deve considerar o tempo real que uma pessoa passa jogando. O objetivo é despertar curiosidade cedo, dar decisões com consequências perceptíveis e criar vínculo com a comunidade. Estes números são **metas de design a validar com testes de jogadores**, não métricas já medidas nem garantias de retenção. Os minutos contam na velocidade normal (1x), sem pausas; quem acelera chega antes.
 
 | Tempo real desde o início | Resultado esperado |
 |---|---|
@@ -265,7 +264,19 @@ Além do ritmo dos dias dentro do jogo, a abertura deve considerar o tempo real 
 | Até 30 minutos | Primeiro vínculo com moradores: o jogador reconhece pessoas, acompanha uma característica, relação, necessidade ou acontecimento que as diferencie. |
 | Até 45 minutos | Desejo de continuar: o jogador tem um objetivo próprio ou uma pergunta sobre o futuro da comunidade que o motive a jogar mais. |
 
-### Princípios de ritmo
+#### Onde o jogo está hoje (versão 0.21.1)
+
+Calculado pelos dias em que cada coisa entra, a 4 minutos por dia; ainda não medido com jogadores.
+
+| Meta | Hoje |
+|---|---|
+| Decisão significativa até 10 minutos | O primeiro dilema chega no dia 10, perto dos 40 minutos. Antes disso só há escolhas de rotina, como o que construir e quem faz o quê. |
+| Vínculo com moradores até 30 minutos | Humor e amizades começam no dia 14, perto dos 56 minutos. Antes disso as pessoas se distinguem por nome, aparência e tarefa. |
+| Desejo de continuar até 45 minutos | O assentamento, com prioridades e trabalho por escolha própria, começa no dia 13, perto dos 50 minutos. |
+
+As próximas versões devem aproximar o jogo das metas, por exemplo com uma primeira escolha de peso e um traço ou acontecimento pessoal ainda na primeira semana. Os desafios continuam entrando aos poucos, um de cada vez.
+
+#### Princípios de ritmo
 
 - Não confundir envolvimento com velocidade constante ou excesso de estímulos. A experiência pode ter momentos calmos, desde que ofereçam observação, planejamento ou expectativa.
 - Evitar tempos mortos em que o jogador apenas espera uma tarefa terminar. Durante construções e deslocamentos, deve ser possível explorar, observar pessoas, planejar ou agir em outra frente.
@@ -274,7 +285,7 @@ Além do ritmo dos dias dentro do jogo, a abertura deve considerar o tempo real 
 - Criar apego sem forçar relações ou acontecimentos. Mostrar individualidade e consequências reais, sem fabricar drama.
 - Aos 30–45 minutos, o jogador deve conseguir imaginar o que deseja fazer em seguida e entender por que isso importa.
 
-### Validação com jogadores
+#### Validação com jogadores
 
 Em testes de primeira experiência, observar e registrar:
 - em que minuto ocorre a primeira descoberta que o jogador considera interessante;
@@ -332,14 +343,6 @@ Objetivos devem consultar estado real da simulação e não manter contadores pa
 
 ## 16. Critérios de aceite da experiência
 
-### 16.1 Envolvimento inicial (metas a validar)
-- Há uma descoberta interessante até 5 minutos reais.
-- Há uma decisão significativa até 10 minutos reais.
-- O jogador percebe um ciclo de causa e consequência até 15 minutos reais.
-- O jogador começa a criar vínculo com pelo menos um morador até 30 minutos reais.
-- Até 45 minutos reais, consegue apontar uma razão própria para continuar a partida.
-- Os testes registram tempos, ações e compreensão; as metas não são declaradas cumpridas sem observação de jogadores.
-
 - O jogador entende por que chegou à ilha e qual é sua responsabilidade.
 - O primeiro objetivo é construir uma barraca funcional, montada pelo grupo à vista do jogador.
 - A primeira noite tem significado e depende das condições reais do acampamento.
@@ -350,6 +353,7 @@ Objetivos devem consultar estado real da simulação e não manter contadores pa
 - A primeira semana termina com a comunidade em estado jogável e com liberdade de expansão.
 - O progresso pode ser salvo e retomado sem inconsistências.
 - A narrativa não afirma eventos que não ocorreram na simulação.
+- As metas da seção 13.1 foram observadas com jogadores, com tempos, ações e compreensão registrados. Sem isso, não são declaradas cumpridas.
 
 ## 17. Fora do escopo da abertura
 
