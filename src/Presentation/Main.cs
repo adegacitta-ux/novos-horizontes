@@ -263,8 +263,8 @@ public partial class Main : Node
         }
         else if (@event.IsActionPressed("tool_cancel"))
         {
-            // Esc larga a construção escolhida; sem nenhuma, abre o menu.
-            if (_placing is null && !_demolishing)
+            // Esc larga a construção escolhida; sem nenhuma, fecha o painel da roda; sem ele, abre o menu.
+            if (_placing is null && !_demolishing && !_hud.CloseCircle())
             {
                 OpenMenu(_hud.Menu.OpenPause);
             }
@@ -894,6 +894,8 @@ public partial class Main : Node
 
     private void Click(GridPosition cell)
     {
+        // Um clique no mapa fecha o painel da roda; no chão livre, só fecha, e o clique seguinte é que manda andar.
+        var wasCircleOpen = _hud.CloseCircle();
         if (_placing is { } kind)
         {
             var result = _colony.Place(kind, cell);
@@ -921,6 +923,12 @@ public partial class Main : Node
         {
             Report(_colony.CraftWithFounder());
         }
+        else if (_colony.IsCircleAt(cell))
+        {
+            // O mesmo clique senta o fundador e explica a roda.
+            Report(_colony.MoveFounder(cell));
+            _hud.OpenCircle();
+        }
         else if (_colony.BuildingAt(cell) is { } building)
         {
             Report(_colony.UseBuildingWithFounder(building.Id));
@@ -929,7 +937,7 @@ public partial class Main : Node
         {
             Report(_colony.GatherWithFounder(node.Id));
         }
-        else
+        else if (!wasCircleOpen || cell == _colony.Camp)
         {
             Report(cell == _colony.Camp && _colony.Founder.Cargo is not null
                 ? _colony.DepositWithFounder()
