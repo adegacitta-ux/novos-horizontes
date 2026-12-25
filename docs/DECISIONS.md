@@ -6,6 +6,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-25 | A interface usa organização híbrida: barra inferior para ações frequentes e painéis laterais para detalhes; abrir menus nunca pausa a simulação; densidade visual adaptável à evolução da civilização. | Escolha do Ronan. Especificação em `docs/UI_UX.md`. |
 | 2026-12-25 | Os negócios entram no dia 36, com oficina, contratação, pagamento por carga e herança. Abre quem já tem boa prática no ofício, e não só mestre, como a proposta dizia | Quarta etapa do Marco 3. Exigir mestre atrasaria a novidade sem ganho para quem joga. Escolha do Claude; o Ronan pode mudar |
 | 2026-12-25 | O negócio não define o próprio preço: vende pelo preço da banca e ajusta o pagamento e a equipe. A proposta dizia que ele ajustaria o preço | Um só preço por mercadoria é mais fácil de entender com dois ou três negócios. Preço próprio volta quando houver lojas |
 | 2026-12-25 | O pagamento é por carga entregue, e uma casa já confortável passa quase todo o ganho a quem trabalha | Em simulação, uma única casa juntava quase todas as moedas, e as trocas paravam |
