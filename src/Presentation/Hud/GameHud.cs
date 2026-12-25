@@ -97,6 +97,12 @@ public partial class GameHud : Control
     /// <summary>Volume da música, volume dos sons e se está tudo silenciado.</summary>
     public event Action<float, float, bool>? SoundChanged;
 
+    /// <summary>O jogador quer se casar com a pessoa.</summary>
+    public event Action<int>? MarriageChosen;
+
+    /// <summary>O jogador anuncia quem vai continuar a gestão.</summary>
+    public event Action<int>? HeirChosen;
+
     /// <summary>Qualquer botão apertado.</summary>
     public event Action? Clicked;
 
@@ -214,9 +220,21 @@ public partial class GameHud : Control
         }
     }
 
+    /// <summary>Mostra uma pessoa de perto, mesmo que ela já esteja à mostra.</summary>
+    public void OpenPerson(int personId)
+    {
+        _personShown = null;
+        TogglePerson(personId);
+    }
+
     public void OpenChronicle() => _chronicle.ButtonPressed = true;
 
     public void OpenPriorities() => _priorities.ButtonPressed = true;
+
+    /// <summary>Quem está aqui. Quem morreu fica na lista por um dia, e depois na crônica.</summary>
+    private static IEnumerable<Person> Listed(Colony colony) => colony.People
+        .Where(p => p.DiedAt is not { } at || colony.Time.TotalMinutes - at < GameTime.MinutesPerDay)
+        .Concat(colony.Visitors);
 
     private void ShowPeople(Colony colony)
     {
@@ -226,7 +244,7 @@ public partial class GameHud : Control
             child.QueueFree();
         }
 
-        foreach (var person in colony.People.Concat(colony.Visitors))
+        foreach (var person in Listed(colony))
         {
             var row = new PersonRow(person);
             row.AssignmentChosen += (id, assignment) => AssignmentChosen?.Invoke(id, assignment);
@@ -254,7 +272,7 @@ public partial class GameHud : Control
             _speedButtons[i].SetPressedNoSignal(i == speed);
         }
 
-        if (!_people.GetChildren().OfType<PersonRow>().Select(r => r.PersonId).SequenceEqual(colony.People.Concat(colony.Visitors).Select(p => p.Id)))
+        if (!_people.GetChildren().OfType<PersonRow>().Select(r => r.PersonId).SequenceEqual(Listed(colony).Select(p => p.Id)))
         {
             ShowPeople(colony);
         }
@@ -274,7 +292,7 @@ public partial class GameHud : Control
 
         RefreshBuildBar(colony, placing, demolishing);
         RefreshReports(colony);
-        RefreshGuide(Guide.Next(colony), colony.IsSettlement, delta);
+        RefreshGuide(Guide.Next(colony), colony, delta);
 
         _toastLeft -= delta;
         _toastPanel.Visible = _toastLeft > 0 && !IsDialogOpen;
@@ -386,12 +404,13 @@ public partial class GameHud : Control
         _buildBar.Visible = _priorities.Visible || _tools.Visible || _demolish.Visible || _buildButtons.Values.Any(b => b.Visible);
     }
 
-    private void RefreshGuide(Objective? objective, bool isSettlement, double delta)
+    private void RefreshGuide(Objective? objective, Colony colony, double delta)
     {
         _guide.Visible = objective is not null;
         if (objective is not null)
         {
-            (_objective.Text, _howTo.Text) = Texts.Describe(objective, isSettlement);
+            var (title, howTo) = Texts.Describe(objective, colony.IsSettlement);
+            (_objective.Text, _howTo.Text) = (Texts.ForLeader(title, colony), Texts.ForLeader(howTo, colony));
         }
 
         // O botão que o passo pede pulsa, para ser fácil de achar.
@@ -577,6 +596,8 @@ public partial class GameHud : Control
         _personPanel.Closed += () => _personShown = null;
         _personPanel.FollowToggled += id => FollowToggled?.Invoke(id);
         _personPanel.FindChosen += id => FindChosen?.Invoke(id);
+        _personPanel.MarriageChosen += id => MarriageChosen?.Invoke(id);
+        _personPanel.HeirChosen += id => HeirChosen?.Invoke(id);
         SetIcon(_tools, "axe");
         _buildBar.AddChild(_tools);
         _toolPanel.CraftChosen += kind => CraftChosen?.Invoke(kind);

@@ -1,6 +1,7 @@
 using NovosHorizontes.Domain.Rules;
 using NovosHorizontes.Domain.Succession;
 using NovosHorizontes.Domain.Survival;
+using NovosHorizontes.Domain.World;
 using NovosHorizontes.Infrastructure;
 
 namespace NovosHorizontes.Domain.Tests.Survival;
@@ -195,6 +196,24 @@ public class FamilyTests
         Assert.Equal(Founder, colony.Terms.Single().PersonId);
         colony.RunMinutes(3 * GameTime.MinutesPerDay);
         Assert.Equal([35, 36, 37, 38], colony.People.Select(p => colony.AgeOf(p)));
+    }
+
+    [Fact]
+    public void Babies_stay_home_and_children_play_around_the_fire()
+    {
+        var colony = CommunityTests.Start(Day, s => WithChild(WithChild(s, Rosa, "Rosa", 0), Caio, "Caio", 6));
+        colony.RunMinutes(120);
+        var (rosa, caio) = (colony.FindPerson(Rosa)!, colony.FindPerson(Caio)!);
+        var places = new HashSet<GridPosition>();
+        for (var i = 0; i < 360; i++)
+        {
+            colony.Tick();
+            places.Add(caio.Position);
+            Assert.Equal(colony.TentOf(rosa)!.Position, rosa.Position);
+        }
+
+        Assert.True(places.Count > 5, $"A criança só passou por {places.Count} lugares.");
+        Assert.All(places, p => Assert.True(p.DistanceTo(colony.Camp) <= 12));
     }
 
     [Fact]

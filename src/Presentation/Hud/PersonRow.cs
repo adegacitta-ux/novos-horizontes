@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.Succession;
 using NovosHorizontes.Domain.Survival;
 
 namespace NovosHorizontes.Presentation.Hud;
@@ -88,11 +89,11 @@ public partial class PersonRow : VBoxContainer
     public void Refresh(Colony colony)
     {
         var person = colony.FindPerson(PersonId)!;
-        _title.Text = $"{person.Name}{(person.IsFounder ? " (você)" : "")}, {colony.AgeOf(person)} anos";
+        _title.Text = $"{person.Name}{(person.IsFounder ? " (você)" : colony.Heir == person ? " (vai suceder)" : "")}, {Texts.Age(colony, person)}";
         _mood.Visible = colony.IsMoodKnown && person.IsAlive;
         if (_mood.Visible)
         {
-            GameHud.SetIcon(_mood, person.IsFounder || person.IsVisitor ? Sprites.Icon("people") : Sprites.Icon(colony.MoodOf(person)), 18);
+            GameHud.SetIcon(_mood, !colony.HasMood(person) ? Sprites.Icon("people") : Sprites.Icon(colony.MoodOf(person)), 18);
         }
 
         _follow.Visible = colony.IsFollowed(person);
@@ -102,7 +103,7 @@ public partial class PersonRow : VBoxContainer
         _activity.CustomMinimumSize = new Vector2(0, colony.IsSettlement && !person.IsFounder && !person.IsVisitor ? 36 : 0);
 
         // Com muita gente, as barras só aparecem para quem precisa de atenção.
-        _bars.Visible = !person.IsVisitor && (person.IsFounder || colony.People.Count <= CrowdedFrom
+        _bars.Visible = !person.IsVisitor && (person.IsFounder || colony.People.Count(p => p.IsAlive) <= CrowdedFrom
             || person.Health < GameRules.Full / 2 || Enum.GetValues<NeedKind>().Any(n => person.GetNeed(n).Value < GameRules.Full / 4));
         Modulate = person.IsAlive ? Colors.White : new Color(1, 1, 1, 0.5f);
         SetBar(_health, person.Health);
@@ -114,7 +115,7 @@ public partial class PersonRow : VBoxContainer
             SetBar(bar, person.GetNeed(kind).Value);
         }
 
-        _talent.Visible = colony.IsSettlement && person.IsAlive;
+        _talent.Visible = colony.IsSettlement && person.IsAlive && colony.StageOf(person) != LifeStage.Child;
         if (_talent.Visible)
         {
             _talent.Text = colony.TalentOf(person) is { } talent ? Texts.Talent(talent) : "";

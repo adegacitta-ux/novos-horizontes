@@ -14,6 +14,9 @@ public partial class ColonyView : Node2D
 {
     /// <summary>Folhas de pessoas, people_N.png, e variações da barraca.</summary>
     private const int PersonLooks = 14;
+
+    /// <summary>Quem desembarcou primeiro recebe sempre o primeiro número.</summary>
+    private const int FounderId = 1;
     private const int TentLooks = 6;
 
     /// <summary>Aproximação da câmera abaixo da qual os detalhes miúdos somem, e a partir da qual surgem os de perto.</summary>
@@ -616,7 +619,8 @@ public partial class ColonyView : Node2D
     /// <summary>Folha de desenho da pessoa: a do seu lugar no cenário, para o rosto combinar com o nome.</summary>
     private int LookOf(Person person)
     {
-        if (person.IsFounder)
+        // O fundador pode ter qualquer nome; quem o sucede continua com o próprio rosto.
+        if (person.Id == FounderId)
         {
             return 0;
         }

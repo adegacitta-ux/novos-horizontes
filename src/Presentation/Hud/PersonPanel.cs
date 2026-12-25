@@ -35,6 +35,11 @@ public partial class PersonPanel : VBoxContainer
     private readonly VBoxContainer _memories = new();
     private readonly Button _follow = GameHud.CreateButton("Acompanhar", toggle: true);
     private readonly Button _followPartner = GameHud.CreateButton("");
+    private readonly VBoxContainer _family = new();
+    private readonly Label _life = new();
+    private readonly Label _view = new();
+    private readonly Button _marry = GameHud.CreateButton("Casar");
+    private readonly Button _nameHeir = GameHud.CreateButton("Anunciar para suceder você");
     private readonly Button _find = GameHud.CreateButton("Ver no mapa");
     private int _personId;
     private int? _partnerId;
@@ -51,14 +56,20 @@ public partial class PersonPanel : VBoxContainer
         _title.AddThemeFontSizeOverride("font_size", 15);
         names.AddChild(_title);
         names.AddChild(Small(_effect));
+        names.AddChild(Small(_life));
         names.AddChild(Small(_trust));
+        names.AddChild(Small(_view));
         header.AddChild(names);
-        foreach (var button in new[] { _followPartner, _follow, _find })
+        foreach (var button in new[] { _marry, _nameHeir, _followPartner, _follow, _find })
         {
             button.SizeFlagsVertical = SizeFlags.ShrinkBegin;
             header.AddChild(button);
         }
 
+        _marry.Name = "Marry";
+        _marry.Pressed += () => MarriageChosen?.Invoke(_personId);
+        _nameHeir.Name = "NameHeir";
+        _nameHeir.Pressed += () => HeirChosen?.Invoke(_personId);
         _follow.Name = "Follow";
         _follow.TooltipText = "Mostra o nome no mapa e destaca o que acontece com a pessoa";
         GameHud.SetIcon(_follow, Sprites.Icon("follow"), 15);
@@ -78,6 +89,7 @@ public partial class PersonPanel : VBoxContainer
         var middle = new VBoxContainer();
         middle.AddThemeConstantOverride("separation", 8);
         middle.AddChild(Column("Relações", _bonds, 0));
+        middle.AddChild(Column("Família", _family, 0));
         middle.AddChild(Column("Aptidões", Small(_skills), 0));
         columns.AddChild(middle);
         columns.AddChild(Column("O que não esquece", _memories, 270));
@@ -89,6 +101,10 @@ public partial class PersonPanel : VBoxContainer
     public event Action<int>? FollowToggled;
 
     public event Action<int>? FindChosen;
+
+    public event Action<int>? MarriageChosen;
+
+    public event Action<int>? HeirChosen;
 
     public void Refresh(Colony colony, Person person)
     {
@@ -106,14 +122,15 @@ public partial class PersonPanel : VBoxContainer
             _trust.AddThemeColorOverride("font_color", colony.Distrusts(person) ? Worse : colony.Trusts(person) ? Better : new Color("c9c2b0"));
         }
 
-        _title.Text = $"{person.Name}, {colony.AgeOf(person)} anos";
+        _title.Text = $"{person.Name}, {Texts.Age(colony, person)}";
+        RefreshFamily(colony, person);
         _face.Visible = colony.HasMood(person);
-        _causesColumn.Visible = !person.IsFounder;
+        _causesColumn.Visible = person.IsVisitor || colony.HasMood(person);
         ((Label)_causesColumn.GetChild(0)).Text = person.IsVisitor ? "O que acha do lugar" : "O que pesa no humor";
         var mood = colony.MoodOf(person);
         _face.Texture = Sprites.Icon(mood);
         _effect.Text = person.IsVisitor ? Texts.VisitorMind(colony, person)
-            : person.IsFounder ? "O humor do fundador é o seu. As amizades dele contam."
+            : person.IsFounder ? "Quem decide o seu humor é você. As suas amizades contam."
             : colony.HasMood(person) ? Texts.Describe(mood, colony.Rules.Mood.WorkPercent[mood]) : "";
         _skills.Text = Texts.Skills(colony, person);
 
@@ -124,11 +141,13 @@ public partial class PersonPanel : VBoxContainer
                 ? [.. colony.MoodFactorsOf(person).Where(f => Math.Abs(f.Amount) >= 100).Select(f => (Texts.Describe(f, colony), f.Amount))]
                 : [];
         var bonds = colony.BondsOf(person);
+        var family = Texts.Family(colony, person);
+        _family.GetParent<Control>().Visible = family.Count > 0;
         var memories = person.IsVisitor ? [] : colony.MemoriesOf(person);
         _memories.GetParent<Control>().Visible = !person.IsVisitor;
 
         // Só refaz as listas quando algo que se vê mudou.
-        var shown = $"{person.Id}:{string.Join(",", factors.Select(f => $"{f.Text}{f.Harm / 100}"))}:{string.Join(",", bonds.Select(b => $"{b.FirstId}{b.SecondId}{b.Kind}"))}:{string.Join(",", memories.Select(m => m.Entry.Id))}";
+        var shown = $"{person.Id}:{string.Join(",", family)}:{string.Join(",", factors.Select(f => $"{f.Text}{f.Harm / 100}"))}:{string.Join(",", bonds.Select(b => $"{b.FirstId}{b.SecondId}{b.Kind}"))}:{string.Join(",", memories.Select(m => m.Entry.Id))}";
         if (shown == _shown)
         {
             return;
@@ -146,6 +165,12 @@ public partial class PersonPanel : VBoxContainer
             _causes.AddChild(Small(new Label { Text = "Nada em especial." }));
         }
 
+        Clear(_family);
+        foreach (var text in family)
+        {
+            _family.AddChild(Small(new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(230, 0) }));
+        }
+
         ShowMemories(colony, memories);
         Clear(_bonds);
         foreach (var bond in bonds)
@@ -160,6 +185,25 @@ public partial class PersonPanel : VBoxContainer
         {
             _bonds.AddChild(Small(new Label { Text = "Ainda ninguém próximo.\nA convivência aproxima ou\nafasta as pessoas." }));
         }
+    }
+
+    /// <summary>A fase da vida, a opinião sobre quem lidera e os botões de casar e de anunciar quem vai suceder.</summary>
+    private void RefreshFamily(Colony colony, Person person)
+    {
+        _life.Text = person.IsVisitor ? "" : Texts.LifeNote(colony, person);
+        _life.Visible = _life.Text != "";
+        _view.Visible = person is { LeaderView: not null, IsFounder: false, IsVisitor: false };
+        _view.Text = _view.Visible ? Texts.Describe(person.LeaderView!) : "";
+
+        // Os botões só aparecem para quem um dia poderia; o que falta agora vem na dica.
+        var marriage = colony.CanMarry(person.Id);
+        _marry.Visible = marriage is CommandResult.Ok or CommandResult.NeedsFriendship && !person.IsVisitor;
+        _marry.Disabled = marriage != CommandResult.Ok;
+        _marry.TooltipText = Texts.Describe(marriage) ?? $"Formar uma família com {person.Name}";
+        var naming = colony.CanNameHeir(person.Id);
+        _nameHeir.Visible = naming is CommandResult.Ok or CommandResult.TooYoung;
+        _nameHeir.Disabled = naming != CommandResult.Ok;
+        _nameHeir.TooltipText = Texts.Describe(naming) ?? "Com tempo para se acostumar, o grupo aceita melhor a troca. Dá para mudar depois.";
     }
 
     private void ShowMemories(Colony colony, IReadOnlyList<Memory> memories)

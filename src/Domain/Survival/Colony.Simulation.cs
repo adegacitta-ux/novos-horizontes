@@ -332,6 +332,11 @@ public sealed partial class Colony
             return new Order(OrderKind.Rest, TargetId: TentOf(person)!.Id);
         }
 
+        if (!CanWork(person))
+        {
+            return ChoosePlay(person);
+        }
+
         if (ChooseFreeTimeWork(person) is { } own)
         {
             return own;

@@ -118,7 +118,7 @@
   "succession": {
     // Cada estação de três dias soma um ano de vida; o ano do calendário continua com doze dias.
     "startDay": 24, "daysPerYearOfLife": 3, "maxCoupleAgeGap": 15, "childFoodPercent": 50, "oldAgeGriefPercent": 40,
-    "youthFrom": 12, "adultFrom": 18, "elderFrom": 60,
+    "playsFrom": 2, "youthFrom": 12, "adultFrom": 18, "elderFrom": 60,
     // A velhice dura até uma idade sorteada para cada pessoa. O aviso chega farewellDays antes.
     "minLifespan": 62, "maxLifespan": 74, "farewellDays": 3,
     "workPercent": { "Child": 0, "Youth": 50, "Adult": 100, "Elder": 75 },

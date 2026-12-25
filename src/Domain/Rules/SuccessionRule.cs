@@ -20,6 +20,9 @@ public sealed record SuccessionRule
     /// <summary>Dias de jogo que somam um ano de vida; não muda o ano do calendário.</summary>
     public required int DaysPerYearOfLife { get; init; }
 
+    /// <summary>Antes disso a criança é de colo e fica em casa.</summary>
+    public required int PlaysFrom { get; init; }
+
     public required int YouthFrom { get; init; }
 
     public required int AdultFrom { get; init; }
@@ -53,7 +56,7 @@ public sealed record SuccessionRule
             "BaseTrust e FamilyTrustPercent devem ir de 0 a 100, e OutsiderTrustLoss não pode ser negativo.");
         Require(DaysPerYearOfLife > 0, "DaysPerYearOfLife deve ser positivo.");
         Require(
-            YouthFrom > 0 && YouthFrom < AdultFrom && AdultFrom < ElderFrom && ElderFrom < MinLifespan
+            PlaysFrom >= 0 && PlaysFrom < YouthFrom && YouthFrom < AdultFrom && AdultFrom < ElderFrom && ElderFrom < MinLifespan
                 && MinLifespan <= MaxLifespan,
             "As fases da vida devem vir em ordem e terminar antes da morte por velhice.");
         Require(

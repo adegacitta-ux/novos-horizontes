@@ -52,7 +52,7 @@ public sealed class GameData
         }
 
         var day = new GameTime(game.Minute).Day;
-        var living = game.People.Count(p => p.DeathCause is null);
+        var living = game.People.Count(p => p.DeathCause is null && p.DiedAt is null);
         return $"Dia {day}, {Texts.Name(_rules.SeasonOf(day)).ToLowerInvariant()}, " +
             $"{living} {(living == 1 ? "pessoa" : "pessoas")} ({when})";
     }

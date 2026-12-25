@@ -8,6 +8,10 @@ namespace NovosHorizontes.Domain.Survival;
 public sealed partial class Colony
 {
     private const int NameRoll = 7500;
+    private const int PlayRoll = 7600;
+    private const int PlayReach = 4;
+    private const int MinutesPerGame = 120;
+    private const int MinutesPerRun = 12;
 
     private LifeCourse? _life;
     private Offspring? _offspring;
@@ -89,6 +93,33 @@ public sealed partial class Colony
 
     /// <summary>Se já tem idade para ajudar.</summary>
     private bool CanWork(Person person) => StageOf(person) != LifeStage.Child;
+
+    /// <summary>Se ainda é de colo: fica em casa o dia todo.</summary>
+    public bool IsBaby(Person person) => AgeOf(person) < Rules.Succession.PlaysFrom;
+
+    /// <summary>O dia de uma criança: brincar perto da fogueira ou ficar na roda, e em casa na chuva.</summary>
+    private Order? ChoosePlay(Person person)
+    {
+        if ((IsBaby(person) || IsRaining) && TentOf(person) is { IsComplete: true } home)
+        {
+            return person.Position == home.Position ? null : new Order(OrderKind.Rest, TargetId: home.Id);
+        }
+
+        var turn = (int)((Time.TotalMinutes + (person.Id * 31)) / MinutesPerGame);
+        if (Roll(turn, PlayRoll + person.Id, 3) == 0)
+        {
+            return ChooseLeisure(person);
+        }
+
+        // Cada brincadeira tem alguns pontos em volta da fogueira, por onde a criança corre.
+        var step = (int)(Time.TotalMinutes / MinutesPerRun);
+        var cell = new GridPosition(
+            Camp.X + Roll(step, PlayRoll + 100 + person.Id, (2 * PlayReach) + 1) - PlayReach,
+            Camp.Y + Roll(step, PlayRoll + 200 + person.Id, (2 * PlayReach) + 1) - PlayReach);
+        return cell == person.Position || !IsFree(cell) || Pathfinder.Find(Map, person.Position, p => p == cell) is null
+            ? null
+            : new Order(OrderKind.Move, cell);
+    }
 
     private bool IsTooFarInAge(Person one, Person other) =>
         Math.Abs(AgeOf(one) - AgeOf(other)) > Rules.Succession.MaxCoupleAgeGap;
