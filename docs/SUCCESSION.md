@@ -7,7 +7,7 @@ Estado: ligada à partida na versão 0.17. As regras puras ficam em `src/Domain/
 - O herdeiro tem aptidões e relações próprias, e os moradores reagem à troca.
 - Do plano técnico, como ponto de partida: escolher entre os filhos adultos; sem herdeiro, um membro do grupo assume.
 
-- Em 2026-12-24: as pessoas envelhecem um ano por estação (3 dias); o ano do calendário continua com 12 dias.
+- Em 2026-12-25: as pessoas envelhecem um ano por ano completo do calendário (12 dias). Substitui a regra de 2026-12-24, de um ano por estação (3 dias). **Ainda não está no jogo:** o que segue descreve a versão atual, com um ano por estação. O que muda está em `docs/LIFE_CYCLE_AND_FAMILIES.md`.
 - Em 2026-12-24: se o fundador morrer sem filho adulto, alguém do grupo assume, com perda de confiança, e um filho menor pode assumir quando crescer. Isto substitui a regra provisória do Marco 1, em que a partida terminava.
 
 Os números de idade, filhos e reação são escolhas do Claude, a conferir jogando.
@@ -42,7 +42,7 @@ O tempo para até o jogador escolher. `Colony.Founder` é sempre quem ele contro
 `tools/art/render_sheets.py` mostra as pessoas em três idades além da adulta: até 6 anos, de 7 a 11 e idosos, com cabelo branco, costas curvas e bengala. A criança cresce um pouco a cada ano de vida. Quem nasce na ilha recebe a aparência mais próxima da mistura dos pais, de preferência diferente da de quem já vive ali, e fica com ela por toda a vida.
 
 ## Medido
-Quatro partidas simuladas de 200 dias, com um jogador automático que se casa e cuida do estoque:
+Com a regra atual, de um ano por estação; medir de novo quando ela mudar. Quatro partidas simuladas de 200 dias, com um jogador automático que se casa e cuida do estoque:
 - O assentamento fica com 8 a 14 pessoas e ninguém morre de fome, sede ou frio.
 - O fundador morre de velhice entre os dias 94 e 121, perto de 7 horas na velocidade normal, e deixa um filho de 21 a 30 anos.
 - A confiança média fica perto de 80 com um filho no comando e perto de 40 quando assume alguém do grupo.
