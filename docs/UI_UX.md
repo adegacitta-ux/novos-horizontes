@@ -334,3 +334,7 @@ A lista de moradores destaca necessidade urgente, tarefa travada e acontecimento
 - Todo morador parado durante o dia mostra uma causa verdadeira, conferida por teste para cada caso da tabela.
 - O jogador sabe o que mudar para a pessoa voltar a trabalhar, ou entende que ela está descansando.
 - Tudo funciona no 2D e no 3D.
+
+
+## 16. Perfil interativo dos moradores
+Clicar em um morador no mundo ou em sua entrada selecionável na lista deve abrir seu perfil individual sem pausar a simulação. O perfil reúne identidade, estado atual, habilidades, relações e trajetória conforme dados realmente existentes. Deve funcionar em 2D/3D, manter identidade estável e não inventar informações. Consultar `docs/RESIDENT_PROFILES.md`.
