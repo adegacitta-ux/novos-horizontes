@@ -298,6 +298,7 @@ public sealed partial class Colony
         if (_heading != default && Founder.IsAlive)
         {
             Founder.SetOrder(null);
+            Founder.CuttingHalt = null;
         }
     }
 
@@ -327,7 +328,7 @@ public sealed partial class Colony
         return IsEmpty(node)
             ? CommandResult.NothingToDo
             : GiveFounderOrder(
-                new Order(OrderKind.Gather, TargetId: nodeId), node.Position, p => p.DistanceTo(node.Position) <= 1);
+                new Order(OrderKind.Gather, TargetId: nodeId, Cutting: node.Kind == NodeKind.Tree ? CuttingStep.Asked : null), node.Position, p => p.DistanceTo(node.Position) <= 1);
     }
 
     public CommandResult DepositWithFounder()
@@ -630,6 +631,7 @@ public sealed partial class Colony
         }
 
         Founder.SetOrder(order);
+        Founder.CuttingHalt = null;
         Founder.Refreshing = null;
         if (order.Kind is not (OrderKind.Gather or OrderKind.Hunt or OrderKind.Capture))
         {

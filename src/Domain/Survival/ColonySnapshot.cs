@@ -233,6 +233,8 @@ public sealed record PersonSnapshot
 
     public Order? Order { get; init; }
 
+    public IdleCause? CuttingHalt { get; init; }
+
     public Cargo? Cargo { get; init; }
 
     public int GatherProgress { get; init; }

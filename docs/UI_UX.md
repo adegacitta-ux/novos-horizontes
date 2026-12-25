@@ -109,7 +109,7 @@ Requisitos:
 
 Selecionar um habitante, uma construção pronta ou um recurso da barra superior deve abrir um painel lateral apropriado, sem trocar de tela.
 
-O clique em árvore, pedra, água, arbusto ou bicho não abre painel: manda o fundador trabalhar ali, como o jogo já faz. Na árvore, ele passará a seguir para outras até cumprir a meta de madeira (`docs/FOUNDER_CONTINUOUS_GATHERING.md`). O que se quer saber sobre esses lugares aparece ao passar o mouse. A obra em andamento faz as duas coisas: recebe o fundador e abre o painel dela.
+O clique em árvore, pedra, água, arbusto ou bicho não abre painel: manda o fundador trabalhar ali, como o jogo já faz. Na árvore, ele segue para outras até cumprir a meta de madeira (`docs/FOUNDER_CONTINUOUS_GATHERING.md`). O que se quer saber sobre esses lugares aparece ao passar o mouse. A obra em andamento faz as duas coisas: recebe o fundador e abre o painel dela.
 
 O que o clique em uma construção pronta mandava fazer é agora um botão do painel dela: consertar, trabalhar na peça, vender ou comprar na banca, abrir o negócio, preparar a carga, tratar os bichos, guardar a carga, ir até lá. Quando a ação não é possível, o botão aparece apagado e diz por quê. Nada aparece no painel sem existir na simulação.
 
@@ -348,7 +348,7 @@ A lista de moradores destaca necessidade urgente, tarefa travada e acontecimento
 ## 16. Menos coisa aberta ao mesmo tempo
 O mundo é o foco. Informação disponível não precisa ficar sempre aberta. Vale igual no 2D e no 3D.
 
-**Hoje.** A lista de moradores, à esquerda, e a coluna com próximo passo, situação e acontecimentos, à direita, ficam abertas o tempo todo e não recolhem. Prioridades, estoque, crônica, ferramentas e o painel da pessoa abrem um por vez, à direita, e com texto grande passam por cima da coluna. Nas janelas de decisão, o fundo só escurece um pouco, e os painéis de trás continuam legíveis.
+**Como é (0.25.1).** A lista de moradores e a coluna do andamento têm um cabeçalho que as recolhe, e a tecla Tab recolhe ou abre as duas. Recolhida, a da direita ainda mostra o objetivo e o que é urgente. A escolha fica guardada, e no primeiro dia o andamento vem aberto. Um painel largo, com texto grande, recolhe a lista enquanto está aberto, e os avisos esperam. Durante uma decisão, todos os painéis somem, menos a barra de cima. O código está em `GameHud.Columns.cs`, e os testes em `things_test.gd`. Falta, desta seção, deixar os painéis de baixo abrirem como gaveta em telas menores que 1280 por 720.
 
 ### 16.1 Camadas
 1. **Sempre à vista, e compacto:** data, hora, clima, recursos essenciais, velocidade e menu.

@@ -36,6 +36,9 @@ public enum IdleKind
     /// <summary>Há trabalho para a pessoa, e ela o pega na próxima vez que pensar.</summary>
     Deciding,
 
+    /// <summary>O fundador parou de cortar por causa da noite e continua de manhã.</summary>
+    Nightfall,
+
     /// <summary>Nenhuma causa conhecida: é falha a corrigir, e a tela não inventa um motivo.</summary>
     Unknown,
 }

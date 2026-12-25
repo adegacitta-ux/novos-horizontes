@@ -286,6 +286,9 @@ public partial class GameHud : Control
         _chroniclePanel.Reset();
         ClearSelection();
         _editionSeen = colony.Editions.Count;
+
+        // No primeiro dia, a coluna que ensina o jogo vem aberta.
+        _isReportsOpen |= colony.Time.Day == 1;
         _soundButton.ButtonPressed = false;
         _lastEvent = colony.Events.LastOrDefault();
         _toastLeft = 0;
@@ -433,6 +436,8 @@ public partial class GameHud : Control
             ShowPeople(colony);
         }
 
+        RefreshPeopleColumn(colony);
+
         // O painel cresce com o grupo até o limite da tela ou, se os dois se cruzam, até a barra de construção; depois disso, rola.
         var wanted = _people.GetCombinedMinimumSize();
         var top = _peopleScroll.GlobalPosition / _scale;
@@ -450,14 +455,17 @@ public partial class GameHud : Control
 
         RefreshBuildBar(colony, placing, demolishing, isChoosingCamp);
         RefreshReports(colony);
-        FitReports();
         RefreshGuide(Guide.Next(colony), colony, delta);
+        RefreshReportsColumn(colony);
+        FitReports();
 
-        _toastLeft -= delta;
-        _toastPanel.Visible = _toastLeft > 0 && !IsDialogOpen;
+        // Um aviso novo espera a decisão que está aberta e o painel que chega até ele.
+        var isToastWaiting = IsDialogOpen || IsUnderPanel(_toastPanel);
+        _toastLeft -= isToastWaiting ? 0 : delta;
+        _toastPanel.Visible = _toastLeft > 0 && !isToastWaiting;
 
         // Parado sem querer, o jogo parece travado: o aviso fica até o tempo voltar a correr.
-        _pausePanel.Visible = speed == 0 && !IsBlocking && !colony.IsOver;
+        _pausePanel.Visible = speed == 0 && !IsBlocking && !colony.IsOver && !IsUnderPanel(_pausePanel);
         _pausePanel.Modulate = new Color(1, 1, 1, 0.8f + (0.2f * Mathf.Sin((float)_pulse * 3f)));
     }
 
@@ -500,6 +508,7 @@ public partial class GameHud : Control
 
         _dialogOpenedAt = Time.GetTicksMsec();
         _dialog.Visible = true;
+        HideBehindDialog(true);
     }
 
     internal static bool IsResourceShown(Colony colony, ResourceKind resource) => resource switch
@@ -514,6 +523,7 @@ public partial class GameHud : Control
     private void CloseDialog()
     {
         _dialog.Visible = false;
+        HideBehindDialog(false);
         foreach (var child in _dialogButtons.GetChildren())
         {
             _dialogButtons.RemoveChild(child);
@@ -601,10 +611,9 @@ public partial class GameHud : Control
     /// <summary>A coluna da direita cede lugar ao painel aberto embaixo dela: encolhe e rola, ou some se não sobra espaço.</summary>
     private void FitReports()
     {
-        PanelContainer[] frames = [_toolFrame, _priorityFrame, _stockFrame, _chronicleFrame, _newspaperFrame, _personFrame, _circleFrame, _thingFrame];
-        var open = frames.FirstOrDefault(f => f.Visible);
+        var open = Frames.FirstOrDefault(f => f.Visible);
         var wanted = _reportsScroll.GetChild<Control>(0).GetCombinedMinimumSize();
-        var top = _reportsFrame.GlobalPosition.Y / _scale;
+        var top = _reportsScroll.GlobalPosition.Y / _scale;
         // As margens do quadro e um respiro até o painel de baixo.
         var available = (open?.GlobalPosition.Y / _scale ?? Size.Y) - top - 24;
         var isScrolling = wanted.Y > available;
@@ -830,7 +839,13 @@ public partial class GameHud : Control
     private void AddSidePanels()
     {
         _peopleScroll.AddChild(_people);
-        var group = AddPanel(_peopleScroll, LayoutPreset.TopLeft);
+        var list = new VBoxContainer();
+        list.AddChild(_peopleHeader);
+        list.AddChild(_peopleScroll);
+        _peopleHeader.Pressed += () => ChooseColumns(!_isPeopleOpen, _isReportsOpen);
+        _reportsHeader.Pressed += () => ChooseColumns(_isPeopleOpen, !_isReportsOpen);
+        var group = AddPanel(list, LayoutPreset.TopLeft);
+        _peopleFrame = group;
         group.Position = new Vector2(10, 46);
         _panels.Add(group);
 
@@ -839,13 +854,15 @@ public partial class GameHud : Control
         next.AddThemeFontSizeOverride("font_size", 11);
         next.Modulate = new Color(1, 1, 1, 0.7f);
         _guide.AddChild(next);
+        _reportsDetails.Add(next);
         _objective.AddThemeColorOverride("font_color", new Color("d9bd78"));
         _objective.CustomMinimumSize = new Vector2(230, 0);
         _guide.AddChild(_objective);
         _howTo.AddThemeFontSizeOverride("font_size", 12);
         _howTo.CustomMinimumSize = new Vector2(230, 0);
         _guide.AddChild(_howTo);
-        _guide.AddChild(new HSeparator());
+        _reportsDetails.Add(_howTo);
+        _guide.AddChild(CreateDetailLine());
         _missionTitle.AddThemeColorOverride("font_color", new Color("d9bd78"));
         _missionTitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _missionTitle.CustomMinimumSize = new Vector2(230, 0);
@@ -867,22 +884,34 @@ public partial class GameHud : Control
         _week.AddChild(new HSeparator());
         reports.AddChild(_week);
         reports.AddChild(_guide);
-        reports.AddChild(new Label { Text = "Situação" });
+        reports.AddChild(_situation);
         reports.AddChild(_alerts);
-        reports.AddChild(new HSeparator());
-        reports.AddChild(new Label { Text = "Acontecimentos" });
+        reports.AddChild(CreateDetailLine());
+        var eventsTitle = new Label { Text = "Acontecimentos" };
+        reports.AddChild(eventsTitle);
+        _reportsDetails.AddRange([_situation, eventsTitle, _events]);
         _events.CustomMinimumSize = new Vector2(230, 0);
         _events.AddThemeFontSizeOverride("normal_font_size", 11);
         _events.MouseFilter = MouseFilterEnum.Ignore;
         _alerts.AddThemeFontSizeOverride("font_size", 12);
         reports.AddChild(_events);
         _reportsScroll.AddChild(reports);
-        var panel = AddPanel(_reportsScroll, LayoutPreset.TopRight);
+        var side = new VBoxContainer();
+        side.AddChild(_reportsHeader);
+        side.AddChild(_reportsScroll);
+        var panel = AddPanel(side, LayoutPreset.TopRight);
         panel.GrowHorizontal = GrowDirection.Begin;
         panel.OffsetTop = 46;
         panel.OffsetRight = -12;
         _reportsFrame = panel;
         _panels.Add(panel);
+
+        HSeparator CreateDetailLine()
+        {
+            var line = new HSeparator();
+            _reportsDetails.Add(line);
+            return line;
+        }
     }
 
     private void AddBottomBar()
@@ -973,6 +1002,7 @@ public partial class GameHud : Control
         AddChild(column);
         column.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         column.OffsetBottom = -10;
+        _panelColumn = column;
 
         // Os painéis abrem à direita, para não cobrir a lista de moradores.
         (column.OffsetLeft, column.OffsetRight) = (12, -12);

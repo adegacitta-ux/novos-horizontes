@@ -6,7 +6,7 @@ Proposta do Ronan, de 2026-12-25. Ainda não está no jogo.
 
 ## 1. Como é hoje
 
-Ele só trabalha por ordem do jogador. Quando a ordem termina, fica parado onde está. À noite, sem ordem, vai dormir na própria barraca, se ela estiver pronta. Come e bebe sozinho, como os outros. O corte contínuo, já decidido e ainda não feito, está em `docs/FOUNDER_CONTINUOUS_GATHERING.md`.
+Ele só trabalha por ordem do jogador. Quando a ordem termina, fica parado onde está. À noite, sem ordem, vai dormir na própria barraca, se ela estiver pronta. Come e bebe sozinho, como os outros. O corte contínuo, no jogo desde a 0.25.1, está em `docs/FOUNDER_CONTINUOUS_GATHERING.md`.
 
 ## 2. O que a proposta muda
 

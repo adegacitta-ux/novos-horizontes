@@ -102,6 +102,8 @@ public partial class Main : Node
         }
 
         _hud.SetScale(_display.Scale);
+        _hud.SetColumns(preferences.Read("tela", "moradores", true).AsBool(), preferences.Read("tela", "andamento", true).AsBool());
+        _hud.ColumnsChanged += (isPeopleOpen, isReportsOpen) => preferences.Write("tela", ("moradores", isPeopleOpen), ("andamento", isReportsOpen));
         _sound = GetNode<Soundscape>("Sound");
         _view.Sounded += (name, at) => _sound.PlayAt(name, at);
         _speech.Murmured += _sound.PlayAt;
@@ -289,6 +291,10 @@ public partial class Main : Node
             {
                 OpenMenu(_hud.Menu.OpenPause);
             }
+        }
+        else if (@event.IsActionPressed("columns_toggle"))
+        {
+            _hud.ToggleColumns();
         }
         else if (@event.IsActionPressed("time_pause"))
         {
