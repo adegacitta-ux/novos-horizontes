@@ -366,3 +366,21 @@ O mundo é o foco. Informação disponível não precisa ficar sempre aberta. Va
 - Toda informação de hoje continua ao alcance com as colunas recolhidas.
 - Recolher, abrir e fechar não muda a simulação nem a velocidade.
 - Testes cobrem recolher, trocar de painel, decisão por cima de painel e tela pequena, no 2D e no 3D.
+
+
+## 19. Apresentação da história individual dos moradores
+
+O perfil de cada morador deve permitir compreender sua continuidade biográfica sem transformar a interface em uma ficha excessivamente carregada.
+
+- Organizar a informação em **Passado**, **Presente** e **Futuro**.
+- Passado reúne origem, família e experiências marcantes conhecidas.
+- Presente destaca necessidades, ocupação, relações relevantes, desejos ativos e progresso verificável.
+- Futuro apresenta possibilidades ou objetivos em aberto, identificados claramente como possibilidades e nunca como acontecimentos garantidos.
+- Destacar uma história ou desejo importante por vez; detalhes adicionais ficam disponíveis no perfil.
+- Exibir o desejo com sua condição atual, progresso baseado na simulação, estado e consequência funcional confirmada.
+- Diferenciar visualmente lembrança relatada, fato registrado, interpretação do morador e possibilidade.
+- Não exibir bônus ou efeitos como ativos antes de serem aplicados pelo domínio.
+- Manter consistência entre diálogo, perfil, painel de moradores, acontecimentos e Crônica.
+- A apresentação deve funcionar em 2D e 3D, respeitar painéis recolhíveis e não ocultar o cenário nem controles essenciais.
+
+O objetivo é criar vínculo com as pessoas, não aumentar a quantidade de texto na tela. A interface deve revelar informação gradualmente e permitir que o jogador acompanhe como as experiências mudam a trajetória de cada morador.
