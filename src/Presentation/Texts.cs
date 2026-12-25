@@ -425,6 +425,35 @@ public static partial class Texts
         _ => season.ToString(),
     };
 
+    /// <summary>Temperatura do ar com a tendência, como "12 °C ↑".</summary>
+    public static string Temperature(Colony colony) => $"{Degrees(colony.Temperature)} " + colony.TemperatureTrend switch
+    {
+        TemperatureTrend.Rising => "↑",
+        TemperatureTrend.Falling => "↓",
+        _ => "→",
+    };
+
+    public static string TemperatureHint(Colony colony)
+    {
+        var trend = colony.TemperatureTrend switch
+        {
+            TemperatureTrend.Rising => "subindo",
+            TemperatureTrend.Falling => "caindo",
+            _ => "estável",
+        };
+        var snow = colony.SnowCover switch
+        {
+            0 => "",
+            < ClimateRule.FullSnow / 3 => "\nPouca neve no chão.",
+            < ClimateRule.FullSnow => "\nNeve no chão.",
+            _ => "\nO chão está coberto de neve.",
+        };
+        return $"Temperatura do ar: {Degrees(colony.Temperature)}, {trend} na última hora."
+            + $"\nCom {Degrees(colony.Rules.Climate.SnowBelow)} ou menos, a chuva vira neve.{snow}";
+    }
+
+    private static string Degrees(int tenths) => $"{(int)Math.Round(tenths / 10.0, MidpointRounding.AwayFromZero)} °C";
+
     /// <summary>O céu de agora, como "chuva".</summary>
     public static string Sky(Colony colony) =>
         colony.IsSnowing ? "neve" : colony.IsRaining ? "chuva" : colony.IsNight ? "noite" : "sol";
@@ -701,12 +730,11 @@ public static partial class Texts
             Season.Summer => "Chegou o verão: chove menos, e as noites são mais amenas.",
             Season.Autumn => "Chegou o outono: as frutas crescem devagar. O inverno vem depois: guarde comida e lenha, e faça roupas de pele.",
             Season.Winter => "Chegou o inverno: nenhuma fruta cresce, há menos peixe, e a fome triplica. A barraca sozinha não segura o frio: mantenha a fogueira acesa a noite toda.",
-            _ => "Chegou a primavera: a neve derrete, e as frutas voltam a crescer.",
+            _ => "Chegou a primavera: os dias esquentam aos poucos, e as frutas voltam a crescer.",
         },
-        EventKind.RainStarted => gameEvent.Season == Season.Winter
-            ? "Começou a nevar. Quem fica fora da barraca esfria depressa."
-            : "Começou a chover. A chuva esfria quem está fora; os moradores voltam para a barraca quando precisam. " +
+        EventKind.RainStarted => "Começou a chover. A chuva esfria quem está fora; os moradores voltam para a barraca quando precisam. " +
                 "O armazém recolhe água.",
+        EventKind.SnowStarted => "Começou a nevar. Quem fica fora da barraca esfria depressa, e o armazém não recolhe água da neve.",
         EventKind.FirstBreak =>
             $"{NameOf(colony, gameEvent.PersonId)} cansou e parou para descansar. O trabalho gasta o fôlego. " +
             "Uma pausa recupera um pouco, e uma noite de sono recupera tudo.",
@@ -1304,8 +1332,15 @@ public static partial class Texts
         var name = Name(kind).ToLowerInvariant();
         var plural = kind == AnimalKind.Boar ? "javalis" : "coelhos";
         var loss = isHunt ? $"não haverá mais carne nem pele de {name} na ilha" : $"não haverá mais {plural} soltos na ilha";
-        return colony.WildCountOf(kind) <= 1
-            ? $"ESTE É O ÚLTIMO {name.ToUpperInvariant()} DA ILHA\n\nSem ele, a espécie acaba aqui, e {loss}. Isso não se desfaz."
+        if (colony.WildCountOf(kind) <= 1)
+        {
+            return $"ESTE É O ÚLTIMO {name.ToUpperInvariant()} DA ILHA\n\nSem ele, a espécie acaba aqui, e {loss}. Isso não se desfaz.";
+        }
+
+        // Javalis não formam casal fixo, e deixá-los em paz não garante filhotes.
+        return kind == AnimalKind.Boar
+            ? $"RESTAM SÓ DOIS {plural.ToUpperInvariant()}\n\nTirar um deles acaba com a chance de filhotes na ilha, e quando o outro se for {loss}. "
+                + "Deixá-los em paz permite que o grupo se recupere, sem garantia."
             : $"RESTAM SÓ DOIS {plural.ToUpperInvariant()}\n\nSem um casal não nascem filhotes. Se você tirar um deles, a espécie acaba com o outro, e {loss}. "
                 + "Deixando os dois em paz, eles voltam a se multiplicar.";
     }

@@ -78,7 +78,7 @@ public partial class Stage3D : Node3D
 
     /// <summary>Atualiza a cena depois de <see cref="ColonyView.Refresh"/>.</summary>
     /// <param name="day">De 0, amanhecer, a 1, anoitecer.</param>
-    public void Refresh(float day, float night, float overcast, float autumn, float snow, (Vector2 Ground, float Height)? marker, double delta)
+    public void Refresh(float day, float night, float overcast, float autumn, float snow, bool isSnowing, (Vector2 Ground, float Height)? marker, double delta)
     {
         if (_shown is null)
         {
@@ -95,7 +95,7 @@ public partial class Stage3D : Node3D
         _sky.SetReach(Camera.Distance);
         _island.SetWeather(autumn, snow, overcast);
         _island.SetSky(_sky.Horizon);
-        Models3D.SetWeather(autumn, snow, overcast * (1f - snow));
+        Models3D.SetWeather(autumn, snow, isSnowing ? 0f : overcast);
         _view.SetZoom(33f / Camera.Distance);
         if (marker is { } place)
         {
@@ -103,7 +103,7 @@ public partial class Stage3D : Node3D
         }
 
         _colony.Refresh(night, delta);
-        _rain.Refresh(_shown, _view, Ground, Camera, overcast, night);
+        _rain.Refresh(isSnowing, _view, Ground, Camera, overcast, night);
         _gulls.Refresh(_view.Arrival is null ? Ground.At(_shown.Camp) : Camera.Focus, (float)_view.Clock, 1f - Mathf.Max(night, overcast));
         _island.ShowCursor(_world.IsCursorEnabled ? _world.PickUnderMouse()?.Cell : null, _cursorColor);
         _island.ShowSelection(_view.SelectionMark, ColonyView.SelectionColor);

@@ -169,7 +169,7 @@ public partial class Main : Node
         if (_title.Visible)
         {
             // Só o mar se ouve, sob a música.
-            _sound.Refresh(0f, 0f, 0f, _camera.Position, isArriving: true, delta);
+            _sound.Refresh(0f, 0f, 0f, false, _camera.Position, isArriving: true, delta);
             return;
         }
 
@@ -201,12 +201,12 @@ public partial class Main : Node
         RefreshCell();
         if (Is3D)
         {
-            _stage!.Refresh(day, night, _weather.Strength, _weather.Autumn, _weather.Snow, marker, _speed == 0 ? 0 : delta);
+            _stage!.Refresh(day, night, _weather.Strength, _weather.Autumn, _weather.Snow, _weather.IsSnow, marker, _speed == 0 ? 0 : delta);
         }
 
         _hud.Refresh(_colony, _speed, _placing, _demolishing, _isChoosingCamp, delta);
         _view.Selected = _hud.Selected;
-        _sound.Refresh(night, _weather.Strength, _weather.Snow, _camera.Position, isArriving: false, delta);
+        _sound.Refresh(night, _weather.Strength, _weather.Snow, _weather.IsSnow, _camera.Position, isArriving: false, delta);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -496,11 +496,11 @@ public partial class Main : Node
         Follow(arrival.IsSailing ? arrival.Boat : _view.PositionOf(_colony.Founder), delta);
         if (Is3D)
         {
-            _stage!.Refresh(ArrivalHour, 0f, 0f, 0f, 0f, null, delta);
+            _stage!.Refresh(ArrivalHour, 0f, 0f, 0f, 0f, false, null, delta);
         }
 
         _hud.ShowCaption(Texts.ArrivalCaptions[arrival.IsSailing ? 0 : 1]);
-        _sound.Refresh(0f, 0f, 0f, _camera.Position, isArriving: true, delta);
+        _sound.Refresh(0f, 0f, 0f, false, _camera.Position, isArriving: true, delta);
         if (arrival.IsFinished(_colony.People.Count))
         {
             FinishArrival();

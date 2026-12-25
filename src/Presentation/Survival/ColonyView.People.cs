@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using NovosHorizontes.Domain.Rules;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
 
@@ -98,7 +99,7 @@ public partial class ColonyView
     }
 
     /// <summary>Verdadeiro na neve, falso na areia e nulo onde o pé não marca.</summary>
-    private bool? GroundKeepsPrints(GridPosition cell) => _colony!.Season == Season.Winter
+    private bool? GroundKeepsPrints(GridPosition cell) => _colony!.SnowCover > ClimateRule.FullSnow / 3
         ? true
         : _colony.Map.GetTerrain(cell) == TerrainType.Sand ? false : null;
 
@@ -239,7 +240,7 @@ public partial class ColonyView
             return "jump";
         }
 
-        var isCold = _colony!.IsNight || _colony.IsRaining || _colony.Season == Season.Winter;
+        var isCold = _colony!.IsNight || _colony.IsRaining || _colony.Temperature < ChillyBelow;
         var roll = GestureRoll(person, 2.6);
         if (Arrival is null && isCold && _colony.IsFireLit && person.Position.DistanceTo(_colony.Camp) <= 1)
         {

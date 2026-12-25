@@ -45,7 +45,7 @@ public static class Sprites
         ["pine_a_winter"] = new(26, 74),
         ["pine_b_winter"] = new(26, 74),
         ["oak_autumn"] = new(36, 74),
-        ["oak_winter"] = new(36, 74),
+        ["oak_bare"] = new(36, 74),
         ["bush_autumn"] = new(25, 31),
         ["bush_winter"] = new(25, 31),
         ["stump"] = new(13, 13),
@@ -171,13 +171,10 @@ public static class Sprites
     private static readonly Dictionary<(string Group, string Pose, bool HasCoat, bool IsBack), Frame> PersonFrames = LoadPersonFrames();
     private static readonly Dictionary<string, Frame> HeldFrames = LoadFrames(HeldLayout);
     private static readonly Dictionary<string, Sprite> Loaded = [];
-    private static readonly Dictionary<string, Sprite> LoadedSnowy = [];
+    private static readonly Dictionary<string, Sprite?> LoadedSnowy = [];
 
     /// <summary>Cópia dos desenhos já apontados pelo cursor, para saber onde têm tinta.</summary>
     private static readonly Dictionary<Texture2D, Image?> Pixels = [];
-
-    /// <summary>Se os desenhos com neve substituem os comuns, quando existem.</summary>
-    public static bool IsSnowy { get; set; }
 
     /// <summary>Se o desenho tem tinta neste ponto, de 0 a 1, e não só a folga transparente em volta.</summary>
     public static bool IsSolid(Texture2D texture, Vector2 at)
@@ -195,13 +192,24 @@ public static class Sprites
 
     public static Sprite Get(string name)
     {
-        var loaded = IsSnowy ? LoadedSnowy : Loaded;
-        if (!loaded.TryGetValue(name, out var sprite))
+        if (!Loaded.TryGetValue(name, out var sprite))
         {
-            var snowy = $"{name}_winter";
-            var file = IsSnowy && ResourceLoader.Exists(PathOf(snowy)) ? snowy : name;
-            sprite = new Sprite(GD.Load<Texture2D>(PathOf(file)), Anchors.GetValueOrDefault(name));
-            loaded[name] = sprite;
+            sprite = new Sprite(GD.Load<Texture2D>(PathOf(name)), Anchors.GetValueOrDefault(name));
+            Loaded[name] = sprite;
+        }
+
+        return sprite;
+    }
+
+    /// <summary>O mesmo desenho coberto de neve; nulo se a neve não para nele.</summary>
+    public static Sprite? Snowy(string name)
+    {
+        if (!LoadedSnowy.TryGetValue(name, out var sprite))
+        {
+            // As folhas secas ficam debaixo da neve do inverno; sobre a copa do outono ela não para.
+            var file = $"{name switch { "oak_bare" => "oak", "bush_autumn" => "bush", _ => name }}_winter";
+            sprite = name != "oak" && ResourceLoader.Exists(PathOf(file)) ? new Sprite(GD.Load<Texture2D>(PathOf(file)), Anchors.GetValueOrDefault(name)) : null;
+            LoadedSnowy[name] = sprite;
         }
 
         return sprite;

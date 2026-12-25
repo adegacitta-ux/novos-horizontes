@@ -15,8 +15,8 @@ public sealed partial class Colony
 
     public bool IsRaining => IsRainingAt(Time);
 
-    /// <summary>No inverno, a chuva cai como neve.</summary>
-    public bool IsSnowing => IsRaining && Season == Season.Winter;
+    /// <summary>Com frio bastante, a chuva cai como neve.</summary>
+    public bool IsSnowing => IsSnowingAt(Time);
 
     private SeasonRule SeasonRule => Rules.Seasons[Season];
 
@@ -56,21 +56,31 @@ public sealed partial class Colony
 
     private bool IsRainingAt(GameTime time)
     {
+        return RainOn(time.Day) is { } rain && time.TotalMinutes >= rain.Start && time.TotalMinutes < rain.End;
+    }
+
+    private bool IsSnowingAt(GameTime time) =>
+        IsRainingAt(time) && TemperatureAt(time.TotalMinutes) <= Rules.Climate.SnowBelow;
+
+    /// <summary>Em que minutos chove em um dia; nulo se não chove.</summary>
+    private (long Start, long End)? RainOn(int day)
+    {
         var rule = Rules.Rain;
-        if (time.Day < rule.FirstDay)
+        if (day < rule.FirstDay)
         {
-            return false;
+            return null;
         }
 
         // A primeira chuva é certa, para o jogador conhecê-la cedo; as outras dependem da estação.
-        if (time.Day > rule.FirstDay && Roll(time.Day, 1, 100) >= Rules.Seasons[SeasonOf(time.Day)].RainPercent)
+        if (day > rule.FirstDay && Roll(day, 1, 100) >= Rules.Seasons[SeasonOf(day)].RainPercent)
         {
-            return false;
+            return null;
         }
 
-        var hours = rule.MinHours + Roll(time.Day, 2, rule.MaxHours - rule.MinHours + 1);
-        var start = Rules.NightEndHour + 2 + Roll(time.Day, 3, 24 - Rules.NightEndHour - 2 - hours + 1);
-        return time.Hour >= start && time.Hour < start + hours;
+        var hours = rule.MinHours + Roll(day, 2, rule.MaxHours - rule.MinHours + 1);
+        var start = Rules.NightEndHour + 2 + Roll(day, 3, 24 - Rules.NightEndHour - 2 - hours + 1);
+        var midnight = (day - 1L) * GameTime.MinutesPerDay;
+        return (midnight + (start * MinutesPerHour), midnight + ((start + hours) * MinutesPerHour));
     }
 
     /// <summary>Sorteio estável de 0 a <paramref name="count"/> - 1 para um dia e uma finalidade.</summary>
@@ -93,7 +103,12 @@ public sealed partial class Colony
             return;
         }
 
-        if (!IsRainingAt(new GameTime(Time.TotalMinutes - 1)))
+        var before = new GameTime(Time.TotalMinutes - 1);
+        if (IsSnowing && !IsSnowingAt(before))
+        {
+            Report(new GameEvent(EventKind.SnowStarted, Time.TotalMinutes, Season: Season));
+        }
+        else if (!IsRainingAt(before))
         {
             Report(new GameEvent(EventKind.RainStarted, Time.TotalMinutes, Season: Season));
         }
