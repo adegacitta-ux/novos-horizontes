@@ -348,7 +348,7 @@ A lista de moradores destaca necessidade urgente, tarefa travada e acontecimento
 ## 16. Menos coisa aberta ao mesmo tempo
 O mundo é o foco. Informação disponível não precisa ficar sempre aberta. Vale igual no 2D e no 3D.
 
-**Como é (0.25.1).** A lista de moradores e a coluna do andamento têm um cabeçalho que as recolhe, e a tecla Tab recolhe ou abre as duas. Recolhida, a da direita ainda mostra o objetivo e o que é urgente. A escolha fica guardada, e no primeiro dia o andamento vem aberto. Um painel largo, com texto grande, recolhe a lista enquanto está aberto, e os avisos esperam. Durante uma decisão, todos os painéis somem, menos a barra de cima. O código está em `GameHud.Columns.cs`, e os testes em `things_test.gd`. Falta, desta seção, deixar os painéis de baixo abrirem como gaveta em telas menores que 1280 por 720.
+**Como é (0.25.1).** A lista de moradores e a coluna do andamento têm um cabeçalho que as recolhe, e a tecla Tab recolhe ou abre as duas. Recolhida, a da direita ainda mostra o objetivo e o que é urgente. A escolha fica guardada, e no primeiro dia o andamento vem aberto. Um painel largo, com texto grande, recolhe a lista enquanto está aberto, e os avisos esperam. Durante uma decisão, todos os painéis somem, menos a barra de cima. O código está em `GameHud.Columns.cs`, e os testes em `things_test.gd`. Conferido também na menor janela, 960 por 540, em que tudo encolhe junto.
 
 ### 16.1 Camadas
 1. **Sempre à vista, e compacto:** data, hora, clima, recursos essenciais, velocidade e menu.
