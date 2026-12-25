@@ -28,7 +28,11 @@ public class GuideTests
         colony.UseBuildingWithFounder(colony.TentOf(colony.Founder)!.Id);
         colony.RunUntil(() => colony.TentOf(colony.Founder) is { IsComplete: true });
 
-        Assert.Equal(ObjectiveKind.WoodForWarehouse, Guide.Next(colony)?.Kind);
+        // Depende de quanta madeira sobrou da barraca.
+        Assert.Equal(
+            colony.Stock[ResourceKind.Wood] < colony.Rules.Buildings[BuildingKind.Storehouse].WoodCost
+                ? ObjectiveKind.WoodForWarehouse : ObjectiveKind.PlaceWarehouse,
+            Guide.Next(colony)?.Kind);
     }
 
     [Fact]

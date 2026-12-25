@@ -26,6 +26,7 @@ public partial class WorldView : Node2D
     private Line2D _cursor = null!;
     private Polygon2D _ground = null!;
     private WorldMap? _map;
+    private Image _noise = null!;
     private GridPosition? _hovered;
     private Colony? _trailsOf;
     private int _trailVersion;
@@ -168,6 +169,37 @@ public partial class WorldView : Node2D
 
     public void SetCursorColor(Color color) => _cursor.DefaultColor = color;
 
+    /// <summary>
+    /// Quanta terra há no ponto, de 0 (água) a 1, com a mesma beira irregular que ground.gdshader desenha.
+    /// A margem fica em 0,5.
+    /// </summary>
+    public float LandAt(Vector2 world)
+    {
+        var from = world - _terrain.MapToLocal(Vector2I.Zero);
+        var cell = new Vector2((from.X / 64f) + (from.Y / 32f), (from.Y / 32f) - (from.X / 64f));
+        var bend = new Vector2(NoiseAt(cell * 0.045f), NoiseAt((cell * 0.045f) + (Vector2.One * 0.37f))) - (Vector2.One * 0.5f);
+        var ripple = new Vector2(NoiseAt((cell * 0.16f) + (Vector2.One * 0.11f)), NoiseAt((cell * 0.16f) + (Vector2.One * 0.63f))) - (Vector2.One * 0.5f);
+        return Smooth(cell + (bend * 0.9f) + (ripple * 0.35f), IsLand);
+
+        float IsLand(int x, int y) => _map!.GetTerrain(
+            new GridPosition(Math.Clamp(x, 0, _map.Width - 1), Math.Clamp(y, 0, _map.Height - 1))) == TerrainType.Water ? 0f : 1f;
+    }
+
+    /// <summary>Lê o ruído como a placa de vídeo: repetido e suave entre os pontos.</summary>
+    private float NoiseAt(Vector2 at)
+    {
+        var size = _noise.GetSize();
+        return Smooth((at * size) - (Vector2.One * 0.5f), (x, y) => _noise.GetPixel(Mathf.PosMod(x, size.X), Mathf.PosMod(y, size.Y)).R);
+    }
+
+    private static float Smooth(Vector2 at, Func<int, int, float> read)
+    {
+        var corner = at.Floor();
+        var part = at - corner;
+        var (x, y) = ((int)corner.X, (int)corner.Y);
+        return Mathf.Lerp(Mathf.Lerp(read(x, y), read(x + 1, y), part.X), Mathf.Lerp(read(x, y + 1), read(x + 1, y + 1), part.X), part.Y);
+    }
+
     private void PaintGround(WorldMap map)
     {
         var cover = Image.CreateEmpty(map.Width, map.Height, false, Image.Format.Rgba8);
@@ -187,7 +219,8 @@ public partial class WorldView : Node2D
         var material = (ShaderMaterial)_ground.Material;
         material.SetShaderParameter("cover", ImageTexture.CreateFromImage(cover));
         material.SetShaderParameter("shore", PaintShore(map));
-        material.SetShaderParameter("noise", ImageTexture.CreateFromImage(noise.GetSeamlessImage(256, 256)));
+        _noise = noise.GetSeamlessImage(256, 256);
+        material.SetShaderParameter("noise", ImageTexture.CreateFromImage(_noise));
         material.SetShaderParameter("map_size", new Vector2(map.Width, map.Height));
         material.SetShaderParameter("origin", _terrain.MapToLocal(Vector2I.Zero));
 

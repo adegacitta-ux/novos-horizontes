@@ -135,6 +135,10 @@ public sealed partial class Colony
             if (value < rule.ConsumeBelow && kind != NeedKind.Shelter && TryConsume(person, ResourceFor(kind)))
             {
                 value = Math.Min(value + rule.RestoredPerUnit, GameRules.Full);
+                if (rule.ConsumeMinutes > 0 && !IsSheltered(person))
+                {
+                    person.Refreshing = new Refreshment(kind, rule.ConsumeMinutes);
+                }
             }
 
             person.Needs[kind] = new Need(value, value == 0 ? need.MinutesEmpty + 1 : 0);
@@ -246,7 +250,14 @@ public sealed partial class Colony
         if (person.IsFounder && _heading != default)
         {
             person.IsTakingBreak = false;
+            person.Refreshing = null;
             Steer(person);
+            return;
+        }
+
+        if (person.Refreshing is { } pause)
+        {
+            person.Refreshing = pause.MinutesLeft > 1 ? pause with { MinutesLeft = pause.MinutesLeft - 1 } : null;
             return;
         }
 
@@ -320,7 +331,8 @@ public sealed partial class Colony
                 return new Order(OrderKind.Rest, TargetId: tent.Id);
             }
 
-            return person.IsFounder || person.Position == Camp ? null : new Order(OrderKind.Move, Camp);
+            // Sem barraca, passa a noite junto da fogueira, e não em cima dela.
+            return person.IsFounder || person.Position.DistanceTo(Camp) <= 1 ? null : new Order(OrderKind.Move, FiresideFor(person));
         }
 
         if (person.IsFounder)
@@ -340,6 +352,13 @@ public sealed partial class Colony
 
         return OrderFrom(person, person.Assignment) ?? HelpElsewhere(person);
     }
+
+    private GridPosition FiresideFor(Person person) => Map.Positions()
+        .Where(p => p != Camp && p.DistanceTo(Camp) == 1 && Pathfinder.CanStep(Map, Camp, p) && BuildingAt(p) is null && NodeAt(p) is null)
+        .OrderBy(p => _people.Count(other => other != person && (other.Order?.Cell ?? other.Position) == p))
+        .ThenBy(p => Math.Abs(p.X - person.Position.X) + Math.Abs(p.Y - person.Position.Y))
+        .DefaultIfEmpty(Camp)
+        .First();
 
     private Order? OrderFrom(Person person, Assignment assignment) =>
         assignment switch
@@ -467,7 +486,7 @@ public sealed partial class Colony
             }
 
             return found is not null;
-        }, IsTrail, IsFenced);
+        }, IsTrail, IsAvoided);
         return found;
     }
 
@@ -669,6 +688,15 @@ public sealed partial class Colony
         var travel = TravelTo(person, StorageNear(person.Position), 1);
         if (travel == Travel.Arrived)
         {
+            // Guardar leva um instante; sem lugar, não há o que guardar.
+            if (person.StoringMinutes < Rules.StoreMinutes && _stock[cargo.Resource] < StorageCapacity)
+            {
+                person.StoringMinutes++;
+                return Travel.OnTheWay;
+            }
+
+            person.StoringMinutes = 0;
+
             // A carne que não cabe no estoque estraga.
             var isGame = cargo.Source == FoodSource.Meat;
             RememberFood(cargo.Source);
@@ -740,7 +768,7 @@ public sealed partial class Colony
 
         if (person.PathTarget != target || person.Path.Count == 0)
         {
-            if (Pathfinder.Find(Map, person.Position, p => p.DistanceTo(target) <= reach, IsTrail, IsFenced) is not { } path)
+            if (Pathfinder.Find(Map, person.Position, p => p.DistanceTo(target) <= reach, IsTrail, p => p != target && IsAvoided(p)) is not { } path)
             {
                 return Travel.Blocked;
             }

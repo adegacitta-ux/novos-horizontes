@@ -34,7 +34,7 @@ public static class Pathfinder
     /// <summary>
     /// Células do caminho mais curto até a primeira que satisfaz <paramref name="isGoal"/>, sem a origem.
     /// Nulo quando nenhuma é alcançável. Com <paramref name="isTrail"/>, prefere as trilhas, em que se anda mais depressa;
-    /// com <paramref name="isAvoided"/>, dá a volta pelos cercados quando pode.
+    /// com <paramref name="isAvoided"/>, dá a volta pelas construções quando pode.
     /// </summary>
     public static List<GridPosition>? Find(
         WorldMap map, GridPosition start, Func<GridPosition, bool> isGoal, Func<GridPosition, bool>? isTrail = null,
@@ -67,8 +67,8 @@ public static class Pathfinder
                 }
 
                 var isOnTrail = isTrail is not null && isTrail(current) && isTrail(next);
-                var cost = priority.Cost + (StepCost(current, next) * (isOnTrail ? TrailWeight
-                    : isAvoided is not null && isAvoided(next) ? AvoidedWeight : GroundWeight));
+                var cost = priority.Cost + (StepCost(current, next) * (isAvoided is not null && isAvoided(next) ? AvoidedWeight
+                    : isOnTrail ? TrailWeight : GroundWeight));
                 if (!costs.TryGetValue(next, out var known) || cost < known)
                 {
                     costs[next] = cost;
