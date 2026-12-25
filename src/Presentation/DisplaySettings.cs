@@ -16,6 +16,7 @@ public sealed class DisplaySettings
         _preferences = preferences;
         _window = window;
         TextSize = Math.Clamp(preferences.Read(Section, "texto", 0).AsInt32(), 0, Scales.Length - 1);
+        World = Math.Clamp(preferences.Read(Section, "mundo", 0).AsInt32(), 0, WorldNames.Length - 1);
         if (preferences.Read(Section, "cheia", false).AsBool())
         {
             IsFullscreen = true;
@@ -27,6 +28,12 @@ public sealed class DisplaySettings
 
     /// <summary>Posição em <see cref="Scales"/>.</summary>
     public int TextSize { get; private set; }
+
+    /// <summary>Jeitos de ver o mundo: o 2D e, enquanto está em teste, o 3D em três qualidades.</summary>
+    public static string[] WorldNames { get; } = ["2D", "3D leve", "3D médio", "3D máximo"];
+
+    /// <summary>Posição em <see cref="WorldNames"/>.</summary>
+    public int World { get; private set; }
 
     public float Scale => Scales[TextSize];
 
@@ -41,6 +48,15 @@ public sealed class DisplaySettings
         IsFullscreen = isFullscreen;
         _preferences.Write(Section, ("cheia", isFullscreen));
     }
+
+    public void SetWorld(int world)
+    {
+        World = world;
+        _preferences.Write(Section, ("mundo", world));
+    }
+
+    /// <summary>Vale só até o jogo fechar; usado pelos testes.</summary>
+    public void TryWorld(int world) => World = world;
 
     public void SetTextSize(int size)
     {

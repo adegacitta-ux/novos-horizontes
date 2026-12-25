@@ -1,0 +1,146 @@
+using System;
+using Godot;
+
+namespace NovosHorizontes.Presentation.World3D;
+
+/// <summary>
+/// Câmera que gira em volta de quem o jogador acompanha. A roda aproxima, o botão do meio arrasta, e o direito ou Q e E giram.
+/// </summary>
+public partial class OrbitCamera : Camera3D
+{
+    private const float NearLimit = 4.5f;
+    private const float FarLimit = 75f;
+
+    /// <summary>Graus por ponto de arraste, e por segundo com as teclas.</summary>
+    private const float TurnPerPixel = 0.28f;
+    private const float TurnPerSecond = 95f;
+
+    private Ground3D _ground = null!;
+    private Vector3 _limit;
+    private bool _isDetached;
+    private float _distance = 21f;
+    private float _wanted = 21f;
+    private float _tilt = 38f;
+
+    /// <summary>Ponto que a câmera olha.</summary>
+    public Vector3 Focus { get; private set; }
+
+    /// <summary>Giro em graus; no começo, "para cima" na tela é a mesma diagonal do 2D.</summary>
+    public float Turn { get; private set; } = 45f;
+
+    public float Distance => _distance;
+
+    public float FollowSpeed { get; set; } = 6f;
+
+    public void Frame(Ground3D ground, int width, int height)
+    {
+        _ground = ground;
+        _limit = new Vector3(width, 0, height) * Ground3D.Cell;
+        (Fov, Near, Far) = (36f, 0.25f, 900f);
+    }
+
+    public void JumpTo(Vector3 target)
+    {
+        _isDetached = false;
+        MoveTo(target);
+        Aim();
+    }
+
+    /// <summary>Mostra um lugar e fica nele até o fundador andar.</summary>
+    public void ShowPlace(Vector3 target)
+    {
+        _isDetached = true;
+        MoveTo(target);
+        Aim();
+    }
+
+    public void Recenter() => _isDetached = false;
+
+    public void Follow(Vector3 target, double delta)
+    {
+        _distance = Mathf.Lerp(_distance, _wanted, 1f - Mathf.Exp(-12f * (float)delta));
+        if (!_isDetached)
+        {
+            MoveTo(Focus.Lerp(target, 1f - Mathf.Exp(-FollowSpeed * (float)delta)));
+        }
+
+        Aim();
+    }
+
+    /// <summary>Ponto de vista escolhido, para a abertura de uma cena e para as imagens de conferência.</summary>
+    public void Look(float turn, float tilt, float distance)
+    {
+        (Turn, _tilt, _distance, _wanted) = (turn, tilt, distance, distance);
+        Aim();
+    }
+
+    /// <summary>Direção no chão, em células, do que o jogador pede com as teclas, conforme o giro da câmera.</summary>
+    public (int X, int Y) Steer(int right, int down)
+    {
+        if (right == 0 && down == 0)
+        {
+            return (0, 0);
+        }
+
+        var way = new Vector3(right, 0, down).Rotated(Vector3.Up, Mathf.DegToRad(Turn)).Normalized();
+        return (Mathf.RoundToInt(way.X), Mathf.RoundToInt(way.Z));
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!Current)
+        {
+            return;
+        }
+
+        var spin = (Input.IsActionPressed("camera_turn_left") ? 1f : 0f) - (Input.IsActionPressed("camera_turn_right") ? 1f : 0f);
+        if (spin != 0f)
+        {
+            Turn = Mathf.PosMod(Turn + (spin * TurnPerSecond * (float)delta), 360f);
+        }
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (!Current)
+        {
+            return;
+        }
+
+        if (@event is InputEventMouseMotion motion && Input.IsActionPressed("camera_drag"))
+        {
+            _isDetached = true;
+            var way = new Vector3(-motion.Relative.X, 0, -motion.Relative.Y).Rotated(Vector3.Up, Mathf.DegToRad(Turn));
+            MoveTo(Focus + (way * _distance * 0.0011f));
+        }
+        else if (@event is InputEventMouseMotion turning && Input.IsActionPressed("camera_orbit"))
+        {
+            Turn = Mathf.PosMod(Turn - (turning.Relative.X * TurnPerPixel), 360f);
+            _tilt = Mathf.Clamp(_tilt + (turning.Relative.Y * TurnPerPixel * 0.7f), 8f, 82f);
+        }
+        else if (@event.IsActionPressed("camera_zoom_in"))
+        {
+            _wanted = Mathf.Max(_wanted / 1.15f, NearLimit);
+        }
+        else if (@event.IsActionPressed("camera_zoom_out"))
+        {
+            _wanted = Mathf.Min(_wanted * 1.15f, FarLimit);
+        }
+    }
+
+    private void MoveTo(Vector3 place) => Focus = new Vector3(
+        Math.Clamp(place.X, 0, _limit.X), place.Y, Math.Clamp(place.Z, 0, _limit.Z));
+
+    private void Aim()
+    {
+        // De perto olha para o peito das pessoas; de longe, para o chão.
+        var target = new Vector3(Focus.X, Mathf.Max(_ground.HeightAt(Focus.X, Focus.Z), 0f) + 1f, Focus.Z);
+        Rotation = new Vector3(Mathf.DegToRad(-_tilt), Mathf.DegToRad(Turn), 0);
+        var place = target + (Basis.Z * _distance);
+        Position = place with { Y = Mathf.Max(place.Y, Mathf.Max(_ground.HeightAt(place.X, place.Z), 0f) + 0.8f) };
+        if (Position.Y > place.Y)
+        {
+            LookAt(target);
+        }
+    }
+}

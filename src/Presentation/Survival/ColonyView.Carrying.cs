@@ -137,10 +137,7 @@ public partial class ColonyView
             return;
         }
 
-        var item = isWorking && person.Cargo is null
-                ? IsAt(person, PastimeKind.Pave) ? "stones"
-                    : GatheredBy(person) is NodeKind.BerryBush or NodeKind.FishSpot || IsAt(person, PastimeKind.Plant) ? "basket_empty" : null
-            : isWorking || person.Cargo is not null || person.Order is not null ? CarriedBy(person) : null;
+        var item = RestingItemOf(person, isWorking);
         if (item is null || held is not null)
         {
             return;
@@ -159,6 +156,12 @@ public partial class ColonyView
             Sprites.Get("held").Texture, new Rect2(frame.At.Position - new Vector2(0, frame.Drop), frame.At.Size), frame.Region);
         DrawSetTransform(Vector2.Zero);
     }
+
+    /// <summary>O que está no chão ao lado de quem trabalha ou descansa; nulo se não há nada.</summary>
+    private string? RestingItemOf(Person person, bool isWorking) => isWorking && person.Cargo is null
+            ? IsAt(person, PastimeKind.Pave) ? "stones"
+                : GatheredBy(person) is NodeKind.BerryBush or NodeKind.FishSpot || IsAt(person, PastimeKind.Plant) ? "basket_empty" : null
+        : isWorking || person.Cargo is not null || person.Order is not null ? CarriedBy(person) : null;
 
     /// <summary>Ondas que se abrem onde o balde entra na água.</summary>
     private void DrawRipple(Vector2 at, float stroke)

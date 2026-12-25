@@ -11,6 +11,7 @@ using NovosHorizontes.Presentation.Hud;
 using NovosHorizontes.Presentation.Survival;
 using NovosHorizontes.Presentation.Title;
 using NovosHorizontes.Presentation.World;
+using NovosHorizontes.Presentation.World3D;
 
 namespace NovosHorizontes.Presentation;
 
@@ -19,6 +20,9 @@ public partial class Main : Node
 {
     /// <summary>Limite por quadro, para uma travada não virar um salto no tempo.</summary>
     private const int MaxMinutesPerFrame = 20;
+
+    /// <summary>Parte do dia em que o barco chega: de manhã, com o sol já alto.</summary>
+    private const float ArrivalHour = 0.25f;
 
     private static readonly Color DayLight = new(1f, 0.98f, 0.94f);
     private static readonly Color RainLight = new(0.62f, 0.67f, 0.74f);
@@ -33,6 +37,9 @@ public partial class Main : Node
     private WorldView _world = null!;
     private ColonyView _view = null!;
     private CameraController _camera = null!;
+
+    /// <summary>O mundo em 3D; só existe depois que o jogador o escolhe.</summary>
+    private Stage3D? _stage;
     private CanvasModulate _light = null!;
     private Campfire _campfire = null!;
     private readonly List<Campfire> _torches = [];
@@ -55,6 +62,7 @@ public partial class Main : Node
 
     /// <summary>Se há partida em andamento; no menu inicial, a ilha é só o fundo.</summary>
     private bool _isPlaying;
+    private bool _isWorldVisible;
 
     /// <summary>Espaço em que o jogador salvou ou de onde carregou esta partida.</summary>
     private string? _slot;
@@ -81,6 +89,11 @@ public partial class Main : Node
         var preferences = new Preferences();
         _audio = new AudioSettings(preferences);
         _display = new DisplaySettings(preferences, GetWindow());
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--mundo=", StringComparison.Ordinal)) is { } asked && int.TryParse(asked[8..], out var chosen))
+        {
+            _display.TryWorld(Math.Clamp(chosen, 0, DisplaySettings.WorldNames.Length - 1));
+        }
+
         _hud.SetScale(_display.Scale);
         _sound = GetNode<Soundscape>("Sound");
         _view.Sounded += (name, at) => _sound.PlayAt(name, at);
@@ -108,6 +121,7 @@ public partial class Main : Node
             if (_colony.FindPerson(id) is { } person)
             {
                 _camera.ShowPlace(_view.PositionOf(person));
+                _stage?.ShowPlace(_view.PositionOf(person));
             }
         };
         _hud.MarriageChosen += AskMarriage;
@@ -152,7 +166,7 @@ public partial class Main : Node
         _view.Refresh((float)_pendingMinutes, _speed == 0 ? 0 : delta);
         _speech.Refresh(_speed == 0 ? 0 : delta);
         _world.ShowTrails(_colony);
-        _camera.Follow(_view.PositionOf(_colony.Founder), delta);
+        Follow(_view.PositionOf(_colony.Founder), delta);
         var night = NightAt(_colony.Time);
         _weather.Refresh(_colony, _world, _speed == 0 ? 0 : delta);
         var hour = _colony.Time.Hour + (_colony.Time.Minute / 60f);
@@ -164,8 +178,14 @@ public partial class Main : Node
         _light.Color = DayLight.Lerp(LowSunLight, lowSun).Lerp(RainLight, _weather.Strength).Lerp(NightLight, night);
         _campfire.Refresh(_colony.IsFireLit ? night : night * 0.12f, _weather.Snow, delta);
         RefreshTorches(night, delta);
-        _view.SetMarker(_isPlaying ? MarkerFor(Guide.Next(_colony)) : null, delta);
+        var marker = _isPlaying ? MarkerFor(Guide.Next(_colony)) : null;
+        _view.SetMarker(marker is { } tip ? tip.Ground - new Vector2(0, tip.Height) : null, delta);
         RefreshCell();
+        if (Is3D)
+        {
+            _stage!.Refresh(day, night, _weather.Strength, _weather.Autumn, _weather.Snow, marker, _speed == 0 ? 0 : delta);
+        }
+
         _hud.Refresh(_colony, _speed, _placing, _demolishing, delta);
         _sound.Refresh(night, _weather.Strength, _weather.Snow, _camera.Position, isArriving: false, delta);
     }
@@ -296,6 +316,11 @@ public partial class Main : Node
             _display.SetTextSize(size);
             _hud.SetScale(_display.Scale);
         };
+        menu.WorldChosen += world =>
+        {
+            _display.SetWorld(world);
+            ApplyWorld();
+        };
     }
 
     /// <summary>Tela de abertura. Uma partida nova fica parada por trás, sem ser desenhada.</summary>
@@ -312,10 +337,53 @@ public partial class Main : Node
 
     private void SetWorldVisible(bool isVisible)
     {
-        _world.Visible = isVisible;
-        _view.Visible = isVisible;
-        GetNode<CanvasItem>("Shadows").Visible = isVisible;
         _speech.Visible = isVisible;
+        _isWorldVisible = isVisible;
+        ApplyWorld();
+    }
+
+    /// <summary>Se quem aparece é o mundo em 3D.</summary>
+    private bool Is3D => _isWorldVisible && _display.World > 0;
+
+    /// <summary>Mostra o mundo do jeito que o jogador escolheu. O 3D só é montado na primeira vez.</summary>
+    private void ApplyWorld()
+    {
+        if (Is3D && _stage is null)
+        {
+            _stage = new Stage3D { Name = "Stage" };
+            AddChild(_stage);
+            _stage.Build(_data.Map, _world, _view, GetNode("UI"));
+            _stage.Show(_colony);
+            _stage.JumpTo(_camera.Position);
+        }
+
+        GetViewport().Disable3D = !Is3D;
+        _stage?.SetOn(Is3D);
+        if (Is3D)
+        {
+            _stage!.SetQuality(_display.World - 1);
+        }
+
+        foreach (var flat in new CanvasItem[] { _world, _view, GetNode<CanvasItem>("Shadows"), _light })
+        {
+            flat.Visible = _isWorldVisible && !Is3D;
+        }
+
+        _camera.SetProcessUnhandledInput(!Is3D);
+    }
+
+    /// <summary>Acompanha um lugar. A câmera do 2D vai junto com a do 3D, porque é dela que se ouve.</summary>
+    private void Follow(Vector2 place, double delta)
+    {
+        if (Is3D)
+        {
+            _stage!.Follow(place, delta);
+            _camera.JumpTo(_stage.Listener);
+        }
+        else
+        {
+            _camera.Follow(place, delta);
+        }
     }
 
     private void OpenMenu(Action page)
@@ -369,7 +437,7 @@ public partial class Main : Node
         _world.IsCursorEnabled = false;
         _light.Color = DayLight;
         _campfire.Refresh(0f, 0f, 0);
-        _camera.JumpTo(_arrival.Boat);
+        JumpTo(_arrival.Boat);
         _hud.StartArrival();
         _sound.PlayArrival();
     }
@@ -378,7 +446,12 @@ public partial class Main : Node
     {
         arrival.Advance(delta);
         _view.Refresh(0f, delta);
-        _camera.Follow(arrival.IsSailing ? arrival.Boat : _view.PositionOf(_colony.Founder), delta);
+        Follow(arrival.IsSailing ? arrival.Boat : _view.PositionOf(_colony.Founder), delta);
+        if (Is3D)
+        {
+            _stage!.Refresh(ArrivalHour, 0f, 0f, 0f, 0f, null, delta);
+        }
+
         _hud.ShowCaption(Texts.ArrivalCaptions[arrival.IsSailing ? 0 : 1]);
         _sound.Refresh(0f, 0f, 0f, _camera.Position, isArriving: true, delta);
         if (arrival.IsFinished(_colony.People.Count))
@@ -404,9 +477,9 @@ public partial class Main : Node
         _hud.Menu.Close();
         _hud.FinishArrival();
         _title.Close();
+        _colony = colony;
         SetWorldVisible(true);
         _isPlaying = true;
-        _colony = colony;
         _pendingMinutes = 0;
         SetSpeed(0);
         _speedBeforePause = 1;
@@ -419,11 +492,18 @@ public partial class Main : Node
         _weather.Show(colony, _world);
         _sound.Show(colony, _world.ToWorld);
         _hud.Show(colony);
-        _camera.JumpTo(_world.ToWorld(colony.Founder.Position));
+        _stage?.Show(colony);
+        JumpTo(_world.ToWorld(colony.Founder.Position));
         if (colony.IsOver)
         {
             ShowGameOver();
         }
+    }
+
+    private void JumpTo(Vector2 place)
+    {
+        _camera.JumpTo(place);
+        _stage?.JumpTo(place);
     }
 
     private void AdvanceTime(double delta)
@@ -724,9 +804,11 @@ public partial class Main : Node
         if (right != 0 || down != 0)
         {
             _camera.Recenter();
+            _stage?.Camera.Recenter();
         }
 
-        _colony.SteerFounder(right + down, down - right);
+        var (x, y) = Is3D ? _stage!.Camera.Steer(right, down) : (right + down, down - right);
+        _colony.SteerFounder(x, y);
     }
 
     private void Click(GridPosition cell)
@@ -778,6 +860,10 @@ public partial class Main : Node
     {
         _placing = placing;
         _demolishing = demolish;
+        if (_stage is not null)
+        {
+            _stage.IsPlacing = placing is not null;
+        }
     }
 
     private void SetSpeed(int speed)
@@ -793,7 +879,7 @@ public partial class Main : Node
     private void RefreshCell()
     {
         var cell = _world.CellUnderMouse();
-        _view.SetGhost(null, default, false);
+        SetGhost(null, default, false);
         if (cell is not { } position)
         {
             _hud.ShowCell("");
@@ -803,25 +889,37 @@ public partial class Main : Node
         if (_placing is { } kind)
         {
             var problem = Texts.Describe(_colony.CanPlace(kind, position));
-            _view.SetGhost(kind, position, problem is null);
-            _world.SetCursorColor(problem is null ? CursorAllowed : CursorDenied);
+            SetGhost(kind, position, problem is null);
+            SetCursorColor(problem is null ? CursorAllowed : CursorDenied);
             _hud.ShowCell(problem ?? $"Clique para construir: {Texts.Name(kind).ToLowerInvariant()}");
         }
         else if (_demolishing)
         {
             var hasTarget = _colony.BuildingAt(position) is not null;
-            _world.SetCursorColor(hasTarget ? CursorAllowed : CursorDenied);
+            SetCursorColor(hasTarget ? CursorAllowed : CursorDenied);
             _hud.ShowCell("Clique em uma construção para demolir");
         }
         else
         {
-            _world.SetCursorColor(CursorNormal);
+            SetCursorColor(CursorNormal);
             _hud.ShowCell(Texts.DescribeCell(_colony, position));
         }
     }
 
-    /// <summary>Ponto do mundo onde clicar para cumprir o passo, logo acima do que deve ser clicado.</summary>
-    private Vector2? MarkerFor(Objective? objective) => objective?.Kind switch
+    private void SetGhost(BuildingKind? kind, GridPosition cell, bool isAllowed)
+    {
+        _view.SetGhost(kind, cell, isAllowed);
+        _stage?.SetGhost(kind, cell, isAllowed);
+    }
+
+    private void SetCursorColor(Color color)
+    {
+        _world.SetCursorColor(color);
+        _stage?.SetCursorColor(color);
+    }
+
+    /// <summary>Lugar do mundo onde clicar para cumprir o passo, e a altura, em pixels, do que deve ser clicado.</summary>
+    private (Vector2 Ground, float Height)? MarkerFor(Objective? objective) => objective?.Kind switch
     {
         ObjectiveKind.GetWater => Above(NearestLakeCenter(), 4),
         ObjectiveKind.GetFood or ObjectiveKind.StoreFoodForWinter => Above(NearestNode(NodeKind.BerryBush), 30),
@@ -847,14 +945,14 @@ public partial class Main : Node
         ObjectiveKind.GoHunting => _colony.Animals
             .Where(a => a.Kind != AnimalKind.Wolf && _colony.IsPlentiful(a.Kind))
             .MinBy(a => a.Position.DistanceTo(_colony.Founder.Position)) is { } prey
-                ? _view.PositionOf(prey) - new Vector2(0, 34)
+                ? (_view.PositionOf(prey), 34)
                 : null,
         ObjectiveKind.GoFishing => Above(NearestNode(NodeKind.FishSpot), 20),
         _ => null,
     };
 
-    private Vector2? Above(GridPosition? cell, float height) =>
-        cell is { } position ? _world.ToWorld(position) - new Vector2(0, height) : null;
+    private (Vector2 Ground, float Height)? Above(GridPosition? cell, float height) =>
+        cell is { } position ? (_world.ToWorld(position), height) : null;
 
     private GridPosition? NearestLakeCenter()
     {

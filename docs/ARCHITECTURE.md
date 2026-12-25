@@ -130,5 +130,17 @@ novos-horizontes/
   README.md
 ```
 
+## Mundo em 3D
+Fica em `src/Presentation/World3D` e só é montado quando o jogador o liga.
+
+- `Stage3D` junta as partes e é o que `Main` conhece; `OrbitCamera` gira em volta de quem se acompanha.
+- `Ground3D` cria o relevo a partir do mapa e converte entre o plano do 2D, em pixels, e o espaço, em metros (célula de 1,75 m).
+- `Island3D` desenha chão, mar e capim; `Sky3D`, sol, lua e névoa.
+- `Colony3D` escolhe a forma de cada coisa da partida; `Figure3D` e `PoseBook` movem as pessoas; `Signs3D` desenha barras e avisos.
+- `ColonyView.Figures.cs` entrega lugar, direção, postura e objeto de cada pessoa aos dois mundos. Um gesto novo entra em `tools/art/render_people.py` e vale para ambos.
+- Modelos e texturas: `python3 tools/art3d/{textures,plants,things,people}.py`; os dois últimos pedem `bpy` e `imagequant`.
+
+Falta para o 3D substituir o 2D: gaivotas e folhas ao vento, neve e chuva no espaço em vez de sobre a tela, e medir em um PC com placa de vídeo.
+
 ## Decisões pendentes
-Confirmar isométrico e estilo; desempenho no PC de referência; formato dos dados de recursos e construções.
+Desempenho no PC de referência; formato dos dados de recursos e construções.

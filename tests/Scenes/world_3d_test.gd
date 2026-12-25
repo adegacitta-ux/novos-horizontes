@@ -1,0 +1,81 @@
+extends "map_and_camera_test.gd"
+## Abre a cena principal com o mundo em 3D e confere que ele mostra e obedece à mesma partida que o 2D.
+## Uso: godot --fixed-fps 30 --path . -s tests/Scenes/world_3d_test.gd -- --mundo=1
+
+const CELL := 1.75
+
+
+func _run() -> void:
+	# Sem placa de vídeo o 3D é lento; só interessa desenhar no fim.
+	RenderingServer.render_loop_enabled = false
+	var main: Node = load("res://scenes/main/main.tscn").instantiate()
+	root.add_child(main)
+	await _frames(2)
+	_check(root.disable_3d, "a tela de abertura não gasta com o 3D")
+	await _press_button(main, "Nova partida")
+	await _press_button(main, "Embarcar")
+	var stage: Node3D = main.get_node("Stage")
+	var camera: Camera3D = root.get_camera_3d()
+	_check(stage.visible and not root.disable_3d and camera != null, "o mundo em 3D aparece")
+	_check(not main.get_node("World").visible and not main.get_node("Colony").visible, "o 2D sai de cena")
+	await _frames(10)
+	var people := _people(stage)
+	_check(people.size() == 4, "as quatro pessoas estão a bordo")
+	_check(people.all(func(p: Node3D) -> bool: return p.position.y < 0.6 and p.position.y > -0.2), "todos pisam no convés")
+	await _tap(KEY_SPACE)
+	await _click(_center(_button(main, "Começar")))
+
+	await _frames(60)
+	var founder: Node3D = _people(stage)[0]
+	await _click(camera.unproject_position(Vector3(24 * CELL, founder.position.y, 21 * CELL)))
+	await _tap(KEY_3)
+	await _frames(150)
+	_check(Vector2(founder.position.x, founder.position.z).distance_to(Vector2(24, 21) * CELL) < 1.0, "clicar no chão leva o fundador até a célula")
+
+	for turn: int in [0, 1]:
+		if turn == 1:
+			await _hold(KEY_Q, 40)
+		for step: Array in [[KEY_D, Vector2.RIGHT], [KEY_A, Vector2.LEFT], [KEY_W, Vector2.UP], [KEY_S, Vector2.DOWN]]:
+			await _frames(30)
+			var before := founder.position
+			await _hold(step[0], 12)
+			var moved := camera.unproject_position(founder.position) - camera.unproject_position(before)
+			_check(moved.normalized().dot(step[1]) > 0.7,
+					"com a câmera %s, a tecla %s move o fundador" % ["girada" if turn else "no lugar", OS.get_keycode_string(step[0])])
+
+	await _tap(KEY_SPACE)
+	var near := camera.position.distance_to(founder.position)
+	for i in 30:
+		await _press(_wheel(MOUSE_BUTTON_WHEEL_DOWN))
+	await _frames(30)
+	var far := camera.position.distance_to(founder.position)
+	_check(far > near and far < 90.0, "a roda do mouse afasta até o limite")
+	for i in 60:
+		await _press(_wheel(MOUSE_BUTTON_WHEEL_UP))
+	await _frames(40)
+	_check(camera.position.distance_to(founder.position) < 7.0, "a roda do mouse aproxima até ver a pessoa")
+	RenderingServer.force_draw()
+	_check(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) > 10000, "a cena é desenhada")
+
+	var place := founder.position
+	await _tap(KEY_ESCAPE)
+	await _press_button(main, "Opções")
+	await _press_button(main, "2D")
+	_check(main.get_node("World").visible and not stage.visible and root.disable_3d, "o jogador volta ao 2D no meio da partida")
+	await _press_button(main, "3D leve")
+	_check(stage.visible and not main.get_node("World").visible, "e troca de novo para o 3D")
+	_check(founder.position.is_equal_approx(place), "a partida é a mesma dos dois jeitos")
+	await _press_button(main, "2D")
+
+	print("Falhas: %d" % _failures)
+	quit(1 if _failures > 0 else 0)
+
+
+func _people(stage: Node) -> Array:
+	return stage.find_children("*", "Skeleton3D", true, false).map(_body)
+
+
+func _body(node: Node) -> Node3D:
+	while node.get_script() == null:
+		node = node.get_parent()
+	return node

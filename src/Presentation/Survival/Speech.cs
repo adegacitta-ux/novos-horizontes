@@ -78,7 +78,7 @@ public partial class Speech : Control
         var area = GetRect().GrowIndividual(-PanelMargin.X, -PanelMargin.Y, -PanelMargin.X, -PanelMargin.Y);
         var candidates = _colony!.People.Concat(_colony.Visitors)
             .Where(p => !p.IsFounder && _balloons.All(b => b.Person != p) && _clock - _lastSpoke.GetValueOrDefault(p.Id, -1000) > PersonRestSeconds)
-            .Where(p => _view!.HeadOf(p) is { } head && area.HasPoint(ToScreen(head)))
+            .Where(p => _view!.HeadOnScreen(p) is { } head && area.HasPoint(head))
             .Select(p => (Person: p, Say: SpeechLines.For(_colony, p)))
             .Select(c => (c.Person, c.Say.IsUrgent, Lines: c.Say.Lines.Where(l => _clock - _lastSaid.GetValueOrDefault(l, -1000) > LineRestSeconds).ToList()))
             .Where(c => c.Lines.Count > 0)
@@ -105,19 +105,17 @@ public partial class Speech : Control
         foreach (var person in _colony!.People.Where(_colony.IsFollowed))
         {
             // Quem fala já está em evidência, e o balão ocupa o mesmo lugar.
-            if (_view!.HeadOf(person) is not { } head || _balloons.Any(b => b.Person == person))
+            if (_view!.HeadOnScreen(person) is not { } head || _balloons.Any(b => b.Person == person))
             {
                 continue;
             }
 
             var size = font.GetStringSize(person.Name, HorizontalAlignment.Left, -1, NameSize);
-            var at = ToScreen(head) - new Vector2(size.X / 2f, 5f);
+            var at = head - new Vector2(size.X / 2f, 5f);
             DrawStringOutline(font, at, person.Name, HorizontalAlignment.Left, -1, NameSize, 4, new Color(0.08f, 0.07f, 0.05f, 0.85f));
             DrawString(font, at, person.Name, HorizontalAlignment.Left, -1, NameSize, new Color("ecc873"));
         }
     }
-
-    private Vector2 ToScreen(Vector2 world) => _view!.GetGlobalTransformWithCanvas() * world;
 
     public override void _Draw()
     {
@@ -131,7 +129,7 @@ public partial class Speech : Control
         var taken = new List<Rect2>();
         foreach (var (person, text, since) in _balloons)
         {
-            if (_view.HeadOf(person) is not { } head)
+            if (_view.HeadOnScreen(person) is not { } head)
             {
                 continue;
             }
@@ -139,7 +137,7 @@ public partial class Speech : Control
             var age = _clock - since;
             var shown = (float)Mathf.Clamp(Math.Min(age, ShowSeconds - age) / FadeSeconds, 0, 1);
             var size = font.GetStringSize(text, HorizontalAlignment.Left, -1, FontSize) + (Padding * 2f);
-            var tip = ToScreen(head) - new Vector2(0, 4);
+            var tip = head - new Vector2(0, 4);
             var box = new Rect2(tip - new Vector2(size.X * 0.35f, size.Y + 9f), size);
 
             // Um balão não cobre o outro.
