@@ -55,8 +55,8 @@ public sealed partial class Colony
 
     public int OnSale(ResourceKind good) => _forSale.Where(l => l.Good == good).Sum(l => l.Amount);
 
-    /// <summary>Quanto a casa ainda tem na banca, à espera de comprador.</summary>
-    public int OnSaleFrom(House house) => _forSale.Where(l => house.Members.Any(m => m.Id == l.SellerId)).Sum(l => l.Amount);
+    /// <summary>Quanto a casa ainda tem na banca, à espera de comprador, sem contar o que é de um negócio.</summary>
+    public int OnSaleFrom(House house) => _forSale.Where(l => l.BusinessId is null && house.Members.Any(m => m.Id == l.SellerId)).Sum(l => l.Amount);
 
     /// <summary>As moedas da casa em que a pessoa mora.</summary>
     public int PurseOf(Person person) => HouseOf(person).Coins;
@@ -268,19 +268,21 @@ public sealed partial class Colony
         return false;
     }
 
-    /// <summary>Paga, na ordem em que as mercadorias chegaram, e devolve de onde veio a comida.</summary>
+    /// <summary>Paga, na ordem em que as mercadorias chegaram (as de oficina antes), e devolve de onde veio a comida.</summary>
     private FoodSource? Buy(Person buyer, ResourceKind good, int amount, bool isForGroup)
     {
         var price = PriceOf(good);
         FoodSource? source = null;
         for (var left = amount; left > 0;)
         {
-            var index = _forSale.FindIndex(l => l.Good == good);
+            // O que passou por uma oficina está mais bem preparado e sai primeiro.
+            var index = _forSale.FindIndex(l => l.Good == good && l.BusinessId is not null);
+            index = index < 0 ? _forSale.FindIndex(l => l.Good == good) : index;
             var lot = _forSale[index];
             var taken = Math.Min(left, lot.Amount);
             left -= taken;
             source ??= lot.Source;
-            Pay(isForGroup ? null : buyer, lot.SellerId, taken * price);
+            Pay(isForGroup ? null : buyer, lot, taken * price);
             if (taken == lot.Amount)
             {
                 _forSale.RemoveAt(index);
@@ -307,7 +309,7 @@ public sealed partial class Colony
     }
 
     /// <summary>Passa moedas de um bolso a outro; nulo é a caixa comum. Quem compra gasta primeiro o que é seu.</summary>
-    private void Pay(Person? buyer, int? sellerId, int amount)
+    private void Pay(Person? buyer, MarketLot lot, int amount)
     {
         if (buyer is null)
         {
@@ -323,7 +325,11 @@ public sealed partial class Colony
             }
         }
 
-        if (_people.Find(p => p.Id == sellerId && p.IsAlive) is { } seller)
+        if (OpenBusiness(lot.BusinessId) is { } business)
+        {
+            Earn(business, amount);
+        }
+        else if (_people.Find(p => p.Id == lot.SellerId && p.IsAlive) is { } seller)
         {
             seller.Coins += amount;
         }
@@ -335,20 +341,20 @@ public sealed partial class Colony
 
     /// <summary>
     /// O que buscar para vender. Só quando o grupo está abastecido: quem tem ofício, porque vive disso, e quem está com
-    /// pouco dinheiro. A mercadoria do próprio ofício vem antes; depois, a que rende mais e está mais em falta.
+    /// pouco dinheiro, sem tomar o lugar da próxima carga de uma oficina. A mercadoria do próprio ofício vem antes; depois, a que rende mais e está mais em falta.
     /// </summary>
     private Order? PlanSupply(Person person)
     {
         var house = HouseOf(person);
         var hasTrade = person.Trade?.Goal is Goal.Food or Goal.Wood;
-        if (!IsMarketOpen || !IsMet(Goal.Food) || !IsMet(Goal.Wood) || HasGoodsOut(house)
+        if (!IsMarketOpen || JobOf(person) is not null || !IsMet(Goal.Food) || !IsMet(Goal.Wood) || HasGoodsOut(house)
             || (!hasTrade && house.Coins >= Rules.Market.ComfortableCoins * house.Members.Count(IsAdult)))
         {
             return null;
         }
 
         return Goods
-            .Where(g => RoomFor(g) >= Rules.CarryCapacity)
+            .Where(g => RoomFor(g) - (_businesses.Exists(b => b.Good == g && IsRunning(b)) ? BusinessLoad : 0) >= Rules.CarryCapacity)
             .OrderBy(g => person.Trade is { } trade && trade.Goal is Goal.Food or Goal.Wood && ResourceOf(trade.Goal) == g ? 0 : 1)
             .ThenByDescending(g => PriceOf(g) * RoomFor(g))
             .Select(g => SourceToSell(person, g) is { } node ? new Order(OrderKind.Gather, TargetId: node.Id, ForSale: true, Good: g) : null)
@@ -361,8 +367,9 @@ public sealed partial class Colony
 
     /// <summary>Lugar na banca, descontando o que já está a caminho.</summary>
     private int RoomFor(ResourceKind good) => Rules.Market.Capacity - OnSale(good)
-        - (Rules.CarryCapacity * _people.Count(p => (p.Order is { ForSale: true } o && o.Good == good)
-            || (p.Cargo is { Use: CargoUse.ForSale } c && c.Resource == good)));
+        - _people.Where(p => (p.Order is { ForSale: true } o && o.Good == good)
+            || (p.Cargo is { Use: CargoUse.ForSale } c && c.Resource == good))
+            .Sum(p => Rules.CarryCapacity + ((p.Order?.BusinessId ?? p.Cargo?.BusinessId) is null ? 0 : Rules.Businesses.ExtraPerLoad));
 
     private ResourceNode? SourceToSell(Person person, ResourceKind good) => Nearest(
         person,
@@ -373,11 +380,16 @@ public sealed partial class Colony
     /// <summary>Leva à banca o que é para vender e à barraca o que a casa comprou.</summary>
     private Travel DeliverOwn(Person person, Cargo cargo)
     {
+        if (cargo is { BusinessId: not null, IsPrepared: false })
+        {
+            return Prepare(person, cargo);
+        }
+
         var place = cargo.Use == CargoUse.ForSale ? Market : HouseOf(person).Members.Select(OwnTentOf).FirstOrDefault(t => t is { IsComplete: true });
         if (place is null || (cargo.Use == CargoUse.ForSale && OnSale(cargo.Resource) >= Rules.Market.Capacity))
         {
             // Sem banca, sem lugar nela ou sem casa, a carga fica para o grupo.
-            person.Cargo = cargo with { Use = CargoUse.Group };
+            person.Cargo = cargo with { Use = CargoUse.Group, BusinessId = null };
             return Travel.OnTheWay;
         }
 
@@ -402,9 +414,15 @@ public sealed partial class Colony
         }
 
         var placed = Math.Min(cargo.Amount, Rules.Market.Capacity - OnSale(cargo.Resource));
-        _forSale.Add(new MarketLot(person.Id, cargo.Resource, placed, cargo.Source));
+        var business = OpenBusiness(cargo.BusinessId);
+        _forSale.Add(new MarketLot(business?.OwnerId ?? person.Id, cargo.Resource, placed, cargo.Source, business?.Id));
+        if (business is not null)
+        {
+            CountLoad(business, person);
+        }
+
         NoteDay(Today(cargo.Resource) with { Brought = Today(cargo.Resource).Brought + placed });
-        person.Cargo = placed < cargo.Amount ? cargo with { Amount = cargo.Amount - placed, Use = CargoUse.Group } : null;
+        person.Cargo = placed < cargo.Amount ? cargo with { Amount = cargo.Amount - placed, Use = CargoUse.Group, BusinessId = null } : null;
         return Travel.Arrived;
     }
 
@@ -424,10 +442,15 @@ public sealed partial class Colony
 
         person.Coins = 0;
         GiveLots(person, heir?.Id);
+        PassOnBusiness(person, isDeath: true);
     }
 
     /// <summary>Quem parte leva as moedas; o que deixou na banca passa a ser do grupo.</summary>
-    private void CloseAccount(Person person) => GiveLots(person, null);
+    private void CloseAccount(Person person)
+    {
+        PassOnBusiness(person, isDeath: false);
+        GiveLots(person, null);
+    }
 
     private void GiveLots(Person from, int? toId)
     {

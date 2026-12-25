@@ -37,7 +37,8 @@ public static partial class Texts
 
         var house = colony.HouseOf(person);
         var onSale = colony.OnSaleFrom(house);
-        return $"{(house.Members.Count > 1 ? "A casa tem" : "Tem")} {Coins(house.Coins)}" + (onSale > 0 ? $" e {onSale} à venda na banca." : ".");
+        return $"{(house.Members.Count > 1 ? "A casa tem" : "Tem")} {Coins(house.Coins)}" + (onSale > 0 ? $" e {onSale} à venda na banca." : ".")
+            + JobNote(colony, person);
     }
 
     /// <summary>O que há na banca e o que o clique faz.</summary>
@@ -71,6 +72,11 @@ public static partial class Texts
     /// <summary>O que a pessoa faz por conta própria, com moedas ou para ganhá-las; nulo se é outra coisa.</summary>
     private static string? Dealing(Colony colony, Person person)
     {
+        if (Working(colony, person) is { } job)
+        {
+            return job;
+        }
+
         var isServed = person.StoringMinutes > 0;
         if (person.Order is { Kind: OrderKind.Shop, Good: { } good } order)
         {

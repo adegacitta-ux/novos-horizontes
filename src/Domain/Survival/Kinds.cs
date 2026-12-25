@@ -79,6 +79,9 @@ public enum BuildingKind
 
     /// <summary>Banca, onde as casas vendem o que sobra e compram o que falta.</summary>
     Market,
+
+    /// <summary>Oficina de um negócio, onde a carga é preparada antes de ir para a banca.</summary>
+    Workshop,
 }
 
 /// <summary>Tarefa que o jogador dá a um habitante; ele escolhe sozinho onde cumpri-la.</summary>
@@ -142,7 +145,7 @@ public enum PastimeKind
 /// <paramref name="ForHome"/> marca o trabalho por conta própria, na barraca de quem o faz.
 /// No passatempo, o alvo é a construção ou a companhia, e <paramref name="Skill"/> é o assunto da lição.
 /// <paramref name="ForSale"/> marca o que se busca para vender; na compra, <paramref name="Good"/> é a mercadoria, e
-/// <paramref name="ForGroup"/> diz que quem paga é a caixa comum.</summary>
+/// <paramref name="ForGroup"/> diz que quem paga é a caixa comum. <paramref name="BusinessId"/> é o negócio para o qual se busca.</summary>
 public sealed record Order(
     OrderKind Kind, World.GridPosition? Cell = null, int? TargetId = null, bool ForHome = false,
-    PastimeKind? Pastime = null, SkillKind? Skill = null, bool ForSale = false, ResourceKind? Good = null, bool ForGroup = false);
+    PastimeKind? Pastime = null, SkillKind? Skill = null, bool ForSale = false, ResourceKind? Good = null, bool ForGroup = false, int? BusinessId = null);

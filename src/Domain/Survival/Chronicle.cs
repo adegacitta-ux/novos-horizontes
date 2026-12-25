@@ -46,6 +46,10 @@ public enum ChronicleKind
 
     /// <summary>A primeira venda na banca, de uma casa para outra.</summary>
     FirstSale,
+
+    BusinessOpened,
+    BusinessInherited,
+    BusinessClosed,
 }
 
 /// <summary>
@@ -65,7 +69,8 @@ public sealed record ChronicleEntry(
     PromiseKind? Promise = null,
     MilestoneKind? Milestone = null,
     SuccessionKind? Succession = null,
-    Goal? Goal = null)
+    Goal? Goal = null,
+    int? BusinessId = null)
 {
     public bool Involves(int personId) => PersonId == personId || OtherId == personId;
 }

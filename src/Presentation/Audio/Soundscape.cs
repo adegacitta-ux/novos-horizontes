@@ -218,7 +218,7 @@ public partial class Soundscape : Node
                 or EventKind.AnimalPenned or EventKind.AnimalBorn or EventKind.SkillLearned or EventKind.FirstPaving
                 or EventKind.ChildBorn or EventKind.HeirNamed or EventKind.LeaderChanged
                 or EventKind.TradeStarted or EventKind.TradeLearned or EventKind.TradeImproved or EventKind.SavingsReady
-                or EventKind.MarketOpened or EventKind.FirstSale
+                or EventKind.MarketOpened or EventKind.FirstSale or EventKind.BusinessOpened or EventKind.BusinessInherited
                 or EventKind.BondFormed when happened.Bond != BondKind.Rivals:
                 Notify("success");
                 break;
@@ -230,6 +230,7 @@ public partial class Soundscape : Node
                 or EventKind.BoatSighted or EventKind.TrailFormed or EventKind.LeavingConsidered or EventKind.LeavingDecided or EventKind.ResidentLeft
                 or EventKind.UpkeepLearned or EventKind.BuildingWorn or EventKind.HensSighted or EventKind.AnimalEscaped
                 or EventKind.FamilyLearned or EventKind.ChildGrew or EventKind.FarewellNear or EventKind.TrustLearned or EventKind.FoodStolen or EventKind.PromiseBroken or EventKind.TorchesOut
+                or EventKind.BusinessesLearned or EventKind.BusinessClosed
                 or EventKind.TradeLeft or EventKind.LedgerLearned or EventKind.SpeciesScarce or EventKind.SpeciesDoomed:
                 Notify("notice");
                 break;

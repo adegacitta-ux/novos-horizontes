@@ -69,6 +69,15 @@ public enum MoodCause
 
     /// <summary>Comeu algo escolhido na banca.</summary>
     GoodMeal,
+
+    /// <summary>O salário não veio.</summary>
+    Unpaid,
+
+    /// <summary>O negócio que era seu fechou.</summary>
+    LostBusiness,
+
+    /// <summary>A casa de quem lidera juntou quase todas as moedas.</summary>
+    LeaderHoards,
 }
 
 /// <summary>Peso de uma causa no estresse: positivo piora, negativo alivia.</summary>

@@ -112,6 +112,13 @@ public sealed record ColonySnapshot
 
     public IReadOnlyList<MarketLot> ForSale { get; init; } = [];
 
+    /// <summary>Os negócios, inclusive os que já fecharam.</summary>
+    public IReadOnlyList<Business> Businesses { get; init; } = [];
+
+    public int LastBusinessDay { get; init; }
+
+    public bool AreBusinessesAnnounced { get; init; }
+
     public IReadOnlyDictionary<ResourceKind, int> Prices { get; init; } = new Dictionary<ResourceKind, int>();
 
     public IReadOnlyList<MarketDay> MarketDays { get; init; } = [];
@@ -209,6 +216,8 @@ public sealed record PersonSnapshot
     public Refreshment? Refreshing { get; init; }
 
     public int StoringMinutes { get; init; }
+
+    public int LoadsToday { get; init; }
 
     public IReadOnlyList<GridPosition> Path { get; init; } = [];
 

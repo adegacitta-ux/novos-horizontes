@@ -88,6 +88,7 @@ public static partial class Texts
         BuildingKind.PigPen => "Chiqueiro",
         BuildingKind.Torch => "Tocha",
         BuildingKind.Market => "Banca de trocas",
+        BuildingKind.Workshop => "Oficina",
         _ => building.ToString(),
     };
 
@@ -249,6 +250,9 @@ public static partial class Texts
         MoodCause.CozyHome => "Barraca bem cuidada",
         MoodCause.GoodMeal => "Uma refeição comprada na banca",
         MoodCause.OwnTrade => "Tem um ofício que é seu",
+        MoodCause.Unpaid => "O pagamento não veio",
+        MoodCause.LostBusiness => "O negócio da casa fechou",
+        MoodCause.LeaderHoards => "Quase todas as moedas estão na casa de quem lidera",
         MoodCause.Thirst => "Sede",
         MoodCause.Hunger => "Fome",
         MoodCause.Cold => "Frio",
@@ -301,6 +305,9 @@ public static partial class Texts
         MoodCause.Punished => "a punição na frente de todos. Uma festa ou uma promessa cumprida ajudam",
         MoodCause.Pushed => "o ritmo apertado do outono. Acaba em poucos dias",
         MoodCause.WordBroken => "a promessa quebrada. Cumpra a próxima",
+        MoodCause.Unpaid => "o pagamento não veio. O negócio precisa vender mais ou pagar menos por carga",
+        MoodCause.LostBusiness => "o negócio fechou. O tempo ajuda, e a oficina vazia pode ser ocupada de novo",
+        MoodCause.LeaderHoards => "a sua casa ficou com quase todas as moedas. Divida algumas no painel de moedas",
         MoodCause.NewLeaderDoubted => "desconfia de você no comando. Uma promessa cumprida ou uma festa ajudam",
         _ => "o pior já passou, e o lazer está ajudando",
     };
@@ -528,7 +535,7 @@ public static partial class Texts
         BuildingIn(colony, id) is { } pen ? Name(pen.Kind).ToLowerInvariant() : "cercado";
 
     private static bool IsFeminine(BuildingKind kind) =>
-        kind is BuildingKind.Tent or BuildingKind.Workbench or BuildingKind.Benches or BuildingKind.Torch or BuildingKind.Market;
+        kind is BuildingKind.Tent or BuildingKind.Workbench or BuildingKind.Benches or BuildingKind.Torch or BuildingKind.Market or BuildingKind.Workshop;
 
     /// <summary>"o galinheiro", "a barraca de Ana".</summary>
     private static string WithArticle(Colony colony, GameEvent gameEvent) => gameEvent.Building switch
@@ -631,6 +638,7 @@ public static partial class Texts
         AlertKind.PersonDying when alert.PersonId == colony.Founder.Id => $"Você está no fim da vida: {DaysLeft(alert.Amount)}",
         AlertKind.PersonDying => $"{NameOf(colony, alert.PersonId)} está no fim da vida: {DaysLeft(alert.Amount)}",
         AlertKind.NoHeirNamed => "Ninguém sabe quem vai continuar depois de você. Clique no rosto de alguém da família e anuncie",
+        AlertKind.LeaderHoards => $"A sua casa guarda {alert.Amount}% das moedas, e os outros se ressentem. Divida algumas em Estoque, Moedas",
         AlertKind.PersonCold => $"{NameOf(colony, alert.PersonId)} passa frio: falta lenha ou roupa de pele",
         AlertKind.ToolWorn => $"Quase quebrando: {Name(alert.Tool!.Value).ToLowerInvariant()}. Faça outra em Ferramentas",
         AlertKind.StorageFull => $"Estoque cheio: {Name(alert.Resource!.Value).ToLowerInvariant()}" +
@@ -814,6 +822,10 @@ public static partial class Texts
             + (gameEvent.Amount == (int)TradeLevel.Master ? "virou mestre no ofício." : "pegou boa prática no ofício."),
         EventKind.TradeLeft => $"Sem serviço há dias, {NameOf(colony, gameEvent.PersonId)} deixou de viver {TradeOf(gameEvent.Goal!.Value)} e voltou a fazer de tudo.",
         EventKind.MarketOpened => $"A banca abriu, e cada pessoa ficou com {Coins(gameEvent.Amount)}. As casas já podem vender e comprar.",
+        EventKind.BusinessesLearned => "As casas já podem abrir negócios, e a sua também.",
+        EventKind.BusinessPlanned or EventKind.BusinessOpened or EventKind.WorkerHired or EventKind.WorkerLeft or EventKind.BusinessInherited
+            or EventKind.BusinessClosed => DescribeBusiness(colony, gameEvent),
+        EventKind.CoinsShared => $"{(gameEvent.PersonId is null ? "A caixa comum" : "A sua casa")} dividiu moedas: {gameEvent.Amount} para cada adulto das outras casas.",
         EventKind.FirstSale => DescribeFirstSale(colony, gameEvent.PersonId, gameEvent.OtherId, gameEvent.Good),
         EventKind.ChestSpent => $"{NameOf(colony, gameEvent.PersonId)} usou {Coins(gameEvent.Amount)} da caixa comum para comprar {Name(gameEvent.Good!.Value).ToLowerInvariant()} para o grupo.",
         EventKind.LedgerLearned => "O grupo passou a anotar tudo o que entra e sai do estoque. Veja no botão Estoque.",
@@ -969,6 +981,9 @@ public static partial class Texts
             ChronicleKind.TradeStarted => DescribeTradeStart(colony, entry.PersonId, entry.OtherId, entry.Goal!.Value),
             ChronicleKind.TradeLearned => DescribeTradeLesson(colony, entry.PersonId, entry.OtherId, entry.Goal!.Value),
             ChronicleKind.TradeMastered => $"{who} virou mestre no ofício {TradeOf(entry.Goal!.Value)}.",
+            ChronicleKind.BusinessOpened => $"{who} abriu um negócio: {BusinessIn(colony, entry.BusinessId)}.",
+            ChronicleKind.BusinessInherited => $"{who} assumiu o negócio que era de {NameOf(colony, entry.OtherId)}: {BusinessIn(colony, entry.BusinessId)}.",
+            ChronicleKind.BusinessClosed => $"Fechou um negócio de {who}: {BusinessIn(colony, entry.BusinessId)}.",
             ChronicleKind.FirstSale => DescribeFirstSale(colony, entry.PersonId, entry.OtherId, null),
             ChronicleKind.LeaderChanged => DescribeChange(colony, entry.PersonId, entry.OtherId, entry.Succession),
             ChronicleKind.Milestone => $"Meta alcançada: {Name(entry.Milestone!.Value)}.",
@@ -1173,6 +1188,8 @@ public static partial class Texts
         CommandResult.InvalidPlace => "Não dá para construir aqui.",
         CommandResult.NeedsRoom => "Os bancos precisam de chão livre nos quatro lados.",
         CommandResult.NeedsCounter => "O balcão da banca precisa de chão livre na frente, longe das pilhas do armazém.",
+        CommandResult.NeedsYard => "A oficina precisa de chão livre na frente e do lado, onde o serviço é feito.",
+        CommandResult.NeedsMarket => "Antes é preciso ter a banca, onde o negócio vende.",
         CommandResult.NeedsGate => "Precisa de chão livre diante da porteira.",
         CommandResult.NeedsPen => "Precisa de um cercado pronto com lugar.",
         CommandResult.NoAnimals => "Não há bicho para criar por perto agora.",
@@ -1194,7 +1211,7 @@ public static partial class Texts
         CommandResult.NotEnoughCoins => "Faltam moedas na sua casa.",
         CommandResult.NothingToDo => "Não há nada para coletar aqui agora.",
         CommandResult.AlreadyBuilt => "O grupo já tem essa construção.",
-        CommandResult.NotYours => "Esta barraca é de outra pessoa.",
+        CommandResult.NotYours => "Isto é de outra casa.",
         CommandResult.ChoosesAlone => "Agora cada um escolhe o próprio trabalho. Use o botão Prioridades.",
         CommandResult.InvalidTarget => "Alvo inválido.",
         CommandResult.NeedsFriendship => "Falta amizade entre vocês. Passe mais tempo por perto, na roda de conversa.",
@@ -1230,6 +1247,7 @@ public static partial class Texts
             return building.IsComplete
                 ? (building.Kind == BuildingKind.Storehouse ? $"Armazém: {StockText(colony)}"
                     : building.Kind == BuildingKind.Market ? MarketText(colony)
+                    : building.Kind == BuildingKind.Workshop ? WorkshopText(colony, building)
                     : colony.SpeciesOf(building.Kind) is not null ? PenText(colony, building)
                     : building.Kind == BuildingKind.Torch
                         ? (colony.IsTorchLit(building) ? "Tocha acesa: os lobos não chegam perto" : colony.IsNight ? "Tocha apagada: faltou madeira" : "Tocha: acende ao anoitecer, com uma madeira do estoque")
@@ -1276,7 +1294,7 @@ public static partial class Texts
     }
 
     private static string BuildingName(Colony colony, Building building) =>
-        building.OwnerId is not { } owner ? Name(building.Kind)
+        building.OwnerId is not { } owner || building.Kind == BuildingKind.Workshop ? Name(building.Kind)
         : owner == colony.Founder.Id ? "Sua barraca"
         : $"{Name(building.Kind)} de {NameOf(colony, owner)}";
 

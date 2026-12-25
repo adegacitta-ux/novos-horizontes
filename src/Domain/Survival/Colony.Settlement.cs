@@ -214,6 +214,12 @@ public sealed partial class Colony
             return (null, Assignment.None);
         }
 
+        // O emprego tem a sua parte do dia, enquanto não falta nada a ninguém.
+        if ((person.Order ?? PlanJob(person)) is { BusinessId: not null })
+        {
+            return (null, Assignment.None);
+        }
+
         Goal? chosen = null;
         var work = Assignment.None;
         var best = 0L;

@@ -54,6 +54,8 @@ def plain_bevel(thing, width=.008, segments=2):
 
 
 STONE = {"size": 1}
+# Aspereza de uma peça debaixo de um telhado, encolhida para a ponta baixa da escala: o material não põe neve nela.
+SHELTERED = .05
 BALL, BEVEL, ROCK = blender_kit.ball, blender_kit.bevel, scenery.rock
 scenery.rock = plain_rock
 for module in (blender_kit, scenery, people):
@@ -90,7 +92,7 @@ def gather(move):
         normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-9)
         count = len(points)
         shade = np.tile([*np.sqrt(blender_kit.linear(color)), min(vary, 1)], (count, 1))
-        columns.append(np.concatenate([points, normal, uv, shade, np.tile([rough, min(bump, 1)], (count, 1))], 1))
+        columns.append(np.concatenate([points, normal, uv, shade, np.tile([rough * (SHELTERED if thing.get("sheltered") else 1), min(bump, 1)], (count, 1))], 1))
     corners = np.concatenate(columns)
     _, first, index = np.unique(np.round(corners, 4), axis=0, return_index=True, return_inverse=True)
     return corners[first], index.reshape(-1, 3)
@@ -134,6 +136,8 @@ MODELS = {
     "workbench": (scenery.workbench, grown(1, 1.12)), **{f"workbench_work_{i}": (lambda i=i: scenery.workbench(i), grown(1, 1.12)) for i in range(2)},
     "benches": (scenery.benches, grown(1, 1.35)), **{f"benches_work_{i}": (lambda i=i: scenery.benches(i), grown(1, 1.35)) for i in range(2)},
     "market": (scenery.market, grown(1.12, 1.62)), **{f"market_work_{i}": (lambda i=i: scenery.market(i), grown(1.12, 1.62)) for i in range(2)},
+    "workshop": (scenery.workshop, grown(1.12, 1.55)), **{f"workshop_work_{i}": (lambda i=i: scenery.workshop(i), grown(1.12, 1.55)) for i in range(3)},
+    "workblock": (scenery.workblock, grown(1, 1.25)),
     "bench": (lambda: scenery.bench(True), None),
     **{name: (getattr(scenery, name), None) for name in ("home_rug", "home_line", "sapling", "stump", "rock_large", "rock_small", "barrel", "basket", "fish_basket",
                                                          "logs", "stones", "hides", "eggs", "meat", "fish", "grave", "pebbles", "fire_ring", "berry")},

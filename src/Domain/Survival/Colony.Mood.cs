@@ -56,6 +56,13 @@ public sealed partial class Colony
         Add(MoodCause.CozyHome, rule.Weights[MoodCause.CozyHome] * (TentOf(person)?.Comfort ?? 0));
         AddIf(MoodCause.OwnTrade, person.Trade is not null);
         AddIf(MoodCause.GoodMeal, person.MealDay > 0 && Time.Day - person.MealDay <= 1);
+        AddIf(MoodCause.LeaderHoards, IsLeaderHoarding && !HouseOf(Founder).Members.Contains(person));
+        AddIf(MoodCause.Unpaid, EmployeeRecordOf(person) is { UnpaidDays: > 0 });
+        if (_businesses.FindLast(b => b is { ClosedDay: not null, End: not BusinessEnd.OwnerLeft } && b.OwnerId == person.Id) is { ClosedDay: { } closedDay })
+        {
+            Add(MoodCause.LostBusiness, Fading(rule.Weights[MoodCause.LostBusiness], DawnOf(closedDay)));
+        }
+
         AddIf(MoodCause.SameFood, IsVarietyKnown && RecentFoods.Count == 1);
         AddIf(MoodCause.VariedFood, IsVarietyKnown && RecentFoods.Count >= Rules.Upkeep.VariedFrom);
         AddMemory(MoodCause.CastawaysRefused, DilemmaChoice.Refuse);

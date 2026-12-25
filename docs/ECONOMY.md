@@ -48,12 +48,28 @@ Ninguém depende de dinheiro para viver: o estoque comum continua alimentando to
 
 Regras em `Colony.Market.cs`, números no bloco `market` de `data/rules/survival.json`.
 
+### Primeiros negócios (0.21)
+A partir do dia 36, quem já tem boa prática em um ofício de comida ou de madeira e juntou 18 moedas pode abrir um negócio por conta própria.
+
+- **Abertura:** 8 moedas pagam o material da oficina à caixa comum, e 10 viram o caixa do negócio. O grupo ajuda na obra. Uma oficina vazia pode ser ocupada por outra casa, e então as 18 ficam no caixa.
+- **Oficina:** uma carga de 5 é preparada em um cepo na frente dela e rende 7. O que o negócio faz sai primeiro da banca.
+- **Gente:** de quatro em quatro dias, no máximo, um negócio novo; há um para cada cinco moradores, sem contar o de quem lidera. Ele contrata até três pessoas quando a banca vende bem. Ninguém trabalha para um rival, e quem recebe mais aceita mais fácil.
+- **Pagamento:** por carga entregue, às 18h, do caixa e, se faltar, do bolso de quem é dono. O valor acompanha o preço. Uma casa que já tem bastante deixa quase todo o ganho com quem faz o serviço, para as moedas voltarem a circular.
+- **Preço:** continua sendo o da banca, igual para todos. O negócio reage a ele pagando menos, dispensando gente ou parando.
+- **O grupo vem antes:** se falta água, comida ou lenha para todos, o negócio para.
+- **Fim:** fecha depois de dias sem trabalho, se quem é dono parte ou morre sem herdeiro, ou se a oficina é desmontada. Com herdeiro, o par ou o filho adulto mais velho assume.
+- **Quem lidera:** constrói a própria oficina, escolhe entre comida e madeira e decide o pagamento por carga. Se a casa dele junta 45% ou mais das moedas, os outros se ressentem; ele pode dividir moedas da casa ou da caixa comum.
+
+A aba Negócios do botão Estoque mostra cada um: quem manda, quem trabalha, o caixa, as vendas, o pagamento e o motivo de estar parado.
+
+Regras em `Colony.Business.cs`, números no bloco `businesses` de `data/rules/survival.json`.
+
 ### Etapas do Marco 3 (proposta)
 Uma versão pequena por vez, na ordem em que cada uma depende da anterior:
 1. **Ofícios (0.18):** feito, como acima.
 2. **De onde veio e para onde foi (0.19):** feito, como acima.
 3. **Moedas e trocas (0.20):** feito, como acima.
-4. **Primeiros negócios:** um mestre abre o seu, contrata, paga salário, ajusta o preço e pode fechar. O fundador e a família dele também podem. As vacas chegam pelo comércio.
+4. **Primeiros negócios (0.21):** feito, como acima. As vacas pelo comércio ficaram para uma versão própria.
 5. **Jornal e primeiro banco,** quando o ciclo funcionar.
 
 ### Quem cria negócios

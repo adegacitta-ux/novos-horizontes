@@ -94,6 +94,13 @@ public partial class GameHud : Control
     /// <summary>O jogador escolheu a obra para a qual guardar material, ou desistiu dela.</summary>
     public event Action<BuildingKind?>? SavingChosen;
 
+    public event Action<int>? WageChosen;
+
+    public event Action<ResourceKind>? GoodChosen;
+
+    /// <summary>Dividir moedas com as outras casas; verdadeiro quando saem da caixa comum.</summary>
+    public event Action<bool>? SharingChosen;
+
     public event Action<int>? FollowToggled;
 
     /// <summary>O jogador quer ver no mapa onde a pessoa está.</summary>
@@ -253,6 +260,13 @@ public partial class GameHud : Control
         _accounts.ButtonPressed = true;
     }
 
+    /// <summary>Abre os negócios e as contas de cada um.</summary>
+    public void OpenBusinesses()
+    {
+        _stockPanel.SelectBusinesses();
+        _accounts.ButtonPressed = true;
+    }
+
     public void OpenPriorities() => _priorities.ButtonPressed = true;
 
     /// <summary>Quem está aqui. Quem morreu fica na lista por um dia, e depois na crônica.</summary>
@@ -386,9 +400,13 @@ public partial class GameHud : Control
                 BuildingKind.Tent => "Sua barraca",
                 BuildingKind.Storehouse when colony.Buildings.Any(b => b.Kind == kind) => "Mais um armazém",
                 BuildingKind.Storehouse => "Armazém central",
+                BuildingKind.Workshop => "Sua oficina",
                 _ => Texts.Name(kind),
             };
-            button.Text = $"{name} ({Texts.Cost(rule.WoodCost, rule.StoneCost)}{(colony.SavingFor == kind ? "; guardando" : "")}{(missing != "" ? $"; faltam {missing}" : "")})";
+            var coins = kind == BuildingKind.Workshop ? colony.Rules.Businesses.OpenCoins : 0;
+            var isPoor = coins > 0 && colony.PurseOf(colony.Founder) < coins;
+            missing = !isPoor ? missing : missing == "" ? "moedas" : $"{missing} e moedas";
+            button.Text = $"{name} ({Texts.Cost(rule.WoodCost, rule.StoneCost)}{(coins > 0 ? $" e {Texts.Coins(coins)}" : "")}{(colony.SavingFor == kind ? "; guardando" : "")}{(missing != "" ? $"; faltam {missing}" : "")})";
             button.Disabled = missing != "" && placing != kind;
             button.SetPressedNoSignal(placing == kind);
         }
@@ -613,6 +631,9 @@ public partial class GameHud : Control
         _priorityPanel.FeastChosen += () => FeastChosen?.Invoke();
         SetIcon(_accounts, "stock");
         _buildBar.AddChild(_accounts);
+        _stockPanel.Businesses.WageChosen += wage => WageChosen?.Invoke(wage);
+        _stockPanel.Businesses.GoodChosen += good => GoodChosen?.Invoke(good);
+        _stockPanel.Coins.SharingChosen += fromChest => SharingChosen?.Invoke(fromChest);
         _stockPanel.SavingChosen += kind => SavingChosen?.Invoke(kind);
         SetIcon(_chronicle, "chronicle");
         _buildBar.AddChild(_chronicle);

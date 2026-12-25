@@ -277,7 +277,7 @@ public class MarketTests
     private static GridPosition MarketCell => new(TestGame.Scenario.Camp.X + 4, TestGame.Scenario.Camp.Y + 1);
 
     private static int CoinsOf(Colony colony) =>
-        colony.Chest + colony.People.Concat(colony.Visitors).Concat(colony.Departed).Sum(p => p.Coins);
+        colony.Chest + colony.People.Concat(colony.Visitors).Concat(colony.Departed).Sum(p => p.Coins) + colony.Businesses.Sum(b => b.Coins);
 
     private static Person Find(Colony colony, int id) => colony.People.First(p => p.Id == id);
 

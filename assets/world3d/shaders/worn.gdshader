@@ -31,11 +31,14 @@ void fragment() {
 	float tone = mix(1.0 - vary * 0.8, 1.0 + vary * 0.75, smoothstep(0.18, 0.82, mark.r)) * mix(1.0 - vary * 0.3, 1.0 + vary * 0.3, mark.g);
 	vec3 color = COLOR.rgb * COLOR.rgb * tone * lift;
 	color *= mix(1.0, 0.72, wet);
-	float cover = snow * smoothstep(0.55, 0.8, up + (mark.r - 0.5) * 0.35);
+	// Aspereza abaixo de 0.06 marca o que fica debaixo de um telhado.
+	float sheltered = step(UV2.x, 0.06);
+	float rough = UV2.x * mix(1.0, 20.0, sheltered);
+	float cover = snow * (1.0 - sheltered) * smoothstep(0.55, 0.8, up + (mark.r - 0.5) * 0.35);
 	ALBEDO = mix(color, vec3(0.55, 0.59, 0.66), cover);
 	NORMAL_MAP = texture(grain_n, UV).rgb;
 	NORMAL_MAP_DEPTH = UV2.y * 1.3 * (1.0 - cover);
-	ROUGHNESS = mix(UV2.x, UV2.x * 0.6, wet);
+	ROUGHNESS = mix(rough, rough * 0.6, wet);
 	SPECULAR = 0.25;
 	EMISSION = color * glow;
 }

@@ -96,7 +96,8 @@ public partial class ColonyView
         }
 
         var work = WorkTargetOf(person);
-        var direction = work is { } target ? _toWorld(target) - (IsAtShore(work) ? _toWorld(person.Position) : at) : DirectionOf(person);
+        var direction = WorkshopOf(person) is { } workshop && work is not null ? _toWorld(person.Position) + WorkblockOf(person, workshop) - at
+            : work is { } target ? _toWorld(target) - (IsAtShore(work) ? _toWorld(person.Position) : at) : DirectionOf(person);
         var isSitting = direction is null && IsSeated(person);
         if (direction is { } looking)
         {

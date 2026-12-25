@@ -275,7 +275,7 @@ public partial class Figure3D : Node3D
         var rest = _still * (1f - _pose.Sit);
         var breath = Mathf.Sin(time * 1.9f) * 0.004f;
         var lean = _pose.Lean + (_stage == LifeStage.Elder ? 0.055f : 0f);
-        
+
         // Quem se abaixa ou se senta dobra também a bacia, e o quadril desce um pouco mais.
         var hip = new Vector3((-lean * 0.35f) - (0.04f * _pose.Sit), _pose.Sway + (rest * 0.007f * Mathf.Sin(time * 0.55f)), Hip - _pose.Crouch - (0.025f * Mathf.Clamp(_pose.Crouch * 12f, 0f, 1f)));
         var up = new Vector3(lean * 1.6f, 0, 1f).Normalized();

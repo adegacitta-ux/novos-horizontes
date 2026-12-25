@@ -160,6 +160,28 @@ public enum EventKind
 
     /// <summary>Alguém foi à banca comprar para o estoque com a caixa comum; a quantidade são as moedas.</summary>
     ChestSpent,
+
+    /// <summary>Alguém juntou moedas e marcou o lugar da oficina do seu negócio.</summary>
+    BusinessPlanned,
+
+    /// <summary>As casas já podem abrir negócios.</summary>
+    BusinessesLearned,
+    BusinessOpened,
+
+    /// <summary>Alguém passou a trabalhar no negócio de <c>OtherId</c>; a quantidade é o salário.</summary>
+    WorkerHired,
+
+    /// <summary>Alguém deixou o emprego no negócio de <c>OtherId</c>; a quantidade é o <see cref="JobEnd"/>.</summary>
+    WorkerLeft,
+
+    /// <summary>Alguém ficou com o negócio que era de <c>OtherId</c>.</summary>
+    BusinessInherited,
+
+    /// <summary>Um negócio fechou; a quantidade é o <see cref="BusinessEnd"/>.</summary>
+    BusinessClosed,
+
+    /// <summary>Moedas divididas com as outras casas; sem <c>PersonId</c>, saíram da caixa comum. A quantidade é a parte de cada um.</summary>
+    CoinsShared,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -184,7 +206,8 @@ public sealed record GameEvent(
     SkillKind? Skill = null,
     SuccessionKind? Succession = null,
     Goal? Goal = null,
-    ResourceKind? Good = null);
+    ResourceKind? Good = null,
+    int? BusinessId = null);
 
 public enum AlertKind
 {
@@ -233,6 +256,9 @@ public enum AlertKind
 
     /// <summary>Quem lidera está velho, e nenhum herdeiro foi anunciado.</summary>
     NoHeirNamed,
+
+    /// <summary>A casa de quem lidera guarda moedas demais; a quantidade é a parte dela, em porcentagem.</summary>
+    LeaderHoards,
 }
 
 /// <summary>Por que um estoque está acabando.</summary>
@@ -332,4 +358,10 @@ public enum CommandResult
 
     /// <summary>Faltam moedas em casa.</summary>
     NotEnoughCoins,
+
+    /// <summary>A oficina precisa de chão livre na frente para o serviço.</summary>
+    NeedsYard,
+
+    /// <summary>Antes dos negócios vem a banca, onde eles vendem.</summary>
+    NeedsMarket,
 }

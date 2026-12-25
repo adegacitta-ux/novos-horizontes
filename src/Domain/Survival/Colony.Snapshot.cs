@@ -64,6 +64,9 @@ public sealed partial class Colony
         CoinsIssued = CoinsIssued,
         IsFirstSaleDone = _isFirstSaleDone,
         ForSale = [.. _forSale],
+        Businesses = [.. _businesses],
+        LastBusinessDay = _lastBusinessDay,
+        AreBusinessesAnnounced = _areBusinessesAnnounced,
         Prices = new Dictionary<ResourceKind, int>(_prices),
         MarketDays = [.. _marketDays],
         Events = [.. _events],
@@ -150,6 +153,9 @@ public sealed partial class Colony
 
         (colony.Chest, colony.CoinsIssued, colony._isFirstSaleDone) = (snapshot.Chest, snapshot.CoinsIssued, snapshot.IsFirstSaleDone);
         colony._forSale.AddRange(snapshot.ForSale);
+        colony._businesses.AddRange(snapshot.Businesses);
+        colony._lastBusinessDay = snapshot.LastBusinessDay;
+        colony._areBusinessesAnnounced = snapshot.AreBusinessesAnnounced;
         colony._marketDays.AddRange(snapshot.MarketDays);
         foreach (var (good, price) in snapshot.Prices)
         {
@@ -248,6 +254,7 @@ public sealed partial class Colony
         GatherProgress = p.GatherProgress,
         Refreshing = p.Refreshing,
         StoringMinutes = p.StoringMinutes,
+        LoadsToday = p.LoadsToday,
         Path = [.. p.Path],
         PathTarget = p.PathTarget,
     };
@@ -293,6 +300,7 @@ public sealed partial class Colony
             GatherProgress = saved.GatherProgress,
             Refreshing = saved.Refreshing,
             StoringMinutes = saved.StoringMinutes,
+            LoadsToday = saved.LoadsToday,
             Path = [.. saved.Path],
             PathTarget = saved.PathTarget,
         };
@@ -311,9 +319,14 @@ public sealed partial class Colony
         Require(snapshot.Stock.Values.All(amount => amount >= 0), "estoque negativo");
         Require(
             snapshot.CoinsIssued == snapshot.Chest + snapshot.People.Concat(snapshot.Visitors).Concat(snapshot.Departed).Sum(p => p.Coins)
-                && snapshot.Chest >= 0 && snapshot.People.All(p => p.Coins >= 0),
+                    + snapshot.Businesses.Sum(b => b.Coins)
+                && snapshot.Businesses.All(b => b.Coins >= 0) && snapshot.Chest >= 0 && snapshot.People.All(p => p.Coins >= 0),
             "as moedas não fecham");
         Require(snapshot.ForSale.All(l => l.Amount > 0), "mercadoria sem quantidade");
+        Require(
+            snapshot.Businesses.All(b => b.IsClosed
+                || (snapshot.People.Any(p => p.Id == b.OwnerId) && snapshot.Buildings.Any(w => w.Id == b.WorkshopId && w.Kind == BuildingKind.Workshop))),
+            "negócio sem dono ou sem oficina");
         Require(snapshot.Ledger.All(e => e.Amount > 0), "contas do estoque com valor inválido");
         Require(
             snapshot.People.Concat(snapshot.Visitors).Select(p => p.Position).Append(snapshot.Camp)

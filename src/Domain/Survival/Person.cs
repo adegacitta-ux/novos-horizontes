@@ -25,8 +25,10 @@ public enum CargoUse
     Bought,
 }
 
-/// <summary>O que a pessoa carrega; a caça traz também as peles, e a comida lembra de onde veio.</summary>
-public readonly record struct Cargo(ResourceKind Resource, int Amount, int Hides = 0, FoodSource? Source = null, CargoUse Use = CargoUse.Group);
+/// <summary>O que a pessoa carrega; a caça traz também as peles, e a comida lembra de onde veio.
+/// O que é de um negócio passa pela oficina antes da banca.</summary>
+public readonly record struct Cargo(ResourceKind Resource, int Amount, int Hides = 0, FoodSource? Source = null, CargoUse Use = CargoUse.Group,
+    int? BusinessId = null, bool IsPrepared = false);
 
 /// <summary>Pausa curta para beber ou comer, com os minutos que faltam. O consumo já aconteceu, no começo dela.</summary>
 public readonly record struct Refreshment(NeedKind Need, int MinutesLeft);
@@ -85,6 +87,9 @@ public sealed class Person
 
     /// <summary>Há quantos minutos está diante do estoque guardando a carga.</summary>
     public int StoringMinutes { get; internal set; }
+
+    /// <summary>Cargas que levou hoje à banca pelo negócio em que trabalha.</summary>
+    public int LoadsToday { get; internal set; }
 
     /// <summary>Necessidade que causou a morte; nulo enquanto vivo e na morte por velhice.</summary>
     public NeedKind? DeathCause { get; internal set; }

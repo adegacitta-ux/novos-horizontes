@@ -91,6 +91,8 @@ public sealed partial class Colony
             ChronicleKind.Joined => isMine ? 80 : 0,
             ChronicleKind.TradeMastered => isMine ? 78 : 0,
             ChronicleKind.TradeStarted or ChronicleKind.TradeLearned => isMine ? 74 : 0,
+            ChronicleKind.BusinessOpened => isMine ? 82 : 25,
+            ChronicleKind.BusinessInherited or ChronicleKind.BusinessClosed => isMine ? 80 : 20,
             ChronicleKind.FirstSale => isMine ? 70 : 20,
             ChronicleKind.Theft => isMine ? 85 : 35,
             ChronicleKind.PromiseBroken => isMine ? 80 : 45,
@@ -136,6 +138,9 @@ public sealed partial class Colony
             EventKind.HeirNamed => ChronicleKind.HeirNamed,
             EventKind.LeaderChanged => ChronicleKind.LeaderChanged,
             EventKind.FirstSale => ChronicleKind.FirstSale,
+            EventKind.BusinessOpened => ChronicleKind.BusinessOpened,
+            EventKind.BusinessInherited => ChronicleKind.BusinessInherited,
+            EventKind.BusinessClosed => ChronicleKind.BusinessClosed,
             EventKind.TradeStarted => ChronicleKind.TradeStarted,
             EventKind.TradeLearned => ChronicleKind.TradeLearned,
             EventKind.TradeImproved when happened.Amount == (int)TradeLevel.Master => ChronicleKind.TradeMastered,
@@ -150,7 +155,7 @@ public sealed partial class Colony
     private void Write(ChronicleKind kind, long minute, GameEvent? source = null) => _chronicle.Add(new ChronicleEntry(
         _chronicle.Count + 1, kind, minute, source?.PersonId, source?.OtherId,
         source?.PersonId is { } id ? FindPerson(id)?.Position : Camp,
-        source?.Building, source?.Animal, source?.Need, source?.Choice, source?.Promise, source?.Milestone, source?.Succession, source?.Goal));
+        source?.Building, source?.Animal, source?.Need, source?.Choice, source?.Promise, source?.Milestone, source?.Succession, source?.Goal, source?.BusinessId));
 
     private void UpdateMilestones()
     {

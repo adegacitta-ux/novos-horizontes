@@ -451,6 +451,87 @@ def market(stage=2):
         tube([(x, y, .418), (x, y, .424)], .017, coin, 12)
 
 
+def workshop(stage=3):
+    """
+    Oficina de um negócio: telheiro aberto para a frente e para o lado, com bancada, ferramentas na parede e um toldo de
+    tábuas. A placa e o que está sendo feito são postos pelo jogo. Na obra: material no chão, esteios e meia parede e,
+    por fim, a armação do telhado.
+    """
+    rng = random.Random(21)
+    wood = [material(c, .3, 7, bump=.5, stretch=(6, .7, 6)) for c in ("#75603f", "#66523a", "#82694a")]
+    wall = [material(c, .3, 7, bump=.5, stretch=(6, 6, .7)) for c in ("#6f5a43", "#7c654b", "#63503b")]
+    dark, iron, rope = material("#4d3d2d", .35, 9, bump=.6), material("#565b60", .25, 9, .5), material("#a08a63", .3, 30, bump=.6)
+    if stage == 0:
+        for i in range(4):
+            box((-.3 + i * .15, .02 * (i % 2), .03), (.13, .84, .04), wood[i % 3], .04 * (-1) ** i)
+        for i in range(3):
+            tube([(-.24 + i * .14, -.42, .09), (-.16 + i * .11, .42, .09)], .03, dark, 10)
+        return
+    back, front, side = -.42, .3, .42
+    high, low = 1.2, .93
+    for y in (-side, side):
+        tube([(back, y, 0), (back + .01, y, .6), (back, y, high)], [.036, .032, .028], dark, 10)
+        tube([(front, y, 0), (front - .01, y, .5), (front, y, low)], [.034, .03, .026], dark, 10)
+    top = .42 if stage == 1 else .98
+    plank_wall((back, -side, 0), (back, side, 0), .02, top, rng, wall, n=8)
+    plank_wall((back, side, 0), (front, side, 0), .02, top - .06, rng, wall, tilt_gable=(lambda t: -.16 * t) if stage > 1 else None, n=6)
+    if stage == 1:
+        for i in range(2):
+            box((.02 + i * .16, -.1, .03 + i * .04), (.13, .7, .04), wood[i], .1)
+        return
+    for y in (-side, 0, side):
+        tube([(back - .06, y, high + .025), (front + .14, y, low - .03)], [.022, .019], dark, 8)
+    tube([(back, -side - .06, high), (back, side + .06, high)], .024, dark, 8)
+    tube([(front, -side - .06, low), (front, side + .06, low)], .024, dark, 8)
+    if stage == 2:
+        box((-.03, -.08, .03), (.13, .7, .04), wood[1], .1)
+        return
+    # Telhado de tábuas sobrepostas, com pedras que seguram as pontas.
+    rows = 5
+    for r in range(rows):
+        t = (r + .5) / rows
+        x, z = back - .07 + t * (front + .16 - back + .07), high + .06 - t * (high - low + .085) + .006 * r
+        slope = math.atan2(high - low + .085, front + .16 - back + .07)
+        for i in range(6):
+            piece = box((x + rng.uniform(-.008, .008), -.42 + i * .168, z), (.215, .16, .022), rng.choice(wood))
+            piece.rotation_euler = (0, slope + .05, rng.uniform(-.02, .02))
+    for x, y, r in ((-.28, -.3, .05), (-.2, .24, .055), (.12, -.05, .045)):
+        rock((x, y, high + .085 - (x - back) * .36), r, (1.2, 1, .6), int(100 * r), "#7d7a72")
+    # Bancada ao fundo, com uma morsa de madeira, e as ferramentas penduradas acima dela. Debaixo do telhado não neva.
+    is_winter, WINTER["on"] = WINTER["on"], False
+    wood = [material(c, .3, 7, bump=.5, stretch=(6, .7, 6)) for c in ("#745f3f", "#65523a", "#81694a")]
+    dark, iron, rope = material("#4c3d2d", .35, 9, bump=.6), material("#555b60", .25, 9, .5), material("#9f8a63", .3, 30, bump=.6)
+    WINTER["on"] = is_winter
+    outside = set(bpy.context.scene.objects)
+    for y in (-.3, .3):
+        box((-.27, y, .19), (.2, .05, .38), dark)
+    for i in range(2):
+        box((-.33 + i * .115, 0, .4), (.108, .74, .04), wood[i])
+    box((-.2, -.26, .45), (.05, .1, .06), dark)
+    box((-.27, .12, .432), (.16, .022, .02), wood[2], .4)
+    for y, long in ((-.22, .24), (-.05, .19), (.1, .22)):
+        tube([(back + .035, y, .86), (back + .035, y + .01, .86 - long)], .01, wood[2], 6)
+    box((back + .04, -.22, .64), (.02, .1, .05), iron)
+    box((back + .04, -.05, .69), (.022, .075, .04), iron)
+    box((back + .04, .12, .62), (.014, .05, .1), iron)
+    tube([(back + .035, .24, .84), (back + .04, .3, .74), (back + .035, .24, .66), (back + .04, .19, .74), (back + .035, .24, .84)], .011, rope, 6)
+    # Em 3D a neve cai na hora, e o modelo diz o que está coberto.
+    for thing in set(bpy.context.scene.objects) - outside:
+        thing["sheltered"] = True
+    # Vara que sai da ponta da cumeeira, de onde pende a placa.
+    tube([(front - .02, -side, low - .02), (front + .2, -side, low - .04)], [.017, .014], dark, 8)
+
+
+def workblock():
+    """Mesa baixa de serviço: um cepo largo sobre três pés, marcado de golpes."""
+    top, legs, mark = material("#8a6f4c", .35, 9, bump=.5), material("#54432f", .35, 9, bump=.6), material("#5e4a33", .2, 12, bump=.3)
+    for angle in (.5, 2.6, 4.7):
+        tube([(.1 * math.cos(angle), .1 * math.sin(angle), .2), (.17 * math.cos(angle), .17 * math.sin(angle), 0)], [.028, .024], legs, 8)
+    tube([(0, 0, .17), (0, 0, .3)], [.19, .185], top, 18)
+    for x, y, turn in ((.03, .02, .4), (-.05, -.04, 1.2), (.05, -.08, 2.1)):
+        box((x, y, .301), (.12, .01, .004), mark, turn)
+
+
 def benches(stage=2):
     """Mesa da roda de conversa, com um jogo de pedrinhas; na obra, toras no chão e o tampo por montar."""
     wood = [material(c, .3, 7, bump=.5, stretch=(.7, 6, 6)) for c in ("#7c6447", "#6d573e", "#866d4e")]
@@ -1022,6 +1103,8 @@ SPRITES = {
     **{f"benches_work_{i}": (60, 46, 30, 30, lambda i=i: benches(i)) for i in range(2)},
     **{f"workbench_work_{i}": (76, 60, 38, 40, lambda i=i: workbench(i)) for i in range(2)},
     "market": (84, 84, 42, 60, market), **{f"market_work_{i}": (84, 84, 42, 60, lambda i=i: market(i)) for i in range(2)},
+    "workshop": (96, 96, 48, 66, workshop), **{f"workshop_work_{i}": (96, 96, 48, 66, lambda i=i: workshop(i)) for i in range(3)},
+    "workblock": (32, 30, 16, 21, workblock),
     "berry": (8, 8, 4, 5, berry), "fish": (28, 16, 14, 8, fish), "grave": (36, 40, 17, 29, grave),
     "fish_basket": (24, 20, 12, 15, fish_basket), "meat": (24, 20, 12, 15, meat), "boat": (136, 124, 62, 88, boat),
     **{f"hen_{i}": (28, 26, 13, 21, lambda i=i: hen(i)) for i in range(2)},
@@ -1038,7 +1121,7 @@ SPRITES |= {f"{name}_winter": SPRITES[name] for name in
             ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "logs", "stones", "stump", "grave", "boat",
              *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1",
              *(f"{name}_{part}" for name in ("hen_house", "pig_pen") for part in ("back", "front", "work_0", "work_1")),
-             "market", "market_work_0", "market_work_1", "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "home_rug", "home_line", "sapling")}
+             "market", "market_work_0", "market_work_1", "workshop", "workshop_work_0", "workshop_work_1", "workshop_work_2", "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "home_rug", "home_line", "sapling")}
 SPRITES["oak_winter"] = (76, 84, 36, 74, bare_oak)
 SPRITES["home_garden_winter"] = (112, 92, 48, 52, lambda: home_garden(True))
 SPRITES["oak_autumn"] = (76, 84, 36, 74, lambda: oak(3, "#8a6432", 6500))
