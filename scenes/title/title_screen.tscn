@@ -1,11 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/Presentation/Title/TitleScreen.cs" id="1"]
-[ext_resource type="Shader" path="res://assets/shaders/dawn.gdshader" id="2"]
+[ext_resource type="Shader" path="res://assets/shaders/sunset.gdshader" id="2"]
 [ext_resource type="Shader" path="res://assets/shaders/reflection.gdshader" id="3"]
 [ext_resource type="Shader" path="res://assets/shaders/title_veil.gdshader" id="4"]
 [ext_resource type="Texture2D" path="res://assets/title/island.png" id="5"]
 [ext_resource type="Texture2D" path="res://assets/title/boat.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/title/range.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/title/branch.png" id="8"]
 
 [sub_resource type="ShaderMaterial" id="sky"]
 shader = ExtResource("2")
@@ -37,6 +39,19 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
+[node name="RangeReflection" type="TextureRect" parent="."]
+texture_filter = 4
+material = SubResource("island")
+mouse_filter = 2
+texture = ExtResource("7")
+expand_mode = 1
+
+[node name="Range" type="TextureRect" parent="."]
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("7")
+expand_mode = 1
+
 [node name="IslandReflection" type="TextureRect" parent="."]
 texture_filter = 4
 material = SubResource("island")
@@ -45,6 +60,7 @@ texture = ExtResource("5")
 expand_mode = 1
 
 [node name="Island" type="TextureRect" parent="."]
+self_modulate = Color(1, 0.9, 0.82, 1)
 texture_filter = 4
 mouse_filter = 2
 texture = ExtResource("5")
@@ -64,6 +80,12 @@ expand_mode = 1
 texture_filter = 4
 mouse_filter = 2
 texture = ExtResource("6")
+expand_mode = 1
+
+[node name="Branch" type="TextureRect" parent="."]
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("8")
 expand_mode = 1
 
 [node name="Veil" type="ColorRect" parent="."]
