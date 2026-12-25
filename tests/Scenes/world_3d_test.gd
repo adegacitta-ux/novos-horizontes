@@ -58,6 +58,25 @@ func _run() -> void:
 	RenderingServer.force_draw()
 	_check(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) > 10000, "a cena é desenhada")
 
+	var size := root.get_visible_rect().size
+	var resting := camera.position
+	await _move_mouse(Vector2(size.x - 1, size.y / 2))
+	await _frames(12)
+	_check(camera.unproject_position(resting - camera.basis.z * 6.0).x < size.x / 2 - 20, "a borda da tela leva a câmera para a direita")
+
+	# Longe do meio da tela, o lugar sob o cursor não sai dele enquanto a câmera se afasta.
+	var cursor := size * Vector2(0.7, 0.65)
+	await _move_mouse(cursor)
+	await _frames(3)
+	var wheel := _wheel(MOUSE_BUTTON_WHEEL_DOWN)
+	wheel.position = cursor
+	var way := camera.project_ray_normal(cursor)
+	var under := camera.position + way * ((founder.position.y + 1.0 - camera.position.y) / way.y)
+	for i in 5:
+		await _press(wheel.duplicate())
+	await _frames(40)
+	_check(camera.unproject_position(under).distance_to(cursor) < 25.0, "o zoom do 3D mantém o ponto sob o cursor")
+
 	var place := founder.position
 	await _tap(KEY_ESCAPE)
 	await _press_button(main, "Opções")

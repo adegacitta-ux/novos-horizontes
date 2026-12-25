@@ -78,7 +78,7 @@ public partial class Sky3D : Node3D
         _sun.LightColor = isMoon ? Moon : Noon.Lerp(LowSun, low);
         _sun.LightEnergy = isMoon
             ? 0.95f * ((night * 2f) - 1f) * (1f - (overcast * 0.6f))
-            : Mathf.Lerp(1.75f, 1.45f, low) * (1f - (night * 2f)) * Mathf.Lerp(1f, 0.22f, overcast);
+            : Mathf.Lerp(1.6f, 1.4f, low) * (1f - (night * 2f)) * Mathf.Lerp(1f, 0.22f, overcast);
         _sun.ShadowOpacity = Mathf.Lerp(1f, 0.55f, overcast);
 
         var top = new Color(0.27f, 0.45f, 0.68f).Lerp(new Color(0.36f, 0.42f, 0.58f), low);
@@ -95,8 +95,8 @@ public partial class Sky3D : Node3D
         _air.AmbientLightColor = new Color(0.62f, 0.72f, 0.86f).Lerp(new Color(0.80f, 0.70f, 0.66f), low * 0.7f).Lerp(new Color(0.66f, 0.71f, 0.78f), overcast)
             .Lerp(new Color(0.22f, 0.32f, 0.62f), night);
         _air.AmbientLightEnergy = Mathf.Lerp(Mathf.Lerp(1.05f, 1.3f, overcast), 1.1f, night) * (1f + (snow * 0.25f));
-        _air.TonemapExposure = 1f;
-        _air.TonemapWhite = 1.6f;
+        _air.TonemapExposure = Mathf.Lerp(1f + (overcast * 0.4f), 1.6f, night);
+        _air.TonemapWhite = 2.4f;
         _air.AdjustmentSaturation = Mathf.Lerp(0.8f, 0.66f, Mathf.Max(overcast, night * 0.5f));
         _air.FogLightColor = horizon;
         _air.FogLightEnergy = 1f;
