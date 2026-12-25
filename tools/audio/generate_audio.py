@@ -439,7 +439,19 @@ def murmurs(rng):
             save(f"{name}_{i}", soften(track), peak=0.45)
 
 
+def coins(rng):
+    """Duas ou três moedas que caem uma sobre a outra."""
+    for i in range(3):
+        track = np.zeros(int(0.5 * RATE))
+        at = 0.0
+        for k in range(2 + i % 2):
+            ring = knock(rng, [(3150, 1, 0.05), (4720, 0.7, 0.035), (7300, 0.4, 0.02)], 0.25, 0.25, 3000, 9000)
+            add(track, ring * (1 - 0.25 * k), at)
+            at += rng.uniform(0.06, 0.11)
+        save(f"coins_{i}", soften(track), peak=0.35)
+
+
 if __name__ == "__main__":
     # Cada grupo tem a própria semente: mexer em um não muda os outros.
-    for seed, make in enumerate((sea, rain, wind, fire, crickets, birds, actions, day, night, winter, dawn, murmurs)):
+    for seed, make in enumerate((sea, rain, wind, fire, crickets, birds, actions, day, night, winter, dawn, murmurs, coins)):
         make(np.random.default_rng(seed))

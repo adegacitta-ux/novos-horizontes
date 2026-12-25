@@ -173,7 +173,7 @@ public partial class ColonyView
             items.Add((at.Y + depth, () => DrawSprite(sprite, at)));
         }
 
-        if (tent.ComfortWork > 0)
+        if (tent.ComfortWork > 0 || tent.Wood > 0)
         {
             var pile = at + (tent.Comfort switch { 0 => new Vector2(24, 14), 1 => new Vector2(-24, 14), _ => new Vector2(33, 7) });
             items.Add((pile.Y, () => DrawSprite("logs", pile, 0.6f)));

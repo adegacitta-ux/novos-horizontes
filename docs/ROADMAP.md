@@ -45,7 +45,7 @@ Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados;
 O dinheiro surge aqui, em moedas. As empresas são semiautônomas: contratam, produzem e ajustam preços dentro de limites, e podem prosperar ou falir. Depois que esse ciclo funcionar, entram a primeira versão do jornal e o primeiro banco, com depósitos e crédito simples para empresas.
 **Pronto quando:** trabalho, produção e consumo formam ciclo coerente.
 
-**Em andamento.** A versão 0.18 traz os ofícios, e a 0.19, as contas do estoque e o material guardado para obras. As etapas propostas estão em `docs/ECONOMY.md`.
+**Em andamento.** A versão 0.18 traz os ofícios, a 0.19, as contas do estoque e o material guardado para obras, e a 0.20, as moedas e a banca em que as casas trocam. As etapas propostas estão em `docs/ECONOMY.md`.
 
 ## Marco 4 — Infraestrutura e tecnologia
 Problemas de água/saneamento; pesquisa; formação profissional e atração de especialistas; construção/manutenção; efeitos sobre saúde e produtividade. Doenças precisam de diagnóstico e pesquisa de vacinas e curas, e afetam a produção.

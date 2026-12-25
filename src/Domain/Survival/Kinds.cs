@@ -76,6 +76,9 @@ public enum BuildingKind
 
     /// <summary>Tocha: um ponto de luz que mantém os lobos longe à noite.</summary>
     Torch,
+
+    /// <summary>Banca, onde as casas vendem o que sobra e compram o que falta.</summary>
+    Market,
 }
 
 /// <summary>Tarefa que o jogador dá a um habitante; ele escolhe sozinho onde cumpri-la.</summary>
@@ -110,6 +113,9 @@ public enum OrderKind
 
     /// <summary>Algo que a pessoa faz por gosto, no tempo livre.</summary>
     Pastime,
+
+    /// <summary>Ir à banca comprar.</summary>
+    Shop,
 }
 
 public enum PastimeKind
@@ -134,7 +140,9 @@ public enum PastimeKind
 
 /// <summary>Ação em andamento. <paramref name="TargetId"/> é a fonte, a construção, a fabricação ou o animal, conforme o tipo.
 /// <paramref name="ForHome"/> marca o trabalho por conta própria, na barraca de quem o faz.
-/// No passatempo, o alvo é a construção ou a companhia, e <paramref name="Skill"/> é o assunto da lição.</summary>
+/// No passatempo, o alvo é a construção ou a companhia, e <paramref name="Skill"/> é o assunto da lição.
+/// <paramref name="ForSale"/> marca o que se busca para vender; na compra, <paramref name="Good"/> é a mercadoria, e
+/// <paramref name="ForGroup"/> diz que quem paga é a caixa comum.</summary>
 public sealed record Order(
     OrderKind Kind, World.GridPosition? Cell = null, int? TargetId = null, bool ForHome = false,
-    PastimeKind? Pastime = null, SkillKind? Skill = null);
+    PastimeKind? Pastime = null, SkillKind? Skill = null, bool ForSale = false, ResourceKind? Good = null, bool ForGroup = false);

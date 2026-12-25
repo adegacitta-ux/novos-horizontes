@@ -151,6 +151,15 @@ public enum EventKind
 
     /// <summary>O material guardado já paga a obra.</summary>
     SavingsReady,
+
+    /// <summary>A banca ficou pronta, e as moedas foram divididas; a quantidade é o que cada um recebeu.</summary>
+    MarketOpened,
+
+    /// <summary>A primeira venda entre casas: <c>PersonId</c> vendeu a <c>OtherId</c>.</summary>
+    FirstSale,
+
+    /// <summary>Alguém foi à banca comprar para o estoque com a caixa comum; a quantidade são as moedas.</summary>
+    ChestSpent,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -174,7 +183,8 @@ public sealed record GameEvent(
     MilestoneKind? Milestone = null,
     SkillKind? Skill = null,
     SuccessionKind? Succession = null,
-    Goal? Goal = null);
+    Goal? Goal = null,
+    ResourceKind? Good = null);
 
 public enum AlertKind
 {
@@ -271,6 +281,9 @@ public enum CommandResult
 
     /// <summary>O cercado precisa de chão livre diante da porteira.</summary>
     NeedsGate,
+
+    /// <summary>Falta chão livre diante do balcão.</summary>
+    NeedsCounter,
     NotEnoughWood,
     NotEnoughStone,
     NotEnoughFood,
@@ -310,4 +323,13 @@ public enum CommandResult
     AgesDoNotMatch,
     AlreadyPaired,
     TooYoung,
+
+    /// <summary>A banca está cheia daquilo.</summary>
+    MarketFull,
+
+    /// <summary>Quem foi à banca não leva o que vender nem tem fome.</summary>
+    NothingToTrade,
+
+    /// <summary>Faltam moedas em casa.</summary>
+    NotEnoughCoins,
 }

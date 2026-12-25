@@ -38,6 +38,7 @@ public partial class PersonPanel : VBoxContainer
     private readonly VBoxContainer _family = new();
     private readonly Label _life = new();
     private readonly Label _trade = new();
+    private readonly Label _purse = new();
     private readonly Label _view = new();
     private readonly Button _marry = GameHud.CreateButton("Casar");
     private readonly Button _nameHeir = GameHud.CreateButton("Anunciar para suceder você");
@@ -59,6 +60,7 @@ public partial class PersonPanel : VBoxContainer
         names.AddChild(Small(_effect));
         names.AddChild(Small(_life));
         names.AddChild(Small(_trade));
+        names.AddChild(Small(_purse));
         names.AddChild(Small(_trust));
         names.AddChild(Small(_view));
         header.AddChild(names);
@@ -128,6 +130,8 @@ public partial class PersonPanel : VBoxContainer
         RefreshFamily(colony, person);
         _trade.Visible = person.Trade is not null;
         _trade.Text = Texts.TradeNote(colony, person);
+        _purse.Text = Texts.PurseNote(colony, person);
+        _purse.Visible = _purse.Text != "";
         _face.Visible = colony.HasMood(person);
         _causesColumn.Visible = person.IsVisitor || colony.HasMood(person);
         ((Label)_causesColumn.GetChild(0)).Text = person.IsVisitor ? "O que acha do lugar" : "O que pesa no humor";

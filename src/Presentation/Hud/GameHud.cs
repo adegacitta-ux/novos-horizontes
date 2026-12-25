@@ -246,6 +246,13 @@ public partial class GameHud : Control
         _accounts.ButtonPressed = true;
     }
 
+    /// <summary>Abre as moedas das casas e os preços da banca.</summary>
+    public void OpenCoins()
+    {
+        _stockPanel.SelectCoins();
+        _accounts.ButtonPressed = true;
+    }
+
     public void OpenPriorities() => _priorities.ButtonPressed = true;
 
     /// <summary>Quem está aqui. Quem morreu fica na lista por um dia, e depois na crônica.</summary>
@@ -447,7 +454,7 @@ public partial class GameHud : Control
                 (BuildingKind.Tent, ObjectiveKind.PlaceTent) or (BuildingKind.Storehouse, ObjectiveKind.PlaceWarehouse)
                 or (BuildingKind.Workbench, ObjectiveKind.PlaceWorkbench) or (BuildingKind.Benches, ObjectiveKind.PlaceBenches)
                 or (BuildingKind.HenHouse, ObjectiveKind.PlaceHenHouse) or (BuildingKind.PigPen, ObjectiveKind.PlacePigPen)
-                or (BuildingKind.Torch, ObjectiveKind.PlaceTorch);
+                or (BuildingKind.Torch, ObjectiveKind.PlaceTorch) or (BuildingKind.Market, ObjectiveKind.PlaceMarket);
             button.Modulate = isNext ? new Color(glow, glow, glow) : Colors.White;
         }
 

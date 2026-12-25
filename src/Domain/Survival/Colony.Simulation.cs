@@ -38,6 +38,7 @@ public sealed partial class Colony
         UpdateLivestock();
         UpdateMood();
         UpdateTrades();
+        UpdateMarket();
         UpdateLedger();
         UpdatePromises();
         UpdateMilestones();
@@ -352,6 +353,17 @@ public sealed partial class Colony
             return ChoosePlay(person);
         }
 
+        // O que não é do grupo tem destino certo: a banca ou a própria casa.
+        if (person.Cargo is { Use: not CargoUse.Group })
+        {
+            return new Order(OrderKind.Deposit);
+        }
+
+        if (PlanShopping(person) is { } shopping)
+        {
+            return shopping;
+        }
+
         if (ChooseFreeTimeWork(person) is { } own)
         {
             return own;
@@ -432,7 +444,7 @@ public sealed partial class Colony
     /// </summary>
     private void DropCargoWithoutRoom(Person person, ResourceKind wanted)
     {
-        if (person.Cargo is { } cargo && cargo.Resource != wanted && cargo.Hides == 0 && _stock[cargo.Resource] >= StorageCapacity)
+        if (person.Cargo is { Use: CargoUse.Group } cargo && cargo.Resource != wanted && cargo.Hides == 0 && _stock[cargo.Resource] >= StorageCapacity)
         {
             person.Cargo = null;
         }
@@ -613,6 +625,7 @@ public sealed partial class Colony
         OrderKind.Capture => Capture(person, order),
         OrderKind.Slaughter => Slaughter(person, order),
         OrderKind.Pastime => EnjoyPastime(person, order),
+        OrderKind.Shop => Shop(person, order),
         _ => false,
     };
 
@@ -632,11 +645,12 @@ public sealed partial class Colony
 
         DropCargoWithoutRoom(person, rule.Resource);
         if (person.Cargo is { } cargo
-            && (cargo.Resource != rule.Resource || cargo.Amount >= Rules.CarryCapacity || (IsEmpty(node) && !order.ForHome)))
+            && (cargo.Resource != rule.Resource || cargo.Amount >= Rules.CarryCapacity || (IsEmpty(node) && !order.ForHome)
+                || cargo.Use != UseOf(order)))
         {
             // Com o estoque cheio, a carga fica com a pessoa e a ordem termina.
             var delivery = Deposit(person);
-            return delivery == Travel.OnTheWay || (delivery == Travel.Arrived && person.Cargo is null);
+            return delivery == Travel.OnTheWay || (delivery == Travel.Arrived && person.Cargo is null && !order.ForSale);
         }
 
         if (IsEmpty(node))
@@ -666,7 +680,7 @@ public sealed partial class Colony
         {
             person.GatherProgress = 0;
             Wear(tool, person);
-            person.Cargo = new Cargo(rule.Resource, (person.Cargo?.Amount ?? 0) + 1, Source: SourceOf(node.Kind));
+            person.Cargo = new Cargo(rule.Resource, (person.Cargo?.Amount ?? 0) + 1, Source: SourceOf(node.Kind), Use: UseOf(order));
             if (!IsInfinite(node) && --node.Amount == 0)
             {
                 Report(new GameEvent(EventKind.NodeDepleted, Time.TotalMinutes, person.Id, Node: node.Kind));
@@ -675,6 +689,8 @@ public sealed partial class Colony
 
         return true;
     }
+
+    private static CargoUse UseOf(Order order) => order.ForSale ? CargoUse.ForSale : CargoUse.Group;
 
     private static FoodSource? SourceOf(NodeKind node) => node switch
     {
@@ -695,6 +711,11 @@ public sealed partial class Colony
             return Travel.Arrived;
         }
 
+        if (cargo.Use is CargoUse.ForSale or CargoUse.ForHouse)
+        {
+            return DeliverOwn(person, cargo);
+        }
+
         var travel = TravelTo(person, StorageNear(person.Position), 1);
         if (travel == Travel.Arrived)
         {
@@ -711,7 +732,8 @@ public sealed partial class Colony
             var isGame = cargo.Source == FoodSource.Meat;
             RememberFood(cargo.Source);
             AddToStock(ResourceKind.Hide, cargo.Hides, StockFlow.Butchered);
-            var left = cargo.Amount - AddToStock(cargo.Resource, cargo.Amount, FlowFor(cargo.Source));
+            var left = cargo.Amount - AddToStock(
+                cargo.Resource, cargo.Amount, cargo.Use == CargoUse.Bought ? StockFlow.Bought : FlowFor(cargo.Source));
             if (isGame && left > 0)
             {
                 // Não chega a entrar no estoque, mas a conta mostra a perda.

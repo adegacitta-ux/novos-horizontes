@@ -233,6 +233,7 @@ public sealed partial class Colony
         person.DeathCause = cause;
         person.DiedAt = Time.TotalMinutes;
         person.SetOrder(null);
+        LeaveEstate(person);
         person.Cargo = null;
         person.StepTarget = null;
         person.IsTakingBreak = person.IsTakingTimeOff = false;

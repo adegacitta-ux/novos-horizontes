@@ -74,7 +74,7 @@
       "Rival": 700, "CastawaysRefused": 1500, "Rationing": 1000, "Winter": 800,
       "Friend": -600, "Partner": -1000, "Rested": -1500, "CastawaysHelped": -800, "AteWell": -500,
       "LeakyTent": 2200, "SameFood": 1000, "VariedFood": -500,
-      "WordKept": -500, "WordBroken": 700, "Feast": -900, "Punished": 1400, "Pushed": 900, "RestKept": -500, "ForestLost": 500, "CozyHome": -200, "OwnTrade": -300,
+      "WordKept": -500, "WordBroken": 700, "Feast": -900, "Punished": 1400, "Pushed": 900, "RestKept": -500, "ForestLost": 500, "CozyHome": -200, "OwnTrade": -300, "GoodMeal": -300,
       "NewLeaderLiked": -800, "NewLeaderDoubted": 1500
     },
     "workPercent": { "Content": 110, "Calm": 100, "Tense": 90, "Stressed": 75 },
@@ -155,6 +155,13 @@
     "idleBelow": 15, "idleDays": 5,
     "skilledFrom": 1800, "masterFrom": 5000, "workPercent": { "Beginner": 105, "Skilled": 112, "Master": 120 }
   },
+  // Banca: as moedas do barco são divididas quando ela abre, e daí em diante nenhuma aparece nem some. O preço muda um
+  // ponto por dia, à noite: sobe quando faltou para quem queria comprar e desce quando sobrou mais do que se vendeu.
+  "market": {
+    "coinsPerPerson": 12, "chestPerPerson": 6, "newcomerCoins": 8,
+    "prices": { "Food": 2, "Wood": 1 }, "minPrice": 1, "maxPrice": 6, "capacity": 15, "serveMinutes": 12,
+    "opensHour": 8, "closesHour": 18, "mealBelow": 7500, "comfortableCoins": 20, "keepDays": 12
+  },
   // Cada tocha queima uma madeira por noite e mantém os lobos a mais de radius células.
   "torches": { "max": 4, "radius": 3, "safeFrom": 3 },
   // Trilhas: passos sobre uma célula até o chão virar caminho, e quanto o mato recupera por dia.
@@ -200,6 +207,7 @@
     "Benches": { "availableDay": 14, "woodCost": 12, "workMinutes": 120, "effort": 20 },
     "HenHouse": { "availableDay": 18, "woodCost": 24, "workMinutes": 900, "effort": 22, "size": 2 },
     "PigPen": { "availableDay": 21, "woodCost": 36, "stoneCost": 6, "workMinutes": 1400, "effort": 25, "size": 2 },
-    "Torch": { "availableDay": 22, "woodCost": 4, "workMinutes": 60, "effort": 15 }
+    "Torch": { "availableDay": 22, "woodCost": 4, "workMinutes": 60, "effort": 15 },
+    "Market": { "availableDay": 31, "woodCost": 16, "stoneCost": 2, "workMinutes": 240, "effort": 20 }
   }
 }

@@ -218,6 +218,7 @@ public partial class Soundscape : Node
                 or EventKind.AnimalPenned or EventKind.AnimalBorn or EventKind.SkillLearned or EventKind.FirstPaving
                 or EventKind.ChildBorn or EventKind.HeirNamed or EventKind.LeaderChanged
                 or EventKind.TradeStarted or EventKind.TradeLearned or EventKind.TradeImproved or EventKind.SavingsReady
+                or EventKind.MarketOpened or EventKind.FirstSale
                 or EventKind.BondFormed when happened.Bond != BondKind.Rivals:
                 Notify("success");
                 break;

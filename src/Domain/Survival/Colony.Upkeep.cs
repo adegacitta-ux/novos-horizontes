@@ -25,7 +25,7 @@ public sealed partial class Colony
     public IReadOnlyList<FoodSource> RecentFoods =>
         [.. _foodDays.Where(f => Time.Day - f.Value < Rules.Upkeep.VarietyDays).Select(f => f.Key).Order()];
 
-    private bool Wears(Building building) => building.IsComplete && building.Kind is not (BuildingKind.Workbench or BuildingKind.Benches or BuildingKind.Torch);
+    private bool Wears(Building building) => building.IsComplete && building.Kind is not (BuildingKind.Workbench or BuildingKind.Benches or BuildingKind.Torch or BuildingKind.Market);
 
     private void UpdateUpkeep()
     {
@@ -75,19 +75,21 @@ public sealed partial class Colony
     }
 
     /// <summary>A construção mais gasta que ninguém está consertando; a própria barraca vem antes.</summary>
-    private Building? FindRepair(Person person) => _stock[ResourceKind.Wood] < Rules.Upkeep.WoodCost
-        ? null
-        : _buildings
-            .Where(b => NeedsRepair(b) && !_people.Exists(p => p != person && p.Order is { Kind: OrderKind.Repair } o && o.TargetId == b.Id))
+    private Building? FindRepair(Person person) =>
+        _buildings
+            .Where(b => NeedsRepair(b) && CanPayRepair(b) && !_people.Exists(p => p != person && p.Order is { Kind: OrderKind.Repair } o && o.TargetId == b.Id))
             .OrderBy(b => b.OwnerId == person.Id ? 0 : 1)
             .ThenBy(b => b.Condition)
             .ThenBy(b => b.Id)
             .FirstOrDefault();
 
+    /// <summary>A madeira da própria casa vem antes da do grupo.</summary>
+    private bool CanPayRepair(Building building) => Math.Max(building.Wood, _stock[ResourceKind.Wood]) >= Rules.Upkeep.WoodCost;
+
     private bool Repair(Person person, Order order)
     {
         if (_buildings.Find(b => b.Id == order.TargetId) is not { IsComplete: true } building
-            || building.Condition >= 100 || _stock[ResourceKind.Wood] < Rules.Upkeep.WoodCost)
+            || building.Condition >= 100 || !CanPayRepair(building))
         {
             return false;
         }
@@ -116,7 +118,15 @@ public sealed partial class Colony
         }
 
         person.GatherProgress = 0;
-        TakeFromStock(ResourceKind.Wood, Rules.Upkeep.WoodCost, StockFlow.Repairs);
+        if (building.Wood >= Rules.Upkeep.WoodCost)
+        {
+            building.Wood -= Rules.Upkeep.WoodCost;
+        }
+        else
+        {
+            TakeFromStock(ResourceKind.Wood, Rules.Upkeep.WoodCost, StockFlow.Repairs);
+        }
+
         building.Condition = 100;
         return false;
     }

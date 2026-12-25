@@ -287,6 +287,7 @@ public sealed partial class Colony
             AddToStock(ResourceKind.Hide, cargo.Hides, StockFlow.Butchered);
         }
 
+        CloseAccount(person);
         person.Cargo = null;
         person.Choice = null;
         person.Assignment = Assignment.None;
@@ -315,6 +316,7 @@ public sealed partial class Colony
         visitor.Leisure = Person.DefaultLeisure;
         _visitors.Remove(visitor);
         _people.Add(visitor);
+        BringCoins(visitor);
         ClaimEmptyTent(visitor);
         DressPeople();
         Report(new GameEvent(EventKind.VisitorJoined, Time.TotalMinutes, visitor.Id));

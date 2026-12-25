@@ -195,6 +195,7 @@ public partial class Colony3D : Node3D
                 BuildingKind.Storehouse => 3f,
                 BuildingKind.Torch => 2.4f,
                 BuildingKind.Tent => 1.6f,
+                BuildingKind.Market => 2.8f,
                 _ => 0.8f,
             });
         }
@@ -434,6 +435,7 @@ public partial class Colony3D : Node3D
                 BuildingKind.Tent => ("tent", 3, 2.2f),
                 BuildingKind.Workbench => ("workbench", 2, 1.6f),
                 BuildingKind.Benches => ("benches", 2, 1.4f),
+                BuildingKind.Market => ("market", 2, 3.6f),
                 BuildingKind.Torch => ("torch", 1, 3.2f),
                 _ => ("storehouse", 6, 4.1f),
             };
@@ -457,6 +459,9 @@ public partial class Colony3D : Node3D
                         Mote(at + new Vector3(0.62f, 0.45f, 0), 0.9f, new Color(1f, 0.62f, 0.25f, 0.12f + (0.5f * _night)));
                     }
 
+                    break;
+                case BuildingKind.Market:
+                    PutGoodsOnSale(at);
                     break;
                 case BuildingKind.Benches:
                     PutBenches(building.Position, at);
@@ -512,9 +517,21 @@ public partial class Colony3D : Node3D
             _props.Put(i switch { 0 => "home_rug", 1 => "home_line", _ => _colony.Season == Season.Winter ? "home_garden_winter" : "home_garden" }, PropBatch.Standing(at, 0f));
         }
 
-        if (tent.ComfortWork > 0)
+        if (tent.ComfortWork > 0 || tent.Wood > 0)
         {
             _props.Put("logs", PropBatch.Standing(_ground.OnGround(at.X + 1.05f, at.Z + (tent.Comfort == 1 ? 0.95f : -0.5f)), 0.6f, 0.6f));
+        }
+    }
+
+    /// <summary>O que está à venda, no balcão e no chão. Em 3D a banca é mais alta e mais larga do que o desenho dela.</summary>
+    private void PutGoodsOnSale(Vector3 at)
+    {
+        const float Wide = 1.12f * Ground3D.Cell;
+        const float High = 1.62f * Ground3D.Cell;
+        foreach (var (name, place, isOnCounter) in _view.GoodsOnSale)
+        {
+            _props.Put(name, PropBatch.Standing(
+                at + new Vector3(place.X * Wide, place.Z * (isOnCounter ? High : Ground3D.Cell), -place.Y * Wide), place.Y * 3f, isOnCounter ? 0.66f : 0.8f));
         }
     }
 

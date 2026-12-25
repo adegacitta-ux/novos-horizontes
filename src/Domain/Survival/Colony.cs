@@ -176,7 +176,7 @@ public sealed partial class Colony
 
     public bool IsAvailable(BuildingKind kind) =>
         (Time.Day >= Rules.Buildings[kind].AvailableDay || (kind == BuildingKind.Storehouse && _headStart == HeadStart.Storehouse))
-        && (SpeciesOf(kind) is null || IsLivestockKnown);
+        && (SpeciesOf(kind) is null || IsLivestockKnown) && (kind != BuildingKind.Market || AreTradesKnown);
 
     /// <summary>As tarefas aparecem junto com os desafios que elas ajudam a resolver.</summary>
     public bool IsAvailable(Assignment assignment) => assignment switch
@@ -303,11 +303,18 @@ public sealed partial class Colony
                 new Order(OrderKind.Gather, TargetId: nodeId), node.Position, p => p.DistanceTo(node.Position) <= 1);
     }
 
-    public CommandResult DepositWithFounder() =>
-        Founder.Cargo is null
-            ? CommandResult.NothingToDo
-            : GiveFounderOrder(
-                new Order(OrderKind.Deposit), StorageNear(Founder.Position), p => p.DistanceTo(StorageNear(Founder.Position)) <= 1);
+    public CommandResult DepositWithFounder()
+    {
+        if (Founder.Cargo is not { } cargo)
+        {
+            return CommandResult.NothingToDo;
+        }
+
+        // Quem mudou de ideia no caminho da banca entrega ao grupo.
+        Founder.Cargo = cargo with { Use = CargoUse.Group };
+        return GiveFounderOrder(
+            new Order(OrderKind.Deposit), StorageNear(Founder.Position), p => p.DistanceTo(StorageNear(Founder.Position)) <= 1);
+    }
 
     /// <summary>Trabalha na obra ou, se for a barraca do fundador, entra nela.</summary>
     public CommandResult UseBuildingWithFounder(int buildingId)
@@ -334,6 +341,11 @@ public sealed partial class Colony
         if (SpeciesOf(building.Kind) is not null)
         {
             return TendWithFounder(buildingId);
+        }
+
+        if (building.Kind == BuildingKind.Market)
+        {
+            return UseMarketWithFounder(building);
         }
 
         if (building.Kind != BuildingKind.Tent)
@@ -416,6 +428,12 @@ public sealed partial class Colony
             return CommandResult.NeedsGate;
         }
 
+        if ((kind == BuildingKind.Market && (!IsFree(CounterAt(cell)) || _buildings.Exists(b => b.Kind == BuildingKind.Storehouse && IsYardOf(b.Position, CounterAt(cell)))))
+            || (kind == BuildingKind.Storehouse && _buildings.Exists(b => b.Kind == BuildingKind.Market && IsYardOf(cell, CounterAt(b.Position)))))
+        {
+            return CommandResult.NeedsCounter;
+        }
+
         return CheckMaterials(Rules.Buildings[kind].WoodCost, Rules.Buildings[kind].StoneCost, 0);
     }
 
@@ -460,10 +478,12 @@ public sealed partial class Colony
         }
 
         _buildings.Remove(building);
+        AddToStock(ResourceKind.Wood, building.Wood, StockFlow.Salvaged);
+        ClearMarket(building);
         AddToStock(ResourceKind.Wood, rule.WoodCost * refund / 100, StockFlow.Salvaged);
         AddToStock(ResourceKind.Stone, rule.StoneCost * refund / 100, StockFlow.Salvaged);
         foreach (var person in _people.Where(
-            p => p.Order is { Kind: OrderKind.Build or OrderKind.Rest or OrderKind.Repair or OrderKind.Tend or OrderKind.Slaughter } order && order.TargetId == buildingId))
+            p => p.Order is { Kind: OrderKind.Build or OrderKind.Rest or OrderKind.Repair or OrderKind.Tend or OrderKind.Slaughter or OrderKind.Shop } order && order.TargetId == buildingId))
         {
             person.SetOrder(null);
         }
@@ -475,7 +495,8 @@ public sealed partial class Colony
         Map.Contains(cell)
         && Map.GetTerrain(cell) is TerrainType.Grass or TerrainType.Sand
         && cell != Camp && NodeAt(cell) is null && BuildingAt(cell) is null
-        && !_buildings.Exists(b => Rules.Buildings[b.Kind].Size > 1 && GateOf(b) == cell);
+        && !_buildings.Exists(b => (Rules.Buildings[b.Kind].Size > 1 && GateOf(b) == cell)
+            || (b.Kind == BuildingKind.Market && CounterAt(b.Position) == cell));
 
     private static ResourceKind ResourceFor(NeedKind need) => need switch
     {

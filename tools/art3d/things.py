@@ -133,6 +133,7 @@ MODELS = {
     **{f"storehouse_work_{i}": (lambda i=i: scenery.storehouse(i), STOREHOUSE) for i in range(6)},
     "workbench": (scenery.workbench, grown(1, 1.12)), **{f"workbench_work_{i}": (lambda i=i: scenery.workbench(i), grown(1, 1.12)) for i in range(2)},
     "benches": (scenery.benches, grown(1, 1.35)), **{f"benches_work_{i}": (lambda i=i: scenery.benches(i), grown(1, 1.35)) for i in range(2)},
+    "market": (scenery.market, grown(1.12, 1.62)), **{f"market_work_{i}": (lambda i=i: scenery.market(i), grown(1.12, 1.62)) for i in range(2)},
     "bench": (lambda: scenery.bench(True), None),
     **{name: (getattr(scenery, name), None) for name in ("home_rug", "home_line", "sapling", "stump", "rock_large", "rock_small", "barrel", "basket", "fish_basket",
                                                          "logs", "stones", "hides", "eggs", "meat", "fish", "grave", "pebbles", "fire_ring", "berry")},

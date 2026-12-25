@@ -28,13 +28,7 @@ public partial class ColonyView
             return cargo.Resource switch
             {
                 ResourceKind.Water => WaterVesselOf(person),
-                ResourceKind.Food => cargo.Source switch
-                {
-                    FoodSource.Eggs => "eggs",
-                    FoodSource.Meat => "meat",
-                    FoodSource.Fish => "fish_basket",
-                    _ => "basket",
-                },
+                ResourceKind.Food => BasketOf(cargo.Source),
                 ResourceKind.Stone => "stones",
                 _ => "logs",
             };
@@ -80,6 +74,11 @@ public partial class ColonyView
         if (isSitting && _colony!.IsFeasting && IsSitting(person))
         {
             return $"sit_{(Mathf.PosMod((_clock * 0.12) + (person.Id * 0.31), 1.0) < 0.6 ? "eat" : "drink")}_{BiteOf(person)}";
+        }
+
+        if (!isSitting && person.StoringMinutes > 0 && StallOf(person) is not null)
+        {
+            return CounterPoseOf(person);
         }
 
         if (isSitting || CarriedBy(person) is not { } item)
