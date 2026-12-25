@@ -219,7 +219,7 @@ public sealed partial class Colony
     /// <summary>A pausa acaba com o fôlego de volta, ao anoitecer ou quando o jogador move o fundador.</summary>
     private bool IsBreakOver(Person person) =>
         person.Energy >= Rules.Energy.RestUntil
-        || (person.IsFounder ? person.Order is null or { Kind: OrderKind.Move or OrderKind.Rest } : IsNight);
+        || (IsOnOwn(person) ? IsNight : person.Order is null or { Kind: OrderKind.Move or OrderKind.Rest });
 
     private void UpdateHealth(Person person)
     {
@@ -301,20 +301,21 @@ public sealed partial class Colony
             person.IsTakingBreak = false;
         }
 
-        if (!person.IsFounder && IsNight && person.Order is { Kind: not (OrderKind.Rest or OrderKind.Move) })
+        if (IsOnOwn(person) && IsNight && person.Order is { Kind: not (OrderKind.Rest or OrderKind.Move) })
         {
             person.SetOrder(null);
         }
 
-        if (!person.IsFounder && ShouldWarmUp(person) && person.Order is { Kind: not OrderKind.Rest })
+        if (IsOnOwn(person) && ShouldWarmUp(person) && person.Order is { Kind: not OrderKind.Rest })
         {
             person.IsTakingBreak = false;
             person.SetOrder(null);
         }
 
         ReconsiderWork(person);
+        ReconsiderHelp(person);
 
-        if (!person.IsFounder && IsStoryTime && person.Order is { Kind: not (OrderKind.Rest or OrderKind.Move or OrderKind.Deposit) })
+        if (IsOnOwn(person) && IsStoryTime && person.Order is { Kind: not (OrderKind.Rest or OrderKind.Move or OrderKind.Deposit) })
         {
             person.SetOrder(null);
         }
@@ -382,7 +383,7 @@ public sealed partial class Colony
 
         if (person.IsFounder || Mission == MissionStage.Landing)
         {
-            return null;
+            return person.IsFounder ? ChooseHelp(person) : null;
         }
 
         if (ShouldWarmUp(person))

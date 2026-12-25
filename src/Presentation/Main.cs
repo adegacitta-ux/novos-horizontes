@@ -136,6 +136,8 @@ public partial class Main : Node
         _hud.SavingChosen += kind => Report(_colony.SaveFor(kind));
         _hud.FeastChosen += () => Report(_colony.HoldFeast());
         _hud.CommandChosen += (thing, command) => Command(thing, command);
+        _hud.StayChosen += () => Report(_colony.StayWithFounder());
+        _hud.HelpChosen += () => Report(_colony.HelpWithFounder());
         _hud.FollowToggled += id => Report(_colony.ToggleFollow(id));
         _hud.FindChosen += id =>
         {

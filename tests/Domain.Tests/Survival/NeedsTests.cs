@@ -28,6 +28,7 @@ public class NeedsTests
     public void Everyone_consumes_from_the_shared_stock()
     {
         var colony = TestGame.Start();
+        colony.StayWithFounder();
         colony.RunMinutes(700);
 
         Assert.True(colony.Stock[ResourceKind.Water] < TestGame.Scenario.Stock[ResourceKind.Water]);
@@ -38,6 +39,7 @@ public class NeedsTests
     public void Ignored_thirst_kills_and_the_report_says_why()
     {
         var colony = TestGame.Start();
+        colony.StayWithFounder();
         colony.RunUntil(() => colony.GetAlerts().Any(a => a.Kind == AlertKind.PersonInDanger), 20_000);
         Assert.Contains(
             colony.GetAlerts(), a => a.Kind == AlertKind.OutOfStock && a.Resource == ResourceKind.Water);

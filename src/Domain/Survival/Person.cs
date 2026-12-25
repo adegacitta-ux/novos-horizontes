@@ -182,6 +182,12 @@ public sealed class Person
     /// <summary>Por que quem lidera parou de cortar árvores; nulo se não parou ou se já recebeu outra ordem.</summary>
     public IdleCause? CuttingHalt { get; internal set; }
 
+    /// <summary>Minutos que quem lidera passou parado, de dia, desde a última ordem do jogador.</summary>
+    public int WaitedMinutes { get; internal set; }
+
+    /// <summary>Se o jogador mandou quem lidera ficar onde está.</summary>
+    public bool IsStaying { get; internal set; }
+
     public Cargo? Cargo { get; internal set; }
 
     internal Dictionary<NeedKind, Need> Needs { get; }

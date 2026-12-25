@@ -239,6 +239,7 @@ public class FamilyTests
         var colony = CommunityTests.Start(Day, s => WithChild(s, Rosa, "Rosa", 17));
         var rosa = colony.FindPerson(Rosa)!;
         Assert.Equal(Founder, colony.TentOf(rosa)?.OwnerId);
+        colony.StayWithFounder();
 
         colony.RunUntil(() => colony.TentOf(rosa) is { OwnerId: Rosa, IsComplete: true }, 12 * GameTime.MinutesPerDay);
 

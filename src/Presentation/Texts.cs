@@ -545,7 +545,7 @@ public static partial class Texts
                 : colony.IsNight ? "Dormindo na barraca" : "Se aquecendo na barraca",
             _ => person.StepTarget is not null ? (IsPlaying(colony, person) ? "Correndo por aí" : "Andando") : Idle(colony, person),
         };
-        return activity + cargo + (colony.FullStockBehind(person) is { } full ? $"\n{Name(full)} cheia: ajudando onde falta" : Reason(colony, person) + Cutting(colony, person));
+        return activity + cargo + (colony.FullStockBehind(person) is { } full ? $"\n{Name(full)} cheia: ajudando onde falta" : Reason(colony, person) + Cutting(colony, person) + Waiting(colony, person));
     }
 
     /// <summary>O que a pessoa faz por gosto, e com quem.</summary>
@@ -621,7 +621,7 @@ public static partial class Texts
             ChoiceReason.OwnWill => "não confia em você e escolheu por conta própria",
             _ => $"{Name(choice.Goal).ToLowerInvariant()} abaixo da meta",
         };
-        return $"\nMotivo: {reason}{(choice.IsTalented ? ", e leva jeito" : "")}";
+        return $"\n{(person.IsFounder ? "Por conta própria" : "Motivo")}: {reason}{(choice.IsTalented ? ", e leva jeito" : "")}";
     }
 
     private static string Gathering(Colony colony, Person person)
@@ -900,6 +900,8 @@ public static partial class Texts
         EventKind.BankPlanned or EventKind.BankOpened or EventKind.CoinsSaved or EventKind.CoinsWithdrawn or EventKind.VaultRanShort or EventKind.LoanGranted
             or EventKind.LoanRefused or EventKind.LoanLate or EventKind.LoanRepaid or EventKind.LoanLost or EventKind.BankInherited or EventKind.BankClosing
             or EventKind.BankClosed => DescribeBank(colony, gameEvent),
+        EventKind.FounderHelps => "Sem ordem há um tempo, você foi ajudar o grupo. Qualquer ordem sua vale na hora. " +
+            "Para ficar parado, clique em você e escolha Ficar aqui.",
         EventKind.NewspaperLearned => "Já há muito o que contar por aqui. Com um mural, alguém pode escrever as notícias.",
         EventKind.EditionPublished => $"{NameOf(colony, gameEvent.PersonId)} pregou no mural a folha nº {gameEvent.Amount}.",
         EventKind.NewsLeaked => "O que foi tirado da folha correu de boca em boca. Todos confiam menos em você.",
@@ -1485,7 +1487,9 @@ public static partial class Texts
     {
         if (person.IsFounder)
         {
-            return colony.IsFounderOnBench ? "Descansando no banco" : "Aguardando você";
+            return colony.IsFounderOnBench ? "Descansando no banco"
+                : person.IsStaying ? "Ficando aqui, como você pediu"
+                : colony.IsFounderHelping && !colony.IsNight ? "Esperando: não há trabalho útil agora" : "Aguardando você";
         }
 
         if (colony.IsNight)

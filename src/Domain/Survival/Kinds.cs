@@ -175,8 +175,9 @@ public enum CuttingStep
 /// <paramref name="ForSale"/> marca o que se busca para vender; na compra, <paramref name="Good"/> é a mercadoria, e
 /// <paramref name="ForGroup"/> diz que quem paga é a caixa comum. <paramref name="BusinessId"/> é o negócio para o qual se busca.
 /// <paramref name="IsSure"/> diz que o jogador confirmou caçar ou pegar um dos últimos de uma espécie.
-/// <paramref name="Cutting"/> marca o corte que continua até a meta; <paramref name="Errand"/>, o que se vai fazer no banco.</summary>
+/// <paramref name="Cutting"/> marca o corte que continua até a meta; <paramref name="Errand"/>, o que se vai fazer no banco;
+/// <paramref name="IsOwnIdea"/>, o que quem lidera começou sem ordem do jogador.</summary>
 public sealed record Order(
     OrderKind Kind, World.GridPosition? Cell = null, int? TargetId = null, bool ForHome = false,
     PastimeKind? Pastime = null, SkillKind? Skill = null, bool ForSale = false, ResourceKind? Good = null, bool ForGroup = false, int? BusinessId = null, bool IsSure = false,
-    CuttingStep? Cutting = null, BankErrand? Errand = null);
+    CuttingStep? Cutting = null, BankErrand? Errand = null, bool IsOwnIdea = false);

@@ -130,6 +130,12 @@ public class WinterTests
             if (!hasFirewood && colony.Buildings.Any(b => b is { Kind: BuildingKind.Storehouse, IsComplete: true }))
             {
                 colony.Assign(4, Assignment.Food);
+
+                // Nem quem lidera, que sem ordem buscaria a lenha que falta.
+                if (colony.Founder is { Order: null, IsStaying: false })
+                {
+                    colony.StayWithFounder();
+                }
             }
 
             if (hasCoats && colony.IsCraftingKnown && !colony.IsNight)

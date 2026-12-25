@@ -130,6 +130,8 @@ public sealed record ColonySnapshot
 
     public int LastBusinessDay { get; init; }
 
+    public bool HasFounderHelped { get; init; }
+
     public bool AreBusinessesAnnounced { get; init; }
 
     /// <summary>O banco aberto ou o último que houve.</summary>
@@ -237,6 +239,10 @@ public sealed record PersonSnapshot
     public Order? Order { get; init; }
 
     public IdleCause? CuttingHalt { get; init; }
+
+    public int WaitedMinutes { get; init; }
+
+    public bool IsStaying { get; init; }
 
     public Cargo? Cargo { get; init; }
 

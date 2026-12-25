@@ -44,6 +44,8 @@ public partial class PersonPanel : VBoxContainer
     private readonly Label _trade = new();
     private readonly Label _purse = new();
     private readonly Label _view = new();
+    private readonly Button _stay = GameHud.CreateButton("Ficar aqui");
+    private readonly Button _help = GameHud.CreateButton("Ajudar o grupo");
     private readonly Button _marry = GameHud.CreateButton("Casar");
     private readonly Button _nameHeir = GameHud.CreateButton("Anunciar para suceder você");
     private readonly Button _find = GameHud.CreateButton("Ver no mapa");
@@ -69,12 +71,18 @@ public partial class PersonPanel : VBoxContainer
         names.AddChild(Small(_trust));
         names.AddChild(Small(_view));
         header.AddChild(names);
-        foreach (var button in new[] { _marry, _nameHeir, _followPartner, _follow, _find })
+        foreach (var button in new[] { _stay, _help, _marry, _nameHeir, _followPartner, _follow, _find })
         {
             button.SizeFlagsVertical = SizeFlags.ShrinkBegin;
             header.AddChild(button);
         }
 
+        _stay.Name = "Stay";
+        _stay.TooltipText = "Fica parado neste lugar até a sua próxima ordem. À noite, dorme na barraca";
+        _stay.Pressed += () => StayChosen?.Invoke();
+        _help.Name = "Help";
+        _help.TooltipText = "Procura já o que é mais útil, sem esperar. Qualquer ordem sua interrompe";
+        _help.Pressed += () => HelpChosen?.Invoke();
         _marry.Name = "Marry";
         _marry.Pressed += () => MarriageChosen?.Invoke(_personId);
         _nameHeir.Name = "NameHeir";
@@ -113,6 +121,10 @@ public partial class PersonPanel : VBoxContainer
 
     public event Action<int>? FindChosen;
 
+    public event Action? StayChosen;
+
+    public event Action? HelpChosen;
+
     public event Action<int>? MarriageChosen;
 
     public event Action<int>? HeirChosen;
@@ -120,6 +132,8 @@ public partial class PersonPanel : VBoxContainer
     public void Refresh(Colony colony, Person person)
     {
         _personId = person.Id;
+        _stay.Visible = person is { IsFounder: true, IsAlive: true, IsStaying: false } && colony.Mission != MissionStage.Landing;
+        _help.Visible = person.IsFounder && colony.CanFounderHelp && !colony.IsFounderHelping;
         _follow.Visible = !person.IsVisitor;
         _follow.SetPressedNoSignal(colony.IsFollowed(person));
         var partner = colony.PartnerOf(person);
@@ -134,7 +148,8 @@ public partial class PersonPanel : VBoxContainer
         }
 
         _title.Text = $"{person.Name}, {Texts.Age(colony, person)}";
-        _activity.Text = Texts.Activity(colony, person).Split('\n')[0];
+        var activity = Texts.Activity(colony, person);
+        _activity.Text = person.IsFounder ? activity.Replace("\n", ". ", StringComparison.Ordinal) : activity.Split('\n')[0];
         RefreshFamily(colony, person);
         _trade.Visible = person.Trade is not null;
         _trade.Text = Texts.TradeNote(colony, person);

@@ -29,6 +29,7 @@ public class FirstWeekTests
     public void With_almost_no_food_there_is_nothing_to_choose()
     {
         var colony = OnDay(2, s => s with { Stock = Stocked(food: 3) });
+        colony.StayWithFounder();
         colony.RunUntilTime(2, 14);
         Assert.Null(colony.PendingDilemma);
         Assert.Empty(colony.Decisions);

@@ -299,7 +299,7 @@ public sealed partial class Colony
         if (_heading != default && Founder.IsAlive)
         {
             Founder.SetOrder(null);
-            Founder.CuttingHalt = null;
+            TakeOrders();
         }
     }
 
@@ -338,6 +338,8 @@ public sealed partial class Colony
         {
             // O material volta para a pilha de onde saiu.
             HandBack(Founder);
+            Founder.SetOrder(null);
+            TakeOrders();
             return CommandResult.Ok;
         }
 
@@ -637,7 +639,7 @@ public sealed partial class Colony
         }
 
         Founder.SetOrder(order);
-        Founder.CuttingHalt = null;
+        TakeOrders();
         Founder.Refreshing = null;
         if (order.Kind is not (OrderKind.Gather or OrderKind.Hunt or OrderKind.Capture))
         {

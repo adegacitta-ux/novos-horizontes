@@ -93,6 +93,7 @@ public sealed partial class Colony
             next.LeaderView = null;
             next.Assignment = Assignment.None;
             next.Choice = null;
+            (next.WaitedMinutes, next.IsStaying) = (0, false);
             next.Trade = null;
             next.IsTakingTimeOff = next.WantsToLeave = false;
             next.UnhappyMinutes = 0;

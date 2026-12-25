@@ -163,6 +163,8 @@
     "lastDay": 7, "provisionsDay": 2, "provisionsHour": 9, "provisionsDays": 3, "sparingHungerPercent": 60, "sparingRestPercent": 65,
     "mealPerPerson": 1, "wellFedEffortPercent": 70, "suppliesPerPerson": 4, "storyHour": 19, "grantedWorkPercent": 110
   },
+  // Quem lidera, parado de dia e sem ordem, espera isto e passa a ajudar: 120 minutos são 20 segundos na velocidade normal.
+  "founder": { "helpAfterMinutes": 120 },
   // O material sai do estoque nas mãos: obras pequenas em trips viagens, e as grandes com cargas cheias.
   "hauling": { "trips": 5, "groundPercent": 20 },
   "ledger": { "startDay": 17, "keepDays": 12, "averageDays": 3, "notablePercent": 20 },

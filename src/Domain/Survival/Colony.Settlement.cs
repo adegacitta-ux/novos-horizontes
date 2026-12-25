@@ -224,6 +224,14 @@ public sealed partial class Colony
             return (null, Assignment.None);
         }
 
+        return BestWork(person) is var (goal, work)
+            ? (new WorkChoice(goal, ReasonFor(person, goal), SkillPercent(person, SkillOf(work)) >= TalentPercent), work)
+            : (null, Assignment.None);
+    }
+
+    /// <summary>A meta em que a pessoa é mais útil agora e o jeito de atender a ela; nulo se nada falta ou se já há gente bastante.</summary>
+    private (Goal Goal, Assignment Work)? BestWork(Person person)
+    {
         Goal? chosen = null;
         var work = Assignment.None;
         var best = 0L;
@@ -237,7 +245,7 @@ public sealed partial class Colony
             }
 
             // Quem vive disso não perde o lugar para quem só está ajudando.
-            var others = _people.Count(p => p != person && p.IsAlive && p.Choice?.Goal == goal && (!isOwnTrade || p.Trade?.Goal == goal));
+            var others = isOwnTrade ? _people.Count(p => p != person && p.IsAlive && p.Choice?.Goal == goal && p.Trade?.Goal == goal) : OthersOn(person, goal);
             if (HasEnoughHands(goal, others))
             {
                 continue;
@@ -254,9 +262,7 @@ public sealed partial class Colony
             }
         }
 
-        return chosen is { } result
-            ? (new WorkChoice(result, ReasonFor(person, result), SkillPercent(person, SkillOf(work)) >= TalentPercent), work)
-            : (null, Assignment.None);
+        return chosen is { } result ? (result, work) : null;
     }
 
     /// <summary>Se os que já estão na meta a completam em poucas viagens. Quando falta para o dia, todos ajudam.</summary>
