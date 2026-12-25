@@ -20,6 +20,9 @@ public partial class ColonyView
     private const int MaxFootprints = 500;
     private const double FootprintSeconds = 22;
 
+    /// <summary>Quadros de um passo inteiro nas folhas; vem de tools/art/render_sheets.py.</summary>
+    private const int StepFrames = 12;
+
     private static readonly string[] Hammer = ["hammer_0", "hammer_1", "hammer_2", "hammer_3"];
     private static readonly string[] Axe = ["axe_0", "axe_1", "axe_2", "axe_3"];
     private static readonly string[] Reach = ["reach_0", "reach_1", "reach_2"];
@@ -128,7 +131,7 @@ public partial class ColonyView
 
         if (isMoving)
         {
-            var frame = (int)(_strides.GetValueOrDefault(person.Id).Strides * 8f) % 8;
+            var frame = (int)(_strides.GetValueOrDefault(person.Id).Strides * StepFrames) % StepFrames;
             if (IsPlaying(person))
             {
                 return $"run_{frame}";

@@ -1,18 +1,13 @@
 #!/usr/bin/env python3
-"""Desenha as pessoas em 3D e monta uma folha para cada, assets/sprites/people_N.png.
+"""As posturas (POSES) e as aparências (LOOKS) das pessoas, e a folha do que elas levam nas mãos, assets/sprites/held.png.
 
-Cada pose de POSES sai com e sem roupa de pele, de frente e, menos as sentadas, de costas. Os quadros são aparados e
-arrumados do mesmo jeito em todas as folhas; data/sprites/people.json diz onde está cada um. A ordem de LOOKS é a das
-pessoas no cenário: grupo inicial, náufragos e visitantes. O que elas levam nas mãos (HELD) fica em outra folha, held.png,
-e o jogo encaixa cada coisa no ponto em que a pose a segura.
-Uso: python3 tools/art/render_people.py [pasta dos quadros]. Com a pasta, só refaz os quadros que faltam nela.
-Precisa dos pacotes bpy e pillow.
+A ordem de LOOKS é a das pessoas no cenário: grupo inicial, náufragos e visitantes. tools/art3d/people.py monta os corpos em 3D
+e grava as posturas, e render_sheets.py tira deles as folhas das pessoas; o jogo encaixa cada coisa de HELD no ponto em que a pose
+a segura. O corpo simples daqui só aparece, pequeno, na tela de abertura.
+Uso: python3 tools/art/render_people.py. Precisa dos pacotes bpy e pillow.
 """
 import json
-import os
-import subprocess
 import tempfile
-from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
 
@@ -20,11 +15,8 @@ import render_scenery as scenery
 from blender_kit import *
 from mathutils import Matrix
 
-W, H, AX, AY = 76, 76, 32, 64
-LAYOUT = OUT.parents[1] / "data" / "sprites" / "people.json"
-HELD_LAYOUT = LAYOUT.with_name("held.json")
+HELD_LAYOUT = OUT.parents[1] / "data" / "sprites" / "held.json"
 FRONT, BACK = math.radians(-8), math.radians(98)
-SHEET_WIDTH = 2048
 GAP = 6
 
 # Medidas em relação à altura, com cabeça de um sétimo e meio do corpo. f: frente; s: lado direito; z: altura.
@@ -124,7 +116,7 @@ POSES = {
     "sit": pose(**SIT),
     "sit_listen": pose(**SIT | dict(look=.55, lean=.05)),
     "sit_talk_0": pose(**SIT | dict(hands=((.3, .15, .5), (.27, -.1, .31)), look=-.3)),
-    "sit_talk_1": pose(**SIT | dict(hands=((.27, .2, .58), (.27, -.17, .5)), look=.2, lean=.13)),
+    "sit_talk_1": pose(**SIT | dict(hands=((.22, .16, .5), (.27, -.1, .31)), look=.2, lean=.08)),
     "sit_laugh": pose(**SIT | dict(hands=((.2, .1, .34), (.2, -.1, .33)), lean=-.02, nod=-.3)),
     "sit_tired": pose(**SIT | dict(hands=((.31, .06, .29), (.31, -.06, .28)), lean=.24, nod=.4)),
     "sit_wipe": pose(**SIT | dict(hands=((.17, .02, .53), (.27, -.1, .31)), lean=.12, nod=.15)),
@@ -133,6 +125,8 @@ POSES = {
     "sit_eat_0": pose(**SIT | dict(tool="food", aim=(0, 0, 1), hands=((.27, .06, .38), (.25, -.07, .34)), nod=.25)),
     "sit_eat_1": pose(**SIT | dict(tool="food", aim=(0, 0, 1), hands=((.21, .03, .52), (.25, -.07, .34)), nod=.1)),
     "sit_sleep": pose(**SIT | dict(hands=((.3, .03, .3), (.3, -.05, .31)), lean=.2, nod=.65, look=.2)),
+    # Só das crianças: no alto do pulo, com os braços para cima.
+    "jump": pose(hands=((.06, .2, 1.0), (.04, -.2, 1.02)), feet=((.05, .07, .13), (-.12, -.07, .17)), nod=-.15),
 }
 
 LOOKS = [
@@ -296,15 +290,6 @@ def turn_all(angle):
             thing.matrix_world = move @ thing.matrix_world
 
 
-def frames():
-    """Nome de cada quadro, a pose, se tem roupa de pele e se é visto de costas."""
-    for coat in (False, True):
-        for back in (False, True):
-            for name, p in POSES.items():
-                if not (back and p.get("sit")):
-                    yield f"{'coat_' if coat else ''}{'back_' if back else ''}{name}", p, coat, back
-
-
 def held(build, scale=1.0, lift=0.0):
     """Coisa montada com a base no chão, encolhida e descida para a mão ficar na origem."""
     build()
@@ -346,39 +331,6 @@ HELD = {
 HELD_SIZE = (84, 84, 42, 48)
 
 
-def project(point, back):
-    """Ponto da figura, antes de virada, em pixels do jogo a partir do chão."""
-    view = Vector((1, -1, 0)).normalized() * math.cos(math.radians(30)) + Vector((0, 0, .5))
-    right = Vector((1, 1, 0)).normalized()
-    p = Matrix.Rotation(BACK if back else FRONT, 3, "Z") @ Vector((point[0], -point[1], point[2]))
-    return p.dot(right) * PIXELS, -p.dot(view.cross(right)) * PIXELS
-
-
-def grip(p):
-    """Onde a pose segura a carga; nulo se ela não leva nada."""
-    right, left = (Vector(h) for h in p["hands"])
-    if p["load"] == "arms":
-        return (right + left) / 2 + Vector((.045, 0, 0))
-    if p["load"] == "shoulder":
-        # Apoiada no ombro, que acompanha a inclinação e o balanço do corpo.
-        return Vector((p["lean"] * .45, .125, .885 - p["crouch"]))
-    return right if p["load"] else None
-
-
-def draw(number, folder):
-    for name, p, coat, back in frames():
-        shot = Path(folder) / f"{number}_{name}.png"
-        if shot.exists():
-            continue
-        reset(24)
-        bpy.context.scene.render.threads_mode = "FIXED"
-        bpy.context.scene.render.threads = 1
-        body(LOOKS[number], p, coat)
-        # De frente, olha para a direita e para baixo da tela; de costas, para a direita e para cima.
-        turn_all(BACK if back else FRONT)
-        render(shot, W, H, AX, AY)
-
-
 def draw_held(folder):
     """Folha do que se leva nas mãos, na mesma vista das pessoas; a origem de cada quadro é a mão."""
     shots = {}
@@ -403,43 +355,17 @@ def draw_held(folder):
     HELD_LAYOUT.write_text("{\n" + ",\n".join(f"  {json.dumps(n)}: {json.dumps(v)}" for n, v in layout.items()) + "\n}\n")
 
 
-def pack(folder):
-    """Apara cada quadro pela maior figura e arruma todos em prateleiras, dos mais altos aos mais baixos."""
-    names = [name for name, *_ in frames()]
-    crops = {}
-    for name in names:
-        boxes = [Image.open(folder / f"{n}_{name}.png").getchannel("A").point(lambda a: 255 * (a > 5)).getbbox() for n in range(len(LOOKS))]
-        crops[name] = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
-    layout, x, y, shelf = {}, GAP, GAP, 0
-    for name in sorted(names, key=lambda n: crops[n][1] - crops[n][3]):
-        left, top, right, bottom = crops[name]
-        if x + right - left + GAP > SHEET_WIDTH:
-            x, y, shelf = GAP, y + shelf + GAP, 0
-        # Lugar na folha, tamanho e o ponto do chão dentro do quadro, em pontos da imagem.
-        layout[name] = [x, y, right - left, bottom - top, AX * SCALE - left, AY * SCALE - top]
-        x, shelf = x + right - left + GAP, max(shelf, bottom - top)
-    for name, p, _, back in frames():
-        # Quem leva algo tem também o ponto em que segura, a partir do chão.
-        if (point := grip(p)) is not None:
-            layout[name] += [round(v * SCALE, 1) for v in project(point, back)]
-    for number in range(len(LOOKS)):
-        sheet = Image.new("RGBA", (SHEET_WIDTH, y + shelf + GAP))
-        for name in names:
-            sheet.paste(Image.open(folder / f"{number}_{name}.png").crop(crops[name]), tuple(layout[name][:2]))
-        sheet.save(OUT / f"people_{number}.png")
-    LAYOUT.parent.mkdir(exist_ok=True)
-    LAYOUT.write_text("{\n" + ",\n".join(f"  {json.dumps(n)}: {json.dumps(layout[n])}" for n in names) + "\n}\n")
+def write_looks():
+    """As cores de pele e de cabelo, que o jogo usa para o filho puxar aos pais; as aparências grisalhas são só de adultos e idosos."""
+    def is_gray(look):
+        r, g, b = (int(look["hair"][i:i + 2], 16) / 255 for i in (1, 3, 5))
+        return max(r, g, b) - min(r, g, b) < .06 and r > .45
+
+    colors = [dict(skin=look["skin"], hair=look["hair"], isGray=is_gray(look)) for look in LOOKS]
+    HELD_LAYOUT.with_name("looks.json").write_text("[\n" + ",\n".join(f"  {json.dumps(look)}" for look in colors) + "\n]\n")
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["--draw"]:
-        draw(int(sys.argv[2]), sys.argv[3])
-        sys.exit()
+    write_looks()
     with tempfile.TemporaryDirectory() as temporary:
-        folder = Path(sys.argv[1] if len(sys.argv) > 1 else temporary)
-        folder.mkdir(parents=True, exist_ok=True)
-        # Um programa para cada pessoa, porque o Blender não divide bem quadros tão pequenos.
-        with ThreadPoolExecutor(os.cpu_count()) as pool:
-            list(pool.map(lambda n: subprocess.run([sys.executable, __file__, "--draw", str(n), str(folder)], check=True, stdout=subprocess.DEVNULL), range(len(LOOKS))))
-        pack(folder)
-        draw_held(folder)
+        draw_held(Path(temporary))

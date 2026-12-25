@@ -17,7 +17,7 @@ public sealed class Building
 
     public BuildingKind Kind { get; }
 
-    public GridPosition Position { get; }
+    public GridPosition Position { get; internal set; }
 
     /// <summary>Dono da barraca; nulo para o que é do grupo.</summary>
     public int? OwnerId { get; internal set; }

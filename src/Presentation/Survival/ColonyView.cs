@@ -12,7 +12,7 @@ namespace NovosHorizontes.Presentation.Survival;
 /// <summary>Desenha rochas, fontes, construções e pessoas em um único Node. Não altera o domínio.</summary>
 public partial class ColonyView : Node2D
 {
-    /// <summary>Folhas de pessoas, people_N.png, e variações da barraca.</summary>
+    /// <summary>Folhas de pessoas, people_N.webp, e variações da barraca.</summary>
     private const int PersonLooks = 14;
 
     /// <summary>Quem desembarcou primeiro recebe sempre o primeiro número.</summary>
@@ -420,6 +420,7 @@ public partial class ColonyView : Node2D
             draw();
         }
 
+        ShowFounderThrough();
         if (Arrival is null && _colony.IsFireLit)
         {
             DrawSmoke(_toWorld(_colony.Camp));
@@ -453,6 +454,10 @@ public partial class ColonyView : Node2D
             else
             {
                 DrawSprite(SpriteFor(ghost.Kind, _colony.Founder.Id), _toWorld(ghost.Cell), 1f, tint);
+                foreach (var side in ghost.Kind == BuildingKind.Benches ? Colony.BenchSides : [])
+                {
+                    DrawSprite(side.X == 0 ? "bench_a" : "bench_b", _toWorld(new GridPosition(ghost.Cell.X + side.X, ghost.Cell.Y + side.Y)), 1f, tint);
+                }
             }
         }
     }
@@ -732,15 +737,10 @@ public partial class ColonyView : Node2D
     /// <summary>Um banco em cada lado da mesa, onde o chão está livre.</summary>
     private void AddBenches(GridPosition table, List<(float Depth, Action Draw)> items)
     {
-        foreach (var (dx, dy) in new[] { (0, -1), (1, 0), (0, 1), (-1, 0) })
+        foreach (var side in Colony.BenchSides.Where(s => _colony!.HasBench(table, s)))
         {
-            var cell = new GridPosition(table.X + dx, table.Y + dy);
-            if (Pathfinder.IsWalkable(_colony!.Map, cell) && _colony.BuildingAt(cell) is null && _colony.NodeAt(cell) is null
-                && cell != _colony.Camp)
-            {
-                var at = _toWorld(cell);
-                items.Add((at.Y - 14f, () => DrawSprite(dx == 0 ? "bench_a" : "bench_b", at)));
-            }
+            var at = _toWorld(new GridPosition(table.X + side.X, table.Y + side.Y));
+            items.Add((at.Y - 14f, () => DrawSprite(side.X == 0 ? "bench_a" : "bench_b", at)));
         }
     }
 
@@ -768,9 +768,10 @@ public partial class ColonyView : Node2D
     }
 
     private bool IsOnBench(Person person) =>
-        IsSitting(person) && _colony!.LeisurePosition != _colony.Camp && person.Position.DistanceTo(_colony.LeisurePosition) == 1;
+        IsSitting(person) && _colony!.IsBenchSeat(person.Position);
 
-    private bool IsSitting(Person person) => Arrival is null && !person.IsFounder && _colony!.IsAtLeisure(person);
+    /// <summary>Quem lidera só se senta nos bancos: parado em outro lugar, espera de pé.</summary>
+    private bool IsSitting(Person person) => Arrival is null && (person.IsFounder ? _colony!.IsFounderOnBench : _colony!.IsAtLeisure(person));
 
     /// <summary>Senta para descansar, para comer, na roda e, sem barraca, para dormir.</summary>
     private bool IsSeated(Person person) =>
@@ -1125,7 +1126,7 @@ public partial class ColonyView : Node2D
         var isAtShore = IsAtShore(work);
         var isStill = !figure.IsMoving;
         var isBack = !isSitting && facing.Y < -0.1f && (work is null || isAtShore || facing.Y < -16f);
-        if (person.IsFounder && Arrival is null)
+        if (person.IsFounder && Arrival is null && _seeThrough is null)
         {
             DrawSetTransform(at, 0f, new Vector2(1f, 0.5f));
             DrawArc(Vector2.Zero, 13f, 0, Mathf.Tau, 32, new Color(0.85f, 0.74f, 0.45f, 0.7f), 1.3f, true);
@@ -1146,7 +1147,7 @@ public partial class ColonyView : Node2D
         // Quem está parado respira.
         var side = looksLeft ? -1f : 1f;
         var breath = isStill ? 1f + (0.018f * Mathf.Sin((float)(_clock * 2.2) + person.Id)) : 1f;
-        var tint = new Color(1, 1, 1, OpacityOf(person));
+        var tint = new Color(1, 1, 1, OpacityOf(person) * (_seeThrough ?? 1f));
         var sheet = Sprites.Get($"{group}_{LookOf(person)}").Texture;
         var held = figure.Held;
         DrawBeside(person, at, side, isBack, work is not null, held, frame.Grip * scale);
@@ -1159,7 +1160,11 @@ public partial class ColonyView : Node2D
             DrawHeld(held, frame.Grip, isBack, at, side, scale, tint);
         }
 
-        _casters.Add((sheet, new Rect2(frame.At.Position * scale, frame.At.Size * scale), frame.Region, at, side));
+        if (_seeThrough is null)
+        {
+            _casters.Add((sheet, new Rect2(frame.At.Position * scale, frame.At.Size * scale), frame.Region, at, side));
+        }
+
         DrawTextureRectRegion(sheet, frame.At, frame.Region, tint);
         if (held is not null && !isHidden)
         {

@@ -72,19 +72,37 @@ func _run() -> void:
 	var under_cursor := world.get_global_mouse_position()
 	var zoom_before := camera.zoom.x
 	await _press(_wheel(MOUSE_BUTTON_WHEEL_UP))
+	await _frames(60)
 	_check(camera.zoom.x > zoom_before, "a roda do mouse aproxima")
 	_check(world.get_global_mouse_position().distance_to(under_cursor) < 0.1,
 			"o zoom mantém o ponto sob o cursor")
 	for i in 40:
 		await _press(_wheel(MOUSE_BUTTON_WHEEL_DOWN))
+	await _frames(90)
 	_check(is_equal_approx(camera.zoom.x, camera.MinZoom), "o zoom respeita o mínimo")
 
+	await _check_edge(camera)
 	await _check_menu(main, clock)
 	await _check_sound(main)
 	await _check_detail(main, camera)
 
 	print("Falhas: %d" % _failures)
 	quit(1 if _failures > 0 else 0)
+
+
+## O mouse na borda da tela leva a câmera para aquele lado, também em pausa; longe da borda, ela fica.
+func _check_edge(camera: Camera2D) -> void:
+	var size := root.get_visible_rect().size
+	for side: Array in [[Vector2(1, size.y / 2), Vector2.LEFT], [Vector2(size.x - 1, size.y / 2), Vector2.RIGHT],
+			[Vector2(size.x / 2, 1), Vector2.UP], [Vector2(size.x / 2, size.y - 1), Vector2.DOWN]]:
+		await _move_mouse(size / 2)
+		var before := camera.position
+		await _frames(10)
+		_check(camera.position.is_equal_approx(before), "longe da borda, a câmera fica parada")
+		await _move_mouse(side[0])
+		await _frames(20)
+		_check((camera.position - before).normalized().dot(side[1]) > 0.9, "a borda da tela leva a câmera para %s" % side[1])
+	await _move_mouse(size / 2)
 
 
 func _check_menu(main: Node, clock: Label) -> void:

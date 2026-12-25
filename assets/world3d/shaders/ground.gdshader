@@ -45,10 +45,10 @@ void fragment() {
 	float medium = texture(noise, at / 17.0).g;
 	float broad = texture(noise, at / 90.0).r;
 
-	vec3 bare = spread(sand, at, 3.6) * mix(0.72, 0.92, medium);
+	vec3 bare = spread(sand, at, 3.6) * vec3(0.80, 0.75, 0.66) * mix(0.72, 0.92, medium);
 	vec3 earth = spread(dirt, at, 2.8);
-	vec3 green = spread(grass, at, 3.4) * mix(vec3(0.60, 0.68, 0.58), vec3(0.98, 0.96, 0.84), smoothstep(0.25, 0.75, broad * 0.5 + medium * 0.5));
-	green = mix(green, green * vec3(1.18, 0.93, 0.66), autumn * 0.8);
+	vec3 green = spread(grass, at, 3.4) * mix(vec3(0.42, 0.51, 0.43), vec3(0.68, 0.72, 0.62), smoothstep(0.25, 0.75, broad * 0.5 + medium * 0.5));
+	green = mix(green, green * vec3(1.12, 0.84, 0.64), autumn * 0.8);
 	green = mix(green, earth * vec3(0.76, 0.66, 0.46), smoothstep(0.56, 0.78, medium * 0.65 + fine * 0.35) * 0.7);
 	green = mix(green, spread(litter, at, 2.6) * mix(vec3(0.95, 0.92, 0.75), vec3(1.1, 0.92, 0.7), autumn), smoothstep(0.2, 0.7, land.a + (fine - 0.5) * 0.5) * 0.75);
 
@@ -60,7 +60,7 @@ void fragment() {
 	// Pedra onde é íngreme e no alto das rochas.
 	float stony = clamp(smoothstep(0.55, 0.95, land.b + (fine - 0.5) * 0.5) + smoothstep(0.86, 0.72, up + (medium - 0.5) * 0.1), 0.0, 1.0);
 	vec2 wall = mix(at, vec2(at.x + at.y, place.y * 1.6), smoothstep(0.75, 0.5, up));
-	vec3 stone = texture(rock, wall / 3.2).rgb * mix(0.62, 0.95, medium);
+	vec3 stone = texture(rock, wall / 3.2).rgb * mix(0.50, 0.78, medium);
 	stone = mix(stone, green * 0.8, smoothstep(0.86, 0.97, up) * smoothstep(0.45, 0.7, fine) * 0.7);
 	color = mix(color, stone, stony);
 	n = mix(n, texture(rock_n, wall / 3.2).rgb, stony);
@@ -70,12 +70,12 @@ void fragment() {
 	float walked = smoothstep(0.18, 0.62, path.r + (fine - 0.5) * 0.35);
 	color = mix(color, earth * vec3(0.92, 0.88, 0.80) * mix(0.62, 0.86, smoothstep(0.4, 1.0, path.r)), walked * 0.92);
 	float paved = smoothstep(0.35, 0.55, path.g + (fine - 0.5) * 0.2);
-	color = mix(color, texture(rock, at / 1.5).rgb * 0.95, paved);
+	color = mix(color, texture(rock, at / 1.5).rgb * vec3(0.66, 0.62, 0.56) * mix(0.85, 1.1, fine), paved);
 	n = mix(n, texture(rock_n, at / 1.5).rgb, paved);
 
 	// Areia molhada junto do mar.
 	float damp = smoothstep(0.42, 0.05, place.y + (medium - 0.5) * 0.25);
-	color *= mix(1.0, 0.52, damp) * mix(1.0, 0.74, wet);
+	color *= mix(1.0, mix(0.52, 0.76, grassy), damp) * mix(1.0, 0.74, wet);
 	rough = mix(rough, 0.42, damp);
 	rough = mix(rough, 0.6, wet);
 	color = mix(color, vec3(0.10, 0.17, 0.16), smoothstep(-0.05, -1.4, place.y));

@@ -33,7 +33,7 @@ public static partial class Texts
         "Clique esquerdo: ir, coletar, construir, entrar na barraca\n" +
         "Clique direito: largar a construção escolhida\n" +
         "Roda do mouse: aproximar e afastar\n" +
-        "Botão do meio: arrastar a câmera\n" +
+        "Mouse na borda da tela, ou botão do meio arrastado: andar com a câmera\n" +
         "No mundo em 3D: Q, E ou o botão direito arrastado giram a câmera\n" +
         "Espaço: pausar. Teclas 1, 2 e 3: velocidade\n" +
         "F5: salvar. F9: carregar\n" +
@@ -1073,6 +1073,13 @@ public static partial class Texts
         ObjectiveKind.WarmUp => (
             "Aqueça o fundador",
             "O frio pegou. Clique na sua barraca para ele entrar e se aquecer."),
+        ObjectiveKind.SetPriorities => (
+            "Diga o que vem primeiro",
+            "Agora cada morador escolhe o próprio trabalho. No botão Prioridades, embaixo, aumente o que você quer adiantar: " +
+            "comida para o próximo inverno, madeira para obras ou pedra para ferramentas."),
+        ObjectiveKind.ReachMilestone => (
+            $"Próxima conquista: {Name(objective.Milestone!.Value)}" + (objective.Target > 0 ? $" ({objective.Progress} de {objective.Target})" : ""),
+            HowTo(objective.Milestone.Value)),
         ObjectiveKind.StoreFoodForWinter => (
             $"Guarde comida para o inverno: {objective.Progress} de {objective.Target}",
             "No inverno nenhuma fruta cresce. Escolha a tarefa Comida para mais de uma pessoa enquanto é outono. " +
@@ -1186,9 +1193,10 @@ public static partial class Texts
         CommandResult.GameOver => "A partida terminou.",
         CommandResult.NotAvailableYet => "Ainda não disponível.",
         CommandResult.InvalidPlace => "Não dá para construir aqui.",
-        CommandResult.NeedsRoom => "Os bancos precisam de chão livre nos quatro lados.",
+        CommandResult.NeedsRoom => "A roda de conversa precisa de chão livre em toda a volta, sem encostar no armazém nem nas pilhas dele.",
         CommandResult.NeedsCounter => "O balcão da banca precisa de chão livre na frente, longe das pilhas do armazém.",
         CommandResult.NeedsYard => "A oficina precisa de chão livre na frente e do lado, onde o serviço é feito.",
+        CommandResult.NoSeat => "Os bancos da roda estão todos ocupados.",
         CommandResult.NeedsMarket => "Antes é preciso ter a banca, onde o negócio vende.",
         CommandResult.NeedsGate => "Precisa de chão livre diante da porteira.",
         CommandResult.NeedsPen => "Precisa de um cercado pronto com lugar.",
@@ -1197,6 +1205,7 @@ public static partial class Texts
         CommandResult.NotEnoughWood => "Falta madeira no estoque.",
         CommandResult.NotEnoughStone => "Falta pedra no estoque.",
         CommandResult.NeedsWorkbench => "Precisa da bancada.",
+        CommandResult.EndangersSpecies => "Restam poucos desta espécie.",
         CommandResult.NeedsWeapon => "Precisa de uma lança livre. A faca só serve para coelhos.",
         CommandResult.NotEnoughFood => "Falta comida no estoque.",
         CommandResult.NotEnoughHide => "Falta pele no estoque.",
@@ -1222,6 +1231,30 @@ public static partial class Texts
         _ => result.ToString(),
     };
 
+    /// <summary>O que se perde ao caçar ou pegar um dos últimos de uma espécie.</summary>
+    public static string LastOfSpecies(Colony colony, AnimalKind kind, bool isHunt)
+    {
+        var name = Name(kind).ToLowerInvariant();
+        var plural = kind == AnimalKind.Boar ? "javalis" : "coelhos";
+        var loss = isHunt ? $"não haverá mais carne nem pele de {name} na ilha" : $"não haverá mais {plural} soltos na ilha";
+        return colony.WildCountOf(kind) <= 1
+            ? $"ESTE É O ÚLTIMO {name.ToUpperInvariant()} DA ILHA\n\nSem ele, a espécie acaba aqui, e {loss}. Isso não se desfaz."
+            : $"RESTAM SÓ DOIS {plural.ToUpperInvariant()}\n\nSem um casal não nascem filhotes. Se você tirar um deles, a espécie acaba com o outro, e {loss}. "
+                + "Deixando os dois em paz, eles voltam a se multiplicar.";
+    }
+
+    /// <summary>Como chegar a cada conquista do assentamento.</summary>
+    private static string HowTo(MilestoneKind milestone) => milestone switch
+    {
+        MilestoneKind.Trusted => "A confiança sobe quando ninguém passa falta, quando você cumpre o que promete e nas festas. Abra um morador para ver o que ele pensa.",
+        MilestoneKind.Herds => "Com o galinheiro e o chiqueiro prontos, clique em uma galinha ou em um javali solto para pegar. Um casal de cada já basta.",
+        MilestoneKind.SafeNights => "Construa tochas em volta das casas e dos cercados. À noite, elas mantêm os lobos longe.",
+        MilestoneKind.FirstCouple => "Quem convive com calma vira amigo e, com o tempo, casal. Bancos em volta da fogueira e tempo livre ajudam.",
+        MilestoneKind.FullHouse => "Chegam barcos com visitantes, e eles ficam onde há comida, água, lugar e gente satisfeita. Mantenha o estoque cheio e o grupo calmo.",
+        MilestoneKind.WordKept => "Um morador vai pedir algo ao grupo. Prometa só o que dá para cumprir e cumpra no prazo.",
+        _ => "Siga cuidando do grupo.",
+    };
+
     public static string DescribeCell(Colony colony, GridPosition cell)
     {
         if (colony.AnimalAt(cell) is { } animal)
@@ -1233,7 +1266,7 @@ public static partial class Texts
 
             return colony.IsPlentiful(animal.Kind) || animal.Kind == AnimalKind.Wolf
                 ? Name(animal.Kind)
-                : $"{Name(animal.Kind)}: um dos últimos da ilha";
+                : colony.WildCountOf(animal.Kind) == 1 ? $"{Name(animal.Kind)}: o último da ilha" : $"{Name(animal.Kind)}: um dos dois últimos da ilha";
         }
 
         if (cell == colony.Camp)
@@ -1310,7 +1343,7 @@ public static partial class Texts
     {
         if (person.IsFounder)
         {
-            return "Aguardando você";
+            return colony.IsFounderOnBench ? "Descansando no banco" : "Aguardando você";
         }
 
         if (colony.IsNight)

@@ -106,6 +106,8 @@ Crises precisam de causa reproduzível. Cada marco testa um cenário de pressão
 - Agregação estatística para grupos pouco relevantes no momento.
 Preservar resultados importantes ao alternar níveis de detalhe.
 
+O plano de medição, agenda e níveis de detalhe está em [PERFORMANCE](PERFORMANCE.md).
+
 ## Mapa
 Grid/chunks configuráveis; dados de terreno separados da representação; construções e redes por coordenadas/IDs; carregamento seletivo. Avaliar TileMapLayer, desenho em lote e instancing conforme benchmark.
 
@@ -141,17 +143,18 @@ novos-horizontes/
 ## Mundo em 3D
 Fica em `src/Presentation/World3D` e só é montado quando o jogador o liga.
 
+Os mesmos modelos de pessoas são a fonte das folhas do 2D: `tools/art/render_sheets.py` os fotografa em cada postura (`Figure3D.Sheets.cs`) e monta as folhas `assets/sprites/{people,elder,kid,child}_N.webp`, todas com as mesmas posturas.
+
 - `Stage3D` junta as partes e é o que `Main` conhece; `OrbitCamera` gira em volta de quem se acompanha.
 - `Ground3D` cria o relevo a partir do mapa e converte entre o plano do 2D, em pixels, e o espaço, em metros (célula de 1,75 m).
 - Em `worn.gdshader`, a aspereza abaixo de 0,06 marca a peça que fica debaixo de um telhado e não recebe neve; `things.py` a grava em peças com `sheltered`.
 - `Island3D` desenha chão, mar e capim; `Sky3D`, sol, lua e névoa; `Rain3D`, chuva e neve em volta do que a câmera olha; `Gulls3D`, as gaivotas.
 - `Colony3D` escolhe a forma de cada coisa da partida; `Figure3D` e `PoseBook` movem as pessoas; `Signs3D` desenha barras e avisos.
-- `ColonyView.Figures.cs` entrega lugar, direção, postura e objeto de cada pessoa aos dois mundos. Um gesto novo entra em `tools/art/render_people.py` e vale para ambos.
+- `ColonyView.Figures.cs` entrega lugar, direção, postura e objeto de cada pessoa aos dois mundos. Um gesto novo entra em `tools/art/render_people.py` e passa por `tools/art3d/people.py` e `tools/art/render_sheets.py`.
 - Modelos e texturas: `python3 tools/art3d/{textures,plants,things,people}.py`; os dois últimos pedem `bpy` e `imagequant`. `people.py` pede também a pasta do pacote `anny` 0.6.2 do PyPI, extraída, na variável `HUMAN_BASE`; dela `human_base.py` lê só a malha humana do MakeHuman, de licença CC0.
 - Corpos: cada `person_N.glb` tem uma malha para o rosto (formas de idoso e de criança) e outra para a roupa (forma recolhida, para caber sob o casaco). O casaco de pele é um modelo à parte, com uma forma para quem se senta.
 - No 3D leve, os modelos trocam mais cedo pela versão com menos triângulos e cai menos chuva (`Stage3D.SetQuality`).
 
-Falta para o 3D substituir o 2D: medir em um PC com placa de vídeo e o retorno do Ronan.
 
 ## Decisões pendentes
 Desempenho no PC de referência; formato dos dados de recursos e construções.

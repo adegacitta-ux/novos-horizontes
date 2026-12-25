@@ -59,6 +59,8 @@ public partial class MenuScreen : ColorRect
 
     public event Action<bool>? FullscreenChosen;
 
+    public event Action<bool>? EdgePanChosen;
+
     public event Action<int>? TextSizeChosen;
 
     public event Action<int>? WorldChosen;
@@ -345,6 +347,18 @@ public partial class MenuScreen : ColorRect
                 RefreshOptions();
             };
             _page.AddChild(fullscreen);
+
+            var edge = GameHud.CreateButton(display.HasEdgePan ? "Câmera anda na borda da tela: sim" : "Câmera anda na borda da tela: não", toggle: true);
+            edge.Name = "EdgePan";
+            edge.SetPressedNoSignal(display.HasEdgePan);
+            edge.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+            edge.CustomMinimumSize = new Vector2(ButtonWidth, 30);
+            edge.Pressed += () =>
+            {
+                EdgePanChosen?.Invoke(!display.HasEdgePan);
+                RefreshOptions();
+            };
+            _page.AddChild(edge);
 
             AddText("Tamanho do texto e dos painéis");
             var sizes = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };

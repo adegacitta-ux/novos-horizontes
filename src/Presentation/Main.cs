@@ -62,6 +62,7 @@ public partial class Main : Node
 
     /// <summary>Se há partida em andamento; no menu inicial, a ilha é só o fundo.</summary>
     private bool _isPlaying;
+    private readonly EdgePan _edge = new() { Name = "EdgePan" };
     private bool _isWorldVisible;
 
     /// <summary>Espaço em que o jogador salvou ou de onde carregou esta partida.</summary>
@@ -106,6 +107,7 @@ public partial class Main : Node
         _world.Render(_data.Map);
         _world.HoveredCellChanged += _ => RefreshCell();
         _camera.Frame(_world.Bounds);
+        AddChild(_edge);
         GD.Print($"Mapa carregado: {_data.Map.Width}x{_data.Map.Height}");
 
         _hud.SpeedChosen += SetSpeed;
@@ -170,6 +172,7 @@ public partial class Main : Node
         _view.Refresh((float)_pendingMinutes, _speed == 0 ? 0 : delta);
         _speech.Refresh(_speed == 0 ? 0 : delta);
         _world.ShowTrails(_colony);
+        PanAtEdge(delta);
         Follow(_view.PositionOf(_colony.Founder), delta);
         var night = NightAt(_colony.Time);
         _weather.Refresh(_colony, _world, _speed == 0 ? 0 : delta);
@@ -227,6 +230,11 @@ public partial class Main : Node
             {
                 OpenMenu(_hud.Menu.OpenPause);
             }
+            else if (@event.IsActionPressed("time_pause") || @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Enter or Key.KpEnter })
+            {
+                _hud.ContinueDialog();
+                GetViewport().SetInputAsHandled();
+            }
 
             return;
         }
@@ -255,8 +263,8 @@ public partial class Main : Node
         }
         else if (@event.IsActionPressed("tool_cancel"))
         {
-            // Esc larga a construção escolhida; sem nenhuma, abre o menu.
-            if (_placing is null && !_demolishing)
+            // Esc larga a construção escolhida; sem nenhuma, fecha o painel da roda; sem ele, abre o menu.
+            if (_placing is null && !_demolishing && !_hud.CloseCircle())
             {
                 OpenMenu(_hud.Menu.OpenPause);
             }
@@ -315,6 +323,7 @@ public partial class Main : Node
         menu.TitleChosen += () => LeaveGame(ShowTitle, "Voltar ao menu inicial");
         menu.QuitChosen += Quit;
         menu.FullscreenChosen += _display.SetFullscreen;
+        menu.EdgePanChosen += _display.SetEdgePan;
         menu.TextSizeChosen += size =>
         {
             _display.SetTextSize(size);
@@ -375,6 +384,25 @@ public partial class Main : Node
         }
 
         _camera.SetProcessUnhandledInput(!Is3D);
+    }
+
+    /// <summary>Com o mouse encostado na borda da tela, a câmera passeia, também em pausa.</summary>
+    private void PanAtEdge(double delta)
+    {
+        var way = _isPlaying && !_hud.Menu.Visible && _display.HasEdgePan ? _edge.Read(delta) : Vector2.Zero;
+        if (way == Vector2.Zero)
+        {
+            return;
+        }
+
+        if (Is3D)
+        {
+            _stage!.Camera.Pan(way);
+        }
+        else
+        {
+            _camera.Pan(way);
+        }
     }
 
     /// <summary>Acompanha um lugar. A câmera do 2D vai junto com a do 3D, porque é dela que se ouve.</summary>
@@ -532,6 +560,12 @@ public partial class Main : Node
                 break;
             }
 
+            // Antes dos avisos, para a manhã de uma novidade também ficar salva.
+            if (_colony.Time is { Minute: 0 } && _colony.Time.Hour == _colony.Rules.NightEndHour)
+            {
+                AutoSave();
+            }
+
             if (PresentFamily(lastEvent) || PresentTrades(lastEvent) || PresentLedger(lastEvent) || PresentMarket(lastEvent) || PresentBusinesses(lastEvent))
             {
                 break;
@@ -571,11 +605,6 @@ public partial class Main : Node
             {
                 PresentVisit();
                 break;
-            }
-
-            if (_colony.Time is { Minute: 0 } && _colony.Time.Hour == _colony.Rules.NightEndHour)
-            {
-                AutoSave();
             }
         }
 
@@ -865,6 +894,8 @@ public partial class Main : Node
 
     private void Click(GridPosition cell)
     {
+        // Um clique no mapa fecha o painel da roda; no chão livre, só fecha, e o clique seguinte é que manda andar.
+        var wasCircleOpen = _hud.CloseCircle();
         if (_placing is { } kind)
         {
             var result = _colony.Place(kind, cell);
@@ -886,11 +917,17 @@ public partial class Main : Node
         }
         else if (_colony.AnimalAt(cell) is { Kind: not AnimalKind.Wolf } animal)
         {
-            Report(_colony.PenFor(animal.Kind) is null ? _colony.HuntWithFounder(animal.Id) : _colony.CaptureWithFounder(animal.Id));
+            CatchWithFounder(animal, isSure: false);
         }
         else if (_colony.CraftJobs.Count > 0 && cell == _colony.CraftPosition && _colony.Founder.Cargo is null)
         {
             Report(_colony.CraftWithFounder());
+        }
+        else if (_colony.IsCircleAt(cell))
+        {
+            // O mesmo clique senta o fundador e explica a roda.
+            Report(_colony.MoveFounder(cell));
+            _hud.OpenCircle();
         }
         else if (_colony.BuildingAt(cell) is { } building)
         {
@@ -900,12 +937,45 @@ public partial class Main : Node
         {
             Report(_colony.GatherWithFounder(node.Id));
         }
-        else
+        else if (!wasCircleOpen || cell == _colony.Camp)
         {
             Report(cell == _colony.Camp && _colony.Founder.Cargo is not null
                 ? _colony.DepositWithFounder()
                 : _colony.MoveFounder(cell));
         }
+    }
+
+    /// <summary>Caça ou pega um bicho. Quando restam poucos da espécie, para o tempo e pergunta antes.</summary>
+    private void CatchWithFounder(Animal animal, bool isSure)
+    {
+        var isHunt = _colony.PenFor(animal.Kind) is null;
+        var result = isHunt ? _colony.HuntWithFounder(animal.Id, isSure) : _colony.CaptureWithFounder(animal.Id, isSure);
+        if (result != CommandResult.EndangersSpecies)
+        {
+            Report(result);
+            return;
+        }
+
+        var wasPaused = _speed == 0;
+        var speed = _speed;
+        SetSpeed(0);
+        void Resume()
+        {
+            if (!wasPaused)
+            {
+                SetSpeed(speed);
+            }
+        }
+
+        _hud.ShowDialog(
+            Texts.LastOfSpecies(_colony, animal.Kind, isHunt),
+            (isHunt ? "Caçar mesmo assim" : "Pegar mesmo assim", () =>
+            {
+                CatchWithFounder(animal, isSure: true);
+                Resume();
+            }
+        ),
+            ("Deixar viver", Resume));
     }
 
     private void SelectTool(BuildingKind? placing, bool demolish)

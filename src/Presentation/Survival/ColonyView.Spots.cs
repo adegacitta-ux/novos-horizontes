@@ -72,14 +72,17 @@ public partial class ColonyView
         if (Arrival is not null || !person.IsAlive || person.StepTarget is not null || IsInside(person) || IsOnBench(person))
         {
             _standingSpots.Remove(person.Id);
-            return wanted - center;
+            var isEntering = person.StepTarget is null || _colony!.BuildingAt(person.Position) is not null || _colony.BuildingAt(person.StepTarget.Value) is not null;
+
+            // De passagem, a faixa de sempre não pode levar para dentro de uma parede.
+            return !isEntering && Arrival is null && IsInWall(PositionOf(person) + wanted - center) ? Vector2.Zero : wanted - center;
         }
 
         // Quem já se ajeitou não troca de lugar quando outro chega.
         if (!_standingSpots.TryGetValue(person.Id, out var spot) || !spot.Wanted.IsEqualApprox(wanted))
         {
             _standingSpots.Remove(person.Id);
-            spot = (wanted, IsFree(wanted) ? wanted : OthersFor(person, wanted).Where(IsFree).Append(wanted).First());
+            spot = (wanted, IsFree(wanted) ? wanted : OthersFor(person, wanted).Where(IsFree).Concat(Around(wanted).Where(CanStandAt)).Append(wanted).First());
             _standingSpots[person.Id] = spot;
         }
 
@@ -164,6 +167,11 @@ public partial class ColonyView
 
     private bool IsFree(Vector2 at)
     {
+        if (IsInWall(at))
+        {
+            return false;
+        }
+
         var fire = at - _toWorld(_colony!.Camp);
         if (Mathf.Abs(fire.X) < 28f && fire.Y is > -16f and < 46f)
         {
@@ -187,11 +195,40 @@ public partial class ColonyView
         return all.FindIndex(s => CanStandAt(center + s)) is >= 0 and var open ? all[open] : all[0];
     }
 
+    /// <summary>Desfaz a projeção: onde o ponto cai na grade, em células.</summary>
+    private Vector2 GridOf(Vector2 at)
+    {
+        var origin = _toWorld(new GridPosition(0, 0));
+        return new Transform2D(_toWorld(new GridPosition(1, 0)) - origin, _toWorld(new GridPosition(0, 1)) - origin, origin).AffineInverse() * at;
+    }
+
+    /// <summary>
+    /// Se quem ficasse neste ponto atravessaria uma construção. As grandes passam da célula delas, e o corpo também ocupa espaço.
+    /// </summary>
+    private bool IsInWall(Vector2 at)
+    {
+        const float Body = 0.15f;
+        var grid = GridOf(at);
+        return _colony!.Buildings.Any(b => HalfSizeOf(b.Kind) is > 0f and var half
+            && Mathf.Abs(grid.X - b.Position.X) < half + Body && Mathf.Abs(grid.Y - b.Position.Y) < half + Body);
+    }
+
+    /// <summary>Metade do lado de cada construção fechada, em células; zero para as que têm espaço dentro.</summary>
+    private static float HalfSizeOf(BuildingKind kind) => kind switch
+    {
+        BuildingKind.Storehouse => 0.74f,
+        BuildingKind.Tent => 0.6f,
+        _ => 0f,
+    };
+
     private bool CanStandAt(Vector2 at)
     {
-        // Desfaz a projeção para saber em que célula o ponto cai.
-        var origin = _toWorld(new GridPosition(0, 0));
-        var grid = new Transform2D(_toWorld(new GridPosition(1, 0)) - origin, _toWorld(new GridPosition(0, 1)) - origin, origin).AffineInverse() * at;
+        if (IsInWall(at))
+        {
+            return false;
+        }
+
+        var grid = GridOf(at);
         var cell = new GridPosition(Mathf.RoundToInt(grid.X), Mathf.RoundToInt(grid.Y));
         return Pathfinder.IsWalkable(_colony!.Map, cell) && _colony.BuildingAt(cell) is null && _colony.NodeAt(cell) is null;
     }

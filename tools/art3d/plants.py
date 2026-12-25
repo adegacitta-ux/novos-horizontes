@@ -28,16 +28,17 @@ def crown(m, blobs, count, size, material, warm=0.0):
     normal /= np.linalg.norm(normal, axis=1, keepdims=True)
     face = normal + rng.standard_normal((count, 3)) * .7
     face /= np.linalg.norm(face, axis=1, keepdims=True)
-    right = np.cross(face, rng.standard_normal((count, 3)))
+    # O pé de cada ramo fica para dentro da copa, e a ponta, para fora e um pouco para cima.
+    right = np.cross(out + whole * .5 + [0, 0, .35] + rng.standard_normal((count, 3)) * .35, face)
     right /= np.linalg.norm(right, axis=1, keepdims=True)
     up = np.cross(face, right)
     s = (size * rng.uniform(.75, 1.25, count))[:, None]
-    tone = (.45 + .55 * (depth - .62) / .38) * (.62 + .38 * (p[:, 2] - low) / (high - low)) * rng.uniform(.8, 1.2, count) * 1.15
+    tone = (.45 + .55 * (depth - .62) / .38) * (.62 + .38 * (p[:, 2] - low) / (high - low)) * rng.uniform(.88, 1.12, count) * 1.15
     tint = np.stack([1 + warm + rng.normal(0, .07, count), np.ones(count), .92 + rng.normal(0, .06, count)], 1)
     m.cards(material, p, right * s, up * s, normal, tone[:, None] * tint)
 
 
-def broadleaf(seed, height, spread, material, warm=0.0, count=820):
+def broadleaf(seed, height, spread, material, warm=0.0, count=1150):
     m = Model(seed)
     rng = m.rng
     fork = height * .36
@@ -55,7 +56,7 @@ def broadleaf(seed, height, spread, material, warm=0.0, count=820):
                 tip = c + vec(*(rng.gauss(0, spread * .3) for _ in range(2)), rng.uniform(.1, spread * .5))
                 m.tube([c * .75 + vec(0, 0, z * .22), (c + tip) / 2 + vec(0, 0, .15), tip], [.045, .03, .008], "bark", 4, .9, cap=False)
     if count:
-        crown(m, blobs, count, spread * .2, material, warm)
+        crown(m, blobs, count, spread * .18, material, warm)
     return m
 
 
@@ -139,7 +140,7 @@ def gull():
 MODELS = {
     "cane": cane, "gull": gull,
     "oak_a": lambda: broadleaf(21, 5.2, 2.0, "leaves_a"), "oak_b": lambda: broadleaf(22, 4.5, 1.8, "leaves_a", .12),
-    "oak_a_autumn": lambda: broadleaf(21, 5.2, 2.0, "leaves_dry", 0, 600), "oak_b_autumn": lambda: broadleaf(22, 4.5, 1.8, "leaves_dry", .1, 540),
+    "oak_a_autumn": lambda: broadleaf(21, 5.2, 2.0, "leaves_dry", 0, 900), "oak_b_autumn": lambda: broadleaf(22, 4.5, 1.8, "leaves_dry", .1, 820),
     "oak_a_winter": lambda: broadleaf(21, 5.2, 2.0, "leaves_a", 0, 0), "oak_b_winter": lambda: broadleaf(22, 4.5, 1.8, "leaves_a", 0, 0),
     "pine_a": lambda: conifer(24, 6.2, 1.55), "pine_b": lambda: conifer(25, 5.0, 1.4, (.9, 1, .95)),
     "bush": lambda: shrub(27, "leaves_bush", .62), "bush_autumn": lambda: shrub(27, "leaves_dry", .62, 110), "bush_winter": lambda: shrub(27, "leaves_dry", .55, 34),
