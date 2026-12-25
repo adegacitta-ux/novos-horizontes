@@ -155,7 +155,53 @@ Antes de implementar ou modificar a dinâmica:
 - O jogador consegue compreender a causa e as opções diante de cada incidente.
 - A mesma simulação apresenta os mesmos resultados em 2D e 3D.
 
-## 12. Referências internas
+
+## 12. Encontros emergentes e crônica
+
+Encontros com lobos devem poder gerar pequenas histórias emergentes. A crônica não deve registrar apenas que houve um ataque ou que alguém espantou um animal: quando os dados existirem, deve ajudar o jogador a entender o contexto e o desfecho daquele encontro.
+
+### 12.1 Fatos que podem compor um registro
+
+Conforme os sistemas disponíveis e os fatos efetivamente observados, um acontecimento pode registrar:
+- onde o lobo foi visto ou onde ocorreu o encontro;
+- o que motivou a aproximação, somente quando a simulação conhecer essa causa;
+- quem percebeu, enfrentou, espantou ou sofreu consequência;
+- se havia pessoas ou animais de criação em risco;
+- qual proteção estava ativa (fogueira, tocha, cerca, abrigo ou lança);
+- o resultado confirmado: afastamento, fuga, ferimento, perda de animal ou outro estado existente no domínio.
+
+Nem todo registro precisa conter todos esses dados. Informação desconhecida deve ser omitida, nunca preenchida por suposição.
+
+### 12.2 Narrativa fiel à simulação
+
+- Cada entrada deve derivar de um evento real do domínio.
+- Não afirmar que o lobo estava faminto, defendendo território ou caçando uma presa se essa causa não tiver sido simulada ou registrada.
+- Distinguir observação de explicação: “um lobo foi visto perto do cercado” não prova que ele pretendia atacar.
+- Não transformar uma única ação em uma sequência inventada.
+- Evitar repetir mensagens idênticas; agrupar acontecimentos relacionados quando isso melhorar a leitura, sem apagar fatos importantes.
+- Preservar identificador, minuto e participantes conforme o sistema de crônica existente.
+- A mesma sequência de eventos deve produzir os mesmos registros e textos para a mesma partida.
+
+### 12.3 Exemplos ilustrativos
+
+Os exemplos abaixo são modelos de apresentação, não acontecimentos garantidos:
+- “Ao anoitecer, um lobo foi visto perto do acampamento. A fogueira permaneceu acesa e ele não se aproximou.”
+- “Ronan espantou um lobo com a lança. O animal recuou para a mata.”
+- “Um lobo alcançou o cercado afastado da fogueira e levou um animal.”
+- “Clara percebeu os lobos perto do cercado e avisou o grupo.”
+
+Cada frase só pode ser usada se todos os fatos nela descritos estiverem confirmados pela simulação. Se o sistema só souber que o fundador espantou um lobo, o registro deve limitar-se a isso, como já acontece na crônica atual.
+
+### 12.4 Critérios de aceite
+
+- A crônica registra encontros e consequências reais, sem criar causas ou desfechos.
+- O texto inclui contexto adicional apenas quando os dados existem.
+- O jogador consegue distinguir avistamento, aproximação, ameaça, confronto e consequência.
+- Registros relacionados podem formar uma pequena narrativa sem duplicar ou contradizer eventos.
+- Salvamento e carregamento preservam a identidade e a ordem dos acontecimentos.
+- Os testes cobrem eventos com informação completa e parcial, garantindo que dados ausentes não sejam inventados.
+
+## 13. Referências internas
 
 - `docs/OPENING_EXPERIENCE.md`: primeira semana e ronda dos lobos na noite do dia 6.
 - `docs/DECISIONS.md`: decisões sobre animais perigosos, fogueira, barracas, lanças, cercados e tochas.
