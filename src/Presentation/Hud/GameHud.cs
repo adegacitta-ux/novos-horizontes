@@ -410,6 +410,7 @@ public partial class GameHud : Control
         ToolKind? nextTool = objective?.Kind switch
         {
             ObjectiveKind.CraftAxe => ToolKind.Axe,
+            ObjectiveKind.CraftBucket => ToolKind.Bucket,
             ObjectiveKind.CraftRod => ToolKind.FishingRod,
             ObjectiveKind.CraftSpear => ToolKind.Spear,
             ObjectiveKind.CraftCoat => ToolKind.Coat,

@@ -8,6 +8,24 @@ namespace NovosHorizontes.Domain.Tests.Survival;
 public class ToolTests
 {
     [Fact]
+    public void The_first_season_brings_tools_and_the_workbench_and_then_comes_the_hunt()
+    {
+        var colony = TestGame.Start();
+        colony.RunUntilTime(1, 13);
+        Assert.False(colony.IsCraftingKnown);
+        colony.RunUntilTime(1, 14);
+        Assert.True(colony.IsCraftingKnown);
+        Assert.False(colony.IsAvailable(BuildingKind.Workbench));
+
+        colony.RunUntilTime(3, 6);
+        Assert.True(colony.IsAvailable(BuildingKind.Workbench));
+        Assert.Equal(Season.Spring, colony.Season);
+        Assert.False(colony.IsAvailable(Assignment.Hunt));
+        colony.RunUntilTime(4, 7);
+        Assert.Contains(colony.Events, e => e.Kind == EventKind.HuntingLearned);
+    }
+
+    [Fact]
     public void The_old_axe_doubles_the_work_wears_out_and_breaks()
     {
         var withAxe = StartCrafting();
@@ -161,6 +179,7 @@ public class ToolTests
         var rules = TestGame.Rules with
         {
             CraftingDay = 1,
+            CraftingHour = 6,
             Buildings = TestGame.Rules.Buildings.ToDictionary(b => b.Key, b => b.Value with { AvailableDay = 1 }),
         };
         var stock = new Dictionary<ResourceKind, int>(TestGame.Scenario.Stock)

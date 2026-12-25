@@ -54,6 +54,9 @@ public sealed record GameRules
     /// <summary>Dia em que o grupo aprende a fabricar ferramentas.</summary>
     public required int CraftingDay { get; init; }
 
+    /// <summary>Hora desse dia em que isso acontece, para não chegar junto com os outros desafios.</summary>
+    public required int CraftingHour { get; init; }
+
     public required IReadOnlyDictionary<ToolKind, ToolRule> Tools { get; init; }
 
     /// <summary>Dia em que o grupo aprende a caçar e a costurar peles.</summary>
