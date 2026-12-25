@@ -26,6 +26,15 @@ Quem tem ofício cuida dele antes do resto, e os outros deixam esse serviço par
 
 Regras em `Colony.Trades.cs`, números no bloco `trades` de `data/rules/survival.json`.
 
+### Para onde vão os ofícios
+Aprovado pelo Ronan em 2026-12-25, a partir do ofício de Ana. O princípio já vale na 0.18: o ofício nasce de uma falta que se repete, por decisão do morador, e o jogador só influencia prioridades, obras e regras. A ampliar:
+- **Mais atividades:** agricultura, pastoreio, artesanato e comércio surgem do mesmo modo, quando existirem no jogo e houver lugar, material, saber e procura. Ver `docs/GRASSLAND_AND_AGRICULTURE.md`.
+- **Filhos escolhem.** Hoje quem leva jeito segue o ofício da casa aos 12 anos. No futuro, pode aprender com os pais e preferir outro caminho.
+- **Ensinar.** Quem sabe pode ensinar parentes e outros moradores, com tempo e ocasião reais.
+- **Sem herdeiro garantido.** Com a morte ou a partida de quem trabalha, o serviço pode passar a outro, diminuir ou acabar.
+- **Dizer por quê.** O painel conta que falta levou ao ofício, por que aquela pessoa e por que ele mudou ou terminou. Se o jogo não sabe, não inventa.
+- Necessidade urgente continua chamando todos, e a história da casa fica registrada quando o ofício muda.
+
 ### Contas do estoque (0.19)
 A partir do dia 17, o botão Estoque mostra, para cada recurso, por onde entrou e para onde foi hoje, em 3 dias ou em 12, um gráfico dia a dia e em quantos dias ele acaba no ritmo dos últimos dias completos. Entram na conta as perdas: goteira, lobos, furto e carne sem lugar para guardar. Quando algo está acabando, o aviso diz também o gasto que mais pesa fora comer e beber.
 

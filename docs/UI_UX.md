@@ -120,6 +120,8 @@ Hoje o clique em algumas construções prontas também dá ordens ao fundador, c
 - O clique acerta a pessoa que se vê, mesmo andando ou perto de uma construção. Com ferramenta ativa, ele continua sendo da ferramenta.
 - O painel acompanha a simulação enquanto está aberto e segue a mesma pessoa até ser fechado ou trocado.
 - O que o jogo não sabe fica de fora; nada é inventado.
+- A vida da pessoa aparece como passado, presente e futuro, com uma história ou um desejo em destaque por vez e o resto para quem quiser abrir. O futuro é mostrado como possibilidade.
+- O desejo mostra condição, andamento e efeito. Efeito só aparece como ativo depois de aplicado. Lembrança, fato e opinião se distinguem. Conteúdo em `docs/EMERGENT_BEHAVIOR.md`, seção 10.10.
 - Testes: abrir pelo mapa e pela lista, trocar de pessoa, fechar, e clicar em botões do painel sem dar ordem no mundo.
 
 Quando os sistemas correspondentes existirem, apresentar:
