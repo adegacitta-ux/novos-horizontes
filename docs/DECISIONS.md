@@ -4,6 +4,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 ## Decididas
 
+| 2026-12-25 | Clicar fora de um painel lateral, em área livre do mapa, fecha o painel; clicar em outro objeto substitui o painel contextual, e trocar de categoria alterna o painel. Cliques de ferramentas ativas e controles internos mantêm sua função. | Escolha do Ronan: fechamento contextual sem atrapalhar construção, interação ou preenchimento de campos. Especificação em `docs/UI_UX.md`. |
 | Data | Decisão | Motivo |
 | --- | --- | --- |
 | 2026-12-25 | A interface usa organização híbrida: barra inferior para ações frequentes e painéis laterais para detalhes; abrir menus nunca pausa a simulação; densidade visual adaptável à evolução da civilização. | Escolha do Ronan. Especificação em `docs/UI_UX.md`. |
