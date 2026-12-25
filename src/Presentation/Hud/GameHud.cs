@@ -17,6 +17,7 @@ public partial class GameHud : Control
     private const int IconSize = 17;
     private const string ClickMeta = "avisa_clique";
 
+    private readonly Label _temperature = new() { Name = "Temperature", MouseFilter = MouseFilterEnum.Stop, CustomMinimumSize = new Vector2(62, 0) };
     private readonly Label _clock = new() { Name = "Clock", MouseFilter = MouseFilterEnum.Stop };
     private readonly HBoxContainer _stock = new() { Alignment = BoxContainer.AlignmentMode.Center };
     private readonly Dictionary<ResourceKind, (Control Item, Label Amount)> _stockItems = [];
@@ -38,6 +39,9 @@ public partial class GameHud : Control
     };
     /// <summary>Largura máxima da barra de baixo; o que passa dela vai para a segunda linha.</summary>
     private const float BuildBarWidth = 1000f;
+
+    /// <summary>Largura, sem a escala do texto, em que a barra de cima cabe com os limites do estoque.</summary>
+    private const float WideBar = 1200f;
 
     private readonly HFlowContainer _buildBar = new() { Alignment = FlowContainer.AlignmentMode.Center };
     private readonly List<Button> _speedButtons = [];
@@ -356,13 +360,16 @@ public partial class GameHud : Control
         _clock.Text = $"{Texts.Date(colony.Rules, colony.Time.Day)}   {colony.Time.Hour:00}:{colony.Time.Minute / 10 * 10:00}" +
             $"   {Texts.Sky(colony)}";
         _clock.TooltipText = Texts.CalendarHint(colony.Rules);
+        _temperature.Text = Texts.Temperature(colony);
+        _temperature.TooltipText = Texts.TemperatureHint(colony);
+        var hasRoom = Size.X >= WideBar;
         foreach (var (resource, item) in _stockItems)
         {
             item.Item.Visible = IsResourceShown(colony, resource);
-            item.Item.TooltipText = Texts.Name(resource) + (colony.IsLedgerKnown ? ". Clique para ver de onde veio e para onde foi" : "");
+            item.Item.TooltipText = $"{Texts.Name(resource)}: {colony.Stock[resource]} de {colony.StorageCapacity}" + (colony.IsLedgerKnown ? ". Clique para ver de onde veio e para onde foi" : "");
             item.Item.MouseDefaultCursorShape = colony.IsLedgerKnown ? CursorShape.PointingHand : CursorShape.Arrow;
-            // As peles são poucas; sem o limite, a barra cabe na tela.
-            item.Amount.Text = resource == ResourceKind.Hide
+            // As peles são poucas; sem o limite, a barra cabe na tela. Com letra grande, nenhum mostra.
+            item.Amount.Text = resource == ResourceKind.Hide || !hasRoom
                 ? $"{colony.Stock[resource]}"
                 : $"{colony.Stock[resource]}/{colony.StorageCapacity}";
         }
@@ -670,6 +677,7 @@ public partial class GameHud : Control
         var bar = new HBoxContainer();
         bar.AddThemeConstantOverride("separation", 10);
         bar.AddChild(_clock);
+        bar.AddChild(_temperature);
         var speeds = new HBoxContainer();
         string[] names = ["Pausa", "Normal", "Rápido", "Muito rápido"];
         for (var i = 0; i < names.Length; i++)
