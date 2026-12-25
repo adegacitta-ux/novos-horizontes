@@ -90,6 +90,9 @@ public static partial class Texts
             case BuildingKind.Workshop:
                 state = AddWorkshop(colony, building, lines, actions);
                 break;
+            case BuildingKind.Bank:
+                state = AddBank(colony, lines, actions);
+                break;
             case BuildingKind.Board:
                 state = AddBoard(colony, lines, actions);
                 break;
@@ -110,6 +113,7 @@ public static partial class Texts
     private static string TitleOf(Colony colony, Building building) =>
         building.Kind == BuildingKind.Storehouse ? "Armazém"
         : building.Kind == BuildingKind.Workshop && colony.BusinessIn(building) is { } business ? Name(business, colony)
+        : building.Kind == BuildingKind.Bank && colony.Bank is { } bank ? BankName(colony, bank)
         : BuildingName(colony, building);
 
     /// <summary>Obra: quanto falta, onde está cada parte do material e quem trabalha nela.</summary>

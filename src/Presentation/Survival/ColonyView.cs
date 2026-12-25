@@ -1125,6 +1125,7 @@ public partial class ColonyView : Node2D
             BuildingKind.Market => ("market_work", 2, 62f),
             BuildingKind.Workshop => ("workshop_work", 3, 70f),
             BuildingKind.Board => ("board_work", 2, 66f),
+            BuildingKind.Bank => ("bank_work", 3, 74f),
             _ => ("storehouse_work", 6, 98f),
         };
         var (cleared, raised, hasPile) = SiteOf(building);

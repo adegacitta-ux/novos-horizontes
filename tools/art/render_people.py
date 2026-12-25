@@ -331,6 +331,7 @@ HELD = {
     **{name: (lambda build=build: held(build, BASKET, .12), .12) for name, build in (
         ("basket_empty", lambda: scenery.basket(False)), ("basket", scenery.basket), ("fish_basket", scenery.fish_basket),
         ("eggs", scenery.eggs), ("stones", basket_of_stones))},
+    "pouch": (lambda: held(scenery.pouch, 1.0, .3), .3),
     "barrel": (lambda: held(scenery.barrel, .78, .14), .14),
     "meat": (lambda: held(scenery.meat, 1.0, .03), .03),
     **{kind: (lambda kind=kind, aim=aim: tool(kind, Vector((0, 0, 0)), Vector(aim).normalized()), .02) for kind, aim in (

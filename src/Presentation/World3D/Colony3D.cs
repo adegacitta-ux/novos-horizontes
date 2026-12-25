@@ -218,7 +218,7 @@ public partial class Colony3D : Node3D
                 BuildingKind.Torch => 2.4f,
                 BuildingKind.Tent => 1.6f,
                 BuildingKind.Market => 2.8f,
-                BuildingKind.Workshop => 3f,
+                BuildingKind.Workshop or BuildingKind.Bank => 3f,
                 BuildingKind.Board => 3f,
                 _ => 0.8f,
             });
@@ -489,6 +489,7 @@ public partial class Colony3D : Node3D
                 BuildingKind.Market => ("market", 2, 3.6f),
                 BuildingKind.Workshop => ("workshop", 3, 3.8f),
                 BuildingKind.Board => ("board", 2, 3.6f),
+                BuildingKind.Bank => ("bank", 3, 4.2f),
                 BuildingKind.Torch => ("torch", 1, 3.2f),
                 _ => ("storehouse", 6, 4.1f),
             };
@@ -903,6 +904,7 @@ public partial class Colony3D : Node3D
         "logs" => 0.09f,
         "bucket_empty" or "bucket_full" => 0.48f,
         "waterskin" => 0.52f,
+        "pouch" => 0.3f,
         "axe" or "hammer" or "spear" or "rod" => 0.05f,
         "meat" => 0.05f,
         _ => 0.21f,

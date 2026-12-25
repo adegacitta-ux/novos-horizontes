@@ -429,6 +429,7 @@ public sealed partial class Colony
     /// <summary>As moedas e as mercadorias de quem morreu ficam com o par, com o filho mais velho ou com a caixa comum.</summary>
     private void LeaveEstate(Person person)
     {
+        PayDebts(person);
         var heir = new[] { PartnerOf(person) }.Concat(ChildrenOf(person))
             .FirstOrDefault(p => p is { IsAlive: true, IsVisitor: false } && p != person && _people.Contains(p));
         if (heir is null)
@@ -443,12 +444,15 @@ public sealed partial class Colony
         person.Coins = 0;
         GiveLots(person, heir?.Id);
         PassOnBusiness(person, isDeath: true);
+        PassOnBank(person, isDeath: true);
     }
 
     /// <summary>Quem parte leva as moedas; o que deixou na banca passa a ser do grupo.</summary>
     private void CloseAccount(Person person)
     {
         PassOnBusiness(person, isDeath: false);
+        PayDebts(person);
+        PassOnBank(person, isDeath: false);
         GiveLots(person, null);
     }
 

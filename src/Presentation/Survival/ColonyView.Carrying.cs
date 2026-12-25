@@ -51,6 +51,7 @@ public partial class ColonyView
             OrderKind.Build or OrderKind.Repair or OrderKind.Craft => "hammer",
             OrderKind.Hunt when tool == ToolKind.Spear => "spear",
             OrderKind.Tend => "basket_empty",
+            OrderKind.Bank => HasPouch(person) ? "pouch" : null,
             OrderKind.Pastime => PastimeToolOf(person),
             _ => null,
         };
@@ -60,7 +61,7 @@ public partial class ColonyView
     private static string GripOf(string item) => item switch
     {
         "logs" => "shoulder",
-        "bucket_full" or "bucket_empty" or "waterskin" or "axe" or "hammer" or "spear" or "rod" => "haul",
+        "bucket_full" or "bucket_empty" or "waterskin" or "pouch" or "axe" or "hammer" or "spear" or "rod" => "haul",
         _ => "carry",
     };
 

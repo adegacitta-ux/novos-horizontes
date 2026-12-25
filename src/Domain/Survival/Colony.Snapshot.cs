@@ -74,6 +74,7 @@ public sealed partial class Colony
         LastBusinessDay = _lastBusinessDay,
         AreBusinessesAnnounced = _areBusinessesAnnounced,
         Editions = [.. _editions],
+        Bank = _bank,
         EditorId = _editorId,
         IsNewspaperAnnounced = _isNewspaperAnnounced,
         Prices = new Dictionary<ResourceKind, int>(_prices),
@@ -167,6 +168,7 @@ public sealed partial class Colony
         colony._businesses.AddRange(snapshot.Businesses);
         colony._lastBusinessDay = snapshot.LastBusinessDay;
         colony._areBusinessesAnnounced = snapshot.AreBusinessesAnnounced;
+        colony._bank = snapshot.Bank;
         colony._editions.AddRange(snapshot.Editions);
         colony._editorId = snapshot.EditorId;
         colony._isNewspaperAnnounced = snapshot.IsNewspaperAnnounced;
@@ -342,7 +344,7 @@ public sealed partial class Colony
         Require(snapshot.Stock.Values.All(amount => amount >= 0), "estoque negativo");
         Require(
             snapshot.CoinsIssued == snapshot.Chest + snapshot.People.Concat(snapshot.Visitors).Concat(snapshot.Departed).Sum(p => p.Coins)
-                    + snapshot.Businesses.Sum(b => b.Coins)
+                    + snapshot.Businesses.Sum(b => b.Coins) + (snapshot.Bank?.Vault ?? 0)
                 && snapshot.Businesses.All(b => b.Coins >= 0) && snapshot.Chest >= 0 && snapshot.People.All(p => p.Coins >= 0),
             "as moedas não fecham");
         Require(snapshot.Buildings.All(b => b.WoodToCarry >= 0 && b.StoneToCarry >= 0), "material de obra negativo");
@@ -351,6 +353,11 @@ public sealed partial class Colony
             snapshot.Businesses.All(b => b.IsClosed
                 || (snapshot.People.Any(p => p.Id == b.OwnerId) && snapshot.Buildings.Any(w => w.Id == b.WorkshopId && w.Kind == BuildingKind.Workshop))),
             "negócio sem dono ou sem oficina");
+        Require(
+            snapshot.Bank is not { } bank || (bank.Vault >= 0 && bank.Deposits.All(d => d.Amount > 0) && bank.Loans.All(l => l.Paid >= 0 && l.Left >= 0)
+                && (bank.ClosedDay is not null || snapshot.Buildings.Any(b => b.Id == bank.BuildingId && b.Kind == BuildingKind.Bank))
+                && (bank.End is not null || snapshot.People.Any(p => p.Id == bank.OwnerId))),
+            "as contas do banco não fecham");
         Require(
             snapshot.Editions.All(e => e.News.Concat(e.Held).All(id => id >= 1 && id <= (snapshot.Chronicle?.Count ?? 0))),
             "o jornal cita um fato que não existe");

@@ -94,6 +94,7 @@ public static partial class Texts
         BuildingKind.Market => "Banca de trocas",
         BuildingKind.Workshop => "Oficina",
         BuildingKind.Board => "Mural",
+        BuildingKind.Bank => "Banco",
         _ => building.ToString(),
     };
 
@@ -539,6 +540,7 @@ public static partial class Texts
                 : "Fabricando",
             OrderKind.Pastime => Pastime(colony, person),
             OrderKind.Write => colony.IsWriting(person) ? $"Escrevendo a folha nº {colony.Editions.Count + 1} no mural" : "Indo escrever a folha do mural",
+            OrderKind.Bank => Banking(colony, person),
             OrderKind.Rest => person.StepTarget is not null ? "Indo para a barraca"
                 : colony.IsNight ? "Dormindo na barraca" : "Se aquecendo na barraca",
             _ => person.StepTarget is not null ? (IsPlaying(colony, person) ? "Correndo por aí" : "Andando") : Idle(colony, person),
@@ -895,6 +897,9 @@ public static partial class Texts
         EventKind.BusinessesLearned => "As casas já podem abrir negócios, e a sua também.",
         EventKind.BusinessPlanned or EventKind.BusinessOpened or EventKind.WorkerHired or EventKind.WorkerLeft or EventKind.BusinessInherited
             or EventKind.BusinessClosed => DescribeBusiness(colony, gameEvent),
+        EventKind.BankPlanned or EventKind.BankOpened or EventKind.CoinsSaved or EventKind.CoinsWithdrawn or EventKind.VaultRanShort or EventKind.LoanGranted
+            or EventKind.LoanRefused or EventKind.LoanLate or EventKind.LoanRepaid or EventKind.LoanLost or EventKind.BankInherited or EventKind.BankClosing
+            or EventKind.BankClosed => DescribeBank(colony, gameEvent),
         EventKind.NewspaperLearned => "Já há muito o que contar por aqui. Com um mural, alguém pode escrever as notícias.",
         EventKind.EditionPublished => $"{NameOf(colony, gameEvent.PersonId)} pregou no mural a folha nº {gameEvent.Amount}.",
         EventKind.NewsLeaked => "O que foi tirado da folha correu de boca em boca. Todos confiam menos em você.",
@@ -1061,6 +1066,10 @@ public static partial class Texts
             ChronicleKind.BusinessOpened => $"{who} abriu um negócio: {BusinessIn(colony, entry.BusinessId)}.",
             ChronicleKind.BusinessInherited => $"{who} assumiu o negócio que era de {NameOf(colony, entry.OtherId)}: {BusinessIn(colony, entry.BusinessId)}.",
             ChronicleKind.BusinessClosed => $"Fechou um negócio de {who}: {BusinessIn(colony, entry.BusinessId)}.",
+            ChronicleKind.BankOpened => $"{who} abriu um banco.",
+            ChronicleKind.LoanLost => $"{who} não conseguiu pagar o que devia ao banco de {NameOf(colony, entry.OtherId)}.",
+            ChronicleKind.BankInherited => $"{who} passou a cuidar do banco que era de {NameOf(colony, entry.OtherId)}.",
+            ChronicleKind.BankClosed => $"O banco de {who} fechou.",
             ChronicleKind.FirstSale => DescribeFirstSale(colony, entry.PersonId, entry.OtherId, null),
             ChronicleKind.LeaderChanged => DescribeChange(colony, entry.PersonId, entry.OtherId, entry.Succession),
             ChronicleKind.Milestone => $"Meta alcançada: {Name(entry.Milestone!.Value)}.",
@@ -1335,6 +1344,8 @@ public static partial class Texts
         CommandResult.NothingToRead => "Ainda não há folha no mural.",
         CommandResult.MarketFull => "A banca já está cheia disso.",
         CommandResult.NothingToTrade => "Traga comida ou madeira para vender, ou volte com fome para comprar uma refeição.",
+        CommandResult.BankClosed => "O banco está fechado agora.",
+        CommandResult.VaultEmpty => "O cofre está vazio: as moedas estão emprestadas.",
         CommandResult.NotEnoughCoins => "Faltam moedas na sua casa.",
         CommandResult.NothingToDo => "Não há nada para coletar aqui agora.",
         CommandResult.AlreadyBuilt => "O grupo já tem essa construção.",
@@ -1405,6 +1416,7 @@ public static partial class Texts
                     : building.Kind == BuildingKind.Market ? MarketText(colony)
                     : building.Kind == BuildingKind.Workshop ? WorkshopText(colony, building)
                     : building.Kind == BuildingKind.Board ? BoardText(colony)
+                    : building.Kind == BuildingKind.Bank ? BankText(colony)
                     : colony.SpeciesOf(building.Kind) is not null ? PenText(colony, building)
                     : building.Kind == BuildingKind.Torch
                         ? (colony.IsTorchLit(building) ? "Tocha acesa: os lobos não chegam perto" : colony.IsNight ? "Tocha apagada: faltou madeira" : "Tocha: acende ao anoitecer, com uma madeira do estoque")
@@ -1457,7 +1469,7 @@ public static partial class Texts
     }
 
     private static string BuildingName(Colony colony, Building building) =>
-        building.OwnerId is not { } owner || building.Kind == BuildingKind.Workshop ? Name(building.Kind)
+        building.OwnerId is not { } owner || building.Kind is BuildingKind.Workshop or BuildingKind.Bank ? Name(building.Kind)
         : owner == colony.Founder.Id ? "Sua barraca"
         : $"{Name(building.Kind)} de {NameOf(colony, owner)}";
 

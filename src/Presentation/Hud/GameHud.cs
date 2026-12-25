@@ -144,6 +144,12 @@ public partial class GameHud : Control
     /// <summary>Dividir moedas com as outras casas; verdadeiro quando saem da caixa comum.</summary>
     public event Action<bool>? SharingChosen;
 
+    /// <summary>O que o fundador vai fazer no balcão do banco.</summary>
+    public event Action<BankErrand>? BankErrandChosen;
+
+    /// <summary>Verdadeiro quando moedas da caixa comum vão para o banco.</summary>
+    public event Action<bool>? ChestMoved;
+
     /// <summary>Um botão do painel de uma construção ou de um objeto.</summary>
     public event Action<Thing, SheetCommand>? CommandChosen;
 
@@ -375,6 +381,13 @@ public partial class GameHud : Control
     public void OpenBusinesses()
     {
         _stockPanel.SelectBusinesses();
+        _accounts.ButtonPressed = true;
+    }
+
+    /// <summary>Abre as contas do banco.</summary>
+    public void OpenBank()
+    {
+        _stockPanel.SelectBank();
         _accounts.ButtonPressed = true;
     }
 
@@ -942,6 +955,8 @@ public partial class GameHud : Control
         _stockPanel.Businesses.WageChosen += wage => WageChosen?.Invoke(wage);
         _stockPanel.Businesses.GoodChosen += good => GoodChosen?.Invoke(good);
         _stockPanel.Coins.SharingChosen += fromChest => SharingChosen?.Invoke(fromChest);
+        _stockPanel.Bank.ErrandChosen += errand => BankErrandChosen?.Invoke(errand);
+        _stockPanel.Bank.ChestMoved += toBank => ChestMoved?.Invoke(toBank);
         _stockPanel.SavingChosen += kind => SavingChosen?.Invoke(kind);
         SetIcon(_chronicle, "chronicle");
         _buildBar.AddChild(_chronicle);
@@ -1064,6 +1079,10 @@ public partial class GameHud : Control
         if (item.BusinessId is not null)
         {
             OpenBusinesses();
+        }
+        else if (item.AboutBank)
+        {
+            OpenBank();
         }
         else if (item.AboutCoins)
         {

@@ -191,6 +191,12 @@
     "startWage": 3, "minWage": 2, "maxWage": 12, "wagePercent": 60, "wageDays": 2, "keepCoins": 12,
     "unpaidDays": 2, "idleDays": 5, "closeDays": 7, "hoardPercent": 45, "sharePerAdult": 2, "keepDays": 12
   },
+  // Primeiro banco: uma casa abre um cofre. Moedas por adulto para guardar e tirar; juros simples, em prestações diárias.
+  "bank": {
+    "startDay": 45, "minBusinesses": 1, "materialCoins": 8, "capitalCoins": 14, "maxCapitalCoins": 36, "daysBetween": 6, "serveMinutes": 12,
+    "depositAbove": 14, "withdrawBelow": 5, "reservePercent": 30, "maxLoan": 15, "interestPercent": 20, "installments": 6,
+    "ownPercent": 25, "lateDays": 3, "askAgainDays": 6, "saversPercent": 50, "step": 5
+  },
   // Jornal no mural: uma edição por estação. Confiança em pontos, de 0 a 100.
   "newspaper": {
     "hour": 7, "lateHour": 13, "lastHour": 16, "writeMinutes": 60, "readMinutes": 20, "minDays": 2, "firstDays": 6, "maxNews": 5,
@@ -240,6 +246,7 @@
     "Torch": { "availableDay": 18, "woodCost": 4, "workMinutes": 60, "effort": 15 },
     "Market": { "availableDay": 31, "woodCost": 16, "stoneCost": 2, "workMinutes": 240, "effort": 20 },
     "Workshop": { "availableDay": 36, "woodCost": 14, "stoneCost": 4, "workMinutes": 360, "effort": 22 },
-    "Board": { "availableDay": 39, "woodCost": 6, "workMinutes": 100, "effort": 15 }
+    "Board": { "availableDay": 39, "woodCost": 6, "workMinutes": 100, "effort": 15 },
+    "Bank": { "availableDay": 45, "woodCost": 14, "stoneCost": 10, "workMinutes": 420, "effort": 22 }
   }
 }

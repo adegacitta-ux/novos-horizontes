@@ -530,6 +530,113 @@ def workshop(stage=3):
     tube([(front - .02, -side, low - .02), (front + .2, -side, low - .04)], [.017, .014], dark, 8)
 
 
+def bank(stage=3):
+    """
+    Casa do banco, virada para a direita: base de pedra, paredes grossas, balcão com a portinhola erguida, o cofre à vista
+    e uma moeda de madeira dourada na empena. Na obra: pedras e material no chão, paredes a meia altura e, por fim, a armação.
+    """
+    rng = random.Random(45)
+    wall = [material(c, .3, 7, bump=.5, stretch=(6, 6, .7)) for c in ("#6a5a48", "#5f503f", "#746350")]
+    wood = [material(c, .3, 7, bump=.5, stretch=(6, .7, 6)) for c in ("#7d6547", "#6d573e", "#866d4e")]
+    beam, iron = material("#46382a", .3, 8, bump=.5), material("#50555a", .25, 9, .5)
+    k, side, low, high, ridge = .36, .4, .16, .8, 1.2
+    for y in np.linspace(-side, side, 6):
+        for x in (-k, k):
+            rock((x, y, .06), .095, (.9, 1, .95), rng.randrange(99), "#77736b")
+    for x in np.linspace(-k, k, 5):
+        for y in (-side, side):
+            rock((x, y, .06), .095, (1, .9, .95), rng.randrange(99), "#77736b")
+    if stage == 0:
+        for i in range(4):
+            box((-.2 + i * .13, .02 * (i % 2), .05), (.11, .72, .04), wood[i % 3], .04 * (-1) ** i)
+        for i in range(3):
+            tube([(-.18 + i * .13, -.36, .1), (-.12 + i * .1, .36, .1)], .026, beam, 10)
+        return
+    top = .46 if stage == 1 else high
+    for x in (-k, k):
+        for y in (-side, side):
+            box((x, y, top / 2 + .02), (.075, .075, top + .03), beam)
+    gable = lambda t: (ridge - high - .03) * (1 - abs(2 * t - 1))
+    plank_wall((-k, side, 0), (k, side, 0), low - .06, top, rng, wall, n=7)
+    plank_wall((-k, -side, 0), (k, -side, 0), low - .06, top, rng, wall, n=7)
+    plank_wall((-k, -side, 0), (-k, side, 0), low - .06, top, rng, wall, gable if stage == 3 else None, n=8)
+    # A frente é fechada até o balcão e acima do vão.
+    plank_wall((k, -side, 0), (k, side, 0), low - .06, .4, rng, wall, n=8)
+    if stage == 1:
+        return
+    box((k, 0, high), (.06, 2 * side + .06, .06), beam)
+    if stage == 2:
+        box((0, 0, ridge), (2 * k + .2, .05, .05), beam)
+        for x in (-k - .04, 0, k + .04):
+            for s in (-1, 1):
+                foot, head = Vector((x, s * .5, high - .08)), Vector((x, 0, ridge + .02))
+                box((foot + head) / 2, ((head - foot).length, .04, .045), beam, tilt=head - foot)
+        return
+    plank_wall((k, -side, 0), (k, side, 0), high, high, rng, wall, gable, n=8)
+    # Lá dentro é escuro; o cofre de ferro fica logo atrás do balcão. Debaixo do telhado não neva.
+    is_winter, WINTER["on"] = WINTER["on"], False
+    dry, metal, band = material("#5a4027", .3, 9, bump=.5), material("#4b5056", .2, 9, .45), material("#7c8187", .2, 9, .4)
+    night, gold = material("#17120e", 0, 1, bump=0), material("#b48a3c", .15, 20, .35, bump=0)
+    ledger = material("#cdbf9b", .1, 14, bump=.1)
+    WINTER["on"] = is_winter
+    outside = set(bpy.context.scene.objects)
+    box((k - .3, 0, .6), (.02, 2 * side - .1, .5), night)
+    box((k - .15, 0, .41), (.3, 2 * side - .1, .02), night)
+    box((k - .09, .17, .52), (.2, .26, .2), metal)
+    for y in (.08, .26):
+        box((k - .085, y, .525), (.215, .03, .215), band)
+    box((k + .02, .17, .53), (.012, .05, .06), gold)
+    for thing in set(bpy.context.scene.objects) - outside:
+        thing["sheltered"] = True
+    # Balcão, com o livro de contas aberto e umas moedas em pilha.
+    for i in range(2):
+        box((k + .03 + i * .11, 0, .42), (.104, 2 * side + .06, .035), wood[i])
+    for y in (-.32, .32):
+        box((k + .08, y, .34), (.13, .04, .12), beam)
+    for turn in (-1, 1):
+        box((k + .08, -.16 + turn * .055, .444), (.13, .105, .012), ledger, .02 * turn)
+    for x, y, n in ((.07, .04, 4), (.11, .085, 2), (.05, .1, 3)):
+        tube([(k + x, y - .03, .438), (k + x, y - .03, .438 + .011 * n)], .019, gold, 12)
+    # Portinhola erguida, com a escora.
+    shutter = box((k + .13, 0, .8), (.25, 2 * side - .06, .025), dry)
+    shutter.rotation_euler = (0, .32, 0)
+    for y in (-.3, .3):
+        shutter = box((k + .13, y, .82), (.25, .04, .02), iron)
+        shutter.rotation_euler = (0, .32, 0)
+        tube([(k + .03, y, .5), (k + .23, y, .76)], .011, iron, 6)
+    # Janela estreita com grades, na parede da esquerda.
+    box((0, -side - .02, .58), (.2, .02, .2), night)
+    for i in range(4):
+        tube([(-.075 + i * .05, -side - .035, .47), (-.075 + i * .05, -side - .035, .69)], .009, iron, 6)
+    for z in (.465, .695):
+        box((0, -side - .035, z), (.26, .04, .035), beam)
+    # A moeda pende da ponta da cumeeira, diante da empena.
+    tube([(.53, 0, 1.24), (.53, 0, 1.09)], .008, iron, 6)
+    tube([(.515, 0, 1.0), (.545, 0, 1.0)], .1, gold, 24)
+    tube([(.54, 0, 1.0), (.556, 0, 1.0)], .064, material("#8f6a2a", .15, 20, .4, bump=0), 24)
+    # Telhas de madeira, uma a uma.
+    shingles = [material(c, .3, 7, bump=.5, stretch=(1, 5, 1)) for c in ("#54493f", "#62554a", "#483f37", "#5c4f41")]
+    eave, over = .52, .5
+    slope = Vector((0, eave, -(ridge - high) * eave / side))
+    for s in (-1, 1):
+        for r in range(7):
+            for c in range(11):
+                t = (r + .5) / 7
+                p = Vector(((c + .5 + (r % 2) * .5 - .25) / 11 * 2 * over - over + rng.uniform(-.006, .006), s * slope.y * t, ridge + .045 + slope.z * t))
+                shingle = box(p, (.084, slope.length / 7 * 1.5, .016), rng.choice(shingles), soft=.004)
+                shingle.rotation_euler = (s * math.atan2(slope.z, slope.y) + s * .07 + rng.uniform(-.02, .02), 0, rng.uniform(-.03, .03))
+    tube([(-over - .02, 0, ridge + .07), (over + .06, 0, ridge + .07)], .027, beam)
+
+
+def pouch():
+    """Saquinho de couro com as moedas, amarrado na boca e pendurado pelo cordão."""
+    hide, cord = material("#8a5f38", .3, 9, .65, bump=.4), material("#d0b98a", .2, 14, bump=.3)
+    ball((0, 0, .085), .09, hide, (.95, .85, .95), .05, 4)
+    tube([(0, 0, .15), (0, 0, .178), (0, 0, .215)], [.05, .028, .052], hide, 14)
+    tube([(0, 0, .172), (0, 0, .186)], .034, cord, 12)
+    tube([(0, .03, .18), (0, .02, .25), (0, 0, .3), (0, -.02, .25), (0, -.03, .18)], .008, cord, 6)
+
+
 def workblock():
     """Mesa baixa de serviço: um cepo largo sobre três pés, marcado de golpes."""
     top, legs, mark = material("#8a6f4c", .35, 9, bump=.5), material("#54432f", .35, 9, bump=.6), material("#5e4a33", .2, 12, bump=.3)
@@ -1204,6 +1311,7 @@ SPRITES = {
     **{f"workbench_work_{i}": (76, 60, 38, 40, lambda i=i: workbench(i)) for i in range(2)},
     "market": (84, 84, 42, 60, market), **{f"market_work_{i}": (84, 84, 42, 60, lambda i=i: market(i)) for i in range(2)},
     "workshop": (96, 96, 48, 66, workshop), **{f"workshop_work_{i}": (96, 96, 48, 66, lambda i=i: workshop(i)) for i in range(3)},
+    "bank": (96, 100, 48, 72, bank), **{f"bank_work_{i}": (96, 100, 48, 72, lambda i=i: bank(i)) for i in range(3)},
     "workblock": (32, 30, 16, 21, workblock),
     "board": (84, 84, 42, 60, board), **{f"board_{i}": (84, 84, 42, 60, lambda i=i: board(sheets=i)) for i in range(1, 4)}, **{f"board_work_{i}": (84, 84, 42, 60, lambda i=i: board(i)) for i in range(2)},
     "berry": (8, 8, 4, 5, berry), "fish": (28, 16, 14, 8, fish), "grave": (36, 40, 17, 29, grave),
@@ -1222,7 +1330,7 @@ SPRITES |= {f"{name}_winter": SPRITES[name] for name in
             ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "logs", "stones", "stump", "grave", "boat",
              *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1",
              *(f"{name}_{part}" for name in ("hen_house", "pig_pen") for part in ("back", "front", "work_0", "work_1")),
-             "market", "market_work_0", "market_work_1", "workshop", "workshop_work_0", "workshop_work_1", "workshop_work_2", "board", "board_1", "board_2", "board_3", "board_work_0", "board_work_1", "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "home_rug", "home_line", "sapling")}
+             "market", "market_work_0", "market_work_1", "workshop", "workshop_work_0", "workshop_work_1", "workshop_work_2", "bank", "bank_work_0", "bank_work_1", "bank_work_2", "board", "board_1", "board_2", "board_3", "board_work_0", "board_work_1", "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "home_rug", "home_line", "sapling")}
 SPRITES["oak_winter"] = (76, 84, 36, 74, bare_oak)
 SPRITES["oak_bare"] = (76, 84, 36, 74, bare_oak)
 SPRITES["home_garden_winter"] = (112, 92, 48, 52, lambda: home_garden(True))

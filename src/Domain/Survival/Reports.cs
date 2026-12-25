@@ -211,6 +211,39 @@ public enum EventKind
 
     /// <summary>A notícia que quem lidera mandou tirar se espalhou.</summary>
     NewsLeaked,
+
+    /// <summary>Uma casa marcou o lugar de um banco.</summary>
+    BankPlanned,
+    BankOpened,
+
+    /// <summary>Quem lidera guardou moedas no banco; a quantidade é quantas. As idas dos outros só aparecem nas contas dele.</summary>
+    CoinsSaved,
+    CoinsWithdrawn,
+
+    /// <summary>O cofre não tinha tudo o que alguém foi tirar; a quantidade é o que saiu.</summary>
+    VaultRanShort,
+
+    /// <summary>O banco, de <c>OtherId</c>, emprestou; a quantidade é quanto.</summary>
+    LoanGranted,
+
+    /// <summary>O banco disse não; o motivo está em <see cref="Bank.Answers"/>.</summary>
+    LoanRefused,
+
+    /// <summary>A prestação do dia não veio; a quantidade é o que falta pagar ao todo.</summary>
+    LoanLate,
+    LoanRepaid,
+
+    /// <summary>O banco desistiu de receber; a quantidade é o que faltou.</summary>
+    LoanLost,
+
+    /// <summary>Alguém passou a cuidar do banco que era de <c>OtherId</c>.</summary>
+    BankInherited,
+
+    /// <summary>O banco parou de emprestar e devolve o que guardou; a quantidade é o <see cref="BankEnd"/>.</summary>
+    BankClosing,
+
+    /// <summary>O banco acabou; a quantidade é o que não deu para devolver.</summary>
+    BankClosed,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -412,4 +445,10 @@ public enum CommandResult
 
     /// <summary>Todos os bancos da roda estão ocupados.</summary>
     NoSeat,
+
+    /// <summary>O banco só atende no horário da banca, com a casa pronta.</summary>
+    BankClosed,
+
+    /// <summary>O cofre está vazio: as moedas estão emprestadas.</summary>
+    VaultEmpty,
 }

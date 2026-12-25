@@ -137,6 +137,7 @@ MODELS = {
     "benches": (scenery.benches, grown(1, 1.35)), **{f"benches_work_{i}": (lambda i=i: scenery.benches(i), grown(1, 1.35)) for i in range(2)},
     "market": (scenery.market, grown(1.12, 1.62)), **{f"market_work_{i}": (lambda i=i: scenery.market(i), grown(1.12, 1.62)) for i in range(2)},
     "workshop": (scenery.workshop, grown(1.12, 1.55)), **{f"workshop_work_{i}": (lambda i=i: scenery.workshop(i), grown(1.12, 1.55)) for i in range(3)},
+    "bank": (scenery.bank, grown(1.12, 1.6)), **{f"bank_work_{i}": (lambda i=i: scenery.bank(i), grown(1.12, 1.6)) for i in range(3)},
     "workblock": (scenery.workblock, grown(1, 1.25)),
     "board": (scenery.board, grown(1, 1.5)), **{f"board_{i}": (lambda i=i: scenery.board(sheets=i), grown(1, 1.5)) for i in range(1, 4)}, **{f"board_work_{i}": (lambda i=i: scenery.board(i), grown(1, 1.5)) for i in range(2)},
     "bench": (lambda: scenery.bench(True), None),

@@ -25,6 +25,7 @@ public partial class ColonyView
     private static readonly Vector2[] CounterSpots = [Flat(0.86f, -0.42f), Flat(0.86f, 0.42f), Flat(1.55f, -0.5f), Flat(1.55f, 0.35f)];
     private static readonly Vector2[] OtherCounterSpots = [CounterSpots[1], CounterSpots[0], CounterSpots[3], CounterSpots[2]];
 
+    private readonly Dictionary<int, long> _countedAt = [];
     private int _soldBefore;
 
     /// <summary>O que está à venda e onde: X e Y no chão, a partir do centro da banca, e Z para cima, na medida da célula.</summary>
@@ -67,6 +68,11 @@ public partial class ColonyView
     /// <summary>A banca em que a pessoa vende, compra ou come o que acabou de comprar; nulo se não está nela.</summary>
     private Building? StallOf(Person person)
     {
+        if (Arrival is null && person is { IsAlive: true, StepTarget: null, Order.Kind: OrderKind.Bank } && _colony!.BankHouse is { } bank)
+        {
+            return person.Position == Colony.CounterOf(bank) ? bank : null;
+        }
+
         if (Arrival is not null || person is not { IsAlive: true, StepTarget: null } || _colony!.Market is not { } stall
             || person.Position != Colony.CounterOf(stall))
         {
@@ -85,6 +91,12 @@ public partial class ColonyView
     /// <summary>Quem vende abaixa o cesto sobre o balcão, ou as toras até o chão; quem compra escolhe com as mãos.</summary>
     private string CounterPoseOf(Person person)
     {
+        if (person.Order?.Kind == OrderKind.Bank)
+        {
+            // Estende a mão com o saquinho, ou para receber as moedas, e espera a conta.
+            return HasPouch(person) ? "haul_stand" : BiteOf(person) == 1 ? "reach_1" : "reach_2";
+        }
+
         var isDone = person.StoringMinutes > _colony!.Rules.Market.ServeMinutes / 2;
         return person.Cargo switch
         {
@@ -94,9 +106,34 @@ public partial class ColonyView
         };
     }
 
-    /// <summary>As moedas tilintam quando alguém paga.</summary>
+    /// <summary>
+    /// Leva o saquinho quem vai guardar, até a metade da conta no balcão; quem tira, ou pede e ouve um sim,
+    /// só o tem na outra metade, com as moedas dentro.
+    /// </summary>
+    private bool HasPouch(Person person)
+    {
+        var isCounted = person.StoringMinutes > _colony!.Rules.Bank.ServeMinutes / 2;
+        return person.Order?.Errand switch
+        {
+            BankErrand.Deposit => !isCounted,
+            BankErrand.Withdraw => isCounted && _colony.Bank is { Vault: > 0 },
+            _ => isCounted && _colony.Bank is not null && _colony.LoanWantedBy(person) is > 0 and var wanted
+                && _colony.Consider(person, wanted).Kind == LoanAnswerKind.Granted,
+        };
+    }
+
+    /// <summary>As moedas tilintam quando alguém paga e no balcão do banco.</summary>
     private void SoundSales()
     {
+        foreach (var person in _colony!.People.Where(p => p.Order?.Kind == OrderKind.Bank && p.StoringMinutes == (_colony.Rules.Bank.ServeMinutes / 2) + 1 && StallOf(p) is not null))
+        {
+            if (_countedAt.GetValueOrDefault(person.Id) != _colony.Time.TotalMinutes)
+            {
+                _countedAt[person.Id] = _colony.Time.TotalMinutes;
+                Sounded?.Invoke("coins", _toWorld(_colony.BankHouse!.Position));
+            }
+        }
+
         var sold = _colony!.MarketDays.Sum(d => d.Sold);
         if (sold > _soldBefore && _colony.Market is { } stall)
         {
