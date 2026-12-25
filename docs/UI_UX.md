@@ -1,0 +1,236 @@
+# Interface e menus — NOVOS HORIZONTES
+
+> Especificação de produto aprovada para orientar a evolução da interface. Descreve o comportamento desejado; não afirma que todos os componentes já estejam implementados.
+
+## 1. Decisões aprovadas
+
+| Tema | Decisão |
+|---|---|
+| Organização dos menus | Híbrida: barra inferior para ações frequentes e painéis laterais para informações detalhadas |
+| Pausa ao abrir menus | Nunca pausar automaticamente a simulação apenas porque um menu ou painel foi aberto |
+| Densidade visual | Adaptável: interface simples no início e mais completa conforme a civilização evolui |
+
+Estas decisões definem o padrão de produto. A implementação deve respeitar os controles e sistemas já existentes, sem criar atalhos conflitantes nem duplicar componentes.
+
+**Distinção importante:** abrir, fechar ou alternar menus não pausa o tempo. Isso não revoga regras independentes já existentes para eventos específicos, como dilemas que pausam a simulação enquanto aguardam uma decisão do jogador.
+
+## 2. Princípios de experiência
+
+1. **O mapa continua sendo o centro do jogo.** A interface deve ocupar o espaço necessário, sem esconder desnecessariamente a comunidade.
+2. **Ação frequente, acesso rápido.** Construção e comandos usados constantemente ficam na barra inferior.
+3. **Informação profunda, painel lateral.** Detalhes de habitantes, construções, famílias, estoques e instituições abrem em painéis contextuais.
+4. **Contexto preservado.** Abrir ou fechar um painel não deve perder seleção, posição da câmera, zoom ou estado da ferramenta ativa.
+5. **Progressão adaptável.** Mostrar apenas o que é relevante no estágio atual, sem antecipar sistemas ainda indisponíveis.
+6. **Transparência.** Exibir custos, requisitos, efeitos, causas de bloqueios e consequências relevantes.
+7. **Consistência.** Mesmos padrões de botões, ícones, filtros, listas, alertas e atalhos em todo o jogo.
+8. **Acessibilidade e legibilidade.** Textos, ícones, foco de teclado e contrastes precisam continuar utilizáveis em diferentes resoluções e escalas.
+
+## 3. Estrutura da tela
+
+A interface deve ser organizada em quatro regiões funcionais:
+
+### 3.1 Barra superior — estado geral
+
+Apresenta informações importantes e frequentemente consultadas:
+- população e alertas;
+- recursos prioritários do estágio atual;
+- dinheiro, quando existir na progressão;
+- dia, estação, clima e hora;
+- controles de velocidade e pausa do tempo.
+
+A barra não deve tentar mostrar todos os recursos do jogo ao mesmo tempo. A seleção de indicadores deve considerar estágio, contexto e espaço disponível. Deve ser possível abrir o painel detalhado do indicador para consultar origem, consumo, estoque e tendência.
+
+### 3.2 Área central — mundo
+
+O mapa permanece visível como área principal. Os painéis devem sobrepor ou reservar espaço sem causar reposicionamento inesperado da câmera.
+
+### 3.3 Barra inferior — navegação e ações frequentes
+
+A barra inferior oferece acesso às categorias principais e ações usadas repetidamente. Categorias previstas:
+- Construção;
+- Sociedade;
+- Produção;
+- Economia;
+- Governo;
+- Ciência;
+- Mundo.
+
+As categorias aparecem progressivamente conforme os sistemas correspondentes forem introduzidos. Não exibir categorias bloqueadas como se já fossem funcionais. Se houver uma prévia de progressão, ela deve estar claramente identificada como futura e não ocupar espaço de navegação cotidiana.
+
+A barra inferior pode recolher ou reduzir sua ocupação em contextos específicos, mas o padrão deve permanecer previsível e fácil de descobrir.
+
+### 3.4 Painéis laterais — informação detalhada
+
+Os painéis laterais mostram conteúdo da categoria selecionada ou do objeto selecionado no mapa. Devem:
+- ter hierarquia clara de título, resumo, abas e conteúdo;
+- permitir rolagem sem mover o mapa;
+- fechar com um comando consistente;
+- preservar a seleção e o contexto ao trocar de aba;
+- permitir alternar entre painel de categoria e painel contextual sem empilhar janelas desnecessárias.
+
+Em telas estreitas, os painéis podem ocupar quase toda a largura, mantendo indicação clara de como voltar ao mapa.
+
+## 4. Categorias e conteúdo
+
+As categorias são uma organização conceitual. Cada tela só deve ser implementada quando o sistema correspondente existir.
+
+| Categoria | Conteúdo esperado |
+|---|---|
+| Construção | Habitações, armazenamento, produção, infraestrutura, serviços e decoração |
+| Sociedade | Habitantes, famílias, relações, profissões, educação e saúde |
+| Produção | Coleta, agricultura, criação, fabricação, cadeias e capacidade produtiva |
+| Economia | Estoques, mercados, empresas, comércio, salários, finanças e bancos |
+| Governo | Instituições, leis, impostos, políticas públicas e orçamento |
+| Ciência | Conhecimento, instituições, pesquisas, tecnologias e difusão |
+| Mundo | Territórios, cidades externas, rotas, diplomacia e expansão |
+
+Não duplicar o mesmo sistema em várias telas sem uma razão de uso clara. Quando uma informação aparecer em mais de um lugar, deve ser a mesma fonte de dados e manter consistência.
+
+## 5. Fluxo de construção
+
+Fluxo recomendado:
+1. Abrir Construção na barra inferior.
+2. Escolher uma categoria de construção.
+3. Selecionar um item disponível.
+4. Consultar custo, requisitos, função, capacidade e limitações.
+5. Ver a prévia no mapa antes de confirmar.
+6. Posicionar e confirmar a construção.
+7. Acompanhar materiais reservados, entregues e consumidos, bem como o andamento da obra.
+
+Requisitos:
+- Mostrar claramente por que uma posição é válida ou inválida.
+- Exibir materiais faltantes e quantidades.
+- Distinguir recursos disponíveis, reservados, em transporte e consumidos, conforme os sistemas de logística existentes.
+- Permitir cancelar antes da confirmação e cancelar/remover uma ordem conforme as regras do jogo.
+- Não esconder a câmera nem impedir inspeção do local durante o posicionamento.
+- Evitar que a abertura/fechamento do painel deixe uma ferramenta de construção ativa sem indicação visual.
+
+## 6. Painel contextual de seleção
+
+Selecionar um habitante, construção, recurso ou ponto de interesse deve abrir um painel lateral apropriado, sem trocar de tela.
+
+### Habitante
+Quando os sistemas correspondentes existirem, apresentar:
+- nome, idade e condição;
+- habilidades, profissão e atividade atual;
+- necessidades e humor, com causas;
+- família e relações;
+- histórico e acontecimentos marcantes;
+- ações válidas para o estágio atual.
+
+Ações como seguir personagem devem também poder centralizar a câmera, sem perder o painel.
+
+### Construção
+Apresentar:
+- nome, tipo e estado;
+- capacidade e ocupação;
+- produção, consumo e armazenamento, quando aplicáveis;
+- trabalhadores ou responsáveis;
+- materiais e manutenção;
+- ações disponíveis.
+
+### Recurso ou estoque
+Apresentar:
+- quantidade disponível;
+- quantidade reservada;
+- entradas, saídas, consumo e perdas;
+- locais de produção e armazenamento;
+- transporte ou gargalos, quando o sistema fornecer esses dados.
+
+Os painéis não devem inventar valores nem sugerir causas que o domínio não confirma.
+
+## 7. Menus e tempo de simulação
+
+- Abrir, fechar, alternar, pesquisar ou rolar menus não altera a velocidade do tempo.
+- O jogador continua podendo observar a simulação enquanto consulta informações.
+- A pausa e as velocidades continuam sob controle explícito do jogador pelos controles próprios do jogo.
+- Eventos que já tenham uma regra independente de pausa — por exemplo, um dilema pendente — continuam obedecendo a essa regra. A pausa é causada pelo evento, não pelo simples fato de o painel estar aberto.
+- Não criar pausas invisíveis ou automáticas ao trocar de categoria.
+
+## 8. Densidade adaptável e progressão
+
+A densidade deve evoluir junto com a complexidade real da partida:
+
+### Início — sobrevivência
+Priorizar população, água, comida, madeira, abrigo, ferramentas, clima, alertas e próximos passos. Evitar mostrar categorias de economia avançada, governo ou ciência antes de existirem.
+
+### Assentamento
+Introduzir prioridades de trabalho, humor, relações, estoques, construções e informações comunitárias conforme os sistemas entram em jogo.
+
+### Vila e economia
+Adicionar produção especializada, empresas, mercados, dinheiro, comércio e indicadores econômicos quando estiverem disponíveis.
+
+### Cidade e civilização
+Apresentar governo, serviços, orçamento, educação, saúde, pesquisa, infraestrutura e relações externas conforme a progressão.
+
+Adaptabilidade não significa esconder funções essenciais arbitrariamente. O jogador deve conseguir descobrir o que existe, entender o que ainda não está disponível e acessar informações importantes sem caça ao menu.
+
+## 9. Comportamento, navegação e atalhos
+
+- Clique em uma categoria abre ou alterna seu painel.
+- Clique no mapa seleciona o objeto, respeitando o modo de ferramenta ativo.
+- Fechar um painel retorna ao mapa mantendo câmera e seleção.
+- Trocar de categoria não deve abrir pilhas de painéis.
+- Esc deve respeitar a hierarquia de contexto: fechar primeiro o pop-up ou painel/modal ativo antes de executar uma ação global, sem conflitar com cancelar ferramentas.
+- Atalhos adicionais só devem ser definidos após conferir os atalhos atuais do README e da implementação. Não substituir controles existentes sem decisão explícita.
+- Campos de texto e controles de interface devem receber teclado sem disparar movimentação da câmera ou ações do mundo.
+- Navegação por teclado e foco visível devem ser suportados nos controles principais.
+
+## 10. Alertas, ajuda e explicabilidade
+
+Alertas devem ser priorizados por urgência e permitir abrir diretamente o painel relevante. Um aviso importante deve responder, quando aplicável:
+1. O que aconteceu?
+2. Qual é a causa?
+3. Quem ou o que foi afetado?
+4. O que deve acontecer se nada mudar?
+5. O que o jogador pode fazer?
+
+A ajuda contextual deve explicar controles e sistemas no momento em que aparecem. O quadro de próximo passo pode orientar o jogador no começo, sem substituir a liberdade de explorar menus.
+
+## 11. Diretrizes visuais e responsividade
+
+- Usar um sistema visual consistente de tipografia, espaçamento, ícones, estados e hierarquia.
+- Reservar cor forte para alertas e estados que realmente exigem atenção.
+- Não depender apenas de cor para comunicar estado.
+- Permitir escala de interface/texto nas opções.
+- Adaptar painéis a diferentes resoluções e proporções, sem sobrepor controles críticos.
+- Preferir layouts por containers e regras responsivas em vez de posicionamentos rígidos frágeis.
+- Manter tamanho de clique confortável e foco perceptível.
+- Testar em resoluções de referência do projeto e em escalas de interface distintas.
+
+## 12. Requisitos técnicos e limites de arquitetura
+
+A UI pertence à camada Presentation. Ela lê o estado do domínio e envia comandos existentes; não deve duplicar regras de simulação nem armazenar uma segunda versão de recursos, habitantes ou construção.
+
+Antes de implementar:
+1. Inspecionar a interface, menus, atalhos e cenas atuais.
+2. Mapear componentes existentes que possam ser reutilizados.
+3. Identificar quais categorias têm dados reais disponíveis.
+4. Propor a menor alteração compatível com a arquitetura atual.
+5. Evitar reescrever a UI inteira para introduzir a navegação híbrida.
+
+Usar os recursos de interface do Godot adequados a layouts adaptáveis e temas compartilhados. A escolha concreta de nós, containers e cenas deve seguir a estrutura existente do projeto.
+
+## 13. Testes e critérios de aceite
+
+- Abrir qualquer menu não pausa nem altera a velocidade da simulação.
+- Abrir, fechar e alternar painéis preserva câmera, zoom, seleção e estado da ferramenta.
+- A barra inferior e os painéis laterais funcionam nas resoluções e escalas testadas.
+- Categorias futuras não aparecem como funcionalidades já disponíveis.
+- Painéis mostram dados do domínio, sem cópias divergentes.
+- Custos, requisitos e bloqueios de construção são compreensíveis.
+- Campos de texto não acionam controles do mundo.
+- Esc fecha primeiro o contexto de interface apropriado sem quebrar cancelamento de ferramentas.
+- A interface mantém leitura clara com diferentes quantidades de recursos e habitantes.
+- A abertura de menus não interrompe tarefas ou animações dos habitantes.
+- Testes automatizados ou de cena cobrem navegação, entrada, preservação de contexto e continuidade do tempo.
+
+## 14. Fora do escopo imediato
+
+- Implementar de uma vez todas as categorias futuras.
+- Redesenhar integralmente todas as telas existentes.
+- Criar novos sistemas de domínio só para preencher painéis.
+- Definir atalhos que conflitem com os controles já documentados.
+- Introduzir uma pausa automática por conveniência da interface.
+
+A evolução deve ocorrer em etapas, acompanhando o roadmap e validando cada painel com os dados e sistemas realmente existentes.
