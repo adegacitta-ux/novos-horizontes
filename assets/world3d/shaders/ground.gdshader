@@ -1,0 +1,90 @@
+shader_type spatial;
+// O chão da ilha: capim, terra, folhas, areia e rocha misturados pelo mapa, pelas trilhas e pela inclinação.
+// cover e trails são os mesmos do mundo em 2D (assets/shaders/ground.gdshader).
+
+uniform sampler2D cover : repeat_disable, filter_linear;
+uniform sampler2D trails : repeat_disable, filter_linear, hint_default_black;
+uniform sampler2D bend : repeat_enable, filter_linear;
+uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
+uniform sampler2D grass : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D dirt : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D litter : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D sand : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D rock : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D grass_n : hint_normal, repeat_enable, filter_linear_mipmap;
+uniform sampler2D sand_n : hint_normal, repeat_enable, filter_linear_mipmap;
+uniform sampler2D rock_n : hint_normal, repeat_enable, filter_linear_mipmap;
+uniform vec2 map_size = vec2(40.0);
+uniform float cell_size = 1.75;
+uniform float autumn = 0.0;
+uniform float snow = 0.0;
+uniform float wet = 0.0;
+
+varying vec3 place;
+varying float up;
+
+void vertex() {
+	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	up = NORMAL.y;
+}
+
+// Textura em duas escalas giradas, para a repetição não aparecer.
+vec3 spread(sampler2D image, vec2 at, float scale) {
+	vec2 turned = vec2(at.x * 0.8 - at.y * 0.6, at.x * 0.6 + at.y * 0.8);
+	float pick = smoothstep(0.4, 0.6, texture(noise, at / 31.0).b);
+	return mix(texture(image, at / scale).rgb, texture(image, turned / (scale * 1.37) + 0.3).rgb, pick);
+}
+
+void fragment() {
+	vec2 at = place.xz;
+	vec2 cell = at / cell_size;
+	vec2 wave = vec2(texture(bend, cell * 0.045).r, texture(bend, cell * 0.045 + 0.37).r) - 0.5;
+	vec2 ripple = vec2(texture(bend, cell * 0.16 + 0.11).r, texture(bend, cell * 0.16 + 0.63).r) - 0.5;
+	vec4 land = texture(cover, (cell + wave * 0.9 + ripple * 0.35 + 0.5) / map_size);
+	float fine = texture(noise, at / 4.0).r;
+	float medium = texture(noise, at / 17.0).g;
+	float broad = texture(noise, at / 90.0).r;
+
+	vec3 bare = spread(sand, at, 3.6) * mix(0.72, 0.92, medium);
+	vec3 earth = spread(dirt, at, 2.8);
+	vec3 green = spread(grass, at, 3.4) * mix(vec3(0.60, 0.68, 0.58), vec3(0.98, 0.96, 0.84), smoothstep(0.25, 0.75, broad * 0.5 + medium * 0.5));
+	green = mix(green, green * vec3(1.18, 0.93, 0.66), autumn * 0.8);
+	green = mix(green, earth * vec3(0.76, 0.66, 0.46), smoothstep(0.56, 0.78, medium * 0.65 + fine * 0.35) * 0.7);
+	green = mix(green, spread(litter, at, 2.6) * mix(vec3(0.95, 0.92, 0.75), vec3(1.1, 0.92, 0.7), autumn), smoothstep(0.2, 0.7, land.a + (fine - 0.5) * 0.5) * 0.75);
+
+	float grassy = smoothstep(0.34, 0.62, land.g + (fine - 0.5) * 0.55);
+	vec3 color = mix(bare, green, grassy);
+	vec3 n = mix(texture(sand_n, at / 3.6).rgb, texture(grass_n, at / 3.4).rgb, grassy);
+	float rough = 0.98;
+
+	// Pedra onde é íngreme e no alto das rochas.
+	float stony = clamp(smoothstep(0.55, 0.95, land.b + (fine - 0.5) * 0.5) + smoothstep(0.86, 0.72, up + (medium - 0.5) * 0.1), 0.0, 1.0);
+	vec2 wall = mix(at, vec2(at.x + at.y, place.y * 1.6), smoothstep(0.75, 0.5, up));
+	vec3 stone = texture(rock, wall / 3.2).rgb * mix(0.62, 0.95, medium);
+	stone = mix(stone, green * 0.8, smoothstep(0.86, 0.97, up) * smoothstep(0.45, 0.7, fine) * 0.7);
+	color = mix(color, stone, stony);
+	n = mix(n, texture(rock_n, wall / 3.2).rgb, stony);
+
+	// Trilhas de terra batida; as calçadas ganham pedras.
+	vec2 path = texture(trails, (cell + 0.5) / map_size + (vec2(fine, medium) - 0.5) * 0.012).rg;
+	float walked = smoothstep(0.18, 0.62, path.r + (fine - 0.5) * 0.35);
+	color = mix(color, earth * vec3(0.92, 0.88, 0.80) * mix(0.62, 0.86, smoothstep(0.4, 1.0, path.r)), walked * 0.92);
+	float paved = smoothstep(0.35, 0.55, path.g + (fine - 0.5) * 0.2);
+	color = mix(color, texture(rock, at / 1.5).rgb * 0.95, paved);
+	n = mix(n, texture(rock_n, at / 1.5).rgb, paved);
+
+	// Areia molhada junto do mar.
+	float damp = smoothstep(0.42, 0.05, place.y + (medium - 0.5) * 0.25);
+	color *= mix(1.0, 0.52, damp) * mix(1.0, 0.74, wet);
+	rough = mix(rough, 0.42, damp);
+	rough = mix(rough, 0.6, wet);
+	color = mix(color, vec3(0.10, 0.17, 0.16), smoothstep(-0.05, -1.4, place.y));
+
+	float cover_snow = snow * smoothstep(0.62, 0.86, up + (medium - 0.5) * 0.3 - walked * 0.16) * smoothstep(0.12, 0.42, place.y);
+	color = mix(color, vec3(0.76, 0.80, 0.86) * mix(0.9, 1.05, fine), cover_snow * 0.96);
+	ALBEDO = color;
+	NORMAL_MAP = n;
+	NORMAL_MAP_DEPTH = mix(0.9, 0.25, cover_snow);
+	ROUGHNESS = mix(rough, 0.9, cover_snow);
+	SPECULAR = 0.2;
+}

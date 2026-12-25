@@ -38,7 +38,14 @@ public partial class ColonyView
     /// <summary>Ponto logo acima da cabeça, para o balão de fala; nulo se a pessoa não aparece ou a câmera está longe.</summary>
     public Vector2? HeadOf(Person person) => !IsClose || Arrival is not null || !person.IsAlive || IsInside(person)
         ? null
-        : PositionOf(person) + _offsets.GetValueOrDefault(person.Id) - new Vector2(0, IsSeated(person) && !_shuffles.ContainsKey(person.Id) ? 31 : 46);
+        : PositionOf(person) + _offsets.GetValueOrDefault(person.Id) - new Vector2(0, HeadHeightOf(person));
+
+    /// <summary>O mesmo ponto na tela.</summary>
+    public Vector2? HeadOnScreen(Person person) => HeadOf(person) is not { } head ? null
+        : Projection is { } project ? project(head + new Vector2(0, HeadHeightOf(person)), HeadHeightOf(person))
+        : GetGlobalTransformWithCanvas() * head;
+
+    private float HeadHeightOf(Person person) => IsSeated(person) && !_shuffles.ContainsKey(person.Id) ? 31 : 46;
 
     /// <summary>Tom da voz conforme o desenho da pessoa: nas folhas ímpares ele é mais agudo.</summary>
     public bool HasHighVoice(Person person) => LookOf(person) % 2 == 1;

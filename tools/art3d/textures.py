@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Calcula as texturas do mundo em 3D (as do chão repetem sem emenda) e grava em assets/world3d/textures. Nenhuma imagem de terceiros.
+
+Uso: python3 tools/art3d/textures.py. Precisa dos pacotes numpy e pillow.
+"""
+import math
+import random
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+OUT = Path(__file__).resolve().parents[2] / "assets" / "world3d" / "textures"
+N = 1024
+
+
+def field(seed, low, high, stretch=(1.0, 1.0), slope=1.0, n=N):
+    """Ruído sem emenda, de 0 a 1, com frequências entre low e high; stretch alonga em x ou y."""
+    rng = np.random.default_rng(seed)
+    fy, fx = np.meshgrid(np.fft.fftfreq(n) * n, np.fft.rfftfreq(n) * n, indexing="ij")
+    f = np.hypot(fx * stretch[0], fy * stretch[1])
+    keep = np.where((f >= low) & (f <= high), 1 / np.maximum(f, 1) ** slope, 0)
+    out = np.fft.irfft2(np.fft.rfft2(rng.standard_normal((n, n))) * keep, s=(n, n))
+    a, b = np.percentile(out, (1, 99))
+    return np.clip((out - a) / (b - a), 0, 1).astype(np.float32)
+
+
+def rgb(color):
+    return np.array([int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)], dtype=np.float32)
+
+
+def blend(a, b, t):
+    return a + (b - a) * t[..., None]
+
+
+def write(name, color, size=None):
+    image = Image.fromarray((np.clip(color, 0, 1) * 255).astype(np.uint8))
+    if size:
+        image = image.resize((size, size), Image.LANCZOS)
+    image.save(OUT / f"{name}.webp", quality=90, method=6, exact=True)
+
+
+def save(name, color, height=None, strength=3.0):
+    write(name, color)
+    if height is not None:
+        dx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) * strength
+        dy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) * strength
+        length = np.sqrt(dx * dx + dy * dy + 1)
+        normal = np.stack([-dx / length, dy / length, 1 / length], -1) * .5 + .5
+        write(f"{name}_n", normal, 512)
+
+
+def strands(seed, count, length, width, spread):
+    """Fios desenhados um sobre o outro ao longo de y; devolve o tom de cada fio."""
+    rng = random.Random(seed)
+    image = Image.new("L", (N, N), 90)
+    draw = ImageDraw.Draw(image)
+    for _ in range(count):
+        x, y, tall = rng.uniform(0, N), rng.uniform(0, N), rng.uniform(.5, 1.3) * length
+        lean, tone = rng.gauss(0, spread) * tall, int(min(255, max(20, rng.gauss(150, 48))))
+        for ox in (-N, 0, N):
+            if -80 < x + ox < N + 80:
+                for oy in (-N, 0):
+                    draw.line([(x + ox, y + oy), (x + ox + lean, y + oy + tall)], fill=tone, width=rng.choice(width))
+    return np.asarray(image.filter(ImageFilter.GaussianBlur(.6)), dtype=np.float32) / 255
+
+
+def cells(seed, across, jitter=.38, squash=1.0):
+    """Pedras: distância à borda mais próxima e número de cada uma."""
+    rng = np.random.default_rng(seed)
+    n = N // 2
+    down = int(across * squash)
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32) / n
+    x, y = x * across, y * down
+    first, second, name = np.full((n, n), 9.), np.full((n, n), 9.), np.zeros((n, n))
+    offsets, tones = rng.uniform(-jitter, jitter, (down, across, 2)), rng.random((down, across))
+    ix, iy = np.floor(x).astype(int), np.floor(y).astype(int)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            cx, cy = ix + dx, iy + dy
+            o = offsets[cy % down, cx % across]
+            d = np.hypot(x - cx - .5 - o[..., 0], y - cy - .5 - o[..., 1])
+            closer = d < first
+            second = np.where(closer, first, np.minimum(second, d))
+            name = np.where(closer, tones[cy % down, cx % across], name)
+            first = np.where(closer, d, first)
+    grow = lambda a: np.asarray(Image.fromarray(a.astype(np.float32)).resize((N, N), Image.BILINEAR))
+    return grow(second - first), grow(name)
+
+
+def ground():
+    broad, medium = field(11, 1, 6), field(12, 5, 40)
+    blades = strands(13, 26000, 34, (1, 2, 2), .5)
+    crossed = strands(14, 26000, 34, (1, 2, 2), .5).T
+    leaf = np.where(field(15, 10, 60) > .5, blades, crossed)
+    color = blend(rgb("#343b17"), rgb("#8f8f47"), np.clip(leaf * 1.2 - .1, 0, 1))
+    color = blend(color, blend(rgb("#5a4a26"), rgb("#b89d5a"), leaf), np.clip(medium * 1.7 - .75, 0, 1) * .7)
+    save("grass", color * (.85 + .3 * broad)[..., None], leaf, 3)
+
+    grit = field(16, 60, 500, slope=.4)
+    edge, name = cells(17, 26, .45)
+    pebble = np.clip((.36 - edge) * -8, 0, 1) * (name > .8)
+    color = blend(rgb("#7d6242"), rgb("#c4a47a"), medium * .55 + grit * .45)
+    color = blend(color, blend(rgb("#80766a"), rgb("#c0b4a0"), name) * (.8 + .3 * grit)[..., None], pebble)
+    save("dirt", color, grit * .35 + medium * .4 + pebble * .5, 4)
+
+    litter = np.clip(strands(18, 30000, 16, (3, 4, 5), 1.2), 0, 1)
+    color = blend(rgb("#2a2114"), rgb("#8a6a3c"), litter)
+    save("litter", blend(color, color * rgb("#7f9a4c") * 1.3, np.clip(medium * 1.6 - .7, 0, 1)), litter, 4)
+
+    ripple = field(19, 3, 26, (1, 3))
+    color = blend(rgb("#a8906a"), rgb("#dcc79e"), grit * .5 + ripple * .5)
+    shell = np.clip(field(28, 70, 300, slope=.1) * 9 - 7.9, 0, 1)
+    save("sand", blend(color, np.broadcast_to(rgb("#efe4cc"), color.shape), shell * .7), grit * .25 + ripple * .9, 4)
+
+    crack, shard = cells(29, 6, .46)
+    rough = field(30, 3, 400, slope=.85)
+    color = blend(rgb("#57534c"), rgb("#a39c90"), rough * .7 + shard * .3) * np.clip(.45 + crack * 4, 0, 1)[..., None]
+    save("rock", color, rough * 1.4 + np.clip(crack * 5, 0, 1) * .8, 5)
+
+    fine = field(20, 1, 200, slope=1.1)
+    save("noise", np.stack([fine, field(21, 1, 200, slope=1.1), field(22, 2, 30)], -1))
+    wave = field(23, 3, 60, slope=1.2)
+    save("water", np.stack([wave] * 3, -1), wave, 14)
+    (OUT / "water.webp").unlink()
+
+    # Mancha e relevo das superfícies gastas dos objetos: cor em r, ruído fino em g.
+    grain = field(31, 6, 300, slope=1.05)
+    save("grain", np.stack([grain, field(32, 40, 500, slope=.5), grain], -1), grain, 5)
+
+
+def bark():
+    ridge = field(27, 5, 300, (1, 5), .8)
+    save("bark", blend(rgb("#2b221a"), rgb("#8d7a64"), np.clip(ridge * 1.3 - .2, 0, 1)), ridge, 7)
+
+
+def cutout(name, size, paint, color, seed):
+    """Folhagem recortada; a cor continua sob o vazio para a borda não escurecer."""
+    big = Image.new("RGBA", (size * 2, size * 2), (0, 0, 0, 0))
+    paint(ImageDraw.Draw(big), size * 2, random.Random(seed))
+    small = np.asarray(big.resize((size, size), Image.LANCZOS)).astype(np.float32) / 255
+    alpha = small[..., 3:]
+    base = np.broadcast_to(rgb(color), small[..., :3].shape)
+    out = np.concatenate([np.where(alpha > .02, small[..., :3] / np.maximum(alpha, .02) * alpha + base * (1 - alpha), base), alpha], -1)
+    write(name, out)
+
+
+def shade(rng, dark, light, t=None):
+    t = rng.random() if t is None else t
+    c = rgb(dark) + (rgb(light) - rgb(dark)) * t
+    return tuple(int(v * 255) for v in c) + (255,)
+
+
+def leaf(draw, x, y, angle, long, wide, fill, vein):
+    c, s = math.cos(angle), math.sin(angle)
+    shape = [(0, 0), (.25, .8), (.55, 1), (.82, .55), (1, 0), (.82, -.55), (.55, -1), (.25, -.8)]
+    draw.polygon([(x + c * a * long - s * b * wide, y + s * a * long + c * b * wide) for a, b in shape], fill=fill)
+    draw.line([(x, y), (x + c * long * .9, y + s * long * .9)], fill=vein, width=2)
+
+
+def leaves(dark, light, count, long):
+    def paint(draw, n, rng):
+        for k in range(count):
+            # De fora para dentro e do escuro para o claro, como um tufo visto de cima.
+            t = k / count
+            r, a = n * .40 * math.sqrt(rng.random()) * (1 - .25 * t), rng.uniform(0, math.tau)
+            x, y = n / 2 + r * math.cos(a), n / 2 + r * math.sin(a)
+            size = n * long * rng.uniform(.7, 1.2)
+            fill = shade(rng, dark, light, min(1, max(0, .12 + t * .75 + rng.gauss(0, .14))))
+            leaf(draw, x, y, a + rng.gauss(0, .9), size, size * .36, fill, tuple(int(v * .82) for v in fill[:3]) + (255,))
+    return paint
+
+
+def needles(draw, n, rng):
+    """Ramo de conífera: talo de baixo para cima, com raminhos e agulhas dos dois lados."""
+    draw.line([(n / 2, n), (n / 2, n * .05)], fill=(66, 50, 34, 255), width=10)
+    for k in range(17):
+        t = k / 17
+        y = n * (.98 - .92 * t)
+        reach = n * .47 * (1 - t) ** .6 * rng.uniform(.62, 1.05) + n * .03
+        for side in (-1, 1):
+            a = -math.pi / 2 + side * rng.uniform(.8, 1.05)
+            for j in range(int(reach / 9)):
+                u = j * 9
+                x0, y0 = n / 2 + math.cos(a) * u, y + math.sin(a) * u + (u / n) ** 2 * n * .35
+                for s in (-1, 1):
+                    b = a + s * rng.uniform(.45, .8)
+                    size = n * .03 * rng.uniform(.8, 1.2)
+                    draw.line([(x0, y0), (x0 + math.cos(b) * size, y0 + math.sin(b) * size)], fill=shade(rng, "#26351d", "#8a9a55", .15 + .55 * u / reach + rng.uniform(-.1, .2)), width=5)
+
+
+def blades(dark, light, flowers=None):
+    def paint(draw, n, rng):
+        for k in range(110):
+            t = k / 110
+            x, tall = n * (.5 + rng.gauss(0, .15)), n * rng.uniform(.35, .95) * (1 - .35 * t)
+            lean, w = rng.gauss(0, .16) * n, n * rng.uniform(.007, .014)
+            mid, top = (x + lean * .35, n - tall * .6), (min(n * .97, max(n * .03, x + lean)), n - tall)
+            draw.polygon([(x - w, n), (mid[0] - w * .8, mid[1]), top, (mid[0] + w * .8, mid[1]), (x + w, n)], fill=shade(rng, dark, light, min(1, max(0, .2 + .6 * t + rng.gauss(0, .15)))))
+            if flowers and k % 9 == 0:
+                r = n * .02
+                for _ in range(5):
+                    dx, dy = rng.gauss(0, r), rng.gauss(0, r)
+                    draw.ellipse([top[0] + dx - r * .7, top[1] + dy - r * .7, top[0] + dx + r * .7, top[1] + dy + r * .7], fill=shade(rng, *flowers))
+    return paint
+
+
+def foliage():
+    cutout("leaves_a", 512, leaves("#25330f", "#8c9c42", 760, .062), "#4c5a22", 1)
+    cutout("leaves_dry", 512, leaves("#4c2f16", "#b58440", 700, .062), "#7d5426", 2)
+    cutout("leaves_bush", 512, leaves("#1f3012", "#77914a", 900, .052), "#42582a", 3)
+    cutout("needles", 512, needles, "#3d4a28", 4)
+    cutout("grass_a", 256, blades("#3f4a1a", "#a5a455"), "#6d7034", 5)
+    cutout("grass_b", 256, blades("#6b5a2a", "#d2ba78"), "#a08a4c", 6)
+    cutout("flowers", 256, blades("#3f4a1a", "#93994c", ("#c98f2c", "#f0dc8a")), "#6d7034", 7)
+
+
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    for step in (ground, bark, foliage):
+        step()

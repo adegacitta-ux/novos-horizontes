@@ -40,6 +40,9 @@ public partial class WorldView : Node2D
     /// <summary>Se a célula sob o cursor fica em destaque.</summary>
     public bool IsCursorEnabled { get; set; } = true;
 
+    /// <summary>Outro jeito de achar a célula em um ponto da tela, usado quando o mundo aparece em 3D.</summary>
+    public Func<Vector2, GridPosition?>? Picker { get; set; }
+
     public override void _Ready()
     {
         _terrain = GetNode<TileMapLayer>("Terrain");
@@ -88,11 +91,14 @@ public partial class WorldView : Node2D
     public Vector2 ToWorld(GridPosition position) => _terrain.MapToLocal(ToCell(position));
 
     /// <summary>Célula sob o cursor, ou nulo fora do mapa.</summary>
-    public GridPosition? CellUnderMouse() => CellAt(_terrain.GetLocalMousePosition());
+    public GridPosition? CellUnderMouse() => Picker is { } pick ? pick(GetViewport().GetMousePosition()) : CellAt(_terrain.GetLocalMousePosition());
 
     /// <summary>Célula em um ponto da tela, ou nulo fora do mapa.</summary>
-    public GridPosition? CellAtScreen(Vector2 point) =>
+    public GridPosition? CellAtScreen(Vector2 point) => Picker is { } pick ? pick(point) :
         CellAt(_terrain.GetGlobalTransformWithCanvas().AffineInverse() * point);
+
+    /// <summary>Textura ou número que o chão em 2D usa, para o 3D partir do mesmo mapa.</summary>
+    public Variant GroundParameter(string name) => ((ShaderMaterial)_ground.Material).GetShaderParameter(name);
 
     /// <summary>Cores do terreno, de 0 a 1: folhas secas do outono e neve do inverno.</summary>
     public void SetSeason(float autumn, float snow)

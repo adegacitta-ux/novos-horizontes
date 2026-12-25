@@ -61,6 +61,8 @@ public partial class MenuScreen : ColorRect
 
     public event Action<int>? TextSizeChosen;
 
+    public event Action<int>? WorldChosen;
+
     public event Action<float, float, bool>? SoundChanged;
 
     public override void _Ready()
@@ -362,6 +364,24 @@ public partial class MenuScreen : ColorRect
             }
 
             _page.AddChild(sizes);
+
+            AddText("Mundo (o 3D está em teste)");
+            var worlds = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+            for (var i = 0; i < DisplaySettings.WorldNames.Length; i++)
+            {
+                var world = i;
+                var button = GameHud.CreateButton(DisplaySettings.WorldNames[i], toggle: true);
+                button.Name = $"World{i}";
+                button.SetPressedNoSignal(display.World == i);
+                button.Pressed += () =>
+                {
+                    WorldChosen?.Invoke(world);
+                    RefreshOptions();
+                };
+                worlds.AddChild(button);
+            }
+
+            _page.AddChild(worlds);
         }
 
         _sound.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;

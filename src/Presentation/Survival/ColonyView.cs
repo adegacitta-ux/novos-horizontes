@@ -723,7 +723,7 @@ public partial class ColonyView : Node2D
         };
         var side = _toWorld(new GridPosition(table.X + 1, table.Y)) - _toWorld(table);
         var down = _toWorld(new GridPosition(table.X, table.Y + 1)) - _toWorld(table);
-        return (side * (x - dx)) + (down * (y - dy)) + new Vector2(0, -6);
+        return (side * (x - dx)) + (down * (y - dy)) + new Vector2(0, Is3D ? 0 : -6);
     }
 
     private bool IsOnBench(Person person) =>
@@ -774,6 +774,14 @@ public partial class ColonyView : Node2D
     /// <summary>Até quatro volumes de cada recurso, conforme o estoque enche.</summary>
     private void AddGoods(List<(float Depth, Action Draw)> items, Vector2 center, bool isWarehouse)
     {
+        foreach (var (sprite, at) in PilesAt(center, isWarehouse))
+        {
+            items.Add((at.Y, () => DrawSprite(sprite, at)));
+        }
+    }
+
+    private IEnumerable<(string Name, Vector2 At)> PilesAt(Vector2 center, bool isWarehouse)
+    {
         foreach (var (resource, sprite, corner) in GoodsCorners(isWarehouse))
         {
             var amount = _colony!.Stock[resource];
@@ -781,8 +789,7 @@ public partial class ColonyView : Node2D
             var piles = amount == 0 ? 0 : Math.Clamp(Mathf.CeilToInt(4f * amount / full), 1, 4);
             for (var i = 0; i < piles; i++)
             {
-                var at = center + corner + new Vector2((i % 2 * 13) - 6, (i / 2 * 8) + (i % 2 * 4));
-                items.Add((at.Y, () => DrawSprite(sprite, at)));
+                yield return (sprite, center + corner + new Vector2((i % 2 * 13) - 6, (i / 2 * 8) + (i % 2 * 4)));
             }
         }
     }
@@ -1070,29 +1077,10 @@ public partial class ColonyView : Node2D
             return;
         }
 
-        var work = WorkTargetOf(person);
-        var isAtShore = work is { } shore && _colony!.NodeAt(shore)?.Kind is NodeKind.FreshWater or NodeKind.FishSpot;
-        var direction = work is { } target ? _toWorld(target) - (isAtShore ? _toWorld(person.Position) : at) : DirectionOf(person);
-        var isSitting = direction is null && IsSeated(person);
-        if (direction is { } looking)
-        {
-            _facing[person.Id] = looking;
-        }
-
-        var facing = _facing.GetValueOrDefault(person.Id, Vector2.Down);
-        if (isSitting && IsSitting(person))
-        {
-            facing = _toWorld(_colony!.LeisurePosition) - at;
-        }
-        else if (work is null && direction is null && !isSitting && person.Refreshing is null && Arrival is null && ChatPartnerOf(person) is { } partner)
-        {
-            facing = partner - at;
-        }
-        else if (direction is null && SeaFrom(person) is { } sea)
-        {
-            facing = sea;
-        }
-
+        var figure = FigureOf(person, at);
+        var (work, facing, pose, isSitting) = (figure.Work, figure.Facing, figure.Pose, figure.IsSitting);
+        var isAtShore = IsAtShore(work);
+        var isStill = !figure.IsMoving;
         var isBack = !isSitting && facing.Y < -0.1f && (work is null || isAtShore || facing.Y < -16f);
         if (person.IsFounder && Arrival is null)
         {
@@ -1108,8 +1096,6 @@ public partial class ColonyView : Node2D
         }
 
         var looksLeft = facing.X < 0;
-        var isStill = direction is null;
-        var pose = PoseOf(person, work is not null, !isStill, isSitting);
         var frame = Sprites.PersonFrame(pose, _colony!.HasCoat(person), isBack);
 
         // Quem está parado respira.
@@ -1117,7 +1103,7 @@ public partial class ColonyView : Node2D
         var breath = isStill ? 1f + (0.018f * Mathf.Sin((float)(_clock * 2.2) + person.Id)) : 1f;
         var tint = new Color(1, 1, 1, OpacityOf(person));
         var sheet = Sprites.Get($"people_{LookOf(person)}").Texture;
-        var held = HeldBy(person, work is not null, isStill, isSitting);
+        var held = figure.Held;
         DrawBeside(person, at, side, isBack, work is not null, held, frame.Grip);
         DrawSetTransform(at, 0f, new Vector2(side, breath));
 

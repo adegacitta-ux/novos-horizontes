@@ -1,0 +1,124 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NovosHorizontes.Domain.Survival;
+using NovosHorizontes.Domain.World;
+
+namespace NovosHorizontes.Presentation.Survival;
+
+/// <summary>Como uma pessoa aparece neste quadro. Posições e direções ficam no plano do jogo; quem desenha escolhe o traço, 2D ou 3D.</summary>
+/// <param name="Work">Célula em que as mãos trabalham.</param>
+/// <param name="Held">O que ela leva, com os nomes de data/sprites/held.json.</param>
+/// <param name="Beside">O que ela apoiou no chão.</param>
+public readonly record struct Figure(
+    Person Person, Vector2 At, Vector2 Facing, string Pose, bool IsMoving, bool IsSitting, GridPosition? Work, string? Held, string? Beside);
+
+/// <summary>O que esta vista decide sobre cada pessoa e serve também ao mundo em 3D.</summary>
+public partial class ColonyView
+{
+    /// <summary>Se quem desenha é o mundo em 3D: esta vista só decide lugares, posturas e sons.</summary>
+    public bool Is3D
+    {
+        get => _is3D;
+        set
+        {
+            _is3D = value;
+            _shoreSpots.Clear();
+            _standingSpots.Clear();
+        }
+    }
+
+    private bool _is3D;
+
+    /// <summary>No 3D, leva à tela um ponto do plano, tantos pixels acima do chão.</summary>
+    public Func<Vector2, float, Vector2?>? Projection { get; set; }
+
+    /// <summary>Tempo das animações, parado em pausa.</summary>
+    public double Clock => _clock;
+
+    public bool IsNearEnough => IsClose;
+
+    /// <summary>Aproximação da câmera do 3D, na mesma medida da do 2D.</summary>
+    public void SetZoom(float zoom) => _zoom = zoom;
+
+    /// <summary>Todos os que aparecem, inclusive os mortos, que viram túmulo.</summary>
+    public IEnumerable<Figure> Figures => _colony is null ? []
+        : Present.Where(p => !IsInside(p))
+            .Select(p => FigureOf(p, PositionOf(p) + (Arrival is null ? _offsets.GetValueOrDefault(p.Id) : Vector2.Zero)));
+
+    public int LookFor(Person person) => LookOf(person);
+
+    public float ShownPartOf(Person person) => OpacityOf(person);
+
+    public bool IsSleepingIn(Building tent) =>
+        _colony!.People.FirstOrDefault(p => p.Id == tent.OwnerId) is { } owner && IsInsideTent(owner);
+
+    public bool IsBenchSeat(Person person) => IsOnBench(person);
+
+    public float StrokeFor(Person person) => StrokeOf(person);
+
+    /// <summary>Se este é o instante em que o martelo ou o machado acerta.</summary>
+    public bool IsStriking(Figure figure) => figure.Work is not null && WorkFrameOf(figure.Person) is HammerFrame + 1 or AxeFrame + 1;
+
+    public bool IsPullingLine(Person person) => IsPulling(person);
+
+    public IEnumerable<(Vector2 At, Vector2 Heading, float Left, bool IsSnow)> Footprints =>
+        _footprints.Select(f => (f.At, f.Heading, 1f - (float)((_clock - f.Time) / FootprintSeconds), f.IsSnow));
+
+    /// <summary>Cada volume guardado, com o nome do modelo.</summary>
+    public IEnumerable<(string Name, Vector2 At)> Goods
+    {
+        get
+        {
+            var warehouses = _colony!.Buildings.Where(b => b is { Kind: BuildingKind.Storehouse, IsComplete: true }).Select(b => _toWorld(b.Position)).ToList();
+            var hasWarehouse = warehouses.Count > 0;
+            return (hasWarehouse ? warehouses : [_toWorld(_colony.Camp)]).SelectMany(c => PilesAt(c, hasWarehouse));
+        }
+    }
+
+    /// <summary>Onde o barco do grupo está, e o de passagem, se há um.</summary>
+    public (Vector2 Own, Vector2? Passing) Boats => (Arrival?.Boat ?? _boat, PassingBoat);
+
+    public Vector2 PassingHeading => _passing.Mooring - _passing.Sea;
+
+    private static bool IsShore(NodeKind? kind) => kind is NodeKind.FreshWater or NodeKind.FishSpot;
+
+    private bool IsAtShore(GridPosition? work) => work is { } cell && IsShore(_colony!.NodeAt(cell)?.Kind);
+
+    private Figure FigureOf(Person person, Vector2 at)
+    {
+        if (!person.IsAlive)
+        {
+            return new Figure(person, at, Vector2.Down, "stand", false, false, null, null, null);
+        }
+
+        var work = WorkTargetOf(person);
+        var direction = work is { } target ? _toWorld(target) - (IsAtShore(work) ? _toWorld(person.Position) : at) : DirectionOf(person);
+        var isSitting = direction is null && IsSeated(person);
+        if (direction is { } looking)
+        {
+            _facing[person.Id] = looking;
+        }
+
+        var facing = _facing.GetValueOrDefault(person.Id, Vector2.Down);
+        if (isSitting && IsSitting(person))
+        {
+            facing = _toWorld(_colony!.LeisurePosition) - at;
+        }
+        else if (work is null && direction is null && !isSitting && person.Refreshing is null && Arrival is null && ChatPartnerOf(person) is { } partner)
+        {
+            facing = partner - at;
+        }
+        else if (direction is null && SeaFrom(person) is { } sea)
+        {
+            facing = sea;
+        }
+
+        var held = HeldBy(person, work is not null, direction is null, isSitting);
+        var isSettled = Arrival is null && person.StepTarget is null && !_shuffles.ContainsKey(person.Id);
+        var beside = isSettled && held is null && !(work is not null && GatheredBy(person) == NodeKind.FreshWater) ? RestingItemOf(person, work is not null) : null;
+        return new Figure(
+            person, at, facing, PoseOf(person, work is not null, direction is not null, isSitting), direction is not null, isSitting, work, held, beside);
+    }
+}
