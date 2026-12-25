@@ -78,3 +78,7 @@ Atravessa os marcos, sem substituí-los. Começa por testar e tornar estável a 
 
 ## Critério de avanço
 Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho. O começo da partida também é avaliado pelas metas dos primeiros 45 minutos, em `docs/OPENING_EXPERIENCE.md`, seção 13.1.
+
+
+## Ciclo de vida e famílias
+Auditar e corrigir primeiro a unidade de envelhecimento para um ano por ano completo do calendário. Depois, evoluir fases de vida, relações recíprocas, parentalidade e continuidade entre gerações conforme dependências e dados disponíveis. Não antecipar idades-limite ou taxas sem decisão e balanceamento. Detalhes em `docs/LIFE_CYCLE_AND_FAMILIES.md`.
