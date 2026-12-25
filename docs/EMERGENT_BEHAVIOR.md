@@ -216,8 +216,14 @@ Valem as regras de pausa de `docs/UI_UX.md` e dos dilemas.
 ### 10.3 Pessoas com história
 - O que se diz de alguém precisa valer no jogo. Hoje a história dos visitantes é só texto: Glória "conhece ervas e plantio", mas isso só aparece como aptidão para a natureza. Quando houver plantio e ervas, o conhecimento dela passa a contar.
 - Quem chega, fica ou parte tem motivo ligado à própria história e às condições da comunidade.
-- Depois de aceita, a pessoa continua mudando: aprende, faz amigos, discorda e contribui. Ela não vira um bônus.
-- Se a simulação não conhece um pensamento, um parentesco ou uma lembrança, o jogo não o afirma.
+- Depois de aceita, a pessoa vive pelas mesmas regras dos outros: necessidades, abrigo, trabalho, descanso, relações, família e velhice. Ela continua mudando, aprende, faz amigos, discorda, troca de ocupação e deixa legado. Não vira um bônus.
+- Relações vêm da convivência, não do texto de um evento. Gostos e jeito de ser influenciam as escolhas, sem decidir tudo.
+
+**Antes de acolher.** A janela mostra só o que a simulação sustenta: se há abrigo e comida, o que mais uma pessoa pesa no estoque, do que ela precisa e em que é boa. Não promete que uma aptidão será útil se não houver trabalho para ela, nem inventa previsões em números.
+
+**Se for recusada.** A pessoa vai embora no barco e, como já acontece hoje, pode voltar em outra visita. Os laços que ela fez continuam, e só sente falta quem de fato se ligou a ela.
+
+Se a simulação não conhece um pensamento, um parentesco ou uma lembrança, o jogo não o afirma.
 
 ### 10.4 Animais
 Avistar um bicho não vira missão nem janela. Descobertas, fugas, ataques e filhotes vêm das populações da ilha, conforme `docs/ISLAND_ECOSYSTEM.md`.
@@ -230,5 +236,6 @@ Avistar um bicho não vira missão nem janela. Descobertas, fugas, ataques e fil
 - A causa pode ser apontada no estado da simulação.
 - A janela com o tempo parado só aparece quando há uma decisão a tomar.
 - As opções oferecidas são ações que o jogo sabe executar.
+- Acolher ou recusar muda o estado da partida, e a pessoa mantém identidade e laços depois disso.
 - O efeito continua depois de salvar e carregar, e a mesma semente dá o mesmo resultado.
 - A crônica conta só o que aconteceu.

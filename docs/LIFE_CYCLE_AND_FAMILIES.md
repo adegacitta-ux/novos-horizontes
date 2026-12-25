@@ -1,63 +1,62 @@
 # Ciclo de vida, envelhecimento e famílias
 
-## Objetivo
+Direção de design para idade, fases da vida, relações e gerações. O que o jogo faz hoje, com regras e números, está em [SUCCESSION](SUCCESSION.md). Aqui fica o que muda.
 
-A passagem do tempo deve produzir envelhecimento, relações e gerações de forma coerente. Estações são ciclos ambientais, não anos de vida. Esta especificação registra a direção de design e não afirma que todas as mecânicas já existam.
+## 1. Um ano de idade por ano do calendário
 
-## 1. Unidade de tempo e envelhecimento
+**Decisão do Ronan (2026-12-25).** Cada pessoa envelhece um ano por ano completo do calendário, que tem quatro estações de três dias, 12 dias ao todo. A estação muda clima, comida e trabalho, mas não soma idade. Substitui a regra de 2026-12-24, de um ano por estação.
 
-- Cada personagem envelhece um ano por ano completo do calendário do jogo, não um ano a cada estação.
-- A idade deve avançar individualmente, de acordo com a data de nascimento/aniversário simulada. Se a implementação atual não tiver datas individuais, usar uma regra determinística de aniversário equivalente, sem aplicar quatro anos por ano.
-- A passagem de estação continua afetando clima, alimento, saúde, trabalho, humor e reprodução conforme os sistemas existentes, mas não concede automaticamente um ano de idade.
-- O calendário atual tem quatro estações e doze dias de jogo por ano; qualquer ajuste da unidade de idade precisa respeitar essa escala e ser explícito no código e na interface.
-- Não envelhecer personagens várias vezes por recarregar, pausar, mudar velocidade ou processar o mesmo marco sazonal. Save/load deve preservar aniversário e idade.
+**Como é hoje.** A regra nova ainda não está no jogo. Até a versão 0.22, cada pessoa soma um ano a cada três dias, pelo valor `daysPerYearOfLife` de `data/rules/survival.json`, e a data na tela explica isso ao passar o mouse.
 
-## 2. Ciclo de vida
+**O que muda no ritmo.** Sem mexer em mais nada, cada fase da vida passa a durar quatro vezes mais:
 
-A sociedade deve poder representar fases de vida coerentes — infância, adolescência, vida adulta e velhice — quando as mecânicas correspondentes forem implementadas.
+| | Hoje | Com a regra nova |
+| --- | --- | --- |
+| Um ano de idade | 3 dias | 12 dias |
+| De recém-nascido a 12 anos, quando começa a trabalhar | 36 dias | 144 dias |
+| De recém-nascido a adulto, 18 anos | 54 dias, cerca de 3,5 horas | 216 dias, cerca de 14 horas |
+| Vida do fundador, na partida | até os dias 94 a 121, perto de 7 horas | até perto dos dias 375 a 485, perto de 28 horas |
 
-Cada fase pode afetar necessidades, dependência de cuidadores, educação/aprendizado, capacidade de trabalho, autonomia, relações e saúde. Idades-limite, fertilidade, expectativa de vida e taxas não devem ser inventadas: precisam de decisão de design e validação de balanceamento antes de implementação.
+As horas são na velocidade normal. Os números da regra nova são contas a partir das medidas de hoje, e não simulações.
 
-Crianças não são trabalhadores adultos em miniatura. A participação delas na comunidade deve ser compatível com idade, segurança e regras futuras de educação e cuidado.
+**Ritmo é outra decisão.** Se a vida do fundador ou a troca de gerações ficar longa demais, o ajuste é de balanceamento, decidido à parte, por exemplo na idade com que o fundador chega ou na duração da vida. A proporção entre idade e calendário não muda para isso.
 
-## 3. Relacionamentos e formação de famílias
+## 2. Fases da vida
 
-- Amizade não implica automaticamente atração ou compatibilidade romântica.
-- Um relacionamento depende de reciprocidade e de experiências/interações registradas; o jogador não deve formar casal simplesmente clicando em um rosto.
-- Preferências, personalidade, contexto, proximidade e história podem influenciar relações, sem determinar resultados inevitáveis.
-- Casais podem ter vínculos, conflitos, afastamentos e reconciliações quando houver mecânicas que sustentem esses estados.
-- Casamento, quando existir, é uma possibilidade social/cultural e não um requisito universal para formar família.
-- Parentalidade envolve cuidado, tempo, abrigo, alimentação, vínculos e custos reais para a família e a comunidade.
-- Filhos herdam identidade própria; aptidões e relações não devem ser cópias automáticas dos pais.
+As fases já existem: criança, jovem, adulto e idoso, com efeito no trabalho, na comida e na aparência. As idades-limite, a idade máxima para ter filhos e a duração da vida continuam as de hoje até haver decisão separada.
 
-## 4. Gerações e continuidade
+Direção futura: a fase também pesar em aprendizado, autonomia, saúde e necessidade de cuidado. Criança não é adulto em miniatura: o que ela faz na comunidade respeita idade e segurança.
 
-Nascimento, crescimento, envelhecimento e morte devem afetar população, famílias, trabalho, conhecimento, relações, herança e sucessão de forma causal. A morte de um personagem não apaga sua história: memórias e vínculos podem permanecer na Crônica e influenciar os vivos quando houver estado correspondente.
+## 3. Relações e famílias
 
-A sucessão do fundador continua seguindo as regras de `SUCCESSION_AND_LEGACY.md`; a existência de filhos não deve garantir automaticamente que sejam adultos, elegíveis ou adequados para assumir.
+Hoje os casais nascem da convivência, e o jogador escolhe com quem o fundador se casa, só entre as amizades dele. Isso continua.
 
-## 5. Interface e explicação
+Direção futura:
+- Amizade não significa atração. Um relacionamento depende dos dois e do que viveram juntos, e não de um clique em um rosto.
+- Personalidade, proximidade e história influenciam, sem determinar o resultado.
+- Casais podem passar por conflito, afastamento e reconciliação.
+- Casar é uma possibilidade, e não uma exigência para formar família.
+- Ter filhos pede cuidado, tempo, abrigo e comida, com custo real para a família e a comunidade.
+- Cada filho tem identidade própria. Hoje ele já nasce com a média das aptidões dos pais, um desvio e um talento só dele.
 
-A interface deve comunicar claramente:
-- idade atual e, quando útil, fase de vida;
-- aniversário ou passagem de idade, sem confundir estação com ano;
-- vínculos familiares confirmados e relações recíprocas;
-- necessidades de cuidado e dependência, quando simuladas;
-- acontecimentos de nascimento, crescimento, união, separação e morte apenas quando ocorrerem.
+## 4. Gerações
 
-Não inventar parentesco, sentimentos, atração, gravidez ou consequências futuras. Distinguir estado confirmado de possibilidade.
+Nascer, crescer, envelhecer e morrer mudam população, trabalho, relações e sucessão por causas reais da simulação. A morte não apaga a história: o parentesco e a Crônica já a guardam. Ter filhos não garante um herdeiro adulto nem adequado. A troca de líder segue [SUCCESSION](SUCCESSION.md) hoje e [SUCCESSION_AND_LEGACY](SUCCESSION_AND_LEGACY.md) no futuro.
 
-## 6. Implementação e testes
+## 5. Na tela
 
-Antes de alterar código, auditar a regra atual que aumenta a idade e identificar se ela é disparada por estação, ano, dia ou outro evento. Confirmar como o calendário representa o ano e como saves guardam datas e idades.
+- Mostrar a idade e, quando ajudar, a fase da vida.
+- Explicar que o aniversário vem uma vez por ano, sem confundir estação com ano.
+- Mostrar só parentesco, sentimentos e acontecimentos que existem na simulação, e separar o que é fato do que é possibilidade.
+
+## 6. O que conferir ao mudar o código
+
+A idade é calculada pelo dia do nascimento, que fica salvo, e pelos dias de cada ano de vida. Trocar só o número faria todos rejuvenescerem nas partidas salvas: quem tem 40 anos apareceria com perto de 10. O dia do nascimento precisa ser refeito ao abrir uma partida antiga.
 
 Testes mínimos:
-- um personagem ganha exatamente um ano por ano completo;
-- atravessar quatro mudanças de estação não adiciona quatro anos;
-- pausar, acelerar, salvar/carregar ou reiniciar não duplica envelhecimento;
-- personagens criados em datas diferentes fazem aniversário em momentos coerentes;
-- o estado de idade permanece determinístico;
-- a UI apresenta a mesma idade que o domínio;
-- migração de saves antigos preserva idade e calendário sem saltos indevidos.
-
-Não alterar parâmetros de fertilidade, expectativa de vida ou idades de transição sem decisão explícita separada.
+- Um ano completo do calendário soma exatamente um ano de idade, e quatro estações não somam quatro.
+- Pessoas nascidas em dias diferentes fazem aniversário em dias diferentes.
+- Pausar, acelerar, salvar e abrir não mudam a idade.
+- Uma partida antiga abre com a mesma idade para todos, sem mortes nem saltos de fase.
+- A tela mostra a mesma idade que a simulação, e os textos que falam em um ano por estação foram trocados.
+- Partidas longas simuladas de novo: população, filhos, trabalho das crianças e troca de líder.

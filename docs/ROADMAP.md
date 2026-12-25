@@ -34,6 +34,8 @@ Versão simples, antecipada do Marco 6: o fundador forma família, envelhece e m
 
 **Entregue na versão 0.17,** à espera da opinião do Ronan. Regras, números e medidas em `docs/SUCCESSION.md`.
 
+**Falta corrigir:** a idade passa a avançar um ano por ano do calendário, e não por estação, sem mudar a idade de ninguém nas partidas salvas. Detalhes em `docs/LIFE_CYCLE_AND_FAMILIES.md`.
+
 Fora deste marco: herança de bens, genealogia profunda e dinastias completas.
 
 ## Passagem para 3D
@@ -60,7 +62,7 @@ Com a cidade grande entram a busca e a seleção de várias construções, a mel
 
 ## Marco 6 — Famílias e gerações
 Aprofunda a sucessão simples do Marco 2B para toda a população.
-Relacionamentos completos, a partir da versão simples do Marco 2; casais, descendentes, envelhecimento, herança, sucessão, dinastias e empresas familiares.
+Relacionamentos completos, a partir da versão simples do Marco 2; casais, descendentes, envelhecimento, herança, sucessão, dinastias e empresas familiares. A direção para relações e fases da vida está em `docs/LIFE_CYCLE_AND_FAMILIES.md`.
 
 ## Marco 7 — Mundo externo
 Cidades independentes, comércio internacional, rotas, contratos, diplomacia e acordos científicos. O comércio traz navios mais pesados, caminhões maiores e pedidos de estação de trem, e engenheiros especialistas precisam resolver a logística. A segurança entre divisas inclui a criação de um exército.
@@ -78,7 +80,3 @@ Atravessa os marcos, sem substituí-los. Começa por testar e tornar estável a 
 
 ## Critério de avanço
 Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho. O começo da partida também é avaliado pelas metas dos primeiros 45 minutos, em `docs/OPENING_EXPERIENCE.md`, seção 13.1.
-
-
-## Ciclo de vida e famílias
-Auditar e corrigir primeiro a unidade de envelhecimento para um ano por ano completo do calendário. Depois, evoluir fases de vida, relações recíprocas, parentalidade e continuidade entre gerações conforme dependências e dados disponíveis. Não antecipar idades-limite ou taxas sem decisão e balanceamento. Detalhes em `docs/LIFE_CYCLE_AND_FAMILIES.md`.
