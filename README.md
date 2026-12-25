@@ -15,7 +15,7 @@ A identidade do jogo está na simulação de uma **sociedade viva**: pessoas tê
 
 ## Direção inicial
 - Plataforma: PC, Windows como alvo prioritário.
-- Visual: 2D isométrico; primeiro protótipo no Marco 0, em validação.
+- Visual: 2D isométrico, em passagem para 3D. O 3D está em teste e se liga em Opções, no menu.
 - Engine: Godot 4.8 .NET.
 - Linguagem principal: C# (.NET 10) para simulação e sistemas de domínio.
 - GDScript: cenas, integração e protótipos quando simplificar o trabalho.
