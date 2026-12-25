@@ -70,3 +70,5 @@ GitHub é fonte única da verdade. Cada agente trabalha em branch própria com t
 
 ## Pendências
 Época inicial; geração de mapas; classificação etária; combate; campanha/sandbox.
+
+29. Uma ordem manual do fundador para coletar madeira deve continuar entre árvores até cumprir a meta vigente, respeitando prioridades, ferramentas, acessibilidade, necessidades urgentes e cancelamento. Ao cumprir a meta, parar; não coletar sem demanda. Reutilizar o sistema de tarefas existente. Consultar `docs/FOUNDER_CONTINUOUS_GATHERING.md`.
