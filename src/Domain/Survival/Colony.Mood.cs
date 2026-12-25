@@ -1,4 +1,5 @@
 using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.Succession;
 using NovosHorizontes.Domain.World;
 
 namespace NovosHorizontes.Domain.Survival;
@@ -34,7 +35,7 @@ public sealed partial class Colony
         : MoodLevel.Content;
 
     /// <summary>Quem tem humor: os moradores, depois que ele entra na partida.</summary>
-    public bool HasMood(Person person) => IsMoodKnown && person is { IsAlive: true, IsFounder: false, IsVisitor: false };
+    public bool HasMood(Person person) => IsMoodKnown && person is { IsAlive: true, IsFounder: false, IsVisitor: false } && CanWork(person);
 
     /// <summary>O que pesa no humor agora, do que mais piora ao que mais alivia.</summary>
     public IReadOnlyList<MoodFactor> MoodFactorsOf(Person person)
@@ -79,13 +80,21 @@ public sealed partial class Colony
             Add(cause, Fading(rule.Weights[cause] * (settled.PersonId == person.Id ? 2 : 1), settled.Minute));
         }
 
+        if (person.LeaderView is { Level: not AcceptanceLevel.Accepts } view)
+        {
+            var cause = view.Level == AcceptanceLevel.Supports ? MoodCause.NewLeaderLiked : MoodCause.NewLeaderDoubted;
+            Add(cause, Fading(rule.Weights[cause], DawnOf(_terms[^1].FromDay)));
+        }
+
         var friends = 0;
         foreach (var other in _people.Where(p => p != person))
         {
             var kind = BondBetween(person, other)?.Kind ?? BondKind.None;
             if (other.DiedAt is { } diedAt)
             {
-                var weight = rule.Weights[MoodCause.Grief] * (kind is BondKind.Friends or BondKind.Couple ? 2 : 1);
+                // Uma vida que chegou ao fim dói menos do que uma morte que podia ser evitada.
+                var weight = rule.Weights[MoodCause.Grief] * (kind is BondKind.Friends or BondKind.Couple ? 2 : 1)
+                    * (other.DeathCause is null ? Rules.Succession.OldAgeGriefPercent : 100) / 100;
                 Add(MoodCause.Grief, Fading(weight, diedAt), other.Id);
             }
             else if (kind != BondKind.None && (kind != BondKind.Friends || ++friends <= rule.FriendsThatCount))
@@ -307,18 +316,17 @@ public sealed partial class Colony
         {
             BondKind.None when bond.Affinity >= from => BondKind.Friends,
             BondKind.None when bond.Affinity <= -from => BondKind.Rivals,
-            BondKind.Friends when bond.Affinity >= Rules.Mood.CoupleFrom && CanPair(one) && CanPair(other) => BondKind.Couple,
+            BondKind.Friends when bond.Affinity >= Rules.Mood.CoupleFrom && CanPair(one) && CanPair(other)
+                && !IsTooFarInAge(one, other) && !Lineage.AreKin(one.Id, other.Id) => BondKind.Couple,
             BondKind.Friends when bond.Affinity < from / 2 => BondKind.None,
             BondKind.Rivals when bond.Affinity > -from / 2 => BondKind.None,
             _ => bond.Kind,
         };
     }
 
-    /// <summary>A família do fundador começa no Marco 2B; até lá ele não forma casal.</summary>
+    /// <summary>Quem lidera só se casa por escolha do jogador.</summary>
     private bool CanPair(Person person) =>
-        person is { IsFounder: false, IsVisitor: false } && AgeOf(person) >= Rules.Mood.AdultAge
-        && !_bonds.Exists(b => b.Kind == BondKind.Couple && b.Has(person.Id)
-            && _people.Exists(p => p.Id == b.Other(person.Id) && p.IsAlive));
+        person is { IsFounder: false, IsVisitor: false } && AgeOf(person) >= Rules.Mood.AdultAge && !IsPaired(person);
 
     /// <summary>Amigos gostam de trabalhar juntos; rivais se evitam, a não ser quando falta para o dia.</summary>
     private int CompanyPercent(Person person, Goal goal)

@@ -14,6 +14,9 @@ public partial class ColonyView : Node2D
 {
     /// <summary>Folhas de pessoas, people_N.png, e variações da barraca.</summary>
     private const int PersonLooks = 14;
+
+    /// <summary>Quem desembarcou primeiro recebe sempre o primeiro número.</summary>
+    private const int FounderId = 1;
     private const int TentLooks = 6;
 
     /// <summary>Aproximação da câmera abaixo da qual os detalhes miúdos somem, e a partir da qual surgem os de perto.</summary>
@@ -203,6 +206,7 @@ public partial class ColonyView : Node2D
         _boat = toWorld(route.Mooring);
         _passing = (toWorld(route.VisitorMooring), toWorld(route.Sea) + toWorld(route.VisitorMooring) - _boat);
         _cast = cast;
+        _familyLooks.Clear();
         _seenSince.Clear();
         _facing.Clear();
         _offsets.Clear();
@@ -642,7 +646,13 @@ public partial class ColonyView : Node2D
     /// <summary>Folha de desenho da pessoa: a do seu lugar no cenário, para o rosto combinar com o nome.</summary>
     private int LookOf(Person person)
     {
-        if (person.IsFounder)
+        if (person.ParentIds.Count > 0)
+        {
+            return FamilyLookOf(person);
+        }
+
+        // O fundador pode ter qualquer nome; quem o sucede continua com o próprio rosto.
+        if (person.Id == FounderId)
         {
             return 0;
         }
@@ -1110,29 +1120,31 @@ public partial class ColonyView : Node2D
         var looksLeft = facing.X < 0;
         var isStill = direction is null;
         var pose = PoseOf(person, work is not null, !isStill, isSitting);
-        var frame = Sprites.PersonFrame(pose, _colony!.HasCoat(person), isBack);
+        var (group, scale) = FigureOf(person);
+        var tall = TallnessOf(person);
+        var frame = Sprites.PersonFrame(group, pose, _colony!.HasCoat(person), isBack);
 
         // Quem está parado respira.
         var side = looksLeft ? -1f : 1f;
         var breath = isStill ? 1f + (0.018f * Mathf.Sin((float)(_clock * 2.2) + person.Id)) : 1f;
         var tint = new Color(1, 1, 1, OpacityOf(person));
-        var sheet = Sprites.Get($"people_{LookOf(person)}").Texture;
+        var sheet = Sprites.Get($"{group}_{LookOf(person)}").Texture;
         var held = HeldBy(person, work is not null, isStill, isSitting);
-        DrawBeside(person, at, side, isBack, work is not null, held, frame.Grip);
-        DrawSetTransform(at, 0f, new Vector2(side, breath));
+        DrawBeside(person, at, side, isBack, work is not null, held, frame.Grip * scale);
+        DrawSetTransform(at, 0f, new Vector2(side * scale, breath * scale));
 
         // Nos braços de quem está de costas, a carga fica atrás do corpo.
         var isHidden = isBack && pose.StartsWith("carry", StringComparison.Ordinal);
         if (held is not null && isHidden)
         {
-            DrawHeld(held, frame.Grip, isBack, at, side, tint);
+            DrawHeld(held, frame.Grip, isBack, at, side, scale, tint);
         }
 
-        _casters.Add((sheet, frame.At, frame.Region, at, side));
+        _casters.Add((sheet, new Rect2(frame.At.Position * scale, frame.At.Size * scale), frame.Region, at, side));
         DrawTextureRectRegion(sheet, frame.At, frame.Region, tint);
         if (held is not null && !isHidden)
         {
-            DrawHeld(held, frame.Grip, isBack, at, side, tint);
+            DrawHeld(held, frame.Grip, isBack, at, side, scale, tint);
         }
 
         DrawSetTransform(Vector2.Zero);
@@ -1144,27 +1156,27 @@ public partial class ColonyView : Node2D
 
         if (work is { } spot && _colony!.NodeAt(spot)?.Kind == NodeKind.FishSpot)
         {
-            DrawFishing(person, at, _toWorld(spot), side, isBack, frame.Grip);
+            DrawFishing(person, at, _toWorld(spot), side, isBack, frame.Grip * scale);
         }
 
         if (_zoom >= NearZoom && _colony!.Season == Season.Winter)
         {
-            DrawBreath(at + new Vector2(facing.X < 0 ? -5 : 5, isSitting ? -22 : -41), facing.X < 0 ? -1f : 1f, person.Id);
+            DrawBreath(at + new Vector2(facing.X < 0 ? -5 : 5, (isSitting ? -22 : -41) * tall), facing.X < 0 ? -1f : 1f, person.Id);
         }
 
         if (IsClose && person.Energy < _colony!.Rules.Energy.TiredBelow && Arrival is null)
         {
-            DrawSweat(at + new Vector2(0, isSitting ? -32 : -45), person.Id);
+            DrawSweat(at + new Vector2(0, (isSitting ? -32 : -45) * tall), person.Id);
         }
 
         if (IsClose && Arrival is null)
         {
-            DrawMood(person, at + new Vector2(0, isSitting ? -38 : -56));
+            DrawMood(person, at + new Vector2(0, ((isSitting ? -28 : -46) * tall) - 10));
         }
 
         if (person.Health < GameRules.Full * 6 / 10)
         {
-            DrawBar(at + new Vector2(-10, -56), 20f, (float)person.Health / GameRules.Full, new Color("e5533d"));
+            DrawBar(at + new Vector2(-10, (-46 * tall) - 10), 20f, (float)person.Health / GameRules.Full, new Color("e5533d"));
         }
     }
 

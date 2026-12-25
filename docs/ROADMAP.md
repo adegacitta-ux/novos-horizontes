@@ -32,6 +32,8 @@ Com a sociedade formada, os animais deixam de atacar, mas a cidade precisa de fo
 Versão simples, antecipada do Marco 6: o fundador forma família, envelhece e morre; o jogador passa a controlar um herdeiro, que continua a gestão da cidade. O herdeiro tem aptidões e relações próprias, e os moradores reagem à troca.
 **Pronto quando:** o jogador atravessa uma troca de geração, inclusive com save/load, sem perder o assentamento.
 
+**Entregue na versão 0.17,** à espera da opinião do Ronan. Regras, números e medidas em `docs/SUCCESSION.md`.
+
 Fora deste marco: herança de bens, genealogia profunda e dinastias completas.
 
 ## Marco 3 — Sociedade e economia

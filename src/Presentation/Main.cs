@@ -83,7 +83,7 @@ public partial class Main : Node
         _display = new DisplaySettings(preferences, GetWindow());
         _hud.SetScale(_display.Scale);
         _sound = GetNode<Soundscape>("Sound");
-        _view.Sounded += _sound.PlayAt;
+        _view.Sounded += (name, at) => _sound.PlayAt(name, at);
         _speech.Murmured += _sound.PlayAt;
         _hud.Clicked += _sound.PlayClick;
         _hud.SoundChanged += ChangeSound;
@@ -110,6 +110,8 @@ public partial class Main : Node
                 _camera.ShowPlace(_view.PositionOf(person));
             }
         };
+        _hud.MarriageChosen += AskMarriage;
+        _hud.HeirChosen += id => Report(_colony.NameHeir(id));
         _hud.MenuChosen += () => OpenMenu(_hud.Menu.OpenPause);
         ConnectMenu(_hud.Menu);
 
@@ -144,6 +146,7 @@ public partial class Main : Node
         SteerFounder();
         AdvanceTime(delta);
 
+        AskSuccession();
         AskDilemma();
 
         _view.Refresh((float)_pendingMinutes, _speed == 0 ? 0 : delta);
@@ -437,7 +440,18 @@ public partial class Main : Node
             var (wasSettlement, wasMoodKnown, hadVisitors) = (_colony.IsSettlement, _colony.IsMoodKnown, _colony.Visitors.Count > 0);
             var wasLivestockKnown = _colony.IsLivestockKnown;
             var (wasTrustKnown, wasRooted) = (_colony.IsTrustKnown, _colony.IsRooted);
+            var lastEvent = _colony.Events.LastOrDefault();
             _colony.Tick();
+            if (_colony.PendingSuccession is not null)
+            {
+                break;
+            }
+
+            if (PresentFamily(lastEvent))
+            {
+                break;
+            }
+
             if (_colony.IsSettlement && !wasSettlement)
             {
                 PresentSettlement();
@@ -592,6 +606,86 @@ public partial class Main : Node
                     Report(_colony.Decide(c));
                     SetSpeed(speed);
                 })))]);
+    }
+
+    /// <summary>Conta as grandes horas da família. Falso se nada disso aconteceu neste minuto.</summary>
+    private bool PresentFamily(GameEvent? lastEvent)
+    {
+        var leader = _colony.Founder;
+        var news = _colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).FirstOrDefault(e =>
+            e.Kind == EventKind.FamilyLearned || (e.Kind == EventKind.FarewellNear && e.PersonId == leader.Id)
+            || (e.Kind == EventKind.ChildBorn && _colony.FindPerson(e.PersonId!.Value)!.ParentIds.Contains(leader.Id)));
+        switch (news?.Kind)
+        {
+            case EventKind.FamilyLearned:
+                var friend = _colony.People.FirstOrDefault(p => _colony.CanMarry(p.Id) == CommandResult.Ok);
+                Present(
+                    Texts.FamilyIntro(_colony), friend is null ? "Ver as minhas amizades" : $"Ver {friend.Name}",
+                    () => _hud.OpenPerson(friend?.Id ?? leader.Id));
+                return true;
+            case EventKind.FarewellNear:
+                var heir = _colony.Heir ?? _colony.People.FirstOrDefault(p => _colony.CanNameHeir(p.Id) == CommandResult.Ok);
+                Present(Texts.FarewellText(_colony), heir is null ? "Abrir a crônica" : $"Ver {heir.Name}", () =>
+                {
+                    if (heir is null)
+                    {
+                        _hud.OpenChronicle();
+                    }
+                    else
+                    {
+                        _hud.OpenPerson(heir.Id);
+                    }
+                });
+                return true;
+            case EventKind.ChildBorn:
+                var child = _colony.FindPerson(news.PersonId!.Value)!;
+                Present(Texts.BirthText(_colony, child), $"Ver {child.Name}", () => _hud.OpenPerson(child.Id));
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private void AskMarriage(int personId)
+    {
+        if (_colony.CanMarry(personId) is not CommandResult.Ok and var problem)
+        {
+            Report(problem);
+            return;
+        }
+
+        var speed = _speed;
+        SetSpeed(0);
+        _hud.ShowDialog(
+            Texts.MarriageQuestion(_colony, _colony.FindPerson(personId)!),
+            ("Casar", () =>
+            {
+                Report(_colony.Marry(personId));
+                SetSpeed(speed);
+            }
+        ),
+            ("Agora não", () => SetSpeed(speed)));
+    }
+
+    /// <summary>Quem liderava morreu, ou o herdeiro cresceu: o jogador vê quem pode continuar e escolhe.</summary>
+    private void AskSuccession()
+    {
+        if (_colony.PendingSuccession is not { } plan || _hud.IsBlocking)
+        {
+            return;
+        }
+
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        SelectTool(null, demolish: false);
+        _hud.ShowDialog(
+            Texts.Describe(plan, _colony),
+            [.. plan.Candidates.Take(Texts.MaxCandidates).Select(c => (Texts.SuccessorButton(plan, c, _colony), (Action)(() =>
+            {
+                Report(_colony.ChooseSuccessor(c.PersonId));
+                _camera.Recenter();
+                SetSpeed(speed);
+            })))]);
     }
 
     /// <summary>Uma luz menor que a da fogueira em cada tocha acesa.</summary>
@@ -865,8 +959,8 @@ public partial class Main : Node
         SetSpeed(0);
         var lastEvent = _colony.Events[^1];
         var text = $"Fim da partida no dia {_colony.Time.Day}.\n\n{Texts.Describe(lastEvent, _colony)}\n\n" +
-            $"Sem o fundador, o grupo se dispersou.\n\n{Texts.Summary(_colony)}";
-        (string, Action) restart = ("Recomeçar", () => StartNewGame(_colony.Founder.Name));
+            $"Não restou ninguém para continuar.\n\n{Texts.Summary(_colony)}";
+        (string, Action) restart = ("Recomeçar", () => StartNewGame(_colony.FindPerson(_colony.Terms[0].PersonId)!.Name));
         _hud.ShowDialog(text, restart, ("Voltar a um salvamento", () => OpenMenu(_hud.Menu.OpenLoad)), ("Menu inicial", ShowTitle));
     }
 

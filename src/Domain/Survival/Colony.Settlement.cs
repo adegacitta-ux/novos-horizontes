@@ -174,14 +174,15 @@ public sealed partial class Colony
         }
 
         var percent = (long)power * SkillPercent(person, skill) * MoodWorkPercent(person) / 100
-            * PolicyPercent(source) / 100 * (Trusts(person) ? Rules.Trust.TrustedWorkPercent : 100) / 100;
+            * PolicyPercent(source) / 100 * (Trusts(person) ? Rules.Trust.TrustedWorkPercent : 100) / 100
+            * Life.WorkPercentOf(AgeOf(person)) / 100;
         return (int)((Time.TotalMinutes * percent / 100) - ((Time.TotalMinutes - 1) * percent / 100));
     }
 
     /// <summary>Reavalia o trabalho a cada hora, em minutos diferentes por pessoa, ou quando ela fica sem nada.</summary>
     private void ReconsiderWork(Person person)
     {
-        if (!IsSettlement || person.IsFounder || IsNight || person.IsTakingTimeOff
+        if (!IsSettlement || person.IsFounder || !CanWork(person) || IsNight || person.IsTakingTimeOff
             || person.Order is { Kind: OrderKind.Rest or OrderKind.Hunt or OrderKind.Tend or OrderKind.Capture or OrderKind.Slaughter } or { ForHome: true })
         {
             return;
@@ -435,7 +436,7 @@ public sealed partial class Colony
 
             var cause = _priorities[goal] == PriorityLevel.Stopped ? ShortageCause.Stopped
                 : WorkersOn(goal) > 0 ? ShortageCause.BeingSolved
-                : !_people.Exists(p => p.IsAlive && !p.IsFounder && BestWay(p, goal) is not null) ? ShortageCause.NoSource
+                : !_people.Exists(p => p.IsAlive && !p.IsFounder && CanWork(p) && BestWay(p, goal) is not null) ? ShortageCause.NoSource
                 : ShortageCause.NoWorkers;
             yield return new Alert(AlertKind.RunningOut, Need: need, Resource: ResourceFor(need), Amount: left, Cause: cause);
         }

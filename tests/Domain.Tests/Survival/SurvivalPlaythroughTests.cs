@@ -31,7 +31,7 @@ public class SurvivalPlaythroughTests
         colony.RunUntilTime(1, 12);
         colony.Assign(3, Assignment.Food);
         colony.Assign(4, Assignment.Food);
-        colony.RunUntil(() => colony.IsOver, 30 * GameTime.MinutesPerDay);
+        colony.RunUntil(() => !colony.Founder.IsAlive, 30 * GameTime.MinutesPerDay);
 
         Assert.Equal(NeedKind.Shelter, colony.Founder.DeathCause);
         Assert.True(colony.Time.Day >= 6, $"Morreu cedo demais, no dia {colony.Time.Day}.");

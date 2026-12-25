@@ -29,6 +29,12 @@ public sealed record Scenario
     /// <summary>Quem pode aparecer de visita, na ordem em que chega pela primeira vez.</summary>
     public IReadOnlyList<ScenarioPerson> Visitors { get; init; } = [];
 
+    /// <summary>Nomes para os desconhecidos que chegam depois que todos os visitantes já vieram.</summary>
+    public IReadOnlyList<string> TravelerNames { get; init; } = [];
+
+    /// <summary>Nomes para quem nasce aqui.</summary>
+    public IReadOnlyList<string> ChildNames { get; init; } = [];
+
     /// <summary>Ferramentas que vieram no barco, já gastas.</summary>
     public required IReadOnlyList<ScenarioTool> Tools { get; init; }
 

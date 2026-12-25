@@ -59,6 +59,10 @@ public enum MoodCause
 
     /// <summary>A própria barraca ajeitada; pesa por melhoria.</summary>
     CozyHome,
+
+    /// <summary>Gostou de quem assumiu o comando.</summary>
+    NewLeaderLiked,
+    NewLeaderDoubted,
 }
 
 /// <summary>Peso de uma causa no estresse: positivo piora, negativo alivia.</summary>

@@ -63,6 +63,7 @@ public partial class GameHud : Control
     private readonly Button _demolish = CreateButton("Demolir", toggle: true);
     private PanelContainer _toastPanel = null!;
     private Control _dialog = null!;
+    private PanelContainer _buildFrame = null!;
     private readonly List<Control> _panels = [];
     private readonly Label _caption = new() { HorizontalAlignment = HorizontalAlignment.Center };
     private Control _captionPanel = null!;
@@ -96,6 +97,12 @@ public partial class GameHud : Control
 
     /// <summary>Volume da música, volume dos sons e se está tudo silenciado.</summary>
     public event Action<float, float, bool>? SoundChanged;
+
+    /// <summary>O jogador quer se casar com a pessoa.</summary>
+    public event Action<int>? MarriageChosen;
+
+    /// <summary>O jogador anuncia quem vai continuar a gestão.</summary>
+    public event Action<int>? HeirChosen;
 
     /// <summary>Qualquer botão apertado.</summary>
     public event Action? Clicked;
@@ -214,9 +221,22 @@ public partial class GameHud : Control
         }
     }
 
+    /// <summary>Mostra uma pessoa de perto, mesmo que ela já esteja à mostra.</summary>
+    public void OpenPerson(int personId)
+    {
+        _personShown = null;
+        TogglePerson(personId);
+    }
+
     public void OpenChronicle() => _chronicle.ButtonPressed = true;
 
     public void OpenPriorities() => _priorities.ButtonPressed = true;
+
+    /// <summary>Quem está aqui. Quem morreu fica na lista por um dia, e depois na crônica.</summary>
+    private static IEnumerable<Person> Listed(Colony colony) => colony.People
+        .Where(p => p.DiedAt is not { } at || colony.Time.TotalMinutes - at < GameTime.MinutesPerDay)
+        .OrderBy(p => p.IsFounder ? 0 : p.IsAlive ? 1 : 2)
+        .Concat(colony.Visitors);
 
     private void ShowPeople(Colony colony)
     {
@@ -226,7 +246,7 @@ public partial class GameHud : Control
             child.QueueFree();
         }
 
-        foreach (var person in colony.People.Concat(colony.Visitors))
+        foreach (var person in Listed(colony))
         {
             var row = new PersonRow(person);
             row.AssignmentChosen += (id, assignment) => AssignmentChosen?.Invoke(id, assignment);
@@ -254,14 +274,16 @@ public partial class GameHud : Control
             _speedButtons[i].SetPressedNoSignal(i == speed);
         }
 
-        if (!_people.GetChildren().OfType<PersonRow>().Select(r => r.PersonId).SequenceEqual(colony.People.Concat(colony.Visitors).Select(p => p.Id)))
+        if (!_people.GetChildren().OfType<PersonRow>().Select(r => r.PersonId).SequenceEqual(Listed(colony).Select(p => p.Id)))
         {
             ShowPeople(colony);
         }
 
-        // O painel cresce com o grupo até o limite da tela; depois disso, rola.
+        // O painel cresce com o grupo até o limite da tela ou, se os dois se cruzam, até a barra de construção; depois disso, rola.
         var wanted = _people.GetCombinedMinimumSize();
-        var available = Size.Y - _peopleScroll.GlobalPosition.Y / _scale - 24;
+        var top = _peopleScroll.GlobalPosition / _scale;
+        var isOverBar = _buildFrame.GlobalPosition.X / _scale < top.X + wanted.X + 24;
+        var available = (isOverBar ? _buildFrame.GlobalPosition.Y / _scale : Size.Y) - top.Y - (isOverBar ? 16 : 24);
         var isScrolling = wanted.Y > available;
         _peopleScroll.CustomMinimumSize = new Vector2(wanted.X + (isScrolling ? 14 : 0), Mathf.Min(wanted.Y, available));
 
@@ -274,7 +296,7 @@ public partial class GameHud : Control
 
         RefreshBuildBar(colony, placing, demolishing);
         RefreshReports(colony);
-        RefreshGuide(Guide.Next(colony), colony.IsSettlement, delta);
+        RefreshGuide(Guide.Next(colony), colony, delta);
 
         _toastLeft -= delta;
         _toastPanel.Visible = _toastLeft > 0 && !IsDialogOpen;
@@ -386,12 +408,13 @@ public partial class GameHud : Control
         _buildBar.Visible = _priorities.Visible || _tools.Visible || _demolish.Visible || _buildButtons.Values.Any(b => b.Visible);
     }
 
-    private void RefreshGuide(Objective? objective, bool isSettlement, double delta)
+    private void RefreshGuide(Objective? objective, Colony colony, double delta)
     {
         _guide.Visible = objective is not null;
         if (objective is not null)
         {
-            (_objective.Text, _howTo.Text) = Texts.Describe(objective, isSettlement);
+            var (title, howTo) = Texts.Describe(objective, colony.IsSettlement);
+            (_objective.Text, _howTo.Text) = (Texts.ForLeader(title, colony), Texts.ForLeader(howTo, colony));
         }
 
         // O botão que o passo pede pulsa, para ser fácil de achar.
@@ -578,6 +601,8 @@ public partial class GameHud : Control
         _personPanel.Closed += () => _personShown = null;
         _personPanel.FollowToggled += id => FollowToggled?.Invoke(id);
         _personPanel.FindChosen += id => FindChosen?.Invoke(id);
+        _personPanel.MarriageChosen += id => MarriageChosen?.Invoke(id);
+        _personPanel.HeirChosen += id => HeirChosen?.Invoke(id);
         SetIcon(_tools, "axe");
         _buildBar.AddChild(_tools);
         _toolPanel.CraftChosen += kind => CraftChosen?.Invoke(kind);
@@ -592,6 +617,7 @@ public partial class GameHud : Control
         var panel = CreatePanel();
         panel.AddChild(box);
         panel.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        _buildFrame = panel;
 
         // A coluna encosta o painel embaixo e o deixa encolher quando os botões somem.
         var column = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.End, MouseFilter = MouseFilterEnum.Ignore };
@@ -701,7 +727,9 @@ public partial class GameHud : Control
         var center = new CenterContainer();
         shade.AddChild(center);
         center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var panel = CreatePanel();
+
+        // Quase opaco, porque pode ficar por cima de outro painel.
+        var panel = CreatePanel(0.96f);
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 18);
         box.AddChild(_dialogText);
@@ -721,9 +749,9 @@ public partial class GameHud : Control
         return panel;
     }
 
-    internal static PanelContainer CreatePanel()
+    internal static PanelContainer CreatePanel(float opacity = 0.74f)
     {
-        var style = new StyleBoxFlat { BgColor = new Color(0.075f, 0.068f, 0.058f, 0.74f) };
+        var style = new StyleBoxFlat { BgColor = new Color(0.075f, 0.068f, 0.058f, opacity) };
         style.SetCornerRadiusAll(2);
         style.SetContentMarginAll(7);
         var panel = new PanelContainer();

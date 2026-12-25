@@ -1,3 +1,5 @@
+using NovosHorizontes.Domain.Succession;
+
 namespace NovosHorizontes.Domain.Survival;
 
 public enum EventKind
@@ -117,6 +119,20 @@ public enum EventKind
 
     /// <summary>A primeira pedra de calçamento.</summary>
     FirstPaving,
+
+    /// <summary>Casar e ter filhos passam a fazer parte da partida.</summary>
+    FamilyLearned,
+    ChildBorn,
+
+    /// <summary>Alguém que nasceu aqui virou jovem ou adulto; a quantidade é a idade.</summary>
+    ChildGrew,
+
+    /// <summary>Alguém está no fim da vida; a quantidade são os dias que restam.</summary>
+    FarewellNear,
+    HeirNamed,
+
+    /// <summary>Alguém assumiu o comando no lugar de <c>OtherId</c>.</summary>
+    LeaderChanged,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -138,7 +154,8 @@ public sealed record GameEvent(
     VisitCause? Visit = null,
     PromiseKind? Promise = null,
     MilestoneKind? Milestone = null,
-    SkillKind? Skill = null);
+    SkillKind? Skill = null,
+    SuccessionKind? Succession = null);
 
 public enum AlertKind
 {
@@ -181,6 +198,12 @@ public enum AlertKind
 
     /// <summary>Uma promessa em aberto, com o andamento e o último dia.</summary>
     PromiseOpen,
+
+    /// <summary>Alguém está nos últimos dias de vida; a quantidade são os dias que restam.</summary>
+    PersonDying,
+
+    /// <summary>Quem lidera está velho, e nenhum herdeiro foi anunciado.</summary>
+    NoHeirNamed,
 }
 
 /// <summary>Por que um estoque está acabando.</summary>
@@ -259,4 +282,13 @@ public enum CommandResult
     /// <summary>No assentamento, cada um escolhe o próprio trabalho.</summary>
     ChoosesAlone,
     InvalidTarget,
+
+    /// <summary>Só amigos se casam.</summary>
+    NeedsFriendship,
+    SameFamily,
+
+    /// <summary>Um dos dois é novo demais, ou a diferença de idade é grande demais.</summary>
+    AgesDoNotMatch,
+    AlreadyPaired,
+    TooYoung,
 }
