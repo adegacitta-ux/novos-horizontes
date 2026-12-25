@@ -25,9 +25,7 @@ Godot 4.8 .NET e C# (.NET 10) para domínio/simulação. GDScript pode ser usado
 13. Não criar dinheiro, empresas ou bancos antes do Marco 3. As regras aprovadas estão em docs/ECONOMY.md.
 14. Seguir `docs/UI_UX.md` ao trabalhar na interface: navegação híbrida, painéis da partida que não pausam o tempo (só o menu do Esc pausa) e densidade adaptável. Eventos e dilemas têm regras próprias de pausa.
 15. Ferramentas e equipamentos comunitários seguem `docs/EQUIPMENT_AND_SHARED_INVENTORY.md`: estoque compartilhado, reserva exclusiva por unidade, desgaste e trabalho à mão quando não há unidade livre; não criar inventários individuais paralelos sem decisão documentada.
-
-
-16. Ao trabalhar com fauna e ambiente, seguir `docs/ISLAND_ECOSYSTEM.md`: ecossistema completo é direção de design; lobos podem ser indivíduos ou matilhas; distinguir regras já registradas de propostas futuras, manter determinismo, preservar populações e não afirmar mecânicas ecológicas ainda não implementadas.
+16. Ao trabalhar com animais e ambiente, seguir `docs/ISLAND_ECOSYSTEM.md`: ele separa o que o jogo faz hoje da direção futura. Antes de o jogador acabar com uma espécie, o jogo pergunta, sem proibir; os moradores poupam os últimos.
 
 ## Estado
 Os Marcos 0, 1, 1B, 2 e 2B estão implementados, e o Marco 3 está em andamento, com os ofícios das casas (0.18), as contas do estoque (0.19), as moedas e a banca (0.20) e os primeiros negócios (0.21): sobrevivência, trabalho por escolha própria, humor, relações, visitantes, criação de bichos, promessas, crônica, ocupações do tempo livre, famílias e sucessão do fundador. Os demais sistemas existem apenas na documentação.
