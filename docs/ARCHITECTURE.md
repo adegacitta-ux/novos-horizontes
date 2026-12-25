@@ -106,6 +106,8 @@ Crises precisam de causa reproduzível. Cada marco testa um cenário de pressão
 - Agregação estatística para grupos pouco relevantes no momento.
 Preservar resultados importantes ao alternar níveis de detalhe.
 
+O plano de medição, agenda e níveis de detalhe está em [PERFORMANCE](PERFORMANCE.md).
+
 ## Mapa
 Grid/chunks configuráveis; dados de terreno separados da representação; construções e redes por coordenadas/IDs; carregamento seletivo. Avaliar TileMapLayer, desenho em lote e instancing conforme benchmark.
 
