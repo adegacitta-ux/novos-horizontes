@@ -102,18 +102,27 @@ class Model:
         return sum(len(p[1]) for p in self.merged().values())
 
 
+def whole_weights(weights):
+    """Pesos em um byte cada, somando sempre o todo."""
+    small = np.round(weights * 255).astype(int)
+    small[np.arange(len(small)), small.argmax(1)] += 255 - small.sum(1)
+    return small.astype(np.uint8)
+
+
 def write_glb(model, path):
     """Grava o modelo em glTF binário, com y para cima."""
     write_primitives({name: dict(points=points, faces=faces, uvs=uvs, normals=normals, colors=np.concatenate([np.clip(tones, 0, 1.6) / 1.6, np.ones((len(tones), 1))], 1))
                       for name, (points, faces, uvs, tones, normals) in model.merged().items()}, path)
 
 
-def write_primitives(parts, path, joints=None):
+def write_primitives(parts, path, joints=None, shapes=()):
     """
-    Uma superfície por material: pontos, normais, uvs, cores e, se houver, extra (segunda posição na textura) e bones com weights.
+    Uma superfície por material: pontos, normais, uvs, cores e, se houver, extra (segunda posição na textura), bones com weights e targets,
+    que dizem quanto cada ponto anda em cada uma das formas que shapes dá para a malha. parts pode ser também um dicionário de malhas, cada uma com as suas partes.
     joints dá o nome e o lugar de cada osso; todos ficam soltos, sem hierarquia, porque o jogo calcula o lugar de cada um.
     """
-    blob, views, accessors, primitives, materials = bytearray(), [], [], [], []
+    blob, views, accessors, materials, meshes = bytearray(), [], [], [], []
+    groups = parts if all("points" not in part for part in parts.values()) else {"m": parts}
 
     def push(data, kind, component, target=None, bounds=False, normalized=False):
         views.append(dict(buffer=0, byteOffset=len(blob), byteLength=data.nbytes) | (dict(target=target) if target else {}))
@@ -129,26 +138,33 @@ def write_primitives(parts, path, joints=None):
 
     small = lambda a, kind: np.round(np.clip(a, 0, 1) * np.iinfo(kind).max).astype(kind)
     flip = lambda a: np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1).astype(np.float32)
-    for name, part in parts.items():
-        materials.append(dict(name=name, doubleSided=True))
-        normals = part["normals"] / np.maximum(np.linalg.norm(part["normals"], axis=1, keepdims=True), 1e-9)
-        attributes = dict(POSITION=push(flip(part["points"]), "VEC3", 5126, 34962, True), NORMAL=push(flip(normals), "VEC3", 5126, 34962),
-                          TEXCOORD_0=push(part["uvs"].astype(np.float32), "VEC2", 5126, 34962), COLOR_0=push(small(part["colors"], np.uint8), "VEC4", 5121, 34962, normalized=True))
-        if "extra" in part:
-            attributes["TEXCOORD_1"] = push(small(part["extra"], np.uint16), "VEC2", 5123, 34962, normalized=True)
-        if "bones" in part:
-            attributes["JOINTS_0"] = push(part["bones"].astype(np.uint16), "VEC4", 5123, 34962)
-            attributes["WEIGHTS_0"] = push(part["weights"].astype(np.float32), "VEC4", 5126, 34962)
-        primitives.append(dict(material=len(materials) - 1, indices=push(part["faces"].astype(np.uint32).reshape(-1, 1), "SCALAR", 5125, 34963), attributes=attributes))
-    scene = dict(asset=dict(version="2.0"), scene=0, scenes=[dict(nodes=[0])], nodes=[dict(mesh=0, name="m")], meshes=[dict(primitives=primitives)], materials=materials)
+    for group, parts in groups.items():
+        primitives = []
+        for name, part in parts.items():
+            materials.append(dict(name=name, doubleSided=True))
+            normals = part["normals"] / np.maximum(np.linalg.norm(part["normals"], axis=1, keepdims=True), 1e-9)
+            attributes = dict(POSITION=push(flip(part["points"]), "VEC3", 5126, 34962, True), NORMAL=push(flip(normals), "VEC3", 5126, 34962),
+                              TEXCOORD_0=push(part["uvs"].astype(np.float32), "VEC2", 5126, 34962), COLOR_0=push(small(part["colors"], np.uint8), "VEC4", 5121, 34962, normalized=True))
+            if "extra" in part:
+                attributes["TEXCOORD_1"] = push(small(part["extra"], np.uint16), "VEC2", 5123, 34962, normalized=True)
+            if "bones" in part:
+                attributes["JOINTS_0"] = push(part["bones"].astype(np.uint8), "VEC4", 5121, 34962)
+                attributes["WEIGHTS_0"] = push(whole_weights(part["weights"]), "VEC4", 5121, 34962, normalized=True)
+            entry = dict(material=len(materials) - 1, indices=push(part["faces"].astype(np.uint32).reshape(-1, 1), "SCALAR", 5125, 34963), attributes=attributes)
+            if "targets" in part:
+                entry["targets"] = [dict(POSITION=push(flip(move), "VEC3", 5126, 34962, True)) for move in part["targets"]]
+            primitives.append(entry)
+        meshes.append(dict(primitives=primitives, name=group) | (dict(weights=[0] * len(shapes[group]), extras=dict(targetNames=list(shapes[group]))) if "targets" in part else {}))
+    scene = dict(asset=dict(version="2.0"), scene=0, scenes=[dict(nodes=list(range(len(groups))))], nodes=[dict(mesh=k, name=name) for k, name in enumerate(groups)], materials=materials, meshes=meshes)
     if joints:
         places = flip(np.array([place for _, place in joints], float))
         inverse = np.tile(np.eye(4, dtype=np.float32), (len(joints), 1, 1))
         inverse[:, 3, :3] = -places
-        scene["nodes"][0]["skin"] = 0
+        for node in scene["nodes"]:
+            node["skin"] = 0
         scene["nodes"] += [dict(name=name, translation=place.tolist()) for (name, _), place in zip(joints, places)]
         scene["scenes"][0]["nodes"] = list(range(len(scene["nodes"])))
-        scene["skins"] = [dict(joints=list(range(1, len(scene["nodes"]))), inverseBindMatrices=push(inverse.reshape(-1, 16), "MAT4", 5126))]
+        scene["skins"] = [dict(joints=list(range(len(groups), len(scene["nodes"]))), inverseBindMatrices=push(inverse.reshape(-1, 16), "MAT4", 5126))]
     head = json.dumps(scene | dict(accessors=accessors, bufferViews=views, buffers=[dict(byteLength=len(blob))])).encode()
     head += b" " * (-len(head) % 4)
     with open(path, "wb") as f:

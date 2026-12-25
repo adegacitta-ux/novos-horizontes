@@ -215,7 +215,42 @@ def foliage():
     cutout("flowers", 256, blades("#3f4a1a", "#93994c", ("#c98f2c", "#f0dc8a")), "#6d7034", 7)
 
 
+def cloth():
+    """Pano: em vermelho o desbotado, largo e discreto; em verde os fios da trama. O relevo soma fios e amassados."""
+    worn, fine = field(61, 1, 9, slope=1.4), field(62, 40, 400, slope=.5)
+    y, x = np.mgrid[0:N, 0:N] / N
+    warp, weft = np.sin(x * math.tau * 128), np.sin(y * math.tau * 128)
+    weave = np.where((np.floor(x * 128) + np.floor(y * 128)) % 2 > 0, np.abs(warp), np.abs(weft)) * (.75 + .5 * fine)
+    crumple = field(63, 2, 14, (1, .45), 1.6)
+    save("cloth", np.stack([worn, np.clip(weave, 0, 1), fine], -1), weave * .05 + crumple * 1.6 + fine * .12, 2.2)
+
+
+def hair():
+    """Quatro mechas lado a lado, da raiz, em cima, à ponta: fios de tons variados que rareiam no fim."""
+    n, rng = N, random.Random(71)
+    lane = n // 4
+    tone, alpha = Image.new("L", (n, n), 128), Image.new("L", (n, n), 0)
+    paint, cut = ImageDraw.Draw(tone), ImageDraw.Draw(alpha)
+    for k in range(4):
+        for _ in range(230):
+            x = lane * (.5 + max(-.42, min(.42, rng.gauss(0, .21))))
+            end = n * min(1, rng.uniform(.62, 1.05) * (1 - .35 * (abs(x / lane - .5) * 2) ** 2))
+            start = n * rng.uniform(0, .05)
+            drift, wave = rng.gauss(0, .05) * lane, rng.uniform(0, math.tau)
+            path = []
+            for j in range(15):
+                t = j / 14
+                path.append((k * lane + min(lane * .96, max(lane * .04, x + drift * t + math.sin(wave + t * 4) * lane * .035 * t)), start + (end - start) * t))
+            shade, wide = int(min(255, max(30, rng.gauss(140, 42)))), rng.choice((4, 5, 6, 8))
+            for j in range(14):
+                w = max(2, round(wide * (1 - .55 * (j / 14) ** 2)))
+                paint.line(path[j:j + 2], fill=shade, width=w)
+                cut.line(path[j:j + 2], fill=255, width=w)
+    tone = tone.filter(ImageFilter.GaussianBlur(.7))
+    Image.merge("LA", (tone, alpha.filter(ImageFilter.GaussianBlur(.8)))).convert("RGBA").resize((512, 512), Image.LANCZOS).save(OUT / "hair.webp", quality=90, method=6, exact=True)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for step in (ground, bark, foliage):
+    for step in (ground, bark, foliage, cloth, hair):
         step()

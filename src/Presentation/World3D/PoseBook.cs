@@ -21,6 +21,16 @@ public struct Pose3D
     public Vector3 RightFoot;
     public Vector3 LeftFoot;
 
+    /// <summary>Inclinação de cada pé, em radianos: positiva, com o calcanhar no ar; negativa, com a ponta.</summary>
+    public float RightPitch;
+    public float LeftPitch;
+
+    /// <summary>Quanto o quadril vai para a direita, sobre a perna que sustenta o corpo.</summary>
+    public float Sway;
+
+    /// <summary>De 0 a 1, quanto a mão direita encosta na boca o que segura.</summary>
+    public float Sip;
+
     /// <summary>Para onde aponta o que está na mão direita.</summary>
     public Vector3 Aim;
 
@@ -35,6 +45,10 @@ public struct Pose3D
         LeftHand = a.LeftHand.Lerp(b.LeftHand, t),
         RightFoot = a.RightFoot.Lerp(b.RightFoot, t),
         LeftFoot = a.LeftFoot.Lerp(b.LeftFoot, t),
+        RightPitch = Mathf.Lerp(a.RightPitch, b.RightPitch, t),
+        LeftPitch = Mathf.Lerp(a.LeftPitch, b.LeftPitch, t),
+        Sway = Mathf.Lerp(a.Sway, b.Sway, t),
+        Sip = Mathf.Lerp(a.Sip, b.Sip, t),
         Aim = a.Aim.Lerp(b.Aim, t),
     };
 }
@@ -64,10 +78,18 @@ public static class PoseBook
     {
         var swing = Mathf.Cos(Mathf.Tau * phase) * Mathf.Min(reach, 1.35f);
         var hurry = Mathf.Max(0f, reach - 1f);
+        var ground = Mathf.Lerp(0.6f, 0.5f, Mathf.Clamp(hurry * 2f, 0f, 1f));
+        var (rightFoot, rightPitch) = Foot(phase, 1f, reach, ground);
+        var (leftFoot, leftPitch) = Foot(phase + 0.5f, -1f, reach, ground);
         var pose = new Pose3D
         {
-            RightFoot = Foot(phase, 1f, reach),
-            LeftFoot = Foot(phase + 0.5f, -1f, reach),
+            RightFoot = rightFoot,
+            LeftFoot = leftFoot,
+            RightPitch = rightPitch,
+            LeftPitch = leftPitch,
+
+            // O peso passa para a perna que está no chão.
+            Sway = 0.013f * Mathf.Sin(Mathf.Tau * (phase + 0.02f)),
             RightHand = new Vector3(0.02f - (0.15f * swing), 0.15f, 0.49f + (0.03f * Mathf.Abs(swing)) + (hurry * 0.12f)),
             LeftHand = new Vector3(0.02f + (0.15f * swing), -0.15f, 0.49f + (0.03f * Mathf.Abs(swing)) + (hurry * 0.12f)),
             Lean = 0.035f + (hurry * 0.09f),
@@ -98,18 +120,38 @@ public static class PoseBook
     /// <summary>Quanto o corpo avança em um passo inteiro, em relação à altura.</summary>
     public const float StrideLength = 0.76f;
 
-    private static Vector3 Foot(float phase, float side, float reach)
+    /// <summary>
+    /// Um pé ao longo do passo: pousa de calcanhar, assenta, recua com o chão, sai pela ponta e passa pelo ar.
+    /// <paramref name="ground"/> é a parte do passo em que ele fica no chão.
+    /// </summary>
+    private static (Vector3 Place, float Pitch) Foot(float phase, float side, float reach, float ground)
     {
         var t = Mathf.PosMod(phase, 1f);
-        if (t < 0.5f)
+        var half = StrideLength * ground / 2f;
+        float x, pitch, lift = 0f;
+        if (t < ground)
         {
-            return new Vector3((0.19f - (0.76f * t)) * reach, side * 0.055f, 0);
+            var along = t / ground;
+            x = half - (StrideLength * t);
+            pitch = (-0.36f * (1f - Mathf.SmoothStep(0f, 0.16f, along))) + (0.62f * Mathf.SmoothStep(0.62f, 1f, along));
+        }
+        else
+        {
+            var swing = (t - ground) / (1f - ground);
+            x = Mathf.Lerp(-half, half, Mathf.SmoothStep(0f, 1f, swing));
+            pitch = Mathf.Lerp(0.62f, -0.36f, Mathf.SmoothStep(0.1f, 0.85f, swing));
+            lift = 0.045f * Mathf.Pow(Mathf.Sin(Mathf.Pi * swing), 1.2f) * reach;
         }
 
-        var swing = (t - 0.5f) * 2f;
-        return new Vector3(
-            (-0.19f + (0.38f * Mathf.SmoothStep(0f, 1f, swing))) * reach, side * 0.055f, 0.075f * Mathf.Pow(Mathf.Sin(Mathf.Pi * swing), 1.2f) * reach);
+        // O pé inclinado gira em volta da ponta ou do calcanhar, e o tornozelo sobe.
+        pitch *= Mathf.Min(reach, 1.2f);
+        var rise = Mathf.Sin(Mathf.Abs(pitch)) * (pitch > 0f ? 0.082f : 0.04f);
+        return (new Vector3((x * reach) + (pitch > 0f ? 0.082f * (1f - Mathf.Cos(pitch)) : 0f), side * 0.052f, lift + rise), pitch);
     }
+
+    /// <summary>No ar, a ponta do pé cai atrás e levanta à frente.</summary>
+    private static float PitchInAir(Vector3 foot) =>
+        foot.Z > 0.004f ? Mathf.Clamp(-foot.X * 2.4f, -0.35f, 0.75f) * Mathf.Min(1f, foot.Z * 26f) : 0f;
 
     private static Dictionary<string, (Pose3D, string?)> Load()
     {
@@ -128,6 +170,9 @@ public static class PoseBook
                 LeftHand = At(entry.Hands[1]),
                 RightFoot = At(entry.Feet[0]),
                 LeftFoot = At(entry.Feet[1]),
+                RightPitch = PitchInAir(At(entry.Feet[0])),
+                LeftPitch = PitchInAir(At(entry.Feet[1])),
+                Sip = name.EndsWith("drink_1", StringComparison.Ordinal) || name.EndsWith("eat_1", StringComparison.Ordinal) ? 1f : 0f,
                 Aim = entry.Aim is { } aim ? At(aim).Normalized() : new Vector3(1, 0, -0.3f).Normalized(),
             }, entry.Tool);
         }

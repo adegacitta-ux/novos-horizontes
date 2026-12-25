@@ -60,16 +60,59 @@ public static class Models3D
         }
     }
 
-    /// <summary>O material comum para corpos: a neve não junta em quem se mexe.</summary>
-    public static ShaderMaterial Body { get; } = OwnWorn();
-
-    /// <summary>Uma cópia de <see cref="Body"/>, para quem precisa de um valor só seu.</summary>
+    /// <summary>Uma cópia do material comum sem neve nem chuva, para bichos: nada junta em quem se mexe.</summary>
     public static ShaderMaterial OwnWorn()
     {
         var own = (ShaderMaterial)Worn.Duplicate();
         own.SetShaderParameter("snow", 0f);
         own.SetShaderParameter("wet", 0f);
         return own;
+    }
+
+    private static readonly Dictionary<(string Name, int Look, int Stage), ShaderMaterial> BodyMaterials = [];
+
+    /// <summary>
+    /// Material de uma parte do corpo ou da roupa. A pele tem o rosto de cada um, e pele e cabelo mudam com a fase da vida:
+    /// 0, adulto; 1, criança; 2, idoso.
+    /// </summary>
+    public static ShaderMaterial OfBody(string name, int look, int stage)
+    {
+        var key = name switch { "skin" => (name, look, stage), "hair" => (name, 0, stage), _ => (name, 0, 0) };
+        if (BodyMaterials.TryGetValue(key, out var known))
+        {
+            return known;
+        }
+
+        ShaderMaterial made;
+        switch (name)
+        {
+            case "skin":
+                made = new ShaderMaterial { Shader = Shader("skin") };
+                var face = Texture($"face_{look}");
+                made.SetShaderParameter("face", face);
+
+                // O canto da textura é a pele lisa.
+                made.SetShaderParameter("bare", face.GetImage().GetPixel(0, 0) with { A = 1f });
+                break;
+            case "hair":
+                made = new ShaderMaterial { Shader = Shader("hair") };
+                made.SetShaderParameter("strands", Texture("hair"));
+                break;
+            default:
+                made = OwnWorn();
+                if (name == "cloth")
+                {
+                    made.SetShaderParameter("grain", Texture("cloth"));
+                    made.SetShaderParameter("grain_n", Texture("cloth_n"));
+                    made.SetShaderParameter("lift", 1.45f);
+                }
+
+                break;
+        }
+
+        made.SetShaderParameter("stage", stage);
+        BodyMaterials[key] = made;
+        return made;
     }
 
     public static ShaderMaterial Material(string name)
@@ -88,6 +131,10 @@ public static class Models3D
             material.SetShaderParameter("tint", tint);
             material.SetShaderParameter("wind", isGrass ? 0.05f : 0.09f);
             material.SetShaderParameter("rooted", isGrass ? 1f : 0f);
+        }
+        else if (name == "gull")
+        {
+            material.Shader = Shader("gull");
         }
         else if (name == "bark")
         {

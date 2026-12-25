@@ -230,6 +230,9 @@ public partial class ColonyView : Node2D
         ];
     }
 
+    /// <summary>A roupa de pele sai do baú com o frio, no outono e no inverno; no calor cada um mostra a sua.</summary>
+    public bool WearsCoat(Person person) => _colony!.Season is Season.Autumn or Season.Winter && _colony.HasCoat(person);
+
     /// <summary>
     /// Redesenha. <paramref name="minuteFraction"/> suaviza o movimento entre dois minutos, e
     /// <paramref name="delta"/> move as animações, zero em pausa.
@@ -1122,7 +1125,7 @@ public partial class ColonyView : Node2D
         var looksLeft = facing.X < 0;
         var (group, scale) = SheetOf(person);
         var tall = TallnessOf(person);
-        var frame = Sprites.PersonFrame(group, pose, _colony!.HasCoat(person), isBack);
+        var frame = Sprites.PersonFrame(group, pose, WearsCoat(person), isBack);
 
         // Quem está parado respira.
         var side = looksLeft ? -1f : 1f;
