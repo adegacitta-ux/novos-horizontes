@@ -155,3 +155,7 @@ Falta para o 3D substituir o 2D: medir em um PC com placa de vídeo e o retorno 
 
 ## Decisões pendentes
 Desempenho no PC de referência; formato dos dados de recursos e construções.
+
+
+## Autonomia inteligente dos habitantes
+A evolução da autonomia está especificada em docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md. Antes de criar novos planejadores, filas ou inventários, reaproveitar a escolha de trabalho em Colony.Settlement.cs, WorkChoice, HasEnoughHands, HasRoomFor, LivestockTasks e os sistemas existentes de necessidades, ferramentas e estoque. A decisão fica no domínio C# puro, com determinismo, reavaliação agendada, reservas consistentes e motivos explicáveis. A apresentação não decide comportamentos. As etapas de dependências, cooperação, logística, produção autônoma e aprendizado são propostas graduais, não funcionalidades já implementadas.
