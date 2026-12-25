@@ -334,3 +334,20 @@ Nenhuma nova espécie de fauna ou flora deve ser adicionada antes de verificar s
 - As relações entre espécies formam uma comunidade ecologicamente plausível.
 - Simplificações preservam causalidade, determinismo e limites ambientais.
 - Não há mistura arbitrária de espécies de regiões incompatíveis.
+
+## 18. Base biogeográfica escolhida para a ilha
+
+**Decisão de design aprovada em 2026-12-25:** a ilha fictícia terá inspiração em um ambiente **subtropical com influência oceânica**. A escolha é uma direção climática e ecológica, não a definição de uma localização real nem uma licença para combinar espécies incompatíveis.
+
+A ilha deverá oferecer variedade de habitats costeiros e interiores, definidos por geografia plausível: litoral, áreas rochosas, praias, cursos d'água, lagos ou áreas úmidas quando justificadas, campos e formações florestais compatíveis com o clima, relevo, solos e regime de chuvas que forem estabelecidos.
+
+As quatro estações devem ser perceptíveis, com variações sazonais de temperatura, chuva, disponibilidade de alimento e ciclos de vida. A intensidade e os efeitos concretos ainda precisam ser definidos por um modelo climático consistente; não assumir que toda espécie responde da mesma forma.
+
+Esta decisão não fixa ainda a lista de espécies, a posição geográfica, a latitude, a extensão da ilha, nem os valores de temperatura e precipitação. Esses elementos serão definidos em etapa própria, antes da seleção definitiva de fauna e flora.
+
+Critérios:
+- A geografia e o clima devem explicar a existência dos habitats escolhidos.
+- A flora deve ser compatível com solo, água, exposição e sazonalidade locais.
+- A fauna deve pertencer a conjuntos biogeográficos plausíveis para a região de referência.
+- A diversidade deve vir da variedade de habitats e relações ecológicas, não da mistura arbitrária de espécies.
+- O litoral deve ter ecologia própria e não ser apenas uma borda visual do mapa.
