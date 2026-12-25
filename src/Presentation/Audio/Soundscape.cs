@@ -78,6 +78,7 @@ public partial class Soundscape : Node
     public void Show(Colony colony, Func<GridPosition, Vector2> toWorld)
     {
         _colony = colony;
+        _toWorld = toWorld;
         _lastEvent = colony.Events.LastOrDefault();
         (_wasNight, _wasFireLit, _wasAsking) = (colony.IsNight, colony.IsFireLit, colony.PendingDilemma is not null);
         _sea = [.. colony.Map.Positions()
@@ -87,6 +88,8 @@ public partial class Soundscape : Node
         _fire.Stop();
         StopMusic();
     }
+
+    private Func<GridPosition, Vector2> _toWorld = _ => Vector2.Zero;
 
     public void PlayArrival() => PlayMusic("day");
 
@@ -213,7 +216,11 @@ public partial class Soundscape : Node
             case EventKind.ToolBroke:
                 Notify("break");
                 break;
-            case EventKind.BuildingCompleted or EventKind.ToolCrafted or EventKind.VisitorJoined or EventKind.LeavingGivenUp
+            case EventKind.CampChosen:
+                _fire.Position = _toWorld(_colony!.Camp);
+                Notify("success");
+                break;
+            case EventKind.FireLit or EventKind.BuildingCompleted or EventKind.ToolCrafted or EventKind.VisitorJoined or EventKind.LeavingGivenUp
                 or EventKind.PromiseKept or EventKind.FeastHeld or EventKind.MilestoneReached
                 or EventKind.AnimalPenned or EventKind.AnimalBorn or EventKind.SkillLearned or EventKind.FirstPaving
                 or EventKind.ChildBorn or EventKind.HeirNamed or EventKind.LeaderChanged
@@ -225,7 +232,7 @@ public partial class Soundscape : Node
             case EventKind.SeasonStarted:
                 PlayMusic(SeasonMusic);
                 break;
-            case EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
+            case EventKind.SightFound or EventKind.FirstNightOver or EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
                 or EventKind.HuntingLearned or EventKind.WolvesAnnounced or EventKind.WinterNear or EventKind.MoodLearned
                 or EventKind.BoatSighted or EventKind.TrailFormed or EventKind.LeavingConsidered or EventKind.LeavingDecided or EventKind.ResidentLeft
                 or EventKind.UpkeepLearned or EventKind.BuildingWorn or EventKind.HensSighted or EventKind.AnimalEscaped

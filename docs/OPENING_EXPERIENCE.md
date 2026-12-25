@@ -2,6 +2,7 @@
 
 > Documento de produto e roteiro para a abertura de NOVOS HORIZONTES.
 > Este documento define a experiência pretendida. Não afirma que as mecânicas descritas já estejam implementadas.
+> Estado: o dia 1 (seção 4) está no jogo desde a versão 0.22. Os outros dias ainda não seguem este roteiro.
 
 ## 1. Objetivo da abertura
 
@@ -252,6 +253,51 @@ Cada dia do jogo dura 4 minutos na velocidade normal. Referência de ritmo, suje
 
 O começo é rápido, e o ritmo fica mais lento depois. A duração real depende da velocidade do tempo escolhida pelo jogador. Não atrelar a conclusão de objetivos a um cronômetro rígido.
 
+### 13.1 Metas de envolvimento nos primeiros 45 minutos reais
+
+Além do ritmo dos dias dentro do jogo, a abertura deve considerar o tempo real que uma pessoa passa jogando. O objetivo é despertar curiosidade cedo, dar decisões com consequências perceptíveis e criar vínculo com a comunidade. Estes números são **metas de design a validar com testes de jogadores**, não métricas já medidas nem garantias de retenção. Os minutos contam na velocidade normal (1x), sem pausas; quem acelera chega antes.
+
+| Tempo real desde o início | Resultado esperado |
+|---|---|
+| Até 5 minutos | Primeira descoberta interessante: um detalhe do território, recurso, pessoa ou situação que desperte vontade de explorar. |
+| Até 10 minutos | Primeira decisão significativa: uma escolha com alternativas compreensíveis e efeito perceptível no grupo ou no ambiente. |
+| Até 15 minutos | Primeiro ciclo claro de causa e consequência: o jogador age, o mundo reage e o resultado fica visível e explicável. |
+| Até 30 minutos | Primeiro vínculo com moradores: o jogador reconhece pessoas, acompanha uma característica, relação, necessidade ou acontecimento que as diferencie. |
+| Até 45 minutos | Desejo de continuar: o jogador tem um objetivo próprio ou uma pergunta sobre o futuro da comunidade que o motive a jogar mais. |
+
+#### Onde o jogo está hoje (versão 0.21.1)
+
+Calculado pelos dias em que cada coisa entra, a 4 minutos por dia; ainda não medido com jogadores.
+
+| Meta | Hoje |
+|---|---|
+| Decisão significativa até 10 minutos | O primeiro dilema chega no dia 10, perto dos 40 minutos. Antes disso só há escolhas de rotina, como o que construir e quem faz o quê. |
+| Vínculo com moradores até 30 minutos | Humor e amizades começam no dia 14, perto dos 56 minutos. Antes disso as pessoas se distinguem por nome, aparência e tarefa. |
+| Desejo de continuar até 45 minutos | O assentamento, com prioridades e trabalho por escolha própria, começa no dia 13, perto dos 50 minutos. |
+
+As próximas versões devem aproximar o jogo das metas, por exemplo com uma primeira escolha de peso e um traço ou acontecimento pessoal ainda na primeira semana. Os desafios continuam entrando aos poucos, um de cada vez.
+
+#### Princípios de ritmo
+
+- Não confundir envolvimento com velocidade constante ou excesso de estímulos. A experiência pode ter momentos calmos, desde que ofereçam observação, planejamento ou expectativa.
+- Evitar tempos mortos em que o jogador apenas espera uma tarefa terminar. Durante construções e deslocamentos, deve ser possível explorar, observar pessoas, planejar ou agir em outra frente.
+- Não acelerar artificialmente a simulação só para cumprir as metas. O ritmo deve vir de decisões relevantes, feedback claro e atividades paralelas coerentes.
+- A primeira descoberta e a primeira decisão não precisam ser eventos roteirizados: podem emergir do mapa, dos habitantes e das necessidades reais.
+- Criar apego sem forçar relações ou acontecimentos. Mostrar individualidade e consequências reais, sem fabricar drama.
+- Aos 30–45 minutos, o jogador deve conseguir imaginar o que deseja fazer em seguida e entender por que isso importa.
+
+#### Validação com jogadores
+
+Em testes de primeira experiência, observar e registrar:
+- em que minuto ocorre a primeira descoberta que o jogador considera interessante;
+- quando ele toma uma decisão que reconhece como significativa;
+- se consegue explicar uma cadeia de causa e consequência;
+- se identifica pelo menos um morador por algo além do nome;
+- se, ao final de 45 minutos, consegue dizer espontaneamente o que quer fazer depois;
+- momentos de espera, confusão, alertas ignorados, objetivos pouco claros e ações sem feedback.
+
+Não tratar o tempo isolado como prova de sucesso. Registrar também o que o jogador fez, entendeu e sentiu em cada marco. Se uma meta não for atingida, investigar a causa antes de adicionar tutoriais, recompensas ou estímulos.
+
 ## 14. Interface e feedback necessários
 
 Durante a abertura, a interface deve:
@@ -308,6 +354,7 @@ Objetivos devem consultar estado real da simulação e não manter contadores pa
 - A primeira semana termina com a comunidade em estado jogável e com liberdade de expansão.
 - O progresso pode ser salvo e retomado sem inconsistências.
 - A narrativa não afirma eventos que não ocorreram na simulação.
+- As metas da seção 13.1 foram observadas com jogadores, com tempos, ações e compreensão registrados. Sem isso, não são declaradas cumpridas.
 
 ## 17. Fora do escopo da abertura
 

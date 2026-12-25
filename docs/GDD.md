@@ -47,6 +47,18 @@ A cidade evolui por inteiro, não só nas construções: vestimentas, saúde e e
 ### Desafios graduais
 Os desafios entram aos poucos na partida, nunca todos no início. O começo é rápido, com a primeira ferramenta já no primeiro dia, e o ritmo fica mais lento depois. O jogo avisa antes de cada um e só então apresenta as ferramentas para enfrentá-lo.
 
+A partida começa pela primeira missão, "Um lugar para chamar de abrigo", que ocupa o dia 1 (0.22):
+
+1. O grupo desembarca com a água e a comida nas mãos. O fundador anda pelas redondezas e reconhece água, mata, frutas e bichos.
+2. O jogador escolhe o lugar do acampamento, uma vez só. Antes do clique, o jogo diz a que distância ficam a água, a mata, as frutas e os perigos. Sem escolha até as 15h, o grupo se instala sozinho perto da praia.
+3. Todos levam os pertences até lá e juntam madeira.
+4. A primeira barraca é erguida pelo grupo inteiro: o material vai nas mãos, da pilha até a obra, enquanto alguém prepara o chão.
+5. A fogueira é montada com pedras e lenha e só então acesa.
+6. À tarde, a primeira ferramenta e uma barraca para cada um, até onde o dia permitir.
+7. De manhã, o jogo conta como foi a noite de verdade: quem dormiu sob um teto, quem ficou ao relento e o que ficou por fazer.
+
+A fome só começa no dia 2, e a água do barco dura o primeiro dia. O que não ficou pronto não termina a partida. O roteiro completo da primeira semana está em `docs/OPENING_EXPERIENCE.md`.
+
 ### Tempo
 O jogador controla a velocidade do tempo: pode pausar, jogar na velocidade normal (1x) ou acelerar (3x e 10x).
 

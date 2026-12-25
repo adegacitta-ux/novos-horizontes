@@ -17,7 +17,7 @@ public sealed class Building
 
     public BuildingKind Kind { get; }
 
-    public GridPosition Position { get; }
+    public GridPosition Position { get; internal set; }
 
     /// <summary>Dono da barraca; nulo para o que é do grupo.</summary>
     public int? OwnerId { get; internal set; }
@@ -46,4 +46,9 @@ public sealed class Building
 
     /// <summary>Madeira que a casa comprou para cuidar da própria barraca.</summary>
     public int Wood { get; internal set; }
+
+    /// <summary>Material já pago que ainda espera na pilha do estoque.</summary>
+    public int WoodToCarry { get; internal set; }
+
+    public int StoneToCarry { get; internal set; }
 }
