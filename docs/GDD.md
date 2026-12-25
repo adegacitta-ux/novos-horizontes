@@ -150,6 +150,11 @@ A mudança de estação não pode funcionar como uma troca instantânea de tempe
 - Eventos extremos podem provocar mudanças rápidas, mas precisam ter causa climática explícita e ser excepcionais, não o comportamento normal da estação.
 - A apresentação 2D e 3D deve refletir o mesmo estado climático da simulação.
 
+#### Indicador climático na interface
+A interface principal deve exibir a temperatura atual em graus Celsius (°C), sem exigir a abertura de um painel. Junto ao valor, apresentar uma tendência simples — subindo, caindo ou estável — somente quando houver dados suficientes para determiná-la. Alertas contextuais devem comunicar risco de geada, frio intenso ou neve quando as condições simuladas justificarem. Um histórico recente pode ser consultado em painel climático, se os dados estiverem disponíveis. Previsões futuras, quando implementadas, devem ser identificadas claramente como estimativas, nunca como fatos.
+
+O indicador deve ler o estado climático real do domínio, não manter valores paralelos na interface. Se o modelo atual ainda não fornecer temperatura numérica, não inventar um número: a implementação deve primeiro introduzir ou expor uma medida fundamentada no sistema climático. A apresentação deve ser compacta, legível e visível durante a partida.
+
 A implementação deve primeiro auditar a origem do congelamento atual e identificar se há um salto de estado na virada da estação. Não mascarar um salto lógico apenas com efeitos visuais. Definir parâmetros numéricos somente após inspecionar o modelo climático e testar a duração das estações, preservando determinismo e compatibilidade dos salvamentos.
 
 ## 11. O jogo registra a própria história
