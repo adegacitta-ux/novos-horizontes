@@ -9,7 +9,7 @@ Apresentar o jogador ao mundo, ao fundador e aos primeiros sobreviventes por mei
 
 **Promessa da experiência:** acompanhar um pequeno grupo que chega a uma terra desconhecida e ajudá-lo a transformar um acampamento precário em uma comunidade capaz de sobreviver.
 
-A primeira hora deve estabelecer cinco necessidades: abrigo, alimentação, água, proteção e organização do trabalho. Depois da primeira semana, a simulação deve assumir o protagonismo e permitir que a comunidade evolua organicamente.
+A primeira semana deve estabelecer cinco necessidades: abrigo, alimentação, água, proteção e organização do trabalho. Depois dela, a simulação deve assumir o protagonismo e permitir que a comunidade evolua organicamente.
 
 ## 2. Princípios de design
 
@@ -29,7 +29,7 @@ Tela escura. Som de ondas, vento e madeira rangendo. A câmera revela um barco c
 
 Texto de narração proposto:
 
-> “Depois de uma longa jornada, chegamos ao fim do mundo conhecido. Não sabemos o que existe além destas águas. Não sabemos o que encontraremos nesta terra. Mas sabemos de uma coisa: não podemos voltar. Aqui, teremos que começar tudo outra vez.”
+> “Depois de uma longa jornada, chegamos ao fim do mundo conhecido. Não sabemos o que existe além destas águas. Não sabemos o que encontraremos nesta terra. Mas sabemos de uma coisa: não temos como voltar. Aqui, teremos que começar tudo outra vez.”
 
 O fundador é apresentado como personagem principal. A câmera mostra o território inicial, os sobreviventes e os suprimentos disponíveis. O controle passa ao jogador.
 
@@ -39,6 +39,7 @@ O fundador é apresentado como personagem principal. A câmera mostra o territó
 - Identificar o fundador e deixar claro que o jogador começa controlando-o.
 - Exibir o primeiro objetivo com linguagem simples.
 - Permitir pular ou acelerar a apresentação, quando tecnicamente viável.
+- Evitar dizer que a volta é impossível para sempre: mais tarde chegam barcos, e moradores podem partir neles.
 
 ## 4. Dia 1 — Um lugar para passar a noite
 
@@ -47,11 +48,19 @@ O fundador é apresentado como personagem principal. A câmera mostra o territó
 **Contexto:** o dia está avançando e o grupo precisa de um lugar seguro para passar a noite.
 
 ### Objetivos
-- Escolher uma área para o acampamento.
-- Explorar os arredores imediatos.
-- Recolher madeira e os materiais necessários.
-- Construir a primeira barraca.
-- Acender uma fogueira, se os recursos e sistemas disponíveis permitirem.
+- Explorar os arredores imediatos: água, árvores, frutas e possíveis perigos.
+- Escolher uma área para o acampamento e levar até ela os pertences do barco.
+- Recolher madeira.
+- Construir a primeira barraca, com o grupo todo.
+- Acender a fogueira.
+- Abrigar os outros sobreviventes, cada um na própria barraca, até onde o dia permitir.
+- Fazer a primeira ferramenta à tarde, para o começo ser rápido.
+
+### O que o jogador precisa ver
+A primeira barraca não é só um prédio colocado no mapa. Os habitantes carregam o material nas mãos, preparam o terreno e montam o abrigo juntos, à vista do jogador. O mesmo vale para a fogueira: alguém leva a lenha, arma e acende.
+
+### Água do barco
+A água trazida no barco precisa durar o primeiro dia, para que ele seja só do abrigo. Quatro pessoas gastam perto de 14 unidades por dia.
 
 ### Aprendizagem
 - Seleção e leitura do terreno.
@@ -61,10 +70,11 @@ O fundador é apresentado como personagem principal. A câmera mostra o territó
 - Passagem do tempo.
 
 ### Fechamento narrativo
-Quando o abrigo fica pronto, os habitantes levam seus pertences para dentro e se reúnem ao redor da fogueira. A comunidade tem seu primeiro lar.
+Quando o abrigo fica pronto e a fogueira acende, os habitantes se reúnem ao redor dela. A comunidade tem seu primeiro lar. De manhã, o jogo conta como foi a noite de verdade: quem dormiu sob um teto, quem ficou ao relento e o que isso custou.
 
 ### Critérios de conclusão
 - Existe ao menos um abrigo funcional.
+- A fogueira está acesa.
 - Os habitantes conseguem reconhecer e utilizar o abrigo.
 - O jogador recebeu feedback claro sobre materiais consumidos e tarefas concluídas.
 
@@ -72,7 +82,7 @@ Quando o abrigo fica pronto, os habitantes levam seus pertences para dentro e se
 
 **Missão:** Encontrar alimento e água.
 
-**Contexto:** os mantimentos trazidos no barco são limitados.
+**Contexto:** os mantimentos trazidos no barco são limitados, e a água está no fim.
 
 ### Objetivos
 - Identificar uma fonte de água disponível.
@@ -105,17 +115,17 @@ A decisão deve ter consequências compreensíveis. O jogo não deve punir o jog
 ### Objetivos
 - Conhecer os sobreviventes.
 - Consultar habilidades e condições relevantes.
-- Definir prioridades de trabalho.
-- Distribuir atividades essenciais.
+- Dar uma tarefa a cada pessoa, conforme a aptidão dela.
+- Cobrir as atividades essenciais: água, comida e madeira.
 - Observar a execução autônoma das tarefas.
 
 ### Aprendizagem
 - Atributos individuais.
-- Prioridades de trabalho.
-- Autonomia dos habitantes.
+- Tarefas por pessoa.
+- Autonomia dos habitantes na execução.
 - Capacidade, disponibilidade e gargalos de mão de obra.
 
-O jogador orienta o que é prioritário, mas não precisa comandar cada movimento. O sistema deve explicar por que uma tarefa não começou ou não foi concluída.
+O jogador diz quem cuida de quê, mas não precisa comandar cada movimento. As prioridades da comunidade, em que cada um escolhe o próprio trabalho, vêm só com o assentamento, no dia 13, porque o controle direto diminui conforme a sociedade cresce. O sistema deve explicar por que uma tarefa não começou ou não foi concluída.
 
 ### Evento emergente sugerido
 Um habitante demonstra maior aptidão para pesca e outro para coleta ou construção. O jogo apresenta essas diferenças como observações da simulação, não como resultados roteirizados obrigatórios.
@@ -146,54 +156,54 @@ Os habitantes começam a formar rotinas de trabalho, alimentação, descanso e c
 **Contexto:** uma mudança de clima ou outro risco ambiental é sinalizado com antecedência adequada.
 
 ### Objetivos
-- Proteger alimentos e materiais.
-- Verificar a condição dos abrigos.
-- Reforçar estruturas, se houver materiais.
-- Preparar reservas.
+- Garantir que todos tenham onde se abrigar da chuva e do frio.
+- Juntar lenha para a fogueira.
+- Preparar reservas de comida e água.
 - Acompanhar alertas ambientais.
 
 ### Aprendizagem
 - Clima e risco.
-- Manutenção e resistência das construções.
+- Abrigo e calor.
 - Estoques de segurança.
 - Planejamento de curto prazo.
 
 ### Dilema
-Usar madeira para reforçar os abrigos ou reservar parte para outras necessidades?
+Usar a madeira em novas construções ou guardar lenha para as noites?
+
+O desgaste e os consertos das construções só começam no dia 15 e ficam fora da primeira semana.
 
 A ameaça deve ser anunciada e ter causa compreensível. Não introduzir um desastre inevitável apenas para surpreender o jogador.
 
-## 9. Dia 6 — Uma comunidade começa a nascer
+## 9. Dia 6 — Em volta da fogueira
 
-**Missão:** Criar condições para a vida em comunidade.
+**Missão:** Passar a noite juntos e em segurança.
+
+**Contexto:** os lobos rondam a ilha pela primeira vez nesta noite. A fogueira acesa os mantém longe e reúne o grupo.
 
 ### Objetivos
-- Criar um espaço de convivência, quando disponível.
-- Observar relações entre habitantes.
-- Identificar necessidades de bem-estar.
-- Acompanhar amizades, conflitos e vínculos emergentes.
+- Manter a fogueira acesa a noite toda.
+- Acompanhar a conversa do grupo em volta do fogo.
+- Conhecer um pouco da história de cada um.
 
 ### Aprendizagem
-- Relações sociais.
-- Bem-estar além da sobrevivência física.
-- Personalidades e preferências.
-- Consequências de eventos compartilhados.
+- A fogueira como proteção e como lugar de convivência.
+- As pessoas têm história, jeito e opinião próprios.
 
-Relações devem evoluir a partir de interações e circunstâncias simuladas. Não forçar amizades, casais ou conflitos para cumprir um roteiro.
+Este dia só dá o primeiro sinal da vida em comunidade. O humor, os bancos de convivência, as amizades e os conflitos entram no dia 14, quando o jogador já domina a sobrevivência. Relações devem evoluir a partir de interações e circunstâncias simuladas. Não forçar amizades, casais ou conflitos para cumprir um roteiro.
 
 ## 10. Dia 7 — O primeiro passo para o futuro
 
 **Missão:** Planejar o primeiro assentamento.
 
 ### Contexto
-O grupo já tem uma estrutura mínima de sobrevivência. O jogador recebe liberdade para decidir como transformar o acampamento em uma vila.
+O grupo já tem uma estrutura mínima de sobrevivência. O dia 7 é também o primeiro do outono: o inverno chega no dia 10. O jogador recebe liberdade para decidir como transformar o acampamento em uma vila.
 
 ### Objetivos sugeridos
 - Avaliar áreas disponíveis para expansão.
 - Identificar recursos próximos.
 - Planejar novas construções.
-- Definir prioridades comunitárias.
-- Estabelecer um plano de produção e abastecimento.
+- Escolher o que o grupo faz primeiro.
+- Estabelecer um plano de abastecimento para o primeiro inverno.
 
 ### Encerramento da abertura
 Uma breve recapitulação apresenta o estado real da comunidade: habitantes, abrigos, alimentos, água, recursos, condições e acontecimentos marcantes.
@@ -231,12 +241,13 @@ Eventos importantes podem receber tratamento narrativo especial, mas devem ser d
 
 ## 13. Ritmo e duração
 
-Referência inicial de ritmo, sujeita a testes:
-- Primeiros 15 minutos: desembarque, abrigo, fogueira e necessidades básicas.
-- Primeira hora: alimentação, água, organização do trabalho e primeiros melhoramentos.
-- Primeira semana de jogo: formação do acampamento e decisão de iniciar a vila.
+Cada dia do jogo dura 4 minutos na velocidade normal. Referência de ritmo, sujeita a testes:
+- Primeiros 4 minutos: desembarque, abrigo, fogueira e primeira noite.
+- Primeiros 15 minutos: água, comida, tarefas de cada um e primeiros melhoramentos, até o dia 4.
+- Primeira semana de jogo: cerca de 28 minutos, sem contar pausas nem a velocidade acelerada.
+- Primeira hora: passa pelo primeiro inverno e chega ao começo do assentamento.
 
-A duração real depende da velocidade do tempo, da interface e do ritmo de simulação. Não atrelar a conclusão de objetivos a um cronômetro rígido.
+O começo é rápido, e o ritmo fica mais lento depois. A duração real depende da velocidade do tempo escolhida pelo jogador. Não atrelar a conclusão de objetivos a um cronômetro rígido.
 
 ## 14. Interface e feedback necessários
 
@@ -273,9 +284,9 @@ Objetivos devem consultar estado real da simulação e não manter contadores pa
 ## 16. Critérios de aceite da experiência
 
 - O jogador entende por que chegou à ilha e qual é sua responsabilidade.
-- O primeiro objetivo é construir uma barraca funcional.
+- O primeiro objetivo é construir uma barraca funcional, montada pelo grupo à vista do jogador.
 - A primeira noite tem significado e depende das condições reais do acampamento.
-- O jogador aprende coleta, construção, necessidades e prioridades por interação.
+- O jogador aprende coleta, construção, necessidades e distribuição de tarefas por interação.
 - O jogo mostra como os habitantes executam tarefas e explica bloqueios.
 - Recursos e consumo são rastreáveis.
 - A abertura não exige uma única solução artificial quando há alternativas válidas.
