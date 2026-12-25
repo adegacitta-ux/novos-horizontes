@@ -80,3 +80,7 @@ Atravessa os marcos, sem substituí-los. Começa por testar e tornar estável a 
 
 ## Critério de avanço
 Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho. O começo da partida também é avaliado pelas metas dos primeiros 45 minutos, em `docs/OPENING_EXPERIENCE.md`, seção 13.1.
+
+
+## Ecossistema costeiro e materiais
+A representação agregada de sedimentos, dinâmica costeira e usos graduais da areia deve evoluir em etapas, conforme `docs/SAND_AND_COASTAL_SEDIMENTS.md`. Não antecipar extração industrial ou vidro antes de validar composição, processos, conhecimento e tecnologia.
