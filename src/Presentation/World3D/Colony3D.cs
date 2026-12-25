@@ -168,13 +168,18 @@ public partial class Colony3D : Node3D
     /// <summary>Seta sobre o lugar que o passo atual sugere.</summary>
     public void PutMarker(Vector3 tip) => _air.Put("marker", new Transform3D(Basis.Identity, tip + new Vector3(0, 0.12f + (0.28f * Mathf.Abs(Mathf.Sin((float)Time.GetTicksMsec() * 0.003f))), 0)), Gold);
 
-    /// <summary>A célula do que o raio toca antes do chão: copas, paredes e bichos também respondem ao clique.</summary>
-    public (GridPosition Cell, float Far)? Hit(Vector3 from, Vector3 way)
+    /// <summary>O que o raio toca antes do chão: pessoas, copas, paredes, pilhas e bichos também respondem ao clique.</summary>
+    public (Pick Pick, float Far)? Hit(Vector3 from, Vector3 way, Predicate<Thing> isWanted)
     {
-        (GridPosition Cell, float Far)? best = null;
+        (Pick Pick, float Far)? best = null;
 
-        void Try(GridPosition cell, Vector3 foot, float radius, float height)
+        void Try(Pick pick, Vector3 foot, float radius, float height)
         {
+            if (!isWanted(pick.Thing!.Value))
+            {
+                return;
+            }
+
             // Distância do raio ao eixo de pé sobre o lugar.
             var flat = new Vector2(way.X, way.Z);
             var gap = new Vector2(foot.X - from.X, foot.Z - from.Z);
@@ -187,7 +192,7 @@ public partial class Colony3D : Node3D
             var at = from + (way * far);
             if (far > 0f && new Vector2(at.X - foot.X, at.Z - foot.Z).Length() < radius && at.Y > foot.Y - 0.1f && at.Y < foot.Y + height && far < (best?.Far ?? float.MaxValue))
             {
-                best = (cell, far);
+                best = (pick, far);
             }
         }
 
@@ -195,17 +200,17 @@ public partial class Colony3D : Node3D
         {
             if (node.Kind == NodeKind.Tree && node.Amount > 0)
             {
-                Try(node.Position, _ground.At(node.Position), 0.45f, 3.4f);
+                Try(PickOf(node), _ground.At(node.Position), 0.45f, 3.4f);
             }
             else if (node.Kind is NodeKind.BerryBush or NodeKind.Boulder)
             {
-                Try(node.Position, _ground.At(node.Position), 0.7f, 0.9f);
+                Try(PickOf(node), _ground.At(node.Position), 0.7f, 0.9f);
             }
         }
 
         foreach (var building in _colony.Buildings.Where(b => PenOf(b.Kind) is null))
         {
-            Try(building.Position, _ground.At(building.Position), building.Kind == BuildingKind.Torch ? 0.3f : 0.85f, building.Kind switch
+            Try(ColonyView.PickOf(building), _ground.At(building.Position), building.Kind == BuildingKind.Torch ? 0.3f : 0.85f, building.Kind switch
             {
                 BuildingKind.Storehouse => 3f,
                 BuildingKind.Torch => 2.4f,
@@ -218,11 +223,39 @@ public partial class Colony3D : Node3D
 
         foreach (var animal in _colony.Animals.Where(a => _beasts.ContainsKey(a.Id)))
         {
-            Try(animal.Position, _beasts[animal.Id].Node.Position, 0.5f, 0.9f);
+            var pen = _colony.Buildings.FirstOrDefault(b => b.Id == animal.PenId);
+            Try(pen is null ? new Pick(animal.Position, new Thing(ThingKind.Animal, animal.Id)) : ColonyView.PickOf(pen), _beasts[animal.Id].Node.Position, 0.5f, 0.9f);
+        }
+
+        if (_view.Arrival is not null)
+        {
+            return best;
+        }
+
+        Try(_view.CampPick, _ground.At(_colony.Camp), 0.6f, 0.8f);
+        foreach (var (_, at) in _view.Goods)
+        {
+            Try(_view.OwnerOfGoods(at), _ground.At(at), 0.32f, 0.7f);
+        }
+
+        foreach (var figure in _view.Figures)
+        {
+            var person = figure.Person;
+            Try(new Pick(person.Position, new Thing(ThingKind.Person, person.Id)), _ground.At(figure.At), 0.34f, person.IsAlive ? 1.8f * _view.BodyOf(person).Size : 0.8f);
+        }
+
+        for (var id = 0; id < 2; id++)
+        {
+            if (_view.BoatAt(id) is { } boat)
+            {
+                Try(_view.BoatPick(id), _ground.At(boat) with { Y = 0f }, 1.2f, 0.9f);
+            }
         }
 
         return best;
     }
+
+    private static Pick PickOf(ResourceNode node) => new(node.Position, new Thing(ThingKind.Node, node.Id));
 
     private static Mesh AirMesh(string name)
     {

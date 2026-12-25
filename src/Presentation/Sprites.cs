@@ -173,8 +173,25 @@ public static class Sprites
     private static readonly Dictionary<string, Sprite> Loaded = [];
     private static readonly Dictionary<string, Sprite> LoadedSnowy = [];
 
+    /// <summary>Cópia dos desenhos já apontados pelo cursor, para saber onde têm tinta.</summary>
+    private static readonly Dictionary<Texture2D, Image?> Pixels = [];
+
     /// <summary>Se os desenhos com neve substituem os comuns, quando existem.</summary>
     public static bool IsSnowy { get; set; }
+
+    /// <summary>Se o desenho tem tinta neste ponto, de 0 a 1, e não só a folga transparente em volta.</summary>
+    public static bool IsSolid(Texture2D texture, Vector2 at)
+    {
+        if (!Pixels.TryGetValue(texture, out var image))
+        {
+            image = texture.GetImage();
+            Pixels[texture] = image;
+        }
+
+        return image is null || image.IsEmpty() || image.GetPixel(
+            Math.Clamp((int)(at.X * image.GetWidth()), 0, image.GetWidth() - 1),
+            Math.Clamp((int)(at.Y * image.GetHeight()), 0, image.GetHeight() - 1)).A > 0.2f;
+    }
 
     public static Sprite Get(string name)
     {

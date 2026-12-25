@@ -1,0 +1,199 @@
+extends "map_and_camera_test.gd"
+## Clica em cada construção e objeto de um assentamento pronto e confere o painel, o Esc e as ordens, no 2D e no 3D.
+## Uso: godot --fixed-fps 30 --path . -s tests/Scenes/things_test.gd
+
+const CELL := 1.75
+const SAVE := "teste-objetos"
+
+## O nome, a célula, a altura do clique em pixels do 2D e o que o painel tem de contar.
+const BUILDINGS := [
+	["Armazém", Vector2i(20, 18), 46, ["Comida", "47 de 120", "Conservação"]],
+	["Armazém", Vector2i(20, 18), 12, ["Madeira"]],
+	["Barraca de Davi", Vector2i(24, 21), 18, ["Moradores", "Davi", "Aquecido"]],
+	["Fogueira", Vector2i(20, 21), 4, ["Madeira no estoque", "Uma noite inteira gasta"]],
+	["Banca de trocas", Vector2i(23, 27), 26, ["Comida", "Preço parado."]],
+	["Oficina", Vector2i(26, 20), 30, []],
+	["Tocha", Vector2i(18, 20), 20, ["Ilumina em volta"]],
+	["Galinheiro", Vector2i(26, 23), 12, ["Galinhas", "Comem por dia"]],
+	["Bancada", Vector2i(26, 26), 8, ["Rede de pesca"]],
+]
+
+var _main: Node
+var _hud: Node
+
+
+func _run() -> void:
+	RenderingServer.render_loop_enabled = false
+	var folder := ProjectSettings.globalize_path("user://saves")
+	DirAccess.make_dir_recursive_absolute(folder)
+	DirAccess.copy_absolute(ProjectSettings.globalize_path("res://tests/Scenes/village.json"), folder.path_join(SAVE + ".json"))
+	_main = load("res://scenes/main/main.tscn").instantiate()
+	root.add_child(_main)
+	_hud = _main.get_node("UI/Hud")
+	await _frames(3)
+	for mode: String in ["2D", "3D leve"]:
+		_main.call("LoadFromMenu", SAVE)
+		await _frames(3)
+		await _tap(KEY_ESCAPE)
+		await _press_button(_main, "Opções")
+		await _press_button(_main, mode)
+		await _tap(KEY_ESCAPE)
+		await _tap(KEY_ESCAPE)
+		_main.call("SetSpeed", 0)
+		print("--- ", mode)
+		await _check_buildings()
+		await _check_people_and_things()
+		await _check_closing()
+		await _check_orders()
+		await _check_tools()
+
+	# O modo escolhido fica gravado nas preferências; os outros testes esperam o 2D.
+	await _tap(KEY_ESCAPE)
+	await _press_button(_main, "Opções")
+	await _press_button(_main, "2D")
+	DirAccess.remove_absolute(folder.path_join(SAVE + ".json"))
+	print("Falhas: %d" % _failures)
+	quit(1 if _failures > 0 else 0)
+
+
+func _check_buildings() -> void:
+	for step: Array in BUILDINGS:
+		await _click_at(step[1], step[2])
+		_check(_title() == step[0], "clicar a %d pixels do chão abre: %s (abriu: %s; no cursor: %s)" % [step[2], step[0], _title(), _main.find_child("CellInfo", true, false).text])
+		var words := _words(_hud.find_child("Thing", true, false))
+		for word: String in step[3]:
+			_check(words.any(func(text: String) -> bool: return text.contains(word)), "%s conta: %s" % [step[0], word])
+		_check(_open_panels() == 1, "um só painel aberto")
+		_check(not _covers_reports(), "o painel não cobre a coluna da direita")
+		_check(await _founder_does("Aguardando você"), "construção pronta não dá ordem ao fundador")
+	_check(_hud.find_child("Tools", true, false).is_visible_in_tree(), "a bancada mostra o que dá para fabricar")
+	await _press_button(_main, "Fechar")
+
+
+func _check_people_and_things() -> void:
+	await _click_at(Vector2i(22, 29), 34)
+	var person: Control = _hud.find_child("Person", true, false)
+	_check(person.is_visible_in_tree() and _words(person).any(func(text: String) -> bool: return text.begins_with("Heitor")),
+			"clicar em uma pessoa abre o painel dela")
+	_check(_open_panels() == 1 and await _founder_does("Aguardando você"), "sem ordem e no lugar do painel anterior")
+	await _click_at(Vector2i(22, 16), 2)
+	_check(_title() == "Toco de árvore", "um toco, sem nada a colher, mostra o que é (abriu: %s)" % _title())
+
+
+func _check_closing() -> void:
+	var clock: Label = _main.find_child("Clock", true, false)
+	_main.call("SetSpeed", 1)
+	await _click_at(Vector2i(20, 18), 46)
+	var before := clock.text
+	await _frames(60)
+	_check(clock.text != before and _title() == "Armazém", "o tempo corre com o painel aberto")
+	_main.call("SetSpeed", 0)
+
+	await _tap(KEY_ESCAPE)
+	_check(_open_panels() == 0 and not _hud.Menu.visible, "Esc fecha o painel")
+	await _tap(KEY_ESCAPE)
+	_check(not _hud.Menu.visible, "Esc de novo tira o destaque")
+	await _tap(KEY_ESCAPE)
+	_check(_hud.Menu.visible, "sem painel nem destaque, Esc abre o menu")
+	await _tap(KEY_ESCAPE)
+	_main.call("SetSpeed", 0)
+
+	await _click_at(Vector2i(20, 18), 46)
+	await _press_button(_main, "Fechar")
+	_check(_open_panels() == 0, "o botão Fechar fecha")
+	await _click_at(Vector2i(20, 18), 46)
+	await _press_button(_main, "Prioridades")
+	_check(_open_panels() == 0, "abrir Prioridades troca o painel, sem empilhar")
+	await _tap(KEY_ESCAPE)
+	_check(_button(_main, "Prioridades").button_pressed == false and not _hud.Menu.visible, "Esc fecha também o painel da barra")
+
+	await _click_at(Vector2i(20, 18), 46)
+	await _click_at(Vector2i(20, 29), 0)
+	_check(_open_panels() == 0 and await _founder_does("Aguardando você"), "no chão livre, o clique só fecha o painel")
+	await _click_at(Vector2i(20, 29), 0)
+	_check(await _founder_does("Andando"), "o clique seguinte manda andar")
+
+
+func _check_orders() -> void:
+	await _click_at(Vector2i(16, 20), 6)
+	_check(_title() == "Armazém, em obra" and await _founder_does("Pegando material", "Construindo", "Levando material", "A obra espera"),
+			"a obra abre o painel e recebe o fundador")
+	_check(_words(_hud.find_child("Thing", true, false)).has("Trabalhadores"), "a obra conta quem trabalha nela")
+	await _click_at(Vector2i(14, 25), 20)
+	_check(_open_panels() == 0 and await _founder_does("Cortando", "Buscando madeira"), "clicar em uma árvore manda cortar, sem painel")
+	await _click_at(Vector2i(18, 21), 16)
+	_check(_title() == "Sua barraca" and await _founder_does("Indo para a barraca", "Se aquecendo", "Dormindo"), "a própria barraca abre o painel e recebe o fundador")
+	await _click_at(Vector2i(20, 18), 46)
+	await _press_button(_main, "Ir até aqui")
+	_check(await _founder_does("Andando"), "o botão do painel dá a ordem")
+	await _click_at(Vector2i(26, 26), 8)
+	await _press_button(_main, "Trabalhar na peça")
+	_check(await _founder_does("Fabricando"), "a bancada põe o fundador na peça")
+	await _press_button(_main, "Fechar")
+	await _click_at(Vector2i(18, 24), 4)
+	_check(_hud.find_child("Circle", true, false).is_visible_in_tree() and _open_panels() == 1, "a roda abre o painel dela")
+
+
+func _check_tools() -> void:
+	await _tap(KEY_ESCAPE)
+	await _click(_center(_button_starting(_main, "Tocha (")))
+	await _click_at(Vector2i(18, 20), 2)
+	_check(_open_panels() == 0, "com uma construção na mão, o clique é dela")
+	await _tap(KEY_ESCAPE)
+	_check(not _hud.Menu.visible and not _button_starting(_main, "Tocha (").button_pressed, "Esc larga a ferramenta")
+	await _press_button(_main, "Demolir")
+	await _click_at(Vector2i(18, 20), 20)
+	await _click_at(Vector2i(18, 20), 20)
+	_check(_title() != "Tocha", "demolir continua demolindo o que se vê")
+
+
+## Leva a câmera até a célula e clica nela, a uma altura do chão. A altura vem em pixels do 2D.
+func _click_at(cell: Vector2i, height: float) -> void:
+	var at: Vector2
+	if _main.get_node("World").visible:
+		var camera: Camera2D = _main.get_node("Camera")
+		var terrain: TileMapLayer = _main.get_node("World/Terrain")
+		camera.zoom = Vector2(1.6, 1.6)
+		camera.call("ShowPlace", terrain.map_to_local(cell))
+		await _frames(60)
+		RenderingServer.force_draw()
+		at = terrain.get_global_transform_with_canvas() * (terrain.map_to_local(cell) - Vector2(0, height))
+	else:
+		var camera := root.get_camera_3d()
+		camera.FollowSpeed = 1000.0
+		camera.call("Look", 45.0, 38.0, 18.0)
+		camera.call("ShowPlace", Vector3(cell.x * CELL, 1.0, cell.y * CELL))
+		await _frames(15)
+		at = camera.unproject_position(Vector3(cell.x * CELL, height / 30.0, cell.y * CELL))
+	await _click(at)
+	await _frames(2)
+
+
+func _title() -> String:
+	var panel: Control = _hud.find_child("Thing", true, false)
+	return panel.find_child("Title", true, false).text if panel.is_visible_in_tree() else ""
+
+
+func _open_panels() -> int:
+	return ["Thing", "Person", "Circle"].filter(func(panel: String) -> bool:
+		return _hud.find_child(panel, true, false).is_visible_in_tree()).size()
+
+
+func _covers_reports() -> bool:
+	var reports: Control = _hud.find_child("Reports", true, false)
+	var panel: Control = _hud.find_child("Thing", true, false).get_parent()
+	return reports.is_visible_in_tree() and reports.get_global_rect().intersects(panel.get_global_rect())
+
+
+func _words(node: Node) -> Array:
+	return node.find_children("*", "Label", true, false).filter(func(label: Label) -> bool: return label.is_visible_in_tree()) \
+			.map(func(label: Label) -> String: return label.text)
+
+
+## O que a lista de moradores diz do fundador, que é o primeiro dela.
+func _founder_does(first: String, second := "nada", third := "nada", fourth := "nada") -> bool:
+	# A lista atualiza uma linha por quadro.
+	await _frames(12)
+	var row: Node = _hud.find_child("Mood1", true, false).get_parent().get_parent()
+	return _words(row).any(func(text: String) -> bool:
+		return [first, second, third, fourth].any(func(start: String) -> bool: return text.begins_with(start)))

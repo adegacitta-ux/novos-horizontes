@@ -1,0 +1,425 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.Survival;
+using NovosHorizontes.Domain.World;
+
+namespace NovosHorizontes.Presentation;
+
+/// <summary>O que o painel conta de cada construção e objeto. Nada aqui é suposto: tudo vem da simulação.</summary>
+public static partial class Texts
+{
+    /// <summary>O que mostrar da coisa escolhida; nulo se ela não existe mais. Moradores e a roda têm painel próprio.</summary>
+    public static Sheet? Describe(Thing thing, Colony colony) => thing.Kind switch
+    {
+        ThingKind.Building when colony.Buildings.FirstOrDefault(b => b.Id == thing.Id) is { } building =>
+            building.IsComplete ? DescribeBuilding(colony, building) : DescribeSite(colony, building),
+        ThingKind.Camp when colony.Mission != MissionStage.Landing => DescribeCamp(colony),
+        ThingKind.Node when colony.Nodes.FirstOrDefault(n => n.Id == thing.Id) is { } node => DescribeNode(colony, node),
+        ThingKind.Animal when colony.Animals.FirstOrDefault(a => a.Id == thing.Id) is { } animal => DescribeAnimal(colony, animal),
+        ThingKind.Person when colony.People.FirstOrDefault(p => p.Id == thing.Id) is { IsAlive: false } person => DescribeGrave(colony, person),
+        ThingKind.Boat => DescribeBoat(colony, thing.Id),
+        _ => null,
+    };
+
+    /// <summary>A frase que aparece ao passar o mouse.</summary>
+    public static string Hover(Colony colony, Pick pick)
+    {
+        switch (pick.Thing)
+        {
+            case { Kind: ThingKind.Person } thing when colony.FindPerson(thing.Id) is { } person:
+                return person.IsAlive
+                    ? $"{person.Name}{(person.IsFounder ? " (você)" : "")}: {LowerFirst(FirstLine(Activity(colony, person)))}. Clique para ver de perto"
+                    : $"Túmulo de {person.Name}";
+            case { Kind: ThingKind.Boat } thing:
+                return DescribeBoat(colony, thing.Id)?.Title ?? "";
+            case { Kind: ThingKind.Animal } thing when colony.Animals.FirstOrDefault(a => a.Id == thing.Id) is { } animal:
+                return AnimalText(colony, animal);
+            default:
+                return DescribeCell(colony, pick.Cell);
+        }
+    }
+
+    private static Sheet DescribeBuilding(Colony colony, Building building)
+    {
+        var lines = new List<SheetLine>();
+        var actions = new List<SheetAction>();
+        var state = "";
+        var isRepairDue = colony.NeedsRepair(building);
+        var canRepair = isRepairDue && colony.Stock[ResourceKind.Wood] >= colony.Rules.Upkeep.WoodCost;
+
+        // O conserto vem antes de tudo: é o que o fundador faz primeiro em uma construção gasta.
+        if (isRepairDue)
+        {
+            actions.Add(new SheetAction(
+                SheetCommand.Use, $"Consertar ({Cost(colony.Rules.Upkeep.WoodCost, 0)})", canRepair ? null : Describe(CommandResult.NotEnoughWood)));
+        }
+
+        switch (building.Kind)
+        {
+            case BuildingKind.Storehouse:
+                state = $"Cabem até {colony.StorageCapacity} de cada recurso. Este armazém soma {colony.Rules.Buildings[building.Kind].StorageBonus}.";
+                AddStock(colony, lines);
+                AddStoring(colony, actions);
+                break;
+            case BuildingKind.Tent:
+                state = AddHome(colony, building, lines);
+                if (colony.TentOf(colony.Founder) == building && !canRepair)
+                {
+                    actions.Add(new SheetAction(
+                        SheetCommand.Use, colony.IsNight ? "Entrar e dormir" : "Entrar e descansar",
+                        colony.IsInTent(colony.Founder) ? "Você já está dentro." : null));
+                }
+
+                break;
+            case BuildingKind.Workbench:
+                state = "Aqui o grupo faz as ferramentas. O material sai do estoque.";
+                AddCrafting(colony, lines, actions);
+                break;
+            case BuildingKind.Torch:
+                state = colony.IsTorchLit(building) ? "Acesa: os lobos não chegam perto."
+                    : colony.IsNight ? "Apagada: faltou madeira ao anoitecer." : "Acende ao anoitecer, com uma madeira do estoque.";
+                lines.Add(new SheetLine("Madeira no estoque", $"{colony.Stock[ResourceKind.Wood]}", Resource: ResourceKind.Wood));
+                lines.Add(new SheetLine("Ilumina em volta", $"{colony.Rules.Torches.Radius} quadrados"));
+                break;
+            case BuildingKind.Market:
+                AddMarket(colony, lines, actions);
+                state = ChestNote(colony);
+                break;
+            case BuildingKind.Workshop:
+                state = AddWorkshop(colony, building, lines, actions);
+                break;
+            case var kind when colony.SpeciesOf(kind) is { } species:
+                state = AddPen(colony, building, species, lines, actions);
+                break;
+        }
+
+        AddCondition(colony, building, lines);
+        if (building.Kind is BuildingKind.Storehouse or BuildingKind.Workbench or BuildingKind.Torch)
+        {
+            AddGoing(colony, building.Position, actions);
+        }
+
+        return new Sheet(TitleOf(colony, building), state, lines, actions, building.Kind == BuildingKind.Workbench);
+    }
+
+    private static string TitleOf(Colony colony, Building building) =>
+        building.Kind == BuildingKind.Storehouse ? "Armazém"
+        : building.Kind == BuildingKind.Workshop && colony.BusinessIn(building) is { } business ? Name(business, colony)
+        : BuildingName(colony, building);
+
+    /// <summary>Obra: quanto falta, onde está cada parte do material e quem trabalha nela.</summary>
+    private static Sheet DescribeSite(Colony colony, Building site)
+    {
+        var rule = colony.Rules.Buildings[site.Kind];
+        var workers = colony.People.Where(p => p.IsAlive && IsWorkingAt(p, site)).ToList();
+        var isWaiting = site.WorkDone >= colony.WorkAllowedAt(site);
+        var stage = isWaiting ? "Parada até chegar o material."
+            : site.WorkDone < colony.GroundWorkOf(site) ? "Preparando o chão." : "Subindo com o material que já chegou.";
+        var done = 100 * site.WorkDone / rule.WorkMinutes;
+        var lines = new List<SheetLine> { new("Pronta", $"{done}%", (float)site.WorkDone / rule.WorkMinutes) };
+        AddMaterial(ResourceKind.Wood, rule.WoodCost, site.WoodToCarry);
+        AddMaterial(ResourceKind.Stone, rule.StoneCost, site.StoneToCarry);
+        lines.Add(new SheetLine("Trabalhadores", workers.Count == 0 ? "ninguém agora" : $"{workers.Count}", IsBad: workers.Count == 0));
+        lines.AddRange(workers.Select(p => new SheetLine($"   {Called(p)}", LowerFirst(FirstLine(Activity(colony, p))))));
+        return new Sheet($"{TitleOf(colony, site)}, em obra", stage, lines,
+            workers.Contains(colony.Founder) ? [] : [new SheetAction(SheetCommand.Use, "Trabalhar na obra")]);
+
+        void AddMaterial(ResourceKind resource, int cost, int atPile)
+        {
+            if (cost == 0)
+            {
+                return;
+            }
+
+            var carried = colony.People.Sum(p => p.Cargo is { Use: CargoUse.ForSite } cargo && cargo.SiteId == site.Id && cargo.Resource == resource ? cargo.Amount : 0);
+            var arrived = cost - atPile - carried;
+            lines.Add(new SheetLine(Name(resource), $"{arrived} de {cost} na obra", (float)arrived / cost, resource));
+            if (atPile + carried > 0)
+            {
+                lines.Add(new SheetLine("   Falta chegar", string.Join(", ", new[]
+                {
+                    (Amount: atPile, Text: "na pilha do estoque"), (Amount: carried, Text: "a caminho"),
+                }.Where(p => p.Amount > 0).Select(p => $"{p.Amount} {p.Text}"))));
+            }
+        }
+    }
+
+    private static bool IsWorkingAt(Person person, Building building) =>
+        person.Order is { Kind: OrderKind.Build or OrderKind.Repair } order && order.TargetId == building.Id;
+
+    private static Sheet DescribeCamp(Colony colony)
+    {
+        var lines = new List<SheetLine>();
+        var actions = new List<SheetAction>();
+        var state = "Queima sem gastar o estoque por enquanto.";
+        var wood = colony.Stock[ResourceKind.Wood];
+        if (!colony.IsFireBuilt)
+        {
+            var mission = colony.Rules.FirstMission;
+            state = colony.IsFireLaid ? "Sendo montada." : "Ainda não foi montada.";
+            lines.Add(colony.IsFireLaid
+                ? new SheetLine("Pronta", $"{100 * colony.FireWork / mission.FireMinutes}%", (float)colony.FireWork / mission.FireMinutes)
+                : new SheetLine("Madeira para acender", $"{wood} de {mission.FireWood}", Math.Min(1f, (float)wood / Math.Max(1, mission.FireWood)), ResourceKind.Wood, wood < mission.FireWood));
+            actions.Add(new SheetAction(SheetCommand.LightFire, "Acender a fogueira",
+                colony.Founder.Order?.Kind == OrderKind.LightFire ? "Você já está cuidando disso." : Describe(colony.CanLightFire())));
+        }
+        else if (colony.AreWolvesKnown)
+        {
+            var night = colony.FirewoodPerNight;
+            state = !colony.IsFireLit ? "Apagada: acabou a madeira, e os lobos podem chegar."
+                : colony.IsNight ? "Acesa: afasta os lobos." : "Acesa. De dia não gasta o estoque; de noite, sim.";
+            if (colony.IsNight)
+            {
+                lines.Add(new SheetLine("A lenha no fogo dura", colony.FireFuel == 0 ? "acabou" : $"{colony.FireFuel} min", IsBad: colony.FireFuel == 0));
+            }
+
+            lines.Add(new SheetLine("Madeira no estoque", $"{wood}", Resource: ResourceKind.Wood, IsBad: wood == 0));
+            lines.Add(new SheetLine("Uma noite inteira gasta", $"{night} de madeira", Math.Min(1f, (float)wood / Math.Max(1, night)), IsBad: !colony.IsNight && wood < night));
+        }
+
+        if (colony.StoragePosition == colony.Camp)
+        {
+            lines.Add(new SheetLine("Estoque do grupo", $"até {colony.StorageCapacity} de cada"));
+            AddStock(colony, lines);
+        }
+
+        AddStoring(colony, actions);
+        if (colony.CraftPosition == colony.Camp)
+        {
+            AddCrafting(colony, lines, actions);
+        }
+
+        AddGoing(colony, colony.Camp, actions);
+        return new Sheet("Fogueira", state, lines, actions);
+    }
+
+    private static Sheet DescribeNode(Colony colony, ResourceNode node)
+    {
+        var rule = colony.Rules.Nodes[node.Kind];
+        var isEmpty = colony.IsEmpty(node);
+        var title = isEmpty && node.Kind == NodeKind.Tree ? node.IsPlanted ? "Muda plantada" : "Toco de árvore" : Name(node.Kind);
+        var state = !isEmpty ? "O fundador pode colher aqui."
+            : node is { Kind: NodeKind.Tree, IsPlanted: true } ? "Vira árvore mais depressa do que um toco."
+            : rule.RegrowMinutes == 0 ? "Não sobrou nada, e não se renova."
+            : node.Kind == NodeKind.BerryBush && colony.Season == Season.Winter ? "Sem frutas. No inverno nenhuma cresce."
+            : "Nada para colher agora.";
+        return new Sheet(title, state, colony.IsInfinite(node) ? [] :
+            [new SheetLine(Name(rule.Resource), $"{node.Amount} de {rule.Capacity}", (float)node.Amount / rule.Capacity, rule.Resource)], []);
+    }
+
+    private static Sheet DescribeAnimal(Colony colony, Animal animal)
+    {
+        if (animal.Kind != AnimalKind.Wolf)
+        {
+            return new Sheet(Name(animal.Kind), "", [new SheetLine("Soltos na ilha", $"{colony.WildCountOf(animal.Kind)}")], []);
+        }
+
+        return new Sheet(Name(animal.Kind), animal.IsLeaving ? "Está voltando para a mata." : "Ronda o acampamento.",
+            [new SheetLine("Teme a luz da fogueira e das tochas"), new SheetLine("Quem tem uma lança o espanta")], []);
+    }
+
+    private static Sheet DescribeGrave(Colony colony, Person person) => new(
+        $"Túmulo de {person.Name}", $"{Activity(colony, person)}, no dia {new GameTime(person.DiedAt!.Value).Day}.", [], []);
+
+    private static Sheet? DescribeBoat(Colony colony, int id)
+    {
+        if (id == 0)
+        {
+            return new Sheet("O barco em que o grupo chegou", "Está atracado na praia desde o primeiro dia.", [], []);
+        }
+
+        return colony.Boat is not { } boat ? null : new Sheet(
+            "Barco de passagem",
+            boat.LeftAt is not null ? "Está indo embora." : colony.Time.TotalMinutes < boat.LandsAt ? "Está chegando." : "Está parado na praia.",
+            [.. colony.Visitors.Select(v => new SheetLine(v.Name, LowerFirst(FirstLine(Activity(colony, v)))))], []);
+    }
+
+    private static void AddStock(Colony colony, List<SheetLine> lines)
+    {
+        foreach (var resource in Enum.GetValues<ResourceKind>().Where(r => Hud.GameHud.IsResourceShown(colony, r)))
+        {
+            var amount = colony.Stock[resource];
+            var isFull = amount >= colony.StorageCapacity;
+            lines.Add(new SheetLine(
+                Name(resource), $"{amount} de {colony.StorageCapacity}{(isFull ? ", cheio" : "")}", Math.Min(1f, (float)amount / colony.StorageCapacity), resource, isFull));
+            if (colony.ReservedOf(resource) is > 0 and var reserved && colony.SavingFor is { } saving)
+            {
+                lines.Add(new SheetLine("   Reservado para", $"{Name(saving).ToLowerInvariant()}: {reserved}"));
+            }
+        }
+    }
+
+    private static void AddStoring(Colony colony, List<SheetAction> actions)
+    {
+        if (colony.Founder.Cargo is { } cargo)
+        {
+            actions.Add(new SheetAction(SheetCommand.Store, $"Guardar o que você carrega ({cargo.Amount} de {Name(cargo.Resource).ToLowerInvariant()})",
+                colony.Founder.Order?.Kind == OrderKind.Deposit ? "Você já está levando." : null));
+        }
+
+        if (colony.IsLedgerKnown)
+        {
+            actions.Add(new SheetAction(SheetCommand.ShowStock, "Ver entradas e saídas"));
+        }
+    }
+
+    private static string AddHome(Colony colony, Building tent, List<SheetLine> lines)
+    {
+        var residents = colony.People.Where(p => p.IsAlive && colony.TentOf(p) == tent).ToList();
+        lines.Add(new SheetLine("Moradores", residents.Count == 0 ? "ninguém" : $"{residents.Count}"));
+        foreach (var person in residents)
+        {
+            lines.Add(new SheetLine($"   {Called(person)}", colony.IsInTent(person) ? colony.IsNight ? "dentro, dormindo" : "dentro" : "fora agora"));
+            if (colony.IsNeedKnown(NeedKind.Shelter))
+            {
+                var warmth = person.GetNeed(NeedKind.Shelter).Value;
+                lines.Add(new SheetLine("   Aquecido", $"{100 * warmth / GameRules.Full}%", (float)warmth / GameRules.Full, IsBad: warmth < colony.Rules.Rain.WarmUpBelow));
+            }
+        }
+
+        if (tent.Comfort > 0)
+        {
+            lines.Add(new SheetLine("Arrumada", Comforts(tent).TrimStart(',', ' ')));
+        }
+
+        return residents.Any(colony.IsInTent) ? "Tem gente dentro agora." : "Vazia agora.";
+    }
+
+    private static void AddCrafting(Colony colony, List<SheetLine> lines, List<SheetAction> actions)
+    {
+        foreach (var job in colony.CraftJobs)
+        {
+            var part = (float)job.WorkDone / colony.Rules.Tools[job.Kind].WorkMinutes;
+            var makers = colony.People.Where(p => p.Order is { Kind: OrderKind.Craft } order && order.TargetId == job.Id).Select(Called).ToList();
+            lines.Add(new SheetLine(Name(job.Kind), $"{(int)(100 * part)}%{(makers.Count > 0 ? $", com {JoinNames(makers)}" : ", ninguém agora")}", part));
+        }
+
+        if (colony.CraftJobs.Count > 0)
+        {
+            actions.Add(new SheetAction(SheetCommand.Craft, "Trabalhar na peça",
+                colony.Founder.Order?.Kind == OrderKind.Craft ? "Você já está nela."
+                : colony.Founder.Cargo is not null ? "Antes, guarde o que você carrega." : null));
+        }
+    }
+
+    private static string AddPen(Colony colony, Building pen, AnimalKind species, List<SheetLine> lines, List<SheetAction> actions)
+    {
+        var animals = colony.AnimalsIn(pen).ToList();
+        var capacity = colony.Rules.Livestock[species].Capacity;
+        var young = animals.Count(colony.IsYoung);
+        var plural = species == AnimalKind.Hen ? "Galinhas" : "Porcos";
+        lines.Add(new SheetLine(plural, $"{animals.Count} de {capacity}{(young > 0 ? $", {young} {(young == 1 ? "filhote" : "filhotes")}" : "")}", (float)animals.Count / capacity));
+        if (animals.Count == 0)
+        {
+            actions.Add(new SheetAction(SheetCommand.Tend, "Pegar um bicho solto"));
+            return "Vazio.";
+        }
+
+        var feed = colony.FeedFor(pen);
+        lines.Add(new SheetLine("Comem por dia", $"{feed} de comida", Resource: ResourceKind.Food, IsBad: colony.Stock[ResourceKind.Food] < feed));
+        if (pen.Eggs > 0)
+        {
+            lines.Add(new SheetLine("Ovos para recolher", $"{pen.Eggs}"));
+        }
+
+        var isLit = colony.IsLitAtNight(pen.Position);
+        lines.Add(new SheetLine("Luz à noite", isLit ? "sim" : "não: os lobos alcançam", IsBad: !isLit));
+        actions.Add(new SheetAction(SheetCommand.Tend, "Tratar dos bichos",
+            colony.IsTended(pen) ? Describe(CommandResult.AlreadyTended)
+            : colony.Stock[ResourceKind.Food] < feed ? Describe(CommandResult.NotEnoughFood) : null));
+        return colony.IsTended(pen) ? "Os bichos já foram tratados hoje." : "Os bichos ainda não foram tratados hoje.";
+    }
+
+    private static void AddMarket(Colony colony, List<SheetLine> lines, List<SheetAction> actions)
+    {
+        var rule = colony.Rules.Market;
+        foreach (var good in colony.Goods)
+        {
+            lines.Add(new SheetLine(Name(good), $"{colony.OnSale(good)} de {rule.Capacity}, a {Coins(colony.PriceOf(good))}", (float)colony.OnSale(good) / rule.Capacity, good));
+            lines.Add(new SheetLine($"   {PriceNote(colony, good)}"));
+        }
+
+        var founder = colony.Founder;
+        actions.Add(founder.Cargo is { Hides: 0 } cargo && colony.Goods.Contains(cargo.Resource)
+            ? new SheetAction(SheetCommand.Use, "Vender o que você carrega",
+                colony.OnSale(cargo.Resource) >= rule.Capacity ? Describe(CommandResult.MarketFull) : null)
+            : new SheetAction(SheetCommand.Use, "Comprar uma refeição",
+                founder.Cargo is not null || colony.OnSale(ResourceKind.Food) == 0 || founder.GetNeed(NeedKind.Food).Value >= rule.MealBelow ? Describe(CommandResult.NothingToTrade)
+                : colony.PurseOf(founder) < colony.PriceOf(ResourceKind.Food) ? Describe(CommandResult.NotEnoughCoins) : null));
+        if (colony.AreCoinsKnown && colony.IsLedgerKnown)
+        {
+            actions.Add(new SheetAction(SheetCommand.ShowCoins, "Ver moedas e preços"));
+        }
+    }
+
+    private static string AddWorkshop(Colony colony, Building workshop, List<SheetLine> lines, List<SheetAction> actions)
+    {
+        if (colony.BusinessIn(workshop) is not { } business)
+        {
+            if (colony.FounderBusiness is null)
+            {
+                var price = colony.Rules.Businesses.OpenCoins;
+                actions.Add(new SheetAction(SheetCommand.Use, $"Abrir o seu negócio ({Coins(price)})",
+                    !colony.AreBusinessesKnown ? Describe(CommandResult.NeedsMarket)
+                    : colony.PurseOf(colony.Founder) < price ? Describe(CommandResult.NotEnoughCoins) : null));
+            }
+
+            return "Vazia, à espera de quem abra um negócio.";
+        }
+
+        lines.Add(new SheetLine("Dono", colony.FindPerson(business.OwnerId) is { } owner ? Called(owner) : NameOf(colony, business.OwnerId)));
+        lines.Add(new SheetLine("Prepara", Name(business.Good).ToLowerInvariant(), Resource: business.Good));
+        lines.Add(new SheetLine("Moedas do negócio", $"{business.Coins}"));
+        lines.Add(new SheetLine("Contratados", business.Employees.Count == 0 ? "ninguém" : JoinNames(business.Employees.Select(e => NameOf(colony, e.PersonId)))));
+        if (IsOurs(business, colony))
+        {
+            var cargo = colony.Founder.Cargo;
+            actions.Add(new SheetAction(SheetCommand.Use, "Preparar o que você carrega",
+                colony.Market is null ? Describe(CommandResult.NeedsMarket)
+                : cargo is not { Hides: 0 } load || load.Resource != business.Good ? $"Traga {Name(business.Good).ToLowerInvariant()} nas mãos."
+                : colony.OnSale(load.Resource) >= colony.Rules.Market.Capacity ? Describe(CommandResult.MarketFull) : null));
+        }
+
+        if (colony.IsLedgerKnown)
+        {
+            actions.Add(new SheetAction(SheetCommand.ShowBusinesses, "Ver as contas"));
+        }
+
+        return Reason(business, colony);
+    }
+
+    /// <summary>O estado da construção, nas que se gastam com o tempo.</summary>
+    private static void AddCondition(Colony colony, Building building, List<SheetLine> lines)
+    {
+        if (!colony.Wears(building) || !colony.IsUpkeepKnown)
+        {
+            return;
+        }
+
+        lines.Add(new SheetLine("Conservação", $"{building.Condition}%", building.Condition / 100f, IsBad: colony.NeedsRepair(building)));
+        if (colony.IsLeaking(building))
+        {
+            lines.Add(new SheetLine(building.Kind switch
+            {
+                BuildingKind.Tent => "   Tem goteira, e isso pesa no humor",
+                BuildingKind.Storehouse => "   Tem goteira: a chuva estraga a comida",
+                _ => "   A cerca caiu: os bichos podem fugir",
+            }, IsBad: true));
+        }
+
+        var menders = colony.People.Where(p => IsWorkingAt(p, building)).Select(Called).ToList();
+        if (menders.Count > 0)
+        {
+            lines.Add(new SheetLine("   Consertando", JoinNames(menders)));
+        }
+    }
+
+    private static void AddGoing(Colony colony, GridPosition cell, List<SheetAction> actions) =>
+        actions.Add(new SheetAction(SheetCommand.GoThere, "Ir até aqui", colony.Founder is { StepTarget: null } founder && founder.Position == cell ? "Você já está aqui." : null));
+
+    private static string Called(Person person) => person.IsFounder ? $"{person.Name} (você)" : person.Name;
+
+    private static string FirstLine(string text) => text.Split('\n')[0];
+}

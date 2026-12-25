@@ -55,6 +55,27 @@ public class NeedsTests
     }
 
     [Fact]
+    public void A_person_counts_as_inside_only_in_the_finished_tent_they_live_in()
+    {
+        var colony = TestGame.StartWithWood();
+        colony.Place(BuildingKind.Tent, new(19, 21));
+        var tent = colony.Buildings[0];
+        colony.UseBuildingWithFounder(tent.Id);
+        Assert.False(colony.IsInTent(colony.Founder));
+        while (!tent.IsComplete)
+        {
+            colony.Tick();
+        }
+
+        colony.UseBuildingWithFounder(tent.Id);
+        colony.RunMinutes(60);
+        Assert.True(colony.IsInTent(colony.Founder));
+        Assert.Equal(CommandResult.Ok, colony.MoveFounder(new(18, 23)));
+        colony.RunMinutes(60);
+        Assert.False(colony.IsInTent(colony.Founder));
+    }
+
+    [Fact]
     public void Nights_only_hurt_people_without_shelter()
     {
         var colony = TestGame.StartWithWood();
