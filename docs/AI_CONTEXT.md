@@ -24,6 +24,8 @@ Godot 4.8 .NET e C# (.NET 10) para domínio/simulação. GDScript pode ser usado
 12. Memória, crônica e jornal só contam fatos da simulação; nada é inventado.
 13. Não criar dinheiro, empresas ou bancos antes do Marco 3. As regras aprovadas estão em docs/ECONOMY.md.
 
+14. A dinâmica dos lobos deve seguir `docs/WILDLIFE_AND_WOLVES.md`: tratá-los como vida selvagem, distinguir regras decididas de propostas futuras, explicar causas e reutilizar os sistemas existentes. Não inventar ataques nem afirmar que requisitos documentados já estão implementados.
+
 ## Estado
 Os Marcos 0, 1, 1B, 2 e 2B estão implementados, e o Marco 3 está em andamento, com os ofícios das casas (0.18), as contas do estoque (0.19), as moedas e a banca (0.20) e os primeiros negócios (0.21): sobrevivência, trabalho por escolha própria, humor, relações, visitantes, criação de bichos, promessas, crônica, ocupações do tempo livre, famílias e sucessão do fundador. Os demais sistemas existem apenas na documentação.
 
