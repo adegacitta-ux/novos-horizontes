@@ -38,6 +38,7 @@ public sealed partial class Colony
         UpdateLivestock();
         UpdateMood();
         UpdateTrades();
+        UpdateLedger();
         UpdatePromises();
         UpdateMilestones();
         RegrowGround();
@@ -217,7 +218,7 @@ public sealed partial class Colony
     {
         if (_stock[resource] > 0)
         {
-            _stock[resource]--;
+            TakeFromStock(resource, 1, StockFlow.Consumed);
             return true;
         }
 
@@ -556,7 +557,7 @@ public sealed partial class Colony
             && ChooseHomeCell() is { } sharedCell)
         {
             // Com o armazém pronto, a madeira do grupo também serve para as barracas.
-            _stock[ResourceKind.Wood] -= cost;
+            TakeFromStock(ResourceKind.Wood, cost, StockFlow.Construction);
             return StartHome(person, sharedCell);
         }
 
@@ -709,9 +710,16 @@ public sealed partial class Colony
             // A carne que não cabe no estoque estraga.
             var isGame = cargo.Source == FoodSource.Meat;
             RememberFood(cargo.Source);
-            AddToStock(ResourceKind.Hide, cargo.Hides);
-            var left = cargo.Amount - AddToStock(cargo.Resource, cargo.Amount);
-            left = isGame ? 0 : left;
+            AddToStock(ResourceKind.Hide, cargo.Hides, StockFlow.Butchered);
+            var left = cargo.Amount - AddToStock(cargo.Resource, cargo.Amount, FlowFor(cargo.Source));
+            if (isGame && left > 0)
+            {
+                // Não chega a entrar no estoque, mas a conta mostra a perda.
+                Note(cargo.Resource, StockFlow.Butchered, left);
+                Note(cargo.Resource, StockFlow.Spoiled, left);
+                left = 0;
+            }
+
             person.Cargo = left > 0 ? cargo with { Amount = left } : null;
         }
 

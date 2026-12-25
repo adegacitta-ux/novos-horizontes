@@ -92,6 +92,16 @@ public sealed record ColonySnapshot
 
     public int LastTradeDay { get; init; }
 
+    /// <summary>O que entrou e saiu do estoque nos últimos dias.</summary>
+    public IReadOnlyList<LedgerEntry> Ledger { get; init; } = [];
+
+    /// <summary>Zero em saves anteriores às contas: elas começam no dia em que a partida é aberta.</summary>
+    public int LedgerSince { get; init; }
+
+    public BuildingKind? SavingFor { get; init; }
+
+    public bool AreSavingsReported { get; init; }
+
     public required IReadOnlyList<GameEvent> Events { get; init; }
 }
 

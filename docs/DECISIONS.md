@@ -6,6 +6,8 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-25 | Toda entrada e saída do estoque leva um motivo e fica anotada por dia. O jogador passa a ver as contas no dia 17, um dia sem outra novidade | Segunda etapa do Marco 3, que o Ronan mandou avançar. Atende à regra de explicar para onde foi cada recurso e prepara as trocas |
+| 2026-12-25 | O jogador pode guardar material para uma obra por vez. A reserva pesa na meta e trava só gastos por gosto; fogueira, consertos e ferramentas passam na frente | Escolha do Claude: guardar não pode deixar ninguém no frio. Números em `data/rules/survival.json` |
 | 2026-12-25 | O Marco 3 começa por ofícios, sem dinheiro: a partir do dia 28, uma casa se dedica por conta própria ao que mais falta. As etapas seguintes estão propostas em `docs/ECONOMY.md` | Escolha do Claude, para não parar à espera; o Ronan pode mudar. Segue a direção dele: as famílias atendem à falta de algo, e daí nascem os negócios |
 | 2026-12-25 | O jogador não escolhe o ofício de ninguém; a prioridade alta faz a falta contar em dobro. Quem lidera não tem ofício | Cidadãos livres, com incentivo em vez de ordem. Números em `data/rules/survival.json`, escolha do Claude |
 | 2026-12-25 | O jogo passa a ser em 3D, em etapas, a começar pela ilha atual, com as mesmas regras e partidas salvas. O 2D é a versão jogável até o 3D fazer tudo o que ele faz | Escolha do Ronan entre duas amostras da mesma vila (2D no máximo e 3D), que ficaram no commit 221f8b8, na pasta amostras/vila |

@@ -588,7 +588,7 @@ public static partial class Texts
             ShortageCause.NoSource => "não há de onde tirar agora",
             ShortageCause.NoWorkers => "todos estão em outro trabalho. Aumente em Prioridades",
             _ => "já há gente cuidando disso",
-        },
+        } + SpendingNote(colony, alert.Resource!.Value),
         AlertKind.PersonStressed => $"{NameOf(colony, alert.PersonId)} está no limite: {Relief(alert.Mood, colony.LeisurePosition != colony.Camp)}",
         AlertKind.PersonMayLeave =>
             $"{NameOf(colony, alert.PersonId)} pensa em ir embora: {Relief(alert.Mood, colony.LeisurePosition != colony.Camp)}",
@@ -802,6 +802,8 @@ public static partial class Texts
         EventKind.TradeImproved => $"{NameOf(colony, gameEvent.PersonId)}, que vive {TradeOf(gameEvent.Goal!.Value)}, "
             + (gameEvent.Amount == (int)TradeLevel.Master ? "virou mestre no ofício." : "pegou boa prática no ofício."),
         EventKind.TradeLeft => $"Sem serviço há dias, {NameOf(colony, gameEvent.PersonId)} deixou de viver {TradeOf(gameEvent.Goal!.Value)} e voltou a fazer de tudo.",
+        EventKind.LedgerLearned => "O grupo passou a anotar tudo o que entra e sai do estoque. Veja no botão Estoque.",
+        EventKind.SavingsReady => $"O material guardado já paga a obra: {Name(gameEvent.Building!.Value).ToLowerInvariant()}. Escolha o lugar.",
         EventKind.LeaderChanged => DescribeChange(colony, gameEvent.PersonId, gameEvent.OtherId, gameEvent.Succession),
         EventKind.NodeDepleted => $"Esgotado por enquanto: {Name(gameEvent.Node!.Value).ToLowerInvariant()}.",
         _ => gameEvent.Kind.ToString(),

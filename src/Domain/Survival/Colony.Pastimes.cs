@@ -92,8 +92,8 @@ public sealed partial class Colony
         return home is null ? null : new Order(OrderKind.Pastime, TargetId: home.Id, Pastime: PastimeKind.Home);
     }
 
-    /// <summary>Só gasta madeira que sobra.</summary>
-    private bool CanPayComfort() => _stock[ResourceKind.Wood] >= Rules.Pastimes.HomeWoodCost + Math.Max(FirewoodPerNight, TargetOf(Goal.Wood) / 2);
+    /// <summary>Só gasta madeira que sobra, fora a que está guardada para uma obra.</summary>
+    private bool CanPayComfort() => _stock[ResourceKind.Wood] >= Rules.Pastimes.HomeWoodCost + ReservedOf(ResourceKind.Wood) + Math.Max(FirewoodPerNight, TargetOf(Goal.Wood) / 2);
 
     /// <summary>Quem tem talento chama alguém que sabe menos, e os dois vão para onde o trabalho é feito.</summary>
     private Order? PlanLesson(Person teacher)
@@ -170,9 +170,9 @@ public sealed partial class Colony
             .FirstOrDefault()?.Position;
     }
 
-    /// <summary>Só gasta a pedra que passa da reserva das ferramentas.</summary>
+    /// <summary>Só gasta a pedra que passa da reserva das ferramentas e da obra.</summary>
     private bool CanPayPaving() => _stock[ResourceKind.Stone]
-        >= Rules.Pastimes.PaveStoneCost + (Rules.Settlement.ReservePerPerson[ResourceKind.Stone] * LivingCount);
+        >= Rules.Pastimes.PaveStoneCost + ReservedOf(ResourceKind.Stone) + (Rules.Settlement.ReservePerPerson[ResourceKind.Stone] * LivingCount);
 
     private Order? PlanPaving() => CanPayPaving() && TrailToPave() is { } cell
         ? new Order(OrderKind.Pastime, cell, Pastime: PastimeKind.Pave) : null;
@@ -281,7 +281,7 @@ public sealed partial class Colony
                     return true;
                 }
 
-                _stock[ResourceKind.Stone] -= rule.PaveStoneCost;
+                TakeFromStock(ResourceKind.Stone, rule.PaveStoneCost, StockFlow.Paving);
                 _ground[cell] = _ground[cell] with { IsPaved = true };
                 TrailVersion++;
                 if (_ground.Values.Count(g => g.IsPaved) == 1)
@@ -366,7 +366,7 @@ public sealed partial class Colony
 
         home.ComfortWork = 0;
         home.Comfort++;
-        _stock[ResourceKind.Wood] -= rule.HomeWoodCost;
+        TakeFromStock(ResourceKind.Wood, rule.HomeWoodCost, StockFlow.Homes);
         Report(new GameEvent(EventKind.HomeImproved, Time.TotalMinutes, home.OwnerId, Amount: home.Comfort, OtherId: person.Id));
         return false;
     }

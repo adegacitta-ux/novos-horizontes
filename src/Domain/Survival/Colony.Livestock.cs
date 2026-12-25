@@ -237,7 +237,7 @@ public sealed partial class Colony
             return isWorking;
         }
 
-        _stock[ResourceKind.Food] -= FeedFor(pen);
+        TakeFromStock(ResourceKind.Food, FeedFor(pen), StockFlow.AnimalFeed);
         pen.TendedDay = Time.Day;
         if (pen.Eggs > 0)
         {

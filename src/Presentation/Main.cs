@@ -114,6 +114,7 @@ public partial class Main : Node
         _hud.DemolishChosen += () => SelectTool(null, !_demolishing);
         _hud.PriorityChosen += (goal, level) => Report(_colony.SetPriority(goal, level));
         _hud.AssignmentChosen += (id, assignment) => Report(_colony.Assign(id, assignment));
+        _hud.SavingChosen += kind => Report(_colony.SaveFor(kind));
         _hud.FeastChosen += () => Report(_colony.HoldFeast());
         _hud.FollowToggled += id => Report(_colony.ToggleFollow(id));
         _hud.FindChosen += id =>
@@ -527,7 +528,7 @@ public partial class Main : Node
                 break;
             }
 
-            if (PresentFamily(lastEvent) || PresentTrades(lastEvent))
+            if (PresentFamily(lastEvent) || PresentTrades(lastEvent) || PresentLedger(lastEvent))
             {
                 break;
             }
@@ -736,6 +737,18 @@ public partial class Main : Node
         }
 
         Present(Texts.TradesIntro(_colony, first), $"Ver {_colony.FindPerson(first.PersonId!.Value)!.Name}", () => _hud.OpenPerson(first.PersonId!.Value));
+        return true;
+    }
+
+    /// <summary>No dia em que o grupo passa a anotar o estoque, mostra para que serve. Falso se não foi agora.</summary>
+    private bool PresentLedger(GameEvent? lastEvent)
+    {
+        if (!_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).Any(e => e.Kind == EventKind.LedgerLearned))
+        {
+            return false;
+        }
+
+        Present(Texts.LedgerIntro, "Ver o estoque", () => _hud.OpenStock(ResourceKind.Food));
         return true;
     }
 

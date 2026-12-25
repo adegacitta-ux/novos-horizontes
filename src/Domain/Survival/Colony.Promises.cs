@@ -69,7 +69,7 @@ public sealed partial class Colony
             return result;
         }
 
-        _stock[ResourceKind.Food] -= FeastCost;
+        TakeFromStock(ResourceKind.Food, FeastCost, StockFlow.Feast);
         foreach (var person in _people.Where(HasMood))
         {
             person.Leisure = Math.Min(GameRules.Full, person.Leisure + Rules.Trust.FeastLeisure);

@@ -26,10 +26,17 @@ Quem tem ofício cuida dele antes do resto, e os outros deixam esse serviço par
 
 Regras em `Colony.Trades.cs`, números no bloco `trades` de `data/rules/survival.json`.
 
+### Contas do estoque (0.19)
+A partir do dia 17, o botão Estoque mostra, para cada recurso, por onde entrou e para onde foi hoje, em 3 dias ou em 12, um gráfico dia a dia e em quantos dias ele acaba no ritmo dos últimos dias completos. Entram na conta as perdas: goteira, lobos, furto e carne sem lugar para guardar. Quando algo está acabando, o aviso diz também o gasto que mais pesa fora comer e beber.
+
+No mesmo painel, o jogador escolhe uma obra para guardar material. O grupo busca a mais, e melhorias nas barracas e calçamento param de usar o que está guardado. Fogueira, tochas, consertos, ferramentas e barracas de quem não tem casa ainda podem usar, porque vêm antes de qualquer obra.
+
+Regras em `Colony.Ledger.cs`, números no bloco `ledger` de `data/rules/survival.json`.
+
 ### Etapas do Marco 3 (proposta)
 Uma versão pequena por vez, na ordem em que cada uma depende da anterior:
 1. **Ofícios (0.18):** feito, como acima.
-2. **De onde veio e para onde foi:** produção, consumo e perdas de cada recurso, e reserva para obras.
+2. **De onde veio e para onde foi (0.19):** feito, como acima.
 3. **Moedas e trocas:** a casa guarda o que produz, vende o que sobra em uma banca e compra o que falta. Nenhuma operação cria ou some com dinheiro.
 4. **Primeiros negócios:** um mestre abre o seu, contrata, paga salário, ajusta o preço e pode fechar. O fundador e a família dele também podem. As vacas chegam pelo comércio.
 5. **Jornal e primeiro banco,** quando o ciclo funcionar.
@@ -64,7 +71,7 @@ Exemplos de direção, não requisitos fechados: grupos econômicos familiares q
 - Sem marco definido: empréstimos pessoais, falência de bancos, mercado imobiliário, seguros e investimentos.
 
 ## De onde veio e para onde foi
-Proposta: cada recurso mostra o que foi produzido, guardado, reservado, transportado, entregue e consumido, e quanto se perdeu. Começar com totais por recurso e lugar; acompanhar lotes só quando validade, qualidade ou dono exigirem. Quando uma produção para, o jogo mostra a cadeia de causas: a padaria parou por falta de farinha, e o moinho está sem trabalhadores.
+A primeira parte está pronta (0.19): totais por recurso, dia e motivo, no estoque comum. Proposta para o resto: cada recurso mostra o que foi produzido, guardado, reservado, transportado, entregue e consumido, e quanto se perdeu. Começar com totais por recurso e lugar; acompanhar lotes só quando validade, qualidade ou dono exigirem. Quando uma produção para, o jogo mostra a cadeia de causas: a padaria parou por falta de farinha, e o moinho está sem trabalhadores.
 
 ## Impostos e serviços públicos
 A cidade começa sem impostos. Em determinado momento do crescimento, a sociedade precisa recolhê-los para pagar educação, saneamento básico e saúde.

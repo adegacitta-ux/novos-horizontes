@@ -283,8 +283,8 @@ public sealed partial class Colony
             EventKind.ResidentLeft, Time.TotalMinutes, person.Id, OtherId: followedId, Mood: MainWorry(person)));
         if (person.Cargo is { } cargo)
         {
-            AddToStock(cargo.Resource, cargo.Amount);
-            AddToStock(ResourceKind.Hide, cargo.Hides);
+            AddToStock(cargo.Resource, cargo.Amount, FlowFor(cargo.Source));
+            AddToStock(ResourceKind.Hide, cargo.Hides, StockFlow.Butchered);
         }
 
         person.Cargo = null;

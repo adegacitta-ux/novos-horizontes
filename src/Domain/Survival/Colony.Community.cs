@@ -59,7 +59,7 @@ public sealed partial class Colony
             && _stock[ResourceKind.Food] >= rule.FoodStolen * 2 && FindThief() is { } thief)
         {
             _thiefId = thief.Id;
-            _stock[ResourceKind.Food] -= rule.FoodStolen;
+            TakeFromStock(ResourceKind.Food, rule.FoodStolen, StockFlow.Theft);
             PendingDilemma = DilemmaKind.Theft;
             Report(new GameEvent(EventKind.FoodStolen, Time.TotalMinutes, thief.Id, Amount: rule.FoodStolen, Mood: MainWorry(thief)));
         }
@@ -96,7 +96,7 @@ public sealed partial class Colony
                 ChangeTrust(thief, rule.ForgivenTrust);
                 break;
             case DilemmaChoice.OpenStore:
-                _stock[ResourceKind.Food] -= SharedFoodCost;
+                TakeFromStock(ResourceKind.Food, SharedFoodCost, StockFlow.Shared);
                 foreach (var person in _people.Where(p => p.IsAlive && p.Needs.ContainsKey(NeedKind.Food)))
                 {
                     person.Needs[NeedKind.Food] = person.Needs[NeedKind.Food] with { Value = GameRules.Full };
@@ -155,7 +155,7 @@ public sealed partial class Colony
                 return;
             }
 
-            _stock[ResourceKind.Wood]--;
+            TakeFromStock(ResourceKind.Wood, 1, StockFlow.Torches);
             torch.TendedDay = Time.Day;
         }
     }
