@@ -187,5 +187,7 @@ Painéis de população/famílias, produção/estoques, economia/empresas, saúd
 
 O jogo ensina aos poucos, com o quadro Próximo passo, dicas ao passar o mouse e a área Conhecimento, para rever o que já foi apresentado. Esta última ainda não existe. As regras estão em [TUTORIAL_AND_KNOWLEDGE](TUTORIAL_AND_KNOWLEDGE.md).
 
+O envelhecimento deve ocorrer uma vez por ano completo do calendário, não a cada estação. Relações e famílias dependem de reciprocidade, cuidado e estados sociais reais. Consultar `docs/LIFE_CYCLE_AND_FAMILIES.md`.
+
 ## 13. Questões abertas
 Época inicial; regras da sucessão (escolha do herdeiro, falta de herdeiro, morte precoce do fundador); mapas procedurais ou manuais; combate; modo campanha ou sandbox; classificação etária.
