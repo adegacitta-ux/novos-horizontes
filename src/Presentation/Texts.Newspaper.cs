@@ -10,8 +10,9 @@ namespace NovosHorizontes.Presentation;
 /// <param name="BusinessId">O negócio de que ela fala, que vem antes da pessoa.</param>
 /// <param name="Place">Onde aconteceu, para quando não há uma pessoa que ainda viva aqui.</param>
 /// <param name="AboutCoins">Se ela fala das moedas das casas.</param>
+/// <param name="AboutBank">Se ela fala do banco, enquanto ele existe.</param>
 public sealed record NewsItem(
-    string Subject, string Sentence, int? PersonId = null, int? BusinessId = null, GridPosition? Place = null, bool AboutCoins = false);
+    string Subject, string Sentence, int? PersonId = null, int? BusinessId = null, GridPosition? Place = null, bool AboutCoins = false, bool AboutBank = false);
 
 /// <summary>Textos do jornal. Quem escreve é um morador: nada é dito sem um fato por trás, e ninguém é chamado de "você".</summary>
 public static partial class Texts
@@ -91,12 +92,13 @@ public static partial class Texts
             ChronicleKind.BusinessOpened => ("Negócios", $"{who} abriu um negócio: {PressName(colony, fact.BusinessId)}."),
             ChronicleKind.BusinessInherited => ("Negócios", $"{who} assumiu o negócio que era de {other}: {PressName(colony, fact.BusinessId)}."),
             ChronicleKind.BusinessClosed => ("Negócios", $"Fechou: {PressName(colony, fact.BusinessId)}."),
+            ChronicleKind.BankOpened or ChronicleKind.BankInherited or ChronicleKind.BankClosed or ChronicleKind.LoanLost => ("Banco", Describe(fact, colony)),
             ChronicleKind.Milestone => ("Casa cheia", "O assentamento chegou a doze moradores."),
             _ => ("Aconteceu", Describe(fact, colony)),
         };
         var isHere = fact.PersonId is { } id && colony.People.Any(p => p.Id == id && p.IsAlive);
         var built = colony.Buildings.FirstOrDefault(b => b.Kind == fact.Building || (fact.Kind == ChronicleKind.Feast && b.Kind == BuildingKind.Benches));
-        return new NewsItem(subject, sentence, isHere ? fact.PersonId : null, fact.BusinessId, built?.Position ?? fact.Place);
+        return new NewsItem(subject, sentence, isHere ? fact.PersonId : null, fact.BusinessId, built?.Position ?? fact.Place, AboutBank: subject == "Banco" && colony.Bank is not null);
     }
 
     /// <summary>A decisão de quem lidera, contada por quem viu, sem conselhos para o jogador.</summary>

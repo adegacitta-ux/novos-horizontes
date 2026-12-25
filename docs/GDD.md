@@ -112,7 +112,7 @@ Empresas têm proprietários, sócios, trabalhadores, instalações, estoque, re
 As empresas são semiautônomas: cuidam da própria operação e ganham independência conforme a sociedade se desenvolve. O jogador influencia o ambiente e pode ver por que cada decisão importante foi tomada.
 
 ### Dinheiro e bancos
-O dinheiro surge com a economia, no Marco 3, primeiro em moedas. Depois vêm os depósitos e, mais tarde, os pagamentos digitais. Bancos privados nascem da iniciativa de moradores, e o governo pode criar bancos públicos. Eles decidem suas operações; o jogador influencia por leis, impostos e políticas. Os detalhes estão no [ECONOMY](ECONOMY.md).
+O dinheiro surge com a economia, no Marco 3, primeiro em moedas. Depois vêm os depósitos e, mais tarde, os pagamentos digitais. Bancos privados nascem da iniciativa de moradores, e o governo pode criar bancos públicos. Eles decidem suas operações; o jogador influencia por leis, impostos e políticas. O primeiro banco, de uma casa do assentamento, está no jogo desde a 0.26, a partir do dia 45. Os detalhes estão no [ECONOMY](ECONOMY.md).
 
 ## 7. Ciência e tecnologia
 Tecnologia responde a necessidades ou oportunidades. O desenvolvimento exige:

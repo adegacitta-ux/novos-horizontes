@@ -111,6 +111,8 @@ public sealed record GameRules
 
     public required NewspaperRule Newspaper { get; init; }
 
+    public required BankRule Bank { get; init; }
+
     public required TorchRule Torches { get; init; }
 
     public required FirstMissionRule FirstMission { get; init; }
@@ -188,6 +190,7 @@ public sealed record GameRules
         Market.Validate();
         Businesses.Validate();
         Newspaper.Validate();
+        Bank.Validate();
         Succession.Validate();
         RequireAll(Trust.DailyChange, nameof(Trust.DailyChange));
         Require(

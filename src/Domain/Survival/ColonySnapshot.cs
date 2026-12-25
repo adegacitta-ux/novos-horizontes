@@ -132,6 +132,9 @@ public sealed record ColonySnapshot
 
     public bool AreBusinessesAnnounced { get; init; }
 
+    /// <summary>O banco aberto ou o último que houve.</summary>
+    public Bank? Bank { get; init; }
+
     public IReadOnlyList<Edition> Editions { get; init; } = [];
 
     public int? EditorId { get; init; }

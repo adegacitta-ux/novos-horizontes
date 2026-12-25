@@ -42,6 +42,7 @@ public sealed partial class Colony
         UpdateTrades();
         UpdateMarket();
         UpdateBusinesses();
+        UpdateBank();
         UpdateNewspaper();
         UpdateLedger();
         UpdatePromises();
@@ -415,6 +416,11 @@ public sealed partial class Colony
             return shopping;
         }
 
+        if (PlanBanking(person) is { } banking)
+        {
+            return banking;
+        }
+
         if (PlanJob(person) is { } job)
         {
             return job;
@@ -713,6 +719,7 @@ public sealed partial class Colony
         OrderKind.Shop => Shop(person, order),
         OrderKind.LightFire => LightFire(person),
         OrderKind.Write => WriteNews(person, order),
+        OrderKind.Bank => VisitBank(person, order),
         _ => false,
     };
 
@@ -896,6 +903,7 @@ public sealed partial class Colony
 
         site.IsComplete = true;
         OpenWorkshop(site);
+        OpenBankHouse(site);
         Report(new GameEvent(EventKind.BuildingCompleted, Time.TotalMinutes, site.OwnerId, Building: site.Kind));
         return false;
     }

@@ -113,6 +113,12 @@ public static class SpeechLines
         return (person.StepTarget is null ? person.Order?.Kind : null) switch
         {
             OrderKind.Write => ["Só o que aconteceu, nada mais.", "Essa vai na frente.", "Quem viu isso de perto?"],
+            OrderKind.Bank => person.Order!.Errand switch
+            {
+                BankErrand.Deposit => ["Conta de novo, por favor.", "Aqui fica mais seguro.", "Anota aí no livro."],
+                BankErrand.Withdraw => ["Vim buscar o que é meu.", "Só um pouco, o resto fica."],
+                _ => ["Eu pago um pouco por dia.", "É para começar um negócio meu.", "Faz a conta e me diz."],
+            },
             OrderKind.Shop => ["Quanto está hoje?", "Subiu de novo?", "Esse aqui eu levo."],
             OrderKind.Build => ["Segura firme essa ponta.", "Mais um pouco e fica de pé.", "Essa aqui vai durar."],
             OrderKind.LightFire => ["Só mais um sopro.", "Pega, vai.", "Pedra em volta, lenha no meio."],

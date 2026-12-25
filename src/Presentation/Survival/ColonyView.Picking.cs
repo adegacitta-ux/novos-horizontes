@@ -61,7 +61,7 @@ public partial class ColonyView
                     return PenSpriteOf(building.Kind) is null
                         ? (_toWorld(building.Position), building.Kind switch
                         {
-                            BuildingKind.Storehouse or BuildingKind.Workshop => 0.95f,
+                            BuildingKind.Storehouse or BuildingKind.Workshop or BuildingKind.Bank => 0.95f,
                             BuildingKind.Benches => 1.5f,
                             BuildingKind.Torch => 0.4f,
                             _ => 0.75f,

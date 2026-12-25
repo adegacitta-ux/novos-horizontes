@@ -186,7 +186,8 @@ public sealed partial class Colony
     public bool IsAvailable(BuildingKind kind) =>
         Mission != MissionStage.Landing
         && (Time.Day >= Rules.Buildings[kind].AvailableDay || (kind == BuildingKind.Tent && Mission == MissionStage.Camping) || (kind == BuildingKind.Storehouse && _headStart == HeadStart.Storehouse))
-        && (SpeciesOf(kind) is null || IsLivestockKnown) && (kind != BuildingKind.Market || AreTradesKnown) && (kind != BuildingKind.Workshop || AreBusinessesKnown);
+        && (SpeciesOf(kind) is null || IsLivestockKnown) && (kind != BuildingKind.Market || AreTradesKnown) && (kind != BuildingKind.Workshop || AreBusinessesKnown)
+        && kind != BuildingKind.Bank;
 
     /// <summary>As tarefas aparecem junto com os desafios que elas ajudam a resolver.</summary>
     public bool IsAvailable(Assignment assignment) => Mission != MissionStage.Landing && assignment switch
@@ -496,8 +497,8 @@ public sealed partial class Colony
             return CommandResult.NeedsGate;
         }
 
-        if ((kind == BuildingKind.Market && (!IsFree(CounterAt(cell)) || _buildings.Exists(b => b.Kind == BuildingKind.Storehouse && IsYardOf(b.Position, CounterAt(cell)))))
-            || (kind == BuildingKind.Storehouse && _buildings.Exists(b => b.Kind == BuildingKind.Market && IsYardOf(cell, CounterAt(b.Position)))))
+        if ((kind is BuildingKind.Market or BuildingKind.Bank && (!IsFree(CounterAt(cell)) || _buildings.Exists(b => b.Kind == BuildingKind.Storehouse && IsYardOf(b.Position, CounterAt(cell)))))
+            || (kind == BuildingKind.Storehouse && _buildings.Exists(b => b.Kind is BuildingKind.Market or BuildingKind.Bank && IsYardOf(cell, CounterAt(b.Position)))))
         {
             return CommandResult.NeedsCounter;
         }
@@ -562,6 +563,11 @@ public sealed partial class Colony
             Close(business, BusinessEnd.Dismantled);
         }
 
+        if (Bank?.BuildingId == buildingId)
+        {
+            return CommandResult.NotYours;
+        }
+
         var rule = Rules.Buildings[building.Kind];
         var refund = building.IsComplete ? Rules.DemolitionRefundPercent : 100;
         foreach (var animal in AnimalsIn(building).ToList())
@@ -580,7 +586,7 @@ public sealed partial class Colony
         AddToStock(ResourceKind.Wood, rule.WoodCost * refund / 100, StockFlow.Salvaged);
         AddToStock(ResourceKind.Stone, rule.StoneCost * refund / 100, StockFlow.Salvaged);
         foreach (var person in _people.Where(
-            p => p.Order is { Kind: OrderKind.Build or OrderKind.Rest or OrderKind.Repair or OrderKind.Tend or OrderKind.Slaughter or OrderKind.Shop or OrderKind.Write } order && order.TargetId == buildingId))
+            p => p.Order is { Kind: OrderKind.Build or OrderKind.Rest or OrderKind.Repair or OrderKind.Tend or OrderKind.Slaughter or OrderKind.Shop or OrderKind.Write or OrderKind.Bank } order && order.TargetId == buildingId))
         {
             person.SetOrder(null);
         }
@@ -593,7 +599,7 @@ public sealed partial class Colony
         && Map.GetTerrain(cell) is TerrainType.Grass or TerrainType.Sand
         && cell != Camp && NodeAt(cell) is null && BuildingAt(cell) is null
         && !_buildings.Exists(b => (Rules.Buildings[b.Kind].Size > 1 && GateOf(b) == cell)
-            || (b.Kind == BuildingKind.Market && CounterAt(b.Position) == cell)
+            || (b.Kind is BuildingKind.Market or BuildingKind.Bank && CounterAt(b.Position) == cell)
             || (b.Kind == BuildingKind.Board && FrontOf(b.Position).Contains(cell))
             || (b.Kind == BuildingKind.Workshop && IsYardOf(b.Position, cell))
             || (b.Kind == BuildingKind.Benches && b.Position.DistanceTo(cell) <= 1));

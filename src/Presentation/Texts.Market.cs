@@ -38,7 +38,7 @@ public static partial class Texts
         var house = colony.HouseOf(person);
         var onSale = colony.OnSaleFrom(house);
         return $"{(house.Members.Count > 1 ? "A casa tem" : "Tem")} {Coins(house.Coins)}" + (onSale > 0 ? $" e {onSale} à venda na banca." : ".")
-            + JobNote(colony, person) + EditorNote(colony, person);
+            + JobNote(colony, person) + BankNote(colony, person) + EditorNote(colony, person);
     }
 
     /// <summary>O que há na banca e o que o clique faz.</summary>

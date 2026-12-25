@@ -72,8 +72,9 @@ public sealed partial class Colony
     {
         get
         {
-            var own = PurseOf(Founder) + (FounderBusiness?.Coins ?? 0);
-            var all = _people.Where(p => p.IsAlive).Sum(p => p.Coins) + _businesses.Sum(b => b.Coins);
+            var own = PurseOf(Founder) + SavingsOf(Founder) + (FounderBusiness?.Coins ?? 0);
+            var all = _people.Where(p => p.IsAlive).Sum(p => p.Coins) + _businesses.Sum(b => b.Coins)
+                + (Bank is { } bank ? bank.Saved - ChestSavings + Math.Max(0, bank.Own) : 0);
             return all == 0 ? 0 : 100 * own / all;
         }
     }
@@ -215,15 +216,13 @@ public sealed partial class Colony
     private void OpenByInitiative()
     {
         var rule = Rules.Businesses;
-        if ((_businesses.Count(b => !b.IsClosed && !IsFoundersOwn(b)) + 1) * rule.PeoplePerBusiness > LivingCount)
+        if (!HasRoomForBusiness)
         {
             return;
         }
 
         var owner = _people
-            .Where(p => p is { IsAlive: true, IsFounder: false, WantsToLeave: false, Trade.Goal: Goal.Food or Goal.Wood }
-                && TradeLevelOf(p) != TradeLevel.Beginner && StageOf(p) == LifeStage.Adult && MoodOf(p) != MoodLevel.Stressed
-                && HouseOf(p) is var house && house.Coins >= rule.OpenCoins && house.Members.All(m => JobOf(m) is null && !m.IsFounder))
+            .Where(p => IsReadyToOpen(p) && PurseOf(p) >= rule.OpenCoins)
             .MaxBy(p => (MinutesOn(p, p.Trade!.Goal), -p.Id));
         if (owner is null)
         {
@@ -250,6 +249,15 @@ public sealed partial class Colony
         _lastBusinessDay = Time.Day;
         StartBusiness(owner, ResourceOf(owner.Trade!.Goal), workshop);
     }
+
+    private bool HasRoomForBusiness =>
+        (_businesses.Count(b => !b.IsClosed && !IsFoundersOwn(b)) + 1) * Rules.Businesses.PeoplePerBusiness <= LivingCount;
+
+    /// <summary>Quem já sabe o ofício e está de bem com a vida, em uma casa sem negócio nem emprego. Faltam só as moedas.</summary>
+    private bool IsReadyToOpen(Person person) =>
+        person is { IsAlive: true, IsFounder: false, WantsToLeave: false, Trade.Goal: Goal.Food or Goal.Wood }
+        && TradeLevelOf(person) != TradeLevel.Beginner && StageOf(person) == LifeStage.Adult && MoodOf(person) != MoodLevel.Stressed
+        && HouseOf(person).Members.All(m => JobOf(m) is null && !m.IsFounder && Bank?.OwnerId != m.Id);
 
     /// <summary>Lugar mais perto da banca com o chão da frente livre, de preferência sem parede nem copa encostada.</summary>
     private GridPosition? ChooseWorkshopCell() => Map.Positions()
@@ -466,8 +474,8 @@ public sealed partial class Colony
             business = ReviewWage(business, owner);
         }
 
-        // Fica no caixa o que paga os próximos dias; o resto é o ganho da casa.
-        var kept = rule.KeepCoins + (2 * business.Wage * business.Employees.Count);
+        // Fica no caixa o que paga os próximos dias e o que se deve ao banco; o resto é o ganho da casa.
+        var kept = rule.KeepCoins + (2 * business.Wage * business.Employees.Count) + (LoanOf(owner)?.Left ?? 0);
         if (business.Coins > kept)
         {
             owner.Coins += business.Coins - kept;
@@ -540,8 +548,7 @@ public sealed partial class Colony
         LeaveJobs(person);
         foreach (var business in _businesses.Where(b => !b.IsClosed && b.OwnerId == person.Id).ToList())
         {
-            var family = new[] { PartnerOf(person) }.Concat(ChildrenOf(person)).OfType<Person>()
-                .Where(p => p is { IsAlive: true, IsVisitor: false, WantsToLeave: false } && p != person && _people.Contains(p)).ToList();
+            var family = HeirsOf(person);
             if (family.Find(p => IsAdult(p) || p.IsFounder) is not { } heir)
             {
                 Close(business, isDeath ? BusinessEnd.NoHeir : BusinessEnd.OwnerLeft, isDeath ? family.FirstOrDefault() : person);
@@ -560,6 +567,13 @@ public sealed partial class Colony
                 EventKind.BusinessInherited, Time.TotalMinutes, heir.Id, OtherId: person.Id, Good: business.Good, BusinessId: business.Id));
         }
     }
+
+    /// <summary>O par e os filhos que ficam, do mais velho ao mais novo.</summary>
+    private List<Person> HeirsOf(Person person) =>
+    [
+        .. new[] { PartnerOf(person) }.Concat(ChildrenOf(person)).OfType<Person>()
+            .Where(p => p is { IsAlive: true, IsVisitor: false, WantsToLeave: false } && p != person && _people.Contains(p)),
+    ];
 
     private void LeaveJobs(Person person)
     {

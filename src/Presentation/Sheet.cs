@@ -16,6 +16,10 @@ public enum SheetCommand
     ShowStock,
     ShowCoins,
     ShowBusinesses,
+    ShowBank,
+    BankDeposit,
+    BankWithdraw,
+    BankBorrow,
 
     /// <summary>Ir ao mural e abrir a folha mais nova.</summary>
     ReadNews,

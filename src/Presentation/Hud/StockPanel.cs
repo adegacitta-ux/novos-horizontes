@@ -14,10 +14,19 @@ public partial class StockPanel : VBoxContainer
 
     private const int BarWidth = 110;
 
+    private enum View
+    {
+        Stock,
+        Coins,
+        Businesses,
+        Bank,
+    }
+
     private readonly Dictionary<ResourceKind, Button> _tabs = [];
     private readonly Dictionary<int, Button> _periods = [];
     private readonly Button _coins = GameHud.CreateButton("Moedas", toggle: true);
     private readonly Button _businesses = GameHud.CreateButton("Negócios", toggle: true);
+    private readonly Button _bank = GameHud.CreateButton("Banco", toggle: true);
     private readonly VBoxContainer _ledger = new();
     private readonly HBoxContainer _periodBar = new();
     private readonly Label _pace = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -31,8 +40,7 @@ public partial class StockPanel : VBoxContainer
     private readonly Dictionary<BuildingKind, Button> _workButtons = [];
     private readonly Label _savings = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private ResourceKind _resource = ResourceKind.Food;
-    private bool _showsCoins;
-    private bool _showsBusinesses;
+    private View _view;
     private int _days = 3;
     private string _shown = "";
 
@@ -59,11 +67,16 @@ public partial class StockPanel : VBoxContainer
         GameHud.SetIcon(_businesses, Sprites.Icon("hammer"), 17);
         _businesses.Pressed += SelectBusinesses;
         header.AddChild(_businesses);
+        _bank.Name = "StockBank";
+        GameHud.SetIcon(_bank, Sprites.Icon("bank"), 17);
+        _bank.Pressed += SelectBank;
+        header.AddChild(_bank);
         header.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         header.AddChild(_periodBar);
         AddChild(header);
         AddChild(Coins);
         AddChild(Businesses);
+        AddChild(Bank);
         AddChild(_ledger);
         _ledger.AddChild(_pace);
         _ledger.AddChild(new HSeparator());
@@ -105,44 +118,55 @@ public partial class StockPanel : VBoxContainer
 
     public BusinessPanel Businesses { get; } = new();
 
+    public BankPanel Bank { get; } = new();
+
     public void Select(ResourceKind resource)
     {
         _resource = resource;
-        _showsCoins = _showsBusinesses = false;
+        _view = View.Stock;
         _shown = "";
     }
 
-    public void SelectCoins() => (_showsCoins, _showsBusinesses) = (true, false);
+    public void SelectCoins() => _view = View.Coins;
 
-    public void SelectBusinesses() => (_showsCoins, _showsBusinesses) = (false, true);
+    public void SelectBusinesses() => _view = View.Businesses;
+
+    public void SelectBank() => _view = View.Bank;
 
     public void Refresh(Colony colony)
     {
+        _coins.Visible = colony.AreCoinsKnown;
+        _businesses.Visible = colony.AreBusinessesKnown || colony.Businesses.Count > 0;
+        _bank.Visible = colony.Bank is not null;
+        if ((_view == View.Coins && !_coins.Visible) || (_view == View.Businesses && !_businesses.Visible) || (_view == View.Bank && !_bank.Visible))
+        {
+            _view = View.Stock;
+        }
+
         foreach (var (resource, tab) in _tabs)
         {
             tab.Visible = GameHud.IsResourceShown(colony, resource);
-            tab.SetPressedNoSignal(resource == _resource && !_showsCoins && !_showsBusinesses);
+            tab.SetPressedNoSignal(resource == _resource && _view == View.Stock);
         }
 
-        _businesses.Visible = colony.AreBusinessesKnown || colony.Businesses.Count > 0;
-        _showsBusinesses &= _businesses.Visible;
-        _businesses.SetPressedNoSignal(_showsBusinesses);
-        Businesses.Visible = _showsBusinesses;
-        _showsCoins &= colony.AreCoinsKnown;
-        _coins.Visible = colony.AreCoinsKnown;
-        _coins.SetPressedNoSignal(_showsCoins);
-        Coins.Visible = _showsCoins;
-        _ledger.Visible = _periodBar.Visible = !_showsCoins && !_showsBusinesses;
-        if (_showsCoins)
+        foreach (var (button, panel, view) in new (Button, Control, View)[] { (_coins, Coins, View.Coins), (_businesses, Businesses, View.Businesses), (_bank, Bank, View.Bank) })
         {
-            Coins.Refresh(colony);
-            return;
+            button.SetPressedNoSignal(_view == view);
+            panel.Visible = _view == view;
         }
 
-        if (_showsBusinesses)
+        _ledger.Visible = _periodBar.Visible = _view == View.Stock;
+        switch (_view)
         {
-            Businesses.Refresh(colony);
-            return;
+            case View.Coins:
+                Coins.Refresh(colony);
+                return;
+            case View.Businesses:
+                Businesses.Refresh(colony);
+                return;
+            case View.Bank:
+                Bank.Refresh(colony);
+                return;
         }
 
         foreach (var (kind, button) in _workButtons)

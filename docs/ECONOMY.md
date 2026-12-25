@@ -73,13 +73,29 @@ A aba Negócios do botão Estoque mostra cada um: quem manda, quem trabalha, o c
 
 Regras em `Colony.Business.cs`, números no bloco `businesses` de `data/rules/survival.json`.
 
+### Primeiro banco (0.26)
+A partir do dia 45, com pelo menos um negócio aberto, a casa com mais moedas paradas pode abrir um banco. Não é a de quem lidera, nem a de quem é empregado ou está estressado, e quem abre precisa ter alguém próximo. A casa paga 8 moedas de material à caixa comum e põe de 14 a 36 no cofre. O jogador não constrói nem desmonta o banco, e há um por vez.
+
+- **Guardar:** cada casa guarda o que passa de 14 moedas por adulto e tira quando tem menos de 5, ou para abrir um negócio. Todos vão ao balcão em pessoa, com a bolsa na mão.
+- **Emprestar:** até 15 moedas, a um negócio sem caixa para pagar as cargas ou a quem já tem prática e não chega às 18 para abrir o seu. O banco olha o que a pessoa tem, se dá para pagar, se já deve, se deixou de pagar antes, se há rivalidade e quanto há no cofre. Fica com 30% do que os outros guardaram.
+- **O motivo aparece.** O painel mostra o sim ou o não e por quê. Depois de um não, a casa só pede de novo após 6 dias e se a situação mudou.
+- **Pagar:** 20% de juros, em seis prestações, às 18h, do caixa do negócio e depois da casa. Pagar só uma parte não conta como atraso. Três dias seguidos sem pagar nada, e o banco dá a dívida como perdida e não empresta mais àquela pessoa.
+- **Juros:** ao fim da estação, metade vai para quem guardou.
+- **Prejuízo:** sai do dinheiro da casa que abriu o banco. Se não chega, o banco quebra e devolve o que houver, em partes.
+- **Quem parte ou morre** acerta a dívida antes. O banco e as contas passam ao herdeiro; sem ele, o banco devolve tudo e fecha.
+- **Quem lidera** guarda, tira e pede emprestado no balcão, com a mesma análise dos outros, e pode guardar ali as moedas da caixa comum. Não aprova empréstimos.
+
+Nenhuma operação cria ou some com moedas: a soma de bolsos, caixas e cofre é sempre a que veio nos barcos. Regras em `Colony.Bank.cs`, números no bloco `bank` de `data/rules/survival.json`.
+
+**Medido (90 dias, vila de 16 pessoas):** em quatro partidas comparadas com e sem o banco, ninguém morreu nem partiu nos dois casos. O banco abriu entre os dias 45 e 54, mas houve só um empréstimo, pago, e três recusas. Em outra partida, três moradores abriram negócios que antes não conseguiam. Nesse tamanho de vila, o banco mais guarda do que empresta.
+
 ### Etapas do Marco 3 (proposta)
 Uma versão pequena por vez, na ordem em que cada uma depende da anterior:
 1. **Ofícios (0.18):** feito, como acima.
 2. **De onde veio e para onde foi (0.19):** feito, como acima.
 3. **Moedas e trocas (0.20):** feito, como acima.
 4. **Primeiros negócios (0.21):** feito, como acima. As vacas pelo comércio ficaram para uma versão própria.
-5. **Jornal e primeiro banco,** quando o ciclo funcionar. O jornal está no jogo desde a 0.25; falta o banco.
+5. **Jornal (0.25) e primeiro banco (0.26):** feitos. O banco está descrito acima.
 
 ### Quem cria negócios
 Os cidadãos são livres para criar o comércio ou a indústria que quiserem. O fundador e membros de sua família também podem ter negócios próprios. Quando a cidade precisa de uma atividade, políticas podem incentivar sua criação, sem obrigar ninguém.
@@ -101,14 +117,14 @@ Exemplos de direção, não requisitos fechados: grupos econômicos familiares q
 - Há bancos privados, criados por moradores, e bancos públicos, criados pelo governo.
 - Os bancos decidem suas operações. O jogador influencia por leis, impostos e políticas, sem aprovar cada empréstimo.
 
-**Proposta para o primeiro banco, no Marco 3:** receber depósitos e emprestar a empresas. Ele avalia capital, capacidade de pagamento e risco, justifica o sim ou o não, cobra juros simples e registra atrasos. Seu dinheiro é limitado, e nenhuma operação cria ou some com dinheiro por engano.
+**Primeiro banco, no Marco 3 (feito na 0.26, como acima):** receber depósitos e emprestar a empresas. Ele avalia capital, capacidade de pagamento e risco, justifica o sim ou o não, cobra juros simples e registra atrasos. Seu dinheiro é limitado, e nenhuma operação cria ou some com dinheiro por engano.
 
 **Propostas para depois:**
 - Marco 4: pagamentos digitais e crédito para equipamentos e projetos.
 - Marco 5: bancos públicos, regras para os privados e dívida do governo.
 - Marco 6: herança de patrimônio e dívidas.
 - Marco 7: bancos de fora, câmbio, cooperativas e autoridade monetária.
-- Sem marco definido: empréstimos pessoais, falência de bancos, mercado imobiliário, seguros e investimentos.
+- Sem marco definido: empréstimos pessoais, crises com vários bancos, mercado imobiliário, seguros e investimentos.
 
 ## De onde veio e para onde foi
 A primeira parte está pronta (0.19): totais por recurso, dia e motivo, no estoque comum. Proposta para o resto: cada recurso mostra o que foi produzido, guardado, reservado, transportado, entregue e consumido, e quanto se perdeu. Começar com totais por recurso e lugar; acompanhar lotes só quando validade, qualidade ou dono exigirem. Quando uma produção para, o jogo mostra a cadeia de causas: a padaria parou por falta de farinha, e o moinho está sem trabalhadores.

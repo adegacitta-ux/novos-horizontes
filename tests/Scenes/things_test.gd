@@ -13,6 +13,7 @@ const BUILDINGS := [
 	["Fogueira", Vector2i(20, 21), 4, ["Madeira no estoque", "Uma noite inteira gasta"]],
 	["Banca de trocas", Vector2i(23, 27), 26, ["Comida", "Preço parado."]],
 	["Oficina", Vector2i(26, 20), 30, []],
+	["Banco de Ana", Vector2i(19, 31), 26, ["Quem cuida", "No cofre", "Clara pediu 8. Sim"]],
 	["Tocha", Vector2i(18, 20), 20, ["Ilumina em volta"]],
 	["Galinheiro", Vector2i(26, 23), 12, ["Galinhas", "Comem por dia"]],
 	["Mural", Vector2i(25, 28), 28, ["Folha no mural", "Ana", "Já leram"]],
@@ -140,6 +141,15 @@ func _check_orders() -> void:
 	_check(await _founder_does("Indo ler", "Lendo"), "e o fundador vai até ela")
 	await _click(_center(paper.find_child("CloseNewspaper", true, false)))
 	_check(not paper.is_visible_in_tree(), "a folha fecha")
+	await _click_at(Vector2i(19, 31), 26)
+	await _press_button(_main, "Guardar 5 moedas")
+	_check(await _founder_does("Levando moedas para guardar no banco", "Guardando moedas"), "o banco recebe o fundador com as moedas")
+	await _press_button(_main, "Ver as contas")
+	var bank: Control = _hud.find_child("StockPanel", true, false)
+	_check(_words(bank).any(func(text: String) -> bool: return text.contains("Clara: pediu 8 no dia 31. Faltam 10 de 10")), "as contas do banco mostram quem deve")
+	await _press_button(_main, "Guardar 5 moedas da caixa comum")
+	_check(_words(bank).any(func(text: String) -> bool: return text.contains("5 no banco")), "a caixa comum pode guardar moedas no banco")
+	await _tap(KEY_ESCAPE)
 	await _click_at(Vector2i(18, 24), 4)
 	_check(_hud.find_child("Circle", true, false).is_visible_in_tree() and _open_panels() == 1, "a roda abre o painel dela")
 

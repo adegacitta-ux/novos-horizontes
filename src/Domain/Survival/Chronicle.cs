@@ -56,6 +56,13 @@ public enum ChronicleKind
 
     /// <summary>O que a pessoa contou querer passou a existir.</summary>
     WishGranted,
+
+    BankOpened,
+
+    /// <summary>O banco desistiu de receber de alguém.</summary>
+    LoanLost,
+    BankInherited,
+    BankClosed,
 }
 
 /// <summary>

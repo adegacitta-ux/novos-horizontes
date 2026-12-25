@@ -215,7 +215,7 @@ public partial class Figure3D : Node3D
     /// <summary>Quanto cada mão se fecha: em volta de um cabo ou alça, por baixo de um cesto, ou solta.</summary>
     private void Grip(string? held, float step)
     {
-        var isHandle = _toolName is not null || held is "bucket_full" or "bucket_empty" or "waterskin";
+        var isHandle = _toolName is not null || held is "bucket_full" or "bucket_empty" or "waterskin" or "pouch";
         var isBoth = _loadName is not null && !isHandle && held != "logs";
         var right = isHandle ? 1f : _loadName is not null ? 0.55f : 0.3f;
         var left = _cane.Visible ? 1f : isBoth ? 0.55f : 0.3f;
@@ -418,7 +418,7 @@ public partial class Figure3D : Node3D
     private Vector3 HoldingPlaceOf(string item) => item switch
     {
         "logs" => new Vector3(_pose.Lean * 0.45f, _shoulder, 0.885f - _pose.Crouch),
-        "bucket_full" or "bucket_empty" or "waterskin" => _pose.RightHand + new Vector3(0, -GripDepth / Height, -GripReach / Height),
+        "bucket_full" or "bucket_empty" or "waterskin" or "pouch" => _pose.RightHand + new Vector3(0, -GripDepth / Height, -GripReach / Height),
         _ => (((_pose.RightHand + _pose.LeftHand) / 2f) + new Vector3(0.045f, 0, -0.01f)) with { Y = 0 },
     };
 

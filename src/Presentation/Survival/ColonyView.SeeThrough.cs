@@ -45,7 +45,7 @@ public partial class ColonyView
     private static float HeightOf(BuildingKind kind) => kind switch
     {
         BuildingKind.Storehouse => 105f,
-        BuildingKind.Workshop or BuildingKind.Market => 80f,
+        BuildingKind.Workshop or BuildingKind.Market or BuildingKind.Bank => 80f,
         BuildingKind.Tent => 58f,
         BuildingKind.Board => 56f,
         _ => 0f,
