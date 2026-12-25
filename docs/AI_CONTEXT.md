@@ -56,3 +56,7 @@ GitHub é fonte única da verdade. Cada agente trabalha em branch própria com t
 
 ## Pendências
 Época inicial; geração de mapas; classificação etária; combate; campanha/sandbox.
+
+
+## Autonomia inteligente dos habitantes
+Seguir docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md ao evoluir decisões autônomas. Reaproveitar os sistemas existentes antes de criar novos; separar o que está implementado das propostas; manter decisões no domínio C# puro, determinismo, reservas consistentes, explicabilidade, testes de falha e desempenho escalável. Não introduzir IA generativa ou planejamento complexo sem necessidade demonstrada.
