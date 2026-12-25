@@ -5,6 +5,7 @@
   "freeTimeHour": 15,
   "minutesPerStraightStep": 2,
   "carryCapacity": 5,
+  "storeMinutes": 3,
   "baseStorage": 40,
   "demolitionRefundPercent": 50,
   "health": { "lossPerMinute": 4, "recoveryPerMinute": 2, "recoverAbove": 3000 },
@@ -27,15 +28,15 @@
   },
   // startDay: um desafio por vez, para o jogador aprender aos poucos.
   "needs": {
-    "Water": { "startDay": 1, "lossPerMinute": 6, "restoredPerUnit": 2500, "consumeBelow": 6000 },
-    "Food": { "startDay": 2, "lossPerMinute": 3, "restoredPerUnit": 2500, "consumeBelow": 6000 },
+    "Water": { "startDay": 1, "lossPerMinute": 6, "restoredPerUnit": 2500, "consumeBelow": 6000, "consumeMinutes": 10 },
+    "Food": { "startDay": 2, "lossPerMinute": 3, "restoredPerUnit": 2500, "consumeBelow": 6000, "consumeMinutes": 18 },
     "Shelter": { "startDay": 4, "lossPerMinute": 10, "recoveryPerMinute": 4 }
   },
   "nodes": {
     "FreshWater": { "resource": "Water", "capacity": 0, "minutesPerUnit": 10, "effort": 14, "regrowMinutes": 0 },
     "BerryBush": { "resource": "Food", "capacity": 10, "minutesPerUnit": 25, "effort": 14, "regrowMinutes": 720 },
     "Tree": { "resource": "Wood", "capacity": 8, "minutesPerUnit": 36, "effort": 30, "regrowMinutes": 2880 },
-    "Boulder": { "resource": "Stone", "capacity": 12, "minutesPerUnit": 30, "effort": 28, "regrowMinutes": 0 },
+    "Boulder": { "resource": "Stone", "capacity": 12, "minutesPerUnit": 30, "effort": 28, "regrowMinutes": 4320 },
     "FishSpot": { "resource": "Food", "capacity": 12, "minutesPerUnit": 30, "effort": 10, "regrowMinutes": 240, "requiresTool": true }
   },
   // Caça: a chance de pegar é catchPercent vezes o power da arma. birthPercent é a chance diária de um filhote.
@@ -44,7 +45,9 @@
   "animals": {
     "Rabbit": { "capacity": 8, "birthPercent": 50, "range": 5, "stepMinutes": 2, "wanderPercent": 12, "catchMinutes": 25, "catchPercent": 35, "effort": 20, "meat": 2, "hides": 1 },
     "Boar": { "capacity": 6, "birthPercent": 25, "range": 4, "stepMinutes": 4, "wanderPercent": 6, "catchMinutes": 45, "catchPercent": 30, "effort": 30, "meat": 8, "hides": 2, "bite": 1200 },
-    "Wolf": { "stepMinutes": 2, "bite": 2500 }
+    "Wolf": { "stepMinutes": 2, "bite": 2500 },
+    "Hen": { "range": 4, "stepMinutes": 3, "wanderPercent": 14 },
+    "Pig": { "range": 4, "stepMinutes": 4, "wanderPercent": 6, "bite": 600 }
   },
   // A fogueira queima madeira do estoque à noite e mantém os lobos a mais de fireRadius células.
   "wolves": { "firstDay": 9, "arrivalHour": 21, "packSize": 2, "fireRadius": 5, "minutesPerWood": 100, "foodStolen": 10 },
@@ -56,7 +59,7 @@
   "settlement": {
     "startDay": 13, "decisionMinutes": 60, "refillBelowPercent": 80, "warnBelowTenthsOfDay": 15,
     "reservePerPerson": { "Water": 10, "Food": 12, "Wood": 6, "Stone": 2, "Hide": 0 },
-    "weights": { "Water": 4, "Food": 4, "Wood": 3, "Stone": 1, "Hides": 2, "Works": 2 },
+    "weights": { "Water": 4, "Food": 4, "Wood": 3, "Stone": 1, "Hides": 2, "Works": 2, "Animals": 4 },
     "priorityPercent": { "Stopped": 0, "Low": 40, "Normal": 100, "High": 250 },
     "targetPercent": { "Stopped": 0, "Low": 50, "Normal": 100, "High": 150 },
     "practiceMinutesPerPercent": 240, "maxPracticePercent": 25,
@@ -65,11 +68,13 @@
   // Humor: o estresse, de 0 a 10000, vai aos poucos até baseStress mais o peso das causas; peso negativo alivia.
   "mood": {
     "startDay": 14, "baseStress": 4000, "changePerMinute": 5,
-    "calmFrom": 2500, "tenseFrom": 5000, "stressedFrom": 7500, "needBelow": 2500, "memoryDays": 9,
+    "calmFrom": 2500, "tenseFrom": 5000, "stressedFrom": 6500, "needBelow": 2500, "memoryDays": 9,
     "weights": {
       "Overwork": 4000, "Thirst": 2000, "Hunger": 2000, "Cold": 2000, "Homeless": 1000, "Hurt": 1500, "Grief": 2000, "Missing": 1200,
       "Rival": 700, "CastawaysRefused": 1500, "Rationing": 1000, "Winter": 800,
-      "Friend": -600, "Partner": -1000, "Rested": -1500, "CastawaysHelped": -800, "AteWell": -500
+      "Friend": -600, "Partner": -1000, "Rested": -1500, "CastawaysHelped": -800, "AteWell": -500,
+      "LeakyTent": 2200, "SameFood": 1000, "VariedFood": -500,
+      "WordKept": -500, "WordBroken": 700, "Feast": -900, "Punished": 1400, "Pushed": 900, "RestKept": -500, "ForestLost": 500, "CozyHome": -200
     },
     "workPercent": { "Content": 110, "Calm": 100, "Tense": 90, "Stressed": 75 },
     "leisureLossWorking": 8, "leisureByFire": 12, "leisureByFireUntil": 6000, "leisureByCircle": 30,
@@ -80,16 +85,65 @@
   // Barcos de passagem: quem soma stayFrom ou mais nas causas pede para ficar. Tempos no limite do estresse em minutos.
   "visits": {
     "firstDay": 16, "arrivalHour": 9, "sailMinutes": 60, "stayDays": 2, "minDaysBetween": 3, "maxDaysBetween": 5, "returnDays": 12,
-    "maxParty": 2, "maxPeople": 12, "stayFrom": 5, "plentyOfFoodFrom": 20, "littleFoodBelow": 10, "happyBelow": 3500,
-    "noticesAffinity": 800, "warnAfterMinutes": 1080, "leaveAfterMinutes": 2160,
+    "maxParty": 2, "maxPeople": 12, "fewPeopleUpTo": 3, "stayFrom": 5, "plentyOfFoodFrom": 20, "littleFoodBelow": 10, "happyBelow": 3500,
+    "noticesAffinity": 800, "warnAfterMinutes": 720, "leaveAfterMinutes": 1500,
     "weights": {
       "PlentyOfFood": 2, "LittleFood": -3, "HappyPeople": 2, "UnhappyPeople": -3, "GoodCompany": 2, "BadCompany": -2,
       "Circle": 1, "Homeless": -1, "RecentDeath": -2, "CastawaysHelped": 1, "CastawaysRefused": -2, "Crowded": -20,
-      "WantsRoots": 1, "LikesToTravel": -2
+      "WantsRoots": 1, "LikesToTravel": -2, "FewPeople": 3
     }
   },
+  // O que cada um guarda da história: fatos com peso lastingFrom ou mais nunca somem.
+  "memory": { "capacity": 8, "lastingFrom": 70, "fadePerDay": 3 },
+  // Confiança no fundador, de 0 a 100. Quem desconfia ignora as prioridades; quem confia rende um pouco mais.
+  "trust": {
+    "startDay": 23, "distrustsBelow": 25, "trustsFrom": 70, "trustedWorkPercent": 108,
+    "dailyChange": { "Content": 1, "Calm": 0, "Tense": -1, "Stressed": -2 },
+    "keptForAll": 6, "keptForAsker": 18, "brokenForAll": -10, "brokenForAsker": -25, "refusedForAsker": -4,
+    "daysToKeep": 4, "daysBetweenRequests": 4, "foodPercent": 80,
+    "feastFoodPerPerson": 2, "feastLeisure": 2000, "feastMinutes": 240, "daysBetweenFeasts": 6
+  },
+  // Dilemas do assentamento; cada acordo vale por alguns dias, e o dilema pode voltar depois de repeatDays.
+  "community": {
+    "firstDay": 25, "daysBetween": 2, "repeatDays": 18,
+    "foodStolen": 12, "thiefFrom": 2500, "punishedTrust": 20, "forgivenTrust": 15, "sharedFoodPerPerson": 2,
+    "forestCutPercent": 35, "forestDays": 6, "forestTrust": 8, "spareWoodPercent": 65, "cutWoodPercent": 135,
+    "rhythmDays": 3, "pushWorkPercent": 125,
+    "trustChange": { "Punish": 2, "Forgive": -4, "OpenStore": 4, "SpareForest": 0, "CutForest": -2, "PushHarder": -4, "KeepRest": 4 }
+  },
+  // Tempo livre: o que cada um faz por gosto quando não falta nada. Trabalho em minutos; homeWoodCost por melhoria.
+  "pastimes": {
+    "startDay": 14, "turnMinutes": 90, "turnsPerRest": 6, "leisure": 8,
+    "homeLevels": 3, "homeMinutes": 700, "homeWoodCost": 4, "homeEffort": 10,
+    "teachesFrom": 8, "lessonMinutes": 120, "lessonPractice": 4, "lessonWithin": 9,
+    "animalMinutes": 70, "caredEggsPercent": 10,
+    "paveDay": 26, "paveWear": 45, "paveMinutes": 160, "paveStoneCost": 1, "paveEffort": 12, "paveStoneReserve": 16, "pavedSpeedPercent": 180,
+    "plantMinutes": 90, "plantEffort": 8, "plantWithin": 12, "plantedGrowth": 2,
+    "strollMinutes": 60, "strollFrom": 4, "strollTo": 16, "strollHoursBeforeNight": 3
+  },
+  // Cada tocha queima uma madeira por noite e mantém os lobos a mais de radius células.
+  "torches": { "max": 4, "radius": 3, "safeFrom": 3 },
   // Trilhas: passos sobre uma célula até o chão virar caminho, e quanto o mato recupera por dia.
   "trails": { "appearsFrom": 30, "fadesBelow": 12, "maxWear": 150, "regrowPercent": 15, "speedPercent": 150, "noticedFrom": 6 },
+  // Desgaste de barracas, armazéns e cercas, de 100 a 0, e variedade da comida.
+  "upkeep": {
+    "startDay": 15, "wearPerDay": 6, "wearPerWetHour": 1, "repairBelow": 60, "leaksBelow": 25, "woodCost": 3, "repairMinutes": 150,
+    "varietyDay": 20, "varietyDays": 3, "variedFrom": 3
+  },
+  // Criação: bichos pegos vivos, tratados todo dia com comida do estoque.
+  "husbandry": { "effort": 14, "fenceHoldsPercent": 60 },
+  "livestock": {
+    "Hen": {
+      "startDay": 18, "pen": "HenHouse", "capacity": 8, "captureMinutes": 20, "capturePercent": 55, "tendMinutes": 100,
+      "feedTenths": 3, "winterFeedPercent": 150, "hungryDays": 2, "growDays": 3, "birthPercent": 45,
+      "eggsPercent": 75, "winterEggsPercent": 35, "slaughterMinutes": 30, "meat": 3
+    },
+    "Pig": {
+      "startDay": 21, "pen": "PigPen", "wild": "Boar", "capacity": 6, "captureMinutes": 45, "capturePercent": 40, "tendMinutes": 130,
+      "feedTenths": 6, "winterFeedPercent": 150, "hungryDays": 2, "growDays": 5, "birthPercent": 40,
+      "slaughterMinutes": 60, "meat": 14, "hides": 2
+    }
+  },
   // Sem ferramenta o trabalho rende 1 por minuto; power diz quanto rende com ela.
   "craftingDay": 6,
   "tools": {
@@ -107,6 +161,9 @@
     "Tent": { "availableDay": 3, "woodCost": 5, "workMinutes": 90, "effort": 25 },
     "Storehouse": { "availableDay": 2, "woodCost": 15, "workMinutes": 240, "effort": 25, "storageBonus": 80 },
     "Workbench": { "availableDay": 7, "woodCost": 8, "stoneCost": 6, "workMinutes": 150, "effort": 25 },
-    "Benches": { "availableDay": 14, "woodCost": 12, "workMinutes": 120, "effort": 20 }
+    "Benches": { "availableDay": 14, "woodCost": 12, "workMinutes": 120, "effort": 20 },
+    "HenHouse": { "availableDay": 18, "woodCost": 24, "workMinutes": 900, "effort": 22, "size": 2 },
+    "PigPen": { "availableDay": 21, "woodCost": 36, "stoneCost": 6, "workMinutes": 1400, "effort": 25, "size": 2 },
+    "Torch": { "availableDay": 22, "woodCost": 4, "workMinutes": 60, "effort": 15 }
   }
 }

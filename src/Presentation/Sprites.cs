@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json;
 using Godot;
 using NovosHorizontes.Domain.Survival;
 
@@ -15,11 +16,16 @@ public sealed record Sprite(Texture2D Texture, Vector2 Anchor)
     public Rect2 At(Vector2 ground, float scale = 1f) => new(ground - (Anchor * scale), Size * scale);
 }
 
+/// <summary>Um quadro de uma folha: o pedaço da imagem e onde desenhá-lo a partir do apoio, em pixels do jogo.</summary>
+/// <param name="Grip">Nas pessoas, onde a mão ou o ombro segura a carga, a partir do chão.</param>
+/// <param name="Drop">No que se leva, o quanto ele desce abaixo da mão.</param>
+public readonly record struct Frame(Rect2 Region, Rect2 At, Vector2 Grip, float Drop);
+
 /// <summary>Desenhos de assets/sprites, gerados pelos programas de tools/art.</summary>
 public static class Sprites
 {
-    public static readonly Vector2 PersonSize = new(54, 64);
-    public static readonly Vector2 PersonAnchor = new(20, 58);
+    private const string PeopleLayout = "res://data/sprites/people.json";
+    private const string HeldLayout = "res://data/sprites/held.json";
 
     private static readonly Dictionary<string, Vector2> Anchors = new()
     {
@@ -61,6 +67,10 @@ public static class Sprites
         ["fire_0"] = new(16, 30),
         ["fire_1"] = new(16, 30),
         ["fire_2"] = new(16, 30),
+        ["home_rug"] = new(48, 52),
+        ["home_line"] = new(48, 52),
+        ["home_garden"] = new(48, 52),
+        ["sapling"] = new(12, 23),
         ["barrel"] = new(10, 20),
         ["basket"] = new(12, 15),
         ["logs"] = new(17, 18),
@@ -80,11 +90,33 @@ public static class Sprites
         ["boar_1"] = new(27, 36),
         ["wolf_0"] = new(33, 46),
         ["wolf_1"] = new(33, 46),
+        ["hen_0"] = new(13, 21),
+        ["hen_1"] = new(13, 21),
+        ["hen_pale_0"] = new(13, 21),
+        ["hen_pale_1"] = new(13, 21),
+        ["pig_0"] = new(25, 32),
+        ["pig_1"] = new(25, 32),
+        ["eggs"] = new(12, 15),
+        ["torch"] = new(14, 56),
+        ["torch_work"] = new(14, 56),
+        ["flame_0"] = new(16, 30),
+        ["flame_1"] = new(16, 30),
+        ["flame_2"] = new(16, 30),
+        ["hen_house_back"] = new(70, 74),
+        ["hen_house_front"] = new(70, 74),
+        ["hen_house_work_0"] = new(70, 74),
+        ["hen_house_work_1"] = new(70, 74),
+        ["pig_pen_back"] = new(70, 74),
+        ["pig_pen_front"] = new(70, 74),
+        ["pig_pen_work_0"] = new(70, 74),
+        ["pig_pen_work_1"] = new(70, 74),
+        ["icon_animals"] = new(12, 12),
         ["hides"] = new(15, 17),
         ["fish"] = new(14, 8),
         ["meat"] = new(12, 15),
         ["fire_out"] = new(16, 30),
         ["boat"] = new(62, 88),
+        ["held"] = new(0, 0),
         ["people_0"] = new(0, 0),
         ["people_1"] = new(0, 0),
         ["people_2"] = new(0, 0),
@@ -107,6 +139,8 @@ public static class Sprites
         ["icon_mood_tense"] = new(12, 12),
         ["icon_mood_stressed"] = new(12, 12),
         ["icon_people"] = new(12, 12),
+        ["icon_chronicle"] = new(12, 12),
+        ["icon_follow"] = new(12, 12),
         ["icon_water"] = new(12, 12),
         ["icon_food"] = new(12, 12),
         ["icon_wood"] = new(12, 12),
@@ -127,6 +161,8 @@ public static class Sprites
         ["icon_mute"] = new(12, 12),
     };
 
+    private static readonly Dictionary<(string Pose, bool HasCoat, bool IsBack), Frame> PersonFrames = LoadPersonFrames();
+    private static readonly Dictionary<string, Frame> HeldFrames = LoadFrames(HeldLayout);
     private static readonly Dictionary<string, Sprite> Loaded = [];
     private static readonly Dictionary<string, Sprite> LoadedSnowy = [];
 
@@ -145,6 +181,46 @@ public static class Sprites
         }
 
         return sprite;
+    }
+
+    /// <summary>Pedaço das folhas people_N.png com a pose, e onde desenhá-lo em relação ao chão, em pixels do jogo.</summary>
+    public static Frame PersonFrame(string pose, bool hasCoat, bool isBack) => PersonFrames[(pose, hasCoat, isBack)];
+
+    /// <summary>Pedaço da folha held.png com o que alguém leva nas mãos, em relação à mão.</summary>
+    public static Frame HeldFrame(string name, bool isBack) => HeldFrames[isBack ? $"back_{name}" : name];
+
+    private static Dictionary<(string Pose, bool HasCoat, bool IsBack), Frame> LoadPersonFrames()
+    {
+        var frames = new Dictionary<(string, bool, bool), Frame>();
+        foreach (var (key, frame) in LoadFrames(PeopleLayout))
+        {
+            var hasCoat = key.StartsWith("coat_", System.StringComparison.Ordinal);
+            var name = hasCoat ? key["coat_".Length..] : key;
+            var isBack = name.StartsWith("back_", System.StringComparison.Ordinal);
+            frames[(isBack ? name["back_".Length..] : name, hasCoat, isBack)] = frame;
+        }
+
+        return frames;
+    }
+
+    /// <summary>
+    /// Lê a arrumação de uma folha: lugar, tamanho e ponto de apoio de cada quadro, em pontos da imagem. Depois vêm, nas pessoas,
+    /// o ponto em que seguram a carga e, no que elas levam, o quanto ele desce abaixo da mão.
+    /// </summary>
+    private static Dictionary<string, Frame> LoadFrames(string path)
+    {
+        var frames = new Dictionary<string, Frame>();
+        foreach (var (key, box) in JsonSerializer.Deserialize<Dictionary<string, float[]>>(FileAccess.GetFileAsString(path))!)
+        {
+            var size = new Vector2(box[2], box[3]);
+            frames[key] = new Frame(
+                new Rect2(new Vector2(box[0], box[1]), size),
+                new Rect2(-new Vector2(box[4], box[5]) / Sprite.ImportScale, size / Sprite.ImportScale),
+                (box.Length > 7 ? new Vector2(box[6], box[7]) : Vector2.Zero) / Sprite.ImportScale,
+                box.Length == 7 ? box[6] / Sprite.ImportScale : 0f);
+        }
+
+        return frames;
     }
 
     /// <summary>Os desenhos do mundo vêm de modelos 3D, em PNG; os ícones são SVG.</summary>

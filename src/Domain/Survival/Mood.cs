@@ -34,6 +34,31 @@ public enum MoodCause
     Rested,
     CastawaysHelped,
     AteWell,
+
+    /// <summary>A própria barraca tem goteira.</summary>
+    LeakyTent,
+
+    /// <summary>Sempre a mesma comida.</summary>
+    SameFood,
+    VariedFood,
+
+    /// <summary>O fundador cumpriu o que prometeu.</summary>
+    WordKept,
+    WordBroken,
+    Feast,
+
+    /// <summary>Foi punido na frente de todos.</summary>
+    Punished,
+
+    /// <summary>O ritmo apertado antes do inverno.</summary>
+    Pushed,
+    RestKept,
+
+    /// <summary>A mata em volta está sendo derrubada.</summary>
+    ForestLost,
+
+    /// <summary>A própria barraca ajeitada; pesa por melhoria.</summary>
+    CozyHome,
 }
 
 /// <summary>Peso de uma causa no estresse: positivo piora, negativo alivia.</summary>

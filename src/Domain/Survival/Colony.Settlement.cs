@@ -11,6 +11,9 @@ public sealed partial class Colony
 {
     private const int IdleDecisionMinutes = 10;
 
+    /// <summary>Até onde vai a roda de quem está de folga.</summary>
+    private const int LeisureRadius = 4;
+
     /// <summary>A partir desta porcentagem, a pessoa é considerada talentosa.</summary>
     private const int TalentPercent = 115;
 
@@ -49,14 +52,14 @@ public sealed partial class Colony
     /// <summary>Quanto o grupo já tem para a meta.</summary>
     public int ProgressOf(Goal goal) => goal switch
     {
-        Goal.Works => 0,
+        Goal.Works or Goal.Animals => 0,
         _ => _stock[ResourceOf(goal)],
     };
 
     /// <summary>Quanto o grupo quer ter: cresce com a população, com a estação e com a prioridade.</summary>
     public int TargetOf(Goal goal)
     {
-        if (goal == Goal.Works)
+        if (goal is Goal.Works or Goal.Animals)
         {
             return 0;
         }
@@ -73,6 +76,7 @@ public sealed partial class Colony
         {
             (Goal.Food, Season.Autumn) => Math.Max(reserve, WinterFoodTarget),
             (Goal.Wood, Season.Autumn) => reserve + WinterWoodTarget,
+            (Goal.Stone, _) when TrailToPave() is not null => reserve + Rules.Pastimes.PaveStoneReserve,
             (Goal.Wood, Season.Winter) => Math.Max(reserve, WinterWoodTarget),
             _ => reserve,
         };
@@ -119,7 +123,7 @@ public sealed partial class Colony
 
     private static SkillKind SkillOf(Assignment assignment) => assignment switch
     {
-        Assignment.Food or Assignment.Fish or Assignment.Hunt => SkillKind.Nature,
+        Assignment.Food or Assignment.Fish or Assignment.Hunt or Assignment.Tend => SkillKind.Nature,
         Assignment.Build => SkillKind.Handcraft,
         _ => SkillKind.Strength,
     };
@@ -161,7 +165,7 @@ public sealed partial class Colony
     private bool IsWorn(Tool tool) => tool.UsesLeft * 100 < Rules.Tools[tool.Kind].Uses * WornPercent;
 
     /// <summary>Trabalho feito em um minuto. A fração acumula no relógio, para a média ficar exata.</summary>
-    private int WorkIn(Person person, SkillKind skill, int power)
+    private int WorkIn(Person person, SkillKind skill, int power, NodeKind? source = null)
     {
         person.Practice[skill] = person.Practice.GetValueOrDefault(skill) + 1;
         if (!IsSettlement)
@@ -169,7 +173,8 @@ public sealed partial class Colony
             return power;
         }
 
-        var percent = (long)power * SkillPercent(person, skill) * MoodWorkPercent(person) / 100;
+        var percent = (long)power * SkillPercent(person, skill) * MoodWorkPercent(person) / 100
+            * PolicyPercent(source) / 100 * (Trusts(person) ? Rules.Trust.TrustedWorkPercent : 100) / 100;
         return (int)((Time.TotalMinutes * percent / 100) - ((Time.TotalMinutes - 1) * percent / 100));
     }
 
@@ -177,13 +182,16 @@ public sealed partial class Colony
     private void ReconsiderWork(Person person)
     {
         if (!IsSettlement || person.IsFounder || IsNight || person.IsTakingTimeOff
-            || person.Order is { Kind: OrderKind.Rest or OrderKind.Hunt } or { ForHome: true })
+            || person.Order is { Kind: OrderKind.Rest or OrderKind.Hunt or OrderKind.Tend or OrderKind.Capture or OrderKind.Slaughter } or { ForHome: true })
         {
             return;
         }
 
         var interval = person.Choice is null || person.Order is null ? IdleDecisionMinutes : Rules.Settlement.DecisionMinutes;
-        if ((Time.TotalMinutes + (person.Id * 7)) % interval != 0)
+
+        // A caminho de um passatempo, a pessoa pensa de novo a cada passo: no meio dele não há decisão.
+        var isOnTheWay = person.Order is { Kind: OrderKind.Pastime } && person.GatherProgress == 0;
+        if (!isOnTheWay && (Time.TotalMinutes + (person.Id * 7)) % interval != 0)
         {
             return;
         }
@@ -223,7 +231,7 @@ public sealed partial class Colony
             }
 
             // Quem já está no trabalho tende a continuar nele, para não ficar indo e voltando.
-            var score = (long)urgency * Rules.Settlement.Weights[goal] * Rules.Settlement.PriorityPercent[_priorities[goal]]
+            var score = (long)urgency * Rules.Settlement.Weights[goal] * Rules.Settlement.PriorityPercent[Distrusts(person) ? PriorityLevel.Normal : _priorities[goal]]
                 * SkillPercent(person, SkillOf(way.Assignment)) * (person.Choice?.Goal == goal ? 130 : 100)
                 / 100 * CompanyPercent(person, goal)
                 / ((1 + others) * (40 + way.Distance));
@@ -234,14 +242,15 @@ public sealed partial class Colony
         }
 
         return chosen is { } result
-            ? (new WorkChoice(result, ReasonFor(result), SkillPercent(person, SkillOf(work)) >= TalentPercent), work)
+            ? (new WorkChoice(result, ReasonFor(person, result), SkillPercent(person, SkillOf(work)) >= TalentPercent), work)
             : (null, Assignment.None);
     }
 
     /// <summary>Se os que já estão na meta a completam em poucas viagens. Quando falta para o dia, todos ajudam.</summary>
     private bool HasEnoughHands(Goal goal, int workers) =>
-        goal != Goal.Works && !IsShort(goal)
-        && workers * Rules.CarryCapacity * Rules.Settlement.TripsPerWorker >= TargetOf(goal) - ProgressOf(goal);
+        goal == Goal.Animals ? workers >= LivestockTasks().Count
+        : goal != Goal.Works ? !IsShort(goal) && workers * Rules.CarryCapacity * Rules.Settlement.TripsPerWorker >= TargetOf(goal) - ProgressOf(goal)
+        : _craftJobs.Count == 0 && _buildings.TrueForAll(b => b.IsComplete) && workers >= _buildings.Count(NeedsRepair);
 
     /// <summary>No tempo livre, a pessoa guarda o que carrega e senta no seu lugar na roda.</summary>
     private Order? ChooseLeisure(Person person)
@@ -263,14 +272,31 @@ public sealed partial class Colony
             }
 
             if (Pathfinder.IsWalkable(Map, seat) && seat != Camp && BuildingAt(seat) is null && NodeAt(seat) is null
-                && !_people.Concat(_visitors).Any(p => p != person && p.IsAlive && (p.Position == seat || p.Order?.Cell == seat)))
+                && !_people.Concat(_visitors).Any(p => p != person && p.IsAlive && (p.Position == seat || p.Order?.Cell == seat))
+                && CanReach(person, seat))
             {
                 return new Order(OrderKind.Move, seat);
             }
         }
 
-        return null;
+        // Com a roda cheia ou apertada entre construções, fica por perto em qualquer chão livre.
+        if (person.Position.DistanceTo(LeisurePosition) <= LeisureRadius)
+        {
+            return null;
+        }
+
+        var width = (2 * LeisureRadius) + 1;
+        return Enumerable.Range(0, width * width)
+            .Select(i => new GridPosition(LeisurePosition.X + (i % width) - LeisureRadius, LeisurePosition.Y + (i / width) - LeisureRadius))
+            .Where(IsOpenGround)
+            .OrderBy(c => c.DistanceTo(LeisurePosition)).ThenBy(c => c.DistanceTo(person.Position))
+            .Cast<GridPosition?>()
+            .FirstOrDefault(c => CanReach(person, c!.Value)) is { } spot ? new Order(OrderKind.Move, spot) : null;
     }
+
+    /// <summary>Cercados e obras podem fechar um lugar; sem isto, a pessoa insistiria nele parada.</summary>
+    private bool CanReach(Person person, GridPosition cell) =>
+        Pathfinder.Find(Map, person.Position, p => p == cell, IsTrail, IsAvoided) is not null;
 
     /// <summary>De 0, nada a fazer, a 100, estoque vazio; passa disso quando falta para o dia.</summary>
     private int UrgencyOf(Goal goal, bool isOnIt)
@@ -282,7 +308,16 @@ public sealed partial class Colony
 
         if (goal == Goal.Works)
         {
-            return _craftJobs.Count > 0 || _buildings.Exists(b => !b.IsComplete) ? 100 : 0;
+            return _craftJobs.Count > 0 || _buildings.Exists(b => !b.IsComplete) ? 100
+                : _stock[ResourceKind.Wood] < Rules.Upkeep.WoodCost ? 0
+                : _buildings.Exists(IsLeaking) ? 90 : _buildings.Exists(NeedsRepair) ? 50 : 0;
+        }
+
+        if (goal == Goal.Animals)
+        {
+            // O trato é todo dia e vem antes de pegar ou abater.
+            var tasks = IsLivestockKnown ? LivestockTasks() : [];
+            return tasks.Exists(t => t.Kind == OrderKind.Tend) ? 100 : tasks.Count > 0 ? 50 : 0;
         }
 
         // Só vale começar quando falta uma parte razoável; quem já começou vai até completar. No outono e com as
@@ -300,10 +335,12 @@ public sealed partial class Colony
         _ => false,
     };
 
-    private ChoiceReason ReasonFor(Goal goal) =>
+    private ChoiceReason ReasonFor(Person person, Goal goal) =>
         IsShort(goal) ? ChoiceReason.Shortage
+        : Distrusts(person) && _priorities.Values.Any(p => p is PriorityLevel.High or PriorityLevel.Low) ? ChoiceReason.OwnWill
         : _priorities[goal] == PriorityLevel.High ? ChoiceReason.PlayerPriority
         : goal == Goal.Works ? ChoiceReason.WorkToFinish
+        : goal == Goal.Animals ? ChoiceReason.AnimalsWaiting
         : Season == Season.Autumn && goal is Goal.Food or Goal.Wood or Goal.Hides ? ChoiceReason.Winter
         : ChoiceReason.BelowTarget;
 
@@ -318,6 +355,7 @@ public sealed partial class Colony
             {
                 Assignment.Build => (0, 0d),
                 Assignment.Hunt => HuntingCost(person, goal),
+                Assignment.Tend => FindLivestockTask(person) is { } task && PlaceOf(task) is { } place ? (place.DistanceTo(person.Position), 0d) : null,
                 Assignment.Food => GatheringCost(person, NodeKind.BerryBush),
                 Assignment.Fish => GatheringCost(person, NodeKind.FishSpot),
                 Assignment.Wood => GatheringCost(person, NodeKind.Tree),
@@ -347,6 +385,7 @@ public sealed partial class Colony
         Goal.Wood => [Assignment.Wood],
         Goal.Stone => [Assignment.Stone],
         Goal.Hides => [Assignment.Hunt],
+        Goal.Animals => [Assignment.Tend],
         _ => [Assignment.Build],
     };
 

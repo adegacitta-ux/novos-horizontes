@@ -4,8 +4,10 @@ shader_type canvas_item;
 // r: terra firme; g: vegetação; b: rocha; a: floresta.
 uniform sampler2D cover : filter_linear, repeat_disable;
 uniform sampler2D noise : filter_linear, repeat_enable;
-// Chão batido pelos passos: 1 no meio da trilha, 0 na beira.
+// Vermelho: chão batido pelos passos, 1 no meio da trilha e 0 na beira. Verde: a parte dela calçada com pedras.
 uniform sampler2D trails : filter_linear, repeat_disable, hint_default_black;
+// Quanta terra há em volta de cada ponto, de 0 a 1.
+uniform sampler2D shore : filter_linear, repeat_disable;
 uniform vec2 map_size = vec2(40.0);
 // Centro da célula (0, 0).
 uniform vec2 origin;
@@ -34,6 +36,32 @@ float n(vec2 p) {
 	return texture(noise, p).r;
 }
 
+vec2 scatter(vec2 p) {
+	return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453);
+}
+
+// Pedras irregulares encaixadas. x: distância até a junta; y: tom da pedra.
+vec2 cobbles(vec2 p) {
+	vec2 base = floor(p);
+	float first = 8.0;
+	float second = 8.0;
+	float tone = 0.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 id = base + vec2(float(x), float(y));
+			float gap = length(id + 0.5 + (scatter(id) - 0.5) * 0.7 - p);
+			if (gap < first) {
+				second = first;
+				first = gap;
+				tone = scatter(id + 17.0).x;
+			} else if (gap < second) {
+				second = gap;
+			}
+		}
+	}
+	return vec2(second - first, tone);
+}
+
 vec4 cover_at(vec2 cell) {
 	return texture(cover, (cell + 0.5) / map_size);
 }
@@ -53,13 +81,7 @@ void fragment() {
 	float grain = n(cell * 2.7 + 0.4) * 0.6 + n(cell.yx * 6.1) * 0.4;
 
 	// Água: mais clara perto da terra, com reflexos lentos.
-	float near = 0.0;
-	for (int i = 0; i < 8; i++) {
-		float angle = float(i) * 0.785398;
-		vec2 around = vec2(cos(angle), sin(angle));
-		near += cover_at(cell + bend + around * 1.3).r + cover_at(cell + bend + around * 2.8).r;
-	}
-	near /= 16.0;
+	float near = texture(shore, (cell + bend + 0.5) / map_size).r;
 	vec3 water = mix(DEEP, MIDDLE, smoothstep(0.0, 0.25, near + (broad - 0.5) * 0.25));
 	water = mix(water, SHALLOW, smoothstep(0.18, 0.6, near));
 	float swell = n(cell * 0.11 + vec2(TIME * 0.012, 0.0)) + n(cell * 0.16 - vec2(0.0, TIME * 0.015));
@@ -84,15 +106,29 @@ void fragment() {
 	land = mix(land, rock, smoothstep(0.4, 0.62, c.b + (fine - 0.5) * 0.5));
 
 	// Trilha: terra batida, com a beira irregular do mato pisado.
-	float worn = texture(trails, (cell + bend * 0.25 + 0.5) / map_size).r;
+	vec2 trail = texture(trails, (cell + bend * 0.25 + 0.5) / map_size).rg;
+	float worn = trail.r;
 	float path = smoothstep(0.12, 0.5, worn + (fine - 0.5) * 0.35 + (grain - 0.5) * 0.15);
 	land = mix(land, PATH * (0.72 + 0.3 * fine + 0.32 * grain), path * 0.92);
+
+	// Calçamento: pedras de vários tons, com terra nas juntas.
+	float paved = smoothstep(0.2, 0.42, trail.g + (fine - 0.5) * 0.25);
+	vec2 stone = cobbles(cell * 4.6);
+	vec3 slab = mix(vec3(0.36, 0.345, 0.32), vec3(0.56, 0.54, 0.5), stone.y) * (0.72 + 0.3 * grain + 0.2 * fine);
+	slab *= 0.8 + 0.25 * smoothstep(0.08, 0.4, stone.x);
+	land = mix(land, mix(land * 0.62, slab, smoothstep(0.05, 0.16, stone.x)), paved);
 
 	// A neve cobre primeiro as manchas altas do ruído e poupa a beira da água.
 	float cover_snow = smoothstep(1.0 - snow, 1.25 - snow, medium * 0.6 + fine * 0.4 + 0.2) * smoothstep(0.55, 0.85, c.r);
 	// Na trilha ela fica pisada, e a terra aparece.
 	cover_snow *= 1.0 - path * 0.6;
 	land = mix(land, vec3(0.74, 0.78, 0.82) * (0.84 + 0.2 * fine + 0.12 * grain), min(cover_snow, 0.93) * step(0.001, snow));
+
+	// Sombra das nuvens, que atravessa a ilha devagar.
+	float cloud = n(cell * 0.014 + vec2(TIME * 0.0035, TIME * -0.0012)) * 0.7 + n(cell * 0.037 + vec2(TIME * 0.0052, 0.3)) * 0.3;
+	float shade = 1.0 - 0.2 * smoothstep(0.5, 0.66, cloud);
+	land *= shade;
+	water *= shade;
 
 	COLOR = vec4(mix(water, land, smoothstep(0.47, 0.52, c.r)), 1.0);
 }

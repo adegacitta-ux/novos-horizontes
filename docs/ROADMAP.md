@@ -21,10 +21,12 @@ Chuva e proteção contra ela; estações, com inverno mais frio, menos frutas e
 ## Marco 2 — Assentamento funcional
 Atribuição de trabalho; produção/consumo; moradias; população simplificada; humor e estresse simples, com uma primeira opção de entretenimento; chegada e partida de moradores; criação de galinhas e porcos, com ovos, carne, cercas e reprodução; relacionamentos simples, em que quem trabalha e convive junto vira amigo ou rival, e das amizades podem nascer casais; prioridades do assentamento, que cada morador atende conforme suas aptidões e seu humor; caminhos/logística, com trilhas que surgem sozinhas onde os habitantes mais passam; alertas e indicadores.
 
-Também entram: avisos com antecedência, que dizem a causa e o que fazer; metas de estoque proporcionais à população; promessas do fundador, que mexem com a confiança e ficam na memória; visitantes, que passam uns dias e decidem se ficam; e pessoas e famílias que o jogador escolhe acompanhar.
+Também entram: avisos com antecedência, que dizem a causa e o que fazer; metas de estoque proporcionais à população; promessas do fundador, que mexem com a confiança e ficam na memória; visitantes, que passam uns dias e decidem se ficam; e pessoas e famílias que o jogador escolhe acompanhar. As construções se gastam e pedem conserto, e a variedade da comida pesa no humor. Uma crônica curta guarda os fatos do assentamento: chegadas, casais, mortes, escolhas e promessas. Cada morador guarda as próprias memórias importantes. Ainda não há dinheiro.
 
 Com a sociedade formada, os animais deixam de atacar, mas a cidade precisa de formas de controlar as ameaças, ainda a definir.
 **Pronto quando:** assentamento produz recursos essenciais e cresce de forma controlável; os moradores escolhem tarefas simples sozinhos, e o jogador entende e orienta as prioridades sem corrigir pessoa por pessoa.
+
+**Entregue na versão 0.15,** à espera da opinião do Ronan. Uma ameaça já tem controle, as tochas contra os lobos. A versão 0.16 ocupa o tempo livre com afazeres que aparecem na tela: em partidas simuladas e bem cuidadas, o tempo sentado caiu de 55 a 60% para cerca de um terço do dia. Segue em aberto o desempenho em um Windows de verdade.
 
 ## Marco 2B — Sucessão do fundador
 Versão simples, antecipada do Marco 6: o fundador forma família, envelhece e morre; o jogador passa a controlar um herdeiro, que continua a gestão da cidade. O herdeiro tem aptidões e relações próprias, e os moradores reagem à troca.
@@ -33,7 +35,9 @@ Versão simples, antecipada do Marco 6: o fundador forma família, envelhece e m
 Fora deste marco: herança de bens, genealogia profunda e dinastias completas.
 
 ## Marco 3 — Sociedade e economia
-Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias. O entretenimento também pode virar atividade comercial. O fundador e sua família também podem abrir negócios.
+Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias. O entretenimento também pode virar atividade comercial. O fundador e sua família também podem abrir negócios. Relatórios mostram produção, consumo, perdas e gargalos de cada recurso, com estoque reservado para obras importantes. O comércio segue oferta, demanda, encomendas e contratos, sem depender da sorte.
+
+O dinheiro surge aqui, em moedas. As empresas são semiautônomas: contratam, produzem e ajustam preços dentro de limites, e podem prosperar ou falir. Depois que esse ciclo funcionar, entram a primeira versão do jornal e o primeiro banco, com depósitos e crédito simples para empresas.
 **Pronto quando:** trabalho, produção e consumo formam ciclo coerente.
 
 ## Marco 4 — Infraestrutura e tecnologia
@@ -45,6 +49,8 @@ Serviços públicos, segurança pública, corpo de bombeiros, que sempre atende 
 
 O saneamento inicial do Marco 4 é pago com trabalho e recursos da comunidade; a partir deste marco, os impostos passam a mantê-lo e ampliá-lo.
 
+Com a cidade grande entram a busca e a seleção de várias construções, a melhoria em lote e as áreas de cobertura no mapa. O jornal passa a cobrir governo e serviços. Surgem os bancos públicos e as regras para os privados.
+
 ## Marco 6 — Famílias e gerações
 Aprofunda a sucessão simples do Marco 2B para toda a população.
 Relacionamentos completos, a partir da versão simples do Marco 2; casais, descendentes, envelhecimento, herança, sucessão, dinastias e empresas familiares.
@@ -55,7 +61,7 @@ Cidades independentes, comércio internacional, rotas, contratos, diplomacia e a
 A cidade se expande para ilhas vizinhas e depois para o continente, conforme o GDD.
 
 ## Marco 8 — Alpha e produto
-Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilidade, saves robustos e preparação para distribuição.
+Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilidade, saves robustos e preparação para distribuição. Mapas e cenários variados, e três configurações de partida: Construtor, com menos pressão; Administrador, com mais economia; e Sobrevivente, com mais escassez. Modificações da comunidade ficam para depois.
 
 ## Critério de avanço
 Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho.

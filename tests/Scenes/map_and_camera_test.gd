@@ -23,11 +23,14 @@ func _run() -> void:
 	var bounds: Rect2 = world.Bounds
 
 	_check(terrain.get_used_cells().size() == 40 * 40, "todas as células são desenhadas")
-	_check(not clock.is_visible_in_tree(), "no menu inicial só a ilha aparece ao fundo")
+	var title: Control = main.get_node("UI/Title")
+	_check(not clock.is_visible_in_tree(), "na tela de abertura os painéis da partida não aparecem")
+	_check(title.visible and not world.visible, "a tela de abertura cobre a ilha, que não é desenhada")
 	await _press_button(main, "Nova partida")
 	main.find_child("FounderName", true, false).text = "Teresa"
 	await _press_button(main, "Embarcar")
 	_check(_button(main, "Começar") == null, "a chegada de barco vem antes da apresentação")
+	_check(world.visible and not title.visible, "a partida toma o lugar da tela de abertura")
 	_check(not world.get_node("Cursor").visible, "o destaque da célula some durante a chegada")
 	await _tap(KEY_SPACE)
 	await _frames(2)

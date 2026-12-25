@@ -25,4 +25,22 @@ public sealed class Building
     public int WorkDone { get; internal set; }
 
     public bool IsComplete { get; internal set; }
+
+    /// <summary>De 0, em ruínas, a 100, como nova.</summary>
+    public int Condition { get; internal set; } = 100;
+
+    /// <summary>Último dia em que os bichos deste cercado foram tratados.</summary>
+    public int TendedDay { get; internal set; }
+
+    /// <summary>Ovos à espera de quem vier tratar das galinhas.</summary>
+    public int Eggs { get; internal set; }
+
+    /// <summary>Último dia em que alguém ficou com os bichos por gosto.</summary>
+    public int CaredDay { get; internal set; }
+
+    /// <summary>O quanto a barraca já foi ajeitada: tapete, varal e canteiro.</summary>
+    public int Comfort { get; internal set; }
+
+    /// <summary>Trabalho já feito na próxima melhoria.</summary>
+    public int ComfortWork { get; internal set; }
 }

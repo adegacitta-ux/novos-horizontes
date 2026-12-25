@@ -7,6 +7,12 @@ public partial class Campfire : PointLight2D
 {
     private double _clock;
 
+    /// <summary>Alcance em relação ao da fogueira.</summary>
+    public float Reach { get; init; } = 1f;
+
+    /// <summary>Força em relação à da fogueira; as luzes próximas se somam.</summary>
+    public float Strength { get; init; } = 1f;
+
     public override void _Ready()
     {
         var gradient = new Gradient
@@ -35,8 +41,8 @@ public partial class Campfire : PointLight2D
         var flicker = (Mathf.Sin(time * 9f) * 0.05f) + (Mathf.Sin(time * 15.7f) * 0.035f);
 
         // Achatada, para acompanhar o chão da projeção isométrica.
-        Scale = new Vector2(3.9f, 2.1f) * (1f + (flicker * 0.35f));
-        Energy = night * (1.9f + (flicker * 1.4f)) * (1f - (snow * 0.5f));
+        Scale = new Vector2(3.9f, 2.1f) * Reach * (1f + (flicker * 0.35f));
+        Energy = night * Strength * (1.9f + (flicker * 1.4f)) * (1f - (snow * 0.5f));
         Visible = night > 0.01f;
     }
 }

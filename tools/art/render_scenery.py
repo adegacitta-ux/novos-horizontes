@@ -406,6 +406,64 @@ def benches(stage=2):
     tube([(.2, .1, .288), (.2, .1, .37)], [.035, .04], material("#6b4a34", .3, 8), 14)
 
 
+def home_rug():
+    """Tapete trançado diante da entrada e um banquinho de três pernas."""
+    rng = random.Random(41)
+    strands = [material(c, .3, 30, bump=.6) for c in ("#8a6a45", "#6f4a38", "#a08a62")]
+    for i in range(11):
+        y = -.17 + .034 * i
+        ends = .13 + rng.uniform(-.012, .012)
+        tube([(.62 - ends, y, .008), (.62, y + .004, .014), (.62 + ends, y, .008)], .017, strands[(i // 2) % 3], 6)
+    wood, top = material("#5a4632", .3, 9, bump=.5), material("#8a7152", .3, 7, bump=.4)
+    for i in range(3):
+        a = .4 + i * math.tau / 3
+        tube([(.6 + .1 * math.cos(a), -.36 + .1 * math.sin(a), 0), (.6 + .05 * math.cos(a), -.36 + .05 * math.sin(a), .16)], .018, wood, 6)
+    tube([(.6, -.36, .155), (.6, -.36, .19)], .1, top, 18)
+
+
+def home_line():
+    """Varal entre duas forquilhas, com roupa pendurada, ao longo do lado da barraca."""
+    wood, rope = material("#5f4933", .3, 10), material("#8d7c5c", .2, 20)
+    y, top = -.53, .5
+    sag = lambda x: .05 * math.cos(math.pi * x / .9)
+    for x in (-.45, .45):
+        tube([(x, y, -.01), (x * .99, y, top + .02)], [.02, .015], wood, 7)
+        for side in (-1, 1):
+            tube([(x * .99, y, top - .01), (x * .99 + side * .035, y, top + .06)], .01, wood, 5)
+    tube([(-.45 + .9 * i / 10, y, top - sag(-.45 + .9 * i / 10)) for i in range(11)], .006, rope, 5)
+    for left, width, drop, color in ((-.33, .17, .25, "#a89b82"), (-.09, .13, .19, "#6b4b3c"), (.11, .2, .22, "#5c6a6b")):
+        grid = [[Vector((left + width * j / 8 + .01 * math.sin(i * 2 + left * 9), y + .014 * math.sin(j * 1.5 + left * 20) * (.3 + i / 7),
+                         top - sag(left + width * j / 8) + .008 - drop * i / 7)) for j in range(9)] for i in range(8)]
+        cloth(grid, material(color, .3, 9, bump=.3))
+
+
+def home_garden(is_bare=False):
+    """Canteiro cercado de pedras, com ervas e flores; no inverno só fica a terra."""
+    rng = random.Random(17)
+    ball((.63, .36, .0), .19, material("#4a3826", .35, 16, bump=.9), (.72, 1, .28), .15, 4)
+    for i in range(13):
+        a = i * math.tau / 13
+        rock((.63 + .16 * math.cos(a), .36 + .215 * math.sin(a), .012), .036 + rng.uniform(-.005, .007), (1, 1, .8), 70 + i, "#7b766d", None)
+    greens = [material(c, .3, 9) for c in (("#6b5a3c", "#5c4c34") if is_bare else ("#5f7040", "#74803f"))]
+    for i in range(8 if is_bare else 26):
+        x, y = .63 + rng.uniform(-.095, .095), .36 + rng.uniform(-.15, .15)
+        lean, high = rng.uniform(-.04, .04), rng.uniform(.08, .15)
+        tube([(x, y, .04), (x + lean * .4, y + lean * .3, .04 + high * .6), (x + lean, y + lean, .04 + high)], [.009, .007, .003], greens[i % 2], 5)
+        if not is_bare and i % 3 == 0:
+            ball((x + lean, y + lean, .05 + high), .02, material(("#b99a45", "#a4553f", "#c4bba3")[i // 3 % 3], .2, 6, bump=0), (1, 1, .7), detail=2)
+
+
+def sapling():
+    """Muda recém-plantada: terra revolvida, uma vara e as primeiras folhas."""
+    ball((0, 0, 0), .1, material("#4a3826", .35, 16, bump=.9), (1, 1, .32), .2, 6)
+    tube([(.035, .02, 0), (.03, .02, .33)], .009, material("#7d6547", .3, 10), 6)
+    tube([(0, 0, .02), (.006, 0, .15), (0, .005, .27)], [.012, .009, .005], material("#66543a", .3, 10), 6)
+    leaf = [material(c, .25, 9) for c in ("#6f8443", "#83934c")]
+    for i in range(9):
+        a, z = i * 2.4, .11 + i * .02
+        ball((.05 * math.cos(a), .05 * math.sin(a), z), .036, leaf[i % 2], (1, .75, .4), .1, i, 2)
+
+
 def bench(along_x):
     """Meia tora sobre dois calços."""
     log, top, dark = material("#5d4a36", .4, 9, bump=.7), material("#8a7152", .3, 7, bump=.4), material("#4d3d2d", .3, 8)
@@ -569,6 +627,33 @@ def fish_basket():
         mesh([c - w * .1 + Vector((0, 0, .02)), c - w * .16 + n * .04 + Vector((0, 0, .04)), c - w * .16 - n * .04 + Vector((0, 0, .03))], [(0, 1, 2)], dark)
 
 
+def bucket(has_water):
+    """Balde de aduelas com alça de corda."""
+    staves = material("#7a5f40", .35, 7, bump=.5, stretch=(5, 5, .8))
+    tube([(0, 0, 0), (0, 0, .11), (0, 0, .22)], [.095, .112, .13], staves, 20, False)
+    for z, r in ((.05, .105), (.18, .127)):
+        tube([(0, 0, z - .012), (0, 0, z + .012)], r + .003, material("#3f3d3b", .3, 8, .5), 20, False)
+    level = .195 if has_water else .05
+    tube([(0, 0, level), (0, 0, level + .004)], .12 if has_water else .098, material("#4d8194" if has_water else "#3b2d1f", .2, 4, .08 if has_water else .9, bump=0), 20)
+    tube([(.128 * math.cos(a), 0, .2 + .17 * math.sin(a)) for a in np.linspace(0, math.pi, 13)], .011, material("#a08a63", .3, 30, bump=.6), 8)
+
+
+def waterskin():
+    """Cantil de couro com rolha e alça, para quem ainda não tem balde."""
+    hide = material("#6e4a2f", .35, 9, .6, bump=.4)
+    ball((0, 0, .1), .105, hide, (1.05, .62, .95), .06, 3)
+    tube([(.03, 0, .17), (.07, 0, .23), (.085, 0, .26)], [.04, .026, .024], hide, 12)
+    tube([(.085, 0, .255), (.097, 0, .29)], .017, material("#b0966b", .3, 12), 10)
+    tube([(.06, 0, .22), (0, 0, .33), (-.08, 0, .27), (-.1, 0, .13)], .009, material("#3b2a1c", .3, 12), 8)
+
+
+def eggs():
+    basket(False)
+    shell = [material(c, .08, 5, .5, bump=0) for c in ("#d8c3a2", "#c9a987", "#e2d6c0")]
+    for i, (x, y) in enumerate(((-.05, -.03), (.04, -.05), (.06, .04), (-.03, .06), (0, 0))):
+        ball((x, y, .165 + (.03 if i == 4 else 0)), .04, shell[i % 3], (1, .85, .85), detail=2)
+
+
 def meat():
     """Quarto de caça com o osso à mostra, sobre um pedaço de couro."""
     ball((0, 0, .015), .15, material("#6b513a", .3, 14, bump=.6), (1.1, .8, .12), .2, 4)
@@ -670,6 +755,26 @@ def fire_ring():
         tube([(.17 * math.cos(a), .17 * math.sin(a), .02), (.02 * math.cos(a), .02 * math.sin(a), .16)], [.026, .018], char, 8)
 
 
+def torch(stage=1):
+    """Tocha alta: um poste calçado com pedras e, no fim da obra, a cesta de ferro com lenha."""
+    rng = random.Random(23)
+    wood = material("#5d4a39", .4, 9, bump=.7)
+    tube([(0, 0, 0), (.015, 0, .55), (0, .01, 1.05 if stage else .7)], [.045, .04, .034], wood, 8)
+    for i in range(5):
+        angle = i * math.tau / 5
+        rock((math.cos(angle) * .1, math.sin(angle) * .1, .03), .065, (1, 1, .8), i + 3, "#67625b", None)
+    if stage == 0:
+        return
+    iron = material("#2f2b28", .3, 14, bump=.4)
+    for i in range(6):
+        angle = i * math.tau / 6
+        dx, dy = math.cos(angle), math.sin(angle)
+        tube([(dx * .03, dy * .03, 1.0), (dx * .09, dy * .09, 1.08), (dx * .1, dy * .1, 1.2)], .012, iron, 6)
+    for i in range(4):
+        angle = rng.uniform(0, math.tau)
+        tube([(-math.cos(angle) * .07, -math.sin(angle) * .07, 1.07), (math.cos(angle) * .07, math.sin(angle) * .07, 1.18)], .024, wood, 6)
+
+
 def flames():
     """Pinta três quadros de chama sobre a lenha."""
     from PIL import Image
@@ -690,7 +795,143 @@ def flames():
                     continue
                 k = min(1, heat * 1.5)
                 layer[y, x] = (255, int(70 + 165 * k ** 1.1), int(18 + 130 * max(0, k - .55) * 1.6), int(255 * min(1, heat * 3.2) ** 1.2))
+        Image.fromarray(layer).save(OUT / f"flame_{frame}.png")
         Image.alpha_composite(base, Image.fromarray(layer)).save(OUT / f"fire_{frame}.png")
+
+
+def hen(frame, plumage="#8a4a28", tail="#3a2a22"):
+    """Galinha virada para a direita da tela; no segundo quadro ela cisca."""
+    feather, dark = material(plumage, .3, 26, bump=.7, stretch=(1, 3, 3)), material(tail, .3, 20, bump=.5)
+    red, leg = material("#a2322a", .15, 8, bump=0), material("#b08a4a", .2, 8, bump=0)
+    f, s = Vector((.7071, .7071, 0)), Vector((.7071, -.7071, 0))
+    at = lambda a, b, z: f * a + s * b + Vector((0, 0, z))
+    tube([at(-.13, 0, .2), at(-.08, 0, .18), at(0, 0, .165), at(.07, 0, .18), at(.11, 0, .21)], [.025, .068, .085, .07, .035], feather, 14)
+    for b in (-.07, .07):
+        ball(at(-.02, b, .18), .055, feather, (1.25, .5, .8), .1, 3)
+    for i in range(5):
+        tip = at(-.23 - .01 * (i % 2), (i - 2) * .02, .25 + .02 * (2 - abs(i - 2)))
+        tube([at(-.11, (i - 2) * .008, .2), tip], [.026, .012], dark, 6)
+    neck, beak = (at(.13, 0, .3), .3) if frame == 0 else (at(.22, 0, .08), .07)
+    tube([at(.08, 0, .2), (at(.08, 0, .2) + neck) / 2 + Vector((.01, .01, .02)), neck], [.05, .034, .03], feather, 10)
+    ball(neck, .034, feather, (1.1, 1, 1), 0, 1)
+    ahead = f if frame == 0 else (f * .6 + Vector((0, 0, -.8)))
+    tube([neck + ahead * .028, neck + ahead * .065], [.014, .002], leg, 6)
+    for i in range(3):
+        ball(neck + f * (.018 - .02 * i) + Vector((0, 0, .036 if frame == 0 else .03)), .013, red, detail=2)
+    ball(neck + ahead * .02 + Vector((0, 0, -.034)), .012, red, detail=2)
+    for b in (-.03, .03):
+        tube([at(.0, b, .11), at(.01, b, 0)], .008, leg, 6)
+        tube([at(-.015, b, .006), at(.045, b, .006)], .007, leg, 6)
+
+
+def pig(frame):
+    """Porco de criação: mais claro e redondo que o javali, com manchas e orelha caída."""
+    skin, spot = material("#a97f68", .2, 9, bump=.25), material("#463630", .25, 12, bump=.3)
+    f, s = Vector((.7071, .7071, 0)), Vector((.7071, -.7071, 0))
+    at = lambda a, b, z: f * a + s * b + Vector((0, 0, z))
+    tube([at(-.36, 0, .27), at(-.3, 0, .28), at(-.14, 0, .27), at(.06, 0, .275), at(.2, 0, .28), at(.31, 0, .26), at(.4, 0, .22), at(.44, 0, .21)],
+         [.05, .135, .17, .175, .145, .105, .058, .05], skin, 18)
+    for a, b, z, r in ((-.2, .1, .33, .1), (.02, .12, .28, .08), (-.05, -.02, .39, .09), (.17, .06, .36, .06)):
+        ball(at(a, b, z), r, spot, (1, 1, .8), .25, int(a * 50) + 9)
+    for a, b, d in ((-.25, .08, -.07), (-.21, -.08, .07), (.13, .08, .07), (.16, -.08, -.07)):
+        d *= frame
+        tube([at(a, b, .2), at(a + d * .5, b, .1), at(a + d, b, 0)], [.055, .034, .026], skin, 8)
+    for b in (-.06, .06):
+        mesh([at(.25, b * .7, .36), at(.3, b * 1.7, .35), at(.36, b * 1.5, .25)], [(0, 1, 2)], spot)
+    ball(at(.445, 0, .21), .044, material("#8d5f51", .15, 8), (.5, 1, .9), detail=2)
+    ball(at(.33, .075, .29), .011, material("#0c0a09", 0, 1, .2, bump=0), detail=2)
+    tube([at(-.36, 0, .29), at(-.41, .02, .3), at(-.42, -.01, .26), at(-.4, .01, .24)], .009, skin, 6)
+
+
+def fence(start, end, is_log, rng, ragged=0.0):
+    """Cerca entre dois pontos: varas finas para as galinhas, toras deitadas para os porcos."""
+    a, b = Vector((*start, 0)), Vector((*end, 0))
+    way = b - a
+    wood = [material(c, .3, 8, bump=.6, stretch=(1, 6, 6)) for c in (("#6a5641", "#5d4b39", "#77624a") if is_log else ("#80694c", "#6f5b42", "#8d7655"))]
+    posts = max(2, round(way.length / (.47 if is_log else .6)) + 1)
+    high = .42 if is_log else .4
+    for i in range(posts):
+        p = a + way * i / (posts - 1)
+        tube([p, p + Vector((rng.uniform(-.01, .01), rng.uniform(-.01, .01), high + rng.uniform(0, .05)))], .036 if is_log else .025, wood[1], 8)
+    for z in ((.12, .24, .36) if is_log else (.12, .3)):
+        if rng.random() >= ragged:
+            lift = Vector((0, 0, z + rng.uniform(-.012, .012)))
+            tube([a + lift, a + way * .5 + lift + Vector((0, 0, rng.uniform(-.015, .01))), b + lift], .03 if is_log else .014, wood[0], 8)
+    if not is_log:
+        count = round(way.length / .062)
+        for i in range(count):
+            if rng.random() < ragged:
+                continue
+            p = a + way * (i + .5) / count
+            tube([p, p + Vector((rng.uniform(-.012, .012), rng.uniform(-.012, .012), .33 + rng.uniform(-.03, .05)))], .014, rng.choice(wood), 6)
+
+
+def pen(is_pig, part):
+    """Cercado de duas células por duas. part: back (casinha e cerca do fundo), front (cerca da frente e porteira), 0 e 1 (obra)."""
+    rng = random.Random(11 if is_pig else 7)
+    k = .94
+    wood = [material(c, .35, 6, bump=.6, stretch=(6, 6, .7)) for c in ("#73604a", "#665541", "#7e6a50")]
+    beam = material("#4d3d2d", .3, 8, bump=.5)
+    if part == 0:
+        for x, y in [(x, y) for x in (-k, 0, k) for y in (-k, 0, k) if x or y]:
+            tube([(x, y, 0), (x, y, .42 + rng.uniform(0, .05))], .03, beam, 8)
+        for i in range(5):
+            tube([(-.35 + rng.uniform(-.04, .04), -.35 + i * .09, .03 + (i % 2) * .03), (.45, -.3 + i * .09, .03 + (i % 2) * .03)], .034, wood[i % 3], 8)
+        return
+    if part in ("back", 1):
+        fence((-k, k), (k, k), is_pig, rng)
+        fence((-k, -k), (-k, k), is_pig, rng)
+        # Palha e barro pisado.
+        for i in range(70):
+            x, y, t = rng.uniform(-.85, .85), rng.uniform(-.85, .85), rng.uniform(0, 3)
+            tube([(x, y, .006), (x + .07 * math.cos(t), y + .07 * math.sin(t), .01)], .005, material(rng.choice(["#a08a55", "#8a7647"]), .2, 6, bump=0), 4)
+        # A casinha fica no fundo, na célula de trás.
+        x0, x1, y0, y1 = (-.86, .0, .18, .86) if is_pig else (-.84, -.12, .2, .84)
+        floor, wall = (0, .42) if is_pig else (.16, .5)
+        if not is_pig:
+            for x in (x0 + .05, x1 - .05):
+                for y in (y0 + .05, y1 - .05):
+                    tube([(x, y, 0), (x, y, floor + .03)], .03, beam, 8)
+        box(((x0 + x1) / 2, (y0 + y1) / 2, floor + .02), (x1 - x0, y1 - y0, .04), wood[0])
+        plank_wall((x0, y0, 0), (x1, y0, 0), floor, wall, rng, wood, n=7)
+        plank_wall((x1, y0, 0), (x1, y1, 0), floor, wall, rng, wood, lambda t: .2 * (1 - abs(2 * t - 1)), n=7)
+        plank_wall((x0, y1, 0), (x1, y1, 0), floor, wall, rng, wood, n=7)
+        # A porta dos bichos dá para o terreiro.
+        hole = material("#17110d", 0, 1)
+        if is_pig:
+            box(((x0 + x1) / 2 + .08, y0 - .03, .17), (.36, .02, .32), hole)
+        else:
+            box(((x0 + x1) / 2 + .1, y0 - .03, floor + .13), (.17, .02, .2), hole)
+            box(((x0 + x1) / 2 + .1, y0 - .16, .1), (.32, .14, .02), wood[2], tilt=(0, -.28, -.2))
+        if part == "back":
+            straw = [material(c, .3, 22, bump=.9, stretch=(9, 1, 1)) for c in ("#8b7443", "#7a663c", "#97814e")]
+            middle, ridge = (y0 + y1) / 2, wall + .24
+            for side in (-1, 1):
+                for r in range(5):
+                    for c in range(9):
+                        t = (r + .5) / 5
+                        x = x0 - .06 + (x1 - x0 + .12) * (c + .5) / 9
+                        half = (y1 - y0) / 2 + .1
+                        p = Vector((x, middle + side * half * t, ridge + .03 - .3 * t))
+                        shade = box(p, (.1, .13, .03), rng.choice(straw), soft=.01)
+                        shade.rotation_euler = (-side * .72, 0, rng.uniform(-.09, .09))
+            tube([(x0 - .07, middle, ridge + .05), (x1 + .07, middle, ridge + .05)], .035, straw[1], 8)
+            trough = material("#5b4a37", .3, 8, bump=.5)
+            box((.45, .62, .05), (.5, .16, .08), trough)
+            box((.45, .62, .095), (.44, .1, .012), material("#8a7850" if not is_pig else "#5c4a34", .4, 20, bump=.8))
+            if is_pig:
+                ball((.45, -.2, -.005), .3, material("#40342a", .25, 5, .35, bump=.3), (1.2, .9, .04), .2, 5)
+    if part in ("front", 1):
+        fence((k, -k), (k, k), is_pig, rng)
+        fence((-k, -k), (.2, -k), is_pig, rng)
+        for x in (.2, .8):
+            tube([(x, -k, 0), (x, -k, .54)], .04, beam, 8)
+        fence((.8, -k), (k, -k), is_pig, rng)
+        # Porteira com travessa em diagonal.
+        if part == "front":
+            for z in (.12, .25, .38):
+                box((.5, -k - .02, z), (.54, .025, .06), wood[2])
+            box((.5, -k - .04, .25), (.58, .02, .05), wood[1], tilt=(.52, 0, .26))
 
 
 SPRITES = {
@@ -702,6 +943,8 @@ SPRITES = {
     "rock_large": (84, 76, 41, 60, rock_large), "rock_small": (68, 48, 33, 34, rock_small),
     **{f"tent_{i}": (80, 66, 40, 46, lambda i=i: tent(i)) for i in range(6)},
     "storehouse": (112, 108, 56, 80, storehouse), "workbench": (76, 60, 38, 40, workbench),
+    "home_rug": (112, 92, 48, 52, home_rug), "home_line": (112, 92, 48, 52, home_line), "home_garden": (112, 92, 48, 52, home_garden),
+    "sapling": (24, 28, 12, 23, sapling),
     "barrel": (20, 24, 10, 20, barrel), "basket": (24, 20, 12, 15, basket), "logs": (34, 28, 17, 18, logs), "stones": (30, 22, 15, 17, stones),
     "hides": (30, 22, 15, 17, hides),
     **{f"boar_{i}": (60, 44, 27, 36, lambda i=i: boar(i)) for i in range(2)},
@@ -713,6 +956,12 @@ SPRITES = {
     **{f"workbench_work_{i}": (76, 60, 38, 40, lambda i=i: workbench(i)) for i in range(2)},
     "berry": (8, 8, 4, 5, berry), "fish": (28, 16, 14, 8, fish), "grave": (36, 40, 17, 29, grave),
     "fish_basket": (24, 20, 12, 15, fish_basket), "meat": (24, 20, 12, 15, meat), "boat": (136, 124, 62, 88, boat),
+    **{f"hen_{i}": (28, 26, 13, 21, lambda i=i: hen(i)) for i in range(2)},
+    **{f"hen_pale_{i}": (28, 26, 13, 21, lambda i=i: hen(i, "#b9a98c", "#6b5f50")) for i in range(2)},
+    **{f"pig_{i}": (52, 40, 25, 32, lambda i=i: pig(i)) for i in range(2)},
+    **{f"{name}_{part}": (140, 112, 70, 74, lambda p=is_pig, q=q: pen(p, q))
+       for name, is_pig in (("hen_house", False), ("pig_pen", True)) for part, q in (("back", "back"), ("front", "front"), ("work_0", 0), ("work_1", 1))},
+    "eggs": (24, 20, 12, 15, eggs), "torch": (28, 64, 14, 56, torch), "torch_work": (28, 64, 14, 56, lambda: torch(0)),
     **{f"rabbit_{i}": (36, 30, 17, 25, lambda i=i: rabbit(i)) for i in range(2)},
 }
 
@@ -720,8 +969,10 @@ SPRITES = {
 SPRITES |= {f"{name}_winter": SPRITES[name] for name in
             ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "logs", "stones", "stump", "grave", "boat",
              *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1",
-             "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b")}
+             *(f"{name}_{part}" for name in ("hen_house", "pig_pen") for part in ("back", "front", "work_0", "work_1")),
+             "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "home_rug", "home_line", "sapling")}
 SPRITES["oak_winter"] = (76, 84, 36, 74, bare_oak)
+SPRITES["home_garden_winter"] = (112, 92, 48, 52, lambda: home_garden(True))
 SPRITES["oak_autumn"] = (76, 84, 36, 74, lambda: oak(3, "#8a6432", 6500))
 SPRITES["bush_autumn"] = (52, 40, 25, 31, lambda: bush("#75683a"))
 

@@ -69,11 +69,28 @@ Visitas e partidas ficam em `Colony.Visits.cs`. Os visitantes são `Person` em u
 
 As trilhas ficam em `Colony.Trails.cs`: cada passo gasta a célula, e o mato volta a cada dia. O `Pathfinder` prefere as trilhas, com pesos inteiros, e o tempo do passo é contado em centésimos de minuto. A apresentação só redesenha a textura das trilhas quando `TrailVersion` muda.
 
+A criação fica em `Colony.Livestock.cs`. Galinhas e porcos são `Animal`, como os do mato, com o cercado (`PenId`), quem os leva (`LeaderId`) e o dia em que nasceram; o javali pego vivo muda de espécie. `LivestockTasks` lista o que há para fazer, do mais urgente ao que pode esperar, e a meta Animais recebe uma pessoa por tarefa. Ovos, crias e fugas são resolvidos ao amanhecer. Os números estão em `livestock` e `husbandry`, em `data/rules/survival.json`.
+
+O desgaste das construções e a variedade da comida ficam em `Colony.Upkeep.cs`, com os números em `upkeep`. A carga lembra de onde veio a comida (`FoodSource`). Uma construção pode ocupar mais de uma célula (`Size`, a partir do canto de menor x e y): `BuildingAt` responde por todas, `GateOf` dá a porteira, e o `Pathfinder` faz as pessoas darem a volta. A apresentação desenha o cercado em duas partes, para os bichos ficarem entre elas.
+
 `HasEnoughHands` e `HasRoomFor` limitam quantos vão atrás da mesma meta e da mesma fonte, para o grupo maior não correr todo para o mesmo arbusto.
+
+### Acontecimentos, memória e jornal
+Direção para os próximos marcos. Hoje `GameEvent` já registra tipo, minuto e envolvidos, mas `Colony.Events` guarda só os cem últimos: memória e história não podem depender dessa lista.
+
+- Um acontecimento relevante tem identificador permanente, tipo, data, participantes e, quando houver, lugar. Crônica, memória, jornal e histórico das empresas leem o mesmo fato, cada um à sua maneira, sem conhecer uns aos outros.
+- O fato existe mesmo que nenhuma notícia fale dele. Textos são montados a partir dos fatos, com modelos escritos e sem IA generativa.
+- Memórias pessoais são salvas à parte do registro geral.
+- Não registrar cada ação de cada pessoa: filtrar, agrupar repetições e usar totais. O estado atual continua sendo o que se salva; a partida não é reconstruída a partir dos acontecimentos.
+- Proposta para o dinheiro, no Marco 3: todo valor sai de uma conta e entra em outra (partidas dobradas), e a interface nunca altera um saldo diretamente.
 
 Os próximos sistemas autônomos seguem o mesmo desenho: poucos fatores que importam no contexto, frequência limitada e motivo registrado. O jogador muda as condições por comandos, sem ordens contínuas da interface.
 
 Crises precisam de causa reproduzível. Cada marco testa um cenário de pressão e também a recuperação.
+
+**O que existe (0.15).** `Chronicle.cs` define `ChronicleEntry` (id, tipo, minuto, pessoas, lugar e detalhes) e `Memory`. `Colony.Chronicle.cs` registra os fatos e calcula na hora as memórias de cada um (`MemoriesOf`), sem guardar cópias; o peso depende de quem participou e do tempo. `Colony.Promises.cs` cuida de confiança, pedidos, promessas e festas, e `Colony.Community.cs`, do roubo, da mata, do ritmo de trabalho e das tochas. Os textos nascem em `Texts.Describe(ChronicleEntry)`, na apresentação. Partidas da 0.14 abrem com uma crônica refeita a partir do que estava salvo. O jornal ainda não existe.
+
+**Tempo livre (0.16).** `Colony.Pastimes.cs` escolhe um passatempo só depois que não há trabalho, nunca com gente dormindo, em festa ou de folga, e a pessoa o larga quando uma meta precisa dela. Uma lição ou um passeio em dupla são duas ordens que apontam uma para a outra (`Order.TargetId`), e `CompanionOf` devolve o par. O conforto fica em `Building.Comfort`, o calçamento em `TrailCell.IsPaved` e a muda em `ResourceNode.IsPlanted`; partidas antigas abrem sem nenhum deles. Os números estão em `pastimes`, em `data/rules/survival.json`. Na apresentação, `ColonyView.Pastimes.cs` escolhe lugar, gesto e objeto, e o calçamento é pintado pelo shader do chão.
 
 ## População em escala
 - Agentes detalhados para habitantes próximos ou envolvidos em eventos.

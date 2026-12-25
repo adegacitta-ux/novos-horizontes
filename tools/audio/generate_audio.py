@@ -388,7 +388,58 @@ def winter(rng):
     save("music_winter", soften(reverb(rng, track, 3.0, 0.45), 0.01, 3.0), rms=0.085)
 
 
+def dawn(rng):
+    """Tema da abertura, em ré: notas graves que se abrem devagar e uma flauta sozinha, como quem avista terra."""
+    beat = 60 / 56
+    chords = "Dm Dm F C Dm Am F G Dm F C Am F C G A".split()
+    track = np.zeros(int((len(chords) * 4 * beat + 5) * RATE))
+    for bar, name in enumerate(chords):
+        notes = [pitch_of(n) for n in CHORDS[name]]
+        at = bar * 4 * beat
+        add(track, 0.30 * pad(notes[0] / 2, 4 * beat + 2.4), max(0, at - 0.8))
+        rise = min(1, 0.35 + bar / 10)
+        for f in notes:
+            add(track, 0.12 * rise * pad(f, 4 * beat + 2.4), max(0, at - 0.8))
+        if bar >= 2:
+            for i, f in enumerate((notes[0], notes[1], notes[2], notes[3], notes[2], notes[1])):
+                add(track, 0.13 * guitar(f, 2.8), at + i * beat * 2 / 3 + rng.uniform(0, 0.012))
+    tune = ("-:4 -:4 -:4 -:4 A4:3 D5:1 E5:2 C5:2 A4:3 G4:1 B4:4 D5:3 E5:1 F5:2 A5:2 G5:3 E5:1 C5:2 E5:2 "
+            "F5:3 E5:1 C5:2 G4:2 B4:2 D5:2 C#5:4")
+    melody(track, tune, beat, lambda f, s: flute(rng, f, s * 0.98), 0.2)
+    save("music_title", soften(reverb(rng, track, 4.0, 0.6), 0.6, 4.0), rms=0.09)
+
+
+# --- Vozes -------------------------------------------------------------------------------------
+
+def murmurs(rng):
+    """Fala sem palavras: poucas sílabas, só com o tom e a cor das vogais."""
+    vowels = [(700, 1150), (480, 1700), (330, 2100), (500, 900), (360, 750)]
+    for name, base, size in (("murmur_low", 112, 1.0), ("murmur_high", 196, 1.14)):
+        for i in range(3):
+            syllables = 3 + i
+            track = np.zeros(int((syllables * 0.24 + 0.3) * RATE))
+            at = 0.0
+            for k in range(syllables):
+                length = rng.uniform(0.13, 0.24)
+                t = times(length)
+                # A frase desce no fim.
+                freq = base * (1.12 - 0.2 * k / syllables) * rng.uniform(0.94, 1.07) * (1 + 0.04 * np.sin(np.pi * t / length))
+                phase = np.cumsum(freq) / RATE
+                (a1, a2), (b1, b2) = (vowels[rng.integers(5)] for _ in range(2))
+                x = t / length
+                low, high = (a1 + (b1 - a1) * x) * size, (a2 + (b2 - a2) * x) * size
+                voice = np.zeros(len(t))
+                for n in range(1, int(3000 / base)):
+                    f = freq * n
+                    gain = 1 / (1 + ((f - low) / 110) ** 2) + 0.45 / (1 + ((f - high) / 160) ** 2) + 0.04
+                    voice += gain / n ** 0.4 * np.sin(TAU * n * phase)
+                voice += 0.12 * noise(rng, length, 300, 2500)
+                add(track, voice * np.sin(np.pi * np.clip(x, 0, 1)) ** 0.7 * (1 - 0.35 * k / syllables), at)
+                at += length + rng.uniform(0.0, 0.07)
+            save(f"{name}_{i}", soften(track), peak=0.45)
+
+
 if __name__ == "__main__":
     # Cada grupo tem a própria semente: mexer em um não muda os outros.
-    for seed, make in enumerate((sea, rain, wind, fire, crickets, birds, actions, day, night, winter)):
+    for seed, make in enumerate((sea, rain, wind, fire, crickets, birds, actions, day, night, winter, dawn, murmurs)):
         make(np.random.default_rng(seed))

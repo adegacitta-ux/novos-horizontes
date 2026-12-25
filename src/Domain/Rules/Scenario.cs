@@ -35,6 +35,9 @@ public sealed record Scenario
     /// <summary>Animais soltos no começo; cada um vive em volta da sua posição.</summary>
     public required IReadOnlyList<ScenarioAnimal> Animals { get; init; }
 
+    /// <summary>Onde aparecem, mais tarde, as galinhas soltas.</summary>
+    public IReadOnlyList<GridPosition> LooseHens { get; init; } = [];
+
     /// <summary>Fontes além das árvores, em toda célula de floresta, e das pedras, na beira das rochas.</summary>
     public required IReadOnlyList<ScenarioNode> Nodes { get; init; }
 }

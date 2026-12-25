@@ -16,9 +16,13 @@ public partial class GroundDetails : Node2D
     /// <summary>Lado, em células, de cada pedaço do chão; o Godot só envia à placa de vídeo os que aparecem na tela.</summary>
     private const int ChunkSize = 6;
 
+    /// <summary>Cor que o shader do vento reconhece como o que não balança.</summary>
+    private static readonly Color Still = new(1, 1, 0);
+
     public void Show(WorldMap map, Func<GridPosition, Vector2> toWorld)
     {
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+        _strength = -1f;
         foreach (var old in GetChildren())
         {
             old.QueueFree();
@@ -26,9 +30,22 @@ public partial class GroundDetails : Node2D
 
         foreach (var cells in map.Positions().GroupBy(p => (p.X / ChunkSize, p.Y / ChunkSize)))
         {
-            var chunk = new Node2D();
+            var chunk = new Node2D { UseParentMaterial = true };
             chunk.Draw += () => DrawDetails(chunk, map, cells, toWorld);
             AddChild(chunk);
+        }
+    }
+
+    private float _strength = -1f;
+    private Func<GridPosition, bool> _isPaved = _ => false;
+
+    /// <summary>Redesenha sem mato as células calçadas.</summary>
+    public void Clear(Func<GridPosition, bool> isPaved)
+    {
+        _isPaved = isPaved;
+        foreach (var chunk in GetChildren().OfType<Node2D>())
+        {
+            chunk.QueueRedraw();
         }
     }
 
@@ -36,15 +53,22 @@ public partial class GroundDetails : Node2D
     {
         var strength = Mathf.Clamp(Mathf.InverseLerp(HiddenZoom, FullZoom, GetCanvasTransform().Scale.X), 0f, 1f);
         Visible = strength > 0f;
+        if (strength == _strength)
+        {
+            return;
+        }
+
+        _strength = strength;
         foreach (var chunk in GetChildren().OfType<Node2D>())
         {
             chunk.SelfModulate = new Color(1, 1, 1, strength);
         }
     }
 
-    private static void DrawDetails(Node2D chunk, WorldMap map, IEnumerable<GridPosition> cells, Func<GridPosition, Vector2> toWorld)
+    private void DrawDetails(Node2D chunk, WorldMap map, IEnumerable<GridPosition> cells, Func<GridPosition, Vector2> toWorld)
     {
-        foreach (var cell in cells)
+        var details = new List<(string Name, Vector2 At)>();
+        foreach (var cell in cells.Where(c => !_isPaved(c)))
         {
             for (var i = 0; i < 5; i++)
             {
@@ -55,9 +79,15 @@ public partial class GroundDetails : Node2D
 
                 var offset = new Vector2(
                     Sprites.Vary(cell.X, cell.Y, 20 + i, 33) - 16, Sprites.Vary(cell.X, cell.Y, 30 + i, 15) - 7);
-                var sprite = Sprites.Get(name);
-                chunk.DrawTextureRect(sprite.Texture, sprite.At(toWorld(cell) + offset), false);
+                details.Add((name, toWorld(cell) + offset));
             }
+        }
+
+        // Desenhos iguais em seguida formam um só lote na placa de vídeo.
+        foreach (var (name, at) in details.OrderBy(d => d.Name, StringComparer.Ordinal))
+        {
+            var sprite = Sprites.Get(name);
+            chunk.DrawTextureRect(sprite.Texture, sprite.At(at), false, name == "pebbles" ? Still : Colors.White);
         }
     }
 

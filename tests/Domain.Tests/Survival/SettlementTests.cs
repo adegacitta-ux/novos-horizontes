@@ -121,9 +121,8 @@ public class SettlementTests
         var colony = StartSettlement(new() { [ResourceKind.Water] = 40, [ResourceKind.Food] = 48, [ResourceKind.Stone] = 8 });
         var bento = colony.People.First(p => p.Name == "Bento");
         var before = colony.SkillPercent(bento, SkillKind.Strength);
-        colony.RunUntilTime(3, 12);
+        colony.RunUntil(() => colony.SkillPercent(bento, SkillKind.Strength) > before, 3 * GameTime.MinutesPerDay);
 
-        Assert.True(colony.SkillPercent(bento, SkillKind.Strength) > before);
         Assert.True(colony.SkillPercent(bento, SkillKind.Strength)
             <= 100 + bento.Aptitudes[SkillKind.Strength] + colony.Rules.Settlement.MaxPracticePercent);
     }

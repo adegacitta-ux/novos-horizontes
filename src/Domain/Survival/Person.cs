@@ -9,14 +9,18 @@ public readonly record struct Need(int Value, int MinutesEmpty)
     public static readonly Need Satisfied = new(GameRules.Full, 0);
 }
 
-/// <summary>O que a pessoa carrega; a caça traz também as peles.</summary>
-public readonly record struct Cargo(ResourceKind Resource, int Amount, int Hides = 0);
+/// <summary>O que a pessoa carrega; a caça traz também as peles, e a comida lembra de onde veio.</summary>
+public readonly record struct Cargo(ResourceKind Resource, int Amount, int Hides = 0, FoodSource? Source = null);
+
+/// <summary>Pausa curta para beber ou comer, com os minutos que faltam. O consumo já aconteceu, no começo dela.</summary>
+public readonly record struct Refreshment(NeedKind Need, int MinutesLeft);
 
 /// <summary>Um habitante. Só a <see cref="Colony"/> altera seu estado.</summary>
 public sealed class Person
 {
     internal const int DefaultStress = 2500;
     internal const int DefaultLeisure = 7000;
+    internal const int DefaultTrust = 50;
 
     internal Person(int id, string name, int startAge, bool isFounder, GridPosition position)
     {
@@ -52,6 +56,12 @@ public sealed class Person
 
     /// <summary>Se parou para recuperar o fôlego. A ordem continua guardada e é retomada depois.</summary>
     public bool IsTakingBreak { get; internal set; }
+
+    /// <summary>O que parou um instante para fazer, beber ou comer; nulo se não parou.</summary>
+    public Refreshment? Refreshing { get; internal set; }
+
+    /// <summary>Há quantos minutos está diante do estoque guardando a carga.</summary>
+    public int StoringMinutes { get; internal set; }
 
     /// <summary>Necessidade que causou a morte; nulo enquanto vivo.</summary>
     public NeedKind? DeathCause { get; internal set; }
@@ -99,6 +109,15 @@ public sealed class Person
     /// <summary>Minuto em que foi embora; nulo para quem está aqui.</summary>
     public long? DepartedAt { get; internal set; }
 
+    /// <summary>Confiança no fundador, de 0 a 100.</summary>
+    public int Trust { get; internal set; } = DefaultTrust;
+
+    /// <summary>Quando foi punido por roubar; nulo para quem nunca foi.</summary>
+    public long? PunishedAt { get; internal set; }
+
+    /// <summary>Dia do último passeio; um por dia basta.</summary>
+    internal int StrolledDay { get; set; }
+
     public Order? Order { get; internal set; }
 
     public Cargo? Cargo { get; internal set; }
@@ -119,6 +138,7 @@ public sealed class Person
     {
         Order = order;
         GatherProgress = 0;
+        StoringMinutes = 0;
         ClearPath();
     }
 

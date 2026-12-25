@@ -6,6 +6,41 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-25 | O tempo livre vira ocupação visível a partir do dia 14: barraca, lições, bichos, mudas e passeios; o calçamento das trilhas chega no dia 26. Nada disso gasta madeira ou pedra que faça falta | O grupo equipado passava mais da metade do tempo parado. Escolha do Claude: ocupar as pessoas em vez de cortar recursos |
+| 2026-12-25 | As rochas voltam a dar pedra em três dias | A pedra da ilha era finita e acabaria com o calçamento e as ferramentas |
+| 2026-12-25 | A sucessão do fundador (Marco 2B) entra na 0.17 | A 0.16 trata primeiro do que o Ronan apontou jogando |
+| 2026-12-24 | Toda ação aparece na tela com o objeto certo, e ninguém fica sobreposto nem atravessa construção. Vale para o jogo inteiro | Pedido do Ronan: "seja detalhista, sou chato com isso nos jogos" |
+| 2026-12-25 | Beber, comer e guardar levam alguns minutos do jogo, em que a pessoa para e o gesto aparece. Uma ordem do jogador interrompe a pausa do fundador | Pedido do Ronan: não se via ninguém comer nem beber. Em 12 partidas simuladas de 70 dias, a dificuldade ficou parecida |
+| 2026-12-25 | Os caminhos contornam a fogueira e as construções quando há volta, e bicho solto não passeia em volta da fogueira nem por cima de alguém | Pessoas atravessavam barracas e fogo |
+| 2026-12-25 | No domínio várias pessoas cabem na mesma célula; o lugar exato de cada uma parada é só do desenho, em `ColonyView.Spots.cs` | A simulação continua simples e independente da tela |
+| 2026-12-25 | O que se leva na mão é desenhado à parte (`held.png`) e preso ao ponto da mão ou do ombro gravado em cada pose de `data/sprites/people.json` | Um objeto novo não exige refazer as folhas de todas as pessoas |
+| 2026-12-24 | A crônica guarda só fatos da simulação, com identificador, minuto e participantes. As memórias dos moradores leem a mesma lista: umas perdem força, as marcantes nunca somem | Memória seletiva, aprovada pelo Ronan no Observatório |
+| 2026-12-24 | A confiança no fundador começa a contar no dia 23. Quem confia rende um pouco mais; quem desconfia ignora as prioridades do jogador, mas continua trabalhando | A promessa precisa de consequência, sem travar o assentamento |
+| 2026-12-24 | Quem pede a promessa é o morador, uma de cada vez e com prazo; recusar custa pouco, e quebrar custa caro | Escolha com efeito e sem cobrança repentina |
+| 2026-12-24 | Tochas a partir do dia 22, até quatro, cada uma com uma madeira por noite. Afastam os lobos dos cercados | Primeira forma de controlar a ameaça dos animais, pedida pelo Ronan |
+| 2026-12-24 | Os dilemas do roubo, da mata e do ritmo de trabalho entram na 0.15. O roubo só acontece com alguém tenso e desconfiado, e substitui a espera por famílias | Dilemas aprovados pelo Ronan; a causa aparece no jogo |
+| 2026-12-24 | Sete metas longas, em "Criar raízes", mostram que o assentamento se firmou. A partida continua depois delas | Faltava um objetivo depois do primeiro inverno |
+| 2026-12-24 | Com pouca gente, os visitantes tendem mais a ficar | Nas simulações, uma partida descuidada terminava com o fundador sozinho para sempre |
+| 2026-12-24 | Antes do assentamento, quem enche o estoque ajuda onde falta, e o quadro Próximo passo manda trocar a tarefa | O Ronan viu três pessoas paradas com a água cheia no primeiro dia |
+| 2026-12-24 | O jogo abre em uma tela própria: o barco chegando à ilha ao amanhecer, com o menu ao lado. Céu e mar são pintados por shader; ilha e barco vêm do Blender | Pedido do Ronan. A partida por trás não é desenhada |
+| 2026-12-24 | Os moradores falam em balões curtos, no máximo dois por vez, só sobre o que está acontecendo com eles, com um murmúrio sem palavras. As falas são apresentação: não mudam a partida nem o salvamento | O Ronan pediu uma versão simples para ter uma ideia; voz gravada fica para depois |
+| 2026-12-24 | As poses das pessoas ficam em folhas aparadas, com a posição de cada quadro em `data/sprites/people.json`; o passo segue a distância andada | Mais quadros sem ocupar mais memória, e os pés acompanham o chão |
+| 2026-12-24 | A claridade do mar perto da costa é calculada uma vez, em uma textura; as sombras e o capim são enviados em lotes por desenho; o painel atualiza uma pessoa por quadro | Medido com 14 moradores, para o jogo ficar leve com mais gente |
+| 2026-12-24 | Memória seletiva: cada morador guarda só os acontecimentos importantes, que influenciam biografia, relações e decisões. Os antigos podem ser resumidos, e os marcantes nunca somem | Aprovado pelo Ronan no Observatório, a pesquisa dele sobre jogos do gênero |
+| 2026-12-24 | Empresas semiautônomas: cuidam da própria operação e ganham independência conforme a sociedade se desenvolve. Toda decisão importante pode ser explicada ao jogador | Aprovado pelo Ronan no Observatório |
+| 2026-12-24 | O jornal sai em edições periódicas, com fatos da simulação escolhidos por importância. A primeira versão entra no Marco 3. Substitui, no prazo, "um jornal quando houver cidade" | Aprovado pelo Ronan no Observatório |
+| 2026-12-24 | Haverá bancos públicos e privados. O primeiro banco entra no Marco 3 | Aprovado pelo Ronan no Observatório |
+| 2026-12-24 | O dinheiro começa físico; depósitos e pagamentos digitais vêm com a evolução. O saldo digital representa o mesmo dinheiro, não uma segunda moeda | Aprovado pelo Ronan no Observatório |
+| 2026-12-24 | O jogador influencia os bancos por leis, impostos e políticas, sem decidir cada empréstimo | Aprovado pelo Ronan no Observatório |
+| 2026-12-24 | O dinheiro só entra no Marco 3. O Observatório o previa já nos Marcos 1 e 2 | Ajuste aprovado pelo Ronan: o começo do jogo já ensina muita coisa |
+| 2026-12-24 | As galinhas soltas aparecem no dia 18, e o chiqueiro é liberado no dia 21. Os bichos são pegos vivos; os porcos vêm de javalis, e só se a espécie não estiver ameaçada | Aprovado pelo Ronan (galinhas soltas, porcos do mato); um desafio por vez |
+| 2026-12-24 | Bichos de criação comem do estoque e precisam de trato diário. Depois de dois dias sem trato, um foge por dia, e dá para pegá-lo de novo | A criação é uma troca, e o erro tem saída |
+| 2026-12-24 | O grupo abate sozinho só o que passa do casal, quando o cercado enche ou, com ele pela metade, quando falta comida ou pele | Sem microgerenciamento e sem acabar com a criação |
+| 2026-12-24 | O cercado ocupa quatro células e tem porteira. Fora da luz da fogueira, os lobos podem levar um bicho; a cerca inteira segura seis em cada dez ataques | Dá peso ao lugar escolhido, com o risco avisado antes |
+| 2026-12-24 | A partir do dia 15, telhados e cercas se gastam com o tempo e a chuva, e o conserto usa madeira. Muito gastos, têm goteira ou deixam os bichos fugir | Antes disso sobrava trabalho e madeira depois que o grupo se equipava |
+| 2026-12-24 | A partir do dia 20, a variedade da comida pesa no humor | Dá sentido a pescar, caçar, colher e criar ao mesmo tempo |
+| 2026-12-24 | O limite do estresse baixou de 7500 para 6500, e quem decidiu partir só desiste quando volta a viver tranquilo. Ajusta os números da 0.13 | Na 0.13 ninguém chegava a ir embora, nem no descuido |
+| 2026-12-24 | O jogo registra a própria história a partir de fatos da simulação: primeiro uma crônica do assentamento, e um jornal quando houver cidade | Direção proposta pelo Ronan na pesquisa de 2026-12-24 |
 | 2026-12-24 | Os visitantes chegam a partir do dia 16, de barco, um ou dois por vez, e ficam dois dias. Quem gosta do lugar pede para morar, e o jogador decide | Aprovado pelo Ronan (visitantes antes de moradores); os números são provisórios |
 | 2026-12-24 | O grupo vai até 12 pessoas nesta etapa | A comida da ilha já fica no limite; galinhas e porcos vêm na 0.14 |
 | 2026-12-24 | Um morador infeliz por muito tempo avisa, depois decide partir e vai no próximo barco. Se melhorar antes, desiste; o parceiro pode ir junto | A perda é grave, mas nunca sem aviso nem sem saída |
@@ -88,4 +123,5 @@ Aprovadas com o plano em 2026-12-24 como ponto de partida, a confirmar jogando.
 | Ordens do jogador | O fundador recebe ordens diretas; os demais recebem prioridades e decidem como cumpri-las | Marco 2 |
 | Sucessão | Escolher entre os filhos adultos; sem herdeiro, um membro do grupo assume | Marco 2B |
 | Primeiras pesquisas | Pagas pela comunidade, antes de haver governo | Marco 4 |
+| Intervalo do jornal | Uma edição por estação. O Observatório sugere edição semanal ou mensal, mas o ano do jogo tem 12 dias, sem semanas nem meses | Marco 3 |
 | PC de referência | O PC do Ronan | Fechamento do Marco 0 |

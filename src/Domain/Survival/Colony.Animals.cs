@@ -26,7 +26,9 @@ public sealed partial class Colony
 
     public int CountOf(AnimalKind kind) => _animals.Count(a => a.Kind == kind);
 
-    public Animal? AnimalAt(GridPosition cell) => _animals.Find(a => a.Position == cell || a.StepTarget == cell);
+    /// <summary>Um bicho solto; os do cercado fazem parte dele.</summary>
+    public Animal? AnimalAt(GridPosition cell) => _animals.Find(
+        a => a.PenId is null && (a.Position == cell || a.StepTarget == cell));
 
     /// <summary>Se um morador caçaria esta espécie: há ferramenta para ela, e ela não está ameaçada.</summary>
     public bool IsPlentiful(AnimalKind kind) => CountOf(kind) > BreedingPair;
@@ -63,8 +65,12 @@ public sealed partial class Colony
         }
     }
 
-    private void AddAnimal(AnimalKind kind, GridPosition home) =>
-        _animals.Add(new Animal(_nextAnimalId++, kind, home, home));
+    private Animal AddAnimal(AnimalKind kind, GridPosition home, int bornDay = 0)
+    {
+        var animal = new Animal(_nextAnimalId++, kind, home, home) { BornDay = bornDay };
+        _animals.Add(animal);
+        return animal;
+    }
 
     private void UpdateAnimals()
     {
@@ -109,6 +115,12 @@ public sealed partial class Colony
             return;
         }
 
+        if (animal.LeaderId is not null)
+        {
+            FollowLeader(animal);
+            return;
+        }
+
         if (animal.FleeTarget is { } refuge)
         {
             if (!StepTowards(animal, p => p == refuge))
@@ -128,16 +140,31 @@ public sealed partial class Colony
 
         var way = Roll(minute, AnimalRoll + animal.Id + 500, 9);
         var next = new GridPosition(animal.Position.X + (way % 3) - 1, animal.Position.Y + (way / 3) - 1);
-        if (next != animal.Position && next.DistanceTo(animal.Home) <= rule.Range && next != Camp
+        if (animal.PenId is { } penId)
+        {
+            if (!IsNight && next != animal.Position && BuildingAt(next)?.Id == penId)
+            {
+                animal.StepTarget = next;
+            }
+
+            return;
+        }
+
+        if (next != animal.Position && next.DistanceTo(animal.Home) <= rule.Range && !IsAmongPeople(animal, next)
             && Pathfinder.CanStep(Map, animal.Position, next) && BuildingAt(next) is null)
         {
             animal.StepTarget = next;
         }
     }
 
+    /// <summary>Bicho solto não passeia pela roda da fogueira nem por cima de alguém; quem já está lá pode sair.</summary>
+    private bool IsAmongPeople(Animal animal, GridPosition next) =>
+        next.DistanceTo(Camp) <= Math.Min(1, animal.Position.DistanceTo(Camp))
+        || _people.Exists(p => p.IsAlive && p.Position == next);
+
     /// <summary>Se um caçador já chegou até o animal.</summary>
-    private bool IsCornered(Animal animal) => animal.FleeTarget is null && _people.Exists(
-        p => p.Order is { Kind: OrderKind.Hunt } order && order.TargetId == animal.Id
+    private bool IsCornered(Animal animal) => animal is { FleeTarget: null, LeaderId: null } && _people.Exists(
+        p => p.Order is { Kind: OrderKind.Hunt or OrderKind.Capture } order && order.TargetId == animal.Id
             && p.StepTarget is null && !p.IsTakingBreak && p.Position.DistanceTo(animal.Position) <= 1);
 
     /// <summary>Continua o passo em andamento. Verdadeiro quando o animal está parado em uma célula.</summary>
@@ -257,7 +284,7 @@ public sealed partial class Colony
         }
 
         _animals.Remove(animal);
-        person.Cargo = new Cargo(ResourceKind.Food, rule.Meat, rule.Hides);
+        person.Cargo = new Cargo(ResourceKind.Food, rule.Meat, rule.Hides, FoodSource.Meat);
         Report(new GameEvent(EventKind.AnimalCaught, Time.TotalMinutes, person.Id, Animal: animal.Kind));
         if (CountOf(animal.Kind) < BreedingPair)
         {

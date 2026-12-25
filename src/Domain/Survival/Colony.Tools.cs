@@ -197,10 +197,11 @@ public sealed partial class Colony
             var rule = Rules.Tools[tool.Kind];
             var isInUse = holder is { IsAlive: true, Order: { } order } && order.Kind switch
             {
-                OrderKind.Build => rule.ForBuilding,
-                OrderKind.Gather => _nodes.Find(n => n.Id == order.TargetId)?.Kind == rule.Node,
+                OrderKind.Build or OrderKind.Repair => rule.ForBuilding,
+                OrderKind.Gather => _nodes.Find(n => n.Id == order.TargetId) is { } node && node.Kind == rule.Node,
 
                 OrderKind.Hunt => rule.Prey.Count > 0,
+                OrderKind.Pastime => order.Pastime == PastimeKind.Home && rule.ForBuilding,
 
                 // Quem vai só entregar a carga continua com a ferramenta na mão.
                 OrderKind.Deposit => true,

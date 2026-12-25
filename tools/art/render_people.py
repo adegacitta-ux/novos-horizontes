@@ -1,42 +1,139 @@
 #!/usr/bin/env python3
 """Desenha as pessoas em 3D e monta uma folha para cada, assets/sprites/people_N.png.
 
-Duas linhas, a segunda com roupa de pele; os quadros de POSES vistos de frente e de costas. A ordem de LOOKS é a das
-pessoas no cenário: grupo inicial, náufragos e visitantes.
-Uso: python3 tools/art/render_people.py [número das pessoas a refazer; sem nenhum, todas]. Precisa dos pacotes bpy e pillow.
+Cada pose de POSES sai com e sem roupa de pele, de frente e, menos as sentadas, de costas. Os quadros são aparados e
+arrumados do mesmo jeito em todas as folhas; data/sprites/people.json diz onde está cada um. A ordem de LOOKS é a das
+pessoas no cenário: grupo inicial, náufragos e visitantes. O que elas levam nas mãos (HELD) fica em outra folha, held.png,
+e o jogo encaixa cada coisa no ponto em que a pose a segura.
+Uso: python3 tools/art/render_people.py [pasta dos quadros]. Com a pasta, só refaz os quadros que faltam nela.
+Precisa dos pacotes bpy e pillow.
 """
+import json
+import os
+import subprocess
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
 
+import render_scenery as scenery
 from blender_kit import *
+from mathutils import Matrix
 
-W, H, AX, AY = 54, 64, 20, 58
+W, H, AX, AY = 76, 76, 32, 64
+LAYOUT = OUT.parents[1] / "data" / "sprites" / "people.json"
+HELD_LAYOUT = LAYOUT.with_name("held.json")
+FRONT, BACK = math.radians(-8), math.radians(98)
+SHEET_WIDTH = 2048
+GAP = 6
 
 # Medidas em relação à altura, com cabeça de um sétimo e meio do corpo. f: frente; s: lado direito; z: altura.
 HIP, KNEE, CHEST, NECK = .49, .27, .74, .85
 
 
 def pose(**changes):
-    base = dict(lean=0.0, crouch=0.0, hands=((.05, .15, .47), (.03, -.15, .47)), feet=((.03, .065, 0), (-.03, -.065, 0)), tool=None)
+    base = dict(lean=0.0, crouch=0.0, hands=((.05, .15, .47), (.03, -.15, .47)), feet=((.03, .065, 0), (-.03, -.065, 0)), tool=None, look=0.0, nod=0.0, load=None)
     return base | changes
 
 
-POSES = [
-    pose(),
-    pose(feet=((.19, .05, .0), (-.2, -.05, .06)), hands=((-.12, .15, .5), (.17, -.14, .53)), lean=.03),
-    pose(feet=((-.2, .05, .06), (.19, -.05, .0)), hands=((.17, .15, .53), (-.12, -.14, .5)), lean=.03),
+def between(a, b, t, lift=0.0):
+    """Pose intermediária; lift afasta as mãos para a frente, para o golpe fazer um arco."""
+    mix = lambda p, q: tuple(x + (y - x) * t for x, y in zip(p, q))
+    p = a | {k: a[k] + (b[k] - a[k]) * t for k in ("lean", "crouch", "look", "nod")}
+    p["hands"] = tuple((f + lift, s, z) for f, s, z in (mix(*pair) for pair in zip(a["hands"], b["hands"])))
+    p["feet"] = tuple(mix(*pair) for pair in zip(a["feet"], b["feet"]))
+    if a.get("aim"):
+        p["aim"] = mix(a["aim"], b["aim"])
+    return p
+
+
+# Mãos de quem leva algo: nos dois braços, pendurado do lado direito e no ombro direito.
+ARMS = ((.23, .1, .53), (.23, -.1, .53))
+SIDE = (.03, .165, .465)
+SHOULDER = (.17, .125, .93)
+
+
+def step(phase, load=None):
+    """Passo inteiro, de 0 a 1: um pé apoiado vai para trás enquanto o outro passa pelo ar."""
+    def foot(t, side):
+        t %= 1
+        if t < .5:
+            return (.19 - .76 * t, side * .055, 0)
+        swing = (t - .5) * 2
+        return (-.19 + .38 * swing, side * .055, .075 * math.sin(math.pi * swing) ** 1.2)
+
+    swing = math.cos(math.tau * phase)
+    hands = [(.02 - .15 * swing, .15, .49 + .03 * abs(swing)), (.02 + .15 * swing, -.15, .49 + .03 * abs(swing))]
+    if load == "arms":
+        hands = ARMS
+    elif load == "side":
+        # O braço carregado quase não balança.
+        hands[0] = (.03 - .03 * swing, *SIDE[1:])
+    elif load == "shoulder":
+        hands[0] = SHOULDER
+    lean = {"arms": -.02, "side": .02, "shoulder": .03, None: .035}[load]
+    return pose(feet=(foot(phase, 1), foot(phase + .5, -1)), hands=tuple(hands), lean=lean, load=load,
+                crouch=.012 + .012 * math.cos(2 * math.tau * phase))
+
+
+HAMMER = (
     pose(tool="hammer", aim=(-.35, 0, 1), hands=((.12, .13, .98), (.24, -.1, .58)), feet=((-.1, .08, 0), (.12, -.08, 0)), lean=-.02),
-    pose(tool="hammer", aim=(1, 0, -.15), hands=((.33, .07, .55), (.25, -.1, .53)), feet=((-.12, .08, 0), (.14, -.08, 0)), lean=.13, crouch=.03),
+    pose(tool="hammer", aim=(1, 0, -.15), hands=((.33, .07, .55), (.25, -.1, .53)), feet=((-.12, .08, 0), (.14, -.08, 0)), lean=.13, crouch=.03))
+AXE = (
     pose(tool="axe", aim=(-.55, .25, .8), hands=((.1, .16, .93), (.17, .06, .8)), feet=((-.12, .09, 0), (.13, -.08, 0)), lean=-.03),
-    pose(tool="axe", aim=(1, 0, -.1), hands=((.35, .02, .5), (.25, -.02, .52)), feet=((-.13, .09, 0), (.15, -.08, 0)), lean=.17, crouch=.04),
+    pose(tool="axe", aim=(1, 0, -.1), hands=((.35, .02, .5), (.25, -.02, .52)), feet=((-.13, .09, 0), (.15, -.08, 0)), lean=.17, crouch=.04))
+REACH = (
     pose(hands=((.36, .09, .3), (.35, -.08, .27)), feet=((-.1, .09, 0), (.13, -.08, 0)), lean=.3, crouch=.1),
-    pose(sit=True, hands=((.27, .1, .33), (.27, -.1, .31)), feet=((.36, .09, 0), (.33, -.1, 0)), lean=.09, crouch=.38),
-    pose(tool="rod", aim=(1, 0, 1.35), hands=((.22, .07, .58), (.13, -.02, .5)), lean=.0),
-    pose(tool="rod", aim=(.3, 0, 1), hands=((.18, .07, .68), (.12, -.02, .57)), feet=((.13, .07, 0), (-.12, -.08, 0)), lean=-.08),
-    pose(tool="spear", aim=(1, 0, .1), hands=((-.05, .15, .68), (.2, .07, .66)), feet=((-.14, .09, 0), (.15, -.07, 0)), lean=.0),
-    pose(tool="spear", aim=(1, 0, -.12), hands=((.18, .12, .62), (.42, .06, .58)), feet=((-.2, .09, 0), (.22, -.07, 0)), lean=.17, crouch=.05),
-]
+    pose(hands=((.2, .1, .58), (.19, -.09, .55)), feet=((-.08, .09, 0), (.11, -.08, 0)), lean=.05, crouch=.01, nod=.2))
+ROD = (
+    pose(tool="rod", aim=(1, 0, 1.35), hands=((.22, .07, .58), (.13, -.02, .5))),
+    pose(tool="rod", aim=(.3, 0, 1), hands=((.18, .07, .68), (.12, -.02, .57)), feet=((.13, .07, 0), (-.12, -.08, 0)), lean=-.08))
+SPEAR = (
+    pose(tool="spear", aim=(1, 0, .1), hands=((-.05, .15, .68), (.2, .07, .66)), feet=((-.14, .09, 0), (.15, -.07, 0))),
+    pose(tool="spear", aim=(1, 0, -.12), hands=((.18, .12, .62), (.42, .06, .58)), feet=((-.2, .09, 0), (.22, -.07, 0)), lean=.17, crouch=.05))
+SIT = dict(sit=True, hands=((.27, .1, .33), (.27, -.1, .31)), feet=((.36, .09, 0), (.33, -.1, 0)), lean=.09, crouch=.38)
+
+# Golpes: do preparo, 0, ao fim do movimento, 3 ou 2.
+POSES = {
+    "stand": pose(),
+    **{f"walk_{i}": step(i / 8) for i in range(8)},
+    **{f"carry_{i}": step(i / 8, "arms") for i in range(8)},
+    **{f"haul_{i}": step(i / 8, "side") for i in range(8)},
+    **{f"shoulder_{i}": step(i / 8, "shoulder") for i in range(8)},
+    "carry_stand": pose(hands=ARMS, lean=-.03, load="arms"),
+    "haul_stand": pose(hands=(SIDE, (.03, -.15, .47)), load="side"),
+    "shoulder_stand": pose(hands=(SHOULDER, (.03, -.15, .47)), load="shoulder"),
+    "dip_0": pose(hands=((.24, .13, .34), (.13, -.13, .4)), feet=((-.12, .09, 0), (.17, -.08, 0)), lean=.24, crouch=.16, nod=.2, load="side"),
+    "dip_1": pose(hands=((.16, .15, .42), (.08, -.14, .44)), feet=((-.1, .09, 0), (.13, -.08, 0)), lean=.1, crouch=.06, nod=.1, load="side"),
+    "drink_0": pose(tool="cup", aim=(0, 0, 1), hands=((.2, .06, .74), (.03, -.15, .47)), nod=.12),
+    "drink_1": pose(tool="cup", aim=(-.75, 0, .65), hands=((.135, .035, .92), (.03, -.15, .47)), nod=-.28, lean=-.03),
+    "eat_0": pose(tool="food", aim=(0, 0, 1), hands=((.2, .06, .72), (.16, -.06, .66)), nod=.2),
+    "eat_1": pose(tool="food", aim=(0, 0, 1), hands=((.125, .03, .9), (.16, -.06, .66)), nod=.05),
+    **{f"hammer_{i}": between(*HAMMER, t, lift) for i, (t, lift) in enumerate(((0, 0), (.35, .05), (.7, .05), (1, 0)))},
+    **{f"axe_{i}": between(*AXE, t, lift) for i, (t, lift) in enumerate(((0, 0), (.35, .06), (.7, .06), (1, 0)))},
+    **{f"reach_{i}": between(*REACH, t) for i, t in enumerate((0, .5, 1))},
+    **{f"rod_{i}": between(*ROD, t) for i, t in enumerate((0, .5, 1))},
+    **{f"spear_{i}": between(*SPEAR, t) for i, t in enumerate((0, .5, 1))},
+    "look": pose(look=.75, hands=((.04, .15, .47), (.05, -.15, .48))),
+    "hips": pose(hands=((.03, .11, .53), (.03, -.11, .53)), feet=((.05, .08, 0), (-.03, -.08, 0)), look=-.4, lean=-.03),
+    "stretch": pose(hands=((-.05, .13, 1.08), (-.03, -.13, 1.06)), lean=-.07, nod=-.25),
+    "wipe": pose(hands=((.1, .03, .94), (.03, -.15, .47)), nod=.15),
+    "talk_0": pose(hands=((.23, .13, .63), (.05, -.14, .48)), look=.15),
+    "talk_1": pose(hands=((.2, .19, .72), (.2, -.17, .62)), look=-.15, lean=.03),
+    "warm": pose(hands=((.27, .09, .56), (.27, -.09, .55)), lean=.08, nod=.15),
+    "sit": pose(**SIT),
+    "sit_listen": pose(**SIT | dict(look=.55, lean=.05)),
+    "sit_talk_0": pose(**SIT | dict(hands=((.3, .15, .5), (.27, -.1, .31)), look=-.3)),
+    "sit_talk_1": pose(**SIT | dict(hands=((.27, .2, .58), (.27, -.17, .5)), look=.2, lean=.13)),
+    "sit_laugh": pose(**SIT | dict(hands=((.2, .1, .34), (.2, -.1, .33)), lean=-.02, nod=-.3)),
+    "sit_tired": pose(**SIT | dict(hands=((.31, .06, .29), (.31, -.06, .28)), lean=.24, nod=.4)),
+    "sit_wipe": pose(**SIT | dict(hands=((.17, .02, .53), (.27, -.1, .31)), lean=.12, nod=.15)),
+    "sit_drink_0": pose(**SIT | dict(tool="cup", aim=(0, 0, 1), hands=((.25, .06, .4), (.27, -.1, .31)), nod=.15)),
+    "sit_drink_1": pose(**SIT | dict(tool="cup", aim=(-.75, 0, .65), hands=((.2, .035, .54), (.27, -.1, .31)), nod=-.25, lean=.02)),
+    "sit_eat_0": pose(**SIT | dict(tool="food", aim=(0, 0, 1), hands=((.27, .06, .38), (.25, -.07, .34)), nod=.25)),
+    "sit_eat_1": pose(**SIT | dict(tool="food", aim=(0, 0, 1), hands=((.21, .03, .52), (.25, -.07, .34)), nod=.1)),
+    "sit_sleep": pose(**SIT | dict(hands=((.3, .03, .3), (.3, -.05, .31)), lean=.2, nod=.65, look=.2)),
+}
 
 LOOKS = [
     dict(skin="#a67c5f", hair="#4a3b30", shirt="#8b7340", pants="#51473b", hat="#7d6a4c", beard=True, vest="#4a3d30"),
@@ -134,6 +231,7 @@ def body(look, p, coat):
 
     # Cabeça pequena, com queixo, nariz e orelhas.
     tube([spine(0, 0, .83), spine(.012, 0, .9)], .03, skin, 12)
+    neck_down = set(bpy.context.scene.objects)
     head = spine(.02, 0, .935)
     ball(head, .058, skin, (1, .84, 1.16))
     ball(head + Vector((.022, 0, -.034)), .038, skin, (1, .9, .95))
@@ -156,8 +254,22 @@ def body(look, p, coat):
         tube([head + Vector((0, 0, .044)), head + Vector((0, 0, .058))], [.066, .064], leather, 20)
 
 
+    if p["look"] or p["nod"]:
+        pivot = Matrix.Translation(spine(.005, 0, .9))
+        turn = pivot @ Matrix.Rotation(p["look"], 4, "Z") @ Matrix.Rotation(p["nod"], 4, "Y") @ pivot.inverted()
+        bpy.context.view_layer.update()
+        for thing in set(bpy.context.scene.objects) - neck_down:
+            thing.matrix_world = turn @ thing.matrix_world
+
+
 def tool(kind, hand, aim):
     wood, iron = material("#6d5338", .3, 10), material("#6d7277", .25, 9, .45)
+    if kind == "cup":
+        tube([hand - aim * .04, hand + aim * .055], [.036, .043], material("#8f7148", .3, 14), 14)
+        return
+    if kind == "food":
+        ball(hand + Vector((.025, -.01, .03)), .05, material("#a87a45", .3, 12, .8, bump=.4), (1.3, .9, .75), .15, 4)
+        return
     side = aim.cross(Vector((0, 1, 0))).normalized()
     back, reach = {"hammer": (.05, .24), "axe": (.16, .3), "rod": (.12, .78), "spear": (.42, .46)}[kind]
     tip = hand + aim * reach
@@ -174,28 +286,160 @@ def tool(kind, hand, aim):
         tube([tip - aim * .01, tip + aim * .03, tip + aim * .12], [.012, .026, .001], iron, 4)
 
 
-def turn_all(before, angle):
+def turn_all(angle):
     """Vira a figura; o corpo foi montado olhando para +x, com o lado direito em +y."""
     bpy.context.view_layer.update()
-    from mathutils import Matrix
     # O y é espelhado para o lado direito ficar mesmo à direita de quem olha para a frente.
     move = Matrix.Rotation(angle, 4, "Z") @ Matrix.Diagonal((1, -1, 1, 1))
     for thing in bpy.context.scene.objects:
-        if thing.type == "MESH" and thing not in before:
+        if thing.type == "MESH":
             thing.matrix_world = move @ thing.matrix_world
 
 
-if __name__ == "__main__":
-    for number in [int(a) for a in sys.argv[1:]] or range(len(LOOKS)):
-        sheet = Image.new("RGBA", (W * 2 * len(POSES) * SCALE, H * 2 * SCALE))
-        with tempfile.TemporaryDirectory() as folder:
-            for row in range(2):
-                for col in range(2 * len(POSES)):
-                    reset(24)
-                    body(LOOKS[number], POSES[col % len(POSES)], coat=row == 1)
-                    # De frente, olha para a direita e para baixo da tela; de costas, para a direita e para cima.
-                    turn_all((), math.radians(-8 if col < len(POSES) else 98))
-                    shot = Path(folder) / "frame.png"
-                    render(shot, W, H, AX, AY)
-                    sheet.paste(Image.open(shot), (W * SCALE * col, H * SCALE * row))
+def frames():
+    """Nome de cada quadro, a pose, se tem roupa de pele e se é visto de costas."""
+    for coat in (False, True):
+        for back in (False, True):
+            for name, p in POSES.items():
+                if not (back and p.get("sit")):
+                    yield f"{'coat_' if coat else ''}{'back_' if back else ''}{name}", p, coat, back
+
+
+def held(build, scale=1.0, lift=0.0):
+    """Coisa montada com a base no chão, encolhida e descida para a mão ficar na origem."""
+    build()
+    bpy.context.view_layer.update()
+    for thing in bpy.context.scene.objects:
+        if thing.type == "MESH":
+            thing.matrix_world = Matrix.Translation((0, 0, -lift)) @ Matrix.Scale(scale, 4) @ thing.matrix_world
+
+
+def shoulder_logs():
+    """Dois troncos ao longo do ombro, com a mão por cima."""
+    b, ends = scenery.bark("#5f4c3a"), material("#a58a63", .3, 16)
+    for y, z, r, back, front in ((.01, 0, .052, -.36, .4), (.045, .078, .036, -.3, .33)):
+        tube([(back, y, z), (.05, y - .006, z + .006), (front, y, z)], [r, r * .97, r * .92], b, 14)
+        for x in (back, front):
+            tube([(x - .004, y, z), (x + .004, y, z)], r * .84, ends, 14)
+
+
+def basket_of_stones():
+    scenery.basket(False)
+    for i, (x, y) in enumerate(((-.05, -.04), (.05, -.03), (0, .06), (.01, 0))):
+        scenery.rock((x, y, .17 + (.05 if i == 3 else 0)), .062, (1.1, .95, .8), i, "#8a867e")
+
+
+# Nome, como desenhar e quanto o objeto desce abaixo da mão: serve também para apoiá-lo no chão.
+BUCKET, BASKET = .74, .82
+HELD = {
+    "logs": (shoulder_logs, .052),
+    "bucket_empty": (lambda: held(lambda: scenery.bucket(False), BUCKET, .37 * BUCKET), .37 * BUCKET),
+    "bucket_full": (lambda: held(lambda: scenery.bucket(True), BUCKET, .37 * BUCKET), .37 * BUCKET),
+    "waterskin": (lambda: held(scenery.waterskin, .9, .33 * .9), .33 * .9),
+    **{name: (lambda build=build: held(build, BASKET, .12), .12) for name, build in (
+        ("basket_empty", lambda: scenery.basket(False)), ("basket", scenery.basket), ("fish_basket", scenery.fish_basket),
+        ("eggs", scenery.eggs), ("stones", basket_of_stones))},
+    "meat": (lambda: held(scenery.meat, 1.0, .03), .03),
+    **{kind: (lambda kind=kind, aim=aim: tool(kind, Vector((0, 0, 0)), Vector(aim).normalized()), .02) for kind, aim in (
+        ("axe", (1, 0, -.3)), ("hammer", (1, 0, -.35)), ("spear", (.18, 0, 1)), ("rod", (.5, 0, 1)))},
+}
+HELD_SIZE = (84, 84, 42, 48)
+
+
+def project(point, back):
+    """Ponto da figura, antes de virada, em pixels do jogo a partir do chão."""
+    view = Vector((1, -1, 0)).normalized() * math.cos(math.radians(30)) + Vector((0, 0, .5))
+    right = Vector((1, 1, 0)).normalized()
+    p = Matrix.Rotation(BACK if back else FRONT, 3, "Z") @ Vector((point[0], -point[1], point[2]))
+    return p.dot(right) * PIXELS, -p.dot(view.cross(right)) * PIXELS
+
+
+def grip(p):
+    """Onde a pose segura a carga; nulo se ela não leva nada."""
+    right, left = (Vector(h) for h in p["hands"])
+    if p["load"] == "arms":
+        return (right + left) / 2 + Vector((.045, 0, 0))
+    if p["load"] == "shoulder":
+        # Apoiada no ombro, que acompanha a inclinação e o balanço do corpo.
+        return Vector((p["lean"] * .45, .125, .885 - p["crouch"]))
+    return right if p["load"] else None
+
+
+def draw(number, folder):
+    for name, p, coat, back in frames():
+        shot = Path(folder) / f"{number}_{name}.png"
+        if shot.exists():
+            continue
+        reset(24)
+        bpy.context.scene.render.threads_mode = "FIXED"
+        bpy.context.scene.render.threads = 1
+        body(LOOKS[number], p, coat)
+        # De frente, olha para a direita e para baixo da tela; de costas, para a direita e para cima.
+        turn_all(BACK if back else FRONT)
+        render(shot, W, H, AX, AY)
+
+
+def draw_held(folder):
+    """Folha do que se leva nas mãos, na mesma vista das pessoas; a origem de cada quadro é a mão."""
+    shots = {}
+    for name, (build, drop) in HELD.items():
+        for back in (False, True):
+            shot = folder / f"held_{'back_' if back else ''}{name}.png"
+            reset(48)
+            build()
+            turn_all(BACK if back else FRONT)
+            render(shot, *HELD_SIZE)
+            image = Image.open(shot)
+            shots[("back_" if back else "") + name] = image, image.getchannel("A").point(lambda a: 255 * (a > 5)).getbbox(), drop * HEIGHT * SCALE
+    sheet, layout, x, y, shelf = Image.new("RGBA", (1024, 1024)), {}, GAP, GAP, 0
+    for name, (image, box, drop) in sorted(shots.items(), key=lambda s: s[1][1][1] - s[1][1][3]):
+        w, h = box[2] - box[0], box[3] - box[1]
+        if x + w + GAP > sheet.width:
+            x, y, shelf = GAP, y + shelf + GAP, 0
+        sheet.paste(image.crop(box), (x, y))
+        layout[name] = [x, y, w, h, HELD_SIZE[2] * SCALE - box[0], HELD_SIZE[3] * SCALE - box[1], round(drop, 1)]
+        x, shelf = x + w + GAP, max(shelf, h)
+    sheet.crop((0, 0, sheet.width, y + shelf + GAP)).save(OUT / "held.png")
+    HELD_LAYOUT.write_text("{\n" + ",\n".join(f"  {json.dumps(n)}: {json.dumps(v)}" for n, v in layout.items()) + "\n}\n")
+
+
+def pack(folder):
+    """Apara cada quadro pela maior figura e arruma todos em prateleiras, dos mais altos aos mais baixos."""
+    names = [name for name, *_ in frames()]
+    crops = {}
+    for name in names:
+        boxes = [Image.open(folder / f"{n}_{name}.png").getchannel("A").point(lambda a: 255 * (a > 5)).getbbox() for n in range(len(LOOKS))]
+        crops[name] = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+    layout, x, y, shelf = {}, GAP, GAP, 0
+    for name in sorted(names, key=lambda n: crops[n][1] - crops[n][3]):
+        left, top, right, bottom = crops[name]
+        if x + right - left + GAP > SHEET_WIDTH:
+            x, y, shelf = GAP, y + shelf + GAP, 0
+        # Lugar na folha, tamanho e o ponto do chão dentro do quadro, em pontos da imagem.
+        layout[name] = [x, y, right - left, bottom - top, AX * SCALE - left, AY * SCALE - top]
+        x, shelf = x + right - left + GAP, max(shelf, bottom - top)
+    for name, p, _, back in frames():
+        # Quem leva algo tem também o ponto em que segura, a partir do chão.
+        if (point := grip(p)) is not None:
+            layout[name] += [round(v * SCALE, 1) for v in project(point, back)]
+    for number in range(len(LOOKS)):
+        sheet = Image.new("RGBA", (SHEET_WIDTH, y + shelf + GAP))
+        for name in names:
+            sheet.paste(Image.open(folder / f"{number}_{name}.png").crop(crops[name]), tuple(layout[name][:2]))
         sheet.save(OUT / f"people_{number}.png")
+    LAYOUT.parent.mkdir(exist_ok=True)
+    LAYOUT.write_text("{\n" + ",\n".join(f"  {json.dumps(n)}: {json.dumps(layout[n])}" for n in names) + "\n}\n")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--draw"]:
+        draw(int(sys.argv[2]), sys.argv[3])
+        sys.exit()
+    with tempfile.TemporaryDirectory() as temporary:
+        folder = Path(sys.argv[1] if len(sys.argv) > 1 else temporary)
+        folder.mkdir(parents=True, exist_ok=True)
+        # Um programa para cada pessoa, porque o Blender não divide bem quadros tão pequenos.
+        with ThreadPoolExecutor(os.cpu_count()) as pool:
+            list(pool.map(lambda n: subprocess.run([sys.executable, __file__, "--draw", str(n), str(folder)], check=True, stdout=subprocess.DEVNULL), range(len(LOOKS))))
+        pack(folder)
+        draw_held(folder)

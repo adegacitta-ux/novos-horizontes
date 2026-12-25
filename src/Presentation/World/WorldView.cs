@@ -19,10 +19,14 @@ public partial class WorldView : Node2D
     private const int TrailDetail = 8;
     private const float TrailRadius = 0.42f;
 
+    /// <summary>Pontos da textura da costa por célula.</summary>
+    private const int ShoreDetail = 6;
+
     private TileMapLayer _terrain = null!;
     private Line2D _cursor = null!;
     private Polygon2D _ground = null!;
     private WorldMap? _map;
+    private Image _noise = null!;
     private GridPosition? _hovered;
     private Colony? _trailsOf;
     private int _trailVersion;
@@ -109,13 +113,14 @@ public partial class WorldView : Node2D
 
         (_trailsOf, _trailVersion) = (colony, colony.TrailVersion);
         ((ShaderMaterial)_ground.Material).SetShaderParameter("trails", PaintTrails(colony));
+        GetNode<GroundDetails>("Details").Clear(colony.IsPaved);
     }
 
-    /// <summary>Faixa macia que liga cada célula de trilha às vizinhas.</summary>
+    /// <summary>Faixa macia que liga cada célula de trilha às vizinhas; no verde, só a parte calçada.</summary>
     private static ImageTexture PaintTrails(Colony colony)
     {
         var (width, height) = (colony.Map.Width * TrailDetail, colony.Map.Height * TrailDetail);
-        var image = Image.CreateEmpty(width, height, false, Image.Format.R8);
+        var image = Image.CreateEmpty(width, height, false, Image.Format.Rg8);
         foreach (var cell in colony.Trails)
         {
             var links = new List<Vector2> { Vector2.Zero };
@@ -137,14 +142,14 @@ public partial class WorldView : Node2D
             {
                 for (var step = 0; step <= TrailDetail / 2; step++)
                 {
-                    Stamp(new Vector2(cell.X + 0.5f, cell.Y + 0.5f) + (link * step / TrailDetail));
+                    Stamp(new Vector2(cell.X + 0.5f, cell.Y + 0.5f) + (link * step / TrailDetail), colony.IsPaved(cell));
                 }
             }
         }
 
         return ImageTexture.CreateFromImage(image);
 
-        void Stamp(Vector2 cell)
+        void Stamp(Vector2 cell, bool isPaved)
         {
             var center = cell * TrailDetail;
             var reach = Mathf.CeilToInt(TrailRadius * TrailDetail) + 1;
@@ -154,9 +159,10 @@ public partial class WorldView : Node2D
                 {
                     var distance = new Vector2(x + 0.5f, y + 0.5f).DistanceTo(center) / TrailDetail;
                     var value = 1f - Mathf.Clamp(distance / TrailRadius, 0f, 1f);
-                    if (x >= 0 && y >= 0 && x < width && y < height && value > image.GetPixel(x, y).R)
+                    if (x >= 0 && y >= 0 && x < width && y < height)
                     {
-                        image.SetPixel(x, y, new Color(value, 0, 0));
+                        var known = image.GetPixel(x, y);
+                        image.SetPixel(x, y, new Color(Mathf.Max(known.R, value), isPaved ? Mathf.Max(known.G, value) : known.G, 0));
                     }
                 }
             }
@@ -164,6 +170,37 @@ public partial class WorldView : Node2D
     }
 
     public void SetCursorColor(Color color) => _cursor.DefaultColor = color;
+
+    /// <summary>
+    /// Quanta terra há no ponto, de 0 (água) a 1, com a mesma beira irregular que ground.gdshader desenha.
+    /// A margem fica em 0,5.
+    /// </summary>
+    public float LandAt(Vector2 world)
+    {
+        var from = world - _terrain.MapToLocal(Vector2I.Zero);
+        var cell = new Vector2((from.X / 64f) + (from.Y / 32f), (from.Y / 32f) - (from.X / 64f));
+        var bend = new Vector2(NoiseAt(cell * 0.045f), NoiseAt((cell * 0.045f) + (Vector2.One * 0.37f))) - (Vector2.One * 0.5f);
+        var ripple = new Vector2(NoiseAt((cell * 0.16f) + (Vector2.One * 0.11f)), NoiseAt((cell * 0.16f) + (Vector2.One * 0.63f))) - (Vector2.One * 0.5f);
+        return Smooth(cell + (bend * 0.9f) + (ripple * 0.35f), IsLand);
+
+        float IsLand(int x, int y) => _map!.GetTerrain(
+            new GridPosition(Math.Clamp(x, 0, _map.Width - 1), Math.Clamp(y, 0, _map.Height - 1))) == TerrainType.Water ? 0f : 1f;
+    }
+
+    /// <summary>Lê o ruído como a placa de vídeo: repetido e suave entre os pontos.</summary>
+    private float NoiseAt(Vector2 at)
+    {
+        var size = _noise.GetSize();
+        return Smooth((at * size) - (Vector2.One * 0.5f), (x, y) => _noise.GetPixel(Mathf.PosMod(x, size.X), Mathf.PosMod(y, size.Y)).R);
+    }
+
+    private static float Smooth(Vector2 at, Func<int, int, float> read)
+    {
+        var corner = at.Floor();
+        var part = at - corner;
+        var (x, y) = ((int)corner.X, (int)corner.Y);
+        return Mathf.Lerp(Mathf.Lerp(read(x, y), read(x + 1, y), part.X), Mathf.Lerp(read(x, y + 1), read(x + 1, y + 1), part.X), part.Y);
+    }
 
     private void PaintGround(WorldMap map)
     {
@@ -183,7 +220,9 @@ public partial class WorldView : Node2D
         var noise = new FastNoiseLite { Seed = 7, Frequency = 0.02f, FractalOctaves = 4 };
         var material = (ShaderMaterial)_ground.Material;
         material.SetShaderParameter("cover", ImageTexture.CreateFromImage(cover));
-        material.SetShaderParameter("noise", ImageTexture.CreateFromImage(noise.GetSeamlessImage(256, 256)));
+        material.SetShaderParameter("shore", PaintShore(map));
+        _noise = noise.GetSeamlessImage(256, 256);
+        material.SetShaderParameter("noise", ImageTexture.CreateFromImage(_noise));
         material.SetShaderParameter("map_size", new Vector2(map.Width, map.Height));
         material.SetShaderParameter("origin", _terrain.MapToLocal(Vector2I.Zero));
 
@@ -193,6 +232,47 @@ public partial class WorldView : Node2D
             area.Position, new Vector2(area.End.X, area.Position.Y),
             area.End, new Vector2(area.Position.X, area.End.Y),
         ];
+    }
+
+    /// <summary>
+    /// Média de terra em dois anéis em volta de cada ponto, para o mar clarear perto da praia. Feita uma vez aqui,
+    /// poupa 16 leituras por ponto da tela a cada quadro.
+    /// </summary>
+    private static ImageTexture PaintShore(WorldMap map)
+    {
+        var image = Image.CreateEmpty(map.Width * ShoreDetail, map.Height * ShoreDetail, false, Image.Format.R8);
+        for (var y = 0; y < image.GetHeight(); y++)
+        {
+            for (var x = 0; x < image.GetWidth(); x++)
+            {
+                var cell = (new Vector2(x + 0.5f, y + 0.5f) / ShoreDetail) - new Vector2(0.5f, 0.5f);
+                var land = 0f;
+                for (var i = 0; i < 8; i++)
+                {
+                    var around = Vector2.Right.Rotated(i * Mathf.Pi / 4f);
+                    land += LandAt(cell + (around * 1.3f)) + LandAt(cell + (around * 2.8f));
+                }
+
+                image.SetPixel(x, y, new Color(land / 16f, 0, 0));
+            }
+        }
+
+        return ImageTexture.CreateFromImage(image);
+
+        // Suave entre os centros das células, como a placa de vídeo lê a textura do terreno.
+        float LandAt(Vector2 cell)
+        {
+            var corner = cell.Floor();
+            var part = cell - corner;
+            var (x, y) = ((int)corner.X, (int)corner.Y);
+            return Mathf.Lerp(
+                Mathf.Lerp(IsLand(x, y), IsLand(x + 1, y), part.X),
+                Mathf.Lerp(IsLand(x, y + 1), IsLand(x + 1, y + 1), part.X),
+                part.Y);
+        }
+
+        float IsLand(int x, int y) => map.GetTerrain(
+            new GridPosition(Math.Clamp(x, 0, map.Width - 1), Math.Clamp(y, 0, map.Height - 1))) == TerrainType.Water ? 0f : 1f;
     }
 
     private GridPosition? CellAt(Vector2 local)

@@ -18,12 +18,16 @@ public sealed partial class Colony
         Departed = [.. _departed.Select(Save)],
         Boat = Boat,
         NextBoatDay = _nextBoatDay,
-        Ground = [.. _ground.Values],
+        Ground = [.. _ground.Values.OrderBy(g => g.Position.Y).ThenBy(g => g.Position.X)],
         IsFirstTrailKnown = _isFirstTrailKnown,
-        Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress))],
+        IsLivestockKnown = IsLivestockKnown,
+        FoodDays = new Dictionary<FoodSource, int>(_foodDays),
+        Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress, n.IsPlanted))],
         Buildings =
         [
-            .. _buildings.Select(b => new BuildingSnapshot(b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete, b.OwnerId)),
+            .. _buildings.Select(b => new BuildingSnapshot(
+                b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete, b.OwnerId, b.Condition, b.TendedDay, b.Eggs,
+                b.CaredDay, b.Comfort, b.ComfortWork)),
         ],
         Tools = [.. _tools.Select(t => new ToolSnapshot(t.Id, t.Kind, t.UsesLeft, t.HolderId))],
         CraftJobs = [.. _craftJobs.Select(j => new CraftJobSnapshot(j.Id, j.Kind, j.WorkDone))],
@@ -31,9 +35,10 @@ public sealed partial class Colony
         Animals =
         [
             .. _animals.Select(a => new AnimalSnapshot(
-                a.Id, a.Kind, a.Home, a.Position, a.StepTarget, a.StepElapsed, a.FleeTarget, a.IsLeaving)),
+                a.Id, a.Kind, a.Home, a.Position, a.StepTarget, a.StepElapsed, a.FleeTarget, a.IsLeaving, a.PenId, a.LeaderId, a.BornDay)),
         ],
         NextAnimalId = _nextAnimalId,
+        HeadStart = _headStart,
         FireFuel = FireFuel,
         PendingDilemma = PendingDilemma,
         Decisions = [.. _decisions],
@@ -41,6 +46,10 @@ public sealed partial class Colony
         IsMoodKnown = IsMoodKnown,
         Bonds = [.. _bonds],
         Priorities = new Dictionary<Goal, PriorityLevel>(_priorities),
+        Chronicle = [.. _chronicle],
+        Promises = [.. _promises],
+        Followed = [.. _followed],
+        ThiefId = _thiefId,
         Events = [.. _events],
     };
 
@@ -59,7 +68,13 @@ public sealed partial class Colony
             Boat = snapshot.Boat,
             _nextBoatDay = snapshot.NextBoatDay,
             _isFirstTrailKnown = snapshot.IsFirstTrailKnown,
+            IsLivestockKnown = snapshot.IsLivestockKnown,
         };
+        foreach (var (food, day) in snapshot.FoodDays)
+        {
+            colony._foodDays[food] = day;
+        }
+
         foreach (var (resource, amount) in snapshot.Stock)
         {
             colony._stock[resource] = amount;
@@ -79,9 +94,19 @@ public sealed partial class Colony
         }
 
         colony._nodes.AddRange(snapshot.Nodes.Select(
-            n => new ResourceNode(n.Id, n.Kind, n.Position, n.Amount) { RegrowProgress = n.RegrowProgress }));
+            n => new ResourceNode(n.Id, n.Kind, n.Position, n.Amount) { RegrowProgress = n.RegrowProgress, IsPlanted = n.IsPlanted }));
         colony._buildings.AddRange(snapshot.Buildings.Select(
-            b => new Building(b.Id, b.Kind, b.Position, b.OwnerId) { WorkDone = b.WorkDone, IsComplete = b.IsComplete }));
+            b => new Building(b.Id, b.Kind, b.Position, b.OwnerId)
+            {
+                WorkDone = b.WorkDone,
+                IsComplete = b.IsComplete,
+                Condition = b.Condition,
+                TendedDay = b.TendedDay,
+                Eggs = b.Eggs,
+                CaredDay = b.CaredDay,
+                Comfort = b.Comfort,
+                ComfortWork = b.ComfortWork,
+            }));
         colony._bonds.AddRange(snapshot.Bonds);
         colony._events.AddRange(snapshot.Events);
         colony._nextToolId = snapshot.NextToolId;
@@ -91,6 +116,19 @@ public sealed partial class Colony
         colony._scenario = scenario;
         colony.PendingDilemma = snapshot.PendingDilemma;
         colony._decisions.AddRange(snapshot.Decisions);
+        colony._promises.AddRange(snapshot.Promises);
+        colony._followed.UnionWith(snapshot.Followed);
+        colony._headStart = snapshot.HeadStart;
+        colony._thiefId = snapshot.ThiefId;
+        if (snapshot.Chronicle is null)
+        {
+            colony.RebuildChronicle();
+        }
+        else
+        {
+            colony._chronicle.AddRange(snapshot.Chronicle);
+        }
+
         colony.FireFuel = snapshot.FireFuel;
         colony._nextAnimalId = snapshot.NextAnimalId;
         colony._animals.AddRange((snapshot.Animals ?? []).Select(a => new Animal(a.Id, a.Kind, a.Home, a.Position)
@@ -99,6 +137,9 @@ public sealed partial class Colony
             StepElapsed = a.StepElapsed,
             FleeTarget = a.FleeTarget,
             IsLeaving = a.IsLeaving,
+            PenId = a.PenId,
+            LeaderId = a.LeaderId,
+            BornDay = a.BornDay,
         }));
         if (scenario is not null)
         {
@@ -145,6 +186,9 @@ public sealed partial class Colony
         WantsToLeave = p.WantsToLeave,
         UnhappyMinutes = p.UnhappyMinutes,
         DepartedAt = p.DepartedAt,
+        Trust = p.Trust,
+        PunishedAt = p.PunishedAt,
+        StrolledDay = p.StrolledDay,
         Assignment = p.Assignment,
         Choice = p.Choice,
         Aptitudes = p.Aptitudes,
@@ -152,6 +196,8 @@ public sealed partial class Colony
         Order = p.Order,
         Cargo = p.Cargo,
         GatherProgress = p.GatherProgress,
+        Refreshing = p.Refreshing,
+        StoringMinutes = p.StoringMinutes,
         Path = [.. p.Path],
         PathTarget = p.PathTarget,
     };
@@ -176,6 +222,9 @@ public sealed partial class Colony
             WantsToLeave = saved.WantsToLeave,
             UnhappyMinutes = saved.UnhappyMinutes,
             DepartedAt = saved.DepartedAt,
+            Trust = saved.Trust,
+            PunishedAt = saved.PunishedAt,
+            StrolledDay = saved.StrolledDay,
             Assignment = saved.Assignment,
             Choice = saved.Choice,
             Aptitudes = saved.Aptitudes ?? AptitudesOf(scenario, saved.Name),
@@ -183,6 +232,8 @@ public sealed partial class Colony
             Order = saved.Order,
             Cargo = saved.Cargo,
             GatherProgress = saved.GatherProgress,
+            Refreshing = saved.Refreshing,
+            StoringMinutes = saved.StoringMinutes,
             Path = [.. saved.Path],
             PathTarget = saved.PathTarget,
         };
