@@ -3,8 +3,8 @@
 ## Regra
 Roadmap orientado a marcos verificáveis. Estimar datas apenas quando equipe, disponibilidade e experiência forem conhecidas.
 
-## Regra dos desafios e passagem entre marcos
-Em todos os marcos, cada novo sistema entra aos poucos na partida, com aviso ao jogador. Os sistemas são desenvolvidos de forma independente, mas precisam afetar uns aos outros por causas reais, conforme `docs/ECOSYSTEM_PRINCIPLES.md`. Cada marco também recebe uma tela de transição narrativa própria quando for alcançado pela primeira vez em cada partida, baseada em fatos reais daquele assentamento, pulável e disponível para revisão. A apresentação segue `docs/MILESTONE_TRANSITION_SCREENS.md`; não altera os critérios de conclusão nem antecipa funcionalidades.
+## Regra dos desafios
+Em todos os marcos, cada novo sistema entra aos poucos na partida, com aviso ao jogador. Os sistemas são desenvolvidos de forma independente, mas precisam afetar uns aos outros por causas reais, conforme `docs/ECOSYSTEM_PRINCIPLES.md`.
 
 ## Marco 0 — Pré-produção técnica
 Confirmar plataforma e Godot .NET; criar repositório/estrutura; convenções e testes; cena vazia e build; protótipo de grid/isométrico e câmera.
@@ -42,7 +42,7 @@ Fora deste marco: herança de bens, genealogia profunda e dinastias completas.
 Em paralelo aos marcos, a partir de 2026-12-25, por escolha do Ronan. Etapas: (1) a ilha atual inteira em 3D, ligada em Opções, com o 2D como padrão; (2) o Ronan confere no PC dele a aparência e os quadros por segundo; (3) o que falta para igualar o 2D, em ARCHITECTURE.md, com as pessoas refeitas (pronto em 2026-12-25); (4) com paridade suficiente, o 3D vira o padrão e o 2D sai. Até lá, o 2D segue jogável e toda novidade, visual ou de função, aparece nos dois.
 
 ## Evolução visual
-Também em paralelo, em uma só frente e em entregas pequenas: interface, natureza da ilha, assentamento, pessoas e movimentos, câmera e luz. Correções do que o Ronan aponta jogando vêm antes. Detalhes em `docs/UI_UX.md`, seções 17 e 18.
+Também em paralelo, em uma só frente e em entregas pequenas: interface, natureza da ilha, assentamento, pessoas e movimentos, câmera e luz. Correções do que o Ronan aponta jogando vêm antes. Detalhes em `docs/UI_UX.md`, seções 17 e 18. Cada etapa alcançada ganha uma tela de passagem, uma vez por partida e só com fatos dela (`docs/MILESTONE_TRANSITION_SCREENS.md`).
 
 ## Marco 3 — Sociedade e economia
 Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias. O entretenimento também pode virar atividade comercial. O fundador e sua família também podem abrir negócios. Relatórios mostram produção, consumo, perdas e gargalos de cada recurso, com estoque reservado para obras importantes. O comércio segue oferta, demanda, encomendas e contratos, sem depender da sorte.
@@ -50,7 +50,7 @@ Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados;
 O dinheiro surge aqui, em moedas. As empresas são semiautônomas: contratam, produzem e ajustam preços dentro de limites, e podem prosperar ou falir. Depois que esse ciclo funcionar, entram a primeira versão do jornal e o primeiro banco, com depósitos e crédito simples para empresas.
 **Pronto quando:** trabalho, produção e consumo formam ciclo coerente.
 
-**Em andamento.** A versão 0.18 traz os ofícios, a 0.19, as contas do estoque e o material guardado para obras, a 0.20, as moedas e a banca em que as casas trocam, e a 0.21, os primeiros negócios, com oficina, contratação e pagamento. A 0.22 volta ao começo da partida, a pedido do Ronan, com a primeira missão, e a 0.23 a continua até o dia 7, com uma escolha, as histórias dos companheiros e objetivos por dia. As etapas propostas estão em `docs/ECONOMY.md`.
+**Em andamento.** A versão 0.18 traz os ofícios, a 0.19, as contas do estoque e o material guardado para obras, a 0.20, as moedas e a banca em que as casas trocam, e a 0.21, os primeiros negócios, com oficina, contratação e pagamento. A 0.22 volta ao começo da partida, a pedido do Ronan, com a primeira missão, e a 0.23 a continua até o dia 7, com uma escolha, as histórias dos companheiros e objetivos por dia. A 0.24 traz a temperatura em °C e a neve que se acumula e derrete aos poucos. As etapas propostas estão em `docs/ECONOMY.md`.
 
 ## Marco 4 — Infraestrutura e tecnologia
 Problemas de água/saneamento; pesquisa; formação profissional e atração de especialistas; construção/manutenção; efeitos sobre saúde e produtividade. Doenças precisam de diagnóstico e pesquisa de vacinas e curas, e afetam a produção. As plantas medicinais entram aqui, com o saber vindo da experiência e do estudo, conforme `docs/BOTANY_AND_MEDICINAL_KNOWLEDGE.md`.

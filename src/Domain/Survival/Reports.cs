@@ -199,6 +199,9 @@ public enum EventKind
 
     /// <summary>A abertura terminou; daí em diante o jogador escolhe os próprios objetivos.</summary>
     FirstWeekOver,
+
+    /// <summary>Começou a nevar.</summary>
+    SnowStarted,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
