@@ -118,8 +118,10 @@ public partial class PersonRow : VBoxContainer
         _talent.Visible = colony.IsSettlement && person.IsAlive && colony.StageOf(person) != LifeStage.Child;
         if (_talent.Visible)
         {
-            _talent.Text = colony.TalentOf(person) is { } talent ? Texts.Talent(talent) : "";
-            _talent.TooltipText = Texts.Skills(colony, person);
+            // O ofício diz mais sobre a pessoa do que o talento, que continua na dica.
+            _talent.Text = person.Trade is { } trade ? $"vive {Texts.TradeOf(trade.Goal)}"
+                : colony.TalentOf(person) is { } talent ? Texts.Talent(talent) : "";
+            _talent.TooltipText = $"{Texts.TradeNote(colony, person)}\n{Texts.Skills(colony, person)}".Trim();
         }
 
         _task.Visible = !person.IsFounder && !person.IsVisitor && !colony.IsSettlement;

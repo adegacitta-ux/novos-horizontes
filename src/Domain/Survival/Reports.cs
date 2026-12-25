@@ -133,6 +133,18 @@ public enum EventKind
 
     /// <summary>Alguém assumiu o comando no lugar de <c>OtherId</c>.</summary>
     LeaderChanged,
+
+    /// <summary>Uma casa passou a se dedicar a uma meta; <c>OtherId</c> é o par que foi junto.</summary>
+    TradeStarted,
+
+    /// <summary>Alguém jovem seguiu o ofício de <c>OtherId</c>.</summary>
+    TradeLearned,
+
+    /// <summary>Alguém subiu de nível no ofício; a quantidade é o nível.</summary>
+    TradeImproved,
+
+    /// <summary>O ofício ficou sem serviço, e a pessoa voltou a fazer de tudo.</summary>
+    TradeLeft,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -155,7 +167,8 @@ public sealed record GameEvent(
     PromiseKind? Promise = null,
     MilestoneKind? Milestone = null,
     SkillKind? Skill = null,
-    SuccessionKind? Succession = null);
+    SuccessionKind? Succession = null,
+    Goal? Goal = null);
 
 public enum AlertKind
 {

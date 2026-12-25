@@ -63,6 +63,9 @@ public enum MoodCause
     /// <summary>Gostou de quem assumiu o comando.</summary>
     NewLeaderLiked,
     NewLeaderDoubted,
+
+    /// <summary>Tem um ofício que é seu.</summary>
+    OwnTrade,
 }
 
 /// <summary>Peso de uma causa no estresse: positivo piora, negativo alivia.</summary>

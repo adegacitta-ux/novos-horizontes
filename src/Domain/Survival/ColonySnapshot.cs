@@ -87,6 +87,11 @@ public sealed record ColonySnapshot
 
     public int HeirNamedDay { get; init; }
 
+    /// <summary>Horas de falta acumuladas em cada meta, que levam uma casa a um ofício.</summary>
+    public IReadOnlyDictionary<Goal, int> TradeNeed { get; init; } = new Dictionary<Goal, int>();
+
+    public int LastTradeDay { get; init; }
+
     public required IReadOnlyList<GameEvent> Events { get; init; }
 }
 
@@ -160,6 +165,12 @@ public sealed record PersonSnapshot
     public IReadOnlyDictionary<SkillKind, int>? Aptitudes { get; init; }
 
     public IReadOnlyDictionary<SkillKind, int> Practice { get; init; } = new Dictionary<SkillKind, int>();
+
+    public Trade? Trade { get; init; }
+
+    public IReadOnlyDictionary<Goal, int> GoalMinutes { get; init; } = new Dictionary<Goal, int>();
+
+    public int TradeMinutesToday { get; init; }
 
     public Order? Order { get; init; }
 

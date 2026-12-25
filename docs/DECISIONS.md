@@ -6,6 +6,8 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-25 | O Marco 3 começa por ofícios, sem dinheiro: a partir do dia 28, uma casa se dedica por conta própria ao que mais falta. As etapas seguintes estão propostas em `docs/ECONOMY.md` | Escolha do Claude, para não parar à espera; o Ronan pode mudar. Segue a direção dele: as famílias atendem à falta de algo, e daí nascem os negócios |
+| 2026-12-25 | O jogador não escolhe o ofício de ninguém; a prioridade alta faz a falta contar em dobro. Quem lidera não tem ofício | Cidadãos livres, com incentivo em vez de ordem. Números em `data/rules/survival.json`, escolha do Claude |
 | 2026-12-25 | O início fica mais rápido e o ritmo desacelera depois: ferramentas na tarde do dia 1, barraca no dia 2, frio e bancada (com a pesca) no dia 3, caça e primeira chuva no dia 4, lobos no dia 6. Do dia 10 em diante as datas não mudam, e o outono fica livre para preparar o inverno | Pedido do Ronan: no começo passavam vários dias, e a estação, antes da primeira ferramenta. As datas são escolha do Claude e substituem as anteriores (ferramentas no dia 6, bancada no 7, caça no 8, lobos no 9) |
 | 2026-12-25 | O tempo livre vira ocupação visível a partir do dia 14: barraca, lições, bichos, mudas e passeios; o calçamento das trilhas chega no dia 26. Nada disso gasta madeira ou pedra que faça falta | O grupo equipado passava mais da metade do tempo parado. Escolha do Claude: ocupar as pessoas em vez de cortar recursos |
 | 2026-12-25 | As rochas voltam a dar pedra em três dias | A pedra da ilha era finita e acabaria com o calçamento e as ferramentas |

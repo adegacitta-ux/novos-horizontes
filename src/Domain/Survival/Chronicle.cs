@@ -38,6 +38,11 @@ public enum ChronicleKind
 
     /// <summary>Alguém assumiu o comando no lugar de <c>OtherId</c>.</summary>
     LeaderChanged,
+
+    /// <summary>Uma casa passou a viver de um ofício.</summary>
+    TradeStarted,
+    TradeLearned,
+    TradeMastered,
 }
 
 /// <summary>
@@ -56,7 +61,8 @@ public sealed record ChronicleEntry(
     DilemmaChoice? Choice = null,
     PromiseKind? Promise = null,
     MilestoneKind? Milestone = null,
-    SuccessionKind? Succession = null)
+    SuccessionKind? Succession = null,
+    Goal? Goal = null)
 {
     public bool Involves(int personId) => PersonId == personId || OtherId == personId;
 }
