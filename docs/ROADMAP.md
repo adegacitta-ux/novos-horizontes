@@ -34,12 +34,15 @@ Versão simples, antecipada do Marco 6: o fundador forma família, envelhece e m
 
 **Entregue na versão 0.17,** à espera da opinião do Ronan. Regras, números e medidas em `docs/SUCCESSION.md`.
 
-**Falta corrigir:** a idade passa a avançar um ano por ano do calendário, e não por estação, sem mudar a idade de ninguém nas partidas salvas. Detalhes em `docs/LIFE_CYCLE_AND_FAMILIES.md`.
+**Corrigido depois:** a idade avança um ano por ano do calendário, e não por estação, sem mudar a idade de ninguém nas partidas salvas. Detalhes em `docs/LIFE_CYCLE_AND_FAMILIES.md`.
 
 Fora deste marco: herança de bens, genealogia profunda e dinastias completas.
 
 ## Passagem para 3D
 Em paralelo aos marcos, a partir de 2026-12-25, por escolha do Ronan. Etapas: (1) a ilha atual inteira em 3D, ligada em Opções, com o 2D como padrão; (2) o Ronan confere no PC dele a aparência e os quadros por segundo; (3) o que falta para igualar o 2D, em ARCHITECTURE.md, com as pessoas refeitas (pronto em 2026-12-25); (4) com paridade suficiente, o 3D vira o padrão e o 2D sai. Até lá, o 2D segue jogável e toda novidade, visual ou de função, aparece nos dois.
+
+## Evolução visual
+Também em paralelo, em uma só frente e em entregas pequenas: interface, natureza da ilha, assentamento, pessoas e movimentos, câmera e luz. Correções do que o Ronan aponta jogando vêm antes. Detalhes em `docs/UI_UX.md`, seções 17 e 18.
 
 ## Marco 3 — Sociedade e economia
 Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias. O entretenimento também pode virar atividade comercial. O fundador e sua família também podem abrir negócios. Relatórios mostram produção, consumo, perdas e gargalos de cada recurso, com estoque reservado para obras importantes. O comércio segue oferta, demanda, encomendas e contratos, sem depender da sorte.
@@ -71,6 +74,9 @@ A cidade se expande para ilhas vizinhas e depois para o continente, conforme o G
 
 ## Governo e expansão, entre os marcos
 Instituições, orçamento e os primeiros regimes entram no Marco 5; sucessão conforme o regime, no Marco 6; outras sociedades, diplomacia, rotas e exército, no Marco 7. Federações, impérios e vários continentes vêm depois, sem data. Detalhes em `docs/POLITICAL_SYSTEM.md`, `docs/SUCCESSION_AND_LEGACY.md` e `docs/TERRITORIAL_GOVERNANCE.md`.
+
+## Natureza da ilha, entre os marcos
+Entra em passos pequenos, um por vez, sem abrir várias frentes. Feno, pasto e as primeiras lavouras começam no Marco 3 (`docs/GRASSLAND_AND_AGRICULTURE.md`). Fontes de água que variam podem vir antes da saúde; água segura, tratamento e saneamento acompanham o Marco 4 (`docs/FRESHWATER.md`). A mata que nasce em outros pontos e a vida própria dos bichos estão em `docs/ISLAND_ECOSYSTEM.md`, seções 3.6 e 12. A areia como material espera a construção e a técnica que a usem (`docs/SAND_AND_COASTAL_SEDIMENTS.md`).
 
 ## Marco 8 — Alpha e produto
 Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilidade, saves robustos e preparação para distribuição. Mapas e cenários variados, e três configurações de partida: Construtor, com menos pressão; Administrador, com mais economia; e Sobrevivente, com mais escassez. Modificações da comunidade ficam para depois.

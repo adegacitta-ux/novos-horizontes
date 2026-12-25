@@ -432,12 +432,11 @@ public static partial class Texts
     public static string Date(GameRules rules, int day) =>
         $"Ano {rules.YearOf(day)}, {Name(rules.SeasonOf(day)).ToLowerInvariant()}, dia {day}";
 
-    /// <summary>Como o ano passa e por que as pessoas envelhecem mais depressa do que ele.</summary>
+    /// <summary>Como o ano passa e quando vêm os aniversários.</summary>
     public static string CalendarHint(GameRules rules)
     {
-        var birthdays = rules.DaysPerYear / rules.Succession.DaysPerYearOfLife;
         return $"O ano tem {rules.DaysPerYear} dias, {rules.DaysPerSeason} em cada estação. O dia conta desde a chegada." +
-            (birthdays > 1 ? $"\nCada pessoa faz {birthdays} aniversários por ano, um a cada {rules.Succession.DaysPerYearOfLife} dias,\npara você ver a família crescer." : "");
+            "\nCada pessoa faz aniversário uma vez por ano, no seu próprio dia.";
     }
 
     /// <summary>O que a pessoa está fazendo agora.</summary>

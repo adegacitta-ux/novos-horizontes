@@ -120,6 +120,8 @@ Hoje o clique em algumas construções prontas também dá ordens ao fundador, c
 - O clique acerta a pessoa que se vê, mesmo andando ou perto de uma construção. Com ferramenta ativa, ele continua sendo da ferramenta.
 - O painel acompanha a simulação enquanto está aberto e segue a mesma pessoa até ser fechado ou trocado.
 - O que o jogo não sabe fica de fora; nada é inventado.
+- A vida da pessoa aparece como passado, presente e futuro, com uma história ou um desejo em destaque por vez e o resto para quem quiser abrir. O futuro é mostrado como possibilidade.
+- O desejo mostra condição, andamento e efeito. Efeito só aparece como ativo depois de aplicado. Lembrança, fato e opinião se distinguem. Conteúdo em `docs/EMERGENT_BEHAVIOR.md`, seção 10.10.
 - Testes: abrir pelo mapa e pela lista, trocar de pessoa, fechar, e clicar em botões do painel sem dar ordem no mundo.
 
 Quando os sistemas correspondentes existirem, apresentar:
@@ -366,3 +368,44 @@ O mundo é o foco. Informação disponível não precisa ficar sempre aberta. Va
 - Toda informação de hoje continua ao alcance com as colunas recolhidas.
 - Recolher, abrir e fechar não muda a simulação nem a velocidade.
 - Testes cobrem recolher, trocar de painel, decisão por cima de painel e tela pequena, no 2D e no 3D.
+
+## 17. Aparência da interface
+Aprovado pelo Ronan em 2026-12-25, ao comparar o menu com a primeira tela da partida. Menu, topo da tela, painéis, explicações e decisões têm a mesma cara, no 2D e no 3D.
+
+### 17.1 Direção
+- Madeira escura, carvão, tons naturais, dourado envelhecido e luz quente. O dourado é detalhe, não fundo.
+- Painéis um pouco transparentes, com contraste que mantém a leitura e deixa ver o mundo.
+- Títulos em letra com serifa; textos de uso em letra simples, legível em tamanho pequeno.
+- Ícones reconhecíveis, que não dependem só da cor.
+- Bordas e texturas discretas, sem enfeite demais nem cara de jogo de celular.
+- Normal, mouse em cima, foco, apertado, desligado e alerta são sempre visíveis e iguais em toda parte.
+
+O menu principal em preparo já segue essa direção. Quando entrar, as cores, a letra e as molduras dele devem ser reaproveitadas, sem um segundo estilo.
+
+### 17.2 Ordem
+Uma parte por entrega, em uma única frente visual:
+1. Topo da tela: data, hora, clima, recursos, velocidade e menu.
+2. Moradores: menos ruído, sem esconder necessidade, ofício e motivo de estar parado.
+3. Explicações: janelas menores, texto curto, uma ação principal, sem cobrir o que está sendo explicado.
+4. Painéis dos lados, com as regras da seção 16.
+5. Decisões e confirmações, bem diferentes de avisos.
+6. Últimos ajustes para o menu e a partida combinarem.
+
+### 17.3 Pronto quando
+- Menu e partida parecem do mesmo jogo, e o mapa continua sendo o foco.
+- Ações, atalhos e regras de pausa continuam iguais.
+- Nada fica cortado ou sobreposto nos tamanhos de tela e de texto suportados. O contraste é bom, e o foco do teclado aparece onde o teclado é usado.
+- Animações são curtas e não atrapalham. Efeitos do menu, como água e folhas, são leves e opcionais.
+- Cada entrega tem imagem de antes e depois e testa só as telas alteradas.
+
+## 18. O mundo mostra a sua história
+Aprovado pelo Ronan em 2026-12-25, ao ver imagens da 0.23. Quem olha a ilha deve perceber o que a comunidade já viveu.
+
+- **Só o que aconteceu.** Mata cortada, obra, caminho usado, área de trabalho e material guardado aparecem porque a simulação os registrou. Hoje já aparecem as trilhas, as obras por etapas, as árvores cortadas e a placa de ofício.
+- **Natureza sem padrão.** Árvores, arbustos, pedras, capim e praia em distribuição irregular e coerente com o lugar, sem blocos repetidos nem bordas retas.
+- **Assentamento usado.** Parece construído e vivido por aquelas pessoas, e não um conjunto de enfeites.
+- **O tempo se acumula.** A mudança vem de fatos somados, e não só de trocar uma textura.
+
+**Ordem:** (1) interface, seção 17; (2) natureza da ilha; (3) sinais de uso no assentamento; (4) pessoas e movimentos; (5) câmera e luz. Uma melhoria pequena por vez. Correções da versão atual vêm antes de qualquer expansão grande.
+
+**Pronto quando** o jogador nota a evolução do assentamento, tudo continua legível em qualquer zoom e a mudança não piora controles nem desempenho, no 2D e no 3D.

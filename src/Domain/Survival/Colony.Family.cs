@@ -27,21 +27,21 @@ public sealed partial class Colony
     public bool IsFamilyKnown => IsMoodKnown && Time.TotalMinutes >= DawnOf(Rules.Succession.StartDay);
 
     public int AgeOf(Person person) => Life.AgeOn(
-        person.DiedAt is { } diedAt ? new GameTime(diedAt).Day : Time.Day, person.BirthDay);
+        person.DiedAt is { } diedAt ? new GameTime(diedAt).Day : Time.Day, person.AgeFromDay);
 
     public LifeStage StageOf(Person person) => Life.StageOf(AgeOf(person));
 
     /// <summary>Se a pessoa está nos últimos dias de vida, pela idade.</summary>
-    public bool IsFarewell(Person person) => person.IsAlive && Life.IsFarewell(person.Id, person.BirthDay, Time.Day);
+    public bool IsFarewell(Person person) => person.IsAlive && Life.IsFarewell(person.Id, person.AgeFromDay, Time.Day);
 
     /// <summary>Dias até a morte por velhice; só faz sentido mostrar na despedida.</summary>
-    public int DaysLeftOf(Person person) => Life.NaturalDeathDay(person.Id, person.BirthDay) - Time.Day;
+    public int DaysLeftOf(Person person) => Life.NaturalDeathDay(person.Id, person.AgeFromDay) - Time.Day;
 
     public IReadOnlyList<Person> ParentsOf(Person person) => [.. person.ParentIds.Select(FindPerson).OfType<Person>()];
 
     /// <summary>Os filhos, do mais velho ao mais novo, inclusive os que morreram ou partiram.</summary>
     public IReadOnlyList<Person> ChildrenOf(Person person) =>
-        [.. Everyone.Where(p => p.ParentIds.Contains(person.Id)).OrderBy(p => p.BirthDay).ThenBy(p => p.Id)];
+        [.. Everyone.Where(p => p.ParentIds.Contains(person.Id)).OrderBy(p => p.AgeFromDay).ThenBy(p => p.Id)];
 
     /// <summary>Se quem lidera pode se casar com a pessoa e, se não, por quê.</summary>
     public CommandResult CanMarry(int personId)
@@ -165,7 +165,7 @@ public sealed partial class Colony
             {
                 Report(new GameEvent(EventKind.FarewellNear, Time.TotalMinutes, person.Id, Amount: daysLeft));
             }
-            else if (person.ParentIds.Count > 0 && (Time.Day - person.BirthDay) % Rules.Succession.DaysPerYearOfLife == 0
+            else if (person.ParentIds.Count > 0 && (Time.Day - person.AgeFromDay) % Rules.Succession.DaysPerYearOfLife == 0
                 && (AgeOf(person) == Rules.Succession.YouthFrom || AgeOf(person) == Rules.Succession.AdultFrom))
             {
                 Report(new GameEvent(EventKind.ChildGrew, Time.TotalMinutes, person.Id, Amount: AgeOf(person)));

@@ -83,7 +83,7 @@ public sealed class SaveFileTests : IDisposable
         colony.UseBuildingWithFounder(1);
         colony.RunUntil(() => colony.Buildings[0].IsComplete);
         var version1 = SaveFile.Serialize(colony.ToSnapshot())
-            .Replace("\"version\":2", "\"version\":1")
+            .Replace($"\"version\":{SaveFile.CurrentVersion}", "\"version\":1")
             .Replace(",\"ownerId\":1", "")
             .Replace("\"Tent\"", "\"Shelter\"");
         Assert.DoesNotContain("ownerId", version1);
