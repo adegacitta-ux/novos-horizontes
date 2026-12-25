@@ -114,6 +114,14 @@ O clique em árvore, pedra, água, arbusto, bicho ou obra em andamento não abre
 Hoje o clique em algumas construções prontas também dá ordens ao fundador, como consertar, fabricar na bancada, usar a banca e a oficina e tratar os bichos no cercado. Quando essas construções ganharem painel, a ação passa a ser um botão em destaque nele. Nenhuma delas pode se perder na troca.
 
 ### Habitante
+**Hoje**, o painel da pessoa só abre pela lista de moradores. O clique nela, no mapa, manda o fundador andar até ali. **Deve** abrir o painel de quem foi clicado, no 2D e no 3D, sem dar ordem ao fundador e sem pausar.
+
+- É o mesmo painel da lista, que já mostra idade, humor e causas, relações, família, aptidões e lembranças. Não se cria outro.
+- O clique acerta a pessoa que se vê, mesmo andando ou perto de uma construção. Com ferramenta ativa, ele continua sendo da ferramenta.
+- O painel acompanha a simulação enquanto está aberto e segue a mesma pessoa até ser fechado ou trocado.
+- O que o jogo não sabe fica de fora; nada é inventado.
+- Testes: abrir pelo mapa e pela lista, trocar de pessoa, fechar, e clicar em botões do painel sem dar ordem no mundo.
+
 Quando os sistemas correspondentes existirem, apresentar:
 - nome, idade e condição;
 - habilidades, profissão e atividade atual;
@@ -332,3 +340,29 @@ A lista de moradores destaca necessidade urgente, tarefa travada e acontecimento
 - Todo morador parado durante o dia mostra uma causa verdadeira, conferida por teste para cada caso da tabela.
 - O jogador sabe o que mudar para a pessoa voltar a trabalhar, ou entende que ela está descansando.
 - Tudo funciona no 2D e no 3D.
+
+## 16. Menos coisa aberta ao mesmo tempo
+O mundo é o foco. Informação disponível não precisa ficar sempre aberta. Vale igual no 2D e no 3D.
+
+**Hoje.** A lista de moradores, à esquerda, e a coluna com próximo passo, situação e acontecimentos, à direita, ficam abertas o tempo todo e não recolhem. Prioridades, estoque, crônica, ferramentas e o painel da pessoa abrem um por vez, à direita, e com texto grande passam por cima da coluna. Nas janelas de decisão, o fundo só escurece um pouco, e os painéis de trás continuam legíveis.
+
+### 16.1 Camadas
+1. **Sempre à vista, e compacto:** data, hora, clima, recursos essenciais, velocidade e menu.
+2. **Colunas dos lados, que recolhem:** moradores, próximo passo, situação e acontecimentos. Recolhido, o próximo passo ainda mostra a linha do objetivo, porque é ele que ensina o jogo. No começo da partida, ele vem aberto.
+3. **Um painel principal por vez:** categoria ou pessoa, construção e lugar escolhidos, pelas regras da seção 9.
+4. **Decisões e confirmações:** por cima de tudo, uma de cada vez. Os painéis de trás somem ou ficam ilegíveis e voltam como estavam.
+
+### 16.2 Regras
+- Abrir um painel não abre outro, a não ser que o botão diga que leva até lá.
+- Recolher ou fechar não cancela ordem, promessa ou decisão e não apaga nada.
+- Com uma decisão aberta, os novos avisos esperam a vez.
+- Só o urgente ganha destaque que permanece. O resto fica em acontecimentos, sem janela.
+- O painel não cobre o que está selecionado nem os controles principais. Em tela pequena ou com texto grande, vira gaveta ou aba, sem sobreposição.
+- O jogo pode lembrar o que cada jogador deixa recolhido. Um comando recolhe tudo, e outro volta ao arranjo padrão.
+- Ordem de atenção: decisão, alerta urgente, painel escolhido, informação de rotina.
+
+### 16.3 Pronto quando
+- Nenhum texto ou botão fica por cima de outro, no tamanho de texto maior e na menor tela suportada.
+- Toda informação de hoje continua ao alcance com as colunas recolhidas.
+- Recolher, abrir e fechar não muda a simulação nem a velocidade.
+- Testes cobrem recolher, trocar de painel, decisão por cima de painel e tela pequena, no 2D e no 3D.
