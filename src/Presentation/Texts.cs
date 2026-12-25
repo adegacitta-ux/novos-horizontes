@@ -668,8 +668,8 @@ public static partial class Texts
             $"{NameOf(colony, gameEvent.PersonId)} cansou e parou para descansar. O trabalho gasta o fôlego. " +
             "Uma pausa recupera um pouco, e uma noite de sono recupera tudo.",
         EventKind.CraftingLearned =>
-            "O grupo aprendeu a fazer ferramentas de madeira e pedra. O machado do barco está velho: junte pedra e " +
-            "abra o botão Ferramentas.",
+            "O grupo começou a fazer ferramentas de madeira e pedra. Com elas o trabalho rende o dobro e cansa menos: " +
+            "junte madeira e abra o botão Ferramentas.",
         EventKind.ToolCrafted => $"Ferramenta pronta: {Name(gameEvent.Tool!.Value).ToLowerInvariant()}. {Use(gameEvent.Tool.Value)}",
         EventKind.ToolBroke =>
             $"Quebrou na mão de {NameOf(colony, gameEvent.PersonId)}: {Name(gameEvent.Tool!.Value).ToLowerInvariant()}. " +
@@ -1040,6 +1040,12 @@ public static partial class Texts
         ObjectiveKind.GetStone => (
             $"Junte pedra para uma ferramenta: {objective.Progress} de {objective.Target}",
             "Clique em uma pedra na beira das rochas, ou escolha a tarefa Pedra para alguém."),
+        ObjectiveKind.WoodForBucket => (
+            $"Junte madeira para um balde: {objective.Progress} de {objective.Target}",
+            "Clique em uma árvore, ou escolha a tarefa Madeira para alguém."),
+        ObjectiveKind.CraftBucket => (
+            "Faça a primeira ferramenta: um balde",
+            "Abra o botão Ferramentas, embaixo, e escolha Balde. Com ele a água rende o dobro."),
         ObjectiveKind.CraftAxe => (
             "Faça um machado novo",
             "Abra o botão Ferramentas, embaixo, e escolha Machado. Com ele a madeira rende o dobro."),

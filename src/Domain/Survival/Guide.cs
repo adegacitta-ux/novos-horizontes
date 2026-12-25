@@ -16,6 +16,10 @@ public enum ObjectiveKind
     StoreFoodForWinter,
     GetStone,
     CraftAxe,
+
+    /// <summary>A primeira ferramenta feita na ilha: só precisa de madeira.</summary>
+    WoodForBucket,
+    CraftBucket,
     FinishCraft,
     WoodForWorkbench,
     StoneForWorkbench,
@@ -86,6 +90,11 @@ public static class Guide
             return new Objective(ObjectiveKind.GetFood);
         }
 
+        if (FirstTool(colony, tent) is { } first)
+        {
+            return first;
+        }
+
         if (colony.IsAvailable(BuildingKind.Tent) && tent is not { IsComplete: true })
         {
             return ForBuilding(
@@ -154,6 +163,23 @@ public static class Guide
         return food < colony.WinterFoodTarget ? new Objective(ObjectiveKind.StoreFoodForWinter, food, colony.WinterFoodTarget)
             : wood < colony.WinterWoodTarget ? new Objective(ObjectiveKind.StoreWoodForWinter, wood, colony.WinterWoodTarget)
             : null;
+    }
+
+    /// <summary>No primeiro dia, um balde ensina a juntar madeira e a fabricar. Depois da barraca, o conselho é outro.</summary>
+    private static Objective? FirstTool(Colony colony, Building? tent)
+    {
+        if (!colony.IsCraftingKnown || tent is not null || colony.Tools.Any(t => t.Kind is not (ToolKind.Axe or ToolKind.Knife)))
+        {
+            return null;
+        }
+
+        if (colony.CraftJobs.Count > 0)
+        {
+            return NextTool(colony);
+        }
+
+        var (wood, cost) = (colony.Stock[ResourceKind.Wood], colony.Rules.Tools[ToolKind.Bucket].WoodCost);
+        return new Objective(wood < cost ? ObjectiveKind.WoodForBucket : ObjectiveKind.CraftBucket, wood, cost);
     }
 
     /// <summary>Do machado novo à pescaria, passando pela bancada.</summary>

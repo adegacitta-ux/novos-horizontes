@@ -26,7 +26,7 @@ Também entram: avisos com antecedência, que dizem a causa e o que fazer; metas
 Com a sociedade formada, os animais deixam de atacar, mas a cidade precisa de formas de controlar as ameaças, ainda a definir.
 **Pronto quando:** assentamento produz recursos essenciais e cresce de forma controlável; os moradores escolhem tarefas simples sozinhos, e o jogador entende e orienta as prioridades sem corrigir pessoa por pessoa.
 
-**Entregue na versão 0.15,** à espera da opinião do Ronan. Uma ameaça já tem controle, as tochas contra os lobos. A versão 0.16 ocupa o tempo livre com afazeres que aparecem na tela: em partidas simuladas e bem cuidadas, o tempo sentado caiu de 55 a 60% para cerca de um terço do dia. Segue em aberto o desempenho em um Windows de verdade.
+**Entregue na versão 0.15,** à espera da opinião do Ronan. Uma ameaça já tem controle, as tochas contra os lobos. A versão 0.16 ocupa o tempo livre com afazeres que aparecem na tela: em partidas simuladas e bem cuidadas, o tempo sentado caiu de 55 a 60% para cerca de um terço do dia. A versão 0.16.1 acelera o começo: a primeira ferramenta sai no dia 1, e a bancada chega no dia 3. Segue em aberto o desempenho em um Windows de verdade.
 
 ## Marco 2B — Sucessão do fundador
 Versão simples, antecipada do Marco 6: o fundador forma família, envelhece e morre; o jogador passa a controlar um herdeiro, que continua a gestão da cidade. O herdeiro tem aptidões e relações próprias, e os moradores reagem à troca.

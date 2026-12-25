@@ -45,7 +45,7 @@ Contato com outros assentamentos, importação/exportação, contratos, rotas, a
 A cidade evolui por inteiro, não só nas construções: vestimentas, saúde e entretenimento também se modernizam com o tempo.
 
 ### Desafios graduais
-Os desafios entram aos poucos na partida, nunca todos no início. O jogo avisa antes de cada um e só então apresenta as ferramentas para enfrentá-lo.
+Os desafios entram aos poucos na partida, nunca todos no início. O começo é rápido, com a primeira ferramenta já no primeiro dia, e o ritmo fica mais lento depois. O jogo avisa antes de cada um e só então apresenta as ferramentas para enfrentá-lo.
 
 ### Tempo
 O jogador controla a velocidade do tempo: pode pausar, jogar na velocidade normal ou acelerar.
