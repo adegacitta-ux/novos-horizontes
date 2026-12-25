@@ -1,29 +1,26 @@
 # Autonomia do fundador
 
-Proposta do Ronan, de 2026-12-25. Ainda não está no jogo.
+Direção do Ronan, de 2026-12-25. Ainda não está no jogo.
 
-**Falta decidir.** Em 2026-12-24 ficou decidido que o fundador ou herdeiro continua sob controle direto do jogador. Esta proposta mantém a ordem do jogador acima de tudo, mas o fundador passa a agir também sem ordem. Nada entra no código antes de o Ronan escolher quando ele começa a agir sozinho (seção 3).
+**Decidido.** O fundador ou herdeiro continua sob controle direto, como em 2026-12-24, e a ordem do jogador vale acima de tudo. A novidade é que, depois de um tempo parado sem ordem, ele passa a ajudar por conta própria.
 
 ## 1. Como é hoje
 
 Ele só trabalha por ordem do jogador. Quando a ordem termina, fica parado onde está. À noite, sem ordem, vai dormir na própria barraca, se ela estiver pronta. Come e bebe sozinho, como os outros. O corte contínuo, já decidido e ainda não feito, está em `docs/FOUNDER_CONTINUOUS_GATHERING.md`.
 
-## 2. O que a proposta muda
+## 2. O que muda
 
 - **A ordem do jogador vem primeiro.** Ela interrompe na hora o que ele fazia por conta própria e nunca é trocada por escolha dele.
-- **Sem ordem,** ele procura algo útil: ajudar em uma obra, consertar, buscar o que falta. Só faz o que já existe no jogo e que alguém precisa.
+- **Sem ordem há algum tempo,** ele procura algo útil: ajudar em uma obra, consertar, buscar o que falta. Só faz o que já existe no jogo e que alguém precisa.
 - **Ao terminar,** olha de novo o que falta e escolhe outra coisa, sem ficar trocando a cada minuto.
 - **Sem nada útil,** descansa ou espera.
 - **Ele não vira um morador comum:** não ganha ofício fixo, não rende mais por isso e não toma o lugar de quem já está na tarefa.
 
 ## 3. Quando começa a agir
 
-Escolha pendente:
-- assim que fica sem ordem;
-- só depois de um tempo parado, para o jogador poder pensar ou deixá-lo em um lugar de propósito;
-- só quando o jogador liga essa opção.
+Só depois de um tempo parado sem ordem, para o jogador poder pensar. A duração fica para a implementação e se acerta jogando. Com a partida pausada, esse tempo não corre.
 
-Em qualquer caso, "ficar aqui" é uma ordem válida. Na primeira missão e nas escolhas da partida, ele não decide pelo jogador: não escolhe o acampamento, não responde a dilemas, não caça os últimos de uma espécie, não abre negócio nem gasta moedas.
+"Ficar aqui" é uma ordem válida, para deixá-lo em um lugar de propósito. Na primeira missão e nas escolhas da partida, ele não decide pelo jogador: não escolhe o acampamento, não responde a dilemas, não caça os últimos de uma espécie, não abre negócio nem gasta moedas.
 
 ## 4. Como fazer
 
