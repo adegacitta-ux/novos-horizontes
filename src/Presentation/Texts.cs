@@ -246,6 +246,7 @@ public static partial class Texts
     {
         MoodCause.Overwork => "Muito trabalho, pouco lazer",
         MoodCause.CozyHome => "Barraca bem cuidada",
+        MoodCause.OwnTrade => "Tem um ofício que é seu",
         MoodCause.Thirst => "Sede",
         MoodCause.Hunger => "Fome",
         MoodCause.Cold => "Frio",
@@ -542,6 +543,7 @@ public static partial class Texts
             ChoiceReason.Winter => "preparo para o inverno",
             ChoiceReason.WorkToFinish => "há obra ou conserto a fazer",
             ChoiceReason.AnimalsWaiting => "os bichos precisam de alguém",
+            ChoiceReason.OwnTrade => $"vive {TradeOf(choice.Goal)}",
             ChoiceReason.OwnWill => "não confia em você e escolheu por conta própria",
             _ => $"{Name(choice.Goal).ToLowerInvariant()} abaixo da meta",
         };
@@ -794,6 +796,12 @@ public static partial class Texts
         EventKind.ChildGrew => $"{NameOf(colony, gameEvent.PersonId)} fez {gameEvent.Amount} anos e começa a ajudar no trabalho.",
         EventKind.FarewellNear => $"{NameOf(colony, gameEvent.PersonId)} está no fim da vida: {DaysLeft(gameEvent.Amount)}.",
         EventKind.HeirNamed => $"Todos já sabem: {NameOf(colony, gameEvent.PersonId)} vai continuar depois de você.",
+        EventKind.TradeStarted => $"{DescribeTradeStart(colony, gameEvent.PersonId, gameEvent.OtherId, gameEvent.Goal!.Value)} "
+            + "Quem se dedica cuida disso antes do resto e melhora com o tempo.",
+        EventKind.TradeLearned => DescribeTradeLesson(colony, gameEvent.PersonId, gameEvent.OtherId, gameEvent.Goal!.Value),
+        EventKind.TradeImproved => $"{NameOf(colony, gameEvent.PersonId)}, que vive {TradeOf(gameEvent.Goal!.Value)}, "
+            + (gameEvent.Amount == (int)TradeLevel.Master ? "virou mestre no ofício." : "pegou boa prática no ofício."),
+        EventKind.TradeLeft => $"Sem serviço há dias, {NameOf(colony, gameEvent.PersonId)} deixou de viver {TradeOf(gameEvent.Goal!.Value)} e voltou a fazer de tudo.",
         EventKind.LeaderChanged => DescribeChange(colony, gameEvent.PersonId, gameEvent.OtherId, gameEvent.Succession),
         EventKind.NodeDepleted => $"Esgotado por enquanto: {Name(gameEvent.Node!.Value).ToLowerInvariant()}.",
         _ => gameEvent.Kind.ToString(),
@@ -942,6 +950,9 @@ public static partial class Texts
             ChronicleKind.Born when colony.FindPerson(entry.PersonId!.Value) is { } child =>
                 $"Nasceu {child.Name}, de {string.Join(" e ", colony.ParentsOf(child).Select(p => p.Name))}.",
             ChronicleKind.HeirNamed => $"{who} foi anunciado para continuar a gestão.",
+            ChronicleKind.TradeStarted => DescribeTradeStart(colony, entry.PersonId, entry.OtherId, entry.Goal!.Value),
+            ChronicleKind.TradeLearned => DescribeTradeLesson(colony, entry.PersonId, entry.OtherId, entry.Goal!.Value),
+            ChronicleKind.TradeMastered => $"{who} virou mestre no ofício {TradeOf(entry.Goal!.Value)}.",
             ChronicleKind.LeaderChanged => DescribeChange(colony, entry.PersonId, entry.OtherId, entry.Succession),
             ChronicleKind.Milestone => $"Meta alcançada: {Name(entry.Milestone!.Value)}.",
             _ => entry.Kind.ToString(),

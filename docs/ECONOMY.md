@@ -19,6 +19,21 @@ Fundação, investimento, contratação, produção, venda, expansão, dívida, 
 ### Origem das empresas: demanda e famílias
 A economia nasce das necessidades da cidade. Quando falta algo, por exemplo madeira, algumas famílias passam a se dedicar a atender essa demanda. Com o tempo, a atividade pode virar comércio e depois indústria.
 
+### Ofícios (0.18)
+O primeiro passo, ainda sem dinheiro. A partir do dia 28, cada hora do dia com uma meta em aberto soma falta; prioridade alta conta em dobro, e parte da falta se esquece de um dia para o outro. Com falta bastante, quem mais trabalhou naquilo e tem casa própria decide viver disso, e o par vai junto se ainda não tiver ofício. Surge no máximo um ofício a cada três dias, e uma parte dos moradores continua fazendo de tudo.
+
+Quem tem ofício cuida dele antes do resto, e os outros deixam esse serviço para ele, menos quando falta para o dia. Com o tempo, passa de iniciante a mestre e rende até 20% a mais. O filho que leva jeito segue o ofício ao fazer 12 anos. Depois de cinco dias sem serviço, a pessoa volta a fazer de tudo. A placa na entrada da barraca (no 2D e no 3D), o painel da pessoa, as Prioridades e a Crônica mostram quem vive de quê.
+
+Regras em `Colony.Trades.cs`, números no bloco `trades` de `data/rules/survival.json`.
+
+### Etapas do Marco 3 (proposta)
+Uma versão pequena por vez, na ordem em que cada uma depende da anterior:
+1. **Ofícios (0.18):** feito, como acima.
+2. **De onde veio e para onde foi:** produção, consumo e perdas de cada recurso, e reserva para obras.
+3. **Moedas e trocas:** a casa guarda o que produz, vende o que sobra em uma banca e compra o que falta. Nenhuma operação cria ou some com dinheiro.
+4. **Primeiros negócios:** um mestre abre o seu, contrata, paga salário, ajusta o preço e pode fechar. O fundador e a família dele também podem. As vacas chegam pelo comércio.
+5. **Jornal e primeiro banco,** quando o ciclo funcionar.
+
 ### Quem cria negócios
 Os cidadãos são livres para criar o comércio ou a indústria que quiserem. O fundador e membros de sua família também podem ter negócios próprios. Quando a cidade precisa de uma atividade, políticas podem incentivar sua criação, sem obrigar ninguém.
 

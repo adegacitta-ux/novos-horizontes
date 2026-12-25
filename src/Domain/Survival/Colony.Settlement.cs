@@ -174,7 +174,7 @@ public sealed partial class Colony
         }
 
         var percent = (long)power * SkillPercent(person, skill) * MoodWorkPercent(person) / 100
-            * PolicyPercent(source) / 100 * (Trusts(person) ? Rules.Trust.TrustedWorkPercent : 100) / 100
+            * PracticeTrade(person) / 100 * PolicyPercent(source) / 100 * (Trusts(person) ? Rules.Trust.TrustedWorkPercent : 100) / 100
             * Life.WorkPercentOf(AgeOf(person)) / 100;
         return (int)((Time.TotalMinutes * percent / 100) - ((Time.TotalMinutes - 1) * percent / 100));
     }
@@ -219,13 +219,15 @@ public sealed partial class Colony
         var best = 0L;
         foreach (var goal in Enum.GetValues<Goal>())
         {
-            var urgency = UrgencyOf(goal, person.Choice?.Goal == goal);
+            var isOwnTrade = person.Trade?.Goal == goal;
+            var urgency = UrgencyOf(goal, isOwnTrade || person.Choice?.Goal == goal);
             if (urgency == 0 || BestWay(person, goal) is not { } way)
             {
                 continue;
             }
 
-            var others = _people.Count(p => p != person && p.IsAlive && p.Choice?.Goal == goal);
+            // Quem vive disso não perde o lugar para quem só está ajudando.
+            var others = _people.Count(p => p != person && p.IsAlive && p.Choice?.Goal == goal && (!isOwnTrade || p.Trade?.Goal == goal));
             if (HasEnoughHands(goal, others))
             {
                 continue;
@@ -234,7 +236,7 @@ public sealed partial class Colony
             // Quem já está no trabalho tende a continuar nele, para não ficar indo e voltando.
             var score = (long)urgency * Rules.Settlement.Weights[goal] * Rules.Settlement.PriorityPercent[Distrusts(person) ? PriorityLevel.Normal : _priorities[goal]]
                 * SkillPercent(person, SkillOf(way.Assignment)) * (person.Choice?.Goal == goal ? 130 : 100)
-                / 100 * CompanyPercent(person, goal)
+                / 100 * TradePercent(person, goal) / 100 * CompanyPercent(person, goal)
                 / ((1 + others) * (40 + way.Distance));
             if (score > best)
             {
@@ -338,6 +340,7 @@ public sealed partial class Colony
 
     private ChoiceReason ReasonFor(Person person, Goal goal) =>
         IsShort(goal) ? ChoiceReason.Shortage
+        : person.Trade?.Goal == goal ? ChoiceReason.OwnTrade
         : Distrusts(person) && _priorities.Values.Any(p => p is PriorityLevel.High or PriorityLevel.Low) ? ChoiceReason.OwnWill
         : _priorities[goal] == PriorityLevel.High ? ChoiceReason.PlayerPriority
         : goal == Goal.Works ? ChoiceReason.WorkToFinish

@@ -89,6 +89,15 @@ public sealed class Person
     /// <summary>Minutos já trabalhados com cada aptidão.</summary>
     internal Dictionary<SkillKind, int> Practice { get; init; } = [];
 
+    /// <summary>O ofício a que se dedica; nulo para quem faz de tudo.</summary>
+    public Trade? Trade { get; internal set; }
+
+    /// <summary>Minutos já trabalhados para cada meta do assentamento.</summary>
+    internal Dictionary<Goal, int> GoalMinutes { get; init; } = [];
+
+    /// <summary>Minutos no ofício desde a última avaliação do dia.</summary>
+    internal int TradeMinutesToday { get; set; }
+
     /// <summary>De 0, em paz, a <see cref="GameRules.Full"/>.</summary>
     public int Stress { get; internal set; } = DefaultStress;
 

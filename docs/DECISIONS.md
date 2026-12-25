@@ -6,6 +6,8 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-25 | O Marco 3 começa por ofícios, sem dinheiro: a partir do dia 28, uma casa se dedica por conta própria ao que mais falta. As etapas seguintes estão propostas em `docs/ECONOMY.md` | Escolha do Claude, para não parar à espera; o Ronan pode mudar. Segue a direção dele: as famílias atendem à falta de algo, e daí nascem os negócios |
+| 2026-12-25 | O jogador não escolhe o ofício de ninguém; a prioridade alta faz a falta contar em dobro. Quem lidera não tem ofício | Cidadãos livres, com incentivo em vez de ordem. Números em `data/rules/survival.json`, escolha do Claude |
 | 2026-12-25 | O jogo passa a ser em 3D, em etapas, a começar pela ilha atual, com as mesmas regras e partidas salvas. O 2D é a versão jogável até o 3D fazer tudo o que ele faz | Escolha do Ronan entre duas amostras da mesma vila (2D no máximo e 3D), que ficaram no commit 221f8b8, na pasta amostras/vila |
 | 2026-12-25 | O 3D é uma segunda apresentação (`src/Presentation/World3D`), que o jogador liga em Opções. Lugares, posturas e o que cada um leva continuam decididos em `ColonyView`, e os dois mundos mostram o mesmo | Nada da simulação muda, e a troca pode ser feita no meio da partida |
 | 2026-12-25 | No 3D, objetos iguais são desenhados juntos (`PropBatch`, uma MultiMesh por modelo). Só pessoas e bichos têm um Node cada um, enquanto forem poucos | São até 20 pessoas; ao passar disso, medir antes, como manda a decisão sobre Nodes |

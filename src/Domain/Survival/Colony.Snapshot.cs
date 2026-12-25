@@ -54,6 +54,8 @@ public sealed partial class Colony
         Terms = [.. _terms],
         HeirId = _heirId,
         HeirNamedDay = _heirNamedDay,
+        TradeNeed = new Dictionary<Goal, int>(_tradeNeed),
+        LastTradeDay = _lastTradeDay,
         Events = [.. _events],
     };
 
@@ -126,6 +128,12 @@ public sealed partial class Colony
         colony._thiefId = snapshot.ThiefId;
         colony._heirId = snapshot.HeirId;
         colony._heirNamedDay = snapshot.HeirNamedDay;
+        colony._lastTradeDay = snapshot.LastTradeDay;
+        foreach (var (goal, hours) in snapshot.TradeNeed)
+        {
+            colony._tradeNeed[goal] = hours;
+        }
+
         colony._terms.AddRange(snapshot.Terms.Count > 0 ? snapshot.Terms : [new LeadershipTerm(colony.Founder.Id, null, 1)]);
         if (snapshot.Chronicle is null)
         {
@@ -203,6 +211,9 @@ public sealed partial class Colony
         Choice = p.Choice,
         Aptitudes = p.Aptitudes,
         Practice = new Dictionary<SkillKind, int>(p.Practice),
+        Trade = p.Trade,
+        GoalMinutes = new Dictionary<Goal, int>(p.GoalMinutes),
+        TradeMinutesToday = p.TradeMinutesToday,
         Order = p.Order,
         Cargo = p.Cargo,
         GatherProgress = p.GatherProgress,
@@ -243,6 +254,9 @@ public sealed partial class Colony
             Choice = saved.Choice,
             Aptitudes = saved.Aptitudes ?? AptitudesOf(scenario, saved.Name),
             Practice = new Dictionary<SkillKind, int>(saved.Practice),
+            Trade = saved.Trade,
+            GoalMinutes = new Dictionary<Goal, int>(saved.GoalMinutes),
+            TradeMinutesToday = saved.TradeMinutesToday,
             Order = saved.Order,
             Cargo = saved.Cargo,
             GatherProgress = saved.GatherProgress,

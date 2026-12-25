@@ -123,6 +123,7 @@ def tool(kind):
 MODELS = {
     **{f"tent_{i}": (lambda i=i: scenery.tent(i), TENT) for i in range(6)},
     **{f"tent_work_{i}": (lambda i=i: scenery.tent(0, i), TENT) for i in range(3)},
+    "trade_sign": (scenery.trade_sign, None),
     "storehouse": (scenery.storehouse, STOREHOUSE),
     **{f"storehouse_work_{i}": (lambda i=i: scenery.storehouse(i), STOREHOUSE) for i in range(6)},
     "workbench": (scenery.workbench, grown(1, 1.12)), **{f"workbench_work_{i}": (lambda i=i: scenery.workbench(i), grown(1, 1.12)) for i in range(2)},

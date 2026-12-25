@@ -37,6 +37,7 @@ public sealed partial class Colony
         UpdateUpkeep();
         UpdateLivestock();
         UpdateMood();
+        UpdateTrades();
         UpdatePromises();
         UpdateMilestones();
         RegrowGround();

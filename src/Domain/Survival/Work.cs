@@ -63,6 +63,9 @@ public enum ChoiceReason
 
     /// <summary>A pessoa não confia no fundador e ignora as prioridades dele.</summary>
     OwnWill,
+
+    /// <summary>É o ofício da pessoa.</summary>
+    OwnTrade,
 }
 
 /// <summary>Escolha de trabalho de um morador, com o motivo que a interface mostra.</summary>

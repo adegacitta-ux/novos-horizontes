@@ -74,7 +74,7 @@
       "Rival": 700, "CastawaysRefused": 1500, "Rationing": 1000, "Winter": 800,
       "Friend": -600, "Partner": -1000, "Rested": -1500, "CastawaysHelped": -800, "AteWell": -500,
       "LeakyTent": 2200, "SameFood": 1000, "VariedFood": -500,
-      "WordKept": -500, "WordBroken": 700, "Feast": -900, "Punished": 1400, "Pushed": 900, "RestKept": -500, "ForestLost": 500, "CozyHome": -200,
+      "WordKept": -500, "WordBroken": 700, "Feast": -900, "Punished": 1400, "Pushed": 900, "RestKept": -500, "ForestLost": 500, "CozyHome": -200, "OwnTrade": -300,
       "NewLeaderLiked": -800, "NewLeaderDoubted": 1500
     },
     "workPercent": { "Content": 110, "Calm": 100, "Tense": 90, "Stressed": 75 },
@@ -145,6 +145,13 @@
       // Confiança inicial no novo líder, de 0 a 100: o ponto de partida, mais parte do que havia com o anterior.
       "baseTrust": 50, "familyTrustPercent": 50, "outsiderTrustLoss": 15, "trust": { "Supports": 10, "Accepts": 0, "Doubts": -15 }
     }
+  },
+  // Ofícios: a casa que se dedica ao que mais falta. A falta soma uma hora por hora de trabalho com a meta em aberto.
+  "trades": {
+    "startDay": 28, "hour": 10, "daysBetween": 3, "needFrom": 14, "needKeptPercent": 80, "highPriorityPercent": 200,
+    "practiceFrom": 240, "peoplePerTrade": 5, "maxPeoplePercent": 60, "ownWorkPercent": 200, "othersWorkPercent": 60,
+    "idleBelow": 15, "idleDays": 5,
+    "skilledFrom": 1800, "masterFrom": 5000, "workPercent": { "Beginner": 105, "Skilled": 112, "Master": 120 }
   },
   // Cada tocha queima uma madeira por noite e mantém os lobos a mais de radius células.
   "torches": { "max": 4, "radius": 3, "safeFrom": 3 },

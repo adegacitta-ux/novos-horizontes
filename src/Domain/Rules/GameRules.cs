@@ -96,6 +96,8 @@ public sealed record GameRules
 
     public required PastimeRule Pastimes { get; init; }
 
+    public required TradeRule Trades { get; init; }
+
     public required TorchRule Torches { get; init; }
 
     /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>
@@ -162,6 +164,7 @@ public sealed record GameRules
         Require(
             Memory is { Capacity: > 0, FadePerDay: > 0, LastingFrom: > 0 and <= 100 },
             "A memória guarda ao menos um fato e só o marcante para sempre.");
+        Trades.Validate();
         Succession.Validate();
         RequireAll(Trust.DailyChange, nameof(Trust.DailyChange));
         Require(

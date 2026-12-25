@@ -75,6 +75,14 @@ public static class SpeechLines
             return colony.IsSnowing ? ["Mais neve.", "Esse frio não acaba."] : ["Lá vem água.", "A lenha vai molhar."];
         }
 
+        // De vez em quando, quem tem ofício fala dele no meio do serviço.
+        if (person.Trade is { } trade && person.StepTarget is null && person.Choice?.Goal == trade.Goal && (person.Id + colony.Time.Hour) % 3 == 0)
+        {
+            return colony.TradeLevelOf(person) == TradeLevel.Master
+                ? ["Faço isso de olhos fechados.", "Um dia ensino alguém."]
+                : ["É disso que eu vivo agora.", "Cada dia sai melhor."];
+        }
+
         // Do trabalho, só fala quem já chegou nele.
         return (person.StepTarget is null ? person.Order?.Kind : null) switch
         {

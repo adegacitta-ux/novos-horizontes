@@ -16,6 +16,7 @@ public partial class PriorityPanel : VBoxContainer
 
     private readonly HBoxContainer _community = new();
     private readonly Label _trust = new();
+    private readonly Label _trades = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly Button _feast = GameHud.CreateButton("");
 
     public PriorityPanel()
@@ -69,6 +70,9 @@ public partial class PriorityPanel : VBoxContainer
         }
 
         AddChild(grid);
+        _trades.AddThemeFontSizeOverride("font_size", 12);
+        _trades.AddThemeColorOverride("font_color", new Color("d9bd78"));
+        AddChild(_trades);
         _community.AddThemeConstantOverride("separation", 14);
         _trust.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _trust.AddThemeFontSizeOverride("font_size", 12);
@@ -85,6 +89,8 @@ public partial class PriorityPanel : VBoxContainer
 
     public void Refresh(Colony colony)
     {
+        _trades.Visible = colony.AreTradesKnown;
+        _trades.Text = _trades.Visible ? Texts.TradeSummary(colony) : "";
         _community.Visible = colony.IsTrustKnown;
         if (_community.Visible)
         {

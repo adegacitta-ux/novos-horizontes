@@ -527,7 +527,7 @@ public partial class Main : Node
                 break;
             }
 
-            if (PresentFamily(lastEvent))
+            if (PresentFamily(lastEvent) || PresentTrades(lastEvent))
             {
                 break;
             }
@@ -724,6 +724,19 @@ public partial class Main : Node
             default:
                 return false;
         }
+    }
+
+    /// <summary>Na primeira vez que uma casa escolhe um ofício, explica o que isso muda. Falso se não foi agora.</summary>
+    private bool PresentTrades(GameEvent? lastEvent)
+    {
+        if (_colony.Chronicle.Count(e => e.Kind == ChronicleKind.TradeStarted) != 1
+            || _colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).FirstOrDefault(e => e.Kind == EventKind.TradeStarted) is not { } first)
+        {
+            return false;
+        }
+
+        Present(Texts.TradesIntro(_colony, first), $"Ver {_colony.FindPerson(first.PersonId!.Value)!.Name}", () => _hud.OpenPerson(first.PersonId!.Value));
+        return true;
     }
 
     private void AskMarriage(int personId)

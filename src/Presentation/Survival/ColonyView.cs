@@ -336,6 +336,7 @@ public partial class ColonyView : Node2D
             if (building is { Kind: BuildingKind.Tent, IsComplete: true })
             {
                 AddComforts(building, at, items);
+                AddTradeSign(building, at, items);
             }
 
             if (building is { Kind: BuildingKind.Benches, IsComplete: true })

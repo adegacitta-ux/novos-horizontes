@@ -24,6 +24,12 @@ public partial class Colony3D : Node3D
     private static readonly Color Stone = new(0.82f, 0.79f, 0.74f);
     private static readonly Color Canvas = new(0.74f, 0.71f, 0.66f);
 
+    /// <summary>Ponta da cumeeira sobre a entrada da barraca, a partir do meio dela.</summary>
+    private static readonly Vector3 RidgeEnd = new(1.14f, 1.87f, 0);
+
+    /// <summary>Começo do nome dos desenhos pintados nas placas; o resto é o ícone.</summary>
+    private const string PaintedSign = "sign_";
+
     private static readonly Color Gold = new("d9b25a");
 
     private readonly PropBatch _props = new();
@@ -215,6 +221,18 @@ public partial class Colony3D : Node3D
                 return new SphereMesh { Radius = 0.5f, Height = 1f, RadialSegments = 8, Rings = 4, Material = Flat() };
             case "marker":
                 return new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0f, Height = 0.42f, RadialSegments = 14, Material = Flat() };
+            case var sign when sign.StartsWith(PaintedSign, StringComparison.Ordinal):
+                return new QuadMesh
+                {
+                    Size = Vector2.One * 0.26f,
+                    Material = new StandardMaterial3D
+                    {
+                        AlbedoTexture = Sprites.Icon(sign[PaintedSign.Length..]),
+                        AlbedoColor = new Color(0.9f, 0.85f, 0.76f),
+                        Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                        Roughness = 0.95f,
+                    },
+                };
             default:
                 return Models3D.Get(name);
         }
@@ -401,6 +419,7 @@ public partial class Colony3D : Node3D
             {
                 case BuildingKind.Tent:
                     PutComforts(building, at);
+                    PutTradeSign(building, at);
                     if (_view.IsSleepingIn(building))
                     {
                         // Lanterna acesa lá dentro.
@@ -442,6 +461,16 @@ public partial class Colony3D : Node3D
         else if (_colony.IsLeaking(building))
         {
             _signs.Add((at, new Sign3D(Sprites.Icon("hammer"), null)));
+        }
+    }
+
+    /// <summary>A placa do ofício, pregada na ponta da cumeeira, por cima de quem entra.</summary>
+    private void PutTradeSign(Building tent, Vector3 at)
+    {
+        if (_view.TradeAt(tent) is { } goal)
+        {
+            _props.Put("trade_sign", PropBatch.Standing(at + RidgeEnd, 0f));
+            _air.Put($"{PaintedSign}{ColonyView.TradeIcon(goal)}", PropBatch.Standing(at + RidgeEnd + new Vector3(0.02f, 0, 0), Mathf.Pi / 2f));
         }
     }
 
