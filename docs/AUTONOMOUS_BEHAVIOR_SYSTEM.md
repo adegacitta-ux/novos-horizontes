@@ -123,7 +123,7 @@ A prática e o ensino devem aproveitar o sistema de aptidões existente. Evoluç
 - ensino por alguém mais experiente e disponível;
 - custo de tempo e oportunidade para aprender;
 - limites de progresso e diferenças individuais;
-- transmissão de conhecimentos entre gerações quando o sistema correspondente existir.
+- transmissão de conhecimentos entre gerações quando o sistema correspondente existir. Como os ofícios surgem, passam adiante e acabam está em `docs/ECONOMY.md`, seção "Para onde vão os ofícios".
 
 Observar uma animação não equivale a aprender. O conhecimento deve ser alterado no domínio e persistir no salvamento.
 
