@@ -81,3 +81,6 @@ GitHub é fonte única da verdade. Cada agente trabalha em branch própria com t
 
 ## Pendências
 Época inicial; geração de mapas; classificação etária; combate; campanha/sandbox.
+
+## Da sobrevivência ao city-builder
+A progressão deve mudar o tipo de decisão do jogador, não apenas ampliar números e prédios. Sobrevivência cuida de pessoas e escassez imediata; assentamento resolve gargalos e constrói autonomia; cidade coordena logística, instituições e políticas. Decisões iniciais podem deixar consequências de longo prazo somente quando houver causalidade simulada, observabilidade e respostas possíveis. O microgerenciamento diminui à medida que a autonomia confiável cresce. Seguir `docs/SURVIVAL_TO_CITYBUILDER_TRANSITION.md`; distinguir sempre direção futura de sistemas implementados.
