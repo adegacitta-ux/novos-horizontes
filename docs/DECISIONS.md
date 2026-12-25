@@ -167,3 +167,5 @@ Aprovadas com o plano em 2026-12-24 como ponto de partida, a confirmar jogando.
 | 2026-12-25 | O conhecimento sobre plantas medicinais pode surgir tanto de observação e experiência prática quanto de estudo e pesquisa; os caminhos se complementam e devem respeitar evidência, incerteza e riscos | Escolha do Ronan; detalhes em docs/BOTANY_AND_MEDICINAL_KNOWLEDGE.md |
 
 | 2026-12-25 | As transições entre estações devem ser climáticas e graduais; a virada do calendário não pode congelar instantaneamente o ambiente. Geada, neve, gelo e degelo dependem de condições simuladas, e eventos extremos exigem causa explícita | Escolha do Ronan após observar congelamento abrupto na mudança de estação; especificação em docs/GDD.md, seção 10 |
+
+| 2026-12-25 | A interface principal deve mostrar a temperatura atual em °C e sua tendência quando disponível; alertas climáticos devem ser causais e não apresentar previsões como fatos | Concordância do Ronan após observar que não há indicador de temperatura e aprovar a recomendação de torná-lo visível sem abrir painel |
