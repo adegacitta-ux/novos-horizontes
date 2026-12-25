@@ -1279,7 +1279,7 @@ public static partial class Texts
                 : "Tempo livre\nMotivo: não há mais o que fazer pelas prioridades",
             Assignment.None => "Parado",
             Assignment.Build => colony.Buildings.All(b => b.IsComplete) ? "Sem obras" : "Parado",
-            _ when person.Cargo is not null => "Estoque cheio. Mude a tarefa ao lado",
+            _ when person.Cargo is not null => colony.IsSettlement ? "Espera espaço no estoque" : "Estoque cheio. Mude a tarefa ao lado",
             Assignment.Hunt when !colony.Tools.Any(
                 t => t is { HolderId: null, Kind: ToolKind.Knife or ToolKind.Spear }) => "Sem faca ou lança livre",
             Assignment.Hunt when colony.IsPlentiful(AnimalKind.Rabbit) || colony.IsPlentiful(AnimalKind.Boar) =>
