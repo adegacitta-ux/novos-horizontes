@@ -6,6 +6,8 @@ NOVOS HORIZONTES é um simulador de civilização em que o mundo inteiro evolui 
 
 O princípio vale desde o primeiro acampamento até sociedades com várias cidades, ilhas e continentes. A complexidade cresce por camadas, mas a lógica fundamental permanece a mesma.
 
+Este documento é uma direção de projeto, não uma lista do que existe. O estado real do jogo está em `docs/AI_CONTEXT.md`, seção "Estado". Os animais e a natureza da ilha têm documento próprio, `docs/ISLAND_ECOSYSTEM.md`.
+
 Este documento é transversal. Deve ser lido antes de propor, projetar ou implementar qualquer sistema novo ou alteração relevante em um sistema existente. Os documentos específicos continuam definindo suas regras próprias; este documento define como eles precisam se relacionar.
 
 ## 1. O mundo é um sistema interdependente

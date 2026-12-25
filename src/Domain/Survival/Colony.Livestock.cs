@@ -62,7 +62,7 @@ public sealed partial class Colony
             : GiveFounderOrder(new Order(OrderKind.Tend, TargetId: penId), GateOf(pen), p => p == GateOf(pen));
     }
 
-    public CommandResult CaptureWithFounder(int animalId)
+    public CommandResult CaptureWithFounder(int animalId, bool isSure = false)
     {
         if (_animals.Find(a => a.Id == animalId) is not { PenId: null } animal || SpeciesFrom(animal.Kind) is not { } species)
         {
@@ -71,8 +71,9 @@ public sealed partial class Colony
 
         return PenWithRoom(species) is null
             ? CommandResult.NeedsPen
+            : !isSure && animal.Kind != species && !IsPlentiful(animal.Kind) ? CommandResult.EndangersSpecies
             : GiveFounderOrder(
-                new Order(OrderKind.Capture, TargetId: animalId), animal.Position, p => p.DistanceTo(animal.Position) <= 1);
+                new Order(OrderKind.Capture, TargetId: animalId, IsSure: isSure), animal.Position, p => p.DistanceTo(animal.Position) <= 1);
     }
 
     /// <summary>Em que espécie de criação o bicho se torna: o javali vira porco.</summary>
@@ -344,7 +345,7 @@ public sealed partial class Colony
             return false;
         }
 
-        if (PenWithRoom(species) is null || (animal.Kind != species && !person.IsFounder && !IsPlentiful(animal.Kind)))
+        if (PenWithRoom(species) is null || (animal.Kind != species && !order.IsSure && !IsPlentiful(animal.Kind)))
         {
             return false;
         }

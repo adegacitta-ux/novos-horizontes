@@ -41,6 +41,8 @@ public partial class Colony3D : Node3D
     private readonly List<OmniLight3D> _lights = [];
     private readonly ImmediateMesh _threads = new();
     private readonly MeshInstance3D _ghost = new() { Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+    private readonly MeshInstance3D[] _ghostBenches =
+        [.. Colony.BenchSides.Select(_ => new MeshInstance3D { Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off })];
     private readonly StandardMaterial3D _ghostPaint = new()
     {
         Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
@@ -93,6 +95,12 @@ public partial class Colony3D : Node3D
             },
         });
         _ghost.MaterialOverride = _ghostPaint;
+        foreach (var bench in _ghostBenches)
+        {
+            bench.MaterialOverride = _ghostPaint;
+            AddChild(bench);
+        }
+
     }
 
     public void SetQuality(int quality)
@@ -142,6 +150,13 @@ public partial class Colony3D : Node3D
     public void SetGhost(BuildingKind? kind, GridPosition cell, bool isAllowed)
     {
         _ghost.Visible = kind is not null;
+        foreach (var (bench, side) in _ghostBenches.Zip(Colony.BenchSides))
+        {
+            bench.Visible = kind == BuildingKind.Benches;
+            bench.Mesh = Models3D.Get("bench");
+            bench.Transform = StandingBench(cell, side);
+        }
+
         if (kind is { } value)
         {
             _ghost.Mesh = Models3D.Get(PenOf(value) is { } pen ? $"{pen}_back" : value == BuildingKind.Tent ? $"tent_{_view.LookFor(_colony.Founder) % 6}" : value.ToString().ToLowerInvariant());
@@ -569,16 +584,15 @@ public partial class Colony3D : Node3D
         }
     }
 
+    private Transform3D StandingBench(GridPosition table, GridPosition side) =>
+        PropBatch.Standing(_ground.At(new GridPosition(table.X + side.X, table.Y + side.Y)), side.X == 0 ? 0f : Mathf.Pi / 2f);
+
     /// <summary>A mesa e um banco em cada lado livre, na altura de quem se senta.</summary>
     private void PutBenches(GridPosition table, Vector3 at)
     {
-        foreach (var (dx, dy) in new[] { (0, -1), (1, 0), (0, 1), (-1, 0) })
+        foreach (var side in Colony.BenchSides.Where(s => _colony.HasBench(table, s)))
         {
-            var cell = new GridPosition(table.X + dx, table.Y + dy);
-            if (Pathfinder.IsWalkable(_colony.Map, cell) && _colony.BuildingAt(cell) is null && _colony.NodeAt(cell) is null && cell != _colony.Camp)
-            {
-                _props.Put("bench", PropBatch.Standing(_ground.At(cell), dx == 0 ? 0f : Mathf.Pi / 2f));
-            }
+            _props.Put("bench", StandingBench(table, side));
         }
 
         if (_colony.IsFeasting)
