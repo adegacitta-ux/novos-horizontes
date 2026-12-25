@@ -11,6 +11,9 @@ public sealed partial class Colony
 {
     private const int IdleDecisionMinutes = 10;
 
+    /// <summary>Até onde vai a roda de quem está de folga.</summary>
+    private const int LeisureRadius = 4;
+
     /// <summary>A partir desta porcentagem, a pessoa é considerada talentosa.</summary>
     private const int TalentPercent = 115;
 
@@ -73,6 +76,7 @@ public sealed partial class Colony
         {
             (Goal.Food, Season.Autumn) => Math.Max(reserve, WinterFoodTarget),
             (Goal.Wood, Season.Autumn) => reserve + WinterWoodTarget,
+            (Goal.Stone, _) when TrailToPave() is not null => reserve + Rules.Pastimes.PaveStoneReserve,
             (Goal.Wood, Season.Winter) => Math.Max(reserve, WinterWoodTarget),
             _ => reserve,
         };
@@ -185,7 +189,10 @@ public sealed partial class Colony
         }
 
         var interval = person.Choice is null || person.Order is null ? IdleDecisionMinutes : Rules.Settlement.DecisionMinutes;
-        if ((Time.TotalMinutes + (person.Id * 7)) % interval != 0)
+
+        // A caminho de um passatempo, a pessoa pensa de novo a cada passo: no meio dele não há decisão.
+        var isOnTheWay = person.Order is { Kind: OrderKind.Pastime } && person.GatherProgress == 0;
+        if (!isOnTheWay && (Time.TotalMinutes + (person.Id * 7)) % interval != 0)
         {
             return;
         }
@@ -266,14 +273,31 @@ public sealed partial class Colony
             }
 
             if (Pathfinder.IsWalkable(Map, seat) && seat != Camp && BuildingAt(seat) is null && NodeAt(seat) is null
-                && !_people.Concat(_visitors).Any(p => p != person && p.IsAlive && (p.Position == seat || p.Order?.Cell == seat)))
+                && !_people.Concat(_visitors).Any(p => p != person && p.IsAlive && (p.Position == seat || p.Order?.Cell == seat))
+                && CanReach(person, seat))
             {
                 return new Order(OrderKind.Move, seat);
             }
         }
 
-        return null;
+        // Com a roda cheia ou apertada entre construções, fica por perto em qualquer chão livre.
+        if (person.Position.DistanceTo(LeisurePosition) <= LeisureRadius)
+        {
+            return null;
+        }
+
+        var width = (2 * LeisureRadius) + 1;
+        return Enumerable.Range(0, width * width)
+            .Select(i => new GridPosition(LeisurePosition.X + (i % width) - LeisureRadius, LeisurePosition.Y + (i / width) - LeisureRadius))
+            .Where(IsOpenGround)
+            .OrderBy(c => c.DistanceTo(LeisurePosition)).ThenBy(c => c.DistanceTo(person.Position))
+            .Cast<GridPosition?>()
+            .FirstOrDefault(c => CanReach(person, c!.Value)) is { } spot ? new Order(OrderKind.Move, spot) : null;
     }
+
+    /// <summary>Cercados e obras podem fechar um lugar; sem isto, a pessoa insistiria nele parada.</summary>
+    private bool CanReach(Person person, GridPosition cell) =>
+        Pathfinder.Find(Map, person.Position, p => p == cell, IsTrail, IsAvoided) is not null;
 
     /// <summary>De 0, nada a fazer, a 100, estoque vazio; passa disso quando falta para o dia.</summary>
     private int UrgencyOf(Goal goal, bool isOnIt)

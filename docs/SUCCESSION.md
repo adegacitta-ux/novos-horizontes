@@ -36,7 +36,7 @@ O tempo para até o jogador escolher. `Colony.Founder` é sempre quem ele contro
 
 **Memória.** Nascimentos, uniões, mortes, herdeiro anunciado e trocas de líder ficam na Crônica para sempre. O parentesco vem dos pais de cada pessoa, que continuam registrados depois da morte ou da partida. Herança de bens fica fora deste marco.
 
-**Gente nova.** Depois que todos os visitantes conhecidos passaram pela ilha, os barcos trazem viajantes de 18 a 32 anos, para as gerações seguintes terem com quem casar. As pedras grandes voltam a aparecer em dez dias, porque o estoque da ilha não durava duas gerações.
+**Gente nova.** Depois que todos os visitantes conhecidos passaram pela ilha, os barcos trazem viajantes de 18 a 32 anos, para as gerações seguintes terem com quem casar.
 
 ## Na tela
 `tools/art/render_ages.py` desenha as pessoas em três idades além da adulta: até 6 anos, de 7 a 11 e idosos, com cabelo branco, costas curvas e bengala. A criança cresce um pouco a cada ano de vida. Quem nasce na ilha recebe a aparência mais próxima da mistura dos pais, de preferência diferente da de quem já vive ali, e fica com ela por toda a vida.

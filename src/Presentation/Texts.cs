@@ -244,6 +244,7 @@ public static partial class Texts
     private static string Name(MoodCause cause) => cause switch
     {
         MoodCause.Overwork => "Muito trabalho, pouco lazer",
+        MoodCause.CozyHome => "Barraca bem cuidada",
         MoodCause.Thirst => "Sede",
         MoodCause.Hunger => "Fome",
         MoodCause.Cold => "Frio",
@@ -467,12 +468,47 @@ public static partial class Texts
             OrderKind.Craft => colony.CraftJobs.FirstOrDefault(j => j.Id == person.Order.TargetId) is { } job
                 ? $"Fabricando: {Name(job.Kind).ToLowerInvariant()}"
                 : "Fabricando",
+            OrderKind.Pastime => Pastime(colony, person),
             OrderKind.Rest => person.StepTarget is not null ? "Indo para a barraca"
                 : colony.IsNight ? "Dormindo na barraca" : "Se aquecendo na barraca",
             _ => person.StepTarget is not null ? (IsPlaying(colony, person) ? "Correndo por aí" : "Andando") : Idle(colony, person),
         };
         return activity + cargo + (colony.FullStockBehind(person) is { } full ? $"\n{Name(full)} cheia: ajudando onde falta" : Reason(colony, person));
     }
+
+    /// <summary>O que a pessoa faz por gosto, e com quem.</summary>
+    private static string Pastime(Colony colony, Person person)
+    {
+        var order = person.Order!;
+        var isThere = colony.IsEnjoyingPastime(person);
+        var companion = colony.CompanionOf(person)?.Name;
+        return order.Pastime switch
+        {
+            PastimeKind.Home => (isThere ? "Ajeitando: " : "Indo ajeitar: ")
+                + (BuildingIn(colony, order.TargetId) is { } home ? $"{LowerFirst(BuildingName(colony, home))}, {NextComfort(home)}" : "barraca"),
+            PastimeKind.Teach => $"{(isThere ? "Ensinando" : "Vai ensinar")} {companion}: {Subject(order.Skill)}",
+            PastimeKind.Learn => $"{(isThere ? "Aprendendo" : "Vai aprender")} com {companion}: {Subject(order.Skill)}",
+            PastimeKind.Animals => isThere ? "Mimando os bichos" : "Indo ver os bichos",
+            PastimeKind.Pave => isThere ? "Calçando a trilha com pedras" : "Levando pedras para a trilha",
+            PastimeKind.Plant => isThere ? "Plantando uma muda" : "Levando uma muda para a mata",
+            _ => (isThere ? "Olhando o mar" : "Passeando até a praia") + (companion is null ? "" : $" com {companion}"),
+        } + "\nMotivo: tempo livre";
+    }
+
+    private static string Subject(SkillKind? skill) => skill switch
+    {
+        SkillKind.Strength => "o jeito do machado",
+        SkillKind.Handcraft => "o ofício da bancada",
+        _ => "a escolher o que colher",
+    };
+
+    /// <summary>O que falta na barraca, na ordem em que os moradores fazem.</summary>
+    private static string NextComfort(Building tent) => tent.Comfort switch
+    {
+        0 => "um tapete e um banquinho",
+        1 => "um varal",
+        _ => "um canteiro",
+    };
 
     private static string LowerFirst(string text) => char.ToLowerInvariant(text[0]) + text[1..];
 
@@ -674,6 +710,14 @@ public static partial class Texts
         },
         EventKind.TrailFormed =>
             "De tanto o grupo passar pelos mesmos lugares, surgiu uma trilha. Nela se anda mais depressa. Onde ninguém passa, o mato volta.",
+        EventKind.HomeImproved => (gameEvent.OtherId == gameEvent.PersonId || gameEvent.OtherId is null
+                ? $"{NameOf(colony, gameEvent.PersonId)} ajeitou a própria barraca: "
+                : $"{NameOf(colony, gameEvent.OtherId)} ajeitou a barraca de {NameOf(colony, gameEvent.PersonId)}: ")
+            + gameEvent.Amount switch { 1 => "um tapete e um banquinho.", 2 => "um varal.", _ => "um canteiro na entrada." },
+        EventKind.SkillLearned =>
+            $"{NameOf(colony, gameEvent.PersonId)} aprendeu com {NameOf(colony, gameEvent.OtherId)} e agora leva jeito: {Subject(gameEvent.Skill)}.",
+        EventKind.FirstPaving =>
+            $"{NameOf(colony, gameEvent.PersonId)} calçou o primeiro trecho de trilha. Sobre as pedras se anda ainda mais depressa.",
         EventKind.BoatSighted => "Um barco apareceu no horizonte e vem para cá.",
         EventKind.BoatLanded when gameEvent.OtherId is not null =>
             $"{NameOf(colony, gameEvent.PersonId)} e {NameOf(colony, gameEvent.OtherId)} desembarcaram para uma visita.",
@@ -1140,7 +1184,7 @@ public static partial class Texts
                     : colony.SpeciesOf(building.Kind) is not null ? PenText(colony, building)
                     : building.Kind == BuildingKind.Torch
                         ? (colony.IsTorchLit(building) ? "Tocha acesa: os lobos não chegam perto" : colony.IsNight ? "Tocha apagada: faltou madeira" : "Tocha: acende ao anoitecer, com uma madeira do estoque")
-                    : BuildingName(colony, building))
+                    : BuildingName(colony, building) + Comforts(building))
                     + (colony.NeedsRepair(building) ? $". Gasto: {building.Condition}%, precisa de conserto" : "")
                 : $"{BuildingName(colony, building)} em obra: {100 * building.WorkDone / rule.WorkMinutes}%";
         }
@@ -1149,11 +1193,21 @@ public static partial class Texts
         {
             return colony.IsInfinite(node)
                 ? Name(node.Kind)
+                : node is { Amount: 0, IsPlanted: true } ? "Muda plantada: vira árvore mais depressa"
                 : $"{Name(node.Kind)}: {node.Amount} de {colony.Rules.Nodes[node.Kind].Capacity}";
         }
 
-        return Name(colony.Map.GetTerrain(cell));
+        return colony.IsPaved(cell) ? "Trilha calçada: anda-se mais depressa" : Name(colony.Map.GetTerrain(cell));
     }
+
+    /// <summary>O que os donos já fizeram pela barraca.</summary>
+    private static string Comforts(Building building) => building.Comfort switch
+    {
+        0 => "",
+        1 => ", com tapete e banquinho",
+        2 => ", com tapete e varal",
+        _ => ", com tapete, varal e canteiro",
+    };
 
     /// <summary>Quantos bichos há, o que comem e o que falta fazer hoje.</summary>
     private static string PenText(Colony colony, Building pen)

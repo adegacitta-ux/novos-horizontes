@@ -6,9 +6,19 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
-| 2026-12-24 | As pessoas envelhecem um ano por estação de três dias; o ano do calendário continua com doze dias. Entra com a sucessão, no Marco 2B | Escolha do Ronan: ver os filhos crescerem sem esperas longas |
-| 2026-12-24 | Se o fundador morrer sem filho adulto, alguém do grupo assume, com perda de confiança, e um filho menor pode assumir ao crescer. Substitui, no Marco 2B, o fim da partida com a morte do fundador | Escolha do Ronan: o erro custa caro, mas dá para se recuperar |
+| 2026-12-25 | O tempo livre vira ocupação visível a partir do dia 14: barraca, lições, bichos, mudas e passeios; o calçamento das trilhas chega no dia 26. Nada disso gasta madeira ou pedra que faça falta | O grupo equipado passava mais da metade do tempo parado. Escolha do Claude: ocupar as pessoas em vez de cortar recursos |
+| 2026-12-25 | As rochas voltam a dar pedra em três dias | A pedra da ilha era finita e acabaria com o calçamento e as ferramentas |
+| 2026-12-25 | O jogador escolhe com quem o fundador se casa, entre as amizades dele; os outros formam casais sozinhos. Casamento e filhos começam no dia 24 | Escolha do Claude, para o desafio entrar aos poucos; regras em `docs/SUCCESSION.md` |
+| 2026-12-25 | Viajantes chegam depois dos visitantes conhecidos, e o luto por velhice pesa 40% do comum | Escolha do Claude: na simulação, faltava gente para a segunda geração |
+| 2026-12-25 | Crianças e idosos têm folhas de desenho próprias, em 256 cores | Mais que dobram os desenhos de pessoas sem dobrar o tamanho do jogo |
+| 2026-12-25 | A sucessão do fundador (Marco 2B) entra na 0.17 | A 0.16 trata primeiro do que o Ronan apontou jogando |
+| 2026-12-24 | As pessoas envelhecem um ano por estação de três dias; o ano do calendário continua com doze dias. | Escolha do Ronan: ver os filhos crescerem sem esperas longas |
+| 2026-12-24 | Se o fundador morrer sem filho adulto, alguém do grupo assume, com perda de confiança, e um filho menor pode assumir ao crescer. Só termina sem ninguém de 12 anos ou mais. Substitui o fim da partida com a morte do fundador | Escolha do Ronan: o erro custa caro, mas dá para se recuperar |
 | 2026-12-24 | Toda ação aparece na tela com o objeto certo, e ninguém fica sobreposto nem atravessa construção. Vale para o jogo inteiro | Pedido do Ronan: "seja detalhista, sou chato com isso nos jogos" |
+| 2026-12-25 | Beber, comer e guardar levam alguns minutos do jogo, em que a pessoa para e o gesto aparece. Uma ordem do jogador interrompe a pausa do fundador | Pedido do Ronan: não se via ninguém comer nem beber. Em 12 partidas simuladas de 70 dias, a dificuldade ficou parecida |
+| 2026-12-25 | Os caminhos contornam a fogueira e as construções quando há volta, e bicho solto não passeia em volta da fogueira nem por cima de alguém | Pessoas atravessavam barracas e fogo |
+| 2026-12-25 | No domínio várias pessoas cabem na mesma célula; o lugar exato de cada uma parada é só do desenho, em `ColonyView.Spots.cs` | A simulação continua simples e independente da tela |
+| 2026-12-25 | O que se leva na mão é desenhado à parte (`held.png`) e preso ao ponto da mão ou do ombro gravado em cada pose de `data/sprites/people.json` | Um objeto novo não exige refazer as folhas de todas as pessoas |
 | 2026-12-24 | A crônica guarda só fatos da simulação, com identificador, minuto e participantes. As memórias dos moradores leem a mesma lista: umas perdem força, as marcantes nunca somem | Memória seletiva, aprovada pelo Ronan no Observatório |
 | 2026-12-24 | A confiança no fundador começa a contar no dia 23. Quem confia rende um pouco mais; quem desconfia ignora as prioridades do jogador, mas continua trabalhando | A promessa precisa de consequência, sem travar o assentamento |
 | 2026-12-24 | Quem pede a promessa é o morador, uma de cada vez e com prazo; recusar custa pouco, e quebrar custa caro | Escolha com efeito e sem cobrança repentina |
@@ -75,11 +85,6 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 | 2026-12-24 | Dez reclamações comuns em jogos parecidos são conferidas a cada versão, em `docs/AI_CONTEXT.md` | Pedido do Ronan |
 | 2026-12-24 | Entram no Marco 2 os avisos com antecedência, as metas de estoque, as promessas do fundador, os visitantes e as pessoas acompanhadas; no Marco 2B, o herdeiro com aptidões e relações próprias | O Ronan aprovou as seis sugestões da matriz de jogos de referência |
 | 2026-12-24 | A partida abre com o grupo chegando de barco | Escolha do Ronan |
-| 2026-12-24 | As pessoas envelhecem um ano por estação; o ano do calendário continua com doze dias | Escolha do Ronan |
-| 2026-12-24 | Sem filho adulto quando o fundador morre, alguém do grupo assume, com perda de confiança, e um filho menor pode assumir ao crescer. A partida só termina sem ninguém de 12 anos ou mais. Substitui a regra do Marco 1, em que ela terminava com a morte do fundador | Escolha do Ronan |
-| 2026-12-24 | O jogador escolhe com quem o fundador se casa, entre as amizades dele; os outros formam casais sozinhos. Casamento e filhos começam no dia 24 | Escolha do Claude, para o desafio entrar aos poucos; regras em `docs/SUCCESSION.md` |
-| 2026-12-24 | Viajantes chegam depois dos visitantes conhecidos, as pedras grandes voltam em dez dias e o luto por velhice pesa 40% do comum | Escolha do Claude: na simulação, a segunda geração ficava sem pedra e sem gente |
-| 2026-12-24 | Crianças e idosos têm folhas de desenho próprias, em 256 cores | Mais que dobram os desenhos de pessoas sem dobrar o tamanho do jogo |
 | 2026-12-24 | No Marco 1, o grupo consome do estoque comum à distância | Simplificação do protótipo; rever com a logística do Marco 2 |
 | 2026-12-24 | O controle direto dos moradores diminui aos poucos: tarefas individuais na sobrevivência, prioridades no assentamento e autonomia na cidade, influenciada por políticas e obras. O fundador ou herdeiro continua sob controle direto, e emergências permitem convocar as pessoas | Escolha do Ronan |
 | 2026-12-24 | Havendo corpo de bombeiros, ele sempre atende os incêndios; antes disso, os moradores são convocados | Escolha do Ronan |

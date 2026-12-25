@@ -2,8 +2,8 @@ using NovosHorizontes.Domain.World;
 
 namespace NovosHorizontes.Domain.Survival;
 
-/// <summary>Chão gasto pelos passos. <paramref name="IsTrail"/> diz se já virou caminho.</summary>
-public sealed record TrailCell(GridPosition Position, int Wear, bool IsTrail = false);
+/// <summary>Chão gasto pelos passos. <paramref name="IsTrail"/> diz se já virou caminho, e <paramref name="IsPaved"/>, se foi calçado com pedra.</summary>
+public sealed record TrailCell(GridPosition Position, int Wear, bool IsTrail = false, bool IsPaved = false);
 
 /// <summary>
 /// Trilhas: ninguém as constrói. Cada passo gasta o chão, o mato volta um pouco por dia, e onde passa muita gente
@@ -22,6 +22,9 @@ public sealed partial class Colony
 
     public IEnumerable<GridPosition> Trails => _ground.Values.Where(c => c.IsTrail).Select(c => c.Position);
 
+    /// <summary>Se a trilha foi calçada: não some mais, e nela se anda ainda mais depressa.</summary>
+    public bool IsPaved(GridPosition cell) => _ground.TryGetValue(cell, out var ground) && ground.IsPaved;
+
     public bool IsTrail(GridPosition cell) => _ground.TryGetValue(cell, out var ground) && ground.IsTrail;
 
     /// <summary>Parte já andada do passo atual, de 0 a 1, com a fração do minuto que ainda não terminou.</summary>
@@ -33,7 +36,7 @@ public sealed partial class Colony
     {
         var length = StepMinutes(from, to) * StepUnitsPerMinute;
         return IsTrail(from) && IsTrail(to)
-            ? Math.Max(StepUnitsPerMinute, length * 100 / Rules.Trails.SpeedPercent)
+            ? Math.Max(StepUnitsPerMinute, length * 100 / (IsPaved(from) && IsPaved(to) ? Rules.Pastimes.PavedSpeedPercent : Rules.Trails.SpeedPercent))
             : length;
     }
 
@@ -74,7 +77,7 @@ public sealed partial class Colony
         var ground = _ground.GetValueOrDefault(cell) ?? new TrailCell(cell, 0);
         var wear = Math.Min(ground.Wear + 1, Rules.Trails.MaxWear);
         var isNew = !ground.IsTrail && wear >= Rules.Trails.AppearsFrom && cell != Camp;
-        _ground[cell] = new TrailCell(cell, wear, ground.IsTrail || isNew);
+        _ground[cell] = ground with { Wear = wear, IsTrail = ground.IsTrail || isNew };
         if (!isNew)
         {
             return;
@@ -96,7 +99,7 @@ public sealed partial class Colony
             return;
         }
 
-        foreach (var ground in _ground.Values.ToList())
+        foreach (var ground in _ground.Values.Where(g => !g.IsPaved).ToList())
         {
             var wear = ground.Wear * (100 - Rules.Trails.RegrowPercent) / 100;
             var isTrail = ground.IsTrail && wear >= Rules.Trails.FadesBelow;

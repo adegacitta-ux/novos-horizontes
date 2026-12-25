@@ -23,11 +23,12 @@ public sealed partial class Colony
         IsFirstTrailKnown = _isFirstTrailKnown,
         IsLivestockKnown = IsLivestockKnown,
         FoodDays = new Dictionary<FoodSource, int>(_foodDays),
-        Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress))],
+        Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress, n.IsPlanted))],
         Buildings =
         [
             .. _buildings.Select(b => new BuildingSnapshot(
-                b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete, b.OwnerId, b.Condition, b.TendedDay, b.Eggs)),
+                b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete, b.OwnerId, b.Condition, b.TendedDay, b.Eggs,
+                b.CaredDay, b.Comfort, b.ComfortWork)),
         ],
         Tools = [.. _tools.Select(t => new ToolSnapshot(t.Id, t.Kind, t.UsesLeft, t.HolderId))],
         CraftJobs = [.. _craftJobs.Select(j => new CraftJobSnapshot(j.Id, j.Kind, j.WorkDone))],
@@ -97,7 +98,7 @@ public sealed partial class Colony
         }
 
         colony._nodes.AddRange(snapshot.Nodes.Select(
-            n => new ResourceNode(n.Id, n.Kind, n.Position, n.Amount) { RegrowProgress = n.RegrowProgress }));
+            n => new ResourceNode(n.Id, n.Kind, n.Position, n.Amount) { RegrowProgress = n.RegrowProgress, IsPlanted = n.IsPlanted }));
         colony._buildings.AddRange(snapshot.Buildings.Select(
             b => new Building(b.Id, b.Kind, b.Position, b.OwnerId)
             {
@@ -106,6 +107,9 @@ public sealed partial class Colony
                 Condition = b.Condition,
                 TendedDay = b.TendedDay,
                 Eggs = b.Eggs,
+                CaredDay = b.CaredDay,
+                Comfort = b.Comfort,
+                ComfortWork = b.ComfortWork,
             }));
         colony._bonds.AddRange(snapshot.Bonds);
         colony._events.AddRange(snapshot.Events);
@@ -194,6 +198,7 @@ public sealed partial class Colony
         DepartedAt = p.DepartedAt,
         Trust = p.Trust,
         PunishedAt = p.PunishedAt,
+        StrolledDay = p.StrolledDay,
         Assignment = p.Assignment,
         Choice = p.Choice,
         Aptitudes = p.Aptitudes,
@@ -233,6 +238,7 @@ public sealed partial class Colony
             DepartedAt = saved.DepartedAt,
             Trust = saved.Trust,
             PunishedAt = saved.PunishedAt,
+            StrolledDay = saved.StrolledDay,
             Assignment = saved.Assignment,
             Choice = saved.Choice,
             Aptitudes = saved.Aptitudes ?? AptitudesOf(scenario, saved.Name),

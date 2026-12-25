@@ -147,10 +147,15 @@ public partial class ColonyView
     /// <summary>Parte o golpe em quadros. O acerto cai no mesmo instante em que <see cref="WorkFrameOf"/> troca de quadro, junto com o som.</summary>
     private string WorkPoseOf(Person person)
     {
-        var stroke = StrokeOf(person);
-        if (GatheredBy(person) == NodeKind.FreshWater)
+        if (person.Order?.Kind == OrderKind.Pastime && PastimePoseOf(person) is { } pastime)
         {
-            // Mergulha o balde, deixa encher e ergue.
+            return pastime;
+        }
+
+        var stroke = StrokeOf(person);
+        if (GatheredBy(person) == NodeKind.FreshWater || (GatheredBy(person) == NodeKind.FishSpot && _colony!.ToolOf(person)?.Kind == ToolKind.Net))
+        {
+            // Mergulha o balde, deixa encher e ergue; com a rede, abaixa e puxa.
             return stroke switch { < 0.6f => "dip_0", < 0.7f => "dip_1", < 0.9f => "haul_stand", _ => "dip_1" };
         }
 

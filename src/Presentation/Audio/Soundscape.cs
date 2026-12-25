@@ -215,7 +215,8 @@ public partial class Soundscape : Node
                 break;
             case EventKind.BuildingCompleted or EventKind.ToolCrafted or EventKind.VisitorJoined or EventKind.LeavingGivenUp
                 or EventKind.PromiseKept or EventKind.FeastHeld or EventKind.MilestoneReached
-                or EventKind.AnimalPenned or EventKind.AnimalBorn or EventKind.ChildBorn or EventKind.HeirNamed or EventKind.LeaderChanged
+                or EventKind.AnimalPenned or EventKind.AnimalBorn or EventKind.SkillLearned or EventKind.FirstPaving
+                or EventKind.ChildBorn or EventKind.HeirNamed or EventKind.LeaderChanged
                 or EventKind.BondFormed when happened.Bond != BondKind.Rivals:
                 Notify("success");
                 break;

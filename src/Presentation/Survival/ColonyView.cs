@@ -195,6 +195,9 @@ public partial class ColonyView : Node2D
     /// <summary>Cena de chegada em andamento; enquanto existe, ela decide onde as pessoas aparecem.</summary>
     public Arrival? Arrival { get; set; }
 
+    /// <summary>Quanta terra há em um ponto do mundo, de 0 (água) a 1.</summary>
+    public Func<Vector2, float> LandAt { get; set; } = _ => 1f;
+
     /// <summary><paramref name="cast"/> traz os nomes do cenário na ordem das folhas de desenho.</summary>
     public void Show(Colony colony, ScenarioArrival route, IReadOnlyList<string> cast, Func<GridPosition, Vector2> toWorld)
     {
@@ -209,6 +212,7 @@ public partial class ColonyView : Node2D
         _offsets.Clear();
         _standingSpots.Clear();
         _shuffles.Clear();
+        _shoreSpots.Clear();
         _animalLooksLeft.Clear();
         _lastWorkFrame.Clear();
         ForgetMotion();
@@ -329,6 +333,11 @@ public partial class ColonyView : Node2D
             }
 
             items.Add((at.Y, () => DrawBuilding(building, at)));
+            if (building is { Kind: BuildingKind.Tent, IsComplete: true })
+            {
+                AddComforts(building, at, items);
+            }
+
             if (building is { Kind: BuildingKind.Benches, IsComplete: true })
             {
                 AddBenches(building.Position, items);
@@ -521,9 +530,15 @@ public partial class ColonyView : Node2D
                 : new Vector2((index * 9) - 14, (index % 2 * 6) - 6));
         }
 
-        if (person.Order!.Kind is OrderKind.Build or OrderKind.Craft or OrderKind.Repair)
+        if (person.Order!.Kind == OrderKind.Pastime)
         {
-            return fromTarget + BuilderSpots[index];
+            return fromTarget + PastimeSpotOf(person, index);
+        }
+
+        if (person.Order.Kind is OrderKind.Build or OrderKind.Craft or OrderKind.Repair)
+        {
+            // O lado de sempre; se ele cai em outra construção, o próximo livre.
+            return fromTarget + OpenSpot(target, BuilderSpots.Skip(index).Concat(BuilderSpots.Take(index)));
         }
 
         if (person.Order.Kind is OrderKind.Hunt or OrderKind.Capture)
@@ -534,10 +549,7 @@ public partial class ColonyView : Node2D
         return _colony!.NodeAt(target)?.Kind switch
         {
             // Na margem, com a água à frente.
-            NodeKind.FreshWater => fromTarget * 0.45f,
-
-            // Quem pesca fica na areia, de frente para o mar.
-            NodeKind.FishSpot => (fromTarget * 0.15f) + new Vector2(index % 2 == 0 ? -15 : 15, 0),
+            NodeKind.FreshWater or NodeKind.FishSpot => ShoreSpotOf(person, target, 0f) ?? (fromTarget * 0.3f),
             NodeKind.Boulder => fromTarget + new Vector2(fromTarget.X > 0 ? -34 : 34, 9),
             _ => fromTarget + new Vector2(fromTarget.X > 0 ? -22 : 22, 7),
         };
@@ -564,6 +576,7 @@ public partial class ColonyView : Node2D
             OrderKind.Tend or OrderKind.Slaughter when person.Cargo is null => WorkCellOf(order.TargetId),
             OrderKind.Gather => _colony!.Nodes.FirstOrDefault(n => n.Id == order.TargetId)?.Position,
             OrderKind.Craft => _colony!.CraftPosition,
+            OrderKind.Pastime => PastimePlaceOf(person),
             OrderKind.Hunt or OrderKind.Capture when person.Cargo is null => _colony!.Animals.FirstOrDefault(
                 a => a.Id == order.TargetId && a is { StepTarget: null, FleeTarget: null, LeaderId: null })?.Position,
             _ => null,
@@ -705,7 +718,7 @@ public partial class ColonyView : Node2D
     {
         var table = _colony!.LeisurePosition;
         var (dx, dy) = (person.Position.X - table.X, person.Position.Y - table.Y);
-        const float Side = 0.22f;
+        const float Side = 0.32f;
         var (x, y) = (dx, dy) switch
         {
             (0, -1) => (-Side, -1f),
@@ -730,7 +743,7 @@ public partial class ColonyView : Node2D
 
     /// <summary>Senta para descansar, para comer, na roda e, sem barraca, para dormir.</summary>
     private bool IsSeated(Person person) =>
-        person.IsTakingBreak || person.Refreshing is { Need: NeedKind.Food } || IsSitting(person) || IsDozing(person);
+        person.IsTakingBreak || person.Refreshing is { Need: NeedKind.Food } || IsSitting(person) || IsDozing(person) || IsSittingByTheSea(person);
 
     /// <summary>Quem passa a noite ao relento cochila sentado.</summary>
     private bool IsDozing(Person person) => Arrival is null && _colony!.IsNight && person is { IsAlive: true, StepTarget: null, Refreshing: null }
@@ -825,6 +838,11 @@ public partial class ColonyView : Node2D
         if (node.Amount == 0)
         {
             DrawSprite("stump", at);
+            if (node.IsPlanted)
+            {
+                DrawSprite("sapling", at + new Vector2(11, 5));
+            }
+
             return;
         }
 
@@ -932,25 +950,27 @@ public partial class ColonyView : Node2D
     }
 
     /// <summary>Linha e boia da vara, ou a rede aberta sobre o cardume.</summary>
-    private void DrawFishing(Person person, Vector2 at, Vector2 water, float side, bool isBack)
+    private void DrawFishing(Person person, Vector2 at, Vector2 water, float side, bool isBack, Vector2 hand)
     {
         if (_colony!.ToolOf(person)?.Kind == ToolKind.Net)
         {
             var open = 0.75f + (0.25f * Mathf.Sin((float)(_clock * 1.6) + person.Id));
+            water += (water - at).Normalized() * 9f;
             DrawSetTransform(water, 0f, new Vector2(open, open * 0.5f));
-            var thread = new Color(0.95f, 0.93f, 0.8f, 0.85f);
+            var thread = new Color(0.8f, 0.78f, 0.68f, 0.6f);
             for (var i = 1; i <= 3; i++)
             {
-                DrawArc(Vector2.Zero, i * 7f, 0, Mathf.Tau, 24, thread, 1.2f, true);
+                DrawArc(Vector2.Zero, i * 7f, 0, Mathf.Tau, 24, thread, 0.7f, true);
             }
 
             for (var i = 0; i < 8; i++)
             {
-                DrawLine(Vector2.Zero, Vector2.FromAngle(i * Mathf.Pi / 4f) * 21f, thread, 1f, true);
+                DrawLine(Vector2.Zero, Vector2.FromAngle(i * Mathf.Pi / 4f) * 21f, thread, 0.6f, true);
             }
 
             DrawSetTransform(Vector2.Zero);
-            DrawLine(at + new Vector2(side * 10f, -15f), water, thread, 1.2f, true);
+            var pulled = at + (hand * new Vector2(side, 1f));
+            DrawPolyline([pulled, pulled.Lerp(water, 0.5f) + new Vector2(0, 4f), water], thread, 0.7f, true);
             return;
         }
 
@@ -1061,7 +1081,8 @@ public partial class ColonyView : Node2D
         }
 
         var work = WorkTargetOf(person);
-        var direction = work is { } target ? _toWorld(target) - at : DirectionOf(person);
+        var isAtShore = work is { } shore && _colony!.NodeAt(shore)?.Kind is NodeKind.FreshWater or NodeKind.FishSpot;
+        var direction = work is { } target ? _toWorld(target) - (isAtShore ? _toWorld(person.Position) : at) : DirectionOf(person);
         var isSitting = direction is null && IsSeated(person);
         if (direction is { } looking)
         {
@@ -1077,8 +1098,12 @@ public partial class ColonyView : Node2D
         {
             facing = partner - at;
         }
+        else if (direction is null && SeaFrom(person) is { } sea)
+        {
+            facing = sea;
+        }
 
-        var isBack = !isSitting && facing.Y < -0.1f && (work is null || facing.Y < -16f);
+        var isBack = !isSitting && facing.Y < -0.1f && (work is null || isAtShore || facing.Y < -16f);
         if (person.IsFounder && Arrival is null)
         {
             DrawSetTransform(at, 0f, new Vector2(1f, 0.5f));
@@ -1105,7 +1130,7 @@ public partial class ColonyView : Node2D
         var tint = new Color(1, 1, 1, OpacityOf(person));
         var sheet = Sprites.Get($"{group}_{LookOf(person)}").Texture;
         var held = HeldBy(person, work is not null, isStill, isSitting);
-        DrawBeside(person, at, side, isBack, work is not null, held);
+        DrawBeside(person, at, side, isBack, work is not null, held, frame.Grip * scale);
         DrawSetTransform(at, 0f, new Vector2(side * scale, breath * scale));
 
         // Nos braços de quem está de costas, a carga fica atrás do corpo.
@@ -1131,7 +1156,7 @@ public partial class ColonyView : Node2D
 
         if (work is { } spot && _colony!.NodeAt(spot)?.Kind == NodeKind.FishSpot)
         {
-            DrawFishing(person, at, _toWorld(spot), facing.X < 0 ? -1f : 1f, isBack);
+            DrawFishing(person, at, _toWorld(spot), side, isBack, frame.Grip * scale);
         }
 
         if (_zoom >= NearZoom && _colony!.Season == Season.Winter)
@@ -1163,6 +1188,11 @@ public partial class ColonyView : Node2D
 
     private int WorkFrameOf(Person person)
     {
+        if (person.Order!.Kind == OrderKind.Pastime)
+        {
+            return PastimeFrameOf(person);
+        }
+
         var held = _colony!.ToolOf(person)?.Kind;
         if (held == ToolKind.FishingRod)
         {
@@ -1284,8 +1314,8 @@ public partial class ColonyView : Node2D
             var side = i % 2 == 0 ? -1f : 1f;
             var at = forehead + new Vector2(side * (7f + (fall * 7f)), (fall * fall * 20f) - (fall * 7f));
             var color = new Color(0.62f, 0.88f, 1f, 1f - (fall * fall));
-            DrawCircle(at, 1.9f, color);
-            DrawColoredPolygon([at + new Vector2(-1.6f, -0.8f), at + new Vector2(0, -4.6f), at + new Vector2(1.6f, -0.8f)], color);
+            DrawCircle(at, 1.2f, color);
+            DrawColoredPolygon([at + new Vector2(-1f, -0.5f), at + new Vector2(0, -3f), at + new Vector2(1f, -0.5f)], color);
         }
     }
 

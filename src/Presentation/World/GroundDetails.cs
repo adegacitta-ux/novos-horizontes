@@ -37,6 +37,17 @@ public partial class GroundDetails : Node2D
     }
 
     private float _strength = -1f;
+    private Func<GridPosition, bool> _isPaved = _ => false;
+
+    /// <summary>Redesenha sem mato as células calçadas.</summary>
+    public void Clear(Func<GridPosition, bool> isPaved)
+    {
+        _isPaved = isPaved;
+        foreach (var chunk in GetChildren().OfType<Node2D>())
+        {
+            chunk.QueueRedraw();
+        }
+    }
 
     public override void _Process(double delta)
     {
@@ -54,10 +65,10 @@ public partial class GroundDetails : Node2D
         }
     }
 
-    private static void DrawDetails(Node2D chunk, WorldMap map, IEnumerable<GridPosition> cells, Func<GridPosition, Vector2> toWorld)
+    private void DrawDetails(Node2D chunk, WorldMap map, IEnumerable<GridPosition> cells, Func<GridPosition, Vector2> toWorld)
     {
         var details = new List<(string Name, Vector2 At)>();
-        foreach (var cell in cells)
+        foreach (var cell in cells.Where(c => !_isPaved(c)))
         {
             for (var i = 0; i < 5; i++)
             {

@@ -53,6 +53,7 @@ public sealed partial class Colony
         AddIf(MoodCause.Rationing, IsRationing);
         AddIf(MoodCause.Winter, Season == Season.Winter);
         AddIf(MoodCause.LeakyTent, TentOf(person) is { } tent && IsLeaking(tent));
+        Add(MoodCause.CozyHome, rule.Weights[MoodCause.CozyHome] * (TentOf(person)?.Comfort ?? 0));
         AddIf(MoodCause.SameFood, IsVarietyKnown && RecentFoods.Count == 1);
         AddIf(MoodCause.VariedFood, IsVarietyKnown && RecentFoods.Count >= Rules.Upkeep.VariedFrom);
         AddMemory(MoodCause.CastawaysRefused, DilemmaChoice.Refuse);
@@ -191,7 +192,11 @@ public sealed partial class Colony
     private void UpdateLeisure(Person person)
     {
         var change = 0;
-        if (IsAtLeisure(person))
+        if (person.Order?.Kind == OrderKind.Pastime)
+        {
+            change = IsUnwinding(person) ? Rules.Pastimes.Leisure : 0;
+        }
+        else if (IsAtLeisure(person))
         {
             // A fogueira distrai só até certo ponto; a roda de conversa vai além.
             change = LeisureCircle is not null ? Rules.Mood.LeisureByCircle
@@ -234,7 +239,7 @@ public sealed partial class Colony
     /// <summary>Se a pessoa está parada na roda, sem trabalho.</summary>
     public bool IsAtLeisure(Person person) =>
         IsSettlement && !IsNight && person is { IsAlive: true, Order: null, StepTarget: null, IsTakingBreak: false }
-        && person.Position.DistanceTo(LeisurePosition) <= 2;
+        && person.Position.DistanceTo(LeisurePosition) <= LeisureRadius;
 
     /// <summary>Quem fica perto se conhece melhor, e mais depressa no lazer. O gênio dos dois decide para que lado.</summary>
     private void UpdateAffinity()
@@ -252,7 +257,7 @@ public sealed partial class Colony
 
                 var isStrained = (HasMood(one) && MoodOf(one) == MoodLevel.Stressed)
                     || (HasMood(other) && MoodOf(other) == MoodLevel.Stressed);
-                var step = IsAtLeisure(one) && IsAtLeisure(other) ? Rules.Mood.AffinityAtLeisure : Rules.Mood.AffinityNearby;
+                var step = IsUnwinding(one) && IsUnwinding(other) ? Rules.Mood.AffinityAtLeisure : Rules.Mood.AffinityNearby;
                 var index = _bonds.FindIndex(b => b.Has(one.Id) && b.Has(other.Id));
                 if (index < 0)
                 {

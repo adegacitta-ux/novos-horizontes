@@ -22,5 +22,8 @@ public sealed class ResourceNode
     /// <summary>Unidades disponíveis. Sem significado para fontes inesgotáveis.</summary>
     public int Amount { get; internal set; }
 
+    /// <summary>Se alguém plantou uma muda aqui; ela cresce mais depressa.</summary>
+    public bool IsPlanted { get; internal set; }
+
     internal int RegrowProgress { get; set; }
 }

@@ -114,8 +114,9 @@ public sealed partial class Colony
             if (rule.RegrowMinutes == 0 || node.Amount >= rule.Capacity)
             {
                 node.RegrowProgress = 0;
+                node.IsPlanted = false;
             }
-            else if (++node.RegrowProgress >= rule.RegrowMinutes)
+            else if ((node.RegrowProgress += node.IsPlanted ? Rules.Pastimes.PlantedGrowth : 1) >= rule.RegrowMinutes)
             {
                 node.RegrowProgress = 0;
                 node.Amount++;
@@ -330,7 +331,8 @@ public sealed partial class Colony
                 return new Order(OrderKind.Rest, TargetId: tent.Id);
             }
 
-            return person.IsFounder || person.Position == Camp ? null : new Order(OrderKind.Move, Camp);
+            // Sem barraca, passa a noite junto da fogueira, e não em cima dela.
+            return person.IsFounder || person.Position.DistanceTo(Camp) <= 1 ? null : new Order(OrderKind.Move, FiresideFor(person));
         }
 
         if (person.IsFounder)
@@ -356,6 +358,13 @@ public sealed partial class Colony
         return OrderFrom(person, person.Assignment) ?? HelpElsewhere(person);
     }
 
+    private GridPosition FiresideFor(Person person) => Map.Positions()
+        .Where(p => p != Camp && p.DistanceTo(Camp) == 1 && Pathfinder.CanStep(Map, Camp, p) && BuildingAt(p) is null && NodeAt(p) is null)
+        .OrderBy(p => _people.Count(other => other != person && (other.Order?.Cell ?? other.Position) == p))
+        .ThenBy(p => Math.Abs(p.X - person.Position.X) + Math.Abs(p.Y - person.Position.Y))
+        .DefaultIfEmpty(Camp)
+        .First();
+
     private Order? OrderFrom(Person person, Assignment assignment) =>
         assignment switch
         {
@@ -367,7 +376,7 @@ public sealed partial class Colony
             Assignment.Hunt => ChooseHunting(person),
             Assignment.Build => HelpNearestSite(person),
             Assignment.Tend => ChooseTending(person),
-            _ => IsSettlement ? ChooseLeisure(person) : null,
+            _ => IsSettlement ? ChoosePastime(person) ?? ChooseLeisure(person) : null,
         };
 
     /// <summary>
@@ -601,6 +610,7 @@ public sealed partial class Colony
         OrderKind.Tend => Tend(person, order),
         OrderKind.Capture => Capture(person, order),
         OrderKind.Slaughter => Slaughter(person, order),
+        OrderKind.Pastime => EnjoyPastime(person, order),
         _ => false,
     };
 

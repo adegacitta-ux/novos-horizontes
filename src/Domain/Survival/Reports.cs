@@ -111,6 +111,15 @@ public enum EventKind
     /// <summary>Faltou madeira para acender as tochas.</summary>
     TorchesOut,
 
+    /// <summary>A barraca de alguém ficou mais acolhedora; a quantidade é o número de melhorias, e o outro é quem fez.</summary>
+    HomeImproved,
+
+    /// <summary>Alguém ganhou um talento com as lições do outro.</summary>
+    SkillLearned,
+
+    /// <summary>A primeira pedra de calçamento.</summary>
+    FirstPaving,
+
     /// <summary>Casar e ter filhos passam a fazer parte da partida.</summary>
     FamilyLearned,
     ChildBorn,
@@ -145,6 +154,7 @@ public sealed record GameEvent(
     VisitCause? Visit = null,
     PromiseKind? Promise = null,
     MilestoneKind? Milestone = null,
+    SkillKind? Skill = null,
     SuccessionKind? Succession = null);
 
 public enum AlertKind

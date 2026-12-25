@@ -57,6 +57,9 @@ public enum MoodCause
     /// <summary>A mata em volta está sendo derrubada.</summary>
     ForestLost,
 
+    /// <summary>A própria barraca ajeitada; pesa por melhoria.</summary>
+    CozyHome,
+
     /// <summary>Gostou de quem assumiu o comando.</summary>
     NewLeaderLiked,
     NewLeaderDoubted,

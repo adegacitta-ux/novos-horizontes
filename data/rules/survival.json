@@ -36,8 +36,7 @@
     "FreshWater": { "resource": "Water", "capacity": 0, "minutesPerUnit": 10, "effort": 14, "regrowMinutes": 0 },
     "BerryBush": { "resource": "Food", "capacity": 10, "minutesPerUnit": 25, "effort": 14, "regrowMinutes": 720 },
     "Tree": { "resource": "Wood", "capacity": 8, "minutesPerUnit": 36, "effort": 30, "regrowMinutes": 2880 },
-    // A chuva descobre pedras novas bem devagar: o bastante para as ferramentas das próximas gerações.
-    "Boulder": { "resource": "Stone", "capacity": 12, "minutesPerUnit": 30, "effort": 28, "regrowMinutes": 14400 },
+    "Boulder": { "resource": "Stone", "capacity": 12, "minutesPerUnit": 30, "effort": 28, "regrowMinutes": 4320 },
     "FishSpot": { "resource": "Food", "capacity": 12, "minutesPerUnit": 30, "effort": 10, "regrowMinutes": 240, "requiresTool": true }
   },
   // Caça: a chance de pegar é catchPercent vezes o power da arma. birthPercent é a chance diária de um filhote.
@@ -75,7 +74,7 @@
       "Rival": 700, "CastawaysRefused": 1500, "Rationing": 1000, "Winter": 800,
       "Friend": -600, "Partner": -1000, "Rested": -1500, "CastawaysHelped": -800, "AteWell": -500,
       "LeakyTent": 2200, "SameFood": 1000, "VariedFood": -500,
-      "WordKept": -500, "WordBroken": 700, "Feast": -900, "Punished": 1400, "Pushed": 900, "RestKept": -500, "ForestLost": 500,
+      "WordKept": -500, "WordBroken": 700, "Feast": -900, "Punished": 1400, "Pushed": 900, "RestKept": -500, "ForestLost": 500, "CozyHome": -200,
       "NewLeaderLiked": -800, "NewLeaderDoubted": 1500
     },
     "workPercent": { "Content": 110, "Calm": 100, "Tense": 90, "Stressed": 75 },
@@ -114,6 +113,16 @@
     "forestCutPercent": 35, "forestDays": 6, "forestTrust": 8, "spareWoodPercent": 65, "cutWoodPercent": 135,
     "rhythmDays": 3, "pushWorkPercent": 125,
     "trustChange": { "Punish": 2, "Forgive": -4, "OpenStore": 4, "SpareForest": 0, "CutForest": -2, "PushHarder": -4, "KeepRest": 4 }
+  },
+  // Tempo livre: o que cada um faz por gosto quando não falta nada. Trabalho em minutos; homeWoodCost por melhoria.
+  "pastimes": {
+    "startDay": 14, "turnMinutes": 90, "turnsPerRest": 6, "leisure": 8,
+    "homeLevels": 3, "homeMinutes": 700, "homeWoodCost": 4, "homeEffort": 10,
+    "teachesFrom": 8, "lessonMinutes": 120, "lessonPractice": 4, "lessonWithin": 9,
+    "animalMinutes": 70, "caredEggsPercent": 10,
+    "paveDay": 26, "paveWear": 45, "paveMinutes": 160, "paveStoneCost": 1, "paveEffort": 12, "paveStoneReserve": 16, "pavedSpeedPercent": 180,
+    "plantMinutes": 90, "plantEffort": 8, "plantWithin": 12, "plantedGrowth": 2,
+    "strollMinutes": 60, "strollFrom": 4, "strollTo": 16, "strollHoursBeforeNight": 3
   },
   // Família e sucessão. Idades em anos de vida; prazos em dias de jogo.
   "succession": {

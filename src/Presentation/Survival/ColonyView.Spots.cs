@@ -14,14 +14,20 @@ namespace NovosHorizontes.Presentation.Survival;
 public partial class ColonyView
 {
     /// <summary>Espaço entre duas pessoas paradas, e entre elas e o que está no chão.</summary>
-    private const float PersonalSpace = 26f;
-    private const float GoodsSpace = 19f;
+    private const float PersonalSpace = 32f;
+    private const float GoodsSpace = 24f;
 
     /// <summary>Faixas de quem anda, para um grupo não virar uma pessoa só.</summary>
     private static readonly Vector2[] Lanes = [new(9, 4), new(-10, 3), new(-3, -7), new(12, -6), new(0, 8), new(-13, -4), new(5, -2)];
 
+    /// <summary>Atrás do que se faz, para quando a frente e os lados estão ocupados.</summary>
+    private static readonly Vector2[] BackSpots = [new(-34, -10), new(34, -10), new(0, -30), new(0, 32)];
+
     /// <summary>Lugar que a pessoa preferia e o que ela ocupa, no mundo.</summary>
     private readonly Dictionary<int, (Vector2 Wanted, Vector2 Taken)> _standingSpots = [];
+
+    /// <summary>Lugares já medidos na margem, para cada tamanho de pessoa; ela não muda durante a partida.</summary>
+    private readonly Dictionary<(GridPosition From, GridPosition Water, float Along, string Group, float Scale), Vector2?> _shoreSpots = [];
 
     /// <summary>Quem ainda anda até o seu lugar dentro da célula, e para que lado.</summary>
     private readonly Dictionary<int, Vector2> _shuffles = [];
@@ -73,11 +79,67 @@ public partial class ColonyView
         if (!_standingSpots.TryGetValue(person.Id, out var spot) || !spot.Wanted.IsEqualApprox(wanted))
         {
             _standingSpots.Remove(person.Id);
-            spot = (wanted, IsFree(wanted) ? wanted : Around(wanted).Where(p => CanStandAt(p) && IsFree(p)).Append(wanted).First());
+            spot = (wanted, IsFree(wanted) ? wanted : OthersFor(person, wanted).Where(IsFree).Append(wanted).First());
             _standingSpots[person.Id] = spot;
         }
 
         return spot.Taken - center;
+    }
+
+    /// <summary>Onde mais a pessoa pode ficar: ao longo da margem, se ela usa a água, ou em volta.</summary>
+    private IEnumerable<Vector2> OthersFor(Person person, Vector2 wanted)
+    {
+        if (PlaceOfWork(person) is { } place && _colony!.NodeAt(place)?.Kind is NodeKind.FreshWater or NodeKind.FishSpot)
+        {
+            // Dos mais perto aos mais longe, para os dois lados; a margem é curva, e nem toda distância serve.
+            var along = Enumerable.Range(4, 13).SelectMany(i => new[] { i * 8f, i * -8f });
+            return along.Select(a => ShoreSpotOf(person, place, a)).OfType<Vector2>().Select(p => p + _toWorld(person.Position)).Concat(Around(wanted).Where(CanStandAt));
+        }
+
+        return Around(wanted).Where(CanStandAt);
+    }
+
+    /// <summary>
+    /// Anda da célula da pessoa em direção à água até a margem desenhada e para com o balde já dentro dela, ou um passo antes, para pescar.
+    /// Nulo se por ali não há margem. <paramref name="along"/> desloca o lugar para o lado.
+    /// </summary>
+    private Vector2? ShoreSpotOf(Person person, GridPosition water, float along)
+    {
+        var (group, scale) = FigureOf(person);
+        var key = (person.Position, water, along, group, scale);
+        if (!_shoreSpots.TryGetValue(key, out var spot))
+        {
+            _shoreSpots[key] = spot = FindShoreSpot(person.Position, water, along, group, scale);
+        }
+
+        return spot;
+    }
+
+    private Vector2? FindShoreSpot(GridPosition from, GridPosition water, float along, string group, float scale)
+    {
+        var center = _toWorld(from);
+        var way = _toWorld(water) - center;
+        var aside = way.Orthogonal().Normalized() * along;
+        for (var step = -30f; step <= 76f; step += 2f)
+        {
+            var at = aside + (way.Normalized() * step);
+            if (LandAt(center + at) > 0.44f)
+            {
+                continue;
+            }
+
+            if (_colony!.NodeAt(water)?.Kind == NodeKind.FishSpot)
+            {
+                return at - (way.Normalized() * 12f);
+            }
+
+            // Onde o balde fica em relação aos pés na pose de mergulhar.
+            var isBack = way.Y < -0.1f;
+            var grip = Sprites.PersonFrame(group, "dip_0", hasCoat: false, isBack: isBack).Grip * scale;
+            return at - new Vector2(way.X < 0 ? -grip.X : grip.X, grip.Y + VesselDrop - 2f);
+        }
+
+        return null;
     }
 
     /// <summary>Pontos em volta, dos mais próximos aos mais distantes.</summary>
@@ -96,16 +158,27 @@ public partial class ColonyView
     private bool IsFree(Vector2 at)
     {
         var fire = at - _toWorld(_colony!.Camp);
-        if (Mathf.Abs(fire.X) < 22f && fire.Y is > -16f and < 46f)
+        if (Mathf.Abs(fire.X) < 28f && fire.Y is > -16f and < 46f)
         {
             return false;
         }
 
-        return _standingSpots.Values.All(s => Gap(s.Taken, at) >= PersonalSpace) && GoodsPlaces().All(g => Gap(g, at) >= GoodsSpace);
+        return _standingSpots.Values.All(s => Gap(s.Taken, at) >= PersonalSpace) && GoodsPlaces().All(g => Gap(g, at) >= GoodsSpace && !IsHiding(g));
+
+        // Logo à frente da pilha, o corpo a taparia.
+        bool IsHiding(Vector2 goods) => Mathf.Abs(goods.X - at.X) < 20f && at.Y - goods.Y is > 0f and < 36f;
     }
 
     /// <summary>Distância que conta mais para os lados: quem está atrás aparece por cima dos ombros de quem está na frente.</summary>
     private static float Gap(Vector2 one, Vector2 other) => new Vector2(one.X - other.X, (one.Y - other.Y) * 1.4f).Length();
+
+    /// <summary>O primeiro dos lugares em volta de uma célula que não cai dentro de outra construção.</summary>
+    private Vector2 OpenSpot(GridPosition around, IEnumerable<Vector2> spots)
+    {
+        var center = _toWorld(around);
+        var all = spots.Concat(BackSpots).ToList();
+        return all.FindIndex(s => CanStandAt(center + s)) is >= 0 and var open ? all[open] : all[0];
+    }
 
     private bool CanStandAt(Vector2 at)
     {

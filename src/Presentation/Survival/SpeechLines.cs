@@ -85,6 +85,16 @@ public static class SpeechLines
             OrderKind.Tend => colony.Buildings.FirstOrDefault(b => b.Id == person.Order!.TargetId)?.Kind == BuildingKind.PigPen
                 ? ["Calma, tem para todos.", "Esses porcos comem mais do que eu."]
                 : ["Venham, venham.", "Quietas, já vai."],
+            OrderKind.Pastime => person.Order!.Pastime switch
+            {
+                PastimeKind.Home => ["Agora sim, parece uma casa.", "Falta só um capricho."],
+                PastimeKind.Teach => ["Olha como eu faço.", "Sem pressa. De novo."],
+                PastimeKind.Learn => ["Assim?", "Quase peguei o jeito."],
+                PastimeKind.Animals => ["Vem cá, isso.", "Você me conhece, não é?"],
+                PastimeKind.Pave => ["Essa encaixa aqui.", "Chega de lama no pé."],
+                PastimeKind.Plant => ["Essa é para quem vier depois.", "Cresce, pequena."],
+                _ => ["Será que alguém procura por nós?", "O mar está calmo hoje."],
+            },
             OrderKind.Capture => ["Devagar, sem assustar.", "Vem cá, bicho."],
             OrderKind.Slaughter => ["Nunca me acostumo com isso.", "Nada vai ser desperdiçado."],
             OrderKind.Gather when colony.Nodes.FirstOrDefault(n => n.Id == person.Order!.TargetId) is { } node => node.Kind switch
