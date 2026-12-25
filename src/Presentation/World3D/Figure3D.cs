@@ -40,6 +40,7 @@ public partial class Figure3D : Node3D
     private readonly MeshInstance3D _cane = new() { Visible = false };
     private Skeleton3D _skeleton = null!;
     private Node3D? _coat;
+    private float _tuck = -1f;
     private bool _isWoman;
     private float _size = 1f;
     private LifeStage _stage = LifeStage.Adult;
@@ -132,6 +133,7 @@ public partial class Figure3D : Node3D
 
     public void SetCoat(bool hasCoat)
     {
+        var isNew = _coat is null;
         if (hasCoat && _coat is null)
         {
             var scene = Models3D.Scene(_isWoman ? "coat_woman" : "coat_man").Instantiate();
@@ -150,9 +152,16 @@ public partial class Figure3D : Node3D
             Dress();
         }
 
-        if (_coat is not null)
+        if (_coat is not null && (isNew || _coat.Visible != hasCoat))
         {
             _coat.Visible = hasCoat;
+            foreach (var part in _parts)
+            {
+                if (part.FindBlendShapeByName("tucked") is >= 0 and var index)
+                {
+                    part.SetBlendShapeValue(index, hasCoat ? 1f : 0f);
+                }
+            }
         }
     }
 
@@ -182,8 +191,25 @@ public partial class Figure3D : Node3D
 
         Transform = new Transform3D(new Basis(Vector3.Up, _yaw).Scaled(Vector3.One * _size), place + new Vector3(0, seat * _pose.Sit, 0));
         Bend(seat * _pose.Sit / (Height * _size));
+        TuckCoat();
         ShowThings(pose, held);
         Grip(held, step);
+    }
+
+    /// <summary>Sentada ou agachada, a pessoa recolhe a barra do casaco.</summary>
+    private void TuckCoat()
+    {
+        var tuck = Mathf.Snapped(Mathf.Max(_pose.Sit, Mathf.Clamp(_pose.Crouch * 5f, 0f, 1f)), 0.02f);
+        if (_coat is not { Visible: true } || tuck == _tuck)
+        {
+            return;
+        }
+
+        _tuck = tuck;
+        foreach (var part in _coat.GetChildren().OfType<MeshInstance3D>())
+        {
+            part.SetBlendShapeValue(0, tuck);
+        }
     }
 
     /// <summary>Quanto cada mão se fecha: em volta de um cabo ou alça, por baixo de um cesto, ou solta.</summary>

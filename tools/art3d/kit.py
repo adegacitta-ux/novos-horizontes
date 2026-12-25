@@ -118,7 +118,7 @@ def write_glb(model, path):
 def write_primitives(parts, path, joints=None, shapes=()):
     """
     Uma superfície por material: pontos, normais, uvs, cores e, se houver, extra (segunda posição na textura), bones com weights e targets,
-    que dizem quanto cada ponto anda em cada uma das formas de shapes. parts pode ser também um dicionário de malhas, cada uma com as suas partes.
+    que dizem quanto cada ponto anda em cada uma das formas que shapes dá para a malha. parts pode ser também um dicionário de malhas, cada uma com as suas partes.
     joints dá o nome e o lugar de cada osso; todos ficam soltos, sem hierarquia, porque o jogo calcula o lugar de cada um.
     """
     blob, views, accessors, materials, meshes = bytearray(), [], [], [], []
@@ -154,7 +154,7 @@ def write_primitives(parts, path, joints=None, shapes=()):
             if "targets" in part:
                 entry["targets"] = [dict(POSITION=push(flip(move), "VEC3", 5126, 34962, True)) for move in part["targets"]]
             primitives.append(entry)
-        meshes.append(dict(primitives=primitives, name=group) | (dict(weights=[0] * len(shapes), extras=dict(targetNames=list(shapes))) if "targets" in part else {}))
+        meshes.append(dict(primitives=primitives, name=group) | (dict(weights=[0] * len(shapes[group]), extras=dict(targetNames=list(shapes[group]))) if "targets" in part else {}))
     scene = dict(asset=dict(version="2.0"), scene=0, scenes=[dict(nodes=list(range(len(groups))))], nodes=[dict(mesh=k, name=name) for k, name in enumerate(groups)], materials=materials, meshes=meshes)
     if joints:
         places = flip(np.array([place for _, place in joints], float))

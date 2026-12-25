@@ -28,7 +28,7 @@ void vertex() {
 void fragment() {
 	vec2 mark = texture(grain, UV).rg;
 	float vary = COLOR.a;
-	float tone = mix(1.0 - vary * 1.35, 1.0 + vary * 1.05, smoothstep(0.18, 0.82, mark.r)) * mix(1.0 - vary * 0.3, 1.0 + vary * 0.3, mark.g);
+	float tone = mix(1.0 - vary * 0.8, 1.0 + vary * 0.75, smoothstep(0.18, 0.82, mark.r)) * mix(1.0 - vary * 0.3, 1.0 + vary * 0.3, mark.g);
 	vec3 color = COLOR.rgb * COLOR.rgb * tone * lift;
 	color *= mix(1.0, 0.72, wet);
 	float cover = snow * smoothstep(0.55, 0.8, up + (mark.r - 0.5) * 0.35);

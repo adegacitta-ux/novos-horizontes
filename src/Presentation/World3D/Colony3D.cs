@@ -738,7 +738,7 @@ public partial class Colony3D : Node3D
 
             var (size, stage) = _view.BodyOf(person);
             body.SetAge(size, stage);
-            body.SetCoat(_colony.HasCoat(person));
+            body.SetCoat(_view.WearsCoat(person));
             var (place, facing) = (_ground.At(figure.At), Ground3D.DirectionOf(figure.Facing));
             if (_view.Arrival is { } arrival && arrival.LandingOf(person.Id - 1) < 1f)
             {

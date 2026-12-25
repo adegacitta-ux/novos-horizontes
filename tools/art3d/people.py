@@ -125,6 +125,7 @@ class Person:
         self.shoulder = (.103 if self.woman else .112) * (1 + (look.get("wide", 1) - 1) * .7)
         traits = dict(shoulder=self.shoulder, sex="female" if self.woman else "male", race=face["race"], muscle=face["muscle"], weight=face["weight"], extras=face["extras"])
         old = face["old"]
+        self.seated = None
         self.body = human.Figure(age=dict(young=1 - old, old=old), **traits)
         self.points, self.weights = self.body.points, self.body.weights
         _, self.quads, self.corners, self.uvs, groups = human.mesh()
@@ -210,6 +211,7 @@ class Person:
         uv = np.stack(np.broadcast_arrays((widest / max(widest[-1], 1e-9) * turns)[None, :], down[:, None]), -1).reshape(-1, 2)
         shades = np.array([dyed(color) if material == "cloth" else linear(color)] * len(flat)) if isinstance(color, str) else np.array([color(p) for p in flat])
         self.add(material, flat, normals, uv, np.concatenate([shades, np.full((len(flat), 1), vary)], 1), None, self.held(flat, bones), faces, np.tile([rough, bump], (len(flat), 1)))
+        self.parts[-1]["hem"] = bones is hem
 
     def closed(self, rows, color, bones, cap=True, **kind):
         if cap:
@@ -972,23 +974,34 @@ def coat(woman):
     hip = top[0]
     middle = np.array([.012, 0, 0])
     low = [middle + (hip - middle) * (k, k, 0) + [0, 0, z] for z, k in ((.352, 1.24 + .14 * woman), (.35, 1.31 + .16 * woman), (.38, 1.26 + .14 * woman), (.42, 1.19 + .11 * woman), (.46, 1.10 + .06 * woman))]
-    rows = np.concatenate([low, top])
+    # O forro aparece por baixo, quando a pessoa se senta ou anda.
+    lining = [middle + (hip - middle) * (k, k, 0) + [0, 0, z] for z, k in ((.47, 1.03), (.42, 1.13 + .11 * woman), (.38, 1.20 + .14 * woman))]
+    rows = np.concatenate([lining, low, top])
     zs = rows[:, :1, 2]
     rows = push(rows, wrinkle(rows, 51, .004) + .005 * np.sin(np.arange(44) * math.tau / 44 * 8) * soft(-zs, -.5, -.38) - .004 * bell(zs, .519, .01))
-    b.grid(rows, "#54422f", bones, inside=(0, 0, .62), **hide)
-    ring = rows[6]
+    b.grid(rows, "#6b5640", bones, inside=(0, 0, .62), **hide)
+    ring = rows[9]
     for z0, z1 in ((.509, .531),):
         strap = [middle * (1, 1, 0) + (ring - middle) * (g, g, 0) + [0, 0, z] for z, g in ((z0, 1.0), (z0 + .0015, 1.055), (z1 - .0015, 1.055), (z1, 1.0))]
         b.grid(strap, LEATHER, spine, material="worn", rough=.6, vary=.25)
     for name, side in (("r", 1), ("l", -1)):
-        sleeve(b, name, side, "#54422f", .482, .017, seed=61, **{k: v for k, v in hide.items() if k in ("vary", "bump")})
+        sleeve(b, name, side, "#6b5640", .482, .017, seed=61, **{k: v for k, v in hide.items() if k in ("vary", "bump")})
         fur(b, (0, side * b.shoulder, .488), .030, .030, f"forearm_{name}", 26, .012, 3)
     fur(b, (.010, 0, .846), .046, .050, spine, 44, .021, 7)
     fur(b, (.008, 0, .838), .056, .064, spine, 48, .021, 8)
     edge = low[1]
     fur(b, (.012, 0, .356), float(edge[0, 0]) - .014, float(edge[11, 1]) - .002, bones, 70, .015, 9)
     b.parts = [p for p in b.parts if p["material"] != "skin"]
+    b.seated = tuck
     return b
+
+
+def tuck(p):
+    """Quem se senta recolhe a barra do casaco: atrás ela sobe até o assento, e dos lados encosta nas coxas."""
+    low = np.clip(.5 - p[:, 2], 0, 1)
+    back = 1 - soft(p[:, 0], -.03, .06)
+    side = np.clip(low / .15, 0, 1)
+    return np.stack([-p[:, 0] * back * side * .25, -p[:, 1] * side * .2, low * back * .6], 1)
 
 
 def save(b, path):
@@ -1007,7 +1020,15 @@ def save(b, path):
         part["held"] = held / held.sum(1, keepdims=True)
         part["bones"][held == 0] = 0
         moves = np.zeros((2, n, 3))
-        if group == "face":
+        if b.seated:
+            moves = b.seated(part["points"])[None]
+        elif group == "wear":
+            # Debaixo do casaco, a barra da camisa e do colete se recolhe para dentro do cinto.
+            low = np.clip(.525 - part["points"][:, 2], 0, 1) * part.get("hem", False)
+            strap = (part["material"] == "worn") * bell(part["points"][:, 2], .66, .16)
+            inward = -.13 * soft(low, 0, .03) - .08 * strap
+            moves = np.stack([part["points"][:, 0] * inward, part["points"][:, 1] * inward, low * .95], 1)[None]
+        elif group == "face":
             if part["bound"] is not False:
                 moves = np.array(part["bound"])
             else:
@@ -1018,6 +1039,7 @@ def save(b, path):
         whole = meshes.setdefault(group, {}).setdefault(material, [])
         whole.append(part)
     result = {}
+    shapes = dict.fromkeys(("face", "wear"), ["seated"]) if b.seated else dict(face=["elder", "child"], wear=["tucked"])
     for group, materials in meshes.items():
         result[group] = {}
         for material, parts in materials.items():
@@ -1030,8 +1052,8 @@ def save(b, path):
             joined["points"], joined["normals"] = joined["points"] @ turn.T * HEIGHT, joined["normals"] @ turn.T
             joined["colors"][:, :3] = np.sqrt(np.clip(joined["colors"][:, :3], 0, 1))
             joined["faces"] = np.concatenate(faces)[:, ::-1]
-            if group == "face":
-                joined["targets"] = [np.concatenate([p["moves"][k] for p in parts]) @ turn.T * HEIGHT for k in range(2)]
+            if len(shapes[group]) > 0:
+                joined["targets"] = [np.concatenate([p["moves"][k] for p in parts]) @ turn.T * HEIGHT for k in range(len(parts[0]["moves"]))]
             result[group][material] = joined
     rest = dict(hips=(0, 0, HIP), chest=(0, 0, .6), head=(0, 0, .875))
     for name, side in (("r", 1), ("l", -1)):
@@ -1039,7 +1061,7 @@ def save(b, path):
         rest |= {f"arm_{name}": (0, side * b.shoulder, SHOULDER), f"forearm_{name}": (0, side * b.shoulder, ELBOW), f"hand_{name}": (0, side * b.shoulder, WRIST),
                  f"thigh_{name}": (0, side * LEG, HIP), f"shin_{name}": (0, side * LEG, KNEE), f"foot_{name}": (0, side * LEG, ANKLE),
                  f"fingers_{name}": hand["knuckle"], f"tips_{name}": hand["middle"], f"thumb_{name}": hand["thumb"]}
-    write_primitives(result, path, [(name, turn @ np.array(rest[name], float) * HEIGHT) for name in BONES], ["elder", "child"])
+    write_primitives(result, path, [(name, turn @ np.array(rest[name], float) * HEIGHT) for name in BONES], shapes)
     return {group: {m: len(p["faces"]) for m, p in materials.items()} for group, materials in result.items()}
 
 
