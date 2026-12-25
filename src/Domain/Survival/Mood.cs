@@ -56,6 +56,9 @@ public enum MoodCause
 
     /// <summary>A mata em volta está sendo derrubada.</summary>
     ForestLost,
+
+    /// <summary>A própria barraca ajeitada; pesa por melhoria.</summary>
+    CozyHome,
 }
 
 /// <summary>Peso de uma causa no estresse: positivo piora, negativo alivia.</summary>

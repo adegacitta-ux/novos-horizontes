@@ -141,7 +141,7 @@ public sealed partial class Colony
 
         var adults = animals.Where(a => !IsYoung(a)).ToList();
         var eggs = adults.Count(a => Roll(Time.Day, LivestockRoll + 100 + a.Id, 100)
-            < (Season == Season.Winter ? rule.WinterEggsPercent : rule.EggsPercent));
+            < (Season == Season.Winter ? rule.WinterEggsPercent : rule.EggsPercent) + (Time.Day - pen.CaredDay <= 1 ? Rules.Pastimes.CaredEggsPercent : 0));
         pen.Eggs = Math.Min(pen.Eggs + eggs, Rules.CarryCapacity * 2);
         if (adults.Count >= BreedingPair && animals.Count < rule.Capacity && Season != Season.Winter
             && Roll(Time.Day, LivestockRoll + 50 + pen.Id, 100) < rule.BirthPercent)

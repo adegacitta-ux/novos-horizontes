@@ -134,6 +134,8 @@ public sealed record PersonSnapshot
 
     public long? PunishedAt { get; init; }
 
+    public int StrolledDay { get; init; }
+
     public Assignment Assignment { get; init; }
 
     public WorkChoice? Choice { get; init; }
@@ -166,8 +168,8 @@ public sealed record AnimalSnapshot(
 
 public sealed record CraftJobSnapshot(int Id, ToolKind Kind, int WorkDone);
 
-public sealed record NodeSnapshot(int Id, NodeKind Kind, GridPosition Position, int Amount, int RegrowProgress);
+public sealed record NodeSnapshot(int Id, NodeKind Kind, GridPosition Position, int Amount, int RegrowProgress, bool IsPlanted = false);
 
 public sealed record BuildingSnapshot(
     int Id, BuildingKind Kind, GridPosition Position, int WorkDone, bool IsComplete, int? OwnerId = null, int Condition = 100,
-    int TendedDay = 0, int Eggs = 0);
+    int TendedDay = 0, int Eggs = 0, int CaredDay = 0, int Comfort = 0, int ComfortWork = 0);

@@ -6,6 +6,9 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-25 | O tempo livre vira ocupação visível a partir do dia 14: barraca, lições, bichos, mudas e passeios; o calçamento das trilhas chega no dia 26. Nada disso gasta madeira ou pedra que faça falta | O grupo equipado passava mais da metade do tempo parado. Escolha do Claude: ocupar as pessoas em vez de cortar recursos |
+| 2026-12-25 | As rochas voltam a dar pedra em três dias | A pedra da ilha era finita e acabaria com o calçamento e as ferramentas |
+| 2026-12-25 | A sucessão do fundador (Marco 2B) entra na 0.17 | A 0.16 trata primeiro do que o Ronan apontou jogando |
 | 2026-12-24 | Toda ação aparece na tela com o objeto certo, e ninguém fica sobreposto nem atravessa construção. Vale para o jogo inteiro | Pedido do Ronan: "seja detalhista, sou chato com isso nos jogos" |
 | 2026-12-25 | Beber, comer e guardar levam alguns minutos do jogo, em que a pessoa para e o gesto aparece. Uma ordem do jogador interrompe a pausa do fundador | Pedido do Ronan: não se via ninguém comer nem beber. Em 12 partidas simuladas de 70 dias, a dificuldade ficou parecida |
 | 2026-12-25 | Os caminhos contornam a fogueira e as construções quando há volta, e bicho solto não passeia em volta da fogueira nem por cima de alguém | Pessoas atravessavam barracas e fogo |

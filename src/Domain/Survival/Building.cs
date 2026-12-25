@@ -34,4 +34,13 @@ public sealed class Building
 
     /// <summary>Ovos à espera de quem vier tratar das galinhas.</summary>
     public int Eggs { get; internal set; }
+
+    /// <summary>Último dia em que alguém ficou com os bichos por gosto.</summary>
+    public int CaredDay { get; internal set; }
+
+    /// <summary>O quanto a barraca já foi ajeitada: tapete, varal e canteiro.</summary>
+    public int Comfort { get; internal set; }
+
+    /// <summary>Trabalho já feito na próxima melhoria.</summary>
+    public int ComfortWork { get; internal set; }
 }

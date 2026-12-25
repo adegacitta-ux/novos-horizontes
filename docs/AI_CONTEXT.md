@@ -25,7 +25,7 @@ Godot 4.8 .NET e C# (.NET 10) para domínio/simulação. GDScript pode ser usado
 13. Não criar dinheiro, empresas ou bancos antes do Marco 3. As regras aprovadas estão em docs/ECONOMY.md.
 
 ## Estado
-Os Marcos 0, 1 e 1B estão implementados, e a versão 0.15 completa as entregas do Marco 2: sobrevivência, trabalho por escolha própria, humor, relações, visitantes, criação de bichos, promessas e crônica. Os demais sistemas existem apenas na documentação.
+Os Marcos 0, 1 e 1B estão implementados, e a versão 0.15 completou as entregas do Marco 2, e a 0.16 ocupa o tempo livre dos moradores: sobrevivência, trabalho por escolha própria, humor, relações, visitantes, criação de bichos, promessas e crônica. Os demais sistemas existem apenas na documentação.
 
 ## O que evitar
 Reclamações mais comuns de quem joga títulos parecidos. Conferir a cada versão se o trabalho feito cai em alguma delas e dizer no PR o que foi conferido.

@@ -107,9 +107,34 @@ public enum OrderKind
     Tend,
     Capture,
     Slaughter,
+
+    /// <summary>Algo que a pessoa faz por gosto, no tempo livre.</summary>
+    Pastime,
+}
+
+public enum PastimeKind
+{
+    /// <summary>Deixar a barraca mais acolhedora.</summary>
+    Home,
+    Teach,
+    Learn,
+
+    /// <summary>Ficar com os bichos: escovar, dar comida na mão.</summary>
+    Animals,
+
+    /// <summary>Calçar com pedra a trilha mais usada.</summary>
+    Pave,
+
+    /// <summary>Plantar uma muda junto de um toco.</summary>
+    Plant,
+
+    /// <summary>Andar até a praia, só ou com um amigo.</summary>
+    Stroll,
 }
 
 /// <summary>Ação em andamento. <paramref name="TargetId"/> é a fonte, a construção, a fabricação ou o animal, conforme o tipo.
-/// <paramref name="ForHome"/> marca o trabalho por conta própria, na barraca de quem o faz.</summary>
+/// <paramref name="ForHome"/> marca o trabalho por conta própria, na barraca de quem o faz.
+/// No passatempo, o alvo é a construção ou a companhia, e <paramref name="Skill"/> é o assunto da lição.</summary>
 public sealed record Order(
-    OrderKind Kind, World.GridPosition? Cell = null, int? TargetId = null, bool ForHome = false);
+    OrderKind Kind, World.GridPosition? Cell = null, int? TargetId = null, bool ForHome = false,
+    PastimeKind? Pastime = null, SkillKind? Skill = null);

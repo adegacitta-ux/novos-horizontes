@@ -329,6 +329,11 @@ public partial class ColonyView : Node2D
             }
 
             items.Add((at.Y, () => DrawBuilding(building, at)));
+            if (building is { Kind: BuildingKind.Tent, IsComplete: true })
+            {
+                AddComforts(building, at, items);
+            }
+
             if (building is { Kind: BuildingKind.Benches, IsComplete: true })
             {
                 AddBenches(building.Position, items);
@@ -521,9 +526,15 @@ public partial class ColonyView : Node2D
                 : new Vector2((index * 9) - 14, (index % 2 * 6) - 6));
         }
 
-        if (person.Order!.Kind is OrderKind.Build or OrderKind.Craft or OrderKind.Repair)
+        if (person.Order!.Kind == OrderKind.Pastime)
         {
-            return fromTarget + BuilderSpots[index];
+            return fromTarget + PastimeSpotOf(person, index);
+        }
+
+        if (person.Order.Kind is OrderKind.Build or OrderKind.Craft or OrderKind.Repair)
+        {
+            // O lado de sempre; se ele cai em outra construção, o próximo livre.
+            return fromTarget + OpenSpot(target, BuilderSpots.Skip(index).Concat(BuilderSpots.Take(index)));
         }
 
         if (person.Order.Kind is OrderKind.Hunt or OrderKind.Capture)
@@ -561,6 +572,7 @@ public partial class ColonyView : Node2D
             OrderKind.Tend or OrderKind.Slaughter when person.Cargo is null => WorkCellOf(order.TargetId),
             OrderKind.Gather => _colony!.Nodes.FirstOrDefault(n => n.Id == order.TargetId)?.Position,
             OrderKind.Craft => _colony!.CraftPosition,
+            OrderKind.Pastime => PastimePlaceOf(person),
             OrderKind.Hunt or OrderKind.Capture when person.Cargo is null => _colony!.Animals.FirstOrDefault(
                 a => a.Id == order.TargetId && a is { StepTarget: null, FleeTarget: null, LeaderId: null })?.Position,
             _ => null,
@@ -721,7 +733,7 @@ public partial class ColonyView : Node2D
 
     /// <summary>Senta para descansar, para comer, na roda e, sem barraca, para dormir.</summary>
     private bool IsSeated(Person person) =>
-        person.IsTakingBreak || person.Refreshing is { Need: NeedKind.Food } || IsSitting(person) || IsDozing(person);
+        person.IsTakingBreak || person.Refreshing is { Need: NeedKind.Food } || IsSitting(person) || IsDozing(person) || IsSittingByTheSea(person);
 
     /// <summary>Quem passa a noite ao relento cochila sentado.</summary>
     private bool IsDozing(Person person) => Arrival is null && _colony!.IsNight && person is { IsAlive: true, StepTarget: null, Refreshing: null }
@@ -816,6 +828,11 @@ public partial class ColonyView : Node2D
         if (node.Amount == 0)
         {
             DrawSprite("stump", at);
+            if (node.IsPlanted)
+            {
+                DrawSprite("sapling", at + new Vector2(11, 5));
+            }
+
             return;
         }
 
@@ -1071,6 +1088,10 @@ public partial class ColonyView : Node2D
         {
             facing = partner - at;
         }
+        else if (direction is null && SeaFrom(person) is { } sea)
+        {
+            facing = sea;
+        }
 
         var isBack = !isSitting && facing.Y < -0.1f && (work is null || isAtShore || facing.Y < -16f);
         if (person.IsFounder && Arrival is null)
@@ -1155,6 +1176,11 @@ public partial class ColonyView : Node2D
 
     private int WorkFrameOf(Person person)
     {
+        if (person.Order!.Kind == OrderKind.Pastime)
+        {
+            return PastimeFrameOf(person);
+        }
+
         var held = _colony!.ToolOf(person)?.Kind;
         if (held == ToolKind.FishingRod)
         {

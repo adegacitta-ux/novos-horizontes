@@ -20,6 +20,9 @@ public partial class ColonyView
     /// <summary>Faixas de quem anda, para um grupo não virar uma pessoa só.</summary>
     private static readonly Vector2[] Lanes = [new(9, 4), new(-10, 3), new(-3, -7), new(12, -6), new(0, 8), new(-13, -4), new(5, -2)];
 
+    /// <summary>Atrás do que se faz, para quando a frente e os lados estão ocupados.</summary>
+    private static readonly Vector2[] BackSpots = [new(-34, -10), new(34, -10), new(0, -30), new(0, 32)];
+
     /// <summary>Lugar que a pessoa preferia e o que ela ocupa, no mundo.</summary>
     private readonly Dictionary<int, (Vector2 Wanted, Vector2 Taken)> _standingSpots = [];
 
@@ -167,6 +170,14 @@ public partial class ColonyView
 
     /// <summary>Distância que conta mais para os lados: quem está atrás aparece por cima dos ombros de quem está na frente.</summary>
     private static float Gap(Vector2 one, Vector2 other) => new Vector2(one.X - other.X, (one.Y - other.Y) * 1.4f).Length();
+
+    /// <summary>O primeiro dos lugares em volta de uma célula que não cai dentro de outra construção.</summary>
+    private Vector2 OpenSpot(GridPosition around, IEnumerable<Vector2> spots)
+    {
+        var center = _toWorld(around);
+        var all = spots.Concat(BackSpots).ToList();
+        return all.FindIndex(s => CanStandAt(center + s)) is >= 0 and var open ? all[open] : all[0];
+    }
 
     private bool CanStandAt(Vector2 at)
     {
