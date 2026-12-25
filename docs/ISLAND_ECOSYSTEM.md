@@ -80,6 +80,53 @@ Javalis não formam casais fixos: um macho pode cruzar com mais de uma fêmea. O
 - Espécie que acaba não reaparece sozinha. Só volta se houver de onde vir.
 - Idades, ninhadas e épocas só entram com fontes registradas, conforme a seção 10.
 
+
+### 3.6 Regeneração da vegetação e dinâmica da floresta
+
+A floresta é uma população viva e espacialmente dinâmica, não um conjunto de árvores que reaparece em posições fixas. O corte de uma árvore remove aquele indivíduo; a regeneração posterior depende de sementes, condições locais e sobrevivência das novas plantas. Não criar automaticamente uma árvore adulta no mesmo ponto nem garantir reposição.
+
+**Dispersão e estabelecimento**
+- Sementes podem chegar por queda próxima da planta-mãe, vento, água ou animais, conforme a espécie e sua biologia documentada.
+- A proximidade de árvores reprodutivas pode aumentar a disponibilidade local de sementes, mas não determina sozinha onde uma muda vai se estabelecer.
+- Germinação e estabelecimento dependem de condições adequadas de umidade, temperatura, luz, solo, estação e micro-habitat.
+- Nem toda semente germina e nem toda muda sobrevive. Competição, herbivoria, pisoteio, seca, encharcamento e outros distúrbios podem impedir o estabelecimento.
+- A dispersão não deve ser simulada com alcance ou taxa inventados. Parâmetros específicos dependem da espécie e de fontes ecológicas compatíveis com a região biogeográfica escolhida.
+
+**Crescimento e estágios**
+Quando o nível de detalhe e as espécies validadas permitirem, distinguir semente, plântula/muda, jovem e adulta. O crescimento é gradual e depende da espécie, clima, água, luz, solo e competição. Uma muda não fornece madeira de árvore adulta. Maturidade reprodutiva e produção de sementes não devem ser presumidas para indivíduos jovens.
+
+**Clareiras e sucessão**
+- A retirada de árvores pode aumentar a luz disponível no local e favorecer espécies pioneiras ou plantas adaptadas a clareiras, mas o resultado depende da vegetação e do ambiente.
+- A área aberta pode ser colonizada por gramíneas, ervas, arbustos e árvores jovens; não deve virar automaticamente floresta madura.
+- A composição futura pode diferir da original, sobretudo quando a exploração, o fogo, a erosão, a presença de herbívoros ou mudanças climáticas alterarem as condições.
+- A recuperação da cobertura vegetal não equivale necessariamente à recuperação da composição, estrutura e biodiversidade anteriores.
+
+**Memória espacial e exploração**
+A simulação deve registrar a condição ecológica das áreas exploradas em escala agregada adequada ao mapa: cobertura, regeneração observada/estimada, distúrbios recentes e pressão de uso, conforme os dados disponíveis. Cortes repetidos podem reduzir árvores adultas e fontes locais de sementes, alterar habitats e retardar ou mudar a regeneração. Não impor um tempo universal de recuperação: espécies e condições variam.
+
+A exploração florestal deve contabilizar os indivíduos ou a biomassa removidos e respeitar acessibilidade, ferramentas e demanda. A regeneração não pode ser uma fonte automática e infinita de madeira. Se uma região for intensamente explorada, o jogador deve perceber mudanças graduais na cobertura e nos recursos, e os efeitos sobre fauna e solo devem ocorrer somente quando os sistemas correspondentes os simularem.
+
+**Observabilidade e incerteza**
+- Diferenciar árvore adulta, jovem e muda apenas quando o estado for conhecido pela simulação.
+- Não revelar automaticamente sementes subterrâneas, taxa futura de regeneração ou identidade de espécies desconhecidas.
+- Sinais como brotos, clareiras e presença de árvores reprodutivas podem informar o jogador; estimativas devem ser apresentadas como estimativas.
+- A Crônica registra cortes e mudanças relevantes de cobertura quando observados pelo sistema, sem afirmar causas que não foram simuladas.
+
+**Implementação incremental**
+1. Remover o reaparecimento fixo/automático de árvores cortadas, se ainda existir.
+2. Introduzir regeneração espacial agregada e limitada por condições locais, sem modelar cada semente.
+3. Diferenciar mudas e árvores jovens de adultas quando isso tiver impacto real em crescimento, madeira ou reprodução.
+4. Conectar progressivamente regeneração a clima, solo, herbivoria, fauna, coleta e uso humano.
+5. Validar espécies e parâmetros com fontes científicas antes de adicionar números, taxas, alcances ou ciclos específicos.
+
+**Regras técnicas**
+- Usar a semente determinística da simulação para qualquer processo estocástico.
+- Persistir estado ecológico e histórico de distúrbios em save/load; carregar partidas antigas com migração explícita e valores iniciais conservadores.
+- Atualizar em escala espacial e frequência compatíveis com desempenho; evitar simular cada semente individualmente.
+- Apresentar o mesmo estado ecológico no 2D e no 3D.
+- Testar corte, dispersão, estabelecimento, mortalidade de mudas, regeneração após abandono e recuperação sob diferentes condições, conforme cada etapa for implementada.
+
+
 ## 4. Da mata à criação
 
 ### 4.1 Centro de Domesticação
