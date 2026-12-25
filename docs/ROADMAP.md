@@ -74,4 +74,4 @@ Instituições, orçamento e os primeiros regimes entram no Marco 5; sucessão c
 Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilidade, saves robustos e preparação para distribuição. Mapas e cenários variados, e três configurações de partida: Construtor, com menos pressão; Administrador, com mais economia; e Sobrevivente, com mais escassez. Modificações da comunidade ficam para depois.
 
 ## Critério de avanço
-Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho.
+Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho. O começo da partida também é avaliado pelas metas dos primeiros 45 minutos, em `docs/OPENING_EXPERIENCE.md`, seção 13.1.

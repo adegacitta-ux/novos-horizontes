@@ -58,6 +58,9 @@ Critérios acrescentados a partir da segunda pesquisa do Ronan (2026-12-24):
 - **A progressão não termina quando os prédios acabam.** Cada etapa traz problemas e oportunidades novos, vindos da própria sociedade.
 - **O desempenho é medido com população crescente,** e uma partida salva não pode se perder.
 
+## Primeiros 45 minutos
+Ao mexer no começo da partida, seguir as metas de `docs/OPENING_EXPERIENCE.md`, seção 13.1. São metas a validar com jogadores, não resultados.
+
 ## Fluxo de trabalho
 Antes: resumir objetivo, identificar módulos/arquivos, propor plano e critérios de aceite, inspecionar estado real do repositório.
 Depois: implementar escopo combinado, executar testes/build, informar arquivos/decisões/testes/limitações, atualizar docs e abrir PR.
