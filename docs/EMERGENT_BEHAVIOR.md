@@ -253,3 +253,29 @@ Esses exemplos ilustram a direção de design; não afirmam que todas as mecâni
 - A crônica registra somente fatos que ocorreram, sem criar causas ou motivações retroativamente.
 - A mesma semente, estado e comandos mantêm o determinismo.
 - A simulação continua sem exigir microgerenciamento ou interrupções desnecessárias.
+
+
+## 11. Personagens e continuidade de vida
+
+Um evento de chegada, acolhimento, recusa, descoberta ou conflito é um capítulo da trajetória de uma pessoa, não a finalidade da sua existência. Depois que o evento termina, o personagem continua vivendo segundo necessidades, conhecimentos, habilidades, relações, objetivos, circunstâncias e oportunidades reais do mundo.
+
+### Chegada e acolhimento
+Antes de uma decisão de acolhimento, apresentar apenas consequências relevantes que o domínio consiga sustentar: capacidade de abrigo, disponibilidade de alimento, pressão adicional sobre recursos, necessidades imediatas e benefícios plausíveis das habilidades/conhecimentos do visitante. Não inventar projeções numéricas nem garantir que uma habilidade será útil sem tarefa compatível.
+
+Se acolhido, o visitante passa a integrar a população e segue as mesmas regras de necessidades, autonomia, trabalho, descanso, relações, envelhecimento e história dos demais. Deve procurar abrigo e participar da vida comunitária de forma coerente com o estado e as oportunidades disponíveis.
+
+Se recusado, não desaparece sem explicação: segue uma trajetória plausível, caso o mundo e a simulação suportem essa continuidade. Relações formadas antes da decisão podem influenciar reações e memória, mas não presumir amizade ou tristeza sem estado relacional correspondente.
+
+### Identidade além do evento
+- Habilidades e conhecimentos devem ter efeito funcional apenas nos sistemas em que existam oportunidades compatíveis.
+- Preferências e traços influenciam decisões sem determinar mecanicamente toda a personalidade.
+- Relações mudam por interações e experiências; não são concedidas automaticamente pelo texto de um evento.
+- Personagens podem mudar de ocupação, formar vínculos, constituir família, envelhecer e deixar legado quando as mecânicas correspondentes existirem.
+- A Crônica registra fatos e mudanças efetivas; não antecipa acontecimentos futuros como se fossem garantidos.
+
+### Critérios de aceite
+- A decisão de acolher ou recusar altera estados persistentes, não apenas fecha uma janela.
+- O visitante mantém identidade e continuidade depois do evento.
+- Custos e benefícios apresentados têm origem em dados ou regras reais.
+- A recusa produz uma saída coerente quando suportada, sem apagar relações já estabelecidas.
+- A mesma semente, estado e comandos preservam o resultado determinístico.
