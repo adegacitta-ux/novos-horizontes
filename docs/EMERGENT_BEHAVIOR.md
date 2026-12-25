@@ -1,0 +1,191 @@
+# Rotinas e comportamentos emergentes
+
+> Documento de direção de produto para tornar a sociedade perceptivelmente viva. Descreve princípios e propostas de evolução; não afirma que todos os comportamentos estejam implementados nem aprova automaticamente cada ideia como requisito de escopo imediato.
+
+## 1. Princípio de design
+
+**O mundo não deve esperar o jogador para viver.**
+
+Os habitantes têm necessidades, rotinas, relações, iniciativa e histórias próprias. Mesmo quando o jogador não está olhando, a comunidade continua funcionando dentro das regras da simulação.
+
+O objetivo não é criar animações aleatórias ou uma lista rígida de atividades para cada pessoa. Os comportamentos devem surgir de necessidades, oportunidades, relações, contexto, capacidades e condições reais do mundo. A apresentação deve tornar essas decisões legíveis.
+
+Este princípio complementa os pilares de Sociedade, Economia e Ambiente do GDD.
+
+## 2. Regras gerais
+
+1. **Causa antes de animação.** Um gesto visual representa uma ação ou estado real; nunca inventar uma atividade só para preencher a tela.
+2. **Autonomia com explicação.** Decisões autônomas devem ter fatores identificáveis e, quando relevante, um motivo principal consultável.
+3. **Prioridade ao necessário.** Sobrevivência, segurança e trabalhos urgentes prevalecem sobre lazer e conveniência, conforme as regras de cada sistema.
+4. **Interrupção coerente.** Uma atividade livre pode ser interrompida por uma necessidade ou tarefa prioritária; não interromper ações críticas sem regra explícita.
+5. **Personalidade sem excesso de atributos.** Preferências e diferenças individuais só entram quando alterarem escolhas ou relações de forma observável.
+6. **Determinismo.** Com a mesma partida, semente e comandos, a simulação deve produzir os mesmos resultados.
+7. **Escala.** Não atualizar todos os habitantes em todos os quadros. Usar agendamento, frequências adequadas e níveis de detalhe sem mudar resultados importantes.
+8. **Separação de camadas.** Domínio decide o que acontece; Presentation mostra postura, gesto, objeto e feedback. O modo 2D e o 3D devem representar a mesma simulação.
+9. **Sem microgerenciamento obrigatório.** O jogador pode orientar prioridades e dar ordens ao fundador, mas a comunidade deve continuar capaz de operar sozinha.
+10. **Sem punição invisível.** Se uma rotina falhar ou for bloqueada, a causa precisa ser verificável.
+
+## 3. O que já existe e deve ser reaproveitado
+
+Não recriar sistemas existentes com nomes diferentes. A documentação atual já descreve:
+
+- necessidades, trabalho, cansaço, sono e recuperação;
+- alimentação e consumo de estoque;
+- humor, estresse, amizades, rivalidades, casais e memória;
+- ocupações de tempo livre: cuidar de barracas, ensinar, cuidar dos animais, calçar trilhas, plantar mudas e passear;
+- roda de conversa e festas;
+- escolha autônoma de trabalho, com prioridade, aptidão, falta de recursos e distância;
+- visitantes, pedidos para ficar e partidas;
+- rotina de animais e criação.
+
+Esses sistemas são a base. O trabalho futuro deve identificar lacunas reais, melhorar coerência e conectar comportamentos, em vez de duplicar funcionalidades.
+
+## 4. Grupos de comportamento
+
+### 4.1 Rotina e autocuidado
+
+**Direção:** cada pessoa responde às próprias necessidades e ao ambiente sem exigir uma ordem constante.
+
+Possíveis refinamentos:
+- procurar abrigo disponível durante chuva ou condições severas, quando isso for compatível com o trabalho e a distância;
+- escolher um local adequado para comer, descansar ou dormir, respeitando os abrigos e estados já existentes;
+- considerar recuperação, fome, frio e urgência antes de iniciar atividades não essenciais;
+- tornar mais clara a transição entre trabalho, pausa, alimentação, descanso e sono.
+
+Para o fundador, a ordem direta do jogador continua prevalecendo. A automação de velocidade durante o sono deve seguir a decisão registrada em `docs/DECISIONS.md` e a especificação correspondente no GDD; não alterar pausa global nem confundir sono de outros habitantes com o sono do fundador.
+
+### 4.2 Cooperação espontânea
+
+**Direção:** moradores podem ajudar quando há uma necessidade coletiva, sem transformar a ajuda em uma ordem permanente.
+
+Propostas a validar:
+- ajudar em uma obra ou tarefa coletiva quando houver capacidade, proximidade e urgência;
+- carregar materiais ou liberar um gargalo quando isso realmente reduzir o tempo de conclusão;
+- cobrir temporariamente uma atividade essencial quando a pessoa responsável estiver indisponível;
+- evitar que muitas pessoas escolham a mesma tarefa quando já há mãos suficientes.
+
+A cooperação não deve ignorar aptidão, distância, ferramentas, reservas, limites de trabalho ou prioridades já existentes. Toda ajuda deve ter um efeito mensurável no domínio.
+
+### 4.3 Aprendizado e transmissão de conhecimento
+
+**Direção:** habilidades podem se desenvolver pela prática e pela convivência entre pessoas.
+
+O sistema atual já inclui lições no tempo livre. Evoluções possíveis:
+- escolher aprendiz e instrutor por diferença de aptidão, disponibilidade e relação;
+- registrar prática e aprendizado sem conceder progresso instantâneo ou ilimitado;
+- permitir que conhecimento útil seja transmitido entre gerações;
+- futuramente, ligar educação formal, profissões e instituições ao avanço da sociedade.
+
+O aprendizado deve ter custo de tempo, limites e resultados testáveis. Não confundir observar uma ação na apresentação com adquirir conhecimento no domínio.
+
+### 4.4 Convivência e vida social
+
+**Direção:** relações influenciam onde as pessoas passam tempo, com quem cooperam e como reagem a acontecimentos.
+
+Propostas a validar:
+- visitas espontâneas a amigos e familiares, quando distância, disponibilidade e contexto permitirem;
+- conversas em locais adequados, sem criar aglomerações artificiais;
+- preferências por companhia ou atividades coerentes com relações existentes;
+- encontros e celebrações motivados por fatos reais, como casamento, nascimento, chegada de moradores ou recuperação de uma crise.
+
+As relações devem continuar sendo calculadas pelas regras existentes. Não criar afinidade apenas porque duas pessoas foram colocadas lado a lado para uma animação.
+
+### 4.5 Ecossistema e animais
+
+**Direção:** animais e ambiente devem parecer parte de um ecossistema, não objetos estáticos.
+
+Possíveis evoluções:
+- rotinas de procura de alimento, água, descanso e abrigo;
+- mudanças de comportamento por clima, estação, ameaça e presença humana;
+- consequências observáveis da pressão de caça e da recuperação de recursos;
+- escolhas de caminhos e locais de descanso coerentes com o terreno.
+
+A simulação deve manter custos computacionais proporcionais. Para animais distantes ou pouco relevantes, usar atualização simplificada sem perder consequências importantes.
+
+### 4.6 Visitantes e acontecimentos emergentes
+
+**Direção:** visitantes chegam com motivos e circunstâncias que possam ser explicados.
+
+Possíveis evoluções:
+- visitantes interessados em morar, trabalhar, comerciar ou encontrar alguém;
+- permanência influenciada por condições reais, acolhimento, recursos e relações;
+- oportunidades e problemas que surjam da situação da comunidade, sem eventos aleatórios sem causa;
+- consequências futuras ligadas a acontecimentos registrados na crônica e às memórias dos envolvidos.
+
+Não antecipar sistemas econômicos, políticos ou diplomáticos antes do marco correspondente no roadmap.
+
+### 4.7 Celebrações e marcos comunitários
+
+**Direção:** conquistas e acontecimentos importantes podem ganhar expressão coletiva.
+
+Propostas a validar:
+- pequenas comemorações por eventos reais;
+- festas que exijam tempo, preparação e recursos compatíveis;
+- participação variável conforme relações, humor, disponibilidade e contexto;
+- registro do acontecimento na crônica e nas memórias pertinentes.
+
+Celebrações não devem ser gratuitas por padrão nem bloquear tarefas urgentes. A festa existente deve ser reaproveitada e ampliada, não duplicada.
+
+## 5. Prioridade sugerida
+
+A ordem abaixo é uma recomendação de planejamento, não uma promessa de implementação nem uma mudança automática no roadmap.
+
+| Prioridade | Tema | Motivo |
+|---|---|---|
+| P0 — validar base | Rotina de sono, alimentação, trabalho e descanso | Tornar transições existentes coerentes e compreensíveis |
+| P1 | Cooperação espontânea | Reduzir períodos ociosos e gargalos sem microgerenciamento |
+| P1 | Convivência e visitas entre conhecidos | Dar presença às relações já simuladas |
+| P1 | Aprendizado entre moradores | Reforçar aptidões e transmissão entre gerações |
+| P2 | Rotina ecológica mais rica | Fazer animais e ambiente reagirem ao contexto |
+| P2 | Visitantes com motivações mais variadas | Conectar sociedade, oportunidades e crescimento |
+| P2 | Celebrações ligadas a acontecimentos | Dar expressão emocional a marcos reais |
+
+## 6. Arquitetura e desempenho
+
+- A lógica pertence ao domínio, em C# puro, e não à cena ou ao script visual.
+- Preferir decisões por eventos e avaliações agendadas em intervalos adequados, não por quadro.
+- Reaproveitar os sistemas e dados existentes de necessidades, trabalho, relações, memórias, animais e eventos.
+- Registrar fatores relevantes e motivo principal quando a decisão autônoma puder surpreender o jogador.
+- Evitar criar uma entidade, timer ou Node visual separado para cada microatividade sem necessidade medida.
+- A apresentação pode simplificar animações fora da tela, mas não pode alterar o resultado da simulação.
+- Preservar determinismo, IDs estáveis e compatibilidade de salvamentos. Se uma nova decisão exigir estado persistente, documentar a migração e testá-la.
+- Medir CPU e memória com população crescente antes de aumentar a frequência ou o detalhe.
+- Não transformar cada gesto em um evento histórico. A crônica guarda acontecimentos significativos; ações repetitivas devem ser agregadas ou permanecer apenas no estado atual.
+
+## 7. Transparência para o jogador
+
+Quando uma escolha autônoma for relevante, a interface deve conseguir responder:
+1. O que a pessoa decidiu fazer?
+2. Qual foi o principal motivo?
+3. O que ela precisa para concluir?
+4. O que pode interromper ou impedir a atividade?
+
+A explicação deve vir dos fatores reais usados pela simulação, não de uma justificativa criada apenas para a interface.
+
+## 8. Critérios de aceite para futuras implementações
+
+Uma dinâmica só deve ser considerada pronta quando:
+
+- tiver uma causa de domínio reproduzível;
+- respeitar necessidades, prioridades, capacidades, distância e recursos;
+- puder ser interrompida ou concluída segundo regras explícitas;
+- não duplicar sistemas já existentes;
+- apresentar gesto, objeto e postura corretos nos modos 2D e 3D;
+- não gerar sobreposição, atravessamento de construções ou objetos flutuantes;
+- tiver testes de domínio para decisão, limites, interrupções e determinismo;
+- tiver testes de apresentação para feedback visual e interação;
+- não exigir microgerenciamento para a comunidade funcionar;
+- tiver impacto de desempenho medido em escala representativa;
+- registrar fatos na memória ou crônica somente quando forem realmente significativos.
+
+## 9. Fora do escopo deste documento
+
+Este documento não autoriza, por si só:
+- implementar todos os comportamentos de uma vez;
+- adicionar dezenas de traços de personalidade ou rotinas fixas;
+- criar eventos aleatórios sem causa simulada;
+- alterar o calendário, a velocidade geral ou as regras de pausa;
+- antecipar sistemas de marcos futuros;
+- reescrever a arquitetura ou duplicar sistemas existentes.
+
+Cada comportamento deve ser proposto em uma etapa pequena, ligado ao roadmap, com escopo, critérios de aceite e testes próprios.
