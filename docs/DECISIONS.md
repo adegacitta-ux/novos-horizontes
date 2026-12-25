@@ -182,3 +182,6 @@ Aprovadas com o plano em 2026-12-24 como ponto de partida, a confirmar jogando.
 | Primeiras pesquisas | Pagas pela comunidade, antes de haver governo | Marco 4 |
 | Intervalo do jornal | Uma edição por estação. O Observatório sugere edição semanal ou mensal, mas o ano do jogo tem 12 dias, sem semanas nem meses | Marco 3 |
 | PC de referência | O PC do Ronan | Fechamento do Marco 0 |
+
+
+| 2026-12-25 | Promessas são compromissos sociais persistentes: registrar quem pediu/prometeu, ação, prazo e estado; cumprimento ou quebra afeta primeiro os envolvidos, e terceiros só reagem quando houver vínculo, expectativa, participação ou conhecimento real | Escolha do Ronan |
