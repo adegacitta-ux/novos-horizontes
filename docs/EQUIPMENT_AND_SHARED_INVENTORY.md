@@ -6,41 +6,49 @@ Ferramentas e equipamentos pertencem à comunidade e ficam disponíveis em um es
 
 Esta é uma regra de design para orientar a evolução da simulação. A documentação não afirma que todos os comportamentos descritos já estejam implementados.
 
+## O que já existe
+- As ferramentas são do grupo. Quem começa um trabalho reserva a melhor livre daquele tipo e a devolve ao mudar de trabalho (`Colony.Tools.cs`).
+- Cada uma tem os próprios usos. No fim deles, quebra e some, com aviso. No assentamento, o grupo refaz a última de um tipo antes de ela quebrar.
+- Só a pesca e a caça exigem ferramenta. Cortar madeira, pegar água, colher, tirar pedra, construir e consertar também se fazem à mão, mais devagar e com mais cansaço.
+- A roupa de pele fica com a pessoa e não se gasta.
+- O painel de ferramentas mostra quantas o grupo tem e quanto resta de cada uma. Ainda não mostra quantas estão em uso.
+
+O conserto de ferramentas ainda não existe e fica para depois, junto da oficina de ferramentas. Até lá, ferramenta gasta é substituída por outra.
+
 ## Princípios
 
 1. **Propriedade comunitária:** ferramentas e equipamentos produzidos para uso coletivo entram no estoque da comunidade.
 2. **Acesso compartilhado:** habitantes aptos podem retirar e utilizar os itens de que precisam, respeitando disponibilidade e requisitos da atividade.
 3. **Uso exclusivo simultâneo:** cada unidade de um item só pode estar em uso por um habitante de cada vez.
-4. **Quantidade limita a capacidade:** a quantidade disponível define quantos habitantes podem executar simultaneamente atividades que exigem aquele item.
+4. **Quantidade limita a capacidade:** a quantidade disponível define quantos habitantes podem executar simultaneamente atividades que exigem aquele item e, nas outras, quantos trabalham com a ajuda dele.
 5. **Devolução ao estoque:** ao terminar ou interromper uma atividade, o item utilizável retorna ao estoque comunitário, salvo se tiver sido consumido, perdido ou danificado de forma irrecuperável.
-6. **Desgaste e manutenção:** equipamentos podem perder condição com o uso. Quando aplicável, podem ser reparados ou substituídos com os recursos e instalações adequados.
-7. **Autonomia com alternativa:** se não houver unidade disponível, o habitante deve procurar outra atividade viável, aguardar ou escolher uma tarefa que não dependa daquele equipamento. A falta não deve paralisar toda a rotina sem explicação.
+6. **Desgaste e manutenção:** equipamentos podem perder condição com o uso. Hoje são substituídos; o reparo entra depois, com a oficina de ferramentas.
+7. **Trabalho à mão e alternativa:** sem unidade disponível, o habitante faz o trabalho à mão, mais devagar. Se a atividade exige o equipamento, como a pesca e a caça, ele procura outra atividade viável. A falta não deve paralisar toda a rotina sem explicação.
 
 ## Ciclo de uso
 
 1. Uma atividade identifica o tipo de ferramenta ou equipamento necessário.
 2. O sistema verifica se há uma unidade disponível e se o habitante atende aos requisitos.
-3. Se houver, reserva uma unidade para aquele habitante e atividade, impedindo uso simultâneo por outra pessoa.
+3. Se houver, reserva uma unidade para aquele habitante e atividade, impedindo uso simultâneo por outra pessoa. Se não houver, vale o trabalho à mão, quando a atividade permite.
 4. Durante o trabalho, o equipamento acompanha a atividade e sofre o desgaste correspondente, quando previsto.
 5. Ao concluir, cancelar ou interromper a atividade, o sistema libera a unidade e atualiza sua condição.
-6. Se estiver danificada, a unidade pode ficar indisponível até ser reparada ou substituída.
+6. Se chegar ao fim dos usos, a unidade quebra e precisa ser substituída. Quando houver reparo, pode ficar indisponível até ser consertada.
 
 A reserva deve ser consistente: uma unidade não pode ser atribuída a duas atividades ao mesmo tempo, inclusive quando várias decisões de trabalho são processadas no mesmo ciclo da simulação.
 
 ## Disponibilidade e prioridades
 
-- A disponibilidade deve considerar unidades no estoque, unidades em uso, unidades em manutenção e unidades perdidas ou inutilizadas.
+- A disponibilidade deve considerar unidades no estoque e em uso e, quando houver reparo, em manutenção.
 - Uma ferramenta em uso não conta como disponível.
 - Atividades essenciais podem ter prioridade de acesso conforme as regras gerais de trabalho e sobrevivência, mas a prioridade não cria unidades adicionais.
-- Quando a ferramenta necessária estiver indisponível, o motivo deve ser legível para o jogador: todas em uso, em manutenção, desgastadas ou inexistentes.
+- Quando a ferramenta estiver indisponível, o motivo deve ser legível para o jogador: todas em uso, nenhuma feita ou, quando houver reparo, em manutenção. Quem trabalha à mão por falta dela também deve ser reconhecível.
 - A comunidade pode precisar produzir mais unidades para ampliar a capacidade simultânea de trabalho.
 
 ## Durabilidade e manutenção
 
 - A durabilidade é individual por unidade, mesmo quando os itens são armazenados coletivamente.
 - O desgaste deve decorrer do uso e ser previsível o bastante para o jogador compreender a necessidade de manutenção.
-- Reparos consomem os materiais e o tempo definidos para o equipamento.
-- Equipamentos abaixo da condição mínima de segurança ou funcionamento ficam indisponíveis até o reparo.
+- Para depois, junto da oficina de ferramentas: reparos consomem os materiais e o tempo definidos para o equipamento, e uma unidade em reparo fica indisponível.
 - O sistema não deve descartar silenciosamente um item nem alterar sua condição sem uma causa registrada.
 
 ## Abrangência
@@ -62,23 +70,23 @@ O estoque deve permitir entender, por tipo de item:
 - quantidade total;
 - quantidade disponível;
 - quantidade em uso;
-- quantidade em manutenção ou indisponível;
+- quantidade em manutenção, quando houver reparo;
 - condição/durabilidade, quando aplicável.
 
-Ao explicar por que uma pessoa não iniciou uma tarefa, a interface deve indicar a falta ou indisponibilidade do equipamento e, quando possível, a alternativa escolhida. O jogador deve conseguir entender se precisa fabricar, reparar ou apenas esperar uma unidade ser liberada.
+Ao explicar por que uma pessoa não iniciou uma tarefa, a interface deve indicar a falta ou indisponibilidade do equipamento e, quando possível, a alternativa escolhida. O jogador deve conseguir entender se precisa fabricar mais ou apenas esperar uma unidade ser liberada.
 
 ## Critérios de aceite para implementação
 
 1. Duas pessoas não conseguem reservar a mesma unidade simultaneamente.
 2. Com três unidades utilizáveis, até três pessoas podem usar o equipamento ao mesmo tempo.
-3. A quarta pessoa não recebe uma unidade inexistente e procura outra ação viável ou aguarda.
+3. A quarta pessoa não recebe uma unidade inexistente: trabalha à mão, mais devagar, ou procura outra ação viável, se a atividade exige o equipamento.
 4. Ao concluir ou cancelar uma atividade, a unidade é liberada corretamente.
-5. Uma unidade em manutenção ou inutilizada não aparece como disponível.
+5. Uma unidade quebrada não aparece como disponível, nem uma em manutenção, quando houver reparo.
 6. O desgaste é aplicado à unidade efetivamente utilizada, sem afetar indevidamente as demais.
 7. Salvamento e carregamento preservam a quantidade, a condição e o estado de uso/reserva, ou reconstroem reservas de forma segura e determinística.
 8. A simulação permanece determinística: mesmo estado, comandos e semente produzem o mesmo resultado.
 9. A interface apresenta quantidades coerentes e explica bloqueios por falta de equipamento.
-10. Testes cobrem concorrência de reserva, liberação, desgaste, manutenção, salvamento e carregamento.
+10. Testes cobrem concorrência de reserva, liberação, desgaste, trabalho à mão, salvamento e carregamento.
 
 ## Integração com a arquitetura
 
