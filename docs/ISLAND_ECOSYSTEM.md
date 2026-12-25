@@ -294,3 +294,43 @@ Cada um desses sistemas exige justificativa, escopo e decisão próprios.
 - `docs/WILD_BOAR_AND_PIG_FARMING.md`: javali e criação de porcos.
 - `docs/WILDLIFE_AND_WOLVES.md`: regras e direção específica dos lobos, quando integrado.
 - `docs/ARCHITECTURE.md`: separação entre domínio e apresentação.
+
+## 17. Fidelidade biológica e ilha fictícia baseada em ecossistemas reais
+
+A ilha é fictícia, mas sua fauna e flora devem ser próximas do mundo real. A ficção está na geografia e na composição do território; não é licença para inventar biologia ou misturar espécies sem coerência ecológica.
+
+### 17.1 Referência ecológica
+- Definir para a ilha uma região biogeográfica e um conjunto coerente de condições: latitude aproximada, clima, regime de chuvas, temperatura, relevo, altitude, solos, água doce, costa e tipos de habitat.
+- Usar ecossistemas reais como referência para cada ambiente da ilha. A ilha pode combinar habitats que coexistam plausivelmente numa mesma região, respeitando gradientes de altitude, exposição, solo e umidade.
+- Não precisa corresponder a um lugar real específico, mas deve ter uma explicação geográfica e climática consistente.
+- Espécies reais só entram se sua distribuição, tolerância ambiental e requisitos de habitat forem compatíveis com a ilha. Não juntar espécies de continentes ou biomas incompatíveis apenas por variedade.
+
+### 17.2 Fichas de espécies
+Antes de adicionar uma espécie, registrar fontes e evidências para: identificação taxonômica; distribuição natural; habitat; dieta ou necessidades nutricionais; ciclo de vida; reprodução; comportamento; sazonalidade; predadores, presas e competidores; papel ecológico; relação com humanos; e incertezas relevantes.
+
+Para plantas, incluir também exigências de luz, água e solo, forma de crescimento, fenologia, polinização, dispersão de sementes, regeneração e interações com herbívoros e outras plantas, quando aplicável.
+
+### 17.3 Evidência e simplificação
+- Priorizar fontes científicas, órgãos ambientais, universidades, museus de história natural e bases reconhecidas de biodiversidade.
+- Distinguir claramente fatos bem estabelecidos, variação regional, inferências de design e simplificações de simulação.
+- Não inventar taxas, períodos, dietas ou comportamentos específicos quando não houver evidência suficiente.
+- Simplificações são permitidas para desempenho e legibilidade, desde que preservem relações causais e não contradigam a biologia essencial.
+- Se houver incerteza ou conflito entre fontes, registrar a incerteza e evitar transformar uma hipótese em regra definitiva.
+
+### 17.4 Coerência do conjunto
+- Avaliar a comunidade ecológica inteira, não apenas uma espécie isolada.
+- Verificar se alimento, abrigo, água, clima, reprodução, predadores, presas, competição e dispersão podem coexistir na ilha.
+- A presença de uma espécie deve ter origem plausível na história biogeográfica fictícia da ilha; não criar populações por conveniência de gameplay.
+- Fauna e flora devem responder às mudanças ambientais e humanas por mecanismos plausíveis.
+- Espécies introduzidas por humanos, domesticadas ou invasoras devem ser identificadas como tais e ter consequências ecológicas coerentes.
+
+### 17.5 Critério para novas espécies
+Nenhuma nova espécie de fauna ou flora deve ser adicionada antes de verificar sua compatibilidade com o modelo biogeográfico da ilha e documentar sua ficha ecológica. A gaivota, por exemplo, deve ser definida a partir da espécie ou grupo de gaivotas que seria plausível na região de referência, e não como uma gaivota genérica com atributos arbitrários.
+
+### 17.6 Critérios de aceite
+- A ilha tem uma base climática, geográfica e biogeográfica coerente.
+- Cada espécie tem habitat e distribuição compatíveis com essa base.
+- Dieta, reprodução e comportamento têm suporte em referências confiáveis ou são explicitamente identificados como aproximações.
+- As relações entre espécies formam uma comunidade ecologicamente plausível.
+- Simplificações preservam causalidade, determinismo e limites ambientais.
+- Não há mistura arbitrária de espécies de regiões incompatíveis.
