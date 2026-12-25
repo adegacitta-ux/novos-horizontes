@@ -157,3 +157,66 @@ A ilha é inventada, mas os bichos e as plantas devem se comportar como os do mu
 - A neve cai só nos dias mais frios do inverno e derrete depois. Hoje, toda chuva do inverno é neve, e o chão fica branco durante a estação inteira. A mudança aos poucos está em `docs/GDD.md`, seção 10.
 - O inverno continua um desafio: lenha, comida guardada e roupa de pele seguem importando mesmo em dias sem neve. Os valores do frio não mudam por causa deste documento.
 - Litoral, praias, lagos, campos e matas têm vida própria, de acordo com o relevo e a água.
+
+
+## 12. Apresentação visual e vida autônoma da fauna
+
+Aprovado pelo Ronan em 2026-12-25 após avaliação visual dos animais na versão 0.23. Esta seção complementa as regras ecológicas anteriores. Melhorias visuais não substituem nem antecipam a implementação dos comportamentos simulados.
+
+### 12.1 Aparência dos animais
+
+- Modelos 3D devem representar anatomia, proporções, postura e silhueta compatíveis com cada espécie e fase de vida.
+- Texturas e colorações devem respeitar variação natural documentada, evitando aparência genérica ou exagerada.
+- A escala deve ser coerente com o ambiente e com os habitantes.
+- Variações individuais podem ser adicionadas quando houver base visual e técnica, sem criar espécies ou diferenças biológicas fictícias.
+- Modelos e animações devem permanecer legíveis à distância normal de jogo e em diferentes níveis de zoom.
+
+### 12.2 Animações funcionais
+
+Priorizar animações que expressem estados reais da simulação:
+- deslocamento e corrida;
+- alimentação e busca por alimento;
+- descanso e abrigo;
+- alerta, fuga e reação defensiva;
+- interações entre indivíduos, quando simuladas.
+
+A animação deve refletir o estado real do animal. Não mostrar alimentação quando não há consumo, fuga sem ameaça ou reprodução sem evento correspondente. Animações decorativas não podem criar a impressão de que uma ação ocorreu quando ela não ocorreu.
+
+### 12.3 Autonomia ecológica
+
+Os animais vivem independentemente da presença ou observação do jogador. A simulação deve manter suas necessidades e comportamentos de acordo com os sistemas existentes, mesmo quando estão fora da câmera. A otimização pode reduzir frequência de atualização ou detalhe de apresentação, mas não pode fazer a vida ecológica depender de o jogador olhar para o animal.
+
+- Javalis procuram alimento, exploram o habitat, descansam e reagem a ameaças de forma compatível com a espécie e com as regras implementadas.
+- Coelhos procuram alimento e abrigo, permanecem atentos e fogem de ameaças conforme comportamento plausível.
+- Predadores e presas interagem somente quando a relação e o comportamento estiverem documentados e implementados.
+- Água, vegetação, clima, abrigo, perturbação humana e disponibilidade de recursos influenciam o comportamento quando esses fatores fizerem parte da simulação.
+- Reprodução, mortalidade e mudanças populacionais dependem de condições biológicas e ecológicas validadas; não usar reprodução automática para repor animais caçados.
+
+### 12.4 Integração com o habitat
+
+- A distribuição e o uso do espaço devem refletir habitat, alimento, abrigo, água, risco e perturbação, de acordo com dados simulados.
+- Animais não devem aparecer como objetos decorativos distribuídos arbitrariamente.
+- Sinais como pegadas, trilhas, vegetação consumida ou locais de descanso só devem aparecer quando corresponderem a eventos ou estados reais.
+- A presença humana e a caça podem alterar o uso do espaço e o comportamento, com intensidade proporcional e justificada.
+- Não misturar espécies de regiões biogeográficas incompatíveis. Toda espécie nova exige ficha ecológica e validação, conforme os princípios da seção 10.
+
+### 12.5 Implementação incremental e critérios técnicos
+
+A evolução deve ocorrer em etapas pequenas, sem abrir uma grande frente durante a estabilização da versão 0.23:
+1. auditar os modelos e animações já existentes de javalis e coelhos;
+2. corrigir primeiro proporções, escala, silhueta e animações essenciais;
+3. verificar se os comportamentos atuais correspondem às ações realmente simuladas;
+4. aprofundar gradualmente alimentação, abrigo, fuga e relações ecológicas, reaproveitando sistemas existentes;
+5. ampliar para outras espécies somente após validar as anteriores.
+
+Requisitos:
+- determinismo: mesma semente, estado e comandos produzem os mesmos resultados;
+- save/load preserva estados e consequências relevantes;
+- simulação fora da câmera continua coerente;
+- atualização agregada e escalonada mantém desempenho sem congelar a vida dos animais;
+- apresentação 2D e 3D representa o mesmo estado simulado;
+- testes direcionados cobrem comportamento, transições de estado, persistência e consistência entre simulação e animação.
+
+### Princípio central
+
+Os animais não existem para decorar o mapa nem apenas para servir ao jogador. São organismos do ecossistema, com necessidades, comportamento e continuidade próprios. O jogador pode observá-los, caçá-los ou manejá-los quando as regras permitirem, mas sua vida não depende de serem observados.
