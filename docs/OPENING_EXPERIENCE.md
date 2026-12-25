@@ -87,14 +87,16 @@ Quando o abrigo fica pronto e a fogueira acende, os habitantes se reúnem ao red
 ### Objetivos
 - Identificar uma fonte de água disponível.
 - Encontrar fontes locais de alimento.
-- Coletar ou produzir alimento por um método disponível no estágio inicial.
-- Organizar o armazenamento.
-- Observar o consumo do grupo.
+- Conhecer a caça como uma das formas possíveis de obter alimento, quando houver animais e condições adequadas.
+- Coletar ou produzir alimento por métodos disponíveis no estágio inicial; a caça é uma alternativa, não uma obrigação.
+- Organizar o armazenamento e observar o consumo do grupo.
 
 ### Aprendizagem
 - Necessidades individuais e coletivas.
 - Estoque, consumo e disponibilidade.
 - Diferença entre recurso encontrado, armazenado e efetivamente acessível.
+- A caça pode fornecer carne para alimentação e, conforme o animal e os sistemas disponíveis, pele e outros materiais.
+- Caçar exige tempo, ferramentas e condições adequadas; a disponibilidade de animais é limitada e a carne pode estragar se não for consumida ou conservada.
 
 ### Dilema
 Consumir os alimentos disponíveis imediatamente ou reservar uma parte para os próximos dias?
@@ -105,6 +107,7 @@ A decisão deve ter consequências compreensíveis. O jogo não deve punir o jog
 - O grupo possui acesso a água e alimento.
 - O jogador consegue consultar estoque e consumo.
 - Alertas identificam necessidades não atendidas e suas causas.
+- O jogador conhece a caça como alternativa de obtenção de alimento, sem precisar caçar se houver outra solução viável.
 
 ## 6. Dia 3 — Ninguém sobrevive sozinho
 
