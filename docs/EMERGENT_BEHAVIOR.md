@@ -35,6 +35,9 @@ Não recriar sistemas existentes com nomes diferentes. A documentação atual j�
 - ocupações de tempo livre: cuidar de barracas, ensinar, cuidar dos animais, calçar trilhas, plantar mudas e passear;
 - roda de conversa e festas;
 - escolha autônoma de trabalho, com prioridade, aptidão, falta de recursos e distância;
+- ajuda entre moradores nas obras, e a de todos quando falta algo para o dia;
+- limite de pessoas por meta e por fonte, para o grupo não correr todo para o mesmo lugar;
+- ofícios das casas, que os outros cobrem quando falta para o dia, e primeiros negócios;
 - visitantes, pedidos para ficar e partidas;
 - rotina de animais e criação.
 
@@ -58,11 +61,11 @@ Para o fundador, a ordem direta do jogador continua prevalecendo. A automação 
 
 **Direção:** moradores podem ajudar quando há uma necessidade coletiva, sem transformar a ajuda em uma ordem permanente.
 
+Já existe, e deve ser reaproveitado: o grupo se ajuda nas obras, cada meta e cada fonte recebem só as pessoas de que precisam, e todos ajudam quando falta algo para o dia.
+
 Propostas a validar:
-- ajudar em uma obra ou tarefa coletiva quando houver capacidade, proximidade e urgência;
-- carregar materiais ou liberar um gargalo quando isso realmente reduzir o tempo de conclusão;
-- cobrir temporariamente uma atividade essencial quando a pessoa responsável estiver indisponível;
-- evitar que muitas pessoas escolham a mesma tarefa quando já há mãos suficientes.
+- levar materiais até a obra ou o posto de outra pessoa quando isso realmente reduzir o tempo de conclusão;
+- cobrir uma atividade essencial assim que a pessoa responsável ficar indisponível, antes de a falta aparecer no estoque.
 
 A cooperação não deve ignorar aptidão, distância, ferramentas, reservas, limites de trabalho ou prioridades já existentes. Toda ajuda deve ter um efeito mensurável no domínio.
 
@@ -70,8 +73,8 @@ A cooperação não deve ignorar aptidão, distância, ferramentas, reservas, li
 
 **Direção:** habilidades podem se desenvolver pela prática e pela convivência entre pessoas.
 
-O sistema atual já inclui lições no tempo livre. Evoluções possíveis:
-- escolher aprendiz e instrutor por diferença de aptidão, disponibilidade e relação;
+O sistema atual já inclui lições no tempo livre, em que quem sabe mais ensina quem sabe menos, e o filho que pode seguir o ofício da casa. Evoluções possíveis:
+- levar em conta também a relação entre aprendiz e instrutor;
 - registrar prática e aprendizado sem conceder progresso instantâneo ou ilimitado;
 - permitir que conhecimento útil seja transmitido entre gerações;
 - futuramente, ligar educação formal, profissões e instituições ao avanço da sociedade.
