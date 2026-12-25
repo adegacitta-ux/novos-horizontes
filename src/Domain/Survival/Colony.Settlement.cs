@@ -275,13 +275,12 @@ public sealed partial class Colony
         {
             var offset = i < closest.Length ? closest[(person.Id + i) % closest.Length] : Seats[(person.Id + i) % Seats.Length];
             var seat = new GridPosition(LeisurePosition.X + offset.X, LeisurePosition.Y + offset.Y);
-            if (seat == person.Position)
+            if (seat == person.Position && (closest != BenchSeats || i >= closest.Length || IsBenchSeat(seat)))
             {
                 return null;
             }
 
-            if (Pathfinder.IsWalkable(Map, seat) && seat != Camp && BuildingAt(seat) is null && NodeAt(seat) is null
-                && !_people.Concat(_visitors).Any(p => p != person && p.IsAlive && (p.Position == seat || p.Order?.Cell == seat))
+            if (IsSeatable(seat) && (closest != BenchSeats || i >= closest.Length || IsBenchSeat(seat)) && !IsTakenByOthers(person, seat)
                 && CanReach(person, seat))
             {
                 return new Order(OrderKind.Move, seat);

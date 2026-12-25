@@ -1186,9 +1186,10 @@ public static partial class Texts
         CommandResult.GameOver => "A partida terminou.",
         CommandResult.NotAvailableYet => "Ainda não disponível.",
         CommandResult.InvalidPlace => "Não dá para construir aqui.",
-        CommandResult.NeedsRoom => "Os bancos precisam de chão livre nos quatro lados.",
+        CommandResult.NeedsRoom => "A roda de conversa precisa de chão livre em toda a volta, sem encostar no armazém nem nas pilhas dele.",
         CommandResult.NeedsCounter => "O balcão da banca precisa de chão livre na frente, longe das pilhas do armazém.",
         CommandResult.NeedsYard => "A oficina precisa de chão livre na frente e do lado, onde o serviço é feito.",
+        CommandResult.NoSeat => "Os bancos da roda estão todos ocupados.",
         CommandResult.NeedsMarket => "Antes é preciso ter a banca, onde o negócio vende.",
         CommandResult.NeedsGate => "Precisa de chão livre diante da porteira.",
         CommandResult.NeedsPen => "Precisa de um cercado pronto com lugar.",
@@ -1310,7 +1311,7 @@ public static partial class Texts
     {
         if (person.IsFounder)
         {
-            return "Aguardando você";
+            return colony.IsFounderOnBench ? "Descansando no banco" : "Aguardando você";
         }
 
         if (colony.IsNight)
