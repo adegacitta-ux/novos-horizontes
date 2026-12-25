@@ -157,8 +157,14 @@ public partial class GameHud : Control
         {
             BgColor = new Color("1d1b17"),
             BorderColor = new Color("6b6250"),
-            BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
-            ContentMarginLeft = 9, ContentMarginTop = 6, ContentMarginRight = 9, ContentMarginBottom = 6,
+            BorderWidthLeft = 1,
+            BorderWidthTop = 1,
+            BorderWidthRight = 1,
+            BorderWidthBottom = 1,
+            ContentMarginLeft = 9,
+            ContentMarginTop = 6,
+            ContentMarginRight = 9,
+            ContentMarginBottom = 6,
         });
         SetAnchorsPreset(LayoutPreset.TopLeft);
         MouseFilter = MouseFilterEnum.Ignore;
