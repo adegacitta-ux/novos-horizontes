@@ -70,3 +70,5 @@ GitHub é fonte única da verdade. Cada agente trabalha em branch própria com t
 
 ## Pendências
 Época inicial; geração de mapas; classificação etária; combate; campanha/sandbox.
+
+26. Idade avança uma vez por ano completo do calendário, nunca automaticamente a cada estação. Antes de corrigir a regra, auditar o gatilho atual e os saves; testar quatro transições sazonais sem quatro anos de envelhecimento. Relacionamentos e famílias exigem reciprocidade, cuidado e fatos simulados, não cliques que imponham sentimentos. Consultar `docs/LIFE_CYCLE_AND_FAMILIES.md`.
