@@ -120,6 +120,8 @@ Hoje o clique em algumas construções prontas também dá ordens ao fundador, c
 - O clique acerta a pessoa que se vê, mesmo andando ou perto de uma construção. Com ferramenta ativa, ele continua sendo da ferramenta.
 - O painel acompanha a simulação enquanto está aberto e segue a mesma pessoa até ser fechado ou trocado.
 - O que o jogo não sabe fica de fora; nada é inventado.
+- A vida da pessoa aparece como passado, presente e futuro, com uma história ou um desejo em destaque por vez e o resto para quem quiser abrir. O futuro é mostrado como possibilidade.
+- O desejo mostra condição, andamento e efeito. Efeito só aparece como ativo depois de aplicado. Lembrança, fato e opinião se distinguem. Conteúdo em `docs/EMERGENT_BEHAVIOR.md`, seção 10.10.
 - Testes: abrir pelo mapa e pela lista, trocar de pessoa, fechar, e clicar em botões do painel sem dar ordem no mundo.
 
 Quando os sistemas correspondentes existirem, apresentar:
@@ -366,21 +368,3 @@ O mundo é o foco. Informação disponível não precisa ficar sempre aberta. Va
 - Toda informação de hoje continua ao alcance com as colunas recolhidas.
 - Recolher, abrir e fechar não muda a simulação nem a velocidade.
 - Testes cobrem recolher, trocar de painel, decisão por cima de painel e tela pequena, no 2D e no 3D.
-
-
-## 19. Apresentação da história individual dos moradores
-
-O perfil de cada morador deve permitir compreender sua continuidade biográfica sem transformar a interface em uma ficha excessivamente carregada.
-
-- Organizar a informação em **Passado**, **Presente** e **Futuro**.
-- Passado reúne origem, família e experiências marcantes conhecidas.
-- Presente destaca necessidades, ocupação, relações relevantes, desejos ativos e progresso verificável.
-- Futuro apresenta possibilidades ou objetivos em aberto, identificados claramente como possibilidades e nunca como acontecimentos garantidos.
-- Destacar uma história ou desejo importante por vez; detalhes adicionais ficam disponíveis no perfil.
-- Exibir o desejo com sua condição atual, progresso baseado na simulação, estado e consequência funcional confirmada.
-- Diferenciar visualmente lembrança relatada, fato registrado, interpretação do morador e possibilidade.
-- Não exibir bônus ou efeitos como ativos antes de serem aplicados pelo domínio.
-- Manter consistência entre diálogo, perfil, painel de moradores, acontecimentos e Crônica.
-- A apresentação deve funcionar em 2D e 3D, respeitar painéis recolhíveis e não ocultar o cenário nem controles essenciais.
-
-O objetivo é criar vínculo com as pessoas, não aumentar a quantidade de texto na tela. A interface deve revelar informação gradualmente e permitir que o jogador acompanhe como as experiências mudam a trajetória de cada morador.

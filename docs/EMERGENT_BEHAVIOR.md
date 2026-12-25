@@ -271,52 +271,33 @@ Uma promessa é um compromisso com alguém, e não só uma escolha de diálogo.
 - Prazo, resultado e efeitos continuam depois de salvar e carregar, e a mesma semente dá o mesmo resultado.
 - Tudo amplia os sistemas atuais de promessas, confiança, relações e crônica, sem um segundo sistema.
 
+### 10.10 Passado, presente e futuro de cada pessoa
+- **Passado:** de onde veio, família, trabalho, perdas e o que viveu na ilha.
+- **Presente:** necessidades, desejos, relações, ofício e como vê o que acontece.
+- **Futuro:** o que pode mudar, aprender ou deixar. É possibilidade, nunca fato certo.
 
-### 10.10 Passado, presente e futuro de cada morador
+Uma parte influencia a outra. O que alguém viveu explica um desejo, e o resultado muda o que vem depois. Ninguém se resume a um traço.
 
-Cada morador deve ser tratado como uma pessoa com continuidade biográfica. Sua narrativa tem três camadas ligadas à simulação:
+**Hoje.** Ana, Bento e Clara, que vieram no barco, contam a sua história junto do fogo, entre os dias 3 e 7, e cada um revela um desejo. A história e o desejo ficam no painel da pessoa. O andamento é contado do estado real e aparece nos objetivos da primeira semana. Quando o desejo se cumpre, a pessoa passa a render 10% a mais, sem prazo para acabar, e a Crônica registra.
 
-- **Passado:** origem, família, trabalho anterior, experiências marcantes, perdas, escassez, conquistas, conhecimentos e acontecimentos que realmente fizeram parte de sua história.
-- **Presente:** necessidades, desejos, medos, valores, relações, ocupação, condições materiais e interpretação dos acontecimentos atuais.
-- **Futuro:** possibilidades de mudança, objetivos, aprendizado, vínculos, trajetória profissional, envelhecimento e legado. O futuro é possibilidade, não fato predeterminado.
+| Quem | O que viveu | Desejo |
+| --- | --- | --- |
+| Ana | O pomar da família perdido na seca, e a fome | 40 de comida guardada |
+| Bento | O irmão morto em uma noite de geada | Roupa de pele para todos |
+| Clara | As ferramentas que fez, vendidas por outros | Uma bancada |
 
-Essas camadas devem influenciar umas às outras. Uma experiência passada pode explicar um desejo atual; o resultado de uma decisão pode fortalecer, frustrar ou transformar esse desejo; novas experiências podem mudar prioridades e perspectivas. Não reduzir a pessoa a um único traço ou a uma reação permanente.
+O que a pessoa viveu explica o desejo, mas não dá ofício nem habilidade que ela não tenha.
 
-**Desejos persistentes**
-- Um desejo deve ter autor, conteúdo, origem ou causa conhecida, condições de progresso, estado e consequências definidos.
-- Deve permanecer consultável depois do diálogo e continuar relevante até ser cumprido, abandonado, substituído ou deixar de ser viável por uma causa registrada.
-- Progresso deve ser calculado a partir do estado real da simulação. Exibir condição cumprida não basta: efeitos prometidos precisam ser aplicados e verificáveis.
-- Desejos podem influenciar escolha de trabalho, disposição, relações e decisões somente quando houver regra funcional implementada e dados suficientes.
-- A frustração ou realização de um desejo pode alterar a pessoa, mas não deve aplicar bônus, penalidade ou mudança de personalidade sem causa e regra documentadas.
-- Um desejo pode mudar com novas experiências. A mudança precisa ter motivo observável e preservar o histórico relevante.
-
-**Exemplo de referência — Ana**
-A lembrança de um pomar familiar, da seca e da escassez de comida ajuda a explicar seu desejo de manter 40 unidades de alimento guardadas. O desejo é individual e deve permanecer no perfil. Quando o estoque real alcança a condição, o sistema deve confirmar o cumprimento e aplicar o efeito anunciado de disposição de trabalho de 10% somente se essa regra estiver implementada, pelo período e com as condições definidos. A história de Ana também pode fundamentar seu interesse pela mata, mas não concede automaticamente habilidade, profissão ou conhecimento que ela ainda não adquiriu.
-
-
-
-**Exemplo de referência — Bento**
-A lembrança de ter trabalhado com pedra por muitos anos e de ter perdido o irmão após uma noite de frio explica sua preocupação com abrigo e proteção antes do inverno. Seu desejo de conseguir roupas de pele para todos deve permanecer individual e consultável, com progresso calculado a partir das pessoas realmente equipadas. A tela observada mostra 3 de 4 pessoas e anuncia +10% de disposição para trabalhar quando a condição for cumprida. Esse bônus só pode ser considerado ativo quando o domínio confirmar o requisito, aplicá-lo uma única vez e definir sua duração e condições. A memória de Bento não concede automaticamente habilidade de caça, costura ou fabricação; conhecimentos e competências precisam ser adquiridos pelos sistemas correspondentes.
-
-Ana e Bento ilustram desejos diferentes nascidos de experiências distintas: segurança alimentar e proteção contra o frio. A comunidade não deve transformar essas diferenças em uma personalidade fixa nem presumir que todos compartilham as mesmas prioridades.
-
-**Causalidade e honestidade narrativa**
-- Diálogos devem usar apenas memórias, relações, desejos e eventos presentes no estado da simulação.
-- Distinguir fatos vividos, lembranças relatadas, interpretações pessoais e possibilidades futuras.
-- Não inventar traumas, motivações, parentescos, preferências ou consequências para preencher uma cena.
-- Personagens podem recordar um evento de forma parcial ou subjetiva quando isso fizer parte de um sistema explícito de memória; a interface não deve apresentar interpretação como fato objetivo.
-- Histórias não devem ser apenas textos: toda consequência mecânica precisa ser rastreável a uma regra e a um evento real. Se não há efeito implementado, apresentar a narrativa sem prometer efeito funcional.
-
-**Continuidade**
-- Preservar biografia, desejos, progresso, mudanças e eventos relevantes em save/load.
-- Morte ou partida não apaga a história; vínculos e legado permanecem conforme as regras de memória, família e Crônica.
-- A mesma semente, estado e comandos devem produzir as mesmas decisões e consequências.
-- Evitar duplicar sistemas de personalidade, memória, promessas, relações ou Crônica. Ampliar os sistemas existentes.
+**Direção:**
+- Todo desejo tem dono, motivo, condição, andamento e efeito definidos, e pode ser cumprido, abandonado ou trocado por outro, com motivo registrado.
+- O andamento continua à vista depois da primeira semana.
+- Outros moradores também têm desejos, nascidos do que viveram, inclusive na ilha.
+- Um desejo frustrado ou cumprido muda a pessoa só por regra que exista. Sem regra, a história é contada sem prometer efeito.
+- Separar o que aconteceu, o que a pessoa lembra, o que ela acha e o que pode vir.
+- Quem morre ou parte deixa a história na Crônica e nos laços.
 
 ### 10.11 Pronto quando, em histórias pessoais
-- O passado mostrado corresponde a eventos ou informações realmente estabelecidos para a pessoa.
-- Desejos permanecem consultáveis e seu progresso corresponde ao estado real.
-- Efeitos anunciados são aplicados uma única vez, com duração e condições verificáveis.
-- Experiências posteriores podem alterar desejos e trajetórias por causas explicáveis.
-- Diálogo, perfil, acontecimentos e Crônica não se contradizem.
-- Save/load e determinismo preservam toda a continuidade relevante.
+- O passado mostrado foi estabelecido no jogo, e conversa, painel e Crônica contam a mesma coisa.
+- O efeito anunciado é aplicado uma vez só, com condição e duração ditas na tela.
+- Tudo continua depois de salvar e abrir, com o mesmo resultado para a mesma semente.
+- Amplia memória, relações, promessas e Crônica, sem outro sistema de personalidade.
