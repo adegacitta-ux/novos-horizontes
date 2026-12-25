@@ -235,6 +235,7 @@ public partial class GameHud : Control
     /// <summary>Quem está aqui. Quem morreu fica na lista por um dia, e depois na crônica.</summary>
     private static IEnumerable<Person> Listed(Colony colony) => colony.People
         .Where(p => p.DiedAt is not { } at || colony.Time.TotalMinutes - at < GameTime.MinutesPerDay)
+        .OrderBy(p => p.IsFounder ? 0 : p.IsAlive ? 1 : 2)
         .Concat(colony.Visitors);
 
     private void ShowPeople(Colony colony)

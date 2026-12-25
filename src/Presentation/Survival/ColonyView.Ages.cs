@@ -50,8 +50,8 @@ public partial class ColonyView
         _colony!.StageOf(person) == LifeStage.Elder ? ElderHeight : HeightOf(_colony.AgeOf(person));
 
     /// <summary>
-    /// Aparência de quem nasceu aqui: a mais próxima da mistura dos pais, sem repetir a deles nem a de alguém que já vivia
-    /// no assentamento, enquanto houver outra. Depende só de quem veio antes, por isso não muda ao salvar e carregar.
+    /// Aparência de quem nasceu aqui: a mais próxima da mistura dos pais, diferente da deles e da dos irmãos e, se houver
+    /// outra parecida, da de quem já vivia no assentamento. Depende só de quem veio antes: não muda ao salvar e carregar.
     /// </summary>
     private int FamilyLookOf(Person person)
     {
@@ -65,13 +65,15 @@ public partial class ColonyView
         var taken = Enumerable.Range(1, person.Id - 1).Select(_colony.FindPerson).OfType<Person>()
             .Where(p => (p.DiedAt ?? p.DepartedAt ?? long.MaxValue) > bornAt)
             .Select(LookOf).ToHashSet();
+        var family = _colony.ParentsOf(person).SelectMany(p => _colony.ChildrenOf(p).Where(c => c.Id < person.Id).Append(p))
+            .Select(LookOf).ToHashSet();
         var skin = Blend([.. parents.Select(l => new Color(l.Skin))]);
         var hairs = parents.Where(l => !l.IsGray).DefaultIfEmpty(parents[0]).ToList();
         var hair = hairs[Sprites.Vary(person.Id, 0, 53, hairs.Count)].Hair;
         var look = Enumerable.Range(0, PersonLooks)
             .Where(i => !Sprites.Looks[i].IsGray)
             .OrderBy(i => (Difference(new Color(Sprites.Looks[i].Skin), skin) * 3f)
-                + Difference(new Color(Sprites.Looks[i].Hair), new Color(hair)) + (taken.Contains(i) ? 0.35f : 0f))
+                + Difference(new Color(Sprites.Looks[i].Hair), new Color(hair)) + (family.Contains(i) ? 1f : taken.Contains(i) ? 0.35f : 0f))
             .First();
         _familyLooks[person.Id] = look;
         return look;
