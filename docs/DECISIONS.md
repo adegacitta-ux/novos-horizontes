@@ -163,3 +163,5 @@ Aprovadas com o plano em 2026-12-24 como ponto de partida, a confirmar jogando.
 | 2026-12-25 | A ilha fictícia terá inspiração subtropical com influência oceânica | Escolha do Ronan; direção climática/ecológica, sem localização geográfica ou lista de espécies definida |
 
 | 2026-12-25 | Acontecimentos devem surgir de causas reais da simulação, gerar consequências sistêmicas persistentes e continuar evoluindo; nem todo evento deve interromper a partida, pois alguns são observados ou resolvidos autonomamente. Pessoas e animais mantêm trajetórias coerentes com seus estados e com o mundo | Escolha do Ronan após avaliar eventos de descoberta de galinhas e chegada de uma visitante; detalhes em docs/EMERGENT_BEHAVIOR.md, seção 10 |
+
+| 2026-12-25 | O conhecimento sobre plantas medicinais pode surgir tanto de observação e experiência prática quanto de estudo e pesquisa; os caminhos se complementam e devem respeitar evidência, incerteza e riscos | Escolha do Ronan; detalhes em docs/BOTANY_AND_MEDICINAL_KNOWLEDGE.md |
