@@ -1,57 +1,34 @@
-# Coleta contínua do fundador por meta
+# Corte contínuo do fundador
 
-## Objetivo
+Pedido do Ronan em 2026-12-25: ao clicar em uma árvore, o fundador segue cortando até cumprir a meta de madeira, sem precisar de um clique por árvore. Ainda não está no jogo.
 
-Quando o jogador dá ao fundador uma ordem de coleta clicando em uma árvore, a ordem deve representar uma intenção de trabalho contínuo, e não apenas o corte de uma única árvore. O fundador deve continuar coletando até cumprir a meta de madeira vigente, salvo interrupção ou impedimento.
+## Como é hoje
+O fundador corta a árvore clicada, leva a carga ao estoque e volta para a mesma árvore. Quando ela se esgota, ou quando o estoque enche, a ordem termina e ele fica parado.
 
-Esta é uma diretriz de comportamento. Não afirma que a mecânica já esteja implementada.
+## Como deve ser
+1. O clique manda cortar aquela árvore, como hoje. Essa ordem vale mesmo com a meta cumprida, porque foi o jogador quem pediu.
+2. Quando a árvore se esgota, o jogo confere a meta de madeira. Se ainda falta, o fundador vai para outra árvore ao alcance.
+3. Ele termina de entregar a carga que tem nas mãos antes de parar.
 
-## 1. Comportamento esperado
+A meta é a mesma que o grupo já usa, com estação, prioridade e material guardado para obra. Não há meta só do fundador. O modo de contar a meta no acampamento, antes do dia 13, fica para a implementação.
 
-1. O jogador clica em uma árvore válida.
-2. O fundador se desloca até ela e executa o corte conforme as regras atuais.
-3. Ao concluir, o sistema atualiza o estoque e recalcula a necessidade/meta de madeira.
-4. Se ainda faltar madeira, houver árvores acessíveis e a ferramenta/condição permitir, o fundador seleciona outra árvore e continua.
-5. O ciclo termina quando a meta é atingida ou quando a atividade deixa de ser válida.
+## Quando para
+- Meta cumprida.
+- Nenhuma árvore com madeira e caminho.
+- Sem machado livre, enquanto o corte exigir ferramenta.
+- Estoque cheio.
+- Outra ordem do jogador, que substitui o corte na hora.
+- Uma pausa que já existe, como a de cansaço, interrompe e depois ele continua.
 
-A ordem deve respeitar o limite da meta, evitando coleta excedente desnecessária. Se uma árvore inteira produzir mais madeira do que o necessário para completar a meta, a regra de corte deve respeitar a granularidade real da mecânica e informar eventual excedente, sem descartar ou duplicar recursos.
+O painel diz que ele está cortando até a meta e, ao parar, diz o motivo verdadeiro.
 
-## 2. Condições de parada e interrupção
+## Limites
+- Vale para madeira. Pedra, água e comida ficam para depois, se fizerem falta.
+- Usa as ordens e a escolha de fonte que já existem, sem outro sistema de tarefas.
+- O acordo de poupar a mata continua valendo: ele não a protege do fundador, mas reduz o que cada corte rende.
 
-A coleta contínua deve parar quando:
-- a meta de madeira for atingida;
-- não houver árvore válida, acessível e disponível;
-- ferramenta necessária estiver ausente ou quebrada;
-- surgir necessidade urgente que, pelas regras de autonomia, deva interromper o trabalho;
-- o jogador emitir uma ordem incompatível ou cancelar a atividade;
-- a área ou o destino se tornar indisponível.
-
-Ao parar, o sistema deve apresentar a causa conhecida: meta atingida, ausência de árvores acessíveis, ferramenta indisponível, interrupção por necessidade ou ordem substituída. Não inventar motivo.
-
-## 3. Integração com prioridades e autonomia
-
-- A meta deve vir das necessidades/prioridades já existentes, não de uma meta paralela específica para o fundador.
-- O fundador deve usar a mesma lógica de tarefas, acessibilidade, ferramentas e recursos que os demais habitantes, respeitando as particularidades do controle direto.
-- A ordem manual tem prioridade enquanto válida, mas não deve ignorar necessidades críticas ou regras de segurança já existentes.
-- Quando a meta for cumprida, o fundador retorna ao estado de disponibilidade/prioridades previsto pelo sistema atual.
-- Não criar uma fila infinita de árvores nem continuar cortando quando não houver demanda de madeira.
-
-## 4. Controle do jogador
-
-Um clique em outro destino ou uma nova ordem deve substituir/interromper a coleta de forma previsível. O jogador deve poder cancelar a atividade com os controles já existentes. A UI deve deixar claro quando o fundador está em coleta contínua e qual meta está tentando cumprir, se essa informação existir no domínio.
-
-## 5. Critérios de aceite
-
-- Um clique em uma árvore inicia uma ordem de coleta contínua, não limitada a uma única árvore.
-- O fundador procura outra árvore válida enquanto a meta ainda não foi cumprida.
-- A coleta termina quando a meta de madeira é atingida.
-- Não há coleta sem demanda apenas para manter o fundador ocupado.
-- Ferramenta, acessibilidade, necessidades urgentes e ordens do jogador são respeitadas.
-- Recursos são adicionados uma única vez e o estoque permanece consistente.
-- A causa de parada é identificável e exibida sem inventar estados.
-- O comportamento é determinístico e funciona com save/load.
-- A lógica reutiliza o sistema existente de tarefas/prioridades, sem criar um subsistema paralelo.
-
-## 6. Auditoria antes da implementação
-
-Antes de alterar código, localizar o fluxo atual do clique na árvore, criação/conclusão da tarefa de corte, atualização do estoque e retorno do fundador ao estado de espera. Identificar por que a tarefa termina após uma árvore e decidir o menor ajuste que permita encadear a próxima tarefa. Adicionar testes para meta cumprida, falta de árvores, ferramenta indisponível, cancelamento, nova ordem, necessidade urgente e consistência do estoque.
+## Pronto quando
+- Um clique basta para cumprir a meta, passando por mais de uma árvore.
+- Ele para em cada um dos casos acima, e um teste cobre cada caso.
+- Nenhuma madeira some nem conta duas vezes.
+- Salvar e abrir no meio do corte dá o mesmo resultado, no 2D e no 3D.

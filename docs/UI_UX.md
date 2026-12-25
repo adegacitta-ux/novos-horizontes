@@ -109,7 +109,7 @@ Requisitos:
 
 Selecionar um habitante, uma construção pronta ou um recurso da barra superior deve abrir um painel lateral apropriado, sem trocar de tela.
 
-O clique em árvore, pedra, água, arbusto, bicho ou obra em andamento não abre painel: manda o fundador trabalhar ali, como o jogo já faz. O que se quer saber sobre esses lugares aparece ao passar o mouse.
+O clique em árvore, pedra, água, arbusto, bicho ou obra em andamento não abre painel: manda o fundador trabalhar ali, como o jogo já faz. Na árvore, ele passará a seguir para outras até cumprir a meta de madeira (`docs/FOUNDER_CONTINUOUS_GATHERING.md`). O que se quer saber sobre esses lugares aparece ao passar o mouse.
 
 Hoje o clique em algumas construções prontas também dá ordens ao fundador, como consertar, fabricar na bancada, usar a banca e a oficina e tratar os bichos no cercado. Quando essas construções ganharem painel, a ação passa a ser um botão em destaque nele. Nenhuma delas pode se perder na troca.
 

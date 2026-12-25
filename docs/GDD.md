@@ -20,7 +20,7 @@ O público é maduro, de 30 anos ou mais. Visual, textos, música e dilemas evit
 O jogador chega a um território novo com um pequeno grupo de sobreviventes. Não há cidade funcional nem infraestrutura estabelecida. Existem recursos naturais, terreno, clima, fauna e locais para exploração. Época, contexto narrativo e cenário exato permanecem decisões abertas.
 
 ### Controle do fundador e sucessão
-O jogador controla diretamente o fundador: move-o pela ilha e, com ele, coleta, constrói e orienta o grupo. O fundador envelhece e morre; a família dá sequência à gestão da cidade, e o jogador passa a controlar um herdeiro. Sem filho adulto, alguém do grupo assume. Idade, família e troca de líder estão em `docs/SUCCESSION.md`.
+O jogador controla diretamente o fundador: move-o pela ilha e, com ele, coleta, constrói e orienta o grupo. O fundador envelhece e morre; a família dá sequência à gestão da cidade, e o jogador passa a controlar um herdeiro. Sem filho adulto, alguém do grupo assume. Idade, família e troca de líder estão em `docs/SUCCESSION.md`. Cada pessoa passará a envelhecer um ano por ano do calendário; hoje ainda é um por estação (`docs/LIFE_CYCLE_AND_FAMILIES.md`).
 
 ## 4. Progressão macro
 ### A — Sobrevivência
@@ -189,6 +189,3 @@ O jogo ensina aos poucos, com o quadro Próximo passo, dicas ao passar o mouse e
 
 ## 13. Questões abertas
 Época inicial; regras da sucessão (escolha do herdeiro, falta de herdeiro, morte precoce do fundador); mapas procedurais ou manuais; combate; modo campanha ou sandbox; classificação etária.
-
-
-A coleta manual de madeira pelo fundador deve ser contínua por meta: após cortar uma árvore, procurar outra válida enquanto faltar madeira para a meta vigente. A atividade termina ao cumprir a meta ou diante de impedimento/interrupção real. Consultar `docs/FOUNDER_CONTINUOUS_GATHERING.md`.
