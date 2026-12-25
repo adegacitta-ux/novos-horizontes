@@ -82,7 +82,7 @@ Entra em passos pequenos, um por vez, sem abrir várias frentes. Feno, pasto e a
 Conteúdo, tutorial, balanceamento, otimização, testes de escala, acessibilidade, saves robustos e preparação para distribuição. Mapas e cenários variados, e três configurações de partida: Construtor, com menos pressão; Administrador, com mais economia; e Sobrevivente, com mais escassez. Modificações da comunidade ficam para depois.
 
 ## Autonomia dos moradores
-Atravessa os marcos, sem substituí-los. Começa por testar e tornar estável a escolha de trabalho atual; dependências curtas, cooperação, logística e aprendizado entram com os marcos correspondentes. Etapas em `docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md`.
+Atravessa os marcos, sem substituí-los. Começa por testar e tornar estável a escolha de trabalho atual; dependências curtas, cooperação, logística e aprendizado entram com os marcos correspondentes. Etapas em `docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md`. A proposta de o fundador também agir quando está sem ordem espera uma escolha do Ronan (`docs/FOUNDER_AUTONOMY.md`).
 
 ## Critério de avanço
 Cada marco exige testes, inclusive de recuperação depois de uma crise, demonstração jogável, documentação atualizada e revisão de desempenho. O começo da partida também é avaliado pelas metas dos primeiros 45 minutos, em `docs/OPENING_EXPERIENCE.md`, seção 13.1.
