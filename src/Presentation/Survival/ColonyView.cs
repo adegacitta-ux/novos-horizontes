@@ -6,6 +6,7 @@ using Godot;
 using NovosHorizontes.Domain.Rules;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
+using NovosHorizontes.Presentation.World;
 
 namespace NovosHorizontes.Presentation.Survival;
 
@@ -13,6 +14,10 @@ namespace NovosHorizontes.Presentation.Survival;
 public partial class ColonyView : Node2D
 {
     /// <summary>Folhas de pessoas, people_N.webp, e variações da barraca.</summary>
+    /// <summary>Temperaturas, em décimos de °C, em que a respiração aparece e em que as pessoas se aquecem ao fogo de dia.</summary>
+    private const int BreathBelow = 70;
+    private const int ChillyBelow = 100;
+
     private const int PersonLooks = 14;
 
     /// <summary>Quem desembarcou primeiro recebe sempre o primeiro número.</summary>
@@ -86,6 +91,7 @@ public partial class ColonyView : Node2D
     public event Action<string, Vector2>? Sounded;
 
     /// <summary>Sombras projetadas, desenhadas abaixo de tudo; o grupo impede que uma escureça a outra.</summary>
+    private float _snow;
     private readonly List<(Texture2D Texture, Rect2 Rect, Rect2? Region, Vector2 Ground, float Side)> _casters = [];
     private readonly List<(Vector2 Ground, float Reach, Color Color)> _contacts = [];
     private CanvasGroup _shadows = null!;
@@ -231,6 +237,9 @@ public partial class ColonyView : Node2D
     }
 
     /// <summary>A roupa de pele sai do baú com o frio, no outono e no inverno; no calor cada um mostra a sua.</summary>
+    /// <summary>Se o ar está frio a ponto de a respiração aparecer.</summary>
+    public bool ShowsBreath => _colony!.Temperature < BreathBelow;
+
     public bool WearsCoat(Person person) => _colony!.Season is Season.Autumn or Season.Winter && _colony.HasCoat(person);
 
     /// <summary>
@@ -298,7 +307,7 @@ public partial class ColonyView : Node2D
             return;
         }
 
-        Sprites.IsSnowy = _colony.Season == Season.Winter;
+        _snow = (float)_colony.SnowCover / ClimateRule.FullSnow;
 
         // Só se desenha o que aparece na tela, e o detalhe acompanha a aproximação da câmera.
         var toScreen = GetCanvasTransform();
@@ -307,7 +316,9 @@ public partial class ColonyView : Node2D
 
         // De trás para a frente, pela altura na tela.
         _casters.Clear();
+        _drawn.Clear();
         DrawFootprints();
+        DrawSelection();
         var items = new List<(float Depth, Action Draw)>();
         foreach (var (position, sprite) in _rocks.Where(r => _screen.HasPoint(r.Position)))
         {
@@ -324,7 +335,7 @@ public partial class ColonyView : Node2D
             });
             if (_screen.HasPoint(at))
             {
-                items.Add((at.Y, () => DrawNode(node, at)));
+                items.Add((at.Y, DrawAs(new Pick(node.Position, new Thing(ThingKind.Node, node.Id)), () => DrawNode(node, at))));
             }
         }
 
@@ -337,7 +348,7 @@ public partial class ColonyView : Node2D
                 continue;
             }
 
-            items.Add((at.Y, () => DrawBuilding(building, at)));
+            items.Add((at.Y, DrawAs(PickOf(building), () => DrawBuilding(building, at))));
             if (building is { Kind: BuildingKind.Tent, IsComplete: true })
             {
                 AddComforts(building, at, items);
@@ -374,7 +385,7 @@ public partial class ColonyView : Node2D
         if (Arrival is null)
         {
             var camp = _toWorld(_colony.Camp);
-            items.Add((camp.Y, () => DrawFireplace(camp)));
+            items.Add((camp.Y, DrawAs(CampPick, () => DrawFireplace(camp))));
             if (_colony.Mission != MissionStage.Landing && _colony.CraftPosition == _colony.Camp)
             {
                 items.Add((camp.Y + 40f, () => DrawCraft(camp)));
@@ -384,10 +395,10 @@ public partial class ColonyView : Node2D
         }
 
         var boat = Arrival?.Boat ?? _boat + Swell(0f);
-        items.Add((boat.Y - 20f, () => DrawSprite("boat", boat)));
+        items.Add((boat.Y - 20f, DrawAs(BoatPick(0), () => DrawSprite("boat", boat))));
         if (PassingBoat is { } passing)
         {
-            items.Add((passing.Y - 20f, () => DrawSprite("boat", passing)));
+            items.Add((passing.Y - 20f, DrawAs(BoatPick(1), () => DrawSprite("boat", passing))));
         }
 
         foreach (var animal in _colony.Animals)
@@ -657,24 +668,24 @@ public partial class ColonyView : Node2D
         var center = at + PenCenter;
         if (pen.IsComplete)
         {
-            items.Add((at.Y + 4f, () => DrawSprite($"{sprite}_back", center, 1f, WearOf(pen))));
-            items.Add((at.Y + PenFrontDepth, () =>
+            items.Add((at.Y + 4f, DrawAs(PickOf(pen), () => DrawSprite($"{sprite}_back", center, 1f, WearOf(pen)))));
+            items.Add((at.Y + PenFrontDepth, DrawAs(PickOf(pen), () =>
             {
                 DrawSprite($"{sprite}_front", center, 1f, WearOf(pen));
                 DrawRepairSign(pen, center - new Vector2(0, 62));
             }
-            ));
+            )));
             return;
         }
 
         var progress = (float)pen.WorkDone / _colony!.Rules.Buildings[pen.Kind].WorkMinutes;
-        items.Add((at.Y + 8f, () =>
+        items.Add((at.Y + 8f, DrawAs(PickOf(pen), () =>
         {
             DrawSprite($"{sprite}_work_{(progress < 0.5f ? 0 : 1)}", center);
             DrawSprite("icon_hammer", center + new Vector2(-27, -68), 0.7f);
             DrawBar(center + new Vector2(-16, -70), 36f, progress, new Color("f2d15c"));
         }
-        ));
+        )));
     }
 
     /// <summary>A madeira escurece conforme se gasta.</summary>
@@ -741,8 +752,7 @@ public partial class ColonyView : Node2D
     private bool IsInside(Person person) => _colony!.IsAboard(person) || IsInsideTent(person);
 
     private bool IsInsideTent(Person person) =>
-        Arrival is null && person.IsAlive && person.StepTarget is null && (person.Order is null || person.Order.Kind == OrderKind.Rest)
-        && _colony!.TentOf(person) is { IsComplete: true } tent && tent.Position == person.Position;
+        Arrival is null && _colony!.IsInTent(person);
 
     /// <summary>Quem dá o último passo para dentro da própria barraca some aos poucos; quem desembarca surge aos poucos.</summary>
     private float OpacityOf(Person person) =>
@@ -757,7 +767,8 @@ public partial class ColonyView : Node2D
         foreach (var side in Colony.BenchSides.Where(s => _colony!.HasBench(table, s)))
         {
             var at = _toWorld(new GridPosition(table.X + side.X, table.Y + side.Y));
-            items.Add((at.Y - 14f, () => DrawSprite(side.X == 0 ? "bench_a" : "bench_b", at)));
+            var seat = new GridPosition(table.X + side.X, table.Y + side.Y);
+            items.Add((at.Y - 14f, DrawAs(PickOf(_colony!.BuildingAt(table)!) with { Cell = seat }, () => DrawSprite(side.X == 0 ? "bench_a" : "bench_b", at))));
         }
     }
 
@@ -835,7 +846,7 @@ public partial class ColonyView : Node2D
     {
         foreach (var (sprite, at) in PilesAt(center, isWarehouse))
         {
-            items.Add((at.Y, () => DrawSprite(sprite, at)));
+            items.Add((at.Y, DrawAs(OwnerOfGoods(center), () => DrawSprite(sprite, at))));
         }
     }
 
@@ -853,11 +864,12 @@ public partial class ColonyView : Node2D
         }
     }
 
-    /// <summary>Variação do desenho para a estação; pinheiros só mudam com a neve.</summary>
-    private string ForSeason(string sprite) => (_colony!.Season, sprite.StartsWith("pine", StringComparison.Ordinal)) switch
+    /// <summary>Folhas da planta hoje; a neve entra depois, por cima. Pinheiros não mudam.</summary>
+    private string WithLeaves(string sprite, GridPosition cell) => (sprite, Foliage.StageOf(_colony!, cell)) switch
     {
-        (Season.Winter, _) => $"{sprite}_winter",
-        (Season.Autumn, false) => $"{sprite}_autumn",
+        ("oak", "_winter") => "oak_bare",
+        ("oak", "_autumn") => "oak_autumn",
+        ("bush", "_winter" or "_autumn") => "bush_autumn",
         _ => sprite,
     };
 
@@ -865,7 +877,7 @@ public partial class ColonyView : Node2D
     {
         if (node.Kind == NodeKind.BerryBush)
         {
-            DrawSprite(ForSeason("bush"), at, 1f, Colors.White, WindAt(at));
+            DrawSprite(WithLeaves("bush", node.Position), at, 1f, Colors.White, WindAt(at));
             for (var i = 0; i < node.Amount && IsClose; i++)
             {
                 DrawSprite("berry", at + new Vector2(
@@ -911,8 +923,9 @@ public partial class ColonyView : Node2D
             < 7 => "pine_b",
             _ => "oak",
         };
-        DrawSprite(ForSeason(kind), at, variation * Mathf.Lerp(0.7f, 1f, fullness), Colors.White, WindAt(at));
-        if (kind == "oak" && _colony.Season == Season.Autumn && _zoom >= NearZoom)
+        var leaves = WithLeaves(kind, node.Position);
+        DrawSprite(leaves, at, variation * Mathf.Lerp(0.7f, 1f, fullness), Colors.White, WindAt(at));
+        if (leaves == "oak_autumn" && _zoom >= NearZoom)
         {
             DrawFallingLeaves(at, node.Id);
         }
@@ -947,6 +960,8 @@ public partial class ColonyView : Node2D
         // Parado, o bicho respira.
         var breath = isMoving ? 1f : 1f + (0.025f * Mathf.Sin((float)(_clock * 2.4) + animal.Id));
         var sprite = Sprites.Get($"{name}_{frame}");
+        var pen = _colony.Buildings.FirstOrDefault(b => b.Id == animal.PenId);
+        _drawn.Add((pen is null ? new Pick(animal.Position, new Thing(ThingKind.Animal, animal.Id)) : PickOf(pen), null, sprite.At(at, size * 0.8f)));
         if (_colony.People.FirstOrDefault(p => p.Id == animal.LeaderId) is { } leader)
         {
             // A corda de quem o leva para o cercado.
@@ -1148,9 +1163,13 @@ public partial class ColonyView : Node2D
     {
         if (!person.IsAlive)
         {
-            DrawSprite("grave", at);
+            DrawAs(new Pick(person.Position, new Thing(ThingKind.Person, person.Id)), () => DrawSprite("grave", at))();
             return;
         }
+
+        // O corpo responde por uma caixa um pouco mais larga, para dar para acertar quem anda.
+        var height = HeadHeightOf(person);
+        _drawn.Add((new Pick(person.Position, new Thing(ThingKind.Person, person.Id)), null, new Rect2(at.X - 9f, at.Y - height, 18f, height + 3f)));
 
         var figure = FigureOf(person, at);
         var (work, facing, pose, isSitting) = (figure.Work, figure.Facing, figure.Pose, figure.IsSitting);
@@ -1214,7 +1233,7 @@ public partial class ColonyView : Node2D
             DrawFishing(person, at, _toWorld(spot), side, isBack, frame.Grip * scale);
         }
 
-        if (_zoom >= NearZoom && _colony!.Season == Season.Winter)
+        if (_zoom >= NearZoom && ShowsBreath)
         {
             DrawBreath(at + new Vector2(facing.X < 0 ? -5 : 5, (isSitting ? -22 : -41) * tall), facing.X < 0 ? -1f : 1f, person.Id);
         }
@@ -1419,8 +1438,24 @@ public partial class ColonyView : Node2D
     {
         var sprite = Sprites.Get(name);
         DrawSetTransform(ground, rotation);
-        DrawTextureRect(sprite.Texture, sprite.At(Vector2.Zero, scale), false, color);
+        var snowy = _snow > 0f ? Sprites.Snowy(name) : null;
+        if (snowy is null || _snow < 1f)
+        {
+            DrawTextureRect(sprite.Texture, sprite.At(Vector2.Zero, scale), false, color);
+        }
+
+        if (snowy is not null)
+        {
+            // A neve se junta sobre o desenho aos poucos.
+            DrawTextureRect(snowy.Texture, snowy.At(Vector2.Zero, scale), false, color with { A = color.A * _snow });
+        }
+
         DrawSetTransform(Vector2.Zero);
+        if (_drawing is { } pick && !name.StartsWith("icon", StringComparison.Ordinal))
+        {
+            _drawn.Add((pick, sprite.Texture, sprite.At(ground, scale)));
+        }
+
         if (color.A >= 1f && !name.StartsWith("icon", StringComparison.Ordinal) && !name.StartsWith("fire", StringComparison.Ordinal)
             && name is not ("berry" or "boat" or "fish"))
         {

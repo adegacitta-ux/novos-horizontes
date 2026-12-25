@@ -95,6 +95,8 @@ Crises precisam de causa reproduzível. Cada marco testa um cenário de pressão
 
 **O que existe (0.15).** `Chronicle.cs` define `ChronicleEntry` (id, tipo, minuto, pessoas, lugar e detalhes) e `Memory`. `Colony.Chronicle.cs` registra os fatos e calcula na hora as memórias de cada um (`MemoriesOf`), sem guardar cópias; o peso depende de quem participou e do tempo. `Colony.Promises.cs` cuida de confiança, pedidos, promessas e festas, e `Colony.Community.cs`, do roubo, da mata, do ritmo de trabalho e das tochas. Os textos nascem em `Texts.Describe(ChronicleEntry)`, na apresentação. Partidas da 0.14 abrem com uma crônica refeita a partir do que estava salvo. O jornal ainda não existe.
 
+**Temperatura e neve (0.24).** `Colony.Climate.cs` calcula `Temperature` (décimos de °C), `TemperatureTrend` e `SnowCover` (0 a 1000) a partir da semente, da estação, da hora e da chuva, com os números de `climate`. Nada disso é gravado. `Foliage` diz a folhagem de cada planta e `Weather` a neve no chão, para o 2D e o 3D; a tela só lê os valores.
+
 **Primeira semana (0.23).** `Colony.FirstWeek.cs` cuida da escolha dos mantimentos, da hora das histórias, dos desejos e do fim da semana. Nada disso tem registro próprio no salvamento: o que já foi contado ou cumprido sai da crônica, e a escolha, das decisões. As histórias e os desejos estão no cenário (`first_landing.json`), e os números, em `firstWeek`, em `survival.json`. `Guide.WeekTasks` dá a lista de objetivos. `IsFounderAsleep` diz quando o sono começou de fato; a velocidade em si é da apresentação (`Main.FollowSleep`).
 
 **Quem está parado (0.23).** `Colony.WhyIdle` devolve a causa (`IdleCause`) pelas mesmas contas de `ChooseWork`; a tela só a escreve (`Texts.Idle.cs`). `IdleKind.Unknown` é falha a corrigir, e um teste percorre uma partida para garantir que não apareça.
@@ -152,6 +154,12 @@ novos-horizontes/
   CLAUDE.md
   README.md
 ```
+
+## Clique, seleção e painéis
+- `WorldView.PickAtScreen` diz o que está em um ponto da tela, para o clique e para o cursor: um `Pick`, com a célula e a coisa (`Thing`: pessoa, bicho, construção, fonte, fogueira ou barco). No 2D quem responde é o desenho (`ColonyView.Picking.cs`, que anota de quem é cada figura desenhada); no 3D, o volume (`Colony3D.Hit`). Com uma ferramenta na mão, `IsPickable` deixa passar só o chão ou, para demolir, as construções.
+- `Main.ClickThing` decide entre dar a ordem e abrir o painel. `GameHud.Selected` guarda a única coisa escolhida; o painel sai dela, e abrir um fecha o outro. A coluna da direita encolhe e rola para não ficar por baixo do painel.
+- `Texts.Describe(Thing, Colony)` monta a ficha (`Sheet`) só com o que a simulação sabe, e `ThingPanel` mostra a de qualquer construção ou objeto. Uma construção nova precisa só da sua ficha. Moradores e a roda têm painel próprio.
+- `tests/Scenes/things_test.gd` clica em cada um deles, nos dois mundos, em cima da partida pronta `tests/Scenes/village.json`.
 
 ## Mundo em 3D
 Fica em `src/Presentation/World3D` e só é montado quando o jogador o liga.

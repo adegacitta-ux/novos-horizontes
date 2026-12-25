@@ -35,7 +35,9 @@ Requisitos: [Godot 4.8 .NET](https://godotengine.org/download) e [SDK do .NET 10
 | --- | --- |
 | Andar com o fundador | WASD ou setas |
 | Ir, coletar, caçar, pegar e tratar os bichos, trabalhar na obra, fabricar ou entrar na sua barraca | Clique esquerdo |
+| Ver de perto uma pessoa, uma construção ou um objeto | Clique esquerdo |
 | Cancelar construção ou demolição | Clique direito ou Esc |
+| Fechar o painel e, de novo, tirar o destaque | Esc |
 | Pausar | Espaço |
 | Velocidade normal, rápida e muito rápida | 1, 2 e 3 |
 | Zoom | Roda do mouse, + e - |

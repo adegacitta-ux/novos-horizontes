@@ -111,7 +111,9 @@ public partial class Main : Node
 
         _data = new GameData(ScenarioPath);
         _world.Render(_data.Map);
-        _world.HoveredCellChanged += _ => RefreshCell();
+        _world.HoverChanged += _ => RefreshCell();
+        _world.Finder = _view.ThingAt;
+        _world.IsPickable = IsPickable;
         _camera.Frame(_world.Bounds);
         AddChild(_edge);
         GD.Print($"Mapa carregado: {_data.Map.Width}x{_data.Map.Height}");
@@ -129,6 +131,7 @@ public partial class Main : Node
         _hud.SharingChosen += fromChest => Report(_colony.ShareWithAll(fromChest));
         _hud.SavingChosen += kind => Report(_colony.SaveFor(kind));
         _hud.FeastChosen += () => Report(_colony.HoldFeast());
+        _hud.CommandChosen += (thing, command) => Command(thing, command);
         _hud.FollowToggled += id => Report(_colony.ToggleFollow(id));
         _hud.FindChosen += id =>
         {
@@ -166,7 +169,7 @@ public partial class Main : Node
         if (_title.Visible)
         {
             // Só o mar se ouve, sob a música.
-            _sound.Refresh(0f, 0f, 0f, _camera.Position, isArriving: true, delta);
+            _sound.Refresh(0f, 0f, 0f, false, _camera.Position, isArriving: true, delta);
             return;
         }
 
@@ -198,11 +201,12 @@ public partial class Main : Node
         RefreshCell();
         if (Is3D)
         {
-            _stage!.Refresh(day, night, _weather.Strength, _weather.Autumn, _weather.Snow, marker, _speed == 0 ? 0 : delta);
+            _stage!.Refresh(day, night, _weather.Strength, _weather.Autumn, _weather.Snow, _weather.IsSnow, marker, _speed == 0 ? 0 : delta);
         }
 
         _hud.Refresh(_colony, _speed, _placing, _demolishing, _isChoosingCamp, delta);
-        _sound.Refresh(night, _weather.Strength, _weather.Snow, _camera.Position, isArriving: false, delta);
+        _view.Selected = _hud.Selected;
+        _sound.Refresh(night, _weather.Strength, _weather.Snow, _weather.IsSnow, _camera.Position, isArriving: false, delta);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -260,9 +264,9 @@ public partial class Main : Node
 
         if (@event is InputEventMouseButton { Pressed: true } button)
         {
-            if (button.ButtonIndex == MouseButton.Left && _world.CellAtScreen(button.Position) is { } cell)
+            if (button.ButtonIndex == MouseButton.Left && _world.PickAtScreen(button.Position) is { } pick)
             {
-                Click(cell);
+                Click(pick);
             }
             else if (button.ButtonIndex == MouseButton.Right)
             {
@@ -271,13 +275,15 @@ public partial class Main : Node
         }
         else if (@event.IsActionPressed("tool_cancel"))
         {
-            // Esc larga a construção escolhida; sem nenhuma, fecha o painel da roda; sem ele, abre o menu.
-            if (_placing is null && !_demolishing && !_isChoosingCamp && !_hud.CloseCircle())
+            // Uma coisa por vez: larga a ferramenta, fecha o painel, tira o destaque e, sem nada disso, abre o menu.
+            if (IsUsingTool)
+            {
+                SelectTool(null, demolish: false);
+            }
+            else if (!_hud.ClosePanel() && !_hud.ClearSelection())
             {
                 OpenMenu(_hud.Menu.OpenPause);
             }
-
-            SelectTool(null, demolish: false);
         }
         else if (@event.IsActionPressed("time_pause"))
         {
@@ -492,11 +498,11 @@ public partial class Main : Node
         Follow(arrival.IsSailing ? arrival.Boat : _view.PositionOf(_colony.Founder), delta);
         if (Is3D)
         {
-            _stage!.Refresh(ArrivalHour, 0f, 0f, 0f, 0f, null, delta);
+            _stage!.Refresh(ArrivalHour, 0f, 0f, 0f, 0f, false, null, delta);
         }
 
         _hud.ShowCaption(Texts.ArrivalCaptions[arrival.IsSailing ? 0 : 1]);
-        _sound.Refresh(0f, 0f, 0f, _camera.Position, isArriving: true, delta);
+        _sound.Refresh(0f, 0f, 0f, false, _camera.Position, isArriving: true, delta);
         if (arrival.IsFinished(_colony.People.Count))
         {
             FinishArrival();
@@ -948,10 +954,14 @@ public partial class Main : Node
         _colony.SteerFounder(x, y);
     }
 
-    private void Click(GridPosition cell)
+    private bool IsUsingTool => _placing is not null || _demolishing || _isChoosingCamp;
+
+    /// <summary>Quem escolhe um lugar aponta para o chão; quem demole, para construções; sem ferramenta, para tudo.</summary>
+    private bool IsPickable(Thing thing) => !IsUsingTool || (_demolishing && thing.Kind == ThingKind.Building);
+
+    private void Click(Pick pick)
     {
-        // Um clique no mapa fecha o painel da roda; no chão livre, só fecha, e o clique seguinte é que manda andar.
-        var wasCircleOpen = _hud.CloseCircle();
+        var cell = pick.Cell;
         if (_isChoosingCamp)
         {
             var result = _colony.ChooseCamp(cell);
@@ -980,34 +990,96 @@ public partial class Main : Node
                 SelectTool(null, demolish: false);
             }
         }
-        else if (_colony.AnimalAt(cell) is { Kind: not AnimalKind.Wolf } animal)
+        else if ((pick.Thing ?? ThingOn(cell)) is { } thing)
         {
-            CatchWithFounder(animal, isSure: false);
+            ClickThing(thing, cell);
         }
-        else if (_colony.CraftJobs.Count > 0 && cell == _colony.CraftPosition && _colony.Founder.Cargo is null)
+        else if (!_hud.CloseThing())
         {
-            Report(_colony.CraftWithFounder());
-        }
-        else if (_colony.IsCircleAt(cell))
-        {
-            // O mesmo clique senta o fundador e explica a roda.
+            // No chão livre, um clique com o painel aberto só o fecha; o seguinte é que manda andar.
+            _hud.ClearSelection();
             Report(_colony.MoveFounder(cell));
-            _hud.OpenCircle();
         }
-        else if (_colony.BuildingAt(cell) is { } building)
+    }
+
+    /// <summary>O que ocupa a célula, para o clique que acerta o chão dela e não o desenho.</summary>
+    private Thing? ThingOn(GridPosition cell) =>
+        _colony.AnimalAt(cell) is { } animal ? new Thing(ThingKind.Animal, animal.Id)
+        : cell == _colony.Camp && _colony.Mission != MissionStage.Landing ? new Thing(ThingKind.Camp)
+        : _colony.BuildingAt(cell) is { } building ? new Thing(ThingKind.Building, building.Id)
+        : _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Benches && _colony.IsCircleAt(cell)) is { } circle ? new Thing(ThingKind.Building, circle.Id)
+        : _colony.NodeAt(cell) is { } node ? new Thing(ThingKind.Node, node.Id) : null;
+
+    /// <summary>
+    /// Pessoas e construções prontas abrem o painel, sem ordem. Lugares de trabalho dão a ordem ao fundador; obras, a
+    /// fogueira, a roda e a barraca dele fazem as duas coisas. O que não tem trabalho a oferecer mostra o que se sabe.
+    /// </summary>
+    private void ClickThing(Thing thing, GridPosition cell)
+    {
+        switch (thing.Kind)
         {
-            Report(_colony.UseBuildingWithFounder(building.Id));
+            case ThingKind.Animal when _colony.Animals.FirstOrDefault(a => a.Id == thing.Id) is { Kind: not AnimalKind.Wolf } animal:
+                _hud.ClearSelection();
+                CatchWithFounder(animal, isSure: false);
+                return;
+            case ThingKind.Node when _colony.Nodes.FirstOrDefault(n => n.Id == thing.Id) is { } node && !_colony.IsEmpty(node):
+                _hud.ClearSelection();
+                Report(_colony.GatherWithFounder(node.Id));
+                return;
+            case ThingKind.Camp when _colony.Mission == MissionStage.Landing:
+                _hud.ClearSelection();
+                Report(_colony.MoveFounder(cell));
+                return;
+            case ThingKind.Camp when _colony.Founder.Cargo is not null:
+                Report(_colony.DepositWithFounder());
+                break;
+            case ThingKind.Camp when _colony.CraftJobs.Count > 0 && _colony.CraftPosition == _colony.Camp:
+                Report(_colony.CraftWithFounder());
+                break;
+            case ThingKind.Camp when !_colony.IsFireBuilt:
+                Report(_colony.LightFireWithFounder());
+                break;
+            case ThingKind.Building when _colony.Buildings.FirstOrDefault(b => b.Id == thing.Id) is { } building:
+                if (building is { Kind: BuildingKind.Benches, IsComplete: true })
+                {
+                    Report(_colony.MoveFounder(cell));
+                }
+                else if (!building.IsComplete || _colony.TentOf(_colony.Founder) == building)
+                {
+                    Report(_colony.UseBuildingWithFounder(building.Id));
+                }
+
+                break;
         }
-        else if (_colony.NodeAt(cell) is { } node)
+
+        _hud.Open(thing);
+    }
+
+    /// <summary>Um botão do painel aberto.</summary>
+    private void Command(Thing thing, SheetCommand command)
+    {
+        switch (command)
         {
-            Report(_colony.GatherWithFounder(node.Id));
-        }
-        else if (!wasCircleOpen || cell == _colony.Camp)
-        {
-            var isCamp = cell == _colony.Camp && _colony.Mission != MissionStage.Landing;
-            Report(isCamp && _colony.Founder.Cargo is not null ? _colony.DepositWithFounder()
-                : isCamp && !_colony.IsFireBuilt ? _colony.LightFireWithFounder()
-                : _colony.MoveFounder(cell));
+            case SheetCommand.ShowStock:
+                _hud.OpenStock(ResourceKind.Food);
+                break;
+            case SheetCommand.ShowCoins:
+                _hud.OpenCoins();
+                break;
+            case SheetCommand.ShowBusinesses:
+                _hud.OpenBusinesses();
+                break;
+            default:
+                Report(command switch
+                {
+                    SheetCommand.Use => _colony.UseBuildingWithFounder(thing.Id),
+                    SheetCommand.Tend => _colony.TendWithFounder(thing.Id),
+                    SheetCommand.Store => _colony.DepositWithFounder(),
+                    SheetCommand.LightFire => _colony.LightFireWithFounder(),
+                    SheetCommand.Craft => _colony.CraftWithFounder(),
+                    _ => _colony.MoveFounder(thing.Kind == ThingKind.Camp ? _colony.Camp : _colony.Buildings.First(b => b.Id == thing.Id).Position),
+                });
+                break;
         }
     }
 
@@ -1049,9 +1121,10 @@ public partial class Main : Node
         _placing = placing;
         _demolishing = demolish;
         _isChoosingCamp = false;
-        if (_stage is not null)
+        if (IsUsingTool)
         {
-            _stage.IsPlacing = placing is not null;
+            // Com uma ferramenta na mão, o mapa é dela.
+            _hud.CloseThing();
         }
     }
 
@@ -1059,6 +1132,10 @@ public partial class Main : Node
     {
         SelectTool(null, demolish: false);
         _isChoosingCamp = isChoosing;
+        if (isChoosing)
+        {
+            _hud.CloseThing();
+        }
     }
 
     /// <summary>O que se diria deste lugar; só se calcula de novo quando a célula ou o que se conhece muda.</summary>
@@ -1121,10 +1198,10 @@ public partial class Main : Node
 
     private void RefreshCell()
     {
-        var cell = _world.CellUnderMouse();
+        var pick = _world.PickUnderMouse();
         SetGhost(null, default, false);
         _view.SetCampGhost(null, false);
-        if (cell is not { } position)
+        if (pick is not { Cell: var position } pointed)
         {
             _hud.ShowCell("");
             return;
@@ -1153,7 +1230,7 @@ public partial class Main : Node
         else
         {
             SetCursorColor(CursorNormal);
-            _hud.ShowCell(Texts.DescribeCell(_colony, position));
+            _hud.ShowCell(Texts.Hover(_colony, pointed));
         }
     }
 

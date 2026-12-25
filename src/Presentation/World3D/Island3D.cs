@@ -22,7 +22,7 @@ public partial class Island3D : Node3D
     private readonly ShaderMaterial _water = new();
     private readonly List<MultiMeshInstance3D> _grass = [];
     private readonly ImmediateMesh _outline = new();
-    private MeshInstance3D _cursor = null!;
+    private readonly ImmediateMesh _selection = new();
     private WorldMap _map = null!;
     private WorldView _world = null!;
     private int _quality = 1;
@@ -37,21 +37,23 @@ public partial class Island3D : Node3D
         MakeSoil();
         MakeSea();
         MakeGrass();
-        _cursor = new MeshInstance3D
-        {
-            Mesh = _outline,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            MaterialOverride = new StandardMaterial3D
-            {
-                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                VertexColorUseAsAlbedo = true,
-                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-                CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-                RenderPriority = 1,
-            },
-        };
-        AddChild(_cursor);
+        AddChild(CreateOutline(_outline));
+        AddChild(CreateOutline(_selection));
     }
+
+    private static MeshInstance3D CreateOutline(ImmediateMesh mesh) => new()
+    {
+        Mesh = mesh,
+        CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        MaterialOverride = new StandardMaterial3D
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            VertexColorUseAsAlbedo = true,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+            RenderPriority = 1,
+        },
+    };
 
     public void SetQuality(int quality)
     {
@@ -95,29 +97,40 @@ public partial class Island3D : Node3D
     public void ShowCursor(GridPosition? cell, Color color)
     {
         _outline.ClearSurfaces();
-        if (cell is not { } position)
+        if (cell is { } position)
         {
-            return;
+            DrawOutline(_outline, Ground.At(position), Ground3D.Cell / 2f, 0.07f, color with { A = 0.85f });
         }
+    }
 
-        const float Half = Ground3D.Cell / 2f;
+    /// <summary>Destaque em volta do que o jogador escolheu, com meia largura em células; nulo esconde.</summary>
+    public void ShowSelection((Vector2 At, float Half)? mark, Color color)
+    {
+        _selection.ClearSurfaces();
+        if (mark is { } place)
+        {
+            DrawOutline(_selection, Ground.At(place.At), place.Half * Ground3D.Cell, 0.09f, color);
+        }
+    }
+
+    private void DrawOutline(ImmediateMesh mesh, Vector3 center, float half, float width, Color color)
+    {
         const int Steps = 6;
-        var center = Ground.At(position);
-        _outline.SurfaceBegin(Mesh.PrimitiveType.TriangleStrip);
+        mesh.SurfaceBegin(Mesh.PrimitiveType.TriangleStrip);
         for (var i = 0; i <= Steps * 4; i++)
         {
             var side = i / Steps % 4;
             var along = ((float)(i % Steps) / Steps * 2f) - 1f;
             var edge = side switch { 0 => new Vector2(along, -1), 1 => new Vector2(1, along), 2 => new Vector2(-along, 1), _ => new Vector2(-1, -along) };
-            foreach (var reach in (ReadOnlySpan<float>)[Half, Half - 0.07f])
+            foreach (var reach in (ReadOnlySpan<float>)[half, half - width])
             {
                 var place = Ground.OnGround(center.X + (edge.X * reach), center.Z + (edge.Y * reach));
-                _outline.SurfaceSetColor(color with { A = 0.85f });
-                _outline.SurfaceAddVertex(place with { Y = Mathf.Max(place.Y, 0f) + 0.05f });
+                mesh.SurfaceSetColor(color);
+                mesh.SurfaceAddVertex(place with { Y = Mathf.Max(place.Y, 0f) + 0.05f });
             }
         }
 
-        _outline.SurfaceEnd();
+        mesh.SurfaceEnd();
     }
 
     private void MakeSoil()

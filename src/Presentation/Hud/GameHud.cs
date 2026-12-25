@@ -17,6 +17,7 @@ public partial class GameHud : Control
     private const int IconSize = 17;
     private const string ClickMeta = "avisa_clique";
 
+    private readonly Label _temperature = new() { Name = "Temperature", MouseFilter = MouseFilterEnum.Stop, CustomMinimumSize = new Vector2(62, 0) };
     private readonly Label _clock = new() { Name = "Clock", MouseFilter = MouseFilterEnum.Stop };
     private readonly HBoxContainer _stock = new() { Alignment = BoxContainer.AlignmentMode.Center };
     private readonly Dictionary<ResourceKind, (Control Item, Label Amount)> _stockItems = [];
@@ -36,8 +37,21 @@ public partial class GameHud : Control
     {
         HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
     };
+
+    private readonly ScrollContainer _reportsScroll = new()
+    {
+        Name = "Reports",
+        HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+    };
+
+    private PanelContainer _reportsFrame = null!;
+
     /// <summary>Largura máxima da barra de baixo; o que passa dela vai para a segunda linha.</summary>
     private const float BuildBarWidth = 1000f;
+    private const float MinReportsHeight = 70f;
+
+    /// <summary>Largura, sem a escala do texto, em que a barra de cima cabe com os limites do estoque.</summary>
+    private const float WideBar = 1200f;
 
     private readonly HFlowContainer _buildBar = new() { Alignment = FlowContainer.AlignmentMode.Center };
     private readonly List<Button> _speedButtons = [];
@@ -66,10 +80,11 @@ public partial class GameHud : Control
     private PanelContainer _chronicleFrame = null!;
     private readonly PersonPanel _personPanel = new();
     private PanelContainer _personFrame = null!;
-    private int? _personShown;
+    private readonly ThingPanel _thingPanel = new();
+    private PanelContainer _thingFrame = null!;
     private readonly CirclePanel _circlePanel = new();
     private PanelContainer _circleFrame = null!;
-    private bool _isCircleShown;
+    private bool _isThingShown;
     private readonly Button _soundButton = CreateButton("", toggle: true);
     private readonly SoundPanel _soundPanel = new();
     private PanelContainer _soundFrame = null!;
@@ -122,6 +137,9 @@ public partial class GameHud : Control
     /// <summary>Dividir moedas com as outras casas; verdadeiro quando saem da caixa comum.</summary>
     public event Action<bool>? SharingChosen;
 
+    /// <summary>Um botão do painel de uma construção ou de um objeto.</summary>
+    public event Action<Thing, SheetCommand>? CommandChosen;
+
     public event Action<int>? FollowToggled;
 
     /// <summary>O jogador quer ver no mapa onde a pessoa está.</summary>
@@ -144,6 +162,9 @@ public partial class GameHud : Control
     public bool IsDialogOpen => _dialog.Visible;
 
     public MenuScreen Menu { get; } = new();
+
+    /// <summary>O que o jogador escolheu, no mapa ou na lista. Continua escolhido depois de fechar o painel.</summary>
+    public Thing? Selected { get; private set; }
 
     /// <summary>Se o menu ou uma mensagem espera uma resposta.</summary>
     public bool IsBlocking => _dialog.Visible || Menu.Visible;
@@ -235,6 +256,7 @@ public partial class GameHud : Control
         _chronicleFrame.Visible &= !isTitle;
         _personFrame.Visible &= !isTitle;
         _circleFrame.Visible &= !isTitle;
+        _thingFrame.Visible &= !isTitle;
     }
 
     /// <summary>Mostra os volumes atuais no painel e no botão de som.</summary>
@@ -249,13 +271,9 @@ public partial class GameHud : Control
     public void Show(Colony colony)
     {
         ShowPeople(colony);
-        _tools.ButtonPressed = false;
-        _accounts.ButtonPressed = false;
-        _priorities.ButtonPressed = false;
-        _chronicle.ButtonPressed = false;
+        CloseTabs();
         _chroniclePanel.Reset();
-        _personShown = null;
-        _isCircleShown = false;
+        ClearSelection();
         _soundButton.ButtonPressed = false;
         _lastEvent = colony.Events.LastOrDefault();
         _toastLeft = 0;
@@ -265,41 +283,61 @@ public partial class GameHud : Control
     /// <summary>Mostra uma pessoa de perto; a mesma de novo fecha.</summary>
     public void TogglePerson(int personId)
     {
-        _personShown = _personShown == personId ? null : personId;
-        if (_personShown is not null)
+        var person = new Thing(ThingKind.Person, personId);
+        if (_isThingShown && Selected == person)
         {
-            _tools.ButtonPressed = false;
-            _accounts.ButtonPressed = false;
-            _priorities.ButtonPressed = false;
-            _chronicle.ButtonPressed = false;
-            _isCircleShown = false;
+            _isThingShown = false;
+        }
+        else
+        {
+            Open(person);
         }
     }
 
-    /// <summary>Mostra a roda de conversa de perto, no lugar do painel que estiver aberto.</summary>
-    public void OpenCircle()
+    /// <summary>Mostra uma pessoa de perto, mesmo que ela já esteja à mostra.</summary>
+    public void OpenPerson(int personId) => Open(new Thing(ThingKind.Person, personId));
+
+    /// <summary>Escolhe uma coisa do mundo e abre o painel dela, no lugar do que estiver aberto.</summary>
+    public void Open(Thing thing)
     {
-        _tools.ButtonPressed = false;
-        _accounts.ButtonPressed = false;
-        _priorities.ButtonPressed = false;
-        _chronicle.ButtonPressed = false;
-        _personShown = null;
-        _isCircleShown = true;
+        CloseTabs();
+        Selected = thing;
+        _isThingShown = true;
     }
 
-    /// <summary>Fecha o painel da roda; falso se ele já estava fechado.</summary>
-    public bool CloseCircle()
+    /// <summary>Fecha o painel da coisa escolhida, que continua em destaque; falso se ele já estava fechado.</summary>
+    public bool CloseThing()
     {
-        var wasShown = _isCircleShown;
-        _isCircleShown = false;
+        var wasShown = _isThingShown;
+        _isThingShown = false;
         return wasShown;
     }
 
-    /// <summary>Mostra uma pessoa de perto, mesmo que ela já esteja à mostra.</summary>
-    public void OpenPerson(int personId)
+    /// <summary>Tira o destaque; falso se nada estava escolhido.</summary>
+    public bool ClearSelection()
     {
-        _personShown = null;
-        TogglePerson(personId);
+        var hadAny = Selected is not null;
+        Selected = null;
+        _isThingShown = false;
+        return hadAny;
+    }
+
+    /// <summary>Fecha o painel que estiver aberto, seja qual for; falso se não havia nenhum.</summary>
+    public bool ClosePanel()
+    {
+        var hadTab = Tabs.Any(t => t.Visible && t.ButtonPressed);
+        CloseTabs();
+        return CloseThing() || hadTab;
+    }
+
+    private Button[] Tabs => [_priorities, _accounts, _chronicle, _tools];
+
+    private void CloseTabs()
+    {
+        foreach (var tab in Tabs)
+        {
+            tab.ButtonPressed = false;
+        }
     }
 
     public void OpenChronicle() => _chronicle.ButtonPressed = true;
@@ -356,13 +394,16 @@ public partial class GameHud : Control
         _clock.Text = $"{Texts.Date(colony.Rules, colony.Time.Day)}   {colony.Time.Hour:00}:{colony.Time.Minute / 10 * 10:00}" +
             $"   {Texts.Sky(colony)}";
         _clock.TooltipText = Texts.CalendarHint(colony.Rules);
+        _temperature.Text = Texts.Temperature(colony);
+        _temperature.TooltipText = Texts.TemperatureHint(colony);
+        var hasRoom = Size.X >= WideBar;
         foreach (var (resource, item) in _stockItems)
         {
             item.Item.Visible = IsResourceShown(colony, resource);
-            item.Item.TooltipText = Texts.Name(resource) + (colony.IsLedgerKnown ? ". Clique para ver de onde veio e para onde foi" : "");
+            item.Item.TooltipText = $"{Texts.Name(resource)}: {colony.Stock[resource]} de {colony.StorageCapacity}" + (colony.IsLedgerKnown ? ". Clique para ver de onde veio e para onde foi" : "");
             item.Item.MouseDefaultCursorShape = colony.IsLedgerKnown ? CursorShape.PointingHand : CursorShape.Arrow;
-            // As peles são poucas; sem o limite, a barra cabe na tela.
-            item.Amount.Text = resource == ResourceKind.Hide
+            // As peles são poucas; sem o limite, a barra cabe na tela. Com letra grande, nenhum mostra.
+            item.Amount.Text = resource == ResourceKind.Hide || !hasRoom
                 ? $"{colony.Stock[resource]}"
                 : $"{colony.Stock[resource]}/{colony.StorageCapacity}";
         }
@@ -394,6 +435,7 @@ public partial class GameHud : Control
 
         RefreshBuildBar(colony, placing, demolishing, isChoosingCamp);
         RefreshReports(colony);
+        FitReports();
         RefreshGuide(Guide.Next(colony), colony, delta);
 
         _toastLeft -= delta;
@@ -524,26 +566,66 @@ public partial class GameHud : Control
             _chroniclePanel.Refresh(colony);
         }
 
-        var shown = colony.People.Concat(colony.Visitors)
-            .FirstOrDefault(p => p.Id == _personShown && p.IsAlive && (colony.IsMoodKnown || colony.IsStoryKnown(p)));
-        _personFrame.Visible = shown is not null;
-        if (shown is not null)
-        {
-            _personPanel.Refresh(colony, shown);
-        }
-
-        // A roda demolida leva o painel com ela.
-        _isCircleShown &= colony.IsCircleAt(colony.LeisurePosition);
-        _circleFrame.Visible = _isCircleShown;
-        if (_isCircleShown)
-        {
-            _circlePanel.Refresh(colony);
-        }
+        RefreshThing(colony);
 
         var buttons = _buildBar.GetChildren().OfType<Control>().Where(c => c.Visible).ToList();
         _buildBar.CustomMinimumSize = new Vector2(
             Math.Min(BuildBarWidth, buttons.Sum(b => b.GetCombinedMinimumSize().X + _buildBar.GetThemeConstant("h_separation"))), 0);
         _buildBar.Visible = _camp.Visible || _fire.Visible || _priorities.Visible || _tools.Visible || _demolish.Visible || _buildButtons.Values.Any(b => b.Visible);
+    }
+
+    /// <summary>A coluna da direita cede lugar ao painel aberto embaixo dela: encolhe e rola, ou some se não sobra espaço.</summary>
+    private void FitReports()
+    {
+        PanelContainer[] frames = [_toolFrame, _priorityFrame, _stockFrame, _chronicleFrame, _personFrame, _circleFrame, _thingFrame];
+        var open = frames.FirstOrDefault(f => f.Visible);
+        var wanted = _reportsScroll.GetChild<Control>(0).GetCombinedMinimumSize();
+        var top = _reportsFrame.GlobalPosition.Y / _scale;
+        // As margens do quadro e um respiro até o painel de baixo.
+        var available = (open?.GlobalPosition.Y / _scale ?? Size.Y) - top - 24;
+        var isScrolling = wanted.Y > available;
+        // A barra de baixo some no menu inicial e na chegada, e a coluna some junto.
+        _reportsFrame.Visible = _buildFrame.Visible && available >= MinReportsHeight;
+        _reportsScroll.CustomMinimumSize = new Vector2(wanted.X + (isScrolling ? 14 : 0), Mathf.Min(wanted.Y, available));
+        _reportsFrame.ResetSize();
+    }
+
+    /// <summary>Um só painel para o que está escolhido: o da pessoa, o da roda ou o das construções e objetos.</summary>
+    private void RefreshThing(Colony colony)
+    {
+        var person = Selected is { Kind: ThingKind.Person } chosen
+            ? colony.People.Concat(colony.Visitors).FirstOrDefault(p => p.Id == chosen.Id && p.IsAlive) : null;
+        var isCircle = Selected is { Kind: ThingKind.Building } place
+            && colony.Buildings.Any(b => b.Id == place.Id && b is { Kind: BuildingKind.Benches, IsComplete: true });
+        var sheet = person is null && !isCircle && Selected is { } thing ? Texts.Describe(thing, colony) : null;
+        if (person is null && !isCircle && sheet is null)
+        {
+            // O que foi demolido, caçado ou partiu leva o painel e o destaque com ele.
+            if (Selected is not null && _isThingShown)
+            {
+                ShowToast("O que você estava vendo não está mais aqui.");
+            }
+
+            ClearSelection();
+        }
+
+        _personFrame.Visible = _isThingShown && person is not null;
+        if (_personFrame.Visible)
+        {
+            _personPanel.Refresh(colony, person!);
+        }
+
+        _circleFrame.Visible = _isThingShown && isCircle;
+        if (_circleFrame.Visible)
+        {
+            _circlePanel.Refresh(colony);
+        }
+
+        _thingFrame.Visible = _isThingShown && sheet is not null;
+        if (_thingFrame.Visible)
+        {
+            _thingPanel.Refresh(colony, sheet!);
+        }
     }
 
     private void RefreshGuide(Objective? objective, Colony colony, double delta)
@@ -670,6 +752,7 @@ public partial class GameHud : Control
         var bar = new HBoxContainer();
         bar.AddThemeConstantOverride("separation", 10);
         bar.AddChild(_clock);
+        bar.AddChild(_temperature);
         var speeds = new HBoxContainer();
         string[] names = ["Pausa", "Normal", "Rápido", "Muito rápido"];
         for (var i = 0; i < names.Length; i++)
@@ -768,10 +851,12 @@ public partial class GameHud : Control
         _events.MouseFilter = MouseFilterEnum.Ignore;
         _alerts.AddThemeFontSizeOverride("font_size", 12);
         reports.AddChild(_events);
-        var panel = AddPanel(reports, LayoutPreset.TopRight);
+        _reportsScroll.AddChild(reports);
+        var panel = AddPanel(_reportsScroll, LayoutPreset.TopRight);
         panel.GrowHorizontal = GrowDirection.Begin;
         panel.OffsetTop = 46;
         panel.OffsetRight = -12;
+        _reportsFrame = panel;
         _panels.Add(panel);
     }
 
@@ -808,23 +893,30 @@ public partial class GameHud : Control
         _buildBar.AddChild(_chronicle);
 
         // Os painéis ocupam o mesmo lugar: abrir um fecha os outros.
-        Button[] tabs = [_priorities, _accounts, _chronicle, _tools];
-        foreach (var tab in tabs)
+        foreach (var tab in Tabs)
         {
             tab.Toggled += isOpen =>
             {
-                foreach (var other in tabs.Where(t => isOpen && t != tab))
+                foreach (var other in Tabs.Where(t => isOpen && t != tab))
                 {
                     other.ButtonPressed = false;
                 }
 
-                _personShown = isOpen ? null : _personShown;
-                _isCircleShown &= !isOpen;
+                _isThingShown &= !isOpen;
             };
         }
 
-        _circlePanel.Closed += () => _isCircleShown = false;
-        _personPanel.Closed += () => _personShown = null;
+        _circlePanel.Closed += () => CloseThing();
+        _personPanel.Closed += () => CloseThing();
+        _thingPanel.Closed += () => CloseThing();
+        _thingPanel.CraftChosen += kind => CraftChosen?.Invoke(kind);
+        _thingPanel.CommandChosen += command =>
+        {
+            if (Selected is { } thing)
+            {
+                CommandChosen?.Invoke(thing, command);
+            }
+        };
         _personPanel.FollowToggled += id => FollowToggled?.Invoke(id);
         _personPanel.FindChosen += id => FindChosen?.Invoke(id);
         _personPanel.MarriageChosen += id => MarriageChosen?.Invoke(id);
@@ -883,9 +975,14 @@ public partial class GameHud : Control
         _circleFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         _circleFrame.Visible = false;
         column.AddChild(_circleFrame);
+        _thingFrame = CreatePanel();
+        _thingFrame.AddChild(_thingPanel);
+        _thingFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+        _thingFrame.Visible = false;
+        column.AddChild(_thingFrame);
 
         // Quase opacos: com o texto grande, passam por cima dos painéis dos lados.
-        foreach (var frame in new[] { _toolFrame, _priorityFrame, _stockFrame, _chronicleFrame, _personFrame, _circleFrame })
+        foreach (var frame in new[] { _toolFrame, _priorityFrame, _stockFrame, _chronicleFrame, _personFrame, _circleFrame, _thingFrame })
         {
             ((StyleBoxFlat)frame.GetThemeStylebox("panel")).BgColor = new Color(0.075f, 0.068f, 0.058f, 0.95f);
         }

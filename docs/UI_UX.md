@@ -109,12 +109,14 @@ Requisitos:
 
 Selecionar um habitante, uma construção pronta ou um recurso da barra superior deve abrir um painel lateral apropriado, sem trocar de tela.
 
-O clique em árvore, pedra, água, arbusto, bicho ou obra em andamento não abre painel: manda o fundador trabalhar ali, como o jogo já faz. Na árvore, ele passará a seguir para outras até cumprir a meta de madeira (`docs/FOUNDER_CONTINUOUS_GATHERING.md`). O que se quer saber sobre esses lugares aparece ao passar o mouse.
+O clique em árvore, pedra, água, arbusto ou bicho não abre painel: manda o fundador trabalhar ali, como o jogo já faz. Na árvore, ele passará a seguir para outras até cumprir a meta de madeira (`docs/FOUNDER_CONTINUOUS_GATHERING.md`). O que se quer saber sobre esses lugares aparece ao passar o mouse. A obra em andamento faz as duas coisas: recebe o fundador e abre o painel dela.
 
-Hoje o clique em algumas construções prontas também dá ordens ao fundador, como consertar, fabricar na bancada, usar a banca e a oficina e tratar os bichos no cercado. Quando essas construções ganharem painel, a ação passa a ser um botão em destaque nele. Nenhuma delas pode se perder na troca.
+O que o clique em uma construção pronta mandava fazer é agora um botão do painel dela: consertar, trabalhar na peça, vender ou comprar na banca, abrir o negócio, preparar a carga, tratar os bichos, guardar a carga, ir até lá. Quando a ação não é possível, o botão aparece apagado e diz por quê. Nada aparece no painel sem existir na simulação.
+
+O que não tem trabalho a oferecer, como um toco, um arbusto vazio, um túmulo, um lobo ou o barco, mostra o que se sabe dele.
 
 ### Habitante
-**Hoje**, o painel da pessoa só abre pela lista de moradores. O clique nela, no mapa, manda o fundador andar até ali. **Deve** abrir o painel de quem foi clicado, no 2D e no 3D, sem dar ordem ao fundador e sem pausar.
+O painel da pessoa abre pela lista de moradores e pelo clique nela, no 2D e no 3D, sem dar ordem ao fundador e sem pausar.
 
 - É o mesmo painel da lista, que já mostra idade, humor e causas, relações, família, aptidões e lembranças. Não se cria outro.
 - O clique acerta a pessoa que se vê, mesmo andando ou perto de uma construção. Com ferramenta ativa, ele continua sendo da ferramenta.
@@ -167,7 +169,7 @@ Os painéis não devem inventar valores nem sugerir causas que o domínio não c
 A densidade deve evoluir junto com a complexidade real da partida:
 
 ### Início — sobrevivência
-Priorizar população, água, comida, madeira, abrigo, ferramentas, clima, alertas e próximos passos. Quando a simulação calcular temperatura, ela fica sempre visível em °C, com a tendência, conforme `docs/GDD.md`, seção 10. Evitar mostrar categorias de economia avançada, governo ou ciência antes de existirem.
+Priorizar população, água, comida, madeira, abrigo, ferramentas, clima, alertas e próximos passos. A temperatura fica sempre visível em °C, com a tendência, ao lado do relógio, desde a 0.24, conforme `docs/GDD.md`, seção 10. Evitar mostrar categorias de economia avançada, governo ou ciência antes de existirem.
 
 ### Assentamento
 Introduzir prioridades de trabalho, humor, relações, estoques, construções e informações comunitárias conforme os sistemas entram em jogo.
@@ -186,7 +188,7 @@ Adaptabilidade não significa esconder funções essenciais arbitrariamente. O j
 - **Clique fora do painel lateral, em uma área livre do mapa, fecha o painel automaticamente**, desde que não exista uma ferramenta/modal que precise receber o clique.
 - Clique dentro do painel não o fecha; controles, campos de texto, listas e rolagem continuam funcionando normalmente.
 - Clique em outro habitante ou construção pronta no mapa substitui o painel contextual anterior e abre o painel do novo objeto.
-- Clique em árvore, pedra, água, arbusto, bicho ou obra em andamento dá a ordem de trabalho ao fundador, com ou sem painel aberto. Clique na barraca do fundador continua mandando-o dormir; o painel dela precisa de outro acesso, a definir.
+- Clique em árvore, pedra, água, arbusto ou bicho dá a ordem de trabalho ao fundador, com ou sem painel aberto. Obra, roda, fogueira com serviço a fazer (carga a guardar, peça a fabricar, fogo a acender) e a barraca do fundador recebem a ordem e abrem o painel.
 - Clique em outra categoria na barra inferior troca diretamente para o novo painel, sem fechar a interface por um instante nem empilhar painéis.
 - Durante o posicionamento de uma construção ou outra ferramenta ativa, o clique no mapa continua pertencendo à ferramenta; não deve ser interpretado como clique fora para fechar o painel.
 - Enquanto um campo de texto estiver em edição, interações com o teclado e os controles do painel não devem disparar ações do mundo.
@@ -201,7 +203,7 @@ Adaptabilidade não significa esconder funções essenciais arbitrariamente. O j
 
 **Clique fora e propagação de entrada**
 - Um clique em área vazia do mapa fecha o painel lateral, mas não executa uma ordem de movimento, coleta ou interação no mundo no mesmo clique. O jogador precisa clicar novamente para emitir a ordem.
-- Um clique em um habitante ou construção pronta substitui o painel contextual e abre o painel do objeto clicado; não deve também emitir uma ordem ao fundador. Lugares de trabalho e a barraca do fundador seguem a regra da seção 9: o clique dá a ordem e não abre painel. A roda de conversa faz as duas coisas: o clique senta o fundador e abre o painel dela.
+- Um clique em um habitante ou construção pronta substitui o painel contextual e abre o painel do objeto clicado; não deve também emitir uma ordem ao fundador. Os lugares de trabalho seguem a regra da seção 9: árvore, pedra, água, arbusto e bicho só recebem a ordem; obra, roda, fogueira com serviço e a barraca do fundador recebem a ordem e abrem o painel.
 - A entrada é roteada para uma única finalidade por interação: controle da interface, ferramenta ativa ou mundo. Não propagar o mesmo clique para duas camadas.
 - Ferramentas ativas, como posicionamento de construção, têm prioridade sobre o fechamento por clique externo e recebem o clique conforme seu fluxo. A interface deve indicar claramente qual ferramenta está ativa.
 

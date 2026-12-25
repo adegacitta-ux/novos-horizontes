@@ -33,6 +33,7 @@ public static partial class Texts
     public const string Controls =
         "WASD ou setas: andar com o fundador\n" +
         "Clique esquerdo: ir, coletar, construir, entrar na barraca\n" +
+        "Clique esquerdo em uma pessoa ou construção pronta: ver de perto\n" +
         "Clique direito: largar a construção escolhida\n" +
         "Roda do mouse: aproximar e afastar\n" +
         "Mouse na borda da tela, ou botão do meio arrastado: andar com a câmera\n" +
@@ -40,7 +41,7 @@ public static partial class Texts
         "Espaço: pausar. Teclas 1, 2 e 3: velocidade\n" +
         "F5: salvar. F9: carregar\n" +
         "F11: tela cheia. M: silenciar\n" +
-        "Esc: menu";
+        "Esc: fechar o painel, tirar o destaque ou abrir o menu";
 
     public static string Name(TerrainType terrain) => terrain switch
     {
@@ -424,6 +425,35 @@ public static partial class Texts
         _ => season.ToString(),
     };
 
+    /// <summary>Temperatura do ar com a tendência, como "12 °C ↑".</summary>
+    public static string Temperature(Colony colony) => $"{Degrees(colony.Temperature)} " + colony.TemperatureTrend switch
+    {
+        TemperatureTrend.Rising => "↑",
+        TemperatureTrend.Falling => "↓",
+        _ => "→",
+    };
+
+    public static string TemperatureHint(Colony colony)
+    {
+        var trend = colony.TemperatureTrend switch
+        {
+            TemperatureTrend.Rising => "subindo",
+            TemperatureTrend.Falling => "caindo",
+            _ => "estável",
+        };
+        var snow = colony.SnowCover switch
+        {
+            0 => "",
+            < ClimateRule.FullSnow / 3 => "\nPouca neve no chão.",
+            < ClimateRule.FullSnow => "\nNeve no chão.",
+            _ => "\nO chão está coberto de neve.",
+        };
+        return $"Temperatura do ar: {Degrees(colony.Temperature)}, {trend} na última hora."
+            + $"\nCom {Degrees(colony.Rules.Climate.SnowBelow)} ou menos, a chuva vira neve.{snow}";
+    }
+
+    private static string Degrees(int tenths) => $"{(int)Math.Round(tenths / 10.0, MidpointRounding.AwayFromZero)} °C";
+
     /// <summary>O céu de agora, como "chuva".</summary>
     public static string Sky(Colony colony) =>
         colony.IsSnowing ? "neve" : colony.IsRaining ? "chuva" : colony.IsNight ? "noite" : "sol";
@@ -700,12 +730,11 @@ public static partial class Texts
             Season.Summer => "Chegou o verão: chove menos, e as noites são mais amenas.",
             Season.Autumn => "Chegou o outono: as frutas crescem devagar. O inverno vem depois: guarde comida e lenha, e faça roupas de pele.",
             Season.Winter => "Chegou o inverno: nenhuma fruta cresce, há menos peixe, e a fome triplica. A barraca sozinha não segura o frio: mantenha a fogueira acesa a noite toda.",
-            _ => "Chegou a primavera: a neve derrete, e as frutas voltam a crescer.",
+            _ => "Chegou a primavera: os dias esquentam aos poucos, e as frutas voltam a crescer.",
         },
-        EventKind.RainStarted => gameEvent.Season == Season.Winter
-            ? "Começou a nevar. Quem fica fora da barraca esfria depressa."
-            : "Começou a chover. A chuva esfria quem está fora; os moradores voltam para a barraca quando precisam. " +
+        EventKind.RainStarted => "Começou a chover. A chuva esfria quem está fora; os moradores voltam para a barraca quando precisam. " +
                 "O armazém recolhe água.",
+        EventKind.SnowStarted => "Começou a nevar. Quem fica fora da barraca esfria depressa, e o armazém não recolhe água da neve.",
         EventKind.FirstBreak =>
             $"{NameOf(colony, gameEvent.PersonId)} cansou e parou para descansar. O trabalho gasta o fôlego. " +
             "Uma pausa recupera um pouco, e uma noite de sono recupera tudo.",
@@ -1166,7 +1195,7 @@ public static partial class Texts
             "Abra o botão Ferramentas, embaixo, e escolha Machado. Com ele a madeira rende o dobro."),
         ObjectiveKind.FinishCraft => (
             $"Termine a ferramenta: {Percent(objective)}%",
-            "Clique no lugar da fabricação para o fundador trabalhar nela. No fim do dia, o grupo ajuda."),
+            "Clique no lugar da fabricação e, na bancada, em Trabalhar na peça. No fim do dia, o grupo ajuda."),
         ObjectiveKind.StoneForWorkbench => (
             $"Junte pedra para a bancada: {objective.Progress} de {objective.Target}",
             "Na bancada o grupo faz ferramentas melhores, como a vara de pesca. Clique em uma pedra, ou escolha a " +
@@ -1303,8 +1332,15 @@ public static partial class Texts
         var name = Name(kind).ToLowerInvariant();
         var plural = kind == AnimalKind.Boar ? "javalis" : "coelhos";
         var loss = isHunt ? $"não haverá mais carne nem pele de {name} na ilha" : $"não haverá mais {plural} soltos na ilha";
-        return colony.WildCountOf(kind) <= 1
-            ? $"ESTE É O ÚLTIMO {name.ToUpperInvariant()} DA ILHA\n\nSem ele, a espécie acaba aqui, e {loss}. Isso não se desfaz."
+        if (colony.WildCountOf(kind) <= 1)
+        {
+            return $"ESTE É O ÚLTIMO {name.ToUpperInvariant()} DA ILHA\n\nSem ele, a espécie acaba aqui, e {loss}. Isso não se desfaz.";
+        }
+
+        // Javalis não formam casal fixo, e deixá-los em paz não garante filhotes.
+        return kind == AnimalKind.Boar
+            ? $"RESTAM SÓ DOIS {plural.ToUpperInvariant()}\n\nTirar um deles acaba com a chance de filhotes na ilha, e quando o outro se for {loss}. "
+                + "Deixá-los em paz permite que o grupo se recupere, sem garantia."
             : $"RESTAM SÓ DOIS {plural.ToUpperInvariant()}\n\nSem um casal não nascem filhotes. Se você tirar um deles, a espécie acaba com o outro, e {loss}. "
                 + "Deixando os dois em paz, eles voltam a se multiplicar.";
     }
@@ -1325,14 +1361,7 @@ public static partial class Texts
     {
         if (colony.AnimalAt(cell) is { } animal)
         {
-            if (colony.PenFor(animal.Kind) is not null)
-            {
-                return $"{Name(animal.Kind)}{(animal.Kind == AnimalKind.Hen ? " solta" : " solto")}: clique para pegar";
-            }
-
-            return colony.IsPlentiful(animal.Kind) || animal.Kind == AnimalKind.Wolf
-                ? Name(animal.Kind)
-                : colony.WildCountOf(animal.Kind) == 1 ? $"{Name(animal.Kind)}: o último da ilha" : $"{Name(animal.Kind)}: um dos dois últimos da ilha";
+            return AnimalText(colony, animal);
         }
 
         if (cell == colony.Camp && colony.Mission != MissionStage.Landing)
@@ -1372,6 +1401,11 @@ public static partial class Texts
         return colony.IsPaved(cell) ? "Trilha calçada: anda-se mais depressa" : Name(colony.Map.GetTerrain(cell));
     }
 
+    private static string AnimalText(Colony colony, Animal animal) =>
+        colony.PenFor(animal.Kind) is not null ? $"{Name(animal.Kind)}{(animal.Kind == AnimalKind.Hen ? " solta" : " solto")}: clique para pegar"
+        : colony.IsPlentiful(animal.Kind) || animal.Kind == AnimalKind.Wolf ? Name(animal.Kind)
+        : colony.WildCountOf(animal.Kind) == 1 ? $"{Name(animal.Kind)}: o último da ilha" : $"{Name(animal.Kind)}: um dos dois últimos da ilha";
+
     /// <summary>O que os donos já fizeram pela barraca.</summary>
     private static string Comforts(Building building) => building.Comfort switch
     {
@@ -1387,14 +1421,14 @@ public static partial class Texts
         var animals = colony.AnimalsIn(pen).ToList();
         if (animals.Count == 0)
         {
-            return $"{Name(pen.Kind)} vazio: clique para o fundador pegar um bicho vivo";
+            return $"{Name(pen.Kind)} vazio: clique para ver e para pegar um bicho vivo";
         }
 
         var young = animals.Count(colony.IsYoung);
         return $"{Name(pen.Kind)}: {animals.Count} de {colony.Rules.Livestock[animals[0].Kind].Capacity}" +
             (young > 0 ? $", com {young} {(young == 1 ? "filhote" : "filhotes")}" : "") +
             $". Comem {colony.FeedFor(pen)} por dia. " +
-            (colony.IsTended(pen) ? "Já tratados hoje" : "Clique para tratar deles") +
+            (colony.IsTended(pen) ? "Já tratados hoje" : "Clique para ver e tratar deles") +
             (colony.IsLitAtNight(pen.Position) ? "" : ". Fora da luz: os lobos alcançam. Uma tocha por perto resolve");
     }
 

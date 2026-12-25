@@ -27,12 +27,12 @@ public partial class WorldView : Node2D
     private Polygon2D _ground = null!;
     private WorldMap? _map;
     private Image _noise = null!;
-    private GridPosition? _hovered;
+    private Pick? _hovered;
     private Colony? _trailsOf;
     private int _trailVersion;
 
-    /// <summary>Disparado quando a célula sob o cursor muda; nulo quando ele sai do mapa.</summary>
-    public event Action<GridPosition?>? HoveredCellChanged;
+    /// <summary>Disparado quando muda o que está sob o cursor; nulo quando ele sai do mapa.</summary>
+    public event Action<Pick?>? HoverChanged;
 
     /// <summary>Área do mapa em coordenadas globais.</summary>
     public Rect2 Bounds { get; private set; }
@@ -40,8 +40,17 @@ public partial class WorldView : Node2D
     /// <summary>Se a célula sob o cursor fica em destaque.</summary>
     public bool IsCursorEnabled { get; set; } = true;
 
-    /// <summary>Outro jeito de achar a célula em um ponto da tela, usado quando o mundo aparece em 3D.</summary>
-    public Func<Vector2, GridPosition?>? Picker { get; set; }
+    /// <summary>Outro jeito de achar o que está em um ponto da tela, usado quando o mundo aparece em 3D.</summary>
+    public Func<Vector2, Pick?>? Picker { get; set; }
+
+    /// <summary>O desenho que está em um ponto do mundo em 2D, na frente do chão.</summary>
+    public Func<Vector2, Predicate<Thing>, Pick?>? Finder { get; set; }
+
+    /// <summary>
+    /// O que responde ao cursor na frente do chão. Quem está escolhendo um lugar aponta só para o chão: árvores e paredes
+    /// não atrapalham.
+    /// </summary>
+    public Predicate<Thing> IsPickable { get; set; } = _ => true;
 
     public override void _Ready()
     {
@@ -71,7 +80,7 @@ public partial class WorldView : Node2D
             return;
         }
 
-        var hovered = CellUnderMouse();
+        var hovered = PickUnderMouse();
         _cursor.Visible = IsCursorEnabled && hovered is not null;
         if (hovered == _hovered)
         {
@@ -81,21 +90,29 @@ public partial class WorldView : Node2D
         _hovered = hovered;
         if (hovered is { } current)
         {
-            _cursor.Position = _terrain.MapToLocal(ToCell(current));
+            _cursor.Position = _terrain.MapToLocal(ToCell(current.Cell));
         }
 
-        HoveredCellChanged?.Invoke(hovered);
+        HoverChanged?.Invoke(hovered);
     }
 
     /// <summary>Centro da célula em coordenadas do mundo.</summary>
     public Vector2 ToWorld(GridPosition position) => _terrain.MapToLocal(ToCell(position));
 
-    /// <summary>Célula sob o cursor, ou nulo fora do mapa.</summary>
-    public GridPosition? CellUnderMouse() => Picker is { } pick ? pick(GetViewport().GetMousePosition()) : CellAt(_terrain.GetLocalMousePosition());
+    /// <summary>O que está sob o cursor, ou nulo fora do mapa.</summary>
+    public Pick? PickUnderMouse() => PickAtScreen(GetViewport().GetMousePosition());
 
-    /// <summary>Célula em um ponto da tela, ou nulo fora do mapa.</summary>
-    public GridPosition? CellAtScreen(Vector2 point) => Picker is { } pick ? pick(point) :
-        CellAt(_terrain.GetGlobalTransformWithCanvas().AffineInverse() * point);
+    /// <summary>O que está em um ponto da tela, ou nulo fora do mapa. Igual para o clique e para o cursor.</summary>
+    public Pick? PickAtScreen(Vector2 point)
+    {
+        if (Picker is { } pick)
+        {
+            return pick(point);
+        }
+
+        var place = _terrain.GetGlobalTransformWithCanvas().AffineInverse() * point;
+        return Finder?.Invoke(place, IsPickable) ?? (CellAt(place) is { } cell ? new Pick(cell) : null);
+    }
 
     /// <summary>Textura ou número que o chão em 2D usa, para o 3D partir do mesmo mapa.</summary>
     public Variant GroundParameter(string name) => ((ShaderMaterial)_ground.Material).GetShaderParameter(name);

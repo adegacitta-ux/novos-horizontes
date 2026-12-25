@@ -143,7 +143,7 @@ public sealed partial class Colony
             var change = kind switch
             {
                 NeedKind.Shelter => WarmthChange(person),
-                NeedKind.Food => -(rule.LossPerMinute * HungerPercent / 100
+                NeedKind.Food => -(FoodLossThisMinute(rule.LossPerMinute)
                     * (CanWork(person) ? 100 : Rules.Succession.ChildFoodPercent) / 100),
                 _ => -rule.LossPerMinute,
             };
@@ -160,6 +160,18 @@ public sealed partial class Colony
 
             person.Needs[kind] = new Need(value, value == 0 ? need.MinutesEmpty + 1 : 0);
         }
+    }
+
+    /// <summary>
+    /// Fome de um adulto neste minuto. Ao poupar, a parte quebrada é distribuída pelos minutos: arredondar cada um para
+    /// baixo faria 60% de 3 virar 1, um terço em vez de pouco mais da metade.
+    /// </summary>
+    private int FoodLossThisMinute(int lossPerMinute)
+    {
+        var percent = lossPerMinute * HungerPercent;
+        return IsSparing && !IsRationing
+            ? (int)((((Time.TotalMinutes + 1L) * percent) / 100) - ((Time.TotalMinutes * (long)percent) / 100))
+            : percent / 100;
     }
 
     /// <summary>Fôlego fora do trabalho; o esforço do trabalho é descontado em <see cref="TryWork"/>.</summary>

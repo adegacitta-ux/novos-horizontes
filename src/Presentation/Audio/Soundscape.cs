@@ -123,7 +123,7 @@ public partial class Soundscape : Node
     /// <param name="rain">Força da chuva ou da neve, de 0 a 1.</param>
     /// <param name="snow">Neve no chão, de 0 a 1.</param>
     /// <param name="listener">Centro da câmera.</param>
-    public void Refresh(float night, float rain, float snow, Vector2 listener, bool isArriving, double delta)
+    public void Refresh(float night, float rain, float snow, bool isSnowing, Vector2 listener, bool isArriving, double delta)
     {
         if (_colony is null)
         {
@@ -132,11 +132,13 @@ public partial class Soundscape : Node
 
         _clock += delta;
         var shore = _sea.Count == 0 ? 1000f : _sea.Min(p => p.DistanceTo(listener));
-        var isSnowing = _colony.Season == Season.Winter;
+
+        // No frio os grilos se calam, mesmo sem neve.
+        var warmth = Mathf.Clamp((_colony.Temperature - 80) / 60f, 0f, 1f);
         Fade("sea", 0.12f + (0.5f * (1f - Mathf.Clamp(shore / 600f, 0f, 1f))), delta);
         Fade("rain", isSnowing ? 0f : 0.7f * rain, delta);
         Fade("wind", (0.45f * snow) + (rain * (isSnowing ? 0.35f : 0.15f)), delta);
-        Fade("crickets", night * (1f - snow) * (1f - rain) * 0.6f, delta);
+        Fade("crickets", night * warmth * (1f - rain) * 0.6f, delta);
         Fade("birds", (1f - night) * (1f - snow) * (1f - rain) * 0.7f, delta);
 
         var isFireLit = _colony.IsFireLit && !isArriving;

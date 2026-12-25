@@ -14,7 +14,7 @@ public static partial class Texts
         "Com o estoque do grupo em dia, cada casa pode buscar algo por conta própria e vender. O que uma casa gasta, outra ganha. " +
         "O preço sobe quando alguém fica sem comprar e cai quando sobra mercadoria.\n\n" +
         "Ninguém depende de dinheiro para viver: o estoque do grupo continua servindo a todos. " +
-        (colony.Founder.Cargo is null ? "Você também pode vender: colha algo e clique na banca." : "Você também pode vender: clique na banca com algo nas mãos.");
+        (colony.Founder.Cargo is null ? "Você também pode vender: colha algo, clique na banca e venda." : "Você também pode vender: clique na banca para vender o que está nas suas mãos.");
 
     public static string Coins(int amount) => amount == 1 ? "1 moeda" : $"{amount} moedas";
 
@@ -46,9 +46,9 @@ public static partial class Texts
     {
         var goods = string.Join(", ", colony.Goods.Select(g => $"{colony.OnSale(g)} de {Name(g).ToLowerInvariant()} a {Coins(colony.PriceOf(g))}"));
         var rule = colony.Rules.Market;
-        var hint = colony.Founder.Cargo is { } cargo && colony.Goods.Contains(cargo.Resource) && cargo.Hides == 0 ? "Clique para vender o que você leva"
+        var hint = colony.Founder.Cargo is { } cargo && colony.Goods.Contains(cargo.Resource) && cargo.Hides == 0 ? "Clique para ver e vender o que você leva"
             : colony.OnSale(ResourceKind.Food) == 0 ? ""
-            : colony.Founder.GetNeed(NeedKind.Food).Value < rule.MealBelow ? "Clique para comprar uma refeição" : "";
+            : colony.Founder.GetNeed(NeedKind.Food).Value < rule.MealBelow ? "Clique para ver e comprar uma refeição" : "";
         return $"Banca: {goods}" + (hint == "" ? "" : $". {hint}");
     }
 

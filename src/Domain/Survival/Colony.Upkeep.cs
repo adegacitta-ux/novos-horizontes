@@ -25,7 +25,8 @@ public sealed partial class Colony
     public IReadOnlyList<FoodSource> RecentFoods =>
         [.. _foodDays.Where(f => Time.Day - f.Value < Rules.Upkeep.VarietyDays).Select(f => f.Key).Order()];
 
-    private bool Wears(Building building) => building.IsComplete && building.Kind is not (BuildingKind.Workbench or BuildingKind.Benches or BuildingKind.Torch or BuildingKind.Market or BuildingKind.Workshop);
+    /// <summary>Se o tempo e a chuva gastam esta construção.</summary>
+    public bool Wears(Building building) => building.IsComplete && building.Kind is not (BuildingKind.Workbench or BuildingKind.Benches or BuildingKind.Torch or BuildingKind.Market or BuildingKind.Workshop);
 
     private void UpdateUpkeep()
     {

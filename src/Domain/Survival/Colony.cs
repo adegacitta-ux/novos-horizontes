@@ -152,6 +152,11 @@ public sealed partial class Colony
     public Building? TentOf(Person person) =>
         OwnTentOf(person) ?? (person.IsVisitor ? null : HomeWithOthers(person));
 
+    /// <summary>Se a pessoa está dentro da barraca em que mora.</summary>
+    public bool IsInTent(Person person) =>
+        person is { IsAlive: true, StepTarget: null, Order: null or { Kind: OrderKind.Rest } }
+        && TentOf(person) is { IsComplete: true } tent && tent.Position == person.Position;
+
     /// <summary>Onde o grupo guarda o que divide: o armazém central ou, antes dele, o acampamento.</summary>
     public GridPosition StoragePosition =>
         _buildings.Find(b => b is { Kind: BuildingKind.Storehouse, IsComplete: true })?.Position ?? Camp;
