@@ -181,6 +181,44 @@ Adaptabilidade não significa esconder funções essenciais arbitrariamente. O j
 - Campos de texto e controles de interface devem receber teclado sem disparar movimentação da câmera ou ações do mundo.
 - Navegação por teclado e foco visível devem ser suportados nos controles principais.
 
+### 9.1 Regras complementares de interação
+
+**Clique fora e propagação de entrada**
+- Um clique em área vazia do mapa fecha o painel lateral, mas não executa uma ordem de movimento, coleta ou interação no mundo no mesmo clique. O jogador precisa clicar novamente para emitir a ordem.
+- Um clique em um objeto selecionável fecha/substitui o painel contextual e abre o painel do objeto clicado; não deve também emitir uma ordem de movimento ao fundador.
+- A entrada é roteada para uma única finalidade por interação: controle da interface, ferramenta ativa ou mundo. Não propagar o mesmo clique para duas camadas.
+- Ferramentas ativas, como posicionamento de construção, têm prioridade sobre o fechamento por clique externo e recebem o clique conforme seu fluxo. A interface deve indicar claramente qual ferramenta está ativa.
+
+**Quantidade e hierarquia de painéis**
+- Manter no máximo um painel principal aberto. Trocar de categoria ou selecionar outro objeto reutiliza/substitui esse painel, sem empilhar painéis principais.
+- Pop-ups, menus suspensos, dicas e diálogos de confirmação são camadas transitórias sobre o painel principal; no máximo um diálogo modal de confirmação deve estar ativo.
+- Notificações não devem bloquear a interação com o mapa nem abrir automaticamente uma sequência de janelas.
+
+**Alterações não confirmadas**
+- Preferir aplicação imediata para opções reversíveis e de baixo risco, com retorno visual claro.
+- Ações irreversíveis, destrutivas ou com custo relevante exigem confirmação antes de executar.
+- Se um formulário tiver alterações ainda não aplicadas, tentar fechar, trocar de painel ou selecionar outro objeto deve apresentar opções claras para continuar editando, descartar ou confirmar/salvar, conforme a natureza da ação.
+- Não descartar silenciosamente dados digitados. A confirmação deve identificar o que será perdido, sem mensagens genéricas.
+
+**Tecla Esc**
+- Esc atua sobre a camada de maior prioridade visível: primeiro fecha pop-up/lista suspensa ou diálogo transitório; depois cancela a ferramenta ativa; em seguida fecha o painel principal; por último, se não houver contexto de interface ou ferramenta, segue o comportamento global já definido pelo jogo.
+- Uma confirmação de alteração não salva não pode ser contornada por Esc.
+- A hierarquia deve respeitar e preservar os atalhos existentes; não redefinir controles globais sem auditar a implementação.
+
+**Seleção e contexto**
+- O objeto selecionado permanece visualmente destacado no mundo enquanto seu painel estiver aberto.
+- Fechar o painel não apaga a seleção. A seleção só muda quando o jogador selecionar outro objeto ou executar uma ação explícita de limpar seleção.
+- Abrir ou fechar painel não centraliza a câmera automaticamente. Ações explícitas como “seguir” ou “centralizar” podem fazê-lo, preservando o painel aberto.
+- Ao reabrir um painel da mesma categoria durante a sessão, preservar a posição de rolagem quando isso não causar confusão; ao mudar para outro objeto, iniciar na posição superior.
+- Se o objeto selecionado deixar de existir ou ficar indisponível, fechar/atualizar o painel com uma explicação curta e remover o destaque obsoleto.
+
+**Animação e responsividade**
+- Transições de abertura e fechamento devem ser curtas, suaves e não bloquear entrada; nenhuma animação pode atrasar comandos essenciais do jogador.
+- Respeitar a opção de reduzir movimento, caso exista nas opções de acessibilidade.
+- Em telas estreitas ou interação por toque, o painel pode ocupar quase toda a tela e deve ter botão de fechar sempre visível. Não depender exclusivamente do clique fora ou de gestos pouco descobríveis.
+- Rolagem dentro do painel nunca deve ser interpretada como gesto para fechar ou mover a câmera. Arrastar o painel, se futuramente permitido, também não deve mover o mundo.
+- Alvos de toque, textos e controles devem permanecer legíveis e utilizáveis sem exigir precisão excessiva.
+
 ## 10. Alertas, ajuda e explicabilidade
 
 Alertas devem ser priorizados por urgência e permitir abrir diretamente o painel relevante. Um aviso importante deve responder, quando aplicável:
@@ -219,7 +257,13 @@ Usar os recursos de interface do Godot adequados a layouts adaptáveis e temas c
 ## 13. Testes e critérios de aceite
 
 - Abrir qualquer menu não pausa nem altera a velocidade da simulação.
-- Clicar em área livre do mapa fora de um painel lateral fecha esse painel, exceto quando uma ferramenta/modal ativa precisa receber o clique.
+- Clicar em área livre do mapa fora de um painel lateral fecha esse painel sem executar uma ordem no mundo no mesmo clique.
+- Clicar em um objeto selecionável substitui o painel contextual e não emite simultaneamente uma ordem de movimento.
+- Existe no máximo um painel principal; pop-ups e confirmações transitórias seguem hierarquia própria.
+- Alterações não aplicadas nunca são descartadas silenciosamente; ações irreversíveis ou de custo relevante pedem confirmação.
+- Esc respeita a ordem: pop-up/diálogo transitório, ferramenta ativa, painel principal e então comportamento global.
+- O objeto selecionado permanece destacado enquanto o painel está aberto; fechar o painel preserva a seleção.
+- Animações são curtas e não bloqueantes; em telas estreitas há botão de fechar visível e gestos internos não fecham o painel.
 - Cliques dentro do painel não o fecham; selecionar outro objeto substitui o painel contextual; trocar de categoria alterna o painel.
 - Abrir, fechar e alternar painéis preserva câmera, zoom, seleção e estado da ferramenta.
 - A barra inferior e os painéis laterais funcionam nas resoluções e escalas testadas.
