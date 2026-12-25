@@ -59,7 +59,14 @@ public class HuntingTests
         {
             if (colony.Founder.Order is null && colony.Animals.FirstOrDefault(a => a.Kind == AnimalKind.Boar) is { } boar)
             {
-                colony.HuntWithFounder(boar.Id);
+                // Com um casal só, o jogador precisa confirmar.
+                var result = colony.HuntWithFounder(boar.Id);
+                Assert.Equal(colony.CountOf(AnimalKind.Boar) <= 2, result == CommandResult.EndangersSpecies);
+                if (result == CommandResult.EndangersSpecies)
+                {
+                    Assert.Null(colony.Founder.Order);
+                    colony.HuntWithFounder(boar.Id, isSure: true);
+                }
             }
 
             colony.Tick();

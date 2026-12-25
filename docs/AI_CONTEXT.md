@@ -6,6 +6,8 @@ NOVOS HORIZONTES é um simulador para PC, em 2D isométrico e em passagem para 3
 ## Pilares
 Sociedade; Economia; Civilização; Ciência e Tecnologia; Diplomacia; Ambiente.
 
+Os pilares formam um único mundo. Ler `docs/ECOSYSTEM_PRINCIPLES.md` antes de projetar um sistema novo: ligá-lo aos existentes só por causas reais, aos poucos.
+
 ## Stack
 Godot 4.8 .NET e C# (.NET 10) para domínio/simulação. GDScript pode ser usado para cenas/integração quando fizer sentido.
 
@@ -25,17 +27,16 @@ Godot 4.8 .NET e C# (.NET 10) para domínio/simulação. GDScript pode ser usado
 13. Não criar dinheiro, empresas ou bancos antes do Marco 3. As regras aprovadas estão em docs/ECONOMY.md.
 14. Seguir `docs/UI_UX.md` ao trabalhar na interface: navegação híbrida, painéis da partida que não pausam o tempo (só o menu do Esc pausa) e densidade adaptável. Eventos e dilemas têm regras próprias de pausa.
 15. Ferramentas e equipamentos comunitários seguem `docs/EQUIPMENT_AND_SHARED_INVENTORY.md`: estoque compartilhado, reserva exclusiva por unidade, desgaste e trabalho à mão quando não há unidade livre; não criar inventários individuais paralelos sem decisão documentada.
-
-
-16. Ao trabalhar com fauna e ambiente, seguir `docs/ISLAND_ECOSYSTEM.md`: ecossistema completo é direção de design; lobos podem ser indivíduos ou matilhas; distinguir regras já registradas de propostas futuras, manter determinismo, preservar populações e não afirmar mecânicas ecológicas ainda não implementadas.
-17. A ilha é fictícia, mas fauna e flora devem ser biologicamente realistas e compatíveis com uma região biogeográfica coerente. Antes de adicionar espécies, verificar distribuição, habitat, clima, dieta, reprodução e relações ecológicas em fontes confiáveis; separar evidência, inferência e simplificação. Não misturar espécies incompatíveis nem inventar fatos biológicos para facilitar o gameplay. Consultar a seção 17 de `docs/ISLAND_ECOSYSTEM.md`.
-18. A base climática aprovada para a ilha é subtropical com influência oceânica. Desenvolver geografia, habitats e espécies de forma coerente com essa base, sem tratar a decisão como uma localização real já definida. Consultar a seção 18 de `docs/ISLAND_ECOSYSTEM.md`.
+16. Ao trabalhar com animais e ambiente, seguir `docs/ISLAND_ECOSYSTEM.md`: ele separa o que o jogo faz hoje da direção futura. Antes de o jogador acabar com uma espécie, o jogo pergunta, sem proibir; os moradores poupam os últimos.
 
 ## Estado
-Os Marcos 0, 1, 1B, 2 e 2B estão implementados, e o Marco 3 está em andamento, com os ofícios das casas (0.18), as contas do estoque (0.19), as moedas e a banca (0.20) e os primeiros negócios (0.21): sobrevivência, trabalho por escolha própria, humor, relações, visitantes, criação de bichos, promessas, crônica, ocupações do tempo livre, famílias e sucessão do fundador. Os demais sistemas existem apenas na documentação.
+Os Marcos 0, 1, 1B, 2 e 2B estão implementados, e o Marco 3 está em andamento, com os ofícios das casas (0.18), as contas do estoque (0.19), as moedas e a banca (0.20) e os primeiros negócios (0.21). A 0.22 refaz o primeiro dia como a primeira missão. Existem: sobrevivência, trabalho por escolha própria, humor, relações, visitantes, criação de bichos, promessas, crônica, ocupações do tempo livre, famílias e sucessão do fundador. Os demais sistemas existem apenas na documentação.
 
 ## Rotinas e comportamentos emergentes
-Seguir `docs/EMERGENT_BEHAVIOR.md` ao propor ou implementar rotinas e comportamentos autônomos. Distinguir claramente o que já existe das propostas futuras; não duplicar sistemas, não tratar propostas como funcionalidades implementadas e manter decisões no domínio, determinismo, explicabilidade e desempenho.
+Seguir `docs/EMERGENT_BEHAVIOR.md` ao propor ou implementar rotinas e comportamentos autônomos. Distinguir claramente o que já existe das propostas futuras; não duplicar sistemas, não tratar propostas como funcionalidades implementadas e manter decisões no domínio, determinismo, explicabilidade e desempenho. Para o modo como os moradores escolhem, reservam e abandonam tarefas, seguir `docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md`, que parte da escolha de trabalho atual.
+
+## Governo, sucessão e expansão territorial
+Seguir `docs/POLITICAL_SYSTEM.md`, `docs/SUCCESSION_AND_LEGACY.md` e `docs/TERRITORIAL_GOVERNANCE.md`, que são direção futura; o que existe hoje está em `docs/SUCCESSION.md`. O jogador sempre pode andar com quem governa e decide cada vez mais por leis e políticas. Conquistar não é integrar, e toda mudança política tem causa e custo na simulação.
 
 ## O que evitar
 Reclamações mais comuns de quem joga títulos parecidos. Conferir a cada versão se o trabalho feito cai em alguma delas e dizer no PR o que foi conferido.
@@ -57,6 +58,9 @@ Critérios acrescentados a partir da segunda pesquisa do Ronan (2026-12-24):
 - **A progressão não termina quando os prédios acabam.** Cada etapa traz problemas e oportunidades novos, vindos da própria sociedade.
 - **O desempenho é medido com população crescente,** e uma partida salva não pode se perder.
 
+## Primeiros 45 minutos
+Ao mexer no começo da partida, seguir as metas de `docs/OPENING_EXPERIENCE.md`, seção 13.1. São metas a validar com jogadores, não resultados.
+
 ## Fluxo de trabalho
 Antes: resumir objetivo, identificar módulos/arquivos, propor plano e critérios de aceite, inspecionar estado real do repositório.
 Depois: implementar escopo combinado, executar testes/build, informar arquivos/decisões/testes/limitações, atualizar docs e abrir PR.
@@ -66,11 +70,3 @@ GitHub é fonte única da verdade. Cada agente trabalha em branch própria com t
 
 ## Pendências
 Época inicial; geração de mapas; classificação etária; combate; campanha/sandbox.
-
-19. Acontecimentos devem nascer de causas reais da simulação, produzir consequências sistêmicas e continuar evoluindo depois da janela ou notificação. Nem todo acontecimento exige decisão do jogador: distinguir decisão necessária, observação, aviso e resposta autônoma; não interromper a partida com janelas modais sem necessidade. Pessoas devem manter história, conhecimentos, relações e motivações sustentadas pelo estado simulado; fauna deve respeitar origem e ecologia plausíveis. Seguir a seção 10 de docs/EMERGENT_BEHAVIOR.md.
-
-20. Plantas são organismos vivos e devem seguir docs/BOTANY_AND_MEDICINAL_KNOWLEDGE.md: ecologia, crescimento, reprodução, coleta, cultivo e usos precisam ser compatíveis com a espécie e com a ilha subtropical oceânica. O conhecimento medicinal pode surgir tanto de observação/experiência quanto de estudo/pesquisa; distinguir tradição, hipótese, evidência e incerteza, documentar riscos e não inventar propriedades, curas ou dosagens. Propostas não equivalem a mecânicas implementadas.
-
-21. Clima e estações devem transicionar gradualmente: a virada sazonal não pode congelar instantaneamente água, solo ou vegetação. Geada, neve, acúmulo, degelo e resposta biológica dependem de condições climáticas simuladas; eventos extremos precisam de causa explícita. Auditar a implementação atual antes de ajustar parâmetros e manter o mesmo estado climático nas apresentações 2D/3D. Consultar a seção 'Transições climáticas graduais' de docs/GDD.md.
-
-22. A interface principal deve mostrar a temperatura atual em °C e, quando sustentada pelos dados, sua tendência. Alertas de geada, frio intenso e neve devem refletir condições simuladas. Não inventar temperatura se o domínio ainda não a calcular; a UI lê o estado real, sem duplicar regras. Previsões são estimativas explicitamente identificadas. Consultar 'Indicador climático na interface' em docs/GDD.md.

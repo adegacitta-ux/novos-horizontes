@@ -18,6 +18,9 @@ public enum StockFlow
     /// <summary>Comprado na banca com a caixa comum.</summary>
     Bought,
 
+    /// <summary>Trazido no barco.</summary>
+    Landed,
+
     /// <summary>Comida ou bebida do dia a dia.</summary>
     Consumed,
     Campfire,
