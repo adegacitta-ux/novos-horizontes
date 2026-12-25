@@ -117,9 +117,9 @@ public class WorkTests
         colony.RunUntilTime(1, 12);
         colony.Assign(3, Assignment.Food);
 
-        colony.RunUntilTime(3, 14);
+        colony.RunUntilTime(2, 14);
         Assert.Null(colony.TentOf(colony.People[1]));
-        colony.RunUntilTime(4, 20);
+        colony.RunUntilTime(3, 20);
 
         Assert.All(colony.People.Skip(1), p => Assert.True(colony.TentOf(p) is { IsComplete: true }, p.Name));
         Assert.Null(colony.TentOf(colony.Founder));

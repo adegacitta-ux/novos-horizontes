@@ -80,8 +80,8 @@ void fragment() {
 	rough = mix(rough, 0.6, wet);
 	color = mix(color, vec3(0.10, 0.17, 0.16), smoothstep(-0.05, -1.4, place.y));
 
-	float cover_snow = snow * smoothstep(0.62, 0.86, up + (medium - 0.5) * 0.3 - walked * 0.16) * smoothstep(0.12, 0.42, place.y);
-	color = mix(color, vec3(0.76, 0.80, 0.86) * mix(0.9, 1.05, fine), cover_snow * 0.96);
+	float cover_snow = snow * smoothstep(0.62, 0.86, up + (medium - 0.5) * 0.3 - walked * 0.16) * smoothstep(0.02, 0.16, place.y);
+	color = mix(color, vec3(0.55, 0.59, 0.66) * mix(0.9, 1.05, fine), cover_snow * 0.96);
 	ALBEDO = color;
 	NORMAL_MAP = n;
 	NORMAL_MAP_DEPTH = mix(0.9, 0.25, cover_snow);

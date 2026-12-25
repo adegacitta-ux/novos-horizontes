@@ -50,7 +50,6 @@ public partial class Stage3D : Node3D
         Visible = isOn;
         _signs.Visible = isOn;
         Camera.Current = isOn;
-        GetViewport().Disable3D = !isOn;
         _view.Is3D = isOn;
         _view.Projection = isOn ? OnScreen : null;
         _world.Picker = isOn ? CellAt : null;
@@ -93,7 +92,7 @@ public partial class Stage3D : Node3D
         _sky.SetReach(Camera.Distance);
         _island.SetWeather(autumn, snow, overcast);
         _island.SetSky(_sky.Horizon);
-        Models3D.SetWeather(autumn, snow, overcast);
+        Models3D.SetWeather(autumn, snow, overcast * (1f - snow));
         _view.SetZoom(33f / Camera.Distance);
         if (marker is { } place)
         {

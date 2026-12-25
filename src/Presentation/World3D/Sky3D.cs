@@ -64,6 +64,7 @@ public partial class Sky3D : Node3D
     /// <param name="day">De 0, amanhecer, a 1, anoitecer.</param>
     /// <param name="night">De 0, dia claro, a 1, noite fechada.</param>
     /// <param name="overcast">De 0, céu limpo, a 1, chuva.</param>
+    /// <param name="snow">Neve no chão, que devolve luz para todos os lados.</param>
     public void SetTime(float day, float night, float overcast, float snow)
     {
         var low = Mathf.Pow(Mathf.Abs((2f * day) - 1f), 2.2f);
@@ -76,8 +77,8 @@ public partial class Sky3D : Node3D
         _sun.RotationDegrees = new Vector3(-height, side, 0);
         _sun.LightColor = isMoon ? Moon : Noon.Lerp(LowSun, low);
         _sun.LightEnergy = isMoon
-            ? 0.34f * ((night * 2f) - 1f) * (1f - (overcast * 0.6f))
-            : Mathf.Lerp(1.75f, 1.45f, low) * (1f - (night * 2f)) * Mathf.Lerp(1f, 0.16f, overcast);
+            ? 0.95f * ((night * 2f) - 1f) * (1f - (overcast * 0.6f))
+            : Mathf.Lerp(1.75f, 1.45f, low) * (1f - (night * 2f)) * Mathf.Lerp(1f, 0.22f, overcast);
         _sun.ShadowOpacity = Mathf.Lerp(1f, 0.55f, overcast);
 
         var top = new Color(0.27f, 0.45f, 0.68f).Lerp(new Color(0.36f, 0.42f, 0.58f), low);
@@ -93,7 +94,7 @@ public partial class Sky3D : Node3D
 
         _air.AmbientLightColor = new Color(0.62f, 0.72f, 0.86f).Lerp(new Color(0.80f, 0.70f, 0.66f), low * 0.7f).Lerp(new Color(0.66f, 0.71f, 0.78f), overcast)
             .Lerp(new Color(0.22f, 0.32f, 0.62f), night);
-        _air.AmbientLightEnergy = Mathf.Lerp(Mathf.Lerp(1.05f, 1.15f, overcast), 0.42f, night) * (1f + (snow * 0.12f));
+        _air.AmbientLightEnergy = Mathf.Lerp(Mathf.Lerp(1.05f, 1.3f, overcast), 1.1f, night) * (1f + (snow * 0.25f));
         _air.TonemapExposure = 1f;
         _air.TonemapWhite = 1.6f;
         _air.AdjustmentSaturation = Mathf.Lerp(0.8f, 0.66f, Mathf.Max(overcast, night * 0.5f));

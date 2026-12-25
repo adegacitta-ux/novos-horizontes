@@ -55,7 +55,7 @@ public sealed partial class Colony
         var rule = Rules.Memory;
         var isOriginal = _scenario is null || person.Id <= _scenario.People.Count;
         var since = _chronicle.FindLast(e => e.Kind == ChronicleKind.Joined && e.PersonId == person.Id)?.Minute
-            ?? (isOriginal ? 0 : long.MaxValue);
+            ?? (isOriginal ? 0 : person.ParentIds.Count > 0 ? DawnOf(person.BirthDay) : long.MaxValue);
         return
         [
             .. _chronicle.Where(e => e.Minute >= since || e.Involves(person.Id)).Select(Remember).Where(m => m.Weight > 0)
@@ -85,6 +85,9 @@ public sealed partial class Colony
                     _ => entry.Kind == ChronicleKind.Died ? 45 : 20,
                 },
             ChronicleKind.Couple => isMine ? 95 : 0,
+            ChronicleKind.Born => entry.PersonId is { } child && FindPerson(child)?.ParentIds.Contains(person.Id) == true ? 95 : isMine ? 0 : 15,
+            ChronicleKind.LeaderChanged => isMine ? 90 : 55,
+            ChronicleKind.HeirNamed => isMine ? 85 : 25,
             ChronicleKind.Joined => isMine ? 80 : 0,
             ChronicleKind.Theft => isMine ? 85 : 35,
             ChronicleKind.PromiseBroken => isMine ? 80 : 45,
@@ -126,6 +129,9 @@ public sealed partial class Colony
             EventKind.PromiseBroken => ChronicleKind.PromiseBroken,
             EventKind.PromiseRefused => ChronicleKind.PromiseRefused,
             EventKind.MilestoneReached => ChronicleKind.Milestone,
+            EventKind.ChildBorn => ChronicleKind.Born,
+            EventKind.HeirNamed => ChronicleKind.HeirNamed,
+            EventKind.LeaderChanged => ChronicleKind.LeaderChanged,
             _ => null,
         };
         if (kind is { } fact)
@@ -137,7 +143,7 @@ public sealed partial class Colony
     private void Write(ChronicleKind kind, long minute, GameEvent? source = null) => _chronicle.Add(new ChronicleEntry(
         _chronicle.Count + 1, kind, minute, source?.PersonId, source?.OtherId,
         source?.PersonId is { } id ? FindPerson(id)?.Position : Camp,
-        source?.Building, source?.Animal, source?.Need, source?.Choice, source?.Promise, source?.Milestone));
+        source?.Building, source?.Animal, source?.Need, source?.Choice, source?.Promise, source?.Milestone, source?.Succession));
 
     private void UpdateMilestones()
     {

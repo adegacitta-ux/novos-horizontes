@@ -13,7 +13,7 @@ void vertex() {
 
 void fragment() {
 	float cover = snow * smoothstep(0.35, 0.7, up);
-	ALBEDO = mix(texture(albedo, UV).rgb * COLOR.rgb * 1.6 * mix(1.15, 0.75, wet), vec3(0.80, 0.84, 0.90), cover);
+	ALBEDO = mix(texture(albedo, UV).rgb * COLOR.rgb * vec3(1.35, 1.16, 0.98) * mix(1.15, 0.75, wet), vec3(0.55, 0.59, 0.66), cover);
 	NORMAL_MAP = texture(relief, UV).rgb;
 	ROUGHNESS = mix(0.95, 0.6, wet);
 	SPECULAR = 0.2;

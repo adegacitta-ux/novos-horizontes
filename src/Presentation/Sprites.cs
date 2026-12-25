@@ -21,12 +21,20 @@ public sealed record Sprite(Texture2D Texture, Vector2 Anchor)
 /// <param name="Drop">No que se leva, o quanto ele desce abaixo da mão.</param>
 public readonly record struct Frame(Rect2 Region, Rect2 At, Vector2 Grip, float Drop);
 
+/// <summary>Aparência de uma pessoa, a mesma por toda a vida; os filhos puxam a pele e o cabelo dos pais.</summary>
+/// <param name="IsGray">Se já chega grisalha à ilha; ninguém nasce assim, e essas não têm desenho de criança.</param>
+public sealed record PersonLook(string Skin, string Hair, bool IsGray);
+
 /// <summary>Desenhos de assets/sprites, gerados pelos programas de tools/art.</summary>
 public static class Sprites
 {
-    private const string PeopleLayout = "res://data/sprites/people.json";
+    private const string LooksPath = "res://data/sprites/looks.json";
     private const string HeldLayout = "res://data/sprites/held.json";
 
+    /// <summary>Grupos de folhas de pessoas: adultos, crianças de até 6 anos, crianças maiores e idosos.</summary>
+    private static readonly string[] Groups = ["people", "child", "kid", "elder"];
+
+    /// <summary>Ponto de cada desenho que fica no chão. As folhas, com vários quadros, não têm um só.</summary>
     private static readonly Dictionary<string, Vector2> Anchors = new()
     {
         ["pine_a"] = new(26, 74),
@@ -116,21 +124,6 @@ public static class Sprites
         ["meat"] = new(12, 15),
         ["fire_out"] = new(16, 30),
         ["boat"] = new(62, 88),
-        ["held"] = new(0, 0),
-        ["people_0"] = new(0, 0),
-        ["people_1"] = new(0, 0),
-        ["people_2"] = new(0, 0),
-        ["people_3"] = new(0, 0),
-        ["people_4"] = new(0, 0),
-        ["people_5"] = new(0, 0),
-        ["people_6"] = new(0, 0),
-        ["people_7"] = new(0, 0),
-        ["people_8"] = new(0, 0),
-        ["people_9"] = new(0, 0),
-        ["people_10"] = new(0, 0),
-        ["people_11"] = new(0, 0),
-        ["people_12"] = new(0, 0),
-        ["people_13"] = new(0, 0),
         ["grave"] = new(17, 29),
         ["icon_hammer"] = new(12, 12),
         ["icon_priorities"] = new(12, 12),
@@ -161,7 +154,7 @@ public static class Sprites
         ["icon_mute"] = new(12, 12),
     };
 
-    private static readonly Dictionary<(string Pose, bool HasCoat, bool IsBack), Frame> PersonFrames = LoadPersonFrames();
+    private static readonly Dictionary<(string Group, string Pose, bool HasCoat, bool IsBack), Frame> PersonFrames = LoadPersonFrames();
     private static readonly Dictionary<string, Frame> HeldFrames = LoadFrames(HeldLayout);
     private static readonly Dictionary<string, Sprite> Loaded = [];
     private static readonly Dictionary<string, Sprite> LoadedSnowy = [];
@@ -176,28 +169,35 @@ public static class Sprites
         {
             var snowy = $"{name}_winter";
             var file = IsSnowy && ResourceLoader.Exists(PathOf(snowy)) ? snowy : name;
-            sprite = new Sprite(GD.Load<Texture2D>(PathOf(file)), Anchors[name]);
+            sprite = new Sprite(GD.Load<Texture2D>(PathOf(file)), Anchors.GetValueOrDefault(name));
             loaded[name] = sprite;
         }
 
         return sprite;
     }
 
-    /// <summary>Pedaço das folhas people_N.png com a pose, e onde desenhá-lo em relação ao chão, em pixels do jogo.</summary>
-    public static Frame PersonFrame(string pose, bool hasCoat, bool isBack) => PersonFrames[(pose, hasCoat, isBack)];
+    /// <summary>Cores de cada aparência, na ordem das folhas.</summary>
+    public static IReadOnlyList<PersonLook> Looks { get; } =
+        JsonSerializer.Deserialize<List<PersonLook>>(FileAccess.GetFileAsString(LooksPath), JsonSerializerOptions.Web)!;
+
+    /// <summary>Pedaço das folhas de um grupo, como people_N.png, com a pose, e onde desenhá-lo em relação ao chão, em pixels do jogo.</summary>
+    public static Frame PersonFrame(string group, string pose, bool hasCoat, bool isBack) => PersonFrames[(group, pose, hasCoat, isBack)];
 
     /// <summary>Pedaço da folha held.png com o que alguém leva nas mãos, em relação à mão.</summary>
     public static Frame HeldFrame(string name, bool isBack) => HeldFrames[isBack ? $"back_{name}" : name];
 
-    private static Dictionary<(string Pose, bool HasCoat, bool IsBack), Frame> LoadPersonFrames()
+    private static Dictionary<(string Group, string Pose, bool HasCoat, bool IsBack), Frame> LoadPersonFrames()
     {
-        var frames = new Dictionary<(string, bool, bool), Frame>();
-        foreach (var (key, frame) in LoadFrames(PeopleLayout))
+        var frames = new Dictionary<(string, string, bool, bool), Frame>();
+        foreach (var group in Groups)
         {
-            var hasCoat = key.StartsWith("coat_", System.StringComparison.Ordinal);
-            var name = hasCoat ? key["coat_".Length..] : key;
-            var isBack = name.StartsWith("back_", System.StringComparison.Ordinal);
-            frames[(isBack ? name["back_".Length..] : name, hasCoat, isBack)] = frame;
+            foreach (var (key, frame) in LoadFrames($"res://data/sprites/{group}.json"))
+            {
+                var hasCoat = key.StartsWith("coat_", System.StringComparison.Ordinal);
+                var name = hasCoat ? key["coat_".Length..] : key;
+                var isBack = name.StartsWith("back_", System.StringComparison.Ordinal);
+                frames[(group, isBack ? name["back_".Length..] : name, hasCoat, isBack)] = frame;
+            }
         }
 
         return frames;

@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
+import render_ages
 import render_people as people
 from blender_kit import linear
 
@@ -297,19 +298,21 @@ def head(b):
 
 def fringe(b, look, hair):
     """Cabelo, barba e chapéu: cascas que saem da pele aos poucos."""
+    # O jogo reconhece cabelo e barba por estes dois valores, para embranquecer um no idoso e esconder o outro na criança.
     strand = dict(vary=.35, scale=30, rough=.55, bump=.7)
+    beard = strand | dict(rough=.60)
 
-    def shell(mask, thick, seed):
+    def shell(mask, thick, seed, **kind):
         az, el = np.meshgrid(np.arange(56) * math.tau / 56 - math.pi, np.linspace(-math.pi / 2 + .05, math.pi / 2, 40))
         cover = mask(az, el)
         base = skull(az, el, look)
         away = base / np.linalg.norm(base, axis=2, keepdims=True)
         locks = 1 + .22 * np.sin(az * 13 + seed + 2 * np.sin(el * 5)) + .12 * np.sin(az * 29 + el * 9)
-        b.grid(base + CENTER + away * (cover * thick * locks - .0045 * (1 - cover))[..., None], look["hair"], "head", **strand)
+        b.grid(base + CENTER + away * (cover * thick * locks - .0045 * (1 - cover))[..., None], look["hair"], "head", **kind)
 
     woman = look.get("long", False)
     line = lambda az: np.interp(np.abs(az), (0, .5, .95, 1.25, 1.6, 2.1, math.pi), (.72, .66, .5, -.12 if not woman else .1, .12, -.45, -.62))
-    shell(lambda az, el: soft(el - line(az), -.03, .13), .014 if woman else .011, 1)
+    shell(lambda az, el: soft(el - line(az), -.03, .13), .014 if woman else .011, 1, **strand)
     if woman:
         # Trança ou coque, conforme a pessoa.
         if look.get("skirt"):
@@ -323,7 +326,7 @@ def fringe(b, look, hair):
             edge = np.interp(np.abs(az), (0, .3, .75, 1.15, 1.45), (-.3, -.33, -.38, -.05, .12))
             lips = np.exp(-(az / .26) ** 4 - ((el + .51) / .1) ** 4)
             return soft(edge - el, -.03, .1) * soft(1.65 - np.abs(az), 0, .25) * (1 - .95 * lips)
-        shell(chin, .015, 4)
+        shell(chin, .015, 4, **beard)
     if "hat" in look:
         felt = dict(vary=.25, scale=10, rough=.95, bump=.4)
         w = np.arange(32) * math.tau / 32
@@ -400,7 +403,7 @@ def write_poses():
     """As poses, em uma linha cada: o jogo as mistura e dobra joelhos e cotovelos sozinho."""
     keep = lambda v: [round(float(x), 4) for x in v]
     lines = []
-    for name, p in people.POSES.items():
+    for name, p in (people.POSES | {"jump": render_ages.CHILD_POSES["run"]["jump"]}).items():
         entry = dict(lean=p["lean"], crouch=p["crouch"], look=p["look"], nod=p["nod"], hands=[keep(h) for h in p["hands"]], feet=[keep(f) for f in p["feet"]])
         entry = {k: round(v, 4) if isinstance(v, float) else v for k, v in entry.items()}
         if p.get("sit"):

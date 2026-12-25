@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Godot;
+using NovosHorizontes.Domain.Succession;
 
 namespace NovosHorizontes.Presentation.World3D;
 
@@ -29,9 +30,13 @@ public partial class Figure3D : Node3D
     private readonly int[] _bones = new int[BoneNames.Length];
     private readonly MeshInstance3D _load = new() { Visible = false };
     private readonly MeshInstance3D _tool = new() { Visible = false };
+    private readonly MeshInstance3D _cane = new() { Visible = false };
     private Skeleton3D _skeleton = null!;
     private MeshInstance3D? _coat;
     private bool _isWoman;
+    private float _size = 1f;
+    private LifeStage _stage = LifeStage.Adult;
+    private MeshInstance3D[] _parts = [];
     private float _shoulder;
     private Pose3D _pose;
     private bool _hasPose;
@@ -54,9 +59,11 @@ public partial class Figure3D : Node3D
         var body = Models3D.Scene($"person_{look}").Instantiate<Node3D>();
         figure.AddChild(body);
         figure._skeleton = body.FindChildren("*", nameof(Skeleton3D), true, false).OfType<Skeleton3D>().First();
-        foreach (var part in body.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
+        figure._parts = [.. body.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>()];
+        foreach (var part in figure._parts)
         {
             Models3D.Paint(part.Mesh);
+            part.MaterialOverride = Models3D.Body;
         }
 
         for (var i = 0; i < BoneNames.Length; i++)
@@ -70,7 +77,31 @@ public partial class Figure3D : Node3D
         figure._phase = look * 0.37f;
         figure.AddChild(figure._load);
         figure.AddChild(figure._tool);
+        figure.AddChild(figure._cane);
         return figure;
+    }
+
+    /// <summary>Tamanho e fase da vida: a criança tem a cabeça maior para o corpo; o idoso, cabelo branco, costas curvas e bengala.</summary>
+    public void SetAge(float size, LifeStage stage)
+    {
+        _size = size;
+        if (stage == _stage)
+        {
+            return;
+        }
+
+        _stage = stage;
+        var paint = Models3D.Body;
+        if (stage is LifeStage.Child or LifeStage.Elder)
+        {
+            paint = Models3D.OwnWorn();
+            paint.SetShaderParameter("stage", stage == LifeStage.Child ? 1 : 2);
+        }
+
+        foreach (var part in _parts)
+        {
+            part.MaterialOverride = paint;
+        }
     }
 
     public void SetCoat(bool hasCoat)
@@ -80,7 +111,7 @@ public partial class Figure3D : Node3D
             var scene = Models3D.Scene(_isWoman ? "coat_woman" : "coat_man").Instantiate();
             var source = scene.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>().First();
             Models3D.Paint(source.Mesh);
-            _coat = new MeshInstance3D { Mesh = source.Mesh, Skin = source.Skin };
+            _coat = new MeshInstance3D { Mesh = source.Mesh, Skin = source.Skin, MaterialOverride = Models3D.Body };
             _skeleton.AddChild(_coat);
             _coat.Skeleton = _coat.GetPathTo(_skeleton);
             scene.Free();
@@ -110,26 +141,52 @@ public partial class Figure3D : Node3D
         var target = WalkGripOf(pose) is { } grip ? Walk(grip, moved, step) : PoseBook.Get(pose);
         _pose = isNew ? target : Pose3D.Mix(_pose, target, 1f - Mathf.Exp(-(WalkGripOf(pose) is null ? 13f : 20f) * step));
         _hasPose = true;
-        Transform = new Transform3D(new Basis(Vector3.Up, _yaw), place + new Vector3(0, seat * _pose.Sit, 0));
-        Bend(seat * _pose.Sit / Height);
+        if (_stage == LifeStage.Elder)
+        {
+            LeanOnCane(pose);
+        }
+
+        Transform = new Transform3D(new Basis(Vector3.Up, _yaw).Scaled(Vector3.One * _size), place + new Vector3(0, seat * _pose.Sit, 0));
+        Bend(seat * _pose.Sit / (Height * _size));
         ShowThings(pose, held);
+    }
+
+    /// <summary>Costas curvas, passo curto e a bengala na mão esquerda, se ela está livre e a pessoa, de pé.</summary>
+    private void LeanOnCane(string pose)
+    {
+        var isWalking = WalkGripOf(pose) is not null;
+        _cane.Visible = _pose.Sit < 0.1f && !pose.StartsWith("carry", StringComparison.Ordinal)
+            && (isWalking || pose is "stand" or "look" or "nap" || pose.StartsWith("drink", StringComparison.Ordinal) || pose.StartsWith("eat", StringComparison.Ordinal));
+        if (!_cane.Visible)
+        {
+            return;
+        }
+
+        // A bengala acompanha o pé direito.
+        var foot = isWalking ? _pose.RightFoot : new Vector3(0.04f, 0, 0);
+        var tip = new Vector3(foot.X + 0.1f, -0.17f, foot.Z * 0.6f);
+        var hand = new Vector3((tip.X * 0.55f) + 0.06f, -0.16f, 0.5f + (tip.Z * 0.5f));
+        _pose.LeftHand = hand;
+        (_cane.Mesh, var up) = (Models3D.Get("cane"), InModel(hand - tip).Normalized());
+        var side = up.Cross(Vector3.Back).Normalized();
+        _cane.Transform = new Transform3D(new Basis(side, up, side.Cross(up)), InModel(tip));
     }
 
     /// <summary>Jeito de segurar das posturas de andar; nulo para as outras.</summary>
     private static string? WalkGripOf(string pose)
     {
         var cut = pose.LastIndexOf('_');
-        return cut > 0 && char.IsDigit(pose[^1]) && pose[..cut] is "walk" or "carry" or "haul" or "shoulder" ? pose[..cut] : null;
+        return cut > 0 && char.IsDigit(pose[^1]) && pose[..cut] is "walk" or "run" or "carry" or "haul" or "shoulder" ? pose[..cut] : null;
     }
 
     private Pose3D Walk(string grip, float moved, float delta)
     {
-        const float Stride = PoseBook.StrideLength * Height;
+        var stride = PoseBook.StrideLength * Height * _size;
         var speed = delta > 0f ? moved / delta : 0f;
 
         // Primeiro a passada se alonga; só depois as pernas aceleram.
-        var reach = Mathf.Clamp(speed / (Stride * CalmPace), 0.8f, 1.5f);
-        _phase += Mathf.Min(moved / (Stride * reach), FastestPace * delta);
+        var reach = Mathf.Clamp(speed / (stride * CalmPace), 0.8f, 1.5f);
+        _phase += Mathf.Min(moved / (stride * reach), FastestPace * delta);
         return PoseBook.Step(_phase, grip == "walk" ? "" : grip, reach);
     }
 
@@ -141,8 +198,9 @@ public partial class Figure3D : Node3D
     private void Bend(float seat)
     {
         var breath = Mathf.Sin((float)_breath * 1.9f) * 0.004f;
-        var hip = new Vector3((-_pose.Lean * 0.35f) - (0.04f * _pose.Sit), 0, Hip - _pose.Crouch);
-        var up = new Vector3(_pose.Lean * 1.6f, 0, 1f).Normalized();
+        var lean = _pose.Lean + (_stage == LifeStage.Elder ? 0.055f : 0f);
+        var hip = new Vector3((-lean * 0.35f) - (0.04f * _pose.Sit), 0, Hip - _pose.Crouch);
+        var up = new Vector3(lean * 1.6f, 0, 1f).Normalized();
         var ahead = new Vector3(up.Z, 0, -up.X);
         Vector3 Spine(float front, float side, float height) => hip + (up * (height - Hip)) + (ahead * front) + new Vector3(0, side, 0);
 
@@ -153,6 +211,8 @@ public partial class Figure3D : Node3D
         var chest = trunk * new Basis(Vector3.Up, twist);
         SetBone(0, hip, trunk * new Basis(Vector3.Up, -twist * 0.5f));
         SetBone(1, Spine(breath, 0, 0.6f), chest);
+        // A cabeça cresce menos que o corpo.
+        _skeleton.SetBonePoseScale(_bones[2], Vector3.One * Mathf.Lerp(1.42f, 1f, Mathf.Clamp((_size - 0.45f) / 0.5f, 0f, 1f)));
         SetBone(2, Spine(0, 0, 0.875f), trunk * new Basis(Vector3.Up, -_pose.Look) * new Basis(Vector3.Right, _pose.Nod));
 
         for (var i = 0; i < 2; i++)

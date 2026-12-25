@@ -45,10 +45,10 @@ public partial class ColonyView
         : Projection is { } project ? project(head + new Vector2(0, HeadHeightOf(person)), HeadHeightOf(person))
         : GetGlobalTransformWithCanvas() * head;
 
-    private float HeadHeightOf(Person person) => IsSeated(person) && !_shuffles.ContainsKey(person.Id) ? 31 : 46;
+    private float HeadHeightOf(Person person) => (IsSeated(person) && !_shuffles.ContainsKey(person.Id) ? 31 : 46) * TallnessOf(person);
 
-    /// <summary>Tom da voz conforme o desenho da pessoa: nas folhas ímpares ele é mais agudo.</summary>
-    public bool HasHighVoice(Person person) => LookOf(person) % 2 == 1;
+    /// <summary>Tom da voz conforme o desenho da pessoa: nas folhas ímpares e nas crianças ele é mais agudo.</summary>
+    public bool HasHighVoice(Person person) => LookOf(person) % 2 == 1 || IsChild(person);
 
     private void ForgetMotion()
     {
@@ -71,7 +71,7 @@ public partial class ColonyView
             var at = PositionOf(person) + (Arrival is null ? _offsets.GetValueOrDefault(person.Id) : Vector2.Zero);
             var (last, strides) = _strides.GetValueOrDefault(person.Id, (at, person.Id * 0.37f));
             var moved = at - last;
-            var next = strides + Mathf.Min(moved.Length() / StridePixels, MaxStridesPerSecond * (float)delta);
+            var next = strides + Mathf.Min(moved.Length() / (StridePixels * TallnessOf(person)), MaxStridesPerSecond * (float)delta);
             _strides[person.Id] = (at, next);
             if (!person.IsAlive || IsInside(person))
             {
@@ -129,6 +129,11 @@ public partial class ColonyView
         if (isMoving)
         {
             var frame = (int)(_strides.GetValueOrDefault(person.Id).Strides * 8f) % 8;
+            if (IsPlaying(person))
+            {
+                return $"run_{frame}";
+            }
+
             return $"{(Arrival is null && CarriedBy(person) is { } load ? GripOf(load) : "walk")}_{frame}";
         }
 
@@ -224,6 +229,11 @@ public partial class ColonyView
         if (Arrival is null && ChatPartnerOf(person) is not null && IsSpeaking(person))
         {
             return Talk[(int)(_clock * 1.7) % 2];
+        }
+
+        if (IsChild(person) && GestureRoll(person, 0.9) < 3)
+        {
+            return "jump";
         }
 
         var isCold = _colony!.IsNight || _colony.IsRaining || _colony.Season == Season.Winter;

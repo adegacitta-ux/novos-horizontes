@@ -36,8 +36,8 @@ public partial class Speech : Control
     private double _clock;
     private double _nextAt;
 
-    /// <summary>Nome do murmúrio e lugar de quem fala.</summary>
-    public event Action<string, Vector2>? Murmured;
+    /// <summary>Nome do murmúrio, lugar de quem fala e tom da voz.</summary>
+    public event Action<string, Vector2, float>? Murmured;
 
     public override void _Ready()
     {
@@ -95,7 +95,7 @@ public partial class Speech : Control
         _balloons.Add((person, text, _clock));
         _lastSpoke[person.Id] = _clock;
         _lastSaid[text] = _clock;
-        Murmured?.Invoke(_view!.HasHighVoice(person) ? "murmur_high" : "murmur_low", _view.HeadOf(person)!.Value);
+        Murmured?.Invoke(_view!.HasHighVoice(person) ? "murmur_high" : "murmur_low", _view.HeadOf(person)!.Value, _view.PitchOf(person));
         return true;
     }
 

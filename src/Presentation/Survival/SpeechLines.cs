@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.Succession;
 using NovosHorizontes.Domain.Survival;
 
 namespace NovosHorizontes.Presentation.Survival;
@@ -47,6 +48,16 @@ public static class SpeechLines
         if (person.IsVisitor)
         {
             return ["Então é aqui que vocês vivem.", "Fizeram tudo isso sozinhos?", "Faz tempo que não piso em terra."];
+        }
+
+        if (colony.StageOf(person) == LifeStage.Child)
+        {
+            return ["Olha o que eu achei!", "Você não me pega!", "Conta aquela história de novo?", "Quando eu crescer, vou ter um barco."];
+        }
+
+        if (colony.IsFarewell(person))
+        {
+            return ["Vi este lugar nascer.", "Cuidem bem disto aqui.", "Já posso descansar."];
         }
 
         if (colony.HasMood(person) && colony.MoodOf(person) == MoodLevel.Stressed)

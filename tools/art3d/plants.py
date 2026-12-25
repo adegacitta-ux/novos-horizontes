@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Árvores, arbustos e capim do mundo em 3D, em metros, com as texturas de textures.py.
+"""Árvores, arbustos, capim e a bengala de galho do mundo em 3D, em metros, com as texturas de textures.py.
 
 Uso: python3 tools/art3d/plants.py [nomes...]. Precisa do pacote numpy.
 """
@@ -104,7 +104,15 @@ def tuft(material, wide, tall, cards=3):
     return m
 
 
+def cane():
+    """Bengala de galho, com a ponta na origem e o cabo curvo em cima."""
+    m = Model(31)
+    m.tube([(0, 0, 0), (.012, 0, .3), (-.008, 0, .62), (0, 0, .84), (0, .02, .895), (0, .06, .905), (0, .1, .885)], [.011, .013, .015, .016, .016, .016, .014], "bark", 7, 1.1)
+    return m
+
+
 MODELS = {
+    "cane": cane,
     "oak_a": lambda: broadleaf(21, 5.2, 2.0, "leaves_a"), "oak_b": lambda: broadleaf(22, 4.5, 1.8, "leaves_a", .12),
     "oak_a_autumn": lambda: broadleaf(21, 5.2, 2.0, "leaves_dry", 0, 600), "oak_b_autumn": lambda: broadleaf(22, 4.5, 1.8, "leaves_dry", .1, 540),
     "oak_a_winter": lambda: broadleaf(21, 5.2, 2.0, "leaves_a", 0, 0), "oak_b_winter": lambda: broadleaf(22, 4.5, 1.8, "leaves_a", 0, 0),

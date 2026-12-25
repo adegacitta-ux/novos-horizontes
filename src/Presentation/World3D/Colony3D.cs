@@ -20,6 +20,10 @@ public partial class Colony3D : Node3D
     /// <summary>Quanto o banco da roda levanta quem se senta nele.</summary>
     private const float BenchSeat = 0.3f;
 
+    /// <summary>Pedra e lona são mais claras que o resto: aqui voltam ao tom certo.</summary>
+    private static readonly Color Stone = new(0.82f, 0.79f, 0.74f);
+    private static readonly Color Canvas = new(0.74f, 0.71f, 0.66f);
+
     private static readonly Color Gold = new("d9b25a");
 
     private readonly PropBatch _props = new();
@@ -132,7 +136,7 @@ public partial class Colony3D : Node3D
         _ghost.Visible = kind is not null;
         if (kind is { } value)
         {
-            _ghost.Mesh = Models3D.Get(PenOf(value) is { } pen ? $"{pen}_back" : value == BuildingKind.Tent ? "tent_0" : value.ToString().ToLowerInvariant());
+            _ghost.Mesh = Models3D.Get(PenOf(value) is { } pen ? $"{pen}_back" : value == BuildingKind.Tent ? $"tent_{_view.LookFor(_colony.Founder) % 6}" : value.ToString().ToLowerInvariant());
             _ghost.Transform = PropBatch.Standing(PenOf(value) is null ? _ground.At(cell) : PenCenter(cell), 0f);
             _ghostPaint.AlbedoColor = isAllowed ? new Color(0.55f, 0.95f, 0.6f, 0.5f) : new Color(1f, 0.35f, 0.3f, 0.5f);
         }
@@ -238,7 +242,7 @@ public partial class Colony3D : Node3D
         foreach (var (cell, model) in _rocks)
         {
             var size = 1.05f + (Sprites.Vary(cell.X, cell.Y, 9, 90) / 100f);
-            _props.Put(model, PropBatch.Standing(Scatter(cell, 0.4f) - new Vector3(0, 0.25f, 0), YawOf(cell), size));
+            _props.Put(model, PropBatch.Standing(Scatter(cell, 0.4f) - new Vector3(0, 0.25f, 0), YawOf(cell), size), Stone);
         }
 
         foreach (var node in _colony.Nodes)
@@ -253,7 +257,7 @@ public partial class Colony3D : Node3D
                     break;
                 case NodeKind.Boulder:
                     var left = (float)node.Amount / _colony.Rules.Nodes[node.Kind].Capacity;
-                    _props.Put(left > 0.5f ? "rock_large" : left > 0 ? "rock_small" : "pebbles", PropBatch.Standing(Scatter(node.Position, 0.15f), YawOf(node.Position), left > 0.5f ? 0.95f : 1.05f));
+                    _props.Put(left > 0.5f ? "rock_large" : left > 0 ? "rock_small" : "pebbles", PropBatch.Standing(Scatter(node.Position, 0.15f), YawOf(node.Position), left > 0.5f ? 0.95f : 1.05f), Stone);
                     break;
                 case NodeKind.FishSpot:
                     PutShoal(node);
@@ -392,7 +396,7 @@ public partial class Colony3D : Node3D
             }
 
             var look = building.Kind == BuildingKind.Tent && building.OwnerId is { } id && _colony.FindPerson(id) is { } owner ? _view.LookFor(owner) : 0;
-            _props.Put(building.Kind == BuildingKind.Tent ? $"tent_{look % 6}" : name, PropBatch.Standing(at, 0f), WearOf(building));
+            _props.Put(building.Kind == BuildingKind.Tent ? $"tent_{look % 6}" : name, PropBatch.Standing(at, 0f), building.Kind == BuildingKind.Tent ? WearOf(building) * Canvas : WearOf(building));
             switch (building.Kind)
             {
                 case BuildingKind.Tent:
@@ -672,6 +676,8 @@ public partial class Colony3D : Node3D
                 _people[person.Id] = body;
             }
 
+            var (size, stage) = _view.BodyOf(person);
+            body.SetAge(size, stage);
             body.SetCoat(_colony.HasCoat(person));
             var (place, facing) = (_ground.At(figure.At), Ground3D.DirectionOf(figure.Facing));
             if (_view.Arrival is { } arrival && arrival.LandingOf(person.Id - 1) < 1f)
@@ -730,7 +736,7 @@ public partial class Colony3D : Node3D
                 person.IsFounder ? Gold with { A = 0.65f } : new Color(0.62f, 0.74f, 0.8f, 0.5f));
         }
 
-        var head = place + new Vector3(0, figure.IsSitting ? 1.1f : 1.72f, 0);
+        var head = place + new Vector3(0, (figure.IsSitting ? 1.1f : 1.72f) * _view.BodyOf(person).Size, 0);
         if (person.Health < Domain.Rules.GameRules.Full * 6 / 10)
         {
             _signs.Add((head + new Vector3(0, 0.45f, 0), new Sign3D(null, (float)person.Health / Domain.Rules.GameRules.Full, IsHealth: true)));

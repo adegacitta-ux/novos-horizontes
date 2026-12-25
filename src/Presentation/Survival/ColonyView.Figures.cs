@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using NovosHorizontes.Domain.Succession;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
 
@@ -49,7 +50,8 @@ public partial class ColonyView
 
     public int LookFor(Person person) => LookOf(person);
 
-    public float ShownPartOf(Person person) => OpacityOf(person);
+    /// <summary>Altura em relação à de um adulto, e a fase da vida.</summary>
+    public (float Size, LifeStage Stage) BodyOf(Person person) => (HeightOf(_colony!.AgeOf(person)), _colony.StageOf(person));
 
     public bool IsSleepingIn(Building tent) =>
         _colony!.People.FirstOrDefault(p => p.Id == tent.OwnerId) is { } owner && IsInsideTent(owner);

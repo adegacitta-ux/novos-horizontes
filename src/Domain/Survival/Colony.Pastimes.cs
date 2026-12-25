@@ -37,7 +37,7 @@ public sealed partial class Colony
     /// <summary>Se dá para convidar a pessoa agora.</summary>
     private bool IsAtLoose(Person person) =>
         person is { IsAlive: true, IsFounder: false, IsVisitor: false, Order: null, StepTarget: null, Choice: null, Cargo: null, IsTakingTimeOff: false, IsTakingBreak: false }
-        && !ShouldWarmUp(person);
+        && CanWork(person) && !ShouldWarmUp(person);
 
     /// <summary>
     /// Escolhe um passatempo de tempos em tempos. Cada pessoa alterna: a cada poucas rodadas ela fica na roda, e nas

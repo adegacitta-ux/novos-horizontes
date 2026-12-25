@@ -60,8 +60,17 @@ public static class Models3D
         }
     }
 
-    /// <summary>Uma cópia do material comum, para quem precisa de um valor só seu.</summary>
-    public static ShaderMaterial OwnWorn() => (ShaderMaterial)Worn.Duplicate();
+    /// <summary>O material comum para corpos: a neve não junta em quem se mexe.</summary>
+    public static ShaderMaterial Body { get; } = OwnWorn();
+
+    /// <summary>Uma cópia de <see cref="Body"/>, para quem precisa de um valor só seu.</summary>
+    public static ShaderMaterial OwnWorn()
+    {
+        var own = (ShaderMaterial)Worn.Duplicate();
+        own.SetShaderParameter("snow", 0f);
+        own.SetShaderParameter("wet", 0f);
+        return own;
+    }
 
     public static ShaderMaterial Material(string name)
     {

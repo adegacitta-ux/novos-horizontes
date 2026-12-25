@@ -26,8 +26,8 @@ public partial class ColonyView
     /// <summary>Lugar que a pessoa preferia e o que ela ocupa, no mundo.</summary>
     private readonly Dictionary<int, (Vector2 Wanted, Vector2 Taken)> _standingSpots = [];
 
-    /// <summary>Lugares já medidos na margem; ela não muda durante a partida.</summary>
-    private readonly Dictionary<(GridPosition From, GridPosition Water, float Along), Vector2?> _shoreSpots = [];
+    /// <summary>Lugares já medidos na margem, para cada tamanho de pessoa; ela não muda durante a partida.</summary>
+    private readonly Dictionary<(GridPosition From, GridPosition Water, float Along, string Group, float Scale), Vector2?> _shoreSpots = [];
 
     /// <summary>Quem ainda anda até o seu lugar dentro da célula, e para que lado.</summary>
     private readonly Dictionary<int, Vector2> _shuffles = [];
@@ -105,16 +105,17 @@ public partial class ColonyView
     /// </summary>
     private Vector2? ShoreSpotOf(Person person, GridPosition water, float along)
     {
-        var key = (person.Position, water, along);
+        var (group, scale) = SheetOf(person);
+        var key = (person.Position, water, along, group, scale);
         if (!_shoreSpots.TryGetValue(key, out var spot))
         {
-            _shoreSpots[key] = spot = FindShoreSpot(person.Position, water, along);
+            _shoreSpots[key] = spot = FindShoreSpot(person.Position, water, along, group, scale);
         }
 
         return spot;
     }
 
-    private Vector2? FindShoreSpot(GridPosition from, GridPosition water, float along)
+    private Vector2? FindShoreSpot(GridPosition from, GridPosition water, float along, string group, float scale)
     {
         var center = _toWorld(from);
         var way = _toWorld(water) - center;
@@ -141,7 +142,7 @@ public partial class ColonyView
 
             // Onde o balde fica em relação aos pés na pose de mergulhar.
             var isBack = way.Y < -0.1f;
-            var grip = Sprites.PersonFrame("dip_0", hasCoat: false, isBack).Grip;
+            var grip = Sprites.PersonFrame(group, "dip_0", hasCoat: false, isBack: isBack).Grip * scale;
             return at - new Vector2(way.X < 0 ? -grip.X : grip.X, grip.Y + VesselDrop - 2f);
         }
 

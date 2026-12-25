@@ -318,7 +318,8 @@ public sealed partial class Colony
     private static void Hurt(Person person, int damage) =>
         person.Health = Math.Max(Math.Min(person.Health, GameRules.Full / 10), person.Health - damage);
 
-    public bool HasCoat(Person person) => _tools.Exists(t => t.HolderId == person.Id && Rules.Tools[t.Kind].IsClothing);
+    /// <summary>As crianças vão enroladas nas mantas dos pais e não precisam de roupa de pele.</summary>
+    public bool HasCoat(Person person) => !CanWork(person) || _tools.Exists(t => t.HolderId == person.Id && Rules.Tools[t.Kind].IsClothing);
 
     /// <summary>Cada roupa pronta vai para quem está com mais frio e continua com a pessoa. A de quem morreu passa adiante.</summary>
     private void DressPeople()

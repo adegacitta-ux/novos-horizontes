@@ -20,7 +20,7 @@ O público é maduro, de 30 anos ou mais. Visual, textos, música e dilemas evit
 O jogador chega a um território novo com um pequeno grupo de sobreviventes. Não há cidade funcional nem infraestrutura estabelecida. Existem recursos naturais, terreno, clima, fauna e locais para exploração. Época, contexto narrativo e cenário exato permanecem decisões abertas.
 
 ### Controle do fundador e sucessão
-O jogador controla diretamente o fundador: move-o pela ilha e, com ele, coleta, constrói e orienta o grupo. O fundador envelhece e morre; a família dá sequência à gestão da cidade, e o jogador passa a controlar um herdeiro. A idade existe desde o Marco 1; a morte por velhice e a sucessão entram no Marco 2B do roadmap.
+O jogador controla diretamente o fundador: move-o pela ilha e, com ele, coleta, constrói e orienta o grupo. O fundador envelhece e morre; a família dá sequência à gestão da cidade, e o jogador passa a controlar um herdeiro. Sem filho adulto, alguém do grupo assume. Idade, família e troca de líder estão em `docs/SUCCESSION.md`.
 
 ## 4. Progressão macro
 ### A — Sobrevivência
@@ -45,7 +45,7 @@ Contato com outros assentamentos, importação/exportação, contratos, rotas, a
 A cidade evolui por inteiro, não só nas construções: vestimentas, saúde e entretenimento também se modernizam com o tempo.
 
 ### Desafios graduais
-Os desafios entram aos poucos na partida, nunca todos no início. O jogo avisa antes de cada um e só então apresenta as ferramentas para enfrentá-lo.
+Os desafios entram aos poucos na partida, nunca todos no início. O começo é rápido, com a primeira ferramenta já no primeiro dia, e o ritmo fica mais lento depois. O jogo avisa antes de cada um e só então apresenta as ferramentas para enfrentá-lo.
 
 ### Tempo
 O jogador controla a velocidade do tempo: pode pausar, jogar na velocidade normal ou acelerar.

@@ -23,14 +23,14 @@
       "firewoodPercent": 200, "tentColdPerMinute": 35, "tentColdWithFirePerMinute": 15 }
   },
   "rain": {
-    "firstDay": 5, "minHours": 3, "maxHours": 7, "coldPerMinute": 22,
+    "firstDay": 4, "minHours": 3, "maxHours": 7, "coldPerMinute": 22,
     "warmUpPerMinute": 30, "warmUpBelow": 4000, "warmUntil": 9000, "minutesPerWaterUnit": 20
   },
   // startDay: um desafio por vez, para o jogador aprender aos poucos.
   "needs": {
     "Water": { "startDay": 1, "lossPerMinute": 6, "restoredPerUnit": 2500, "consumeBelow": 6000, "consumeMinutes": 10 },
     "Food": { "startDay": 2, "lossPerMinute": 3, "restoredPerUnit": 2500, "consumeBelow": 6000, "consumeMinutes": 18 },
-    "Shelter": { "startDay": 4, "lossPerMinute": 10, "recoveryPerMinute": 4 }
+    "Shelter": { "startDay": 3, "lossPerMinute": 10, "recoveryPerMinute": 4 }
   },
   "nodes": {
     "FreshWater": { "resource": "Water", "capacity": 0, "minutesPerUnit": 10, "effort": 14, "regrowMinutes": 0 },
@@ -40,7 +40,7 @@
     "FishSpot": { "resource": "Food", "capacity": 12, "minutesPerUnit": 30, "effort": 10, "regrowMinutes": 240, "requiresTool": true }
   },
   // Caça: a chance de pegar é catchPercent vezes o power da arma. birthPercent é a chance diária de um filhote.
-  "huntingDay": 8,
+  "huntingDay": 4,
   "coatColdPercent": 40,
   "animals": {
     "Rabbit": { "capacity": 8, "birthPercent": 50, "range": 5, "stepMinutes": 2, "wanderPercent": 12, "catchMinutes": 25, "catchPercent": 35, "effort": 20, "meat": 2, "hides": 1 },
@@ -50,7 +50,7 @@
     "Pig": { "range": 4, "stepMinutes": 4, "wanderPercent": 6, "bite": 600 }
   },
   // A fogueira queima madeira do estoque à noite e mantém os lobos a mais de fireRadius células.
-  "wolves": { "firstDay": 9, "arrivalHour": 21, "packSize": 2, "fireRadius": 5, "minutesPerWood": 100, "foodStolen": 10 },
+  "wolves": { "firstDay": 6, "arrivalHour": 21, "packSize": 2, "fireRadius": 5, "minutesPerWood": 100, "foodStolen": 10 },
   "dilemmas": {
     "hour": 10, "winterFoodDay": 10, "castawaysDay": 12, "rationHungerPercent": 120, "rationRestPercent": 60,
     "foodGift": 15, "castawayHealth": 5000, "castawayFood": 1500
@@ -74,7 +74,8 @@
       "Rival": 700, "CastawaysRefused": 1500, "Rationing": 1000, "Winter": 800,
       "Friend": -600, "Partner": -1000, "Rested": -1500, "CastawaysHelped": -800, "AteWell": -500,
       "LeakyTent": 2200, "SameFood": 1000, "VariedFood": -500,
-      "WordKept": -500, "WordBroken": 700, "Feast": -900, "Punished": 1400, "Pushed": 900, "RestKept": -500, "ForestLost": 500, "CozyHome": -200
+      "WordKept": -500, "WordBroken": 700, "Feast": -900, "Punished": 1400, "Pushed": 900, "RestKept": -500, "ForestLost": 500, "CozyHome": -200,
+      "NewLeaderLiked": -800, "NewLeaderDoubted": 1500
     },
     "workPercent": { "Content": 110, "Calm": 100, "Tense": 90, "Stressed": 75 },
     "leisureLossWorking": 8, "leisureByFire": 12, "leisureByFireUntil": 6000, "leisureByCircle": 30,
@@ -85,6 +86,8 @@
   // Barcos de passagem: quem soma stayFrom ou mais nas causas pede para ficar. Tempos no limite do estresse em minutos.
   "visits": {
     "firstDay": 16, "arrivalHour": 9, "sailMinutes": 60, "stayDays": 2, "minDaysBetween": 3, "maxDaysBetween": 5, "returnDays": 12,
+    // Depois que todos os visitantes do cenário já vieram, os barcos trazem desconhecidos destas idades.
+    "travelerMinAge": 18, "travelerMaxAge": 32,
     "maxParty": 2, "maxPeople": 12, "fewPeopleUpTo": 3, "stayFrom": 5, "plentyOfFoodFrom": 20, "littleFoodBelow": 10, "happyBelow": 3500,
     "noticesAffinity": 800, "warnAfterMinutes": 720, "leaveAfterMinutes": 1500,
     "weights": {
@@ -121,6 +124,28 @@
     "plantMinutes": 90, "plantEffort": 8, "plantWithin": 12, "plantedGrowth": 2,
     "strollMinutes": 60, "strollFrom": 4, "strollTo": 16, "strollHoursBeforeNight": 3
   },
+  // Família e sucessão. Idades em anos de vida; prazos em dias de jogo.
+  "succession": {
+    // Cada estação de três dias soma um ano de vida; o ano do calendário continua com doze dias.
+    "startDay": 24, "daysPerYearOfLife": 3, "maxCoupleAgeGap": 15, "childFoodPercent": 50, "oldAgeGriefPercent": 40,
+    "playsFrom": 2, "youthFrom": 12, "adultFrom": 18, "elderFrom": 60,
+    // A velhice dura até uma idade sorteada para cada pessoa. O aviso chega farewellDays antes.
+    "minLifespan": 62, "maxLifespan": 74, "farewellDays": 3,
+    "workPercent": { "Child": 0, "Youth": 50, "Adult": 100, "Elder": 75 },
+    "births": { "maxParentAge": 45, "maxChildren": 3, "maxPeople": 16, "coupleDays": 3, "daysBetween": 6, "chancePercent": 20 },
+    // Aptidão do filho: média dos pais, um desvio para mais ou para menos e um talento só dele.
+    "heredity": { "maxDeviation": 10, "gift": 10, "minAptitude": -20, "maxAptitude": 30 },
+    // Quem soma supportFrom ou mais apoia; doubtBelow ou menos desconfia; os outros aceitam.
+    "acceptance": {
+      "noticesAffinity": 3000, "capableFrom": 15, "inexperiencedBelow": 22, "preparedAfterDays": 6, "supportFrom": 2, "doubtBelow": -2,
+      "weights": {
+        "LikesHeir": 3, "DislikesHeir": -3, "LikedLeader": 1, "DislikedLeader": -1, "Capable": 1, "Inexperienced": -1,
+        "Prepared": 1, "SuddenLoss": -1, "NotFamily": -2, "PassedOver": -3
+      },
+      // Confiança inicial no novo líder, de 0 a 100: o ponto de partida, mais parte do que havia com o anterior.
+      "baseTrust": 50, "familyTrustPercent": 50, "outsiderTrustLoss": 15, "trust": { "Supports": 10, "Accepts": 0, "Doubts": -15 }
+    }
+  },
   // Cada tocha queima uma madeira por noite e mantém os lobos a mais de radius células.
   "torches": { "max": 4, "radius": 3, "safeFrom": 3 },
   // Trilhas: passos sobre uma célula até o chão virar caminho, e quanto o mato recupera por dia.
@@ -145,7 +170,9 @@
     }
   },
   // Sem ferramenta o trabalho rende 1 por minuto; power diz quanto rende com ela.
-  "craftingDay": 6,
+  // As primeiras ferramentas chegam na tarde do primeiro dia; a estação de estreia ensina o básico, e depois o ritmo desacelera.
+  "craftingDay": 1,
+  "craftingHour": 14,
   "tools": {
     "Axe": { "node": "Tree", "power": 2, "effortPercent": 75, "uses": 120, "woodCost": 2, "stoneCost": 3, "workMinutes": 60, "effort": 15 },
     "Hammer": { "forBuilding": true, "power": 2, "effortPercent": 75, "uses": 90, "woodCost": 2, "stoneCost": 3, "workMinutes": 60, "effort": 15 },
@@ -158,9 +185,9 @@
     "Coat": { "isClothing": true, "power": 1, "effortPercent": 100, "uses": 1, "woodCost": 0, "stoneCost": 0, "hideCost": 2, "workMinutes": 90, "effort": 10 }
   },
   "buildings": {
-    "Tent": { "availableDay": 3, "woodCost": 5, "workMinutes": 90, "effort": 25 },
+    "Tent": { "availableDay": 2, "woodCost": 5, "workMinutes": 90, "effort": 25 },
     "Storehouse": { "availableDay": 2, "woodCost": 15, "workMinutes": 240, "effort": 25, "storageBonus": 80 },
-    "Workbench": { "availableDay": 7, "woodCost": 8, "stoneCost": 6, "workMinutes": 150, "effort": 25 },
+    "Workbench": { "availableDay": 3, "woodCost": 8, "stoneCost": 6, "workMinutes": 150, "effort": 25 },
     "Benches": { "availableDay": 14, "woodCost": 12, "workMinutes": 120, "effort": 20 },
     "HenHouse": { "availableDay": 18, "woodCost": 24, "workMinutes": 900, "effort": 22, "size": 2 },
     "PigPen": { "availableDay": 21, "woodCost": 36, "stoneCost": 6, "workMinutes": 1400, "effort": 25, "size": 2 },

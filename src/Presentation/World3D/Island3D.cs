@@ -179,12 +179,13 @@ public partial class Island3D : Node3D
 
     private void MakeSea()
     {
-        var depth = Image.CreateEmpty(Ground.Columns, Ground.Rows, false, Image.Format.R8);
+        var depth = Image.CreateEmpty(Ground.Columns, Ground.Rows, false, Image.Format.Rg8);
+        var open = Ground.OpenSea();
         for (var j = 0; j < Ground.Rows; j++)
         {
             for (var i = 0; i < Ground.Columns; i++)
             {
-                depth.SetPixel(i, j, new Color(Mathf.Clamp(1f + (Ground.Height(i, j) / Ground3D.Depth), 0f, 1f), 0, 0));
+                depth.SetPixel(i, j, new Color(Mathf.Clamp(1f + (Ground.Height(i, j) / Ground3D.Depth), 0f, 1f), open[(j * Ground.Columns) + i] ? 0f : 1f, 0));
             }
         }
 

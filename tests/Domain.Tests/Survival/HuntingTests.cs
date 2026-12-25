@@ -185,6 +185,7 @@ public class HuntingTests
         var rules = TestGame.Rules with
         {
             CraftingDay = 1,
+            CraftingHour = 6,
             HuntingDay = 1,
             Wolves = TestGame.Rules.Wolves with { FirstDay = wolfDay },
             Buildings = TestGame.Rules.Buildings.ToDictionary(

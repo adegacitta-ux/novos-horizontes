@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using NovosHorizontes.Domain.World;
 using NovosHorizontes.Presentation.World;
@@ -75,6 +76,40 @@ public sealed class Ground3D
 
     /// <summary>Altura em um ponto da malha.</summary>
     public float Height(int column, int row) => _heights[(Math.Clamp(row, 0, Rows - 1) * Columns) + Math.Clamp(column, 0, Columns - 1)];
+
+    /// <summary>Pontos da malha mais perto do mar aberto que de uma lagoa.</summary>
+    public bool[] OpenSea()
+    {
+        var sea = new bool[_heights.Length];
+        var waiting = new Queue<(int X, int Y)>([(0, 0)]);
+        while (waiting.TryDequeue(out var at))
+        {
+            if (at.X < 0 || at.Y < 0 || at.X >= Columns || at.Y >= Rows || sea[(at.Y * Columns) + at.X] || Height(at.X, at.Y) >= 0f)
+            {
+                continue;
+            }
+
+            sea[(at.Y * Columns) + at.X] = true;
+            foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+            {
+                waiting.Enqueue((at.X + dx, at.Y + dy));
+            }
+        }
+
+        var lake = new bool[_heights.Length];
+        for (var i = 0; i < lake.Length; i++)
+        {
+            lake[i] = _heights[i] < 0f && !sea[i];
+        }
+
+        var (toSea, toLake) = (DistanceTo(sea, true), DistanceTo(lake, true));
+        for (var i = 0; i < sea.Length; i++)
+        {
+            sea[i] = toSea[i] <= toLake[i];
+        }
+
+        return sea;
+    }
 
     /// <summary>Lugar, em metros, de um ponto da malha.</summary>
     public Vector3 PointAt(int column, int row) => new(

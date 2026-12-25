@@ -95,7 +95,7 @@ public partial class Soundscape : Node
     public void PlayClick() => _click.Play();
 
     /// <summary>Som de uma ação no mapa, como um golpe de machado; <paramref name="name"/> tem três variações.</summary>
-    public void PlayAt(string name, Vector2 position)
+    public void PlayAt(string name, Vector2 position, float pitch = 1f)
     {
         if (_clock - _lastPlayed.GetValueOrDefault(name, -1) < RepeatSeconds || _voices.FirstOrDefault(v => !v.Playing) is not { } voice)
         {
@@ -105,7 +105,7 @@ public partial class Soundscape : Node
         _lastPlayed[name] = _clock;
         voice.Stream = Stream($"{name}_{GD.Randi() % 3}");
         voice.Position = position;
-        voice.PitchScale = (float)GD.RandRange(0.92, 1.08);
+        voice.PitchScale = pitch * (float)GD.RandRange(0.92, 1.08);
         voice.VolumeDb = -9;
         voice.Play();
     }
@@ -171,19 +171,23 @@ public partial class Soundscape : Node
 
         _lastEvent = events.LastOrDefault();
 
-        if (_colony.PendingDilemma is not null && !_wasAsking)
+        var isAsking = _colony.PendingDilemma is not null || _colony.PendingSuccession is not null;
+        if (isAsking && !_wasAsking)
         {
             // A escolha é feita em silêncio, só com o sino.
             StopMusic();
-            Notify("dilemma");
+            if (_colony.PendingDilemma is not null)
+            {
+                Notify("dilemma");
+            }
         }
-        else if (_colony.PendingDilemma is null && _wasAsking && !_colony.IsOver)
+        else if (!isAsking && _wasAsking && !_colony.IsOver)
         {
             // Decidido, a música volta com o peso da escolha.
             PlayMusic(SeasonMusic);
         }
 
-        _wasAsking = _colony.PendingDilemma is not null;
+        _wasAsking = isAsking;
         if (_wasFireLit && !_colony.IsFireLit)
         {
             Notify("fire_out");
@@ -212,6 +216,7 @@ public partial class Soundscape : Node
             case EventKind.BuildingCompleted or EventKind.ToolCrafted or EventKind.VisitorJoined or EventKind.LeavingGivenUp
                 or EventKind.PromiseKept or EventKind.FeastHeld or EventKind.MilestoneReached
                 or EventKind.AnimalPenned or EventKind.AnimalBorn or EventKind.SkillLearned or EventKind.FirstPaving
+                or EventKind.ChildBorn or EventKind.HeirNamed or EventKind.LeaderChanged
                 or EventKind.BondFormed when happened.Bond != BondKind.Rivals:
                 Notify("success");
                 break;
@@ -222,7 +227,7 @@ public partial class Soundscape : Node
                 or EventKind.HuntingLearned or EventKind.WolvesAnnounced or EventKind.WinterNear or EventKind.MoodLearned
                 or EventKind.BoatSighted or EventKind.TrailFormed or EventKind.LeavingConsidered or EventKind.LeavingDecided or EventKind.ResidentLeft
                 or EventKind.UpkeepLearned or EventKind.BuildingWorn or EventKind.HensSighted or EventKind.AnimalEscaped
-                or EventKind.TrustLearned or EventKind.FoodStolen or EventKind.PromiseBroken or EventKind.TorchesOut
+                or EventKind.FamilyLearned or EventKind.ChildGrew or EventKind.FarewellNear or EventKind.TrustLearned or EventKind.FoodStolen or EventKind.PromiseBroken or EventKind.TorchesOut
                 or EventKind.SpeciesScarce or EventKind.SpeciesDoomed:
                 Notify("notice");
                 break;

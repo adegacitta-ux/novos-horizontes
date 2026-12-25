@@ -1,4 +1,5 @@
 using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.Succession;
 using NovosHorizontes.Domain.World;
 
 namespace NovosHorizontes.Domain.Survival;
@@ -52,10 +53,10 @@ public sealed partial class Colony
     /// <summary>Fatos recentes, do mais antigo ao mais novo.</summary>
     public IReadOnlyList<GameEvent> Events => _events;
 
-    public Person Founder => _people[0];
+    public Person Founder => _people.Find(p => p.IsFounder)!;
 
-    /// <summary>A partida termina com a morte do fundador, até a sucessão existir no Marco 2B.</summary>
-    public bool IsOver => !Founder.IsAlive;
+    /// <summary>A partida só termina quando quem lidera morre e não há ninguém para assumir.</summary>
+    public bool IsOver => !Founder.IsAlive && PendingSuccession is null;
 
     public bool IsNight => Time.Hour >= Rules.NightStartHour || Time.Hour < Rules.NightEndHour;
 
@@ -85,7 +86,7 @@ public sealed partial class Colony
         foreach (var person in scenario.People)
         {
             var id = colony._people.Count + 1;
-            colony._people.Add(new Person(id, id == 1 && founderName is not null ? founderName : person.Name, person.Age, id == 1, scenario.Camp)
+            colony._people.Add(new Person(id, id == 1 && founderName is not null ? founderName : person.Name, colony.Life.BirthDayFor(person.Age, 1), id == 1, scenario.Camp)
             {
                 Aptitudes = person.Aptitudes,
             });
@@ -102,6 +103,7 @@ public sealed partial class Colony
         }
 
         colony.Write(ChronicleKind.Arrival, 0);
+        colony._terms.Add(new LeadershipTerm(colony.Founder.Id, null, 1));
         colony.AddTools(scenario);
         colony.AddAnimals(scenario);
 
@@ -138,15 +140,13 @@ public sealed partial class Colony
         }
     }
 
-    public int AgeOf(Person person) => person.StartAge + ((Time.Day - 1) / Rules.DaysPerYear);
-
     public ResourceNode? NodeAt(GridPosition position) => _nodes.Find(n => n.Position == position);
 
     public Building? BuildingAt(GridPosition position) => _buildings.Find(b => DistanceTo(b, position) == 0);
 
-    /// <summary>A barraca da pessoa, pronta ou em obra.</summary>
+    /// <summary>A barraca da pessoa, pronta ou em obra. Quem ainda não tem a sua mora na dos pais.</summary>
     public Building? TentOf(Person person) =>
-        _buildings.Find(b => b.Kind == BuildingKind.Tent && b.OwnerId == person.Id);
+        OwnTentOf(person) ?? (person.IsVisitor ? null : HomeWithOthers(person));
 
     /// <summary>Onde o grupo guarda o que divide: o armazém central ou, antes dele, o acampamento.</summary>
     public GridPosition StoragePosition =>
@@ -182,6 +182,7 @@ public sealed partial class Colony
     public bool IsAvailable(Assignment assignment) => assignment switch
     {
         Assignment.Food => IsNeedKnown(NeedKind.Food),
+        Assignment.Wood when IsCraftingKnown => true,
         Assignment.Wood or Assignment.Build => Enum.GetValues<BuildingKind>().Any(IsAvailable),
         Assignment.Stone => IsCraftingKnown,
         Assignment.Hunt => IsHuntingKnown,
@@ -223,6 +224,12 @@ public sealed partial class Colony
             alerts.AddRange(LivestockWarnings());
             alerts.AddRange(UpkeepWarnings());
             alerts.AddRange(PromiseReminders());
+        }
+
+        alerts.AddRange(living.Where(IsFarewell).Select(p => new Alert(AlertKind.PersonDying, p.Id, Amount: DaysLeftOf(p))));
+        if (IsFamilyKnown && !IsRegency && Heir is null && StageOf(Founder) == LifeStage.Elder && living.Exists(p => CanNameHeir(p.Id) == CommandResult.Ok))
+        {
+            alerts.Add(new Alert(AlertKind.NoHeirNamed, Founder.Id));
         }
 
         var missing = living.Count(p => TentOf(p) is not { IsComplete: true });
@@ -267,7 +274,7 @@ public sealed partial class Colony
     public void SteerFounder(int dx, int dy)
     {
         _heading = new GridPosition(Math.Sign(dx), Math.Sign(dy));
-        if (_heading != default && !IsOver)
+        if (_heading != default && Founder.IsAlive)
         {
             Founder.SetOrder(null);
         }
@@ -334,7 +341,7 @@ public sealed partial class Colony
             return MoveFounder(building.Position);
         }
 
-        return building.OwnerId != Founder.Id
+        return TentOf(Founder) != building
             ? CommandResult.NotYours
             : GiveFounderOrder(
                 new Order(OrderKind.Rest, TargetId: buildingId), building.Position, p => p == building.Position);
@@ -485,7 +492,7 @@ public sealed partial class Colony
 
     private CommandResult GiveFounderOrder(Order order, GridPosition target, Func<GridPosition, bool> isGoal)
     {
-        if (IsOver)
+        if (!Founder.IsAlive)
         {
             return CommandResult.GameOver;
         }

@@ -35,7 +35,7 @@ void vertex() {
 void fragment() {
 	vec4 c = texture(albedo, UV);
 	vec3 color = c.rgb * COLOR.rgb * 1.6 * tint * mix(vec3(1.0), vec3(1.15, 0.93, 0.68), autumn * rooted);
-	ALBEDO = mix(color, vec3(0.78, 0.82, 0.88), snow * smoothstep(0.35, 0.75, up + (c.g - 0.3) * 0.8));
+	ALBEDO = mix(color, vec3(0.52, 0.56, 0.62), snow * 0.85 * smoothstep(0.4, 0.85, up + (c.g - 0.3) * 1.6));
 	if (focus.w > 0.0) {
 		vec3 sight = focus.xyz - CAMERA_POSITION_WORLD;
 		float far = length(sight);

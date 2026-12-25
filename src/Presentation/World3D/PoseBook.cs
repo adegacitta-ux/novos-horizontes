@@ -76,6 +76,11 @@ public static class PoseBook
         };
         switch (grip)
         {
+            case "run":
+                // Corrida de criança: braços soltos, joelho alto.
+                (pose.RightHand, pose.LeftHand) = (new(0.04f - (0.2f * swing), 0.17f, 0.62f), new(0.04f + (0.2f * swing), -0.17f, 0.62f));
+                (pose.RightFoot.Z, pose.LeftFoot.Z, pose.Lean) = (pose.RightFoot.Z * 1.6f, pose.LeftFoot.Z * 1.6f, 0.09f);
+                break;
             case "carry":
                 (pose.RightHand, pose.LeftHand, pose.Lean) = (new(0.23f, 0.1f, 0.53f), new(0.23f, -0.1f, 0.53f), -0.02f);
                 break;
