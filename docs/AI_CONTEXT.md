@@ -6,6 +6,8 @@ NOVOS HORIZONTES é um simulador para PC, em 2D isométrico e em passagem para 3
 ## Pilares
 Sociedade; Economia; Civilização; Ciência e Tecnologia; Diplomacia; Ambiente.
 
+Os pilares formam um único mundo. Ler `docs/ECOSYSTEM_PRINCIPLES.md` antes de projetar um sistema novo: ligá-lo aos existentes só por causas reais, aos poucos.
+
 ## Stack
 Godot 4.8 .NET e C# (.NET 10) para domínio/simulação. GDScript pode ser usado para cenas/integração quando fizer sentido.
 

@@ -57,6 +57,8 @@ Balanceamento em `data/rules/survival.json`, incluindo o dia em que cada desafio
 ## Módulos
 World; Survival; Construction; Population; Society; Economy; Businesses; Technology; Infrastructure; Government; Diplomacy; Environment; Simulation.
 
+Os módulos são fronteiras de responsabilidade de um só mundo, conforme `docs/ECOSYSTEM_PRINCIPLES.md`. Um módulo não escreve no estado de outro: a mudança passa por comandos, eventos e operações do domínio. Só se cria uma dependência quando há relação de causa no mundo.
+
 ## Simulação
 Adotar eventos e ticks de frequências diferentes. Renderização pode rodar a 60 FPS, mas sistemas não precisam atualizar no mesmo ritmo. Frequências finais devem ser definidas por testes. Exemplos: visual por frame; movimento próximo várias vezes por segundo; necessidades em intervalos curtos; produção/consumo por período; economia agregada por hora/dia; envelhecimento por evento.
 
