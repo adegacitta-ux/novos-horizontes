@@ -238,6 +238,40 @@ public sealed class ForestMemoryTests
     }
 
     [Fact]
+    public void Automatic_gather_already_assigned_is_interrupted_when_its_forest_enters_fallow()
+    {
+        var (near, adjacent, remote) = TreePositions();
+        var snapshot = TreeSnapshot((near, 4), (adjacent, 4), (remote, 4)) with
+        {
+            Minute = 500,
+            People =
+            [
+                .. StartQuiet(2).ToSnapshot().People.Select(person => person.Id == 2
+                    ? person with
+                    {
+                        Assignment = Assignment.Wood,
+                        Order = new Order(OrderKind.Gather, TargetId: 1),
+                    }
+                    : person),
+            ],
+        };
+        var beforeFallow = Reload(snapshot);
+        Assert.Equal(OrderKind.Gather, beforeFallow.People.Single(person => person.Id == 2).Order?.Kind);
+
+        var stateBeforeFallow = beforeFallow.ToSnapshot();
+        var fallowUntil = stateBeforeFallow.Minute + (3 * (long)GameTime.MinutesPerDay);
+        var fallowMemories = beforeFallow.ForestRegions.Select(region => new ForestRegionMemorySnapshot(
+            region.Id, [], ForestTrend.Unknown, fallowUntil)).ToArray();
+        var colony = Reload(stateBeforeFallow with { ForestMemories = fallowMemories });
+        Assert.All(colony.ForestRegions, region => Assert.True(region.IsFallow));
+
+        colony.Tick();
+
+        Assert.Null(colony.People.Single(person => person.Id == 2).Order);
+        Assert.Equal(4, colony.Nodes.Single(node => node.Id == 1).Amount);
+    }
+
+    [Fact]
     public void Save_load_preserves_window_trend_and_fallow_idempotently()
     {
         var (near, adjacent, _) = TreePositions();
