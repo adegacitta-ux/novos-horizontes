@@ -24,6 +24,9 @@ public sealed record ColonySnapshot
 
     public required IReadOnlyList<NodeSnapshot> Nodes { get; init; }
 
+    /// <summary>Janela, tendência e pousio das regiões derivadas dos nós de árvore.</summary>
+    public IReadOnlyList<ForestRegionMemorySnapshot> ForestMemories { get; init; } = [];
+
     public required IReadOnlyList<BuildingSnapshot> Buildings { get; init; }
 
     /// <summary>Nulo em saves anteriores às ferramentas: o grupo recebe as do barco.</summary>

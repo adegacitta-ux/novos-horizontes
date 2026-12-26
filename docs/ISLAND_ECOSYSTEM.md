@@ -81,7 +81,13 @@ Javalis não formam casais fixos: um macho pode cruzar com mais de uma fêmea. O
 - Idades, ninhadas e épocas só entram com fontes registradas, conforme a seção 10.
 
 ### 3.6 Mata que volta sozinha, mas não no mesmo lugar
-**Hoje.** Cada árvore da ilha tem lugar fixo e até 8 de madeira. Ela recupera 1 a cada dois dias, no mesmo ponto, mesmo depois de cortada até o fim; com muda plantada, volta duas vezes mais rápido. O acordo de derrubar a mata para isso por uns dias. O corte acaba, a árvore não.
+**Hoje.** Cada árvore da ilha tem lugar fixo e até 8 de madeira. Ela recupera 1 a cada dois dias, no mesmo ponto, mesmo depois de cortada até o fim; com muda plantada, volta duas vezes mais rápido. A decisão de derrubar a mata aumenta a madeira por alguns dias e interrompe o crescimento nesse período; quando o acordo termina, o crescimento volta.
+
+**A mata que lembra (v1).** As regiões são componentes conectados dos `ResourceNode` de árvore: dois nós pertencem à mesma região quando suas células são adjacentes, inclusive na diagonal (`GridPosition.DistanceTo == 1`). O agrupamento ignora a ordem de entrada e usa como ID a lista canônica de coordenadas, ordenada por linha e coluna. Não há zona no `ResourceNode`, objeto de região persistente ou estoque ecológico separado.
+
+A cada meia-noite, a simulação registra a madeira disponível como proporção da capacidade dos nós da região, em milésimos (0 a 1000), e mantém as sete últimas amostras diárias. A tendência só é conhecida com sete amostras consecutivas: queda de pelo menos 100 milésimos indica declínio, alta de pelo menos 100 indica recuperação e variações menores são estáveis. Sem a janela completa ou com a última amostra há mais de um dia, a tendência é `UNKNOWN`.
+
+Uma região em declínio com até 500 milésimos entra em pousio por três dias. Enquanto durar, moradores e outras rotinas não escolhem árvores dessa região para coleta automática; o fundador ainda pode cortar a árvore que recebeu como ordem direta. O pousio não altera `Amount` nem o progresso interno de regeneração. O save guarda apenas a janela, a tendência e o fim do pousio; madeira e regeneração continuam nos próprios nós. Saves antigos sem essa memória começam com tendência `UNKNOWN`, sem migração de versão.
 
 **Direção.** Cortar uma árvore até o fim remove aquela árvore. Outra pode nascer, em outro ponto, se houver de onde vir e condição para crescer.
 - A semente vem de árvores adultas por perto, do vento, da água ou de animais, conforme a espécie. Nem toda muda sobrevive: sombra, seca, pisoteio e bichos contam.

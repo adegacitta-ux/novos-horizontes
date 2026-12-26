@@ -419,7 +419,8 @@ public sealed partial class Colony
             .Select(t => Rules.Tools[t.Kind].Power)
             .DefaultIfEmpty(rule.RequiresTool ? 0 : 1)
             .Max();
-        var sources = _nodes.Where(n => n.Kind == kind && !IsEmpty(n) && HasRoomFor(person, n)).ToList();
+        var sources = _nodes.Where(n => n.Kind == kind && !IsEmpty(n) && HasRoomFor(person, n)
+            && !IsForestFallow(n)).ToList();
         if (power == 0 || sources.Count == 0)
         {
             return null;

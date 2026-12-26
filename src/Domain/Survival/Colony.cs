@@ -133,8 +133,13 @@ public sealed partial class Colony
         Pathfinder.IsWalkable(map, cell with { X = cell.X - 1 }) || Pathfinder.IsWalkable(map, cell with { X = cell.X + 1 })
         || Pathfinder.IsWalkable(map, cell with { Y = cell.Y - 1 }) || Pathfinder.IsWalkable(map, cell with { Y = cell.Y + 1 });
 
-    private void AddNode(ScenarioNode node) => _nodes.Add(new ResourceNode(
-        _nodes.Select(n => n.Id).DefaultIfEmpty(0).Max() + 1, node.Kind, node.Position, Rules.Nodes[node.Kind].Capacity));
+    private void AddNode(ScenarioNode node)
+    {
+        _nodes.Add(new ResourceNode(
+            _nodes.Select(n => n.Id).DefaultIfEmpty(0).Max() + 1, node.Kind, node.Position, Rules.Nodes[node.Kind].Capacity));
+        _forestRegionCache = null;
+        _forestRegionIdByNode = null;
+    }
 
     private void AddTools(Scenario scenario)
     {

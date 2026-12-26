@@ -26,6 +26,9 @@ public enum IdleKind
     /// <summary>A fonte existe, mas nada cresceu de novo.</summary>
     SourceEmpty,
 
+    /// <summary>A coleta automática espera o fim do pousio da região florestal.</summary>
+    ForestFallow,
+
     /// <summary>Restam só os casais, e o grupo não os caça.</summary>
     TooFewAnimals,
 
@@ -167,7 +170,13 @@ public sealed partial class Colony
             return new IdleCause(IdleKind.SourceEmpty, work);
         }
 
-        var free = full.Where(n => HasRoomFor(person, n)).ToList();
+        var available = full.Where(n => !IsForestFallow(n)).ToList();
+        if (kind == NodeKind.Tree && available.Count == 0)
+        {
+            return new IdleCause(IdleKind.ForestFallow, work);
+        }
+
+        var free = available.Where(n => HasRoomFor(person, n)).ToList();
         if (free.Count == 0)
         {
             return new IdleCause(IdleKind.EnoughHands, work, Count: _people.Count(
@@ -209,7 +218,9 @@ public sealed partial class Colony
         var trees = _nodes.Where(n => n.Kind == NodeKind.Tree && !IsEmpty(n)).ToList();
         return person.Cargo?.Amount >= Rules.Buildings[BuildingKind.Tent].WoodCost && ChooseHomeCell() is null ? new IdleCause(IdleKind.NoPlaceForTent)
             : trees.Count == 0 ? new IdleCause(IdleKind.SourceEmpty, Assignment.Wood)
-            : Nearest(person, trees, n => n.Position) is null ? new IdleCause(IdleKind.Unreachable, Assignment.Wood)
+            : trees.All(IsForestFallow) ? new IdleCause(IdleKind.ForestFallow, Assignment.Wood)
+            : Nearest(person, trees.Where(n => !IsForestFallow(n)), n => n.Position) is null
+                ? new IdleCause(IdleKind.Unreachable, Assignment.Wood)
             : new IdleCause(IdleKind.Deciding);
     }
 }

@@ -33,6 +33,7 @@ public sealed partial class Colony
         UpdateWeather();
         ReturnTools();
         RegrowNodes();
+        UpdateForestMemory();
         UpdateAnimals();
         RaiseDilemmas();
         UpdateSettlement();
@@ -528,7 +529,8 @@ public sealed partial class Colony
         }
 
         var canGather = !Rules.Nodes[kind].RequiresTool || HasFreeTool(person, kind);
-        var sources = _nodes.Where(n => n.Kind == kind && canGather && !IsEmpty(n) && HasRoomFor(person, n));
+        var sources = _nodes.Where(n => n.Kind == kind && canGather && !IsEmpty(n) && HasRoomFor(person, n)
+            && !IsForestFallow(n));
         if (Nearest(person, sources, n => n.Position) is { } node)
         {
             return new Order(OrderKind.Gather, TargetId: node.Id);
@@ -651,7 +653,8 @@ public sealed partial class Colony
             return home;
         }
 
-        var trees = _nodes.Where(n => Rules.Nodes[n.Kind].Resource == ResourceKind.Wood && !IsEmpty(n));
+        var trees = _nodes.Where(n => Rules.Nodes[n.Kind].Resource == ResourceKind.Wood && !IsEmpty(n)
+            && !IsForestFallow(n));
         return person.Cargo?.Amount >= cost || Nearest(person, trees, n => n.Position) is not { } tree
             ? null
             : new Order(OrderKind.Gather, TargetId: tree.Id, ForHome: true);
@@ -727,6 +730,11 @@ public sealed partial class Colony
     private bool Gather(Person person, Order order)
     {
         if (_nodes.Find(n => n.Id == order.TargetId) is not { } node)
+        {
+            return false;
+        }
+
+        if (IsForestFallow(node) && order.Cutting != CuttingStep.Asked)
         {
             return false;
         }

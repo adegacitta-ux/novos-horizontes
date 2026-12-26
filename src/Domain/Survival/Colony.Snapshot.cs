@@ -20,6 +20,7 @@ public sealed partial class Colony
         Boat = Boat,
         NextBoatDay = _nextBoatDay,
         Ground = [.. _ground.Values.OrderBy(g => g.Position.Y).ThenBy(g => g.Position.X)],
+        ForestMemories = [.. _forestMemories.Values.OrderBy(m => m.RegionId, StringComparer.Ordinal)],
         IsFirstTrailKnown = _isFirstTrailKnown,
         IsLivestockKnown = IsLivestockKnown,
         FoodDays = new Dictionary<FoodSource, int>(_foodDays),
@@ -228,6 +229,14 @@ public sealed partial class Colony
             }
         }
 
+        var regionIds = colony.GetForestRegionMembers().Select(region => region.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var memory in snapshot.ForestMemories.Where(memory => regionIds.Contains(memory.RegionId)))
+        {
+            colony._forestMemories[memory.RegionId] = memory.FallowUntilMinute > colony.Time.TotalMinutes
+                ? memory
+                : memory with { FallowUntilMinute = null };
+        }
+
         colony.MoveCircleOffStorehouse();
         colony.PlanSuccession();
         return colony;
@@ -348,6 +357,27 @@ public sealed partial class Colony
         Require(snapshot.Minute >= 0, "tempo negativo");
         Require(snapshot.People.Count(p => p.IsFounder) == 1, "falta quem lidera");
         Require(snapshot.Stock.Values.All(amount => amount >= 0), "estoque negativo");
+        Require(
+            snapshot.Nodes.Select(n => n.Id).Distinct().Count() == snapshot.Nodes.Count
+                && snapshot.Nodes.Where(n => n.Kind == NodeKind.Tree).Select(n => n.Position).Distinct().Count()
+                    == snapshot.Nodes.Count(n => n.Kind == NodeKind.Tree),
+            "árvores repetidas");
+        Require(snapshot.ForestMemories.Select(memory => memory.RegionId).Distinct(StringComparer.Ordinal).Count()
+                == snapshot.ForestMemories.Count
+            && snapshot.ForestMemories.All(memory =>
+                !string.IsNullOrWhiteSpace(memory.RegionId)
+                && Enum.IsDefined(memory.Trend)
+                && memory.FallowUntilMinute is null or >= 0
+                && memory.Measurements.Count <= ForestWindowSamples
+                && memory.Measurements.All(sample =>
+                    sample.Minute >= 0
+                    && sample.Minute % GameTime.MinutesPerDay == 0
+                    && sample.BiomassPermille is >= 0 and <= 1000)
+                && memory.Measurements.Zip(memory.Measurements.Skip(1))
+                    .All(pair => pair.Second.Minute - pair.First.Minute == GameTime.MinutesPerDay)
+                && (memory.Measurements.Count != ForestWindowSamples
+                    || TrendOf(memory.Measurements) == memory.Trend)),
+            "memória da mata inválida");
         Require(
             snapshot.CoinsIssued == snapshot.Chest + snapshot.People.Concat(snapshot.Visitors).Concat(snapshot.Departed).Sum(p => p.Coins)
                     + snapshot.Businesses.Sum(b => b.Coins) + (snapshot.Bank?.Vault ?? 0)

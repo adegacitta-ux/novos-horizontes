@@ -119,6 +119,8 @@ Crises precisam de causa reproduzível. Cada marco testa um cenário de pressão
 
 **Tempo livre (0.16).** `Colony.Pastimes.cs` escolhe um passatempo só depois que não há trabalho, nunca com gente dormindo, em festa ou de folga, e a pessoa o larga quando uma meta precisa dela. Uma lição ou um passeio em dupla são duas ordens que apontam uma para a outra (`Order.TargetId`), e `CompanionOf` devolve o par. O conforto fica em `Building.Comfort`, o calçamento em `TrailCell.IsPaved` e a muda em `ResourceNode.IsPlanted`; partidas antigas abrem sem nenhum deles. Os números estão em `pastimes`, em `data/rules/survival.json`. Na apresentação, `ColonyView.Pastimes.cs` escolhe lugar, gesto e objeto, e o calçamento é pintado pelo shader do chão.
 
+**Mata que lembra (v1).** `Colony.ForestMemory.cs` agrupa árvores por adjacência dos `ResourceNode` e deriva madeira disponível/capacidade dos próprios nós. Só a janela diária, tendência e vencimento do pousio entram em `ColonySnapshot`; grupos e estoque florestal não são salvos. A descrição e os parâmetros provisórios estão em `docs/ISLAND_ECOSYSTEM.md`, seção 3.6.
+
 ## População em escala
 - Agentes detalhados para habitantes próximos ou envolvidos em eventos.
 - Simulação simplificada para habitantes ativos distantes.
