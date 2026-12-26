@@ -922,8 +922,8 @@ public static partial class Texts
     public static string Describe(DilemmaKind dilemma, Colony colony) => dilemma switch
     {
         DilemmaKind.WinterFood =>
-            $"O inverno chegou. Há {colony.Stock[ResourceKind.Food]} de comida no estoque, e nenhuma fruta vai crescer por " +
-            $"{colony.Rules.DaysPerSeason} dias.\n\nRepartir: todos comem bem menos, mas descansam mal e param mais vezes.\n" +
+            $"É inverno, e nenhuma fruta cresce até a primavera. Há {colony.Stock[ResourceKind.Food]} de comida no estoque. " +
+            $"Só com ele, comer bem até lá pede cerca de {colony.FoodToEndOfWinter}.\n\nRepartir: todos comem bem menos, mas descansam mal e param mais vezes.\n" +
             "Comer bem: todos trabalham com força, e a comida acaba mais depressa.\n\nO que o grupo faz?",
         DilemmaKind.NewResident when colony.Applicant is { } visitor => DescribeApplicant(visitor, colony),
         DilemmaKind.Provisions => DescribeProvisions(colony),
