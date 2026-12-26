@@ -22,6 +22,7 @@ public sealed class DisplaySettings
         TextSize = Math.Clamp(preferences.Read(Section, "texto", 0).AsInt32(), 0, Scales.Length - 1);
         World = Math.Clamp(preferences.Read(Section, "mundo", 0).AsInt32(), 0, WorldNames.Length - 1);
         HasEdgePan = preferences.Read(Section, "borda", true).AsBool();
+        PausesUnfocused = preferences.Read(Section, "pausa_fora", true).AsBool();
         if (preferences.Read(Section, "cheia", false).AsBool())
         {
             IsFullscreen = true;
@@ -29,7 +30,7 @@ public sealed class DisplaySettings
     }
 
     /// <summary>Quanto os painéis crescem em cada tamanho de texto.</summary>
-    public static float[] Scales { get; } = [1f, 1.15f, 1.3f];
+    public static float[] Scales { get; } = [1f, 1.15f, 1.3f, 1.5f];
 
     /// <summary>Posição em <see cref="Scales"/>.</summary>
     public int TextSize { get; private set; }
@@ -42,6 +43,9 @@ public sealed class DisplaySettings
 
     /// <summary>Se a câmera anda quando o mouse encosta na borda da tela.</summary>
     public bool HasEdgePan { get; private set; }
+
+    /// <summary>Se o tempo para quando o jogador passa a outra janela.</summary>
+    public bool PausesUnfocused { get; private set; }
 
     public float Scale => Scales[TextSize];
 
@@ -61,6 +65,12 @@ public sealed class DisplaySettings
     {
         HasEdgePan = hasEdgePan;
         _preferences.Write(Section, ("borda", hasEdgePan));
+    }
+
+    public void SetPausesUnfocused(bool pausesUnfocused)
+    {
+        PausesUnfocused = pausesUnfocused;
+        _preferences.Write(Section, ("pausa_fora", pausesUnfocused));
     }
 
     public void SetWorld(int world)

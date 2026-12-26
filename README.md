@@ -27,24 +27,28 @@ Requisitos: [Godot 4.8 .NET](https://godotengine.org/download) e [SDK do .NET 10
 
 1. Abra a pasta do repositório no Godot e pressione F5.
 2. Para rodar os testes de domínio: `dotnet test`.
-3. Para rodar os testes de cena: `godot --path . -s tests/Scenes/map_and_camera_test.gd`. O menu principal tem o seu em `tests/Scenes/title_menu_test.gd`.
+3. Para rodar os testes de cena: `godot --path . -s tests/Scenes/map_and_camera_test.gd`. O menu principal tem o seu em `tests/Scenes/title_menu_test.gd`, e o texto grande, os botões da câmera e a página Conhecimento, em `tests/Scenes/comfort_test.gd`.
 4. Para gerar a versão Windows: instale os modelos de exportação do Godot, crie a pasta `build/windows` e rode `godot --headless --export-release Windows`.
 
 ### Controles
 | Ação | Controle |
 | --- | --- |
-| Andar com o fundador | WASD ou setas |
-| Ir, coletar, caçar, pegar e tratar os bichos, trabalhar na obra, fabricar ou entrar na sua barraca | Clique esquerdo |
+| Mover a câmera | WASD ou setas, botão direito arrastado ou mouse na borda da tela |
+| Voltar ao fundador e ver o acampamento | F e H |
+| Andar com o fundador, coletar, caçar, pegar e tratar os bichos, trabalhar na obra, fabricar ou entrar na sua barraca | Clique esquerdo |
 | Ver de perto uma pessoa, uma construção ou um objeto | Clique esquerdo |
-| Cancelar construção ou demolição | Clique direito ou Esc |
+| Cancelar construção ou demolição | Clique direito sem arrastar, Esc ou o botão Largar |
 | Fechar o painel e, de novo, tirar o destaque | Esc |
 | Pausar | Espaço |
 | Velocidade normal, rápida e muito rápida | 1, 2 e 3 |
-| Zoom | Roda do mouse, + e - |
-| Arrastar a câmera | Botão do meio |
+| Zoom | Roda do mouse, + e -, ou os botões da barra de baixo |
+| Girar o mundo, só no 3D | Botão do meio arrastado, Q e E, ou os botões da barra de baixo |
+| Recolher ou abrir as colunas | Tab |
 | Salvar e carregar | F5 e F9; o jogo também salva sozinho ao amanhecer e ao sair |
 | Menu e tela cheia | Esc e F11 |
 | Silenciar e devolver o som | M |
+
+Todas as teclas, menos Esc e Enter, podem ser trocadas no menu, em **Controles**.
 
 **Estado atual:** Marcos 1, 1B, 2 e 2B do [roadmap](docs/ROADMAP.md), e o começo do Marco 3. O jogador controla o fundador, distribui tarefas a três sobreviventes e enfrenta sede, fome e noites frias, um desafio por vez. A partida abre com o grupo chegando de barco. No primeiro dia, ele conhece o entorno, escolhe onde acampar, ergue a primeira barraca com todos, carregando o material nas mãos, e acende a fogueira. Até o dia 7, cada dia tem objetivos próprios, o grupo decide o que fazer com os mantimentos do barco, e os companheiros contam junto do fogo de onde vieram e o que desejam. O quadro **Próximo passo** e a seta no mapa ensinam o que fazer a cada desafio. Cada habitante monta a própria barraca no tempo livre, o grupo se ajuda nas obras, e o que é de todos fica em um armazém central. O trabalho cansa: eles suam, param para recuperar o fôlego e dormem nas barracas à noite. O ano tem quatro estações de três dias, com chuva, neve e um inverno sem frutas, que cobra de quem não guardou comida e lenha nem fez roupas de pele. O machado velho do barco se desgasta; com pedra e madeira o grupo faz ferramentas à mão e, depois, na bancada, que libera a pesca. Coelhos e javalis vivem na mata: a caça dá carne e peles para roupas quentes, e quem caça demais fica sem eles. À noite, lobos rondam o acampamento, e a fogueira que os afasta gasta madeira. No inverno surgem os primeiros dilemas: repartir a comida e acolher náufragos. O mar, o clima, a fogueira e o trabalho têm som, e a música marca os momentos importantes; o botão no canto da tela ajusta os volumes. Depois do primeiro inverno, o acampamento vira assentamento: o jogador define prioridades, e cada morador escolhe o próprio trabalho pela falta, pela aptidão e pela distância. Os moradores têm humor, que depende de lazer, conforto, perdas e decisões; da convivência nascem amizades, rivalidades e casais, e a roda de conversa descansa o grupo. A partir do dia 16, barcos trazem visitantes, que observam o lugar por dois dias e podem pedir para ficar; quem passa tempo demais infeliz avisa e vai embora no barco. Onde o grupo mais passa surgem trilhas, em que se anda mais depressa. Quando nada falta, os moradores ocupam o tempo livre: melhoram a barraca com tapete, varal e canteiro, ensinam uns aos outros, visitam os bichos, calçam as trilhas com pedra, plantam mudas onde a mata foi cortada e passeiam na praia, sozinhos ou em dupla. O tempo e a chuva gastam telhados e cercas, que os moradores consertam com madeira, e comer sempre a mesma coisa cansa. Galinhas soltas e, depois, javalis pegos vivos vão para cercados: com trato diário dão ovos, crias, carne e pele; sem trato, fogem. Tochas afastam os lobos dos cercados. Os moradores se lembram do que viveram e confiam mais ou menos no fundador: pedem promessas com prazo, e quem desconfia ignora as prioridades. Roubo, mata rala e o ritmo do outono pedem decisões. A Crônica conta a história do lugar, e o jogador escolhe quem acompanhar. O fundador se casa, tem filhos, envelhece e morre; um herdeiro continua a gestão, com aptidões e relações próprias, e cada morador reage à troca. Quando algo falta muitas vezes, uma casa resolve viver disso: cuida desse serviço antes do resto, melhora até virar mestre e pode passar o ofício aos filhos. Há coleta, estoque, construção, demolição, velocidade do tempo, vários salvamentos, menu, tela cheia e tamanho do texto.
 

@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NovosHorizontes.Domain.Rules;
+using NovosHorizontes.Domain.Survival;
+
+namespace NovosHorizontes.Presentation;
+
+/// <summary>Um assunto da página Conhecimento.</summary>
+public sealed record Lesson(string Group, string Title, string Text);
+
+/// <summary>
+/// O guia Conhecimento: o que o jogo já explicou, para reler quando quiser. Um assunto só entra depois de aparecer na partida,
+/// e o texto é o mesmo do aviso que o apresentou. Ver docs/TUTORIAL_AND_KNOWLEDGE.md, seção 3.4.
+/// </summary>
+public static partial class Texts
+{
+    public static IReadOnlyList<Lesson> Lessons(Colony colony)
+    {
+        const string Survival = "Sobrevivência";
+        const string Making = "Obras e ferramentas";
+        const string Society = "Sociedade";
+        const string Trade = "Trocas e notícias";
+        var rules = colony.Rules;
+        var lessons = new List<Lesson>();
+        Add(true, Survival, "Andar e olhar em volta",
+            "Clique no chão para o fundador andar até lá. Clique em uma árvore, no lago, em um arbusto ou em uma obra para ele trabalhar ali.\n\n" +
+            $"{KeyBindings.NameOfMoves()}, o botão direito arrastado ou a borda da tela levam a câmera a outro lugar, e ela fica lá. " +
+            $"Para acompanhar o fundador de novo, use {KeyBindings.NameOf("camera_home")} ou o botão da barra de baixo. {KeyBindings.NameOf("camera_camp")} mostra o acampamento.\n\n" +
+            "As teclas podem ser trocadas no menu, em Controles.");
+        Add(true, Survival, "O tempo e a pausa",
+            $"{KeyBindings.NameOf("time_pause")} para o tempo quando você quiser, sem custo. Em pausa dá para olhar tudo e dar ordens.\n\n" +
+            $"{KeyBindings.NameOf("time_normal")}, {KeyBindings.NameOf("time_fast")} e {KeyBindings.NameOf("time_fastest")} mudam a velocidade. O jogo salva sozinho a cada amanhecer e ao sair.");
+        Add(colony.IsNeedKnown(NeedKind.Water), Survival, "Água",
+            "Todos bebem do estoque. Clique no lago para o fundador coletar, ou deixe alguém com essa tarefa. Com um armazém pronto, a chuva também enche os barris." +
+            (colony.IsCraftingKnown ? " Com um balde, a água rende o dobro." : ""));
+        Add(colony.IsNeedKnown(NeedKind.Food), Survival, "Comida",
+            "Os arbustos dão frutas, que voltam a crescer, menos no inverno. " +
+            (colony.IsHuntingKnown ? "A caça dá carne, e a pesca ajuda quando faltam frutas.\n\n" : "\n\n") +
+            $"No inverno a fome aperta, e guardar comida no outono é o que faz diferença. Ele começa no dia {(rules.DaysPerSeason * 3) + 1} de cada ano.");
+        Add(true, Survival, "Cansaço e sono",
+            "O trabalho cansa. Quem fica sem fôlego para um pouco, e à noite todos dormem. Dormir em uma barraca descansa; ao relento, quase nada.\n\n" +
+            "Para o fundador dormir, clique na barraca dele. Enquanto ele dorme, a velocidade normal passa a rápida.");
+        Add(colony.IsNeedActive(NeedKind.Shelter), Survival, "Frio, chuva e neve",
+            "Chuva e noite esfriam quem está fora de um abrigo. Uma barraca aquece, e uma fogueira acesa aquece mais.\n\n" +
+            "No inverno a barraca sozinha não basta: é preciso lenha para a noite inteira ou roupa de pele.");
+        Add(colony.IsFireBuilt, Survival, "Fogueira",
+            "Dá luz e calor durante a noite e queima madeira do estoque; no inverno, o dobro." +
+            (colony.AreWolvesKnown ? " Os lobos não chegam perto dela." : "") + " Clique nela para ver quanta lenha uma noite inteira gasta.");
+        Add(colony.AreWolvesKnown, Survival, "Lobos",
+            "Vêm de longe, à noite, e evitam a luz. Quem está em uma barraca ou junto da fogueira acesa fica a salvo; quem passa a noite ao relento, longe da luz, não. Sem fogo, eles também levam comida.\n\n" +
+            "Uma lança espanta os lobos." + (colony.IsAvailable(BuildingKind.Torch) ? " Uma tocha protege o que fica longe da fogueira e gasta uma madeira por noite." : ""));
+        Add(colony.IsAvailable(BuildingKind.Tent), Making, "Construir",
+            "Escolha a obra embaixo e clique em um lugar livre. O material vai nas mãos, da pilha até a obra, e quem constrói faz o resto. " +
+            "Para desistir antes de marcar o lugar, use o botão Largar, Esc ou o botão direito.\n\n" +
+            $"Demolir devolve {rules.DemolitionRefundPercent}% do material.");
+        Add(colony.IsAvailable(BuildingKind.Storehouse), Making, "Armazém",
+            "O que é de todos fica no estoque, e o estoque tem limite. O que passa dele não cabe. Cada armazém central aumenta o limite.");
+        Add(colony.IsCraftingKnown, Making, "Ferramentas",
+            "Com a ferramenta certa o trabalho rende mais e cansa menos. Elas se gastam e quebram: o botão Ferramentas mostra quanto falta e faz outra.\n\n" +
+            "Sem ferramenta livre, trabalha-se à mão, mais devagar. Vara, rede e outras peças pedem a bancada.");
+        Add(colony.IsHuntingKnown, Making, "Caça e roupas",
+            "Coelhos e javalis dão carne e peles, e com peles se faz roupa quente. A faca só serve para coelhos; a lança, para todos.\n\n" +
+            "Os bichos precisam se reproduzir. Quem caça demais fica sem eles, e o jogo avisa quando restam poucos.");
+        Add(colony.IsUpkeepKnown, Making, "Conservação",
+            "O tempo e a chuva gastam telhados e cercas. Os moradores consertam com madeira do estoque. Uma barraca muito gasta deixa a chuva entrar.");
+        Add(colony.IsLivestockKnown, Making, "Criação", LivestockLesson(rules.Livestock[AnimalKind.Hen]));
+        Add(colony.IsSettlement, Society, "Prioridades", SettlementLesson);
+        Add(colony.IsMoodKnown, Society, "Humor e amizades",
+            "O rosto ao lado do nome mostra como cada um está. Clique nele para ver as causas. Quem está bem rende mais; quem está no limite larga o trabalho.\n\n" +
+            "Tempo livre, companhia e uma roda de conversa aliviam. Da convivência nascem amizades, rivalidades e casais.");
+        Add(colony.Visitors.Count + colony.Departed.Count > 0 || colony.Chronicle.Any(e => e.Kind == ChronicleKind.Joined), Society, "Visitantes", VisitLesson(colony));
+        Add(colony.IsTrustKnown, Society, "Confiança", TrustLesson(colony));
+        Add(colony.IsFamilyKnown, Society, "Família e sucessão", FamilyIntro(colony));
+        Add(colony.Chronicle.Any(e => e.Kind == ChronicleKind.TradeStarted), Society, "Ofícios", TradesLesson);
+        Add(colony.IsLedgerKnown, Trade, "Contas do estoque", LedgerLesson);
+        Add(colony.AreCoinsKnown, Trade, "Banca e moedas", MarketLesson);
+        Add(colony.AreBusinessesKnown, Trade, "Negócios", BusinessLesson(colony));
+        Add(colony.Editions.Count > 0, Trade, "Jornal", NewspaperLesson);
+        Add(colony.Chronicle.Any(e => e.Kind == ChronicleKind.BankOpened), Trade, "Banco", BankLesson(colony));
+        return lessons;
+
+        void Add(bool isKnown, string group, string title, string text)
+        {
+            if (isKnown)
+            {
+                lessons.Add(new Lesson(group, title, text));
+            }
+        }
+    }
+}

@@ -49,7 +49,7 @@ public partial class GameHud
 
     /// <summary>Os painéis que abrem embaixo, à direita, um por vez.</summary>
     private PanelContainer[] Frames =>
-        [_toolFrame, _priorityFrame, _stockFrame, _chronicleFrame, _newspaperFrame, _personFrame, _circleFrame, _thingFrame];
+        [_toolFrame, _priorityFrame, _stockFrame, _chronicleFrame, _newspaperFrame, _knowledgeFrame, _personFrame, _circleFrame, _thingFrame];
 
     /// <summary>Se o painel aberto embaixo, com o texto grande, chega até este aviso.</summary>
     private bool IsUnderPanel(Control notice) =>
@@ -62,7 +62,7 @@ public partial class GameHud
             && open.GlobalPosition.X / _scale < _peopleFrame.Position.X + _people.GetCombinedMinimumSize().X + 28;
         _peopleScroll.Visible = _isPeopleOpen && !isCovered;
         _peopleHeader.Text = $"{Arrow(_peopleScroll.Visible)} Moradores: {colony.People.Count(p => p.IsAlive)}";
-        _peopleHeader.TooltipText = (_isPeopleOpen ? "Recolher a lista" : "Abrir a lista") + ". Tab recolhe ou abre as duas colunas";
+        _peopleHeader.TooltipText = (_isPeopleOpen ? "Recolher a lista" : "Abrir a lista") + $". {KeyBindings.NameOf("columns_toggle")} recolhe ou abre as duas colunas";
         _peopleFrame.ResetSize();
     }
 
@@ -70,7 +70,7 @@ public partial class GameHud
     private void RefreshReportsColumn(Colony colony)
     {
         _reportsHeader.Text = $"{Arrow(_isReportsOpen)} Andamento";
-        _reportsHeader.TooltipText = (_isReportsOpen ? "Recolher: fica só o objetivo e o que é urgente" : "Abrir situação e acontecimentos") + ". Tab recolhe ou abre as duas colunas";
+        _reportsHeader.TooltipText = (_isReportsOpen ? "Recolher: fica só o objetivo e o que é urgente" : "Abrir situação e acontecimentos") + $". {KeyBindings.NameOf("columns_toggle")} recolhe ou abre as duas colunas";
         foreach (var detail in _reportsDetails)
         {
             detail.Visible = _isReportsOpen;

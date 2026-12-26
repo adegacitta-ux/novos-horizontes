@@ -2,7 +2,7 @@ using Godot;
 
 namespace NovosHorizontes.Presentation.World;
 
-/// <summary>Segue o fundador, aceita arraste e aplica zoom em direção ao cursor.</summary>
+/// <summary>Segue o fundador até o jogador levá-la a outro lugar, e aplica zoom em direção ao cursor.</summary>
 public partial class CameraController : Camera2D
 {
     private Rect2 _bounds;
@@ -51,7 +51,7 @@ public partial class CameraController : Camera2D
         MoveTo(target);
     }
 
-    /// <summary>Desliza até um lugar e fica nele até o fundador andar.</summary>
+    /// <summary>Desliza até um lugar e fica nele até o jogador pedir para voltar ao fundador.</summary>
     public void ShowPlace(Vector2 target) => (_isDetached, _place) = (true, target.Clamp(_bounds.Position, _bounds.End));
 
     /// <summary>Volta a seguir o alvo depois de um arraste.</summary>
@@ -72,7 +72,7 @@ public partial class CameraController : Camera2D
         }
     }
 
-    /// <summary>Anda um tanto, em pontos da tela, e fica ali até o fundador andar.</summary>
+    /// <summary>Anda um tanto, em pontos da tela, e fica ali até o jogador pedir para voltar ao fundador.</summary>
     public void Pan(Vector2 pixels)
     {
         (_isDetached, _place) = (true, null);
@@ -100,24 +100,22 @@ public partial class CameraController : Camera2D
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is InputEventMouseMotion motion && Input.IsActionPressed("camera_drag"))
+        if (@event.IsActionPressed("camera_zoom_in"))
         {
-            Pan(-motion.Relative);
-        }
-        else if (@event.IsActionPressed("camera_zoom_in"))
-        {
-            ZoomBy(ZoomStep);
+            ZoomBy(ZoomStep, @event);
         }
         else if (@event.IsActionPressed("camera_zoom_out"))
         {
-            ZoomBy(1f / ZoomStep);
+            ZoomBy(1f / ZoomStep, @event);
         }
     }
 
-    private void ZoomBy(float factor)
+    private void ZoomBy(float factor, InputEvent source)
     {
         _wanted = Mathf.Clamp((_wanted == 0f ? Zoom.X : _wanted) * factor, MinZoom, MaxZoom);
-        _anchor = GetViewport().GetMousePosition() - (GetViewportRect().Size / 2);
+
+        // Um botão da tela aproxima do centro, porque o cursor está sobre ele, e não sobre o que se quer ver.
+        _anchor = source is InputEventAction ? Vector2.Zero : GetViewport().GetMousePosition() - (GetViewportRect().Size / 2);
     }
 
     private void MoveTo(Vector2 position) => Position = position.Clamp(_bounds.Position, _bounds.End);

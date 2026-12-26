@@ -66,15 +66,23 @@ func _run() -> void:
 	_check(clock.text != paused_at, "a tecla 3 faz o tempo correr")
 	_check(camera.position.x > resting.x + 50.0, "clicar leva o fundador até a célula, com a câmera")
 
-	await _tap(KEY_1)
+	await _tap(KEY_SPACE)
+	await _frames(60)
+	var home := camera.position
 	for step: Array in [[KEY_D, Vector2.RIGHT], [KEY_A, Vector2.LEFT], [KEY_W, Vector2.UP], [KEY_S, Vector2.DOWN]]:
-		await _frames(60)
 		var before := camera.position
 		await _hold(step[0], 20)
 		_check((camera.position - before).normalized().dot(step[1]) > 0.9,
-				"a tecla %s move o fundador" % OS.get_keycode_string(step[0]))
+				"a tecla %s move a câmera" % OS.get_keycode_string(step[0]))
 
-	await _tap(KEY_SPACE)
+	await _hold(KEY_D, 30)
+	var away := camera.position
+	await _frames(30)
+	_check(camera.position.is_equal_approx(away), "a câmera fica onde o jogador a deixou")
+	await _tap(KEY_F)
+	await _frames(90)
+	_check(camera.position.distance_to(home) < away.distance_to(home) / 2.0, "a tecla F volta ao fundador")
+
 	await _drag(Vector2(-100000, 0))
 	_check(is_equal_approx(camera.position.x, bounds.end.x), "a câmera arrastada para na borda do mapa")
 
@@ -283,10 +291,10 @@ func _click(position: Vector2) -> void:
 		await _frames(2)
 
 
-func _drag(relative: Vector2) -> void:
+func _drag(relative: Vector2, with := MOUSE_BUTTON_RIGHT) -> void:
 	await _move_mouse(Vector2(640, 330))
 	var button := InputEventMouseButton.new()
-	button.button_index = MOUSE_BUTTON_MIDDLE
+	button.button_index = with
 	button.pressed = true
 	button.position = root.get_mouse_position()
 	button.global_position = button.position

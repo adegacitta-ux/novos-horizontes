@@ -259,6 +259,8 @@ A ajuda contextual deve explicar controles e sistemas no momento em que aparecem
 - Manter tamanho de clique confortável e foco perceptível.
 - Testar em resoluções de referência do projeto e em escalas de interface distintas.
 
+**Como é (0.32), para quem enxerga pouco, não distingue cores ou joga com uma mão.** O texto tem quatro tamanhos, até 150%, e os balões de fala crescem junto. Com o texto maior, a barra de cima encurta os botões de velocidade (1x, 3x, 10x), os avisos quebram a linha para caber entre as colunas, e nada sai da tela. A linha de ajuda nunca some. As cores de bom, atenção e grave (`Signals.cs`) diferem também no claro e escuro, e o ruim leva "!" escrito. Barras no nível crítico levam "!!". As teclas se trocam em Controles. Reduzir movimento e foco de teclado nos botões da partida ainda não existem.
+
 ## 12. Requisitos técnicos e limites de arquitetura
 
 A UI pertence à camada Presentation. Ela lê o estado do domínio e envia comandos existentes; não deve duplicar regras de simulação nem armazenar uma segunda versão de recursos, habitantes ou construção.
