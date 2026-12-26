@@ -58,7 +58,7 @@ public sealed partial class Colony
     /// </summary>
     public IdleCause? WhyIdle(Person person)
     {
-        if ((person.IsFounder && !IsFounderHelping) || person.IsVisitor || !person.IsAlive || IsNight || IsOver || !CanWork(person)
+        if ((person.IsFounder && !IsFounderHelping) || person.IsVisitor || !person.IsAlive || IsNight || IsGathering || IsOver || !CanWork(person)
             || person.Order is { Kind: not (OrderKind.Move or OrderKind.Pastime) })
         {
             return null;

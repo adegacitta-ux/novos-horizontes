@@ -84,7 +84,7 @@ public partial class ColonyView
 
             if (DirectionOf(person) is null)
             {
-                if (WorkTargetOf(person) is null && person.Refreshing is null && person.StoringMinutes == 0 && !IsSeated(person))
+                if (WorkTargetOf(person) is null && person.Refreshing is null && person.StoringMinutes == 0 && person.Gesture is null && !IsSeated(person))
                 {
                     _standing.Add((person.Id, at));
                 }
@@ -139,6 +139,11 @@ public partial class ColonyView
             }
 
             return $"{((Arrival is null || person.Cargo is not null) && CarriedBy(person) is { } load ? GripOf(load) : "walk")}_{frame}";
+        }
+
+        if (GestureShownBy(person) is { } gesture)
+        {
+            return GesturePoseOf(person, gesture);
         }
 
         if ((Arrival is null || person.Cargo is not null) && PausePoseOf(person, isSitting) is { } pause)
@@ -225,12 +230,24 @@ public partial class ColonyView
             return roll switch { < 6 => "sit_tired", < 9 => "sit_wipe", _ => "sit" };
         }
 
+        // O humor aparece no corpo: quem está mal se curva e fala menos, e quem está bem ri mais.
+        var mood = _colony!.HasMood(person) ? _colony.MoodOf(person) : MoodLevel.Calm;
+        if (mood == MoodLevel.Stressed)
+        {
+            return roll < 9 ? "sit_tired" : "sit";
+        }
+
         if (IsSpeaking(person) && Present.Any(p => p != person && _colony!.IsAtLeisure(p)))
         {
             return SitTalk[(int)(_clock * 1.7) % 2];
         }
 
-        return roll switch { < 5 => "sit_listen", < 7 => "sit_laugh", _ => "sit" };
+        return mood switch
+        {
+            MoodLevel.Tense => roll switch { < 4 => "sit_tired", < 8 => "sit_listen", _ => "sit" },
+            MoodLevel.Content => roll switch { < 5 => "sit_listen", < 9 => "sit_laugh", _ => "sit" },
+            _ => roll switch { < 5 => "sit_listen", < 7 => "sit_laugh", _ => "sit" },
+        };
     }
 
     private string StandingPoseOf(Person person)
@@ -250,6 +267,11 @@ public partial class ColonyView
         if (Arrival is null && isCold && _colony.IsFireLit && person.Position.DistanceTo(_colony.Camp) <= 1)
         {
             return roll < 9 ? "warm" : "stand";
+        }
+
+        if (_colony.HasMood(person) && _colony.MoodOf(person) == MoodLevel.Stressed)
+        {
+            return roll switch { < 5 => "hips", < 8 => "wipe", _ => "stand" };
         }
 
         return roll switch { 0 => "stretch", 1 when !isCold => "wipe", 2 or 3 => "hips", < 7 => "look", _ => "stand" };

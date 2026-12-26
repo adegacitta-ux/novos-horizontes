@@ -241,7 +241,7 @@ public class FamilyTests
         Assert.Equal(Founder, colony.TentOf(rosa)?.OwnerId);
         colony.StayWithFounder();
 
-        colony.RunUntil(() => colony.TentOf(rosa) is { OwnerId: Rosa, IsComplete: true }, 12 * GameTime.MinutesPerDay);
+        colony.RunUntil(() => colony.TentOf(rosa) is { OwnerId: Rosa, IsComplete: true }, 13 * GameTime.MinutesPerDay);
 
         Assert.True(colony.AgeOf(rosa) >= TestGame.Rules.Succession.AdultFrom);
     }

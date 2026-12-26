@@ -38,7 +38,7 @@ O capítulo vira quando algo acontece na vila. Os dias são só referência de r
 
 ## 4. Feridas que explicam gestos
 
-As histórias já existem em `data/scenarios/first_landing.json`. Falta o gesto na tela.
+As histórias já existem em `data/scenarios/first_landing.json`. Os gestos entraram na 0.29 (`Colony.Gestures.cs`).
 
 - **Ana,** cujo pai vendeu o pomar para lenha, para diante dos tocos.
 - **Bento,** que perdeu o irmão para o frio, passa pelas barracas antes de dormir.

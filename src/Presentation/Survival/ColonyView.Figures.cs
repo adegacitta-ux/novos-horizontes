@@ -109,6 +109,10 @@ public partial class ColonyView
         {
             facing = _toWorld(_colony!.LeisurePosition) - at;
         }
+        else if (direction is null && GestureShownBy(person) is { } gesture)
+        {
+            facing = _toWorld(gesture.Cell) - at;
+        }
         else if (work is null && direction is null && !isSitting && person.Refreshing is null && Arrival is null && ChatPartnerOf(person) is { } partner)
         {
             facing = partner - at;

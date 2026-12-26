@@ -28,6 +28,7 @@ public sealed partial class Colony
         ReportChallenges();
         UpdateMission();
         UpdateFirstWeek();
+        UpdateEvening();
         UpdateHeadStart();
         AnnounceCrafting();
         UpdateWeather();
@@ -156,7 +157,8 @@ public sealed partial class Colony
             };
             var need = person.GetNeed(kind);
             var value = Math.Clamp(need.Value + change, 0, GameRules.Full);
-            if (value < rule.ConsumeBelow && kind != NeedKind.Shelter && TryConsume(person, ResourceFor(kind)))
+            var eatsBelow = kind == NeedKind.Food && IsAtSupper(person) ? Math.Max(rule.ConsumeBelow, GameRules.Full - rule.RestoredPerUnit) : rule.ConsumeBelow;
+            if (value < eatsBelow && kind != NeedKind.Shelter && TryConsume(person, ResourceFor(kind)))
             {
                 value = Math.Min(value + rule.RestoredPerUnit, GameRules.Full);
                 if (rule.ConsumeMinutes > 0 && !IsSheltered(person))
@@ -286,6 +288,7 @@ public sealed partial class Colony
         {
             person.IsTakingBreak = false;
             person.Refreshing = null;
+            person.Gesture = null;
             Steer(person);
             return;
         }
@@ -293,6 +296,12 @@ public sealed partial class Colony
         if (person.Refreshing is { } pause)
         {
             person.Refreshing = pause.MinutesLeft > 1 ? pause with { MinutesLeft = pause.MinutesLeft - 1 } : null;
+            return;
+        }
+
+        if (person.Gesture is { } gesture)
+        {
+            person.Gesture = gesture.MinutesLeft > 1 ? gesture with { MinutesLeft = gesture.MinutesLeft - 1 } : null;
             return;
         }
 
@@ -317,12 +326,19 @@ public sealed partial class Colony
             person.SetOrder(null);
         }
 
+        if (StopAtStump(person))
+        {
+            return;
+        }
+
         ReconsiderWork(person);
         ReconsiderHelp(person);
 
-        if (IsOnOwn(person) && IsStoryTime && person.Order is { Kind: not (OrderKind.Rest or OrderKind.Move or OrderKind.Deposit) })
+        if (IsOnOwn(person) && IsGathering
+            && person.Order is { Kind: not (OrderKind.Rest or OrderKind.Move or OrderKind.Deposit or OrderKind.Shop or OrderKind.Bank) } && !(person.Order.ForHome && NeedsTentTonight(person)))
         {
             person.SetOrder(null);
+            person.Choice = null;
         }
 
         // No tempo livre, termina a entrega que está fazendo antes de cuidar da barraca.
@@ -374,11 +390,17 @@ public sealed partial class Colony
         {
             if (TentOf(person) is { IsComplete: true } tent)
             {
-                return new Order(OrderKind.Rest, TargetId: tent.Id);
+                if (IsUpLate(person))
+                {
+                    return null;
+                }
+
+                return CheckTents(person, out var way) ? way : new Order(OrderKind.Rest, TargetId: tent.Id);
             }
 
             // Sem barraca, passa a noite junto da fogueira, e não em cima dela.
-            return person.IsFounder || person.Position.DistanceTo(Camp) <= 1 ? null : new Order(OrderKind.Move, FiresideFor(person));
+            return !IsOnOwn(person) || person.Position.DistanceTo(Camp) <= 1 ? null
+                : new Order(OrderKind.Move, FiresideFor(person)) { IsOwnIdea = person.IsFounder };
         }
 
         if (person is { IsFounder: true, CuttingHalt.Kind: IdleKind.Nightfall })
@@ -396,9 +418,9 @@ public sealed partial class Colony
             return new Order(OrderKind.Rest, TargetId: TentOf(person)!.Id);
         }
 
-        if (IsStoryTime)
+        if (IsGathering && CanWork(person))
         {
-            return ChooseStoryPlace(person);
+            return ChooseEveningPlace(person);
         }
 
         if (!CanWork(person))

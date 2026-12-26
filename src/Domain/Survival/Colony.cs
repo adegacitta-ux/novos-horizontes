@@ -89,6 +89,7 @@ public sealed partial class Colony
             colony._people.Add(new Person(id, id == 1 && founderName is not null ? founderName : person.Name, colony.Life.BirthDayFor(person.Age, 1), id == 1, scenario.Camp)
             {
                 Aptitudes = person.Aptitudes,
+                Habit = person.Gesture,
             });
         }
 

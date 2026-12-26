@@ -212,6 +212,7 @@ public sealed partial class Colony
         Everyone.Max(p => p.Id) + 1, person.Name, Life.BirthDayFor(person.Age, Time.Day), false, position)
     {
         Aptitudes = person.Aptitudes,
+        Habit = person.Gesture,
     };
 
     /// <summary>Cada visitante decide na sua vez. Quando ninguém mais espera resposta, o barco se prepara para partir.</summary>
