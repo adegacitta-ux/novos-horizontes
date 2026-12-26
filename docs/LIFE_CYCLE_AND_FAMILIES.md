@@ -41,6 +41,14 @@ Direção futura:
 
 ## 4. Gerações
 
+**Como uma criança chega à família (decidido em 2026-12-26, ainda não está no jogo).** Hoje o filho aparece de um dia para o outro, e só um aviso conta que nasceu.
+- **Nascimento, primeiro:** de um casal com vínculo, abrigo e comida, com a gravidez visível antes de a criança chegar.
+- **Adoção, depois:** para órfãos e recém-chegados.
+- O aviso e a Crônica dizem de onde a criança veio. As famílias das partidas salvas continuam como estão.
+- Em aberto: a duração da gravidez, o efeito dela no trabalho, o que a criança adotada herda e quais casais podem ter filhos. Hoje qualquer casal pode, porque o jogo não registra o sexo das pessoas.
+
+**Uniões (decidido em 2026-12-26).** Um par por vez, como hoje. Separação e nova união vêm mais adiante, e ainda não estão no jogo. Uniões múltiplas ficam para quando houver costumes e leis.
+
 Nascer, crescer, envelhecer e morrer mudam população, trabalho, relações e sucessão por causas reais da simulação. A morte não apaga a história: o parentesco e a Crônica já a guardam. Ter filhos não garante um herdeiro adulto nem adequado. A troca de líder segue [SUCCESSION](SUCCESSION.md) hoje e [SUCCESSION_AND_LEGACY](SUCCESSION_AND_LEGACY.md) no futuro.
 
 ## 5. Na tela
