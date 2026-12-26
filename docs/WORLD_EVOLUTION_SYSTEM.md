@@ -102,6 +102,193 @@ Essas expressões descrevem relações, não fórmulas finais. Cada termo precis
 - Uma região degradada pode recuperar-se quando as condições permitirem; não prometer recuperação quando o habitat foi removido ou a condição necessária não existe.
 - O jogador deve ter alternativas legíveis: reduzir coleta, alternar regiões, restaurar habitat, cultivar ou aguardar recuperação, conforme os sistemas disponíveis.
 
+
+
+## 3.6 Especificação técnica v1 — Etapa 1: região florestal
+
+Esta seção estabelece o contrato implementável do primeiro vertical slice. Nesta etapa, somente o ciclo ecológico florestal descrito abaixo entra no código. As seções posteriores sobre estruturas, resíduos e gargalos permanecem diretrizes para etapas futuras.
+
+### 3.6.1 Premissa e critério de aprovação
+
+O protótipo responde à pergunta: **vale a pena continuar explorando esta região ou preservar sua capacidade de recuperação?**
+
+**Dentro do escopo:** memória ecológica da região, coleta e tráfego normalizados, regeneração determinística, apresentação em três faixas, diagnóstico com pré-condições e persistência dos valores fundamentais.
+
+**Fora do código nesta etapa:** contaminação hídrica, erosão, desgaste de estruturas, simulação ativa de `ResidueLevel` e gargalos sociais.
+
+**Salvaguarda para a Etapa 2 — estruturas:** tarefas de manutenção devem validar a disponibilidade dos materiais antes de entrar na fila de execução e aplicar cooldown ou bloqueio de repetição após falha por falta de insumo. Essa salvaguarda não faz parte do protótipo florestal.
+
+Critério de aprovação: o jogador percebe, sem depender de um manual, que explorar excessivamente uma borda da floresta reduz sua capacidade futura de recuperação e que recuar ou redirecionar a coleta permite recuperação mensurável.
+
+### 3.6.2 Contrato de dados: `EcologicalRegion`
+
+Árvores, trilhas e construções associadas continuam sendo consultadas no mapa. Não duplicar essas referências em listas mantidas pela região.
+
+| Campo | Tipo | Origem / persistência | Estado na v1 | Papel |
+|---|---|---|---|---|
+| `regionId` | string | Persistido | Ativo | Identificador estável e único da região |
+| `referenceWoodCapacity` | float maior que zero | Persistido ou definição estável versionada | Ativo | Capacidade de referência usada para normalizar a extração |
+| `vegetationCondition` | float [0..1] | Persistido | Ativo | Condição da cobertura vegetal |
+| `soilCompaction` | float [0..1] | Persistido | Ativo se tráfego for mensurável; caso contrário, 0 | Compactação acumulada |
+| `residueLevel` | float [0..1] | Reservado | Preparado, sem simulação | Campo futuro; não produz efeitos na v1 |
+| `resourceAvailability` | float [0..1] | Persistido | Ativo | Disponibilidade relativa atual de madeira |
+| `regenerationPotential` | float [0..1] | Derivado, não persistido | Ativo | Capacidade atual de regeneração, calculada a partir dos valores fundamentais e do ambiente |
+| `ecologicalTrend` | enum | Derivado, não persistido | Ativo | `RECOVERING`, `STABLE` ou `DECLINING` |
+| `severityState` | enum | Derivado, não persistido | Ativo | `NORMAL`, `ATTENTION`, `SEVERE` ou `CRITICAL` |
+
+Os nomes são contrato conceitual; a implementação deve respeitar convenções e tipos existentes no domínio C#.
+
+### 3.6.3 Atualização determinística
+
+Todas as variáveis normalizadas permanecem no intervalo [0..1]. Constantes e limiares devem ser configuráveis e calibrados em playtests; não são valores finais de balanceamento.
+
+**1. Normalização da extração**
+
+```
+normalizedExtraction =
+    clamp(woodExtracted / referenceWoodCapacity, 0, 1)
+
+resourceAvailability =
+    clamp(resourceAvailability
+          - normalizedExtraction * extractionImpactFactor, 0, 1)
+
+vegetationCondition =
+    clamp(vegetationCondition
+          - normalizedExtraction * canopyImpactFactor, 0, 1)
+```
+
+A normalização deve usar a quantidade efetivamente retirada da região e a capacidade de referência correspondente. Não subtrair unidades físicas diretamente de variáveis normalizadas.
+
+**2. Compactação**
+
+```
+soilCompaction =
+    clamp(soilCompaction
+          + trafficDelta
+          - naturalDecompactionRate, 0, 1)
+```
+
+Se o tráfego ainda não puder ser medido com dados existentes, manter `soilCompaction = 0` na v1; não inventar eventos de tráfego.
+
+**3. Potencial de regeneração**
+
+```
+regenerationPotential =
+    clamp(
+        baseEnvFactor
+        * (0.3 + 0.7 * vegetationCondition)
+        * (1 - compactionPenalty * soilCompaction),
+        0, 1)
+```
+
+O fator 0.3 representa capacidade residual de recuperação quando a cobertura foi reduzida, mas não substituída por compactação severa. Não cria madeira: apenas permite regeneração lenta quando as condições ambientais ainda a sustentam. O potencial é sempre derivado e recalculado no load e nos ticks.
+
+**4. Regeneração efetiva**
+
+```
+rawRegenGain =
+    regenerationPotential
+    * baseRegenRate
+    * (1 - resourceAvailability)
+
+normalizedResourceGain = rawRegenGain
+
+resourceAvailability =
+    clamp(resourceAvailability + normalizedResourceGain, 0, 1)
+
+vegetationCondition =
+    clamp(
+        vegetationCondition
+        + regenerationPotential
+        * canopyRegenRate
+        * (1 - vegetationCondition),
+        0, 1)
+```
+
+`rawRegenGain` e `normalizedResourceGain` estão na escala relativa [0..1]. A implementação deve impedir que a ordem dos cálculos aplique duas vezes a extração ou a regeneração no mesmo período.
+
+### 3.6.4 Tendência e gravidade
+
+Tendência e gravidade são dimensões diferentes. Uma região pode estar crítica e começando a se recuperar.
+
+Acumular `extractedWindow` e `regenWindow` durante uma janela de referência fixa `W`. Ao fechar a janela:
+
+```
+netDelta = regenWindow - extractedWindow
+```
+
+Ambos os acumuladores devem usar a mesma unidade normalizada e o mesmo período.
+
+- `netDelta > +epsilon`: `RECOVERING`
+- `abs(netDelta) <= epsilon`: `STABLE`
+- `netDelta < -epsilon`: `DECLINING`
+
+A gravidade é derivada de `resourceAvailability` e, quando aplicável, de `vegetationCondition`, com os estados `NORMAL`, `ATTENTION`, `SEVERE` e `CRITICAL`. Os limiares serão calibrados; não são definidos nesta especificação.
+
+Para evitar oscilação por tick isolado, a tendência só muda na avaliação da janela `W`. Se for necessário preservar a continuidade da janela após save/load, persistir os acumuladores e a posição temporal da janela; nunca persistir a tendência como fonte da verdade.
+
+### 3.6.5 Apresentação visual
+
+A cobertura e a condição do solo são representadas separadamente.
+
+| Faixa macro | Condição de `vegetationCondition` | Leitura de cobertura |
+|---|---:|---|
+| Densa | >= 0.70 | Copas e vegetação rasteira mais densas |
+| Explorada | 0.35 a 0.69 | Clareiras e menor densidade de arbustos |
+| Degradada | < 0.35 | Cobertura vegetal reduzida |
+
+A faixa macro controla a cobertura vegetal, não a aparência do solo. `soilCompaction` controla sinais de trilha, compactação e exposição de terra. Perda de copa sem compactação não deve produzir automaticamente solo compactado ou exposto. A apresentação final combina os dois valores sem atribuir causas inexistentes.
+
+### 3.6.6 Diagnóstico e pré-condições
+
+O diagnóstico usa evidências da mesma janela `W` e responde com causa, estado combinado e alternativas disponíveis.
+
+**Causa dominante:** identificar o maior fator de perda entre `EXTRACTION`, `COMPACTION` e `REGEN_LIMIT`. Se os dados não sustentarem uma causa, não inventar uma.
+
+**Estado:** apresentar `severityState` e `ecologicalTrend` juntos, por exemplo: “Crítica, mas em recuperação”.
+
+**Alternativas:** cada alternativa possui uma pré-condição booleana avaliada contra o estado atual da partida. Só é exibida quando a condição for verdadeira:
+
+- **Reduzir coleta aqui:** existe atividade de coleta ativa nesta região e ela pode ter sua prioridade ou quantidade reduzida.
+- **Explorar outra região:** existe outra região descoberta, acessível e com `resourceAvailability` acima do limite mínimo viável.
+- **Aguardar recuperação:** `regenerationPotential > 0`.
+- **Restaurar região:** ocultar na v1; só poderá aparecer quando existir ação de restauração implementada e seus insumos estiverem disponíveis.
+
+O painel não pode recomendar uma ação que o jogador não consiga executar no estado atual.
+
+### 3.6.7 Persistência e load
+
+Persistir:
+- `regionId`;
+- `referenceWoodCapacity`, salvo se for uma definição estável e versionada fora do save;
+- `vegetationCondition`;
+- `soilCompaction`;
+- `resourceAvailability`;
+- `residueLevel` apenas como campo reservado, sem efeito;
+- acumuladores de `W` e posição da janela, se a continuidade da tendência precisar sobreviver ao load.
+
+Recalcular no load:
+- `regenerationPotential`;
+- `ecologicalTrend`;
+- `severityState`.
+
+A migração de saves antigos deve atribuir valores padrão explícitos e determinísticos. Carregar um save não pode reaplicar coleta, regeneração ou tráfego já contabilizados.
+
+### 3.6.8 Testes mínimos de aceitação da v1
+
+- A extração é normalizada pela capacidade de referência e nunca mistura unidades físicas com valores relativos.
+- A coleta altera somente a região de origem.
+- Compactação só aumenta quando há tráfego mensurável; sem esse dado permanece em zero.
+- O potencial de regeneração diminui com compactação e com perda de cobertura conforme a fórmula.
+- A regeneração não cria recurso quando o potencial é zero.
+- O mesmo estado inicial, sequência de extrações e ticks produz o mesmo resultado.
+- A tendência é calculada na janela fixa e não oscila por tick isolado.
+- Gravidade e tendência podem assumir combinações independentes, inclusive crítica em recuperação.
+- As três faixas visuais refletem cobertura; solo compactado só aparece quando sustentado por `soilCompaction`.
+- Cada alternativa do diagnóstico é filtrada por pré-condição real.
+- Save/load preserva valores fundamentais e acumuladores necessários sem duplicar efeitos.
+- O jogador consegue perceber a consequência da exploração e tomar uma decisão que altere a trajetória da região.
+
 ## 4. Integridade e manutenção das estruturas
 
 ### 4.1 Estado estrutural
