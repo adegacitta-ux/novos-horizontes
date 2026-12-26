@@ -34,7 +34,7 @@ O capítulo vira quando algo acontece na vila. Os dias são só referência de r
 - A chegada é um naufrágio desde a 0.33: o barco vem à deriva e abre nas pedras da praia.
 - Ele tem nome e motivo. Chama-se *Constância*. Levava gente a quem prometeram terra em troca de trabalho.
 - O casco fica na praia até alguém o desmontar. Desmontar rende 16 de madeira, mais depressa que uma árvore, e só acontece por ordem de quem lidera (0.33).
-- Sob a tinta da proa há um nome mais antigo. A resposta precisa estar escrita antes de a pergunta entrar no jogo; por isso ficou fora da 0.33.
+- Sob a tinta da proa há um nome mais antigo, que ficou fora da 0.33. A resposta, a abertura narrada antes do naufrágio e o que se descobre depois estão em `docs/CONSTANCIA_STORY.md`. Ainda não estão no jogo.
 
 ## 4. Feridas que explicam gestos
 
