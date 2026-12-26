@@ -15,6 +15,10 @@ public partial class CameraController : Camera2D
     private float _wanted;
     private Vector2 _anchor;
 
+    /// <summary>Parte da rapidez normal com que a câmera se move; menor na despedida.</summary>
+    private const float FarewellPace = 0.09f;
+    private float _pace = 1f;
+
     /// <summary>Rapidez com que a câmera alcança o alvo; maior é mais rápido.</summary>
     [Export]
     public float FollowSpeed { get; set; } = 6f;
@@ -47,12 +51,19 @@ public partial class CameraController : Camera2D
     /// <summary>Vai direto ao alvo e passa a segui-lo.</summary>
     public void JumpTo(Vector2 target)
     {
-        _isDetached = false;
+        (_isDetached, _pace, _wanted) = (false, 1f, 0f);
         MoveTo(target);
     }
 
     /// <summary>Desliza até um lugar e fica nele até o jogador pedir para voltar ao fundador.</summary>
     public void ShowPlace(Vector2 target) => (_isDetached, _place) = (true, target.Clamp(_bounds.Position, _bounds.End));
+
+    /// <summary>Afasta-se devagar até ver o lugar inteiro. A roda e o arraste continuam valendo.</summary>
+    public void PullBack(Vector2 place, float zoom)
+    {
+        ShowPlace(place);
+        (_pace, _wanted, _anchor) = (FarewellPace, Mathf.Min(zoom, Zoom.X), Vector2.Zero);
+    }
 
     /// <summary>Chega perto de um lugar, ou volta à aproximação que havia.</summary>
     public void ZoomTo(float zoom) => (_wanted, _anchor) = (Mathf.Clamp(zoom, MinZoom, MaxZoom), Vector2.Zero);
@@ -68,7 +79,7 @@ public partial class CameraController : Camera2D
             return;
         }
 
-        MoveTo(Position.Lerp(goal, 1f - Mathf.Exp(-FollowSpeed * (float)delta)));
+        MoveTo(Position.Lerp(goal, 1f - Mathf.Exp(-FollowSpeed * _pace * (float)delta)));
         if (_isDetached && Position.DistanceTo(goal) < 0.5f)
         {
             _place = null;
@@ -89,7 +100,7 @@ public partial class CameraController : Camera2D
             return;
         }
 
-        var next = Mathf.Lerp(Zoom.X, _wanted, 1f - Mathf.Exp(-ZoomSpeed * (float)delta));
+        var next = Mathf.Lerp(Zoom.X, _wanted, 1f - Mathf.Exp(-ZoomSpeed * _pace * (float)delta));
         if (Mathf.Abs(next - _wanted) < _wanted * 0.002f)
         {
             (next, _wanted) = (_wanted, 0f);
@@ -115,6 +126,7 @@ public partial class CameraController : Camera2D
 
     private void ZoomBy(float factor, InputEvent source)
     {
+        _pace = 1f;
         _wanted = Mathf.Clamp((_wanted == 0f ? Zoom.X : _wanted) * factor, MinZoom, MaxZoom);
 
         // Um botão da tela aproxima do centro, porque o cursor está sobre ele, e não sobre o que se quer ver.

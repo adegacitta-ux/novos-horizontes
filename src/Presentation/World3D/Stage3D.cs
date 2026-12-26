@@ -130,6 +130,8 @@ public partial class Stage3D : Node3D
 
     public void ShowPlace(Vector2 plane) => Camera.ShowPlace(Ground.At(plane));
 
+    public void PullBack(Vector2 plane, float distance) => Camera.PullBack(Ground.At(plane), distance);
+
     /// <summary>Onde a câmera olha, no plano do jogo, para os sons virem do lado certo.</summary>
     public Vector2 Listener => Ground.PlaneOf(Camera.Focus);
 

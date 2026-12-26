@@ -39,6 +39,8 @@ public sealed class SaveStore(string folder, string? gameVersion = null)
 
     private const string AutoPrefix = "auto-";
 
+    private const string FamilyPrefix = "familia-";
+
     private readonly HashSet<string> _understood = [];
 
     /// <summary>Espaços do jogador. O primeiro é o arquivo único que existia até a versão 0.10.</summary>
@@ -61,7 +63,8 @@ public sealed class SaveStore(string folder, string? gameVersion = null)
     public OpenedSave Open(string name)
     {
         var save = FileOf(name).Open();
-        if (gameVersion is not null && save.GameVersion != gameVersion && !name.StartsWith(KeptPrefix, StringComparison.Ordinal))
+        if (gameVersion is not null && save.GameVersion != gameVersion && !name.StartsWith(KeptPrefix, StringComparison.Ordinal)
+            && !name.StartsWith(FamilyPrefix, StringComparison.Ordinal))
         {
             Keep(name, save);
         }
@@ -99,6 +102,35 @@ public sealed class SaveStore(string folder, string? gameVersion = null)
         FileOf(name).Write(game, gameVersion);
         RemoveOldGames();
         return name;
+    }
+
+    /// <summary>
+    /// Guarda a história de uma partida que terminou. Só há uma por partida: quem volta a um salvamento e chega a outro fim
+    /// fica com o mais novo.
+    /// </summary>
+    public string KeepFamily(ColonySnapshot game)
+    {
+        var name = Enumerable.Range(1, int.MaxValue)
+            .Select(i => $"{FamilyPrefix}{game.Seed.ToString(CultureInfo.InvariantCulture)}-{i}")
+            .First(n => !IsFromOtherVersion(n));
+        FileOf(name).Write(game, gameVersion);
+        return name;
+    }
+
+    /// <summary>
+    /// As histórias encerradas, da mais nova à mais antiga. Uma família que voltou a viver, a partir de um salvamento, não
+    /// aparece enquanto não chegar a outro fim.
+    /// </summary>
+    public IReadOnlyList<SaveInfo> Families()
+    {
+        var ended = NamesWith(FamilyPrefix).Select(Describe).OrderByDescending(save => save.SavedAt).ToList();
+        if (ended.Count == 0)
+        {
+            return ended;
+        }
+
+        var living = List().Where(save => save is { IsKept: false, Game: not null }).ToList();
+        return [.. ended.Where(family => !living.Exists(save => save.Game!.Seed == family.Game?.Seed && save.SavedAt > family.SavedAt))];
     }
 
     /// <summary>Só os automáticos saem sozinhos, e só os das partidas mais antigas.</summary>

@@ -88,6 +88,18 @@ public partial class Main : Node
     private float? _dragged;
     private bool _isWorldVisible;
 
+    /// <summary>Segundos entre o fim da partida e cada parte da despedida.</summary>
+    private const double FireOutAfter = 3.5;
+    private const double PageAfter = 7;
+    private const double FarewellSeconds = 14;
+
+    /// <summary>Até onde a câmera se afasta, no 2D e, em metros, no 3D.</summary>
+    private const float EndingZoom = 0.85f;
+    private const float EndingDistance = 46f;
+
+    private double _sinceEnd;
+    private bool _isEndingOpen;
+
     /// <summary>Espaço em que o jogador salvou ou de onde carregou esta partida.</summary>
     private string? _slot;
 
@@ -222,14 +234,21 @@ public partial class Main : Node
         FrameColdNight();
         _world.IsCursorEnabled = !_hud.IsDialogOpen;
 
-        _view.Refresh((float)_pendingMinutes, _speed == 0 ? 0 : delta);
+        // No fim da partida o relógio para, mas a fumaça, o mar e o vento seguem.
+        var flow = _speed == 0 && !_colony.IsOver ? 0 : delta;
+        if (_colony.IsOver)
+        {
+            AdvanceEnding(delta);
+        }
+
+        _view.Refresh((float)_pendingMinutes, flow);
         _speech.Refresh(_speed == 0 ? 0 : delta);
         _cues.Refresh(_speed == 0 ? 0 : delta);
         _world.ShowTrails(_colony);
         PanCamera(delta);
         Follow(_view.PositionOf(_colony.Founder), delta);
         var night = NightAt(_colony.Time);
-        _weather.Refresh(_colony, _world, _speed == 0 ? 0 : delta);
+        _weather.Refresh(_colony, _world, flow);
         var hour = _colony.Time.Hour + (_colony.Time.Minute / 60f);
         var day = Mathf.Clamp(Mathf.InverseLerp(_colony.Rules.NightEndHour, _colony.Rules.NightStartHour, hour), 0f, 1f);
         _view.SetLight(day, night, _weather.Strength);
@@ -245,10 +264,18 @@ public partial class Main : Node
         RefreshCell();
         if (Is3D)
         {
-            _stage!.Refresh(day, night, _weather.Strength, _weather.Autumn, _weather.Snow, _weather.IsSnow, marker, _speed == 0 ? 0 : delta);
+            _stage!.Refresh(day, night, _weather.Strength, _weather.Autumn, _weather.Snow, _weather.IsSnow, marker, flow);
         }
 
-        _hud.Refresh(_colony, _speed, _placing, _demolishing, _isChoosingCamp, delta);
+        if (_colony.IsOver)
+        {
+            _hud.RefreshEnding(delta);
+        }
+        else
+        {
+            _hud.Refresh(_colony, _speed, _placing, _demolishing, _isChoosingCamp, delta);
+        }
+
         _view.Selected = _hud.Selected;
         _sound.Refresh(night, _weather.Strength, _weather.Snow, _weather.IsSnow, _camera.Position, isArriving: false, delta);
     }
@@ -290,6 +317,21 @@ public partial class Main : Node
             {
                 _hud.ContinueDialog();
                 GetViewport().SetInputAsHandled();
+            }
+
+            return;
+        }
+
+        if (_isPlaying && _colony.IsOver)
+        {
+            if (@event.IsActionPressed("tool_cancel") && !_hud.Ending.GoBack())
+            {
+                OpenMenu(_hud.Menu.OpenPause);
+            }
+            else if (!_isEndingOpen && @event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } or InputEventKey { Pressed: true, Echo: false })
+            {
+                // Quem já viu ou tem pressa vai direto à página.
+                _sinceEnd = Math.Max(_sinceEnd, PageAfter);
             }
 
             return;
@@ -378,10 +420,6 @@ public partial class Main : Node
         menu.Resumed += () =>
         {
             SetSpeed(_speedBeforeMenu);
-            if (_colony.IsOver)
-            {
-                ShowGameOver();
-            }
         };
         menu.NewGameChosen += StartNewGame;
         menu.SaveChosen += slot =>
@@ -393,6 +431,14 @@ public partial class Main : Node
             }
         };
         menu.LoadChosen += LoadFromMenu;
+        menu.Families = () => _data.Families;
+        menu.DescribeFamily = _data.DescribeFamily;
+        menu.FamilyChosen += name => Load(name, out _);
+        menu.IsStoryOver = () => _isPlaying && _colony.IsOver;
+        _hud.Ending.NewFamilyChosen += () => OpenMenu(menu.OpenNewGame);
+        _hud.Ending.LoadChosen += () => OpenMenu(menu.OpenLoad);
+        _hud.Ending.TitleChosen += ShowTitle;
+        _hud.Ending.PlaceChosen += place => ShowPlace(_world.ToWorld(place));
         menu.TitleChosen += () => LeaveGame(ShowTitle, "Voltar ao menu inicial");
         menu.QuitChosen += Quit;
         menu.FullscreenChosen += _display.SetFullscreen;
@@ -682,9 +728,10 @@ public partial class Main : Node
         _hud.Show(colony);
         _stage?.Show(colony);
         JumpTo(_world.ToWorld(colony.Founder.Position));
+        _view.SailedMinutes = 0;
         if (colony.IsOver)
         {
-            ShowGameOver();
+            StartEnding(FarewellSeconds);
         }
     }
 
@@ -782,7 +829,7 @@ public partial class Main : Node
         _pendingMinutes = Math.Min(_pendingMinutes, 1);
         if (_colony.IsOver)
         {
-            ShowGameOver();
+            EndStory();
         }
     }
 
@@ -1517,7 +1564,7 @@ public partial class Main : Node
     {
         if (_colony.IsOver)
         {
-            _hud.ShowToast("A partida terminou; não há o que salvar.");
+            _hud.ShowToast("Esta história terminou e já está guardada.");
             return false;
         }
 
@@ -1579,15 +1626,52 @@ public partial class Main : Node
         _hud.ShowSound(_audio.Music, _audio.Effects, _audio.IsMuted);
     }
 
-    private void ShowGameOver()
+    /// <summary>
+    /// Não resta quem cuide do lugar. A câmera se afasta, o fogo se apaga e, por último, abre a última página. A história
+    /// fica guardada antes de qualquer outra coisa.
+    /// </summary>
+    private void EndStory()
+    {
+        TrySave(() => _data.KeepFamily(_colony));
+        StartEnding(0);
+    }
+
+    /// <param name="since">Segundos desde o fim; quem revê uma família já a encontra depois de tudo.</param>
+    private void StartEnding(double since)
     {
         SetSpeed(0);
-        var lastEvent = _colony.Events[^1];
-        var text = $"Fim da partida no dia {_colony.Time.Day}.\n\n{Texts.Describe(lastEvent, _colony)}\n\n" +
-            $"Não restou ninguém para continuar.\n\n{Texts.Summary(_colony)}";
-        var first = _colony.FindPerson(_colony.Terms[0].PersonId)!;
-        (string, Action) restart = ("Recomeçar", () => StartNewGame(new FounderChoice(first.Name, first.Look ?? 0, first.Address)));
-        _hud.ShowDialog(text, restart, ("Voltar a um salvamento", () => OpenMenu(_hud.Menu.OpenLoad)), ("Menu inicial", ShowTitle));
+        SelectTool(null, demolish: false);
+        _world.IsCursorEnabled = false;
+        _cues.Clear();
+        _hud.StartEnding();
+        var camp = _world.ToWorld(_colony.Camp);
+        _camera.PullBack(camp, EndingZoom);
+        _stage?.PullBack(camp, EndingDistance);
+        _sinceEnd = since;
+        _isEndingOpen = false;
+        AdvanceEnding(0);
+    }
+
+    private void AdvanceEnding(double delta)
+    {
+        // Com o menu aberto, a despedida espera.
+        if (!_isPlaying || _hud.Menu.Visible)
+        {
+            return;
+        }
+
+        _sinceEnd += delta;
+        _view.SailedMinutes = (float)(Math.Min(_sinceEnd / FarewellSeconds, 1) * _colony.Rules.Visits.SailMinutes);
+        if (_sinceEnd >= FireOutAfter)
+        {
+            _colony.LetFireDie();
+        }
+
+        if (_sinceEnd >= PageAfter && !_isEndingOpen)
+        {
+            _isEndingOpen = true;
+            _hud.Ending.Open(_colony);
+        }
     }
 
     /// <summary>De 0, dia claro, a 1, noite fechada.</summary>
