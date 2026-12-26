@@ -168,6 +168,7 @@ public sealed partial class Colony
         {
             _tools.Remove(tool);
             Report(new GameEvent(EventKind.ToolBroke, Time.TotalMinutes, person.Id, Tool: tool.Kind));
+            Resent(person, new Grievance(GrievanceKind.BrokenTool, Time.TotalMinutes, person.Id, tool.Kind));
         }
     }
 }

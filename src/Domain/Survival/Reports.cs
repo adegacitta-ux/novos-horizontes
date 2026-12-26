@@ -307,7 +307,8 @@ public sealed record GameEvent(
     int? NodeId = null,
     HomeStage? Stage = null,
     int? BuildingId = null,
-    DiscoveryKind? Discovery = null);
+    DiscoveryKind? Discovery = null,
+    Grievance? Grievance = null);
 
 public enum AlertKind
 {

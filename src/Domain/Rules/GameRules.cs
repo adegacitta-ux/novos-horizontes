@@ -860,6 +860,17 @@ public sealed record MoodRule
 
     /// <summary>O mesmo para um rival; com 0, ela só entra no trabalho dele quando falta para o dia.</summary>
     public required int RivalWorkPercent { get; init; }
+
+    /// <summary>Quanto a afinidade cai quando um fato vira mágoa.</summary>
+    public required int GrievanceCost { get; init; }
+
+    public required int GrievancesFromDay { get; init; }
+
+    /// <summary>Dias até o mesmo tipo de fato magoar mais alguém na vila.</summary>
+    public required int GrievanceRepeatDays { get; init; }
+
+    /// <summary>A causa do humor só troca quando pesa menos do que isto em relação à mais forte.</summary>
+    public required int CauseHoldsPercent { get; init; }
 }
 
 /// <summary>Barcos de passagem, visitantes e moradores que vão embora.</summary>

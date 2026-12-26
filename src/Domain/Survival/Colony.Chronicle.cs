@@ -168,7 +168,7 @@ public sealed partial class Colony
     private void Write(ChronicleKind kind, long minute, GameEvent? source = null) => _chronicle.Add(new ChronicleEntry(
         _chronicle.Count + 1, kind, minute, source?.PersonId, source?.OtherId,
         source?.PersonId is { } id ? FindPerson(id)?.Position : Camp,
-        source?.Building, source?.Animal, source?.Need, source?.Choice, source?.Promise, source?.Milestone, source?.Succession, source?.Goal, source?.BusinessId, source?.Stage, source?.BuildingId));
+        source?.Building, source?.Animal, source?.Need, source?.Choice, source?.Promise, source?.Milestone, source?.Succession, source?.Goal, source?.BusinessId, source?.Stage, source?.BuildingId, source?.Grievance));
 
     private void UpdateMilestones()
     {

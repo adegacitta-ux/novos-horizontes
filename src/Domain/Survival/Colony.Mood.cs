@@ -179,6 +179,11 @@ public sealed partial class Colony
             UpdateAffinity();
         }
 
+        if (Time.Minute == 0)
+        {
+            UpdateGrievances();
+        }
+
         if (!IsMoodKnown)
         {
             return;
@@ -195,6 +200,10 @@ public sealed partial class Colony
             var target = Math.Clamp(Rules.Mood.BaseStress + MoodFactorsOf(person).Sum(f => f.Amount), 0, GameRules.Full);
             var change = Rules.Mood.ChangePerMinute;
             person.Stress += Math.Clamp(target - person.Stress, -change, change);
+            if (Time.Minute == 0 || person.Feeling is null)
+            {
+                UpdateFeeling(person);
+            }
         }
     }
 
@@ -301,11 +310,12 @@ public sealed partial class Colony
                 continue;
             }
 
-            _bonds[i] = bond with { Kind = kind };
+            // Quem volta a se falar perdoou: a mágoa sai com a rivalidade.
+            _bonds[i] = bond with { Kind = kind, Grievance = kind == BondKind.Rivals ? bond.Grievance : null };
             if (kind != BondKind.None)
             {
                 Report(new GameEvent(
-                    EventKind.BondFormed, Time.TotalMinutes, bond.FirstId, Bond: kind, OtherId: bond.SecondId));
+                    EventKind.BondFormed, Time.TotalMinutes, bond.FirstId, Bond: kind, OtherId: bond.SecondId, Grievance: _bonds[i].Grievance));
                 return;
             }
         }
@@ -323,7 +333,8 @@ public sealed partial class Colony
         return bond.Kind switch
         {
             BondKind.None when bond.Affinity >= from => BondKind.Friends,
-            BondKind.None when bond.Affinity <= -from => BondKind.Rivals,
+            // Sem um fato entre os dois, quem não combina só se evita.
+            BondKind.None when bond.Affinity <= -from && bond.Grievance is not null => BondKind.Rivals,
             BondKind.Friends when bond.Affinity >= Rules.Mood.CoupleFrom && CanPair(one) && CanPair(other)
                 && !IsTooFarInAge(one, other) && !Lineage.AreKin(one.Id, other.Id) => BondKind.Couple,
             BondKind.Friends when bond.Affinity < from / 2 => BondKind.None,

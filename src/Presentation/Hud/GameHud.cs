@@ -558,7 +558,7 @@ public partial class GameHud : Control
         RefreshPeopleColumn(colony);
 
         // O painel cresce com o grupo até o limite da tela ou, se os dois se cruzam, até a barra de construção; depois disso, rola.
-        var wanted = _people.GetCombinedMinimumSize();
+        var wanted = PeopleList.GetCombinedMinimumSize();
         var top = _peopleScroll.GlobalPosition / _scale;
         var isOverBar = _buildFrame.GlobalPosition.X / _scale < top.X + wanted.X + 24;
         var available = (isOverBar ? _buildFrame.GlobalPosition.Y / _scale : Size.Y) - top.Y - (isOverBar ? 16 : 24);
@@ -795,6 +795,9 @@ public partial class GameHud : Control
         if (_personFrame.Visible)
         {
             _personPanel.Refresh(colony, person!);
+
+            // Entre a barra de cima e a de baixo, com as margens do papel.
+            _personPanel.Fit(new Vector2(Size.X - 44, (_buildFrame.GlobalPosition.Y / _scale) - 64));
         }
 
         _circleFrame.Visible = _isThingShown && isCircle;
@@ -1003,9 +1006,14 @@ public partial class GameHud : Control
 
     private void AddSidePanels()
     {
-        _peopleScroll.AddChild(_people);
+        var lists = new VBoxContainer();
+        lists.AddThemeConstantOverride("separation", 0);
+        lists.AddChild(_people);
+        lists.AddChild(_houses);
+        _peopleScroll.AddChild(lists);
         var list = new VBoxContainer();
         list.AddChild(_peopleHeader);
+        AddPeopleTabs(list);
         list.AddChild(_peopleScroll);
         _peopleHeader.Pressed += () => ChooseColumns(!_isPeopleOpen, _isReportsOpen);
         _reportsHeader.Pressed += () => ChooseColumns(_isPeopleOpen, !_isReportsOpen);

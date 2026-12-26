@@ -190,6 +190,9 @@ public sealed class Person
     /// <summary>Tempo no limite do estresse; diminui quando a pessoa melhora.</summary>
     public int UnhappyMinutes { get; internal set; }
 
+    /// <summary>O que mais pesa no humor e desde quando; nulo antes de o humor entrar na partida.</summary>
+    public Feeling? Feeling { get; internal set; }
+
     /// <summary>Minuto em que foi embora; nulo para quem está aqui.</summary>
     public long? DepartedAt { get; internal set; }
 

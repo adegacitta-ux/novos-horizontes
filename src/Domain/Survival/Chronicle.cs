@@ -98,7 +98,8 @@ public sealed record ChronicleEntry(
     Goal? Goal = null,
     int? BusinessId = null,
     HomeStage? Stage = null,
-    int? BuildingId = null)
+    int? BuildingId = null,
+    Grievance? Grievance = null)
 {
     public bool Involves(int personId) => PersonId == personId || OtherId == personId;
 }

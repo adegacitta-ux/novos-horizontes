@@ -29,7 +29,11 @@ public partial class PersonPanel : VBoxContainer
     private readonly VBoxContainer _causes = new();
     private readonly VBoxContainer _causesColumn;
     private readonly VBoxContainer _pastColumn;
+    private const int ColumnGap = 22;
+    private const int ScrollBarWidth = 10;
     private readonly VBoxContainer _middle = new();
+    private readonly HFlowContainer _columns = new();
+    private readonly ScrollContainer _scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
     private readonly Label _past = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(250, 0) };
     private readonly VBoxContainer _bonds = new();
     private readonly Label _skills = new();
@@ -69,11 +73,14 @@ public partial class PersonPanel : VBoxContainer
         names.AddChild(Small(_trust));
         names.AddChild(Small(_view));
         header.AddChild(names);
+        var buttons = new HFlowContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 2, Alignment = FlowContainer.AlignmentMode.End };
         foreach (var button in new[] { _stay, _help, _marry, _nameHeir, _followPartner, _follow, _find })
         {
             button.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-            header.AddChild(button);
+            buttons.AddChild(button);
         }
+
+        header.AddChild(buttons);
 
         _stay.Name = "Stay";
         _stay.TooltipText = "Fica parado neste lugar até a sua próxima ordem. À noite, dorme na barraca";
@@ -97,8 +104,10 @@ public partial class PersonPanel : VBoxContainer
         header.AddChild(close);
         AddChild(header);
         AddChild(new HSeparator());
-        var columns = new HBoxContainer();
-        columns.AddThemeConstantOverride("separation", 22);
+        var columns = _columns;
+        columns.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        columns.AddThemeConstantOverride("h_separation", ColumnGap);
+        columns.AddThemeConstantOverride("v_separation", 10);
         _pastColumn = Column("De onde veio", Small(_past), 250);
         columns.AddChild(_pastColumn);
         _causesColumn = Column("O que pesa no humor", _causes, 250);
@@ -110,7 +119,18 @@ public partial class PersonPanel : VBoxContainer
         middle.AddChild(Column("Aptidões", Small(_skills), 0));
         columns.AddChild(middle);
         columns.AddChild(Column("O que não esquece", _memories, 270));
-        AddChild(columns);
+        _scroll.AddChild(columns);
+        AddChild(_scroll);
+    }
+
+    /// <summary>Com o texto grande, as colunas que não cabem lado a lado descem, e o que ainda sobra rola.</summary>
+    public void Fit(Vector2 room)
+    {
+        var shown = _columns.GetChildren().OfType<Control>().Where(c => c.Visible).ToList();
+        var wanted = shown.Sum(c => c.GetCombinedMinimumSize().X) + (ColumnGap * (shown.Count - 1)) + ScrollBarWidth;
+        var rest = GetCombinedMinimumSize().Y - _scroll.CustomMinimumSize.Y;
+        var height = _columns.GetCombinedMinimumSize().Y;
+        _scroll.CustomMinimumSize = new Vector2(Mathf.Min(wanted, room.X), Mathf.Min(height, Mathf.Max(80, room.Y - rest)));
     }
 
     public event Action? Closed;
@@ -177,13 +197,14 @@ public partial class PersonPanel : VBoxContainer
                 ? [.. colony.MoodFactorsOf(person).Where(f => Math.Abs(f.Amount) >= 100).Select(f => (Texts.Describe(f, colony), f.Amount))]
                 : [];
         var bonds = colony.BondsOf(person);
+        var grudges = Texts.Grudges(colony, person).ToList();
         var family = Texts.Family(colony, person);
         _family.GetParent<Control>().Visible = family.Count > 0;
         var memories = person.IsVisitor ? [] : colony.MemoriesOf(person);
         _memories.GetParent<Control>().Visible = !person.IsVisitor && isKnown;
 
         // Só refaz as listas quando algo que se vê mudou.
-        var shown = $"{person.Id}:{string.Join(",", family)}:{string.Join(",", factors.Select(f => $"{f.Text}{f.Harm / 100}"))}:{string.Join(",", bonds.Select(b => $"{b.FirstId}{b.SecondId}{b.Kind}"))}:{string.Join(",", memories.Select(m => m.Entry.Id))}";
+        var shown = $"{person.Id}:{string.Join(",", family)}:{string.Join(",", factors.Select(f => $"{f.Text}{f.Harm / 100}"))}:{string.Join(",", bonds.Select(b => $"{b.FirstId}{b.SecondId}{b.Kind}"))}:{string.Join(",", grudges)}:{string.Join(",", memories.Select(m => m.Entry.Id))}";
         if (shown == _shown)
         {
             return;
@@ -212,12 +233,24 @@ public partial class PersonPanel : VBoxContainer
         foreach (var bond in bonds)
         {
             var other = colony.FindPerson(bond.Other(person.Id))!;
-            var line = Small(new Label { Text = Texts.Describe(bond.Kind, other.Name) });
+            var line = Small(new Label
+            {
+                Text = Texts.Describe(bond.Kind, other.Name) + (bond.Grievance is null ? "" : $".{Texts.GrievanceNote(bond.Grievance, colony)}"),
+                AutowrapMode = bond.Grievance is null ? TextServer.AutowrapMode.Off : TextServer.AutowrapMode.WordSmart,
+                CustomMinimumSize = new Vector2(bond.Grievance is null ? 0 : 200, 0),
+            });
             line.AddThemeColorOverride("font_color", bond.Kind == BondKind.Rivals ? Signals.BadText : Signals.GoodText);
             _bonds.AddChild(line);
         }
 
-        if (bonds.Count == 0)
+        foreach (var grudge in grudges)
+        {
+            var line = Small(new Label { Text = grudge, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(200, 0) });
+            line.AddThemeColorOverride("font_color", Signals.BadText);
+            _bonds.AddChild(line);
+        }
+
+        if (bonds.Count + grudges.Count == 0)
         {
             _bonds.AddChild(Small(new Label { Text = "Ainda ninguém próximo.\nA convivência aproxima ou\nafasta as pessoas." }));
         }
