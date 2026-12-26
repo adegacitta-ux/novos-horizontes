@@ -1,0 +1,58 @@
+# Agentes neste repositório — autoria, validação e fronteiras
+
+Várias IAs trabalham neste repositório sob a mesma conta GitHub. Sem declaração de autoria, não dá para saber quem fez o quê. Este arquivo é a convenção mínima de rastreabilidade para qualquer agente (Muse, ChatGPT, Claude ou outro). As regras de engenharia do projeto continuam em `CLAUDE.md` e em `docs/AI_CONTEXT.md`; este arquivo não as duplica.
+
+## Quatro conceitos que não se confundem
+
+- **Autoria identificada** — o trailer declara qual agente fez a alteração.
+- **Autenticidade** — assinatura verificável de quem fez. O trailer, sozinho, **não** é assinatura criptográfica: é uma declaração de autoria. Enquanto o ambiente não produzir assinatura verificável, ninguém deve declarar que um commit "nasceu assinado"; registre a limitação em vez de simular conformidade. Assinaturas, quando existirem, devem ser verificadas, não apenas declaradas.
+- **Validação técnica** — build e testes efetivamente executados, com resultado e o SHA exato testado.
+- **Revisão** — leitura do diff e aprovação humana.
+
+Assinatura não é validação: um commit com autoria declarada pode conter código quebrado, e um commit sem declaração pode ter sido testado. Commit sem trailer significa **autoria/autenticidade não comprovada** — não significa, por si só, código não validado. E silêncio nunca é aprovação: ausência de trailer de validação significa validação **desconhecida**.
+
+## Trailer de commit (obrigatório, em inglês)
+
+Todo commit feito por um agente leva, no corpo da mensagem, trailers padronizados:
+
+```text
+Agent: Muse
+Agent-Role: documentation
+Validation: not run
+Validation-Reason: documentation only
+```
+
+- `Agent` — nome do agente (Muse, ChatGPT, Claude, ...).
+- `Agent-Role` — papel nesta alteração: `implementation`, `review` ou `documentation`.
+- `Validation` — o que foi executado e o resultado, sempre identificando o SHA exato testado. Exemplos:
+  - `Validation: dotnet build — passed (SHA <sha>)`
+  - `Tests: dotnet test --no-build — passed, 421/421 (SHA <sha>)`
+  - `Validation: not run`, acompanhado de `Validation-Reason` explicando por quê (ex.: `documentation only`, `no .NET SDK in environment`).
+
+Resultado de validação sem SHA não prova nada sobre o código que entrou: o que foi testado precisa ser identificável.
+
+## Corpo de Pull Request
+
+Todo PR aberto por um agente traz uma tabela curta de rastreabilidade e a Definition of Done:
+
+| Campo | Valor |
+| --- | --- |
+| Agente | quem fez |
+| Tipo | implementação / revisão / documentação |
+| Escopo | arquivos e frente alterados |
+| Validação | build/testes executados, resultado e SHA testado, ou não executados e por quê |
+| Estado | aprovado / pendente / falhou |
+
+Definition of Done: base do PR, produção tocada (sim/não), save/schema afetado (sim/não) e o que permanece em aberto — incluindo o que ficou fora do escopo de propósito, para não parecer esquecimento.
+
+## Limites de autoridade
+
+- **Nenhum agente faz merge sem autorização explícita de Ronan.** PR verde, build limpo ou teste passando não autorizam merge por si sós.
+- **Agentes não alteram trabalho de outra frente sem coordenação.** Branch, PR e diagnóstico de outra frente são território alheio até haver combinação explícita.
+- **Diagnóstico fora de feature.** Trace, coletores e harness de auditoria ficam em branch de diagnóstico, nunca misturados ao histórico de uma branch de feature ou ao PR dela.
+- **Diagnósticos e traces não entram em saves nem em dados de campanha.** Log normal é recibo de sessão e integridade; trace é prova causal descartável, restrita à auditoria, e nunca vira telemetria de produção.
+- **Documentação separada de mudança funcional.** PR de documentação não carrega alteração de comportamento, e vice-versa.
+- **Branch por frente.** Nada de commit direto em `main`.
+- **Registrar decisões, não telemetria.** Decisões, entregas, PRs, merges e pendências ficam documentados; eventos transitórios de simulação não.
+- **Declarar falha sem declarar sucesso.** Se build, teste, push ou publicação falhou ou não foi executado, diga isso com a evidência — nunca apresente como feito o que só foi tentado.
+- **Verificar antes de opinar ou agir.** Outras IAs trabalham em paralelo e o estado muda entre sessões: confira branch, head e PRs atuais antes de afirmar qualquer coisa sobre o repositório.
