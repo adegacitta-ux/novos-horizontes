@@ -11,6 +11,15 @@ Várias IAs trabalham neste repositório sob a mesma conta GitHub. Sem declaraç
 
 Assinatura não é validação: um commit com autoria declarada pode conter código quebrado, e um commit sem declaração pode ter sido testado. Commit sem trailer significa **autoria/autenticidade não comprovada** — não significa, por si só, código não validado. E silêncio nunca é aprovação: ausência de trailer de validação significa validação **desconhecida**.
 
+| Dimensão | O que comprova | O que não comprova |
+| --- | --- | --- |
+| Autoria declarada | qual agente diz ter feito | autenticidade, qualidade, validação |
+| Assinatura verificável | que a declaração veio de quem assina | que o código funciona |
+| Validação no SHA registrado | que aquele código exato passou no build/testes citados | que outro SHA, ou o código revisado depois, também passa |
+| Revisão | que um humano leu o diff e aprovou | que build/testes foram executados |
+
+Cada dimensão comprova uma coisa diferente; nenhuma substitui outra.
+
 ## Trailer de commit (obrigatório, em inglês)
 
 Todo commit feito por um agente leva, no corpo da mensagem, trailers padronizados:
@@ -30,6 +39,8 @@ Validation-Reason: documentation only
   - `Validation: not run`, acompanhado de `Validation-Reason` explicando por quê (ex.: `documentation only`, `no .NET SDK in environment`).
 
 Resultado de validação sem SHA não prova nada sobre o código que entrou: o que foi testado precisa ser identificável.
+
+O trailer de validação **não substitui a evidência** que sustenta a declaração. Quem auditar precisa conseguir localizar a prova: o trailer ou o corpo do PR deve apontar onde ela está — saída de build/testes registrada, execução de CI, relatório ou nota técnica. Declaração sem evidência localizável vale como declaração, não como prova.
 
 ## Corpo de Pull Request
 
@@ -56,3 +67,7 @@ Definition of Done: base do PR, produção tocada (sim/não), save/schema afetad
 - **Registrar decisões, não telemetria.** Decisões, entregas, PRs, merges e pendências ficam documentados; eventos transitórios de simulação não.
 - **Declarar falha sem declarar sucesso.** Se build, teste, push ou publicação falhou ou não foi executado, diga isso com a evidência — nunca apresente como feito o que só foi tentado.
 - **Verificar antes de opinar ou agir.** Outras IAs trabalham em paralelo e o estado muda entre sessões: confira branch, head e PRs atuais antes de afirmar qualquer coisa sobre o repositório.
+
+## Vigência
+
+Esta convenção só está ativa depois que este arquivo estiver mesclado na `main`. PR em rascunho, branch de documentação ou cópia local não são convenção vigente — são proposta aguardando aprovação de Ronan.
