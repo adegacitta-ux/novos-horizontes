@@ -6,6 +6,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-26 | WASD e as setas passam a mover a câmera, e o fundador anda só por clique. O botão direito arrasta a câmera, e o do meio a gira no 3D. Vale em todas as fases. Ainda não está no jogo: hoje WASD anda com o fundador | Escolha do Ronan, a partir da issue 142; é o costume dos jogos de cidade |
 | 2026-12-26 | O caminho até a cidade segue oito etapas: clima de cada casa, primeira lavoura, vila de 40 a 80, abrir lugar na ilha, primeira travessia, segunda vila, cidade de 200 a 500 e continente. A lavoura vem logo depois da mata que cresce. Ainda não está no jogo | Plano do Claude aprovado pelo Ronan. Na 0.28, vilas simuladas de 32 pessoas acabaram de fome. Ver `docs/GROWTH_AND_EXPANSION.md` |
 | 2026-12-26 | Cada ilha é um mapa próprio, com viagem entre elas; a segunda vila é governada por alguém da vila, e o jogador visita e orienta. Detalha a expansão em três fases, de 2026-12-24. Ainda não está no jogo | Aprovado pelo Ronan |
 | 2026-12-26 | A primeira versão pública termina quando uma família parte de barco. É o fim da versão, e não do arco das gerações | Aprovado pelo Ronan |
