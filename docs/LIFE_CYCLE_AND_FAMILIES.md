@@ -39,6 +39,15 @@ Direção futura:
 - Ter filhos pede cuidado, tempo, abrigo e comida, com custo real para a família e a comunidade.
 - Cada filho tem identidade própria. Hoje ele já nasce com a média das aptidões dos pais, um desvio e um talento só dele.
 
+**A casa do casal (direção do Ronan, 2026-12-26, ainda não está no jogo).** Quando duas pessoas se casam, as duas barracas dão lugar a uma casa.
+
+- Hoje cada um do casal continua com a própria barraca, e os filhos moram na dos pais. O cuidado melhora a barraca em até três níveis, mas ela não vira casa.
+- O casal escolhe o lugar de uma das duas barracas. A casa é uma obra à parte, com madeira, trabalho e etapas visíveis; as barracas não se fundem.
+- Enquanto a obra dura, o casal dorme nas barracas. Elas são desmontadas quando a casa fica pronta, e ninguém fica sem teto.
+- A Crônica registra a casa e quem a ergueu.
+- Barracas de quem não se casou seguem o outro caminho, por cuidado e material (`docs/ROADMAP.md`, fila do playtest, entrega 3).
+- A leitura do lugar, da obra e do desmonte é do Claude. Em aberto: custo, tempo, quanta gente cabe, o destino do material e do conforto das barracas, e a casa de quem fica viúvo.
+
 ## 4. Gerações
 
 **Como uma criança chega à família (decidido em 2026-12-26, ainda não está no jogo).** Hoje o filho aparece de um dia para o outro, e só um aviso conta que nasceu.

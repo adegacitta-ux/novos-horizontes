@@ -52,11 +52,11 @@ Aprovada pelo Ronan em 2026-12-26, a partir das issues que ele abriu ao jogar. E
    - **2a:** o que está acima, com os capítulos da primeira hora como metas, menos janelas que param o tempo e o registro do que hoje se perde.
    - **2b:** naufrágio, casco na praia e a promessa para quem vem depois.
    - **2c:** o primeiro inverno como encontro, conforme `docs/LEGACY_AND_MEMORY.md`, seção 2. Só depois de repetir a medição com a 0.28.
-3. **Casa e ferramentas** (118, 120, 127): troncos para sentar, suporte com as ferramentas livres, barraca que vira cabana e casa por cuidado, material e trabalho, conserto de ferramentas na bancada e roda de conversa a partir do dia 8.
+3. **Casa e ferramentas** (118, 120, 127): troncos para sentar, suporte com as ferramentas livres, barraca que vira cabana e casa por cuidado, material e trabalho, conserto de ferramentas na bancada e roda de conversa a partir do dia 8. Entra aqui a casa do casal: quem se casa troca as duas barracas por uma casa (`docs/LIFE_CYCLE_AND_FAMILIES.md`, seção 3).
 4. **A mata que cresce** (110): depois do PR 105, toco, muda, jovem e adulta, com simulação de partidas longas antes de entrar. A mata poupada ou perdida ganha nome, e uma mata pode ser mais rica que a outra.
    - **4b:** os moradores passam a conhecer as matas e os pontos de pesca, ensinam uns aos outros e registram na Crônica (`docs/TERRITORY_KNOWLEDGE.md`).
 5. **Caça e lobos** (119, 109): caça em etapas visíveis, sem mudar as chances; a lança ajuda contra lobos, mas deixa de ser garantia. A trilha dos lobos vira um lugar a conhecer.
-6. **Família e chegadas** (126, 124): casamento visível junto da fogueira e morador que recebe quem chega, junto com a gravidez e a adoção. Entram também o nome da criança do inverno duro, a primeira criança chamada Ronan, a rua com o nome do fundador e os pais que levam os filhos aos lugares que conhecem.
+6. **Família e chegadas** (126, 124): casamento visível junto da fogueira, que passa a ser o começo da obra da casa, e morador que recebe quem chega, junto com a gravidez e a adoção. Entram também o nome da criança do inverno duro, a primeira criança chamada Ronan, a rua com o nome do fundador e os pais que levam os filhos aos lugares que conhecem.
 
 Depois das seis entregas: a Crônica de uma partida como lenda em outra (`docs/LEGACY_AND_MEMORY.md`, seção 4).
 
