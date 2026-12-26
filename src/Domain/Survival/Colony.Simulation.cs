@@ -24,6 +24,7 @@ public sealed partial class Colony
         }
 
         Time = Time.Next();
+        DecisionTrace.CurrentMinute = Time.TotalMinutes;
         UpdateFamilies();
         ReportChallenges();
         UpdateMission();

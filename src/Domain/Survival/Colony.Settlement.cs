@@ -201,10 +201,19 @@ public sealed partial class Colony
             return;
         }
 
+        // Diagnóstico passivo: observa a decisão já tomada, sem reexecutar ChooseWork/BestWork.
+        using var traceScope = DecisionTrace.BeginScope();
+        var beforeAssignment = person.Assignment;
+        var lostGatherProgress = person.GatherProgress;
+        var lostStoringMinutes = person.StoringMinutes;
         var (choice, assignment) = ChooseWork(person);
+        DecisionTrace.Emit(DecisionTraceKind.Eligibility, person.Id,
+            choice is { } chosen ? (int)chosen.Goal : -1, (int)assignment, 0, 0);
         person.Choice = choice;
         if (assignment != person.Assignment)
         {
+            DecisionTrace.Emit(DecisionTraceKind.Overwrite, person.Id,
+                (int)beforeAssignment, (int)assignment, lostGatherProgress, lostStoringMinutes);
             person.Assignment = assignment;
             person.SetOrder(null);
         }

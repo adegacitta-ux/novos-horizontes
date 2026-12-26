@@ -204,6 +204,10 @@ public sealed class Person
 
     internal void SetOrder(Order? order)
     {
+        // Diagnóstico passivo: registra o progresso que a troca de ordem zera, sem alterar a troca.
+        DecisionTrace.Emit(DecisionTraceKind.Consumption, Id,
+            Order is { } before ? (int)before.Kind : -1, order is { } next ? (int)next.Kind : -1,
+            GatherProgress, StoringMinutes);
         Order = order;
         GatherProgress = 0;
         StoringMinutes = 0;
