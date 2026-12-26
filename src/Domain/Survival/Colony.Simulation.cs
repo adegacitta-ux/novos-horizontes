@@ -47,6 +47,7 @@ public sealed partial class Colony
         UpdateNewspaper();
         UpdateProposals();
         UpdateVow();
+        UpdateColdNight();
         UpdateLedger();
         UpdatePromises();
         UpdateMilestones();
@@ -161,7 +162,7 @@ public sealed partial class Colony
             var need = person.GetNeed(kind);
             var value = Math.Clamp(need.Value + change, 0, GameRules.Full);
             var eatsBelow = kind == NeedKind.Food && IsAtSupper(person) ? Math.Max(rule.ConsumeBelow, GameRules.Full - rule.RestoredPerUnit) : rule.ConsumeBelow;
-            if (value < eatsBelow && kind != NeedKind.Shelter && TryConsume(person, ResourceFor(kind)))
+            if (value < eatsBelow && kind != NeedKind.Shelter && !(kind == NeedKind.Food && WaitsToEat(person)) && TryConsume(person, ResourceFor(kind)))
             {
                 value = Math.Min(value + rule.RestoredPerUnit, GameRules.Full);
                 if (rule.ConsumeMinutes > 0 && !IsSheltered(person))
@@ -194,6 +195,8 @@ public sealed partial class Colony
         {
             { StepTarget: not null } => -rule.WalkingLoss,
             { IsTakingBreak: true } => WithRations(rule.RestRecovery),
+            // Quem gela na noite mais fria treme em vez de dormir, e amanhece cansado.
+            _ when IsSheltered(person) && IsColdestNight && person.GetNeed(NeedKind.Shelter).Value == 0 => -rule.IdleRecovery,
             _ when IsSheltered(person) => WithRations(rule.SleepRecovery),
             { Order: null } when IsNight && Mission is MissionStage.Landing or MissionStage.Camping =>
                 IsFireLit ? Rules.FirstMission.OutdoorsWithFire : Rules.FirstMission.OutdoorsWithoutFire,

@@ -23,7 +23,7 @@ public sealed class OtherVersionException(string? gameVersion, Exception cause)
 /// </summary>
 public sealed class SaveFile(string path)
 {
-    public const int CurrentVersion = 5;
+    public const int CurrentVersion = 6;
 
     /// <summary>As versões 4 (rastros dos lobos) e 5 (casco e promessa) só acrescentaram; o que a 3 gravou continua valendo.</summary>
     private const int OldestVersionReadAsIs = 3;

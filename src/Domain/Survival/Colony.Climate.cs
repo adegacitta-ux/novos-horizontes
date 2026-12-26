@@ -50,7 +50,7 @@ public sealed partial class Colony
     {
         minute = Math.Max(0, minute);
         var rule = Rules.Climate;
-        return (int)Math.Round(SeasonTemperature(minute) + (rule.DailySwing * Warmth(minute)) + DayOffset(minute)
+        return (int)Math.Round(SeasonTemperature(minute) + (rule.DailySwing * Warmth(minute)) + DayOffset(minute) - ColdSnap(minute)
             - ((double)rule.RainCooling * RecentRain(minute) / rule.RainCoolingMinutes));
     }
 
@@ -89,7 +89,22 @@ public sealed partial class Colony
         var (a, b) = (OffsetOf(day), OffsetOf(day + 1));
         return a + ((b - a) * Smooth(position - day));
 
-        int OffsetOf(int number) => Roll(number, 4, (2 * Rules.Climate.DayVariation) + 1) - Rules.Climate.DayVariation;
+        // A manhã depois da noite mais fria nunca é das quentes.
+        int OffsetOf(int number) => IsColdNightDay(number - 1) ? -Rules.Climate.DayVariation : Roll(number, 4, (2 * Rules.Climate.DayVariation) + 1) - Rules.Climate.DayVariation;
+    }
+
+    /// <summary>O que a noite mais fria do inverno esfria a mais: cresce desde a tarde e passa na manhã seguinte.</summary>
+    private double ColdSnap(long minute)
+    {
+        const int Reach = 18 * MinutesPerHour;
+        var today = new GameTime(minute).Day;
+        return Math.Max(Of(today), Of(today - 1));
+
+        double Of(int day)
+        {
+            var middle = ((long)day * GameTime.MinutesPerDay) + (Rules.Climate.ColdestHour * MinutesPerHour);
+            return IsColdNightDay(day) ? Rules.ColdNight.ExtraCold * Smooth(Math.Max(0, 1 - ((double)Math.Abs(minute - middle) / Reach))) : 0;
+        }
     }
 
     /// <summary>Minutos molhados entre os últimos que ainda esfriam o ar.</summary>

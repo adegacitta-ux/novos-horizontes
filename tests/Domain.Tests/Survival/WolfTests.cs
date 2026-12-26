@@ -41,17 +41,14 @@ public class WolfTests
         {
             GoTo(colony, day, 10);
             var isFresh = colony.WolfTracks == TrackAge.Fresh;
-            var before = Visits(colony);
             GoTo(colony, day, 21);
-            Assert.Equal(isFresh, Visits(colony) > before);
+            Assert.Equal(isFresh, colony.Events.Any(e => e.Kind == EventKind.WolvesCame && new GameTime(e.Minute).Day == day));
             _ = isFresh ? visits++ : quiet++;
             GoTo(colony, day + 1, 10);
             Assert.True(!isFresh || colony.WolfTracks is not null);
         }
 
         Assert.True(visits > 3 && quiet > 3);
-
-        static int Visits(Colony colony) => colony.Events.Count(e => e.Kind == EventKind.WolvesCame);
     }
 
     [Fact]

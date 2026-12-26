@@ -176,6 +176,9 @@
   "proposals": { "hour": 9, "daysAfterNo": 4, "fullPercent": 90, "trust": 4, "reach": 9 },
   // A promessa para quem vem depois, na fogueira, com a vila já assentada; e quantas mãos trabalham de cada vez no casco.
   "vow": { "hour": 19, "daysSettled": 4, "daysAfterNo": 4, "trust": 3, "trustOfTouched": 8, "brokenTrust": 5, "brokenTrustOfTouched": 12, "wreckHands": 2 },
+  // A noite mais fria de cada inverno. Sem roupa de pele, o frio na barraca vale coldPercent; o fogo alto custa highFireWood
+  // de lenha a mais e deixa passar só highFireColdPercent dele. A comida precisa durar até mealHour do dia seguinte.
+  "coldNight": { "dayOfWinter": 2, "warningHour": 16, "hour": 21, "coldPercent": 180, "extraCold": 30, "highFireWood": 14, "highFireColdPercent": 45, "mealHour": 12, "frailBelow": 5000, "gratitude": 1500 },
   // Quem lidera, parado de dia e sem ordem, espera isto e passa a ajudar: 120 minutos são 20 segundos na velocidade normal.
   "founder": { "helpAfterMinutes": 120 },
   // Cardumes: com metade dos peixes, a volta é a mais rápida; com quase nenhum, é a mais lenta, mas nunca para.

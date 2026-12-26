@@ -58,6 +58,9 @@ public partial class OrbitCamera : Camera3D
     /// <summary>Desliza até um lugar e fica nele até o jogador pedir para voltar ao fundador.</summary>
     public void ShowPlace(Vector3 target) => (_isDetached, _place) = (true, WithinLimits(target));
 
+    /// <summary>Chega perto do que olha, ou volta à distância que havia.</summary>
+    public void ZoomTo(float distance) => (_wanted, _anchor) = (Mathf.Clamp(distance, NearLimit, FarLimit), Focus);
+
     public void Recenter() => _isDetached = false;
 
     public void Follow(Vector3 target, double delta)
