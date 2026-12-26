@@ -89,6 +89,10 @@ Uma mudança de versão do jogo não deve, por si só, invalidar ou migrar um sa
 
 Replay, determinismo, seeds, mods e compatibilidade de rede (caso esses recursos venham a existir) também exigem contratos próprios. Não presumir que o número da versão pública seja suficiente para garantir compatibilidade.
 
+## Auditoria de persistência
+
+A fotografia documental do sistema atual de saves, incluindo migrações, cobertura encontrada e lacunas de rastreabilidade, está em [SAVE_AUDIT.md](SAVE_AUDIT.md). O relatório não substitui testes de migração nem define sozinho uma nova política de compatibilidade.
+
 ## Fonte de verdade
 
 - Versão de entrega configurada: `project.godot`.
