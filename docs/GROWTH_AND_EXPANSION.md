@@ -1,0 +1,53 @@
+# Da vila à cidade e às outras ilhas
+
+Plano aprovado pelo Ronan em 2026-12-26. **Nada deste documento está implementado.** Cada versão de código espera a aprovação dele. Versão completa, com desenhos e tabelas: https://claude.ai/artifact/Ntwz9AJXzRVhzik423miPA
+
+## 1. Princípios
+
+- A informação não some, ela amadurece: a pessoa tem humor, a casa tem clima, o bairro tem caráter e a cidade tem espírito.
+- A causa sobe junto com o tom. Toda camada diz o que pesa e desde quando, e permite descer até a pessoa e o fato de origem.
+- O tom geral não esconde quem sofre: fome, frio, luto e risco de partir aparecem pelo nome da casa.
+- Uma rivalidade herdada aponta para o fato na Crônica, mesmo quando ninguém vivo lembra. Hoje a rivalidade nasce de um sorteio, sem fato; isso precisa mudar antes.
+- Ao crescer, ninguém perde nome, idade, família, laços com nome, aptidões nem lembranças marcantes. Mover a câmera não muda o resultado da partida.
+- Expandir o mapa é uma conquista: nasce de uma falta, custa gente e material e pode dar errado com aviso antes. Não há botão de comprar terreno.
+
+## 2. O que foi medido na 0.28
+
+Partidas simuladas de dois anos, sem ajuda de fora, três para cada tamanho, com vilas que começam bem equipadas:
+
+| Pessoas | Resultado |
+| --- | --- |
+| 16 | Todos vivos nas três |
+| 24 | Todos vivos nas três, uma com a comida zerada no fim |
+| 32 | A vila acabou nas três, de fome e de partidas |
+| 40 | A vila acabou nas três, de fome e de partidas |
+
+- Cabem perto de 120 barracas na ilha, e hoje cada adulto precisa da sua.
+- Simular um minuto de jogo custa 1,2 ms com 16 pessoas, 6,2 ms com 50, de 157 a 208 ms com 150 e de 9 a 16 s com 500. O que pesa é o humor, que procura cada relação em uma lista. Com uma tabela por par, 50 pessoas caem para 3,4 ms, 150 para 14 a 23 ms e 500 para 352 ms. A partida salva saiu idêntica no único teste feito, com 50 pessoas e 0,6 dia. Depois disso, pesam os caminhos.
+- Os quadros por segundo não foram provados: o ambiente da medição não tem placa de vídeo.
+
+A ferramenta está no PR 140, que não é para mesclar.
+
+## 3. Etapas
+
+| Etapa | Menor versão | Encaixe | Precisa antes |
+| --- | --- | --- | --- |
+| 1. O clima de cada casa | Uma linha por casa, com clima, causa e desde quando; um clique leva à pessoa | Com a entrega 3 | Rivalidade que nasce de um fato gravado |
+| 2. A primeira lavoura | Uma cultura, um canteiro, uma colheita por ano | Logo depois da entrega 4 | Terreno com cultivo, guardado na partida |
+| 3. A vila de 40 a 80 | Até 40 pessoas, casas de família e coluna por casas; sai o limite fixo de 16 | Depois da entrega 6 | Correção das relações e caminhos mais leves |
+| 4. Abrir lugar na ilha | Limpar um trecho de mata, com o nome guardado; aterro e sobrado depois | Depois da etapa 3 | Terreno que muda e fica salvo |
+| 5. A primeira travessia | Uma família parte em um barco construído pela vila; as notícias voltam pela Crônica, sem segundo mapa | Depois da etapa 4 | Viagem simulada, sem sorteio sem causa |
+| 6. A segunda vila | Ilha pequena, até 15 pessoas, uma balsa e troca de comida por madeira | Depois da etapa 5 | Duas vilas na mesma partida; a distante, simulada por casa |
+| 7. A cidade de 200 a 500 | 200 pessoas em duas ilhas, dois bairros e uma lei | Marcos 4 e 5 | Simulação por casa e desenho leve de multidão |
+| 8. O continente | Uma cidade estrangeira, um porto e um acordo | Marco 7 | Cidades com interesses próprios |
+
+A correção das relações não deve mudar nada na partida e pode entrar em qualquer versão, com a comparação das partidas salvas como teste.
+
+## 4. Escolhas do Ronan
+
+1. A lavoura vem logo depois da mata que cresce.
+2. Cada ilha é um mapa próprio, com viagem entre elas.
+3. A segunda vila é governada por alguém da vila, com vontade própria. O jogador fica com quem lidera, visita e orienta, e não controla as duas ao mesmo tempo.
+4. A primeira versão pública termina com a travessia. É o fim da versão, e não do arco das gerações: a cena final do descendente que encontra a Crônica continua valendo.
+
+Os números de cada etapa saem de simulações, e não estão decididos.

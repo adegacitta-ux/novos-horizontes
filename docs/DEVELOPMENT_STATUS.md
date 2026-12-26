@@ -5,7 +5,7 @@ validado. Este arquivo responde "o que já terminou, com qual prova?" — não
 substitui o `CHANGELOG`, as decisões em [DECISIONS.md](DECISIONS.md) nem o
 histórico de commits.
 
-**Foto de 26 dez 2026.** `main` em `e344b34` — versão **0.30.1**
+**Foto de 26 dez 2026.** `main` em `8a56c61` — versão **0.30.1**
 ("Proteção das partidas", PR #138). Nenhuma frente abaixo marcada como em
 andamento ou pronta está integrada à `main` além disso.
 
