@@ -115,6 +115,8 @@ public sealed record GameRules
 
     public required FounderRule Founder { get; init; }
 
+    public required ShoalRule Shoals { get; init; }
+
     public required TorchRule Torches { get; init; }
 
     public required FirstMissionRule FirstMission { get; init; }
@@ -194,6 +196,7 @@ public sealed record GameRules
         Newspaper.Validate();
         Bank.Validate();
         Founder.Validate();
+        Shoals.Validate();
         Succession.Validate();
         RequireAll(Trust.DailyChange, nameof(Trust.DailyChange));
         Require(
@@ -436,6 +439,9 @@ public sealed record DilemmaRule
     public required int Hour { get; init; }
 
     public required int WinterFoodDay { get; init; }
+
+    /// <summary>Do segundo inverno em diante, a pergunta da comida volta quando há menos que esta parte do necessário.</summary>
+    public required int ShortWinterPercent { get; init; }
 
     public required int CastawaysDay { get; init; }
 
