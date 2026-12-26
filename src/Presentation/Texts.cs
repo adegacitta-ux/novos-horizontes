@@ -700,6 +700,7 @@ public static partial class Texts
         AlertKind.PersonDying => $"{NameOf(colony, alert.PersonId)} está no fim da vida: {DaysLeft(alert.Amount)}",
         AlertKind.NoHeirNamed => "Ninguém sabe quem vai continuar depois de você. Clique no rosto de alguém da família e anuncie",
         AlertKind.LeaderHoards => $"A sua casa guarda {alert.Amount}% das moedas, e os outros se ressentem. Divida algumas em Estoque, Moedas",
+        AlertKind.ShoalThin => $"Cardume {PlaceOfShoal(colony, alert.NodeId)} com pouco peixe, e ainda se pesca nele. " + ShoalAdvice(colony),
         AlertKind.PersonCold => $"{NameOf(colony, alert.PersonId)} passa frio: falta lenha ou roupa de pele",
         AlertKind.ToolWorn => $"Quase quebrando: {Name(alert.Tool!.Value).ToLowerInvariant()}. Faça outra em Ferramentas",
         AlertKind.StorageFull => $"Estoque cheio: {Name(alert.Resource!.Value).ToLowerInvariant()}" +
@@ -766,6 +767,8 @@ public static partial class Texts
             "Comida, água e calor recuperam a saúde.",
         EventKind.SpeciesScarce =>
             $"Restam só dois {Plural(gameEvent.Animal)}. Os moradores vão poupá-los para que se reproduzam.",
+        EventKind.ShoalThinned =>
+            $"O cardume {PlaceOfShoal(colony, gameEvent.NodeId)} está ralo: saiu mais peixe do que nasceu. Os moradores vão deixá-lo em paz até se recuperar.",
         EventKind.SpeciesDoomed when colony.CountOf(gameEvent.Animal!.Value) == 0 =>
             $"Acabaram os {Plural(gameEvent.Animal)} da ilha.",
         EventKind.SpeciesDoomed => $"Resta um só {Name(gameEvent.Animal!.Value).ToLowerInvariant()}. A espécie não vai mais se reproduzir.",
@@ -924,8 +927,8 @@ public static partial class Texts
     public static string Describe(DilemmaKind dilemma, Colony colony) => dilemma switch
     {
         DilemmaKind.WinterFood =>
-            $"O inverno chegou. Há {colony.Stock[ResourceKind.Food]} de comida no estoque, e nenhuma fruta vai crescer por " +
-            $"{colony.Rules.DaysPerSeason} dias.\n\nRepartir: todos comem bem menos, mas descansam mal e param mais vezes.\n" +
+            $"É inverno, e nenhuma fruta cresce até a primavera. Há {colony.Stock[ResourceKind.Food]} de comida no estoque. " +
+            $"Só com ele, comer bem até lá pede cerca de {colony.FoodToEndOfWinter}.\n\nRepartir: todos comem bem menos, mas descansam mal e param mais vezes.\n" +
             "Comer bem: todos trabalham com força, e a comida acaba mais depressa.\n\nO que o grupo faz?",
         DilemmaKind.NewResident when colony.Applicant is { } visitor => DescribeApplicant(visitor, colony),
         DilemmaKind.Provisions => DescribeProvisions(colony),
@@ -1438,6 +1441,7 @@ public static partial class Texts
             return colony.IsInfinite(node)
                 ? Name(node.Kind)
                 : node is { Amount: 0, IsPlanted: true } ? "Muda plantada: vira árvore mais depressa"
+                : node.Kind == NodeKind.FishSpot ? $"{Name(node.Kind)}: {LowerFirst(ShoalState(node, colony))}"
                 : $"{Name(node.Kind)}: {node.Amount} de {colony.Rules.Nodes[node.Kind].Capacity}";
         }
 

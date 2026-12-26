@@ -23,7 +23,8 @@ public sealed partial class Colony
         IsFirstTrailKnown = _isFirstTrailKnown,
         IsLivestockKnown = IsLivestockKnown,
         FoodDays = new Dictionary<FoodSource, int>(_foodDays),
-        Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress, n.IsPlanted))],
+        Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress, n.IsPlanted,
+            n.IsThin, n.Kind == NodeKind.FishSpot ? n.AmountBefore : null, n.Kind == NodeKind.FishSpot ? n.AmountAtMidnight : null))],
         Buildings =
         [
             .. _buildings.Select(b => new BuildingSnapshot(
@@ -124,7 +125,14 @@ public sealed partial class Colony
         }
 
         colony._nodes.AddRange(snapshot.Nodes.Select(
-            n => new ResourceNode(n.Id, n.Kind, n.Position, n.Amount) { RegrowProgress = n.RegrowProgress, IsPlanted = n.IsPlanted }));
+            n => new ResourceNode(n.Id, n.Kind, n.Position, n.Amount)
+            {
+                RegrowProgress = n.RegrowProgress,
+                IsPlanted = n.IsPlanted,
+                IsThin = n.IsThin,
+                AmountBefore = n.AmountBefore ?? n.Amount,
+                AmountAtMidnight = n.AmountAtMidnight ?? n.Amount,
+            }));
         colony._buildings.AddRange(snapshot.Buildings.Select(
             b => new Building(b.Id, b.Kind, b.Position, b.OwnerId)
             {

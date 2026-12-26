@@ -145,6 +145,7 @@ public static class SpeechLines
             {
                 NodeKind.Tree => ["Essa dá boa lenha.", "Cuidado, vai cair!"],
                 NodeKind.BerryBush => ["Estas estão maduras.", "Deixei umas para depois."],
+                NodeKind.FishSpot when node.IsThin => ["Quase não há mais peixe aqui.", "Antes mordiam mais depressa."],
                 NodeKind.FishSpot => ["Vamos, morde.", "O mar está bom hoje."],
                 NodeKind.Boulder => ["Pedra teimosa.", "Mais uma lasca."],
                 _ => ["Água limpa, ainda bem."],
