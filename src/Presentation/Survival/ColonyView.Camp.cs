@@ -18,11 +18,11 @@ public partial class ColonyView
     /// </summary>
     public (float Cleared, float? Raised, bool HasPile) SiteOf(Building building)
     {
-        var rule = _colony!.Rules.Buildings[building.Kind];
+        var rule = _colony!.WorkRuleOf(building);
         var cost = rule.WoodCost + rule.StoneCost;
         var missing = _colony.MissingAt(building);
         var ground = _colony.GroundWorkOf(building);
-        var isTent = building.Kind == BuildingKind.Tent;
+        var isTent = building is { Kind: BuildingKind.Tent, IsComplete: false };
         return (
             Mathf.Min(1f, (float)building.WorkDone / ground),
             isTent && missing == cost ? null : Mathf.Clamp((float)(building.WorkDone - ground) / (rule.WorkMinutes - ground), 0f, 1f),

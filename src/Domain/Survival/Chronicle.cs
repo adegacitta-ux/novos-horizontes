@@ -72,6 +72,10 @@ public enum ChronicleKind
 
     /// <summary>Uma mata degradada voltou ao normal, ou o pousio terminou com ganho.</summary>
     ForestRecovered,
+
+    /// <summary>A casa de um casal, ou a primeira cabana e a primeira casa da vila.</summary>
+    HomeRaised,
+    HomeShared,
 }
 
 /// <summary>
@@ -92,7 +96,9 @@ public sealed record ChronicleEntry(
     MilestoneKind? Milestone = null,
     SuccessionKind? Succession = null,
     Goal? Goal = null,
-    int? BusinessId = null)
+    int? BusinessId = null,
+    HomeStage? Stage = null,
+    int? BuildingId = null)
 {
     public bool Involves(int personId) => PersonId == personId || OtherId == personId;
 }

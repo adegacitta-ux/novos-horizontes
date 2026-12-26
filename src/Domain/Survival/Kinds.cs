@@ -184,3 +184,11 @@ public sealed record Order(
     OrderKind Kind, World.GridPosition? Cell = null, int? TargetId = null, bool ForHome = false,
     PastimeKind? Pastime = null, SkillKind? Skill = null, bool ForSale = false, ResourceKind? Good = null, bool ForGroup = false, int? BusinessId = null, bool IsSure = false,
     CuttingStep? Cutting = null, BankErrand? Errand = null, bool IsOwnIdea = false);
+
+/// <summary>As etapas de uma moradia, da lona à pedra.</summary>
+public enum HomeStage
+{
+    Tent,
+    Cabin,
+    House,
+}

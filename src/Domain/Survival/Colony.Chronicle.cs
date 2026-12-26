@@ -129,6 +129,8 @@ public sealed partial class Colony
             },
             EventKind.BuildingCompleted when happened.Building != BuildingKind.Tent
                 && !_chronicle.Exists(e => e.Kind == ChronicleKind.FirstBuilding && e.Building == happened.Building) => ChronicleKind.FirstBuilding,
+            EventKind.HomeRaised when happened.OtherId is not null || !_chronicle.Exists(e => e.Kind == ChronicleKind.HomeRaised && e.Stage == happened.Stage) => ChronicleKind.HomeRaised,
+            EventKind.HomeShared => ChronicleKind.HomeShared,
             EventKind.StoryTold => ChronicleKind.StoryTold,
             EventKind.WishGranted => ChronicleKind.WishGranted,
             EventKind.DecisionMade => ChronicleKind.Choice,
@@ -166,7 +168,7 @@ public sealed partial class Colony
     private void Write(ChronicleKind kind, long minute, GameEvent? source = null) => _chronicle.Add(new ChronicleEntry(
         _chronicle.Count + 1, kind, minute, source?.PersonId, source?.OtherId,
         source?.PersonId is { } id ? FindPerson(id)?.Position : Camp,
-        source?.Building, source?.Animal, source?.Need, source?.Choice, source?.Promise, source?.Milestone, source?.Succession, source?.Goal, source?.BusinessId));
+        source?.Building, source?.Animal, source?.Need, source?.Choice, source?.Promise, source?.Milestone, source?.Succession, source?.Goal, source?.BusinessId, source?.Stage, source?.BuildingId));
 
     private void UpdateMilestones()
     {

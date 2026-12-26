@@ -23,9 +23,9 @@ public sealed class OtherVersionException(string? gameVersion, Exception cause)
 /// </summary>
 public sealed class SaveFile(string path)
 {
-    public const int CurrentVersion = 7;
+    public const int CurrentVersion = 8;
 
-    /// <summary>As versões 4 (rastros dos lobos), 5 (casco e promessa), 6 (noite mais fria) e 7 (mata em descanso) só acrescentaram; o que a 3 gravou continua valendo.</summary>
+    /// <summary>As versões 4 (rastros dos lobos), 5 (casco e promessa), 6 (noite mais fria), 7 (mata em descanso) e 8 (etapas da moradia) só acrescentaram; o que a 3 gravou continua valendo.</summary>
     private const int OldestVersionReadAsIs = 3;
 
     /// <summary>Até a versão 2, um ano de vida durava uma estação.</summary>

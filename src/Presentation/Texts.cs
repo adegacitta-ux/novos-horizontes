@@ -271,7 +271,7 @@ public static partial class Texts
         MoodCause.Rested => "Lazer em dia",
         MoodCause.CastawaysHelped => "Orgulho de ter ajudado os náufragos",
         MoodCause.AteWell => "Um inverno de mesa farta",
-        MoodCause.LeakyTent => "Goteira na barraca",
+        MoodCause.LeakyTent => "Goteira em casa",
         MoodCause.SameFood => "Sempre a mesma comida",
         MoodCause.VariedFood => "Mesa variada",
         MoodCause.WordKept => "Uma promessa cumprida",
@@ -306,7 +306,7 @@ public static partial class Texts
         MoodCause.Grief => "luto. O tempo e os amigos ajudam",
         MoodCause.Missing => "saudade de quem partiu. O tempo e os amigos ajudam",
         MoodCause.CastawaysRefused => "a decisão sobre os náufragos. Vai passar com os dias",
-        MoodCause.LeakyTent => "goteira na barraca. Aumente Obras em Prioridades e guarde madeira para o conserto",
+        MoodCause.LeakyTent => "goteira em casa. Aumente Obras em Prioridades e guarde madeira para o conserto",
         MoodCause.SameFood => "sempre a mesma comida. Varie entre frutas, peixe, carne e ovos",
         MoodCause.Rationing => "a comida repartida. Melhora no fim do inverno",
         MoodCause.Punished => "a punição na frente de todos. Uma festa ou uma promessa cumprida ajudam",
@@ -518,8 +518,8 @@ public static partial class Texts
             OrderKind.Pastime => Pastime(colony, person),
             OrderKind.Write => colony.IsWriting(person) ? $"Escrevendo a folha nº {colony.Editions.Count + 1} no mural" : "Indo escrever a folha do mural",
             OrderKind.Bank => Banking(colony, person),
-            OrderKind.Rest => person.StepTarget is not null ? "Indo para a barraca"
-                : colony.IsNight ? "Dormindo na barraca" : "Se aquecendo na barraca",
+            OrderKind.Rest => person.StepTarget is not null ? $"Indo para a {HomeWord(colony, person)}"
+                : $"{(colony.IsNight ? "Dormindo" : "Se aquecendo")} na {HomeWord(colony, person)}",
             _ => person.StepTarget is not null ? (IsPlaying(colony, person) ? "Correndo por aí" : "Andando") : Idle(colony, person),
         };
         return activity + cargo + (colony.FullStockBehind(person) is { } full ? $"\n{Name(full)} cheia: ajudando onde falta" : Reason(colony, person) + Cutting(colony, person) + Waiting(colony, person));
@@ -573,8 +573,7 @@ public static partial class Texts
     /// <summary>"o galinheiro", "a barraca de Ana".</summary>
     private static string WithArticle(Colony colony, GameEvent gameEvent) => gameEvent.Building switch
     {
-        BuildingKind.Tent when gameEvent.PersonId == colony.Founder.Id => "A sua barraca",
-        BuildingKind.Tent => $"A barraca de {NameOf(colony, gameEvent.PersonId)}",
+        BuildingKind.Tent => $"A{HomeOf(colony, gameEvent.PersonId)[1..]}",
         { } kind => $"{(IsFeminine(kind) ? "A" : "O")} {Name(kind).ToLowerInvariant()}",
         _ => "Uma construção",
     };
@@ -649,7 +648,7 @@ public static partial class Texts
             Relief(alert.Mood, colony.LeisurePosition != colony.Camp),
         AlertKind.BuildingsWorn => alert.Building switch
         {
-            BuildingKind.Tent => $"{(alert.Amount == 1 ? "1 barraca" : $"{alert.Amount} barracas")} com goteira: quem mora ali se estressa. ",
+            BuildingKind.Tent => $"{(alert.Amount == 1 ? "1 moradia" : $"{alert.Amount} moradias")} com goteira: quem mora ali se estressa. ",
             BuildingKind.Storehouse => "O armazém tem goteira: a comida estraga na chuva. ",
             _ => $"Cerca caída ({Name(alert.Building!.Value).ToLowerInvariant()}): os bichos fogem. ",
         } + alert.Cause switch
@@ -790,9 +789,12 @@ public static partial class Texts
         EventKind.TrailFormed =>
             "De tanto o grupo passar pelos mesmos lugares, surgiu uma trilha. Nela se anda mais depressa. Onde ninguém passa, o mato volta.",
         EventKind.HomeImproved => (gameEvent.OtherId == gameEvent.PersonId || gameEvent.OtherId is null
-                ? $"{NameOf(colony, gameEvent.PersonId)} ajeitou a própria barraca: "
-                : $"{NameOf(colony, gameEvent.OtherId)} ajeitou a barraca de {NameOf(colony, gameEvent.PersonId)}: ")
+                ? $"{NameOf(colony, gameEvent.PersonId)} ajeitou onde mora: "
+                : $"{NameOf(colony, gameEvent.OtherId)} ajeitou {HomeOf(colony, gameEvent.PersonId)}: ")
             + gameEvent.Amount switch { 1 => "um tapete e um banquinho.", 2 => "um varal.", _ => "um canteiro na entrada." },
+        EventKind.HomeStarted => DescribeHomeStarted(gameEvent, colony),
+        EventKind.HomeRaised => DescribeHomeRaised(gameEvent.PersonId, gameEvent.OtherId, gameEvent.Stage!.Value, BuildersOf(colony, gameEvent.BuildingId, gameEvent.Stage), colony),
+        EventKind.HomeShared => $"{Dwellers(colony, gameEvent.PersonId, gameEvent.OtherId)} passaram a morar juntos, {HomeOf(colony, gameEvent.PersonId).Insert(0, "n")}.",
         EventKind.SkillLearned =>
             $"{NameOf(colony, gameEvent.PersonId)} aprendeu com {NameOf(colony, gameEvent.OtherId)} e agora leva jeito: {Subject(gameEvent.Skill)}.",
         EventKind.FirstPaving =>
@@ -812,7 +814,7 @@ public static partial class Texts
         EventKind.LeavingGivenUp => $"{NameOf(colony, gameEvent.PersonId)} está melhor e desistiu de ir embora.",
         EventKind.ResidentLeft when gameEvent.OtherId is not null =>
             $"{NameOf(colony, gameEvent.PersonId)} foi embora com {NameOf(colony, gameEvent.OtherId)}.",
-        EventKind.ResidentLeft => $"{NameOf(colony, gameEvent.PersonId)} foi embora no barco. A barraca fica para quem precisar.",
+        EventKind.ResidentLeft => $"{NameOf(colony, gameEvent.PersonId)} foi embora no barco. A moradia fica para quem precisar.",
         EventKind.UpkeepLearned =>
             "A chuva e o tempo começam a gastar telhados e cercas. Os moradores consertam por conta própria, dentro de Obras, " +
             "e cada conserto usa madeira.",
@@ -1041,6 +1043,8 @@ public static partial class Texts
             ChronicleKind.Died => $"{who} morreu" + (entry.Cause is { } cause ? $" de {Name(cause).ToLowerInvariant()}." : $" de velhice, aos {colony.AgeOf(colony.FindPerson(entry.PersonId!.Value)!)} anos."),
             ChronicleKind.Friends => $"{who} e {NameOf(colony, entry.OtherId)} fizeram amizade.",
             ChronicleKind.Couple => $"{who} e {NameOf(colony, entry.OtherId)} viraram um casal.",
+            ChronicleKind.HomeRaised => DescribeHomeRaised(entry.PersonId, entry.OtherId, entry.Stage ?? HomeStage.House, BuildersOf(colony, entry.BuildingId, entry.Stage), colony),
+            ChronicleKind.HomeShared => $"{Dwellers(colony, entry.PersonId, entry.OtherId)} passaram a morar juntos.",
             ChronicleKind.Rivals => $"{who} e {NameOf(colony, entry.OtherId)} brigaram e não se falam.",
             ChronicleKind.FirstBuilding => entry.Building switch
             {
@@ -1344,6 +1348,7 @@ public static partial class Texts
         CommandResult.AlreadyTended => "Estes bichos já foram tratados hoje.",
         CommandResult.NotEnoughWood => "Falta madeira no estoque.",
         CommandResult.NotEnoughStone => "Falta pedra no estoque.",
+        CommandResult.NeedsCare => "Antes, a moradia precisa estar ajeitada e sem goteira.",
         CommandResult.NeedsWorkbench => "Precisa da bancada.",
         CommandResult.EndangersSpecies => "Restam poucos desta espécie.",
         CommandResult.NeedsWeapon => "Precisa de uma lança livre. A faca só serve para coelhos.",
@@ -1435,7 +1440,8 @@ public static partial class Texts
                     : colony.SpeciesOf(building.Kind) is not null ? PenText(colony, building)
                     : building.Kind == BuildingKind.Torch
                         ? (colony.IsTorchLit(building) ? "Tocha acesa: os lobos não chegam perto" : colony.IsNight ? "Tocha apagada: faltou madeira" : "Tocha: acende ao anoitecer, com uma madeira do estoque")
-                    : BuildingName(colony, building) + Comforts(building))
+                    : building.Rebuild is { } next ? $"{HomeShortName(colony, building)}, virando {Name(next).ToLowerInvariant()}: {100 * building.WorkDone / colony.WorkRuleOf(building).WorkMinutes}%"
+                    : HomeShortName(colony, building) + Comforts(building))
                     + (colony.NeedsRepair(building) ? $". Gasto: {building.Condition}%, precisa de conserto" : "")
                 : $"{BuildingName(colony, building)} em obra: {100 * building.WorkDone / rule.WorkMinutes}%"
                     + (colony.MissingAt(building) is > 0 and var missing ? $". Material a caminho: {missing} de {rule.WoodCost + rule.StoneCost}" : "");
@@ -1491,8 +1497,8 @@ public static partial class Texts
     }
 
     private static string BuildingName(Colony colony, Building building) =>
-        building.OwnerId is not { } owner || building.Kind is BuildingKind.Workshop or BuildingKind.Bank ? Name(building.Kind)
-        : owner == colony.Founder.Id ? "Sua barraca"
+        building.Kind == BuildingKind.Tent ? HomeName(colony, building)
+        : building.OwnerId is not { } owner || building.Kind is BuildingKind.Workshop or BuildingKind.Bank ? Name(building.Kind)
         : $"{Name(building.Kind)} de {NameOf(colony, owner)}";
 
     private static string StockText(Colony colony) =>
@@ -1567,7 +1573,7 @@ public static partial class Texts
     {
         NeedKind.Water => "faltou água no estoque",
         NeedKind.Food => "faltou comida no estoque",
-        NeedKind.Shelter when colony.Buildings.Any(b => b.IsComplete && b.Kind == BuildingKind.Tent && b.OwnerId == personId) =>
+        NeedKind.Shelter when colony.Buildings.Any(b => b.IsComplete && b.Kind == BuildingKind.Tent && personId is { } id && b.Shelters(id)) =>
             "passou frio, e faltou lenha na fogueira ou roupa de pele",
         NeedKind.Shelter => "passou noites frias sem barraca",
         _ => "necessidade não atendida",

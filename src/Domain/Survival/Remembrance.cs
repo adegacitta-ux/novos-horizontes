@@ -8,7 +8,11 @@ namespace NovosHorizontes.Domain.Survival;
 /// <param name="Dwellers">Quem morou ali, na ordem em que chegou.</param>
 /// <param name="ProposedBy">De quem foi a ideia; nulo quando não veio de um morador.</param>
 public sealed record BuildingRecord(
-    int Id, BuildingKind Kind, GridPosition Place, long? BuiltAt, IReadOnlyList<int> Builders, IReadOnlyList<int> Dwellers, long? GoneAt = null, int? ProposedBy = null);
+    int Id, BuildingKind Kind, GridPosition Place, long? BuiltAt, IReadOnlyList<int> Builders, IReadOnlyList<int> Dwellers, long? GoneAt = null, int? ProposedBy = null,
+    IReadOnlyList<HomeStep>? Steps = null);
+
+/// <summary>Uma etapa de uma moradia: quando ficou pronta e quem a ergueu.</summary>
+public sealed record HomeStep(HomeStage Stage, long Minute, IReadOnlyList<int> Builders);
 
 /// <summary>O começo de tudo: quando o lugar foi escolhido e quem acendeu o fogo.</summary>
 /// <param name="WasChosen">Falso quando a tarde avançou sem escolha e o grupo se instalou por conta própria.</param>

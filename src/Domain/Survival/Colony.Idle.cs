@@ -131,7 +131,7 @@ public sealed partial class Colony
         {
             case Assignment.Build:
                 return HelpNearestSite(person) is not null ? null
-                    : _buildings.Exists(b => !b.IsComplete) ? new IdleCause(IdleKind.Unreachable, work)
+                    : _buildings.Exists(b => b.IsUnderWork) ? new IdleCause(IdleKind.Unreachable, work)
                     : !_buildings.Exists(NeedsRepair) ? new IdleCause(IdleKind.NothingToBuild, work)
                     : !_buildings.Exists(b => NeedsRepair(b) && CanPayRepair(b))
                         ? new IdleCause(IdleKind.NoMaterial, work, Count: _stock[ResourceKind.Wood], Target: Rules.Upkeep.WoodCost)

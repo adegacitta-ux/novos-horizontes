@@ -30,7 +30,8 @@ public sealed partial class Colony
             .. _buildings.Select(b => new BuildingSnapshot(
                 b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete, b.OwnerId, b.Condition, b.TendedDay, b.Eggs,
                 b.CaredDay, b.Comfort, b.ComfortWork, b.Wood, b.WoodToCarry, b.StoneToCarry,
-                b.IsComplete || b.Builders.Count == 0 ? null : [.. b.Builders], b.IsComplete ? null : b.ProposedBy)),
+                !b.IsUnderWork || b.Builders.Count == 0 ? null : [.. b.Builders], b.IsComplete ? null : b.ProposedBy,
+                b.PartnerId, b.Stage == HomeStage.Tent ? null : b.Stage, b.Rebuild)),
         ],
         Tools = [.. _tools.Select(t => new ToolSnapshot(t.Id, t.Kind, t.UsesLeft, t.HolderId, t.IsOnRack, t.MendWork))],
         CraftJobs = [.. _craftJobs.Select(j => new CraftJobSnapshot(j.Id, j.Kind, j.WorkDone))],
@@ -164,6 +165,9 @@ public sealed partial class Colony
                 StoneToCarry = b.StoneToCarry,
                 Builders = [.. b.Builders ?? []],
                 ProposedBy = b.ProposedBy,
+                PartnerId = b.PartnerId,
+                Stage = b.Stage ?? HomeStage.Tent,
+                Rebuild = b.Rebuild,
             }));
         colony._bonds.AddRange(snapshot.Bonds);
         colony._events.AddRange(snapshot.Events);

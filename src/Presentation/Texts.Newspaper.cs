@@ -81,6 +81,7 @@ public static partial class Texts
             ChronicleKind.Friends => ("Amizade", Describe(fact, colony)),
             ChronicleKind.Rivals => ("Briga", Describe(fact, colony)),
             ChronicleKind.FirstBuilding => ("Obra", Describe(fact, colony)),
+            ChronicleKind.HomeRaised or ChronicleKind.HomeShared => ("Moradia", Describe(fact, colony)),
             ChronicleKind.Choice => ("Decisão", Decision(fact.Choice)),
             ChronicleKind.PromiseKept => ("Palavra cumprida", $"{NamedLeaderAt(colony, fact.Minute)} cumpriu o que prometeu a {who}: {Vow(fact.Promise!.Value)}."),
             ChronicleKind.PromiseBroken => ("Palavra quebrada", $"{NamedLeaderAt(colony, fact.Minute)} não cumpriu o que prometeu a {who}: {Vow(fact.Promise!.Value)}."),
@@ -100,7 +101,7 @@ public static partial class Texts
             _ => ("Aconteceu", Describe(fact, colony)),
         };
         var isHere = fact.PersonId is { } id && colony.People.Any(p => p.Id == id && p.IsAlive);
-        var built = colony.Buildings.FirstOrDefault(b => b.Kind == fact.Building || (fact.Kind == ChronicleKind.Feast && b.Kind == BuildingKind.Benches));
+        var built = colony.Buildings.FirstOrDefault(b => b.Id == fact.BuildingId || b.Kind == fact.Building || (fact.Kind == ChronicleKind.Feast && b.Kind == BuildingKind.Benches));
         return new NewsItem(subject, sentence, isHere ? fact.PersonId : null, fact.BusinessId, built?.Position ?? fact.Place, AboutBank: subject == "Banco" && colony.Bank is not null);
     }
 

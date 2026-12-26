@@ -26,6 +26,14 @@ public sealed partial class Colony
         }
     }
 
+    private void RecordRaised(Building home)
+    {
+        if (_records.FindIndex(r => r.Id == home.Id) is >= 0 and var index)
+        {
+            _records[index] = _records[index] with { Steps = [.. _records[index].Steps ?? [], new HomeStep(home.Stage, Time.TotalMinutes, [.. home.Builders])] };
+        }
+    }
+
     private void RecordGone(Building building)
     {
         if (_records.FindIndex(r => r.Id == building.Id) is >= 0 and var index)

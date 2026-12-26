@@ -1298,6 +1298,7 @@ public partial class Main : Node
                 Report(command switch
                 {
                     SheetCommand.Use => _colony.UseBuildingWithFounder(thing.Id),
+                    SheetCommand.RaiseHome => _colony.RaiseHome(thing.Id),
                     SheetCommand.Tend => _colony.TendWithFounder(thing.Id),
                     SheetCommand.Store => _colony.DepositWithFounder(),
                     SheetCommand.LightFire => _colony.LightFireWithFounder(),
