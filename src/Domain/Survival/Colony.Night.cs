@@ -40,9 +40,10 @@ public sealed partial class Colony
             Report(new GameEvent(EventKind.WolvesAnnounced, Time.TotalMinutes));
         }
 
+        FindFirstTracks();
         LightTorches();
         FeedFire();
-        if (Time.Hour == Rules.Wolves.ArrivalHour && Time.Minute == 0 && DoWolvesCome())
+        if (Time.Hour == Rules.Wolves.DepartHour && Time.Minute == 0 && DoWolvesComeOn(Time.Day))
         {
             CallWolves();
         }
@@ -76,40 +77,24 @@ public sealed partial class Colony
         }
     }
 
-    private bool DoWolvesCome() =>
-        Time.Day == Rules.Wolves.FirstDay
-        || (Time.Day > Rules.Wolves.FirstDay && Roll(Time.Day, WolfRoll, 100) < SeasonRule.WolfPercent);
-
-    private void CallWolves()
-    {
-        var dens = Map.Positions()
-            .Where(p => Map.GetTerrain(p) == TerrainType.Forest && p.DistanceTo(Camp) > Rules.Wolves.FireRadius + 2)
-            .ToList();
-        if (dens.Count == 0)
-        {
-            return;
-        }
-
-        var den = dens[Roll(Time.Day, WolfRoll + 1, dens.Count)];
-        for (var i = 0; i < Rules.Wolves.PackSize; i++)
-        {
-            AddAnimal(AnimalKind.Wolf, den);
-        }
-
-        Report(new GameEvent(EventKind.WolvesCame, Time.TotalMinutes, Animal: AnimalKind.Wolf));
-    }
+    /// <summary>O sorteio depende só do dia, e por isso as pegadas avisam de verdade.</summary>
+    private bool DoWolvesComeOn(int day) =>
+        day == Rules.Wolves.FirstDay
+        || (day > Rules.Wolves.FirstDay && Roll(day, WolfRoll, 100) < Rules.Seasons[SeasonOf(day)].WolfPercent);
 
     private void Prowl(Animal wolf)
     {
-        if (!FinishStep(wolf, Rules.Animals[AnimalKind.Wolf].StepMinutes))
+        if (!FinishStep(wolf, StepMinutesOf(wolf)))
         {
             return;
         }
 
         if (wolf.IsLeaving || !IsNight)
         {
+            // Quem foi espantado corre; quem só vê amanhecer volta andando.
+            var isCalm = !wolf.IsLeaving || wolf.IsStalking;
             wolf.IsLeaving = true;
-            if (!StepTowards(wolf, p => p == wolf.Home))
+            if (!Track(wolf, p => p == wolf.Home, isCalm))
             {
                 _animals.Remove(wolf);
             }
@@ -120,6 +105,11 @@ public sealed partial class Colony
         var victim = _people
             .Where(p => p.IsAlive && !IsSheltered(p) && !IsProtected(p.Position))
             .MinBy(p => p.Position.DistanceTo(wolf.Position));
+        if (FollowPack(wolf, victim))
+        {
+            return;
+        }
+
         if (victim is not null)
         {
             if (victim.Position.DistanceTo(wolf.Position) <= 1)
@@ -128,7 +118,8 @@ public sealed partial class Colony
             }
             else
             {
-                wolf.IsLeaving = !StepTowards(wolf, p => p.DistanceTo(victim.Position) <= 1);
+                wolf.IsLeaving = !Track(
+                    wolf, p => p.DistanceTo(victim.Position) <= 1, victim.Position.DistanceTo(wolf.Position) > ChargeDistance);
             }
         }
         else if (ExposedPen(wolf) is { } pen)
@@ -139,7 +130,7 @@ public sealed partial class Colony
             }
             else
             {
-                wolf.IsLeaving = !StepTowards(wolf, p => DistanceTo(pen, p) <= 1);
+                wolf.IsLeaving = !Track(wolf, p => DistanceTo(pen, p) <= 1, isStalking: true);
             }
         }
         else if (!IsFireLit && _stock[ResourceKind.Food] > 0)
@@ -150,31 +141,12 @@ public sealed partial class Colony
             }
             else
             {
-                wolf.IsLeaving = !StepTowards(wolf, p => p.DistanceTo(StoragePosition) <= 1);
+                wolf.IsLeaving = !Track(wolf, p => p.DistanceTo(StoragePosition) <= 1, isStalking: true);
             }
         }
         else
         {
             Circle(wolf);
-        }
-    }
-
-    /// <summary>Com a fogueira acesa, os lobos rodeiam o acampamento na beira da luz.</summary>
-    private void Circle(Animal wolf)
-    {
-        var distance = wolf.Position.DistanceTo(Camp);
-        var ring = Rules.Wolves.FireRadius + 1;
-        if (distance > ring + 1)
-        {
-            StepTowards(wolf, p => p.DistanceTo(Camp) <= ring);
-            return;
-        }
-
-        var way = Roll((int)Time.TotalMinutes, WolfRoll + 10 + wolf.Id, 18);
-        var next = new GridPosition(wolf.Position.X + (way % 3) - 1, wolf.Position.Y + (way / 3) - 1);
-        if (way < 9 && next != wolf.Position && !IsProtected(next) && Pathfinder.CanStep(Map, wolf.Position, next))
-        {
-            wolf.StepTarget = next;
         }
     }
 
@@ -184,6 +156,7 @@ public sealed partial class Colony
     private void Attack(Animal wolf, Person victim)
     {
         wolf.IsLeaving = true;
+        wolf.IsStalking = false;
         if (FreeWeapon(victim, AnimalKind.Wolf) is { } weapon)
         {
             weapon.HolderId = victim.Id;
@@ -199,6 +172,7 @@ public sealed partial class Colony
     private void Steal(Animal wolf)
     {
         wolf.IsLeaving = true;
+        wolf.IsStalking = false;
         var stolen = Math.Min(_stock[ResourceKind.Food], Rules.Wolves.FoodStolen);
         TakeFromStock(ResourceKind.Food, stolen, StockFlow.Wolves);
         Report(new GameEvent(EventKind.WolfStole, Time.TotalMinutes, Amount: stolen));

@@ -37,7 +37,7 @@ public sealed partial class Colony
         Animals =
         [
             .. _animals.Select(a => new AnimalSnapshot(
-                a.Id, a.Kind, a.Home, a.Position, a.StepTarget, a.StepElapsed, a.FleeTarget, a.IsLeaving, a.PenId, a.LeaderId, a.BornDay)),
+                a.Id, a.Kind, a.Home, a.Position, a.StepTarget, a.StepElapsed, a.FleeTarget, a.IsLeaving, a.PenId, a.LeaderId, a.BornDay, a.IsStalking)),
         ],
         NextAnimalId = _nextAnimalId,
         HeadStart = _headStart,
@@ -217,6 +217,7 @@ public sealed partial class Colony
             PenId = a.PenId,
             LeaderId = a.LeaderId,
             BornDay = a.BornDay,
+            IsStalking = a.IsStalking,
         }));
         if (scenario is not null)
         {

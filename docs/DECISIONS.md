@@ -6,6 +6,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-26 | Os lobos vêm andando de uma toca longe do acampamento, sempre pelo mesmo caminho, com pegadas antes, e a matilha anda junta (0.28.3). Pegadas frescas garantem a visita daquela noite | Issue 123, solução aprovada pelo Ronan. O lugar da toca, a saída às 20h, as pegadas da véspera e a ronda são escolhas do Claude. Quantas noites eles vêm não mudou |
 | 2026-12-26 | Quando duas pessoas se casam, as duas barracas dão lugar a uma casa, erguida como obra; as barracas saem quando ela fica pronta | Direção do Ronan. O lugar, as etapas e o desmonte no fim são leitura do Claude. Ainda não está no jogo; ver `docs/LIFE_CYCLE_AND_FAMILIES.md`, seção 3 |
 | 2026-12-26 | Nenhuma instituição antes da dor que ela resolve, nenhuma dor sem caminho de resolução. Escola, casa de cuidado e biblioteca nascem de um estado da comunidade, não de uma data | Regra do Ronan. Ainda não está no jogo; os dias atuais valem até cada gatilho ser aprovado. Ver `docs/ORGANIC_PROGRESSION.md` |
 | 2026-12-26 | O mapa fica todo visível, sem névoa; o que se conquista é o conhecimento dos lugares, que nasce do trabalho dos moradores, é ensinado e fica na Crônica. Versão 4b | Aprovado pelo Ronan; leva o legado à geografia sem deixar o começo mais lento. Ainda não está no jogo; ver `docs/TERRITORY_KNOWLEDGE.md` |

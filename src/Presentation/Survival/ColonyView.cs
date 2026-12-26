@@ -223,6 +223,7 @@ public partial class ColonyView : Node2D
         _lastWorkFrame.Clear();
         _soldBefore = colony.MarketDays.Sum(d => d.Sold);
         ForgetMotion();
+        ForgetWolves();
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         _rocks =
         [
@@ -254,6 +255,7 @@ public partial class ColonyView : Node2D
         if (delta > 0)
         {
             AdvanceStrides(delta);
+            UpdateWolves(delta);
             SoundWork();
             SoundSales();
         }
@@ -296,8 +298,7 @@ public partial class ColonyView : Node2D
             return from;
         }
 
-        var minutes = animal.FleeTarget is null ? _colony!.Rules.Animals[animal.Kind].StepMinutes : 1;
-        return from.Lerp(_toWorld(target), Mathf.Clamp((animal.StepElapsed + _minuteFraction) / minutes, 0f, 1f));
+        return from.Lerp(_toWorld(target), Mathf.Clamp((animal.StepElapsed + _minuteFraction) / _colony!.StepMinutesOf(animal), 0f, 1f));
     }
 
     public override void _Draw()
@@ -317,6 +318,7 @@ public partial class ColonyView : Node2D
         // De trás para a frente, pela altura na tela.
         _casters.Clear();
         _drawn.Clear();
+        DrawPaws();
         DrawFootprints();
         DrawSelection();
         var items = new List<(float Depth, Action Draw)>();
@@ -956,6 +958,11 @@ public partial class ColonyView : Node2D
             }
         }
 
+        else if (IsWatching(animal))
+        {
+            _animalLooksLeft[animal.Id] = _toWorld(_colony!.Camp).X < at.X;
+        }
+
         var side = _animalLooksLeft.GetValueOrDefault(animal.Id, animal.Id % 2 == 0) ? -1f : 1f;
         var stride = Mathf.Abs(Mathf.Sin((float)(_clock * 9) + animal.Id));
         var frame = isMoving && stride > 0.5f ? 1 : 0;
@@ -984,15 +991,19 @@ public partial class ColonyView : Node2D
         }
 
         DrawSetTransform(at - new Vector2(0, hop), 0f, new Vector2(side, breath));
-        _casters.Add((sprite.Texture, sprite.At(Vector2.Zero, size), null, at, side));
+        if (PresenceOf(animal) > 0.6f)
+        {
+            _casters.Add((sprite.Texture, sprite.At(Vector2.Zero, size), null, at, side));
+        }
+
         var isNightWolf = animal.Kind == AnimalKind.Wolf && _colony.IsNight;
 
         // Mais claro à noite, para o vulto do lobo se destacar da mata.
-        DrawTextureRect(sprite.Texture, sprite.At(Vector2.Zero, size), false, isNightWolf ? new Color(1.7f, 1.7f, 1.7f) : Colors.White);
+        DrawTextureRect(sprite.Texture, sprite.At(Vector2.Zero, size), false, (isNightWolf ? new Color(1.7f, 1.7f, 1.7f) : Colors.White) with { A = PresenceOf(animal) });
         if (isNightWolf)
         {
             // Os olhos brilham no escuro.
-            DrawCircle(new Vector2(21f, -20f), 1.1f, new Color(4f, 3.2f, 0.8f));
+            DrawCircle(new Vector2(21f, -20f), 1.1f, new Color(4f, 3.2f, 0.8f, PresenceOf(animal)));
         }
 
         DrawSetTransform(Vector2.Zero);

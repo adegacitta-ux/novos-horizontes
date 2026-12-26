@@ -250,6 +250,9 @@ public enum EventKind
 
     /// <summary>Um cardume ficou ralo: saiu mais peixe do que nasceu.</summary>
     ShoalThinned,
+
+    /// <summary>Alguém achou as primeiras pegadas de lobo, na véspera da primeira visita.</summary>
+    WolfTracksFound,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>

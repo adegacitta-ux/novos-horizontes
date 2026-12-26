@@ -139,9 +139,9 @@ public sealed record GameRules
         RequireAll(Animals, nameof(Animals));
         Require(Animals.Values.All(a => a.StepMinutes > 0), "StepMinutes deve ser positivo.");
         Require(
-            Wolves is { MinutesPerWood: > 0, FireRadius: > 0 }
-                && (Wolves.ArrivalHour >= NightStartHour || Wolves.ArrivalHour < NightEndHour),
-            "Os lobos chegam à noite, e a lenha precisa durar.");
+            Wolves is { MinutesPerWood: > 0, FireRadius: > 0, StalkStepMinutes: > 0 }
+                && Wolves.DepartHour >= NightStartHour,
+            "Os lobos saem da toca à noite, antes da meia-noite, e a lenha precisa durar.");
         RequireAll(Buildings, nameof(Buildings));
         RequireAll(Settlement.ReservePerPerson, nameof(Settlement.ReservePerPerson));
         RequireAll(Settlement.Weights, nameof(Settlement.Weights));
@@ -637,7 +637,14 @@ public sealed record WolfRule
     /// <summary>Dia da primeira visita, que é certa. O aviso chega ao meio-dia.</summary>
     public required int FirstDay { get; init; }
 
-    public required int ArrivalHour { get; init; }
+    /// <summary>Quando saem da toca e uivam. Chegam à beira da luz perto de uma hora depois.</summary>
+    public required int DepartHour { get; init; }
+
+    /// <summary>Minutos por célula quando vêm andando ou rondam; correndo vale o passo do animal.</summary>
+    public required int StalkStepMinutes { get; init; }
+
+    /// <summary>Quanto da ronda a matilha passa parada, olhando.</summary>
+    public required int WatchPercent { get; init; }
 
     public required int PackSize { get; init; }
 

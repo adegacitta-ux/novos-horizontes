@@ -407,6 +407,7 @@ public sealed partial class Colony
     private void Raid(Animal wolf, Building pen)
     {
         wolf.IsLeaving = true;
+        wolf.IsStalking = false;
         if (!IsLeaking(pen) && Roll((int)Time.TotalMinutes, LivestockRoll + 300 + wolf.Id, 100) < Rules.Husbandry.FenceHoldsPercent)
         {
             return;
