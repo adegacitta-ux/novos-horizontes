@@ -108,7 +108,11 @@ public class DecisionTrace60dTests(ITestOutputHelper output)
         var gathered = Enum.GetValues<ResourceKind>().SelectMany(r => colony.FlowsOf(r, Days))
             .Where(f => f.Flow == StockFlow.Gathered).Sum(f => f.Amount);
 
-        output.WriteLine($"populacao diaria min/max/final: {dailyPopulation.Min()}/{dailyPopulation.Max()}/{dailyPopulation[^1]} amostras {dailyPopulation.Count}");
+        // Denominador: 4 moradores x 60 dias = 240, mas a amostra é às 00:00 e a corrida começa no
+        // dia 1 às 08:00 (startHour do cenário) e termina ao cruzar a meia-noite do dia 61, sem amostrá-la.
+        // São 59 meias-noites amostradas (dias 2..60) x 4 moradores = 236 morador-dias; os 4 que faltam são
+        // exatamente o dia 1 parcial, que não tem 00:00 dentro da janela. Não é erro de conta.
+        output.WriteLine($"populacao diaria min/max/final: {dailyPopulation.Min()}/{dailyPopulation.Max()}/{dailyPopulation[^1]} amostras {dailyPopulation.Count} (59 meias-noites x 4 = 236; dia 1 comeca 08:00 e a meia-noite do dia 61 fecha a corrida sem amostra)");
         output.WriteLine($"morador-dia (vivo nao visitante, amostra 00:00): {residentDays}; trabalhador-dia (nao crianca): {workerDays}");
         output.WriteLine($"ticks totais: {totalTicks}; ticks com reset: {resetTicks} ({100.0 * resetTicks / totalTicks:F2}%)");
         output.WriteLine($"eventos consumo: {consumption.Count}; overwrite: {overwrites.Count}; overwrite com custo: {overwrites.Count(e => e.LostGatherProgress + e.LostStoringMinutes > 0)}");
@@ -123,6 +127,18 @@ public class DecisionTrace60dTests(ITestOutputHelper output)
             output.WriteLine($"transicao {g.Key.Item1}->{g.Key.Item2}: {g.Count()} overwrites, {g.Sum(e => e.LostGatherProgress + e.LostStoringMinutes)} min atribuidos");
         foreach (var g in consumption.GroupBy(e => e.A).OrderByDescending(g => g.Sum(e => e.LostGatherProgress + e.LostStoringMinutes)))
             output.WriteLine($"ordem anterior {g.Key}: {g.Count()} resets, {g.Sum(e => e.LostGatherProgress + e.LostStoringMinutes)} min");
+        // Quebra dos resets de Pastime por emissor do SetOrder: separa interrupção legítima
+        // (noite, aquecimento, hora da história) de troca sem motivo claro. Unknown = SetOrder fora
+        // dos escopos instrumentados de Decide/ReconsiderWork, declarado em vez de adivinhado.
+        // Limite: minutos de GatherProgress em Pastime não são convertidos em perda econômica —
+        // a escala do progresso da atividade vs. tempo real não está provada.
+        var pastime = consumption.Where(e => e.A == (int)OrderKind.Pastime).ToList();
+        output.WriteLine($"pastime total: {pastime.Count} resets, {pastime.Sum(e => e.LostGatherProgress + e.LostStoringMinutes)} min");
+        foreach (var g in pastime.GroupBy(e => e.Origin).OrderByDescending(g => g.Sum(e => e.LostGatherProgress + e.LostStoringMinutes)))
+            output.WriteLine($"pastime origem {g.Key}: {g.Count()} resets, {g.Sum(e => e.LostGatherProgress + e.LostStoringMinutes)} min (gather {g.Sum(e => e.LostGatherProgress)}, storing {g.Sum(e => e.LostStoringMinutes)})");
+        foreach (var g in consumption.GroupBy(e => e.Origin).OrderByDescending(g => g.Sum(e => e.LostGatherProgress + e.LostStoringMinutes)))
+            output.WriteLine($"consumo origem {g.Key}: {g.Count()} resets, {g.Sum(e => e.LostGatherProgress + e.LostStoringMinutes)} min");
+        Assert.Equal(DecisionTraceOrigin.Unknown, DecisionTrace.CurrentOrigin);
         Assert.True(lostUnique > 0);
     }
 

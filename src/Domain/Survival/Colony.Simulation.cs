@@ -304,12 +304,14 @@ public sealed partial class Colony
 
         if (IsOnOwn(person) && IsNight && person.Order is { Kind: not (OrderKind.Rest or OrderKind.Move) })
         {
+            using var traceOrigin = DecisionTrace.OriginScope(DecisionTraceOrigin.Night);
             person.SetOrder(null);
         }
 
         if (IsOnOwn(person) && ShouldWarmUp(person) && person.Order is { Kind: not OrderKind.Rest })
         {
             person.IsTakingBreak = false;
+            using var traceOrigin = DecisionTrace.OriginScope(DecisionTraceOrigin.WarmUp);
             person.SetOrder(null);
         }
 
@@ -318,6 +320,7 @@ public sealed partial class Colony
 
         if (IsOnOwn(person) && IsStoryTime && person.Order is { Kind: not (OrderKind.Rest or OrderKind.Move or OrderKind.Deposit) })
         {
+            using var traceOrigin = DecisionTrace.OriginScope(DecisionTraceOrigin.StoryTime);
             person.SetOrder(null);
         }
 
@@ -325,16 +328,19 @@ public sealed partial class Colony
         if (person is { Cargo: null, Order: { Kind: OrderKind.Gather or OrderKind.Hunt, ForHome: false, BusinessId: null } }
             && ChooseFreeTimeWork(person) is { } better && !IsSameWork(person.Order, better))
         {
+            using var traceOrigin = DecisionTrace.OriginScope(DecisionTraceOrigin.FreeTimeSwap);
             person.SetOrder(better);
         }
 
         if (person.Order is null)
         {
+            using var traceOrigin = DecisionTrace.OriginScope(DecisionTraceOrigin.ChooseOrder);
             person.SetOrder(ChooseOrder(person));
         }
 
         if (person.Order is { } order && !Execute(person, order))
         {
+            using var traceOrigin = DecisionTrace.OriginScope(DecisionTraceOrigin.ExecuteEnded);
             person.SetOrder(order.Cutting is null ? null : KeepCutting(person));
         }
     }
