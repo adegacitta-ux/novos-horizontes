@@ -34,6 +34,7 @@ public sealed partial class Colony
         UpdateWeather();
         ReturnTools();
         RegrowNodes();
+        UpdateForest();
         UpdateAnimals();
         RaiseDilemmas();
         UpdateSettlement();
@@ -143,6 +144,7 @@ public sealed partial class Colony
             {
                 node.RegrowProgress = 0;
                 node.Amount++;
+                CountForestRegrowth(node);
             }
         }
     }
@@ -695,7 +697,7 @@ public sealed partial class Colony
             return home;
         }
 
-        var trees = _nodes.Where(n => n.Kind == NodeKind.Tree && !IsEmpty(n));
+        var trees = _nodes.Where(n => n.Kind == NodeKind.Tree && WouldGather(n));
         return person.Cargo?.Amount >= cost || Nearest(person, trees, n => n.Position) is not { } tree
             ? null
             : new Order(OrderKind.Gather, TargetId: tree.Id, ForHome: true);
@@ -781,8 +783,11 @@ public sealed partial class Colony
             return false;
         }
 
-        // Só a palavra do jogador, com o fundador, insiste em um cardume ralo.
-        var isOver = person.IsFounder && !order.IsOwnIdea ? IsEmpty(node) : !WouldGather(node);
+        // Só a palavra do jogador, com o fundador, insiste em um cardume ralo. Em uma mata em pousio, ela vale para a árvore
+        // que ele apontou, e não para as seguintes do corte contínuo.
+        var isOver = person.IsFounder && !order.IsOwnIdea
+            ? IsEmpty(node) || (order.Cutting != CuttingStep.Asked && !CanGatherAutomatically(node))
+            : !WouldGather(node);
         var rule = Rules.Nodes[node.Kind];
         if (order.ForHome && person.Cargo is { Resource: ResourceKind.Wood } wood
             && wood.Amount >= Rules.Buildings[BuildingKind.Tent].WoodCost)
@@ -836,6 +841,7 @@ public sealed partial class Colony
             if (!IsInfinite(node))
             {
                 node.Amount--;
+                CountForestExtraction(node);
             }
 
             if (node.Kind == NodeKind.Wreck)

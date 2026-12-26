@@ -374,6 +374,7 @@ public sealed partial class Colony
     private ResourceNode? SourceToSell(Person person, ResourceKind good) => Nearest(
         person,
         _nodes.Where(n => Rules.Nodes[n.Kind].Resource == good && n.Kind != NodeKind.Wreck && n.Amount >= Rules.CarryCapacity && !n.IsThin && HasRoomFor(person, n)
+            && CanGatherAutomatically(n)
             && (!Rules.Nodes[n.Kind].RequiresTool || HasFreeTool(person, n.Kind))),
         n => n.Position);
 

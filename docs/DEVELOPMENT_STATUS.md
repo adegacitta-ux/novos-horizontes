@@ -24,6 +24,7 @@ andamento ou pronta está integrada à `main` além disso.
 
 | Frente | Estado | Prova existente | Próximo passo |
 | --- | --- | --- | --- |
+| Versão 0.37.1 — a mata que lembra (`feat/a-mata-que-lembra`, PR 105) | Mesclada em 26/12, PR 105 | `ForestTests`, cena `forest_test.gd` em 2D e 3D e os testes de domínio dos sistemas afetados; detalhes no corpo do PR | Opinião do Ronan jogando: se dá para perceber a mata mudando, e se 3 dias por leitura bastam. Fora do escopo: nome da mata, sementes e mata que cresce (issue 110) |
 | Versão 0.37 — ferramentas à vista e lugares para sentar (entrega 3, primeira parte, `claude/project-thread-kjjdpi`) | Mesclada em 26/12, PR 156 | Suíte de domínio completa, com a nova `ToolRackTests`; cenas em 2D e 3D com a nova `tools_test.gd`; 8 partidas simuladas de 32 dias; detalhes no corpo do PR | A barraca que vira casa e a casa do casal ficam para a versão seguinte |
 | Versão 0.36 — um fim com dignidade (`claude/project-thread-3qmpcc`) | Mesclada em 26/12, PR 155 | Testes novos de domínio e de arquivos; nova cena `ending_test.gd`, com a despedida, a página em 100% e 150% e a lista de famílias; telas vistas no 2D e no 3D | Opinião do Ronan sobre o ritmo da despedida e as frases |
 | Versão 0.35 — o primeiro inverno como encontro (entrega 2c, `claude/project-thread-kjjdpi`) | Mesclada em 26/12, PR 154 (0.35.1) | Suíte de domínio completa, com a nova `ColdNightTests`; cenas em 2D e 3D com a nova `cold_night_test.gd`; 64 partidas simuladas de 14 dias e 8 de 32; detalhes no corpo do PR | Fora do escopo: doenças (Marco 4) |

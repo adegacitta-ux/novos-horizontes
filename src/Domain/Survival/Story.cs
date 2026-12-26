@@ -183,7 +183,8 @@ public static class Story
     private static bool IsLandmark(ChronicleKind kind) => kind is not (
         ChronicleKind.Friends or ChronicleKind.Rivals or ChronicleKind.FirstBuilding or ChronicleKind.PromiseMade or ChronicleKind.PromiseKept or ChronicleKind.PromiseRefused
         or ChronicleKind.FirstTamed or ChronicleKind.Theft or ChronicleKind.Feast or ChronicleKind.TradeStarted or ChronicleKind.TradeLearned or ChronicleKind.FirstSale
-        or ChronicleKind.BusinessOpened or ChronicleKind.BusinessInherited or ChronicleKind.BusinessClosed or ChronicleKind.LoanLost or ChronicleKind.BankInherited);
+        or ChronicleKind.BusinessOpened or ChronicleKind.BusinessInherited or ChronicleKind.BusinessClosed or ChronicleKind.LoanLost or ChronicleKind.BankInherited
+        or ChronicleKind.ForestFallow or ChronicleKind.ForestDegraded or ChronicleKind.ForestRecovered);
 
     /// <summary>Os anos que já terminaram.</summary>
     public static int WholeYears(Colony colony) => colony.Rules.YearOf(colony.Time.Day) - 1;

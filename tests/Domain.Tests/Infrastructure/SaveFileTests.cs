@@ -49,7 +49,7 @@ public sealed class SaveFileTests : IDisposable
 
     [Theory]
     [InlineData("\"kind\":\"Arrival\"", "\"kind\":\"FatoDoFuturo\"")]
-    [InlineData("\"version\":6", "\"version\":99")]
+    [InlineData("\"version\":7", "\"version\":99")]
     public void A_whole_file_from_another_version_never_opens_the_older_copy(string known, string unknown)
     {
         var file = new SaveFile(SavePath);

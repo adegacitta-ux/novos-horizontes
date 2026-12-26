@@ -19,9 +19,9 @@ public sealed partial class Colony
 
     /// <summary>
     /// Se o grupo, por conta própria, tira algo da fonte. Um cardume ralo fica em paz até se recuperar, a não ser que a
-    /// comida esteja acabando; o jogador ainda pode mandar o fundador pescar nele.
+    /// comida esteja acabando; o jogador ainda pode mandar o fundador pescar nele. Uma mata em pousio descansa sempre.
     /// </summary>
-    private bool WouldGather(ResourceNode node) => !IsEmpty(node) && (node.Kind != NodeKind.Wreck || WreckRecord.IsBreaking) && (!node.IsThin || IsShort(Goal.Food));
+    private bool WouldGather(ResourceNode node) => !IsEmpty(node) && CanGatherAutomatically(node) && (node.Kind != NodeKind.Wreck || WreckRecord.IsBreaking) && (!node.IsThin || IsShort(Goal.Food));
 
     public ShoalTrend TrendOf(ResourceNode node) => (node.Amount - node.AmountBefore) switch
     {
