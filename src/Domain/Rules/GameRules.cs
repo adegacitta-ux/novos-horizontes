@@ -193,7 +193,8 @@ public sealed record GameRules
                 && Forest.CriticalBelowPercent > 0
                 && Forest.CriticalBelowPercent < Forest.SevereBelowPercent
                 && Forest.SevereBelowPercent < Forest.AttentionBelowPercent
-                && Forest.AttentionBelowPercent <= 100,
+                && Forest.AttentionBelowPercent <= 100
+                && Forest is { StumpDays: > 0, SeedlingDays: > 0, YoungDays: > 0, YoungWood: > 0, SeedReach: > 0, OldForestWood: >= 0 },
             "Os limiares da mata devem crescer de crítico até atenção, dentro de 0 a 100.");
         Require(
             Settlement is { PeoplePerStorehouse: > 0, TripsPerWorker: > 0 },
@@ -951,7 +952,7 @@ public sealed record TrailRule
 
 /// <summary>
 /// A mata que lembra: janela de leitura e limiares de disponibilidade, em porcentagem.
-/// Só a leitura e o pousio usam estes números; a regeneração das árvores não muda.
+/// O resto diz como a mata cresce: quantos dias uma árvore passa em cada idade e quanta madeira ela tem.
 /// </summary>
 public sealed record ForestRule
 {
@@ -966,6 +967,28 @@ public sealed record ForestRule
 
     /// <summary>Abaixo disto, a mata está crítica.</summary>
     public required int CriticalBelowPercent { get; init; }
+
+    /// <summary>Dias até o toco apodrecer e uma muda nascer por perto.</summary>
+    public required int StumpDays { get; init; }
+
+    public required int SeedlingDays { get; init; }
+
+    public required int YoungDays { get; init; }
+
+    /// <summary>Madeira de uma árvore jovem.</summary>
+    public required int YoungWood { get; init; }
+
+    /// <summary>Até onde a semente de uma árvore adulta chega, em quadrados.</summary>
+    public required int SeedReach { get; init; }
+
+    /// <summary>Até esta distância do acampamento, a mata não avança sobre o campo: lá é lugar de construir.</summary>
+    public required int ClearOfCamp { get; init; }
+
+    /// <summary>Quanta madeira a mais tem cada árvore da mata antiga.</summary>
+    public required int OldForestWood { get; init; }
+
+    /// <summary>Quantos pontos a mata precisa ganhar no descanso para receber um nome.</summary>
+    public required int NamedFromPercent { get; init; }
 }
 
 /// <summary>Desgaste das construções, de 100 a 0, e variedade da comida.</summary>

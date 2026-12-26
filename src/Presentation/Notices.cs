@@ -40,6 +40,8 @@ public static class Notices
             or EventKind.VaultRanShort or EventKind.BankClosing or EventKind.BankClosed => NoticeFamily.Problem,
         EventKind.BondFormed when happened.Bond == BondKind.Rivals => NoticeFamily.Problem,
 
+        EventKind.ForestNamed => happened.Forest is ForestName.Lost or ForestName.LostToo ? NoticeFamily.Problem : NoticeFamily.Achievement,
+
         EventKind.CampChosen or EventKind.FireLit or EventKind.BuildingCompleted or EventKind.HomeRaised or EventKind.HomeShared or EventKind.ToolCrafted or EventKind.VisitorJoined
             or EventKind.LeavingGivenUp or EventKind.PromiseKept or EventKind.VowMade or EventKind.WreckGone or EventKind.FeastHeld or EventKind.MilestoneReached
             or EventKind.AnimalPenned or EventKind.AnimalBorn or EventKind.SkillLearned or EventKind.FirstPaving
@@ -49,7 +51,7 @@ public static class Notices
             or EventKind.BankOpened or EventKind.BankInherited or EventKind.LoanGranted or EventKind.LoanRepaid
             or EventKind.BondFormed => NoticeFamily.Achievement,
 
-        EventKind.SightFound or EventKind.Discovered or EventKind.FirstNightOver or EventKind.ColdNightOver or EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
+        EventKind.SeedlingSprouted or EventKind.SightFound or EventKind.Discovered or EventKind.FirstNightOver or EventKind.ColdNightOver or EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
             or EventKind.HuntingLearned or EventKind.WolfTracksFound or EventKind.MoodLearned or EventKind.BoatSighted or EventKind.TrailFormed or EventKind.HomeStarted
             or EventKind.UpkeepLearned or EventKind.HensSighted or EventKind.FamilyLearned or EventKind.ChildGrew or EventKind.FarewellNear
             or EventKind.TrustLearned or EventKind.BusinessesLearned or EventKind.FounderHelps or EventKind.NewspaperLearned

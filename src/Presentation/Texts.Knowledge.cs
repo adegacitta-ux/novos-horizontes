@@ -80,6 +80,11 @@ public static partial class Texts
         Add(colony.IsHuntingKnown, Making, "Caça e roupas",
             "Coelhos e javalis dão carne e peles, e com peles se faz roupa quente. A faca só serve para coelhos; a lança, para todos.\n\n" +
             "Os bichos precisam se reproduzir. Quem caça demais fica sem eles, e o jogo avisa quando restam poucos.");
+        Add(colony.Nodes.Any(n => n is { Kind: NodeKind.Tree, Stage: not TreeStage.Adult }), Making, "A mata que cresce",
+            "A árvore cortada até o fim deixa um toco e não volta ali. Se houver árvore adulta por perto, uma muda nasce ao lado, vira jovem e, em cerca de um ano, adulta. " +
+            "Só a adulta dá madeira cheia, e por isso os moradores poupam as jovens.\n\n" +
+            "Onde não sobrou árvore adulta, só volta a crescer o que alguém plantar, e a muda plantada cresce mais depressa. Clique em uma árvore, em uma muda ou em um toco para ver como está a mata.\n\n" +
+            "A maior mata da ilha é antiga e tem árvores mais grossas. O que a vila faz com uma mata pode dar nome a ela.");
         Add(colony.IsUpkeepKnown, Making, "Conservação",
             "O tempo e a chuva gastam telhados e cercas. Os moradores consertam com madeira do estoque. Uma moradia muito gasta deixa a chuva entrar.");
         Add(colony.IsLivestockKnown, Making, "Criação", LivestockLesson(rules.Livestock[AnimalKind.Hen]));

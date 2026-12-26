@@ -223,21 +223,37 @@ public static partial class Texts
 
         var rule = colony.Rules.Nodes[node.Kind];
         var isEmpty = colony.IsEmpty(node);
-        var title = isEmpty && node.Kind == NodeKind.Tree ? node.IsPlanted ? "Muda plantada" : "Toco de árvore" : Name(node.Kind);
-        var state = !isEmpty ? "Você pode colher aqui."
-            : node is { Kind: NodeKind.Tree, IsPlanted: true } ? "Vira árvore mais depressa do que um toco."
+        var capacity = colony.CapacityOf(node);
+        var title = node.Kind == NodeKind.Tree ? TreeName(node) : Name(node.Kind);
+        var state = node.Kind == NodeKind.Tree && node.Stage != TreeStage.Adult ? TreeState(colony, node)
+            : !isEmpty ? "Você pode colher aqui."
             : rule.RegrowMinutes == 0 ? "Não sobrou nada, e não se renova."
             : node.Kind == NodeKind.BerryBush && colony.Season == Season.Winter ? "Sem frutas. No inverno nenhuma cresce."
             : "Nada para colher agora.";
         var lines = colony.IsInfinite(node) ? new List<SheetLine>() :
-            [new SheetLine(Name(rule.Resource), $"{node.Amount} de {rule.Capacity}", (float)node.Amount / rule.Capacity, rule.Resource)];
+            [new SheetLine(Name(rule.Resource), $"{node.Amount} de {capacity}", (float)node.Amount / capacity, rule.Resource)];
         var actions = new List<SheetAction>();
         if (colony.ForestOf(node) is { } forest)
         {
-            lines.Add(new SheetLine(ForestName(colony, forest),
+            lines.Add(new SheetLine(NameOfForest(colony, forest),
                 $"{forest.AvailabilityPercent}% em pé, {ForestTrendText(forest.Trend)}",
                 forest.AvailabilityPercent / 100f, ResourceKind.Wood,
                 forest.Severity is ForestSeverity.Severe or ForestSeverity.Critical));
+            if (forest.Stumps + forest.Seedlings + forest.Young > 0)
+            {
+                lines.Add(new SheetLine("Crescendo", Growing(forest)));
+            }
+
+            if (forest.BareStumps > 0)
+            {
+                lines.Add(new SheetLine("Sem semente", $"{(forest.BareStumps == 1 ? "1 toco só volta" : $"{forest.BareStumps} tocos só voltam")} com muda plantada"));
+            }
+
+            if (forest.IsOld)
+            {
+                lines.Add(new SheetLine("Árvores", $"grossas: até {colony.Rules.Nodes[NodeKind.Tree].Capacity + colony.Rules.Forest.OldForestWood} de madeira cada"));
+            }
+
             lines.Add(new SheetLine("Pousio", forest.IsFallow
                 ? "em descanso: a coleta automática vai para a outra mata"
                 : "a coleta automática pode vir para cá"));
@@ -248,14 +264,78 @@ public static partial class Texts
         return new Sheet(title, state, lines, actions);
     }
 
-    /// <summary>Nome da mata pela distância da âncora ao acampamento, sem inventar ponto cardeal.</summary>
-    internal static string ForestName(Colony colony, ForestDiagnosis forest)
+    /// <summary>A árvore pela idade.</summary>
+    internal static string TreeName(ResourceNode tree) => tree.Stage switch
     {
-        var byDistance = colony.Forests.OrderBy(f => f.Anchor.DistanceTo(colony.Camp)).ToList();
-        return byDistance.Count < 2 ? "A mata"
-            : byDistance[0].Anchor == forest.Anchor ? "Mata perto do acampamento"
-            : byDistance[^1].Anchor == forest.Anchor ? "Mata longe do acampamento"
-            : "Mata do meio";
+        TreeStage.Stump => "Toco de árvore",
+        TreeStage.Seedling => tree.IsPlanted ? "Muda plantada" : "Muda de árvore",
+        TreeStage.Young => "Árvore jovem",
+        _ => Name(tree.Kind),
+    };
+
+    /// <summary>O que falta para ela dar madeira cheia, e quem pode ajudar.</summary>
+    internal static string TreeState(Colony colony, ResourceNode tree)
+    {
+        if (colony.DaysToGrow(tree) is not { } days)
+        {
+            return "Não volta sozinho: não há árvore adulta por perto para dar semente. Só uma muda plantada traz a mata de volta aqui.";
+        }
+
+        var time = days == 1 ? "falta cerca de 1 dia" : $"faltam cerca de {days} dias";
+        return tree.Stage switch
+        {
+            TreeStage.Stump => $"Não rebrota aqui. Uma muda nasce por perto, da semente das árvores adultas; até ela ser adulta, {time}.",
+            TreeStage.Seedling => tree.IsPlanted
+                ? $"Alguém plantou e cuida dela. Até ser adulta, {time}."
+                : $"Nasceu da semente de uma árvore adulta. Até ser adulta, {time}.",
+            _ => $"Ainda dá pouca madeira, e os moradores a poupam. Até ser adulta, {time}.",
+        };
+    }
+
+    private static string Growing(ForestDiagnosis forest)
+    {
+        var parts = new List<string>();
+        Add(forest.Stumps, "toco", "tocos");
+        Add(forest.Seedlings, "muda", "mudas");
+        Add(forest.Young, "jovem", "jovens");
+        return Join(parts);
+
+        void Add(int count, string one, string many)
+        {
+            if (count > 0)
+            {
+                parts.Add($"{count} {(count == 1 ? one : many)}");
+            }
+        }
+    }
+
+    internal static string Name(ForestName name) => name switch
+    {
+        ForestName.Kept => "Mata Guardada",
+        ForestName.KeptToo => "Mata Poupada",
+        ForestName.Reborn => "Mata Renascida",
+        ForestName.RebornToo => "Mata Nova",
+        ForestName.Lost => "Mata dos Tocos",
+        _ => "Clareira Grande",
+    };
+
+    /// <summary>Por que a mata ganhou o nome, para o aviso e a Crônica.</summary>
+    internal static string WhyNamed(ForestName name) => name switch
+    {
+        ForestName.Kept or ForestName.KeptToo => $"A mata que a vila deixou descansar voltou. Agora todos a chamam de {Name(name)}",
+        ForestName.Reborn or ForestName.RebornToo => $"A mata que tinha ficado rala voltou a fechar. Agora todos a chamam de {Name(name)}",
+        _ => $"De tanto corte, quase não sobrou árvore em uma mata. Agora todos a chamam de {Name(name)}",
+    };
+
+    /// <summary>O nome que a mata ganhou; sem ele, o tamanho dela diante da outra, sem inventar ponto cardeal.</summary>
+    internal static string NameOfForest(Colony colony, ForestDiagnosis forest)
+    {
+        if (forest.Name is { } name)
+        {
+            return Name(name);
+        }
+
+        return colony.Forests.Count < 2 ? "A mata" : forest.IsOld ? "Mata antiga" : "Mata menor";
     }
 
     internal static string ForestTrendText(ForestTrend trend) => trend switch

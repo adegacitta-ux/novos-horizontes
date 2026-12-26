@@ -24,7 +24,7 @@ public sealed partial class Colony
         IsLivestockKnown = IsLivestockKnown,
         FoodDays = new Dictionary<FoodSource, int>(_foodDays),
         Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress, n.IsPlanted,
-            n.IsThin, n.Kind == NodeKind.FishSpot ? n.AmountBefore : null, n.Kind == NodeKind.FishSpot ? n.AmountAtMidnight : null))],
+            n.IsThin, n.Kind == NodeKind.FishSpot ? n.AmountBefore : null, n.Kind == NodeKind.FishSpot ? n.AmountAtMidnight : null, n.Kind == NodeKind.Tree ? n.Stage : null))],
         Buildings =
         [
             .. _buildings.Select(b => new BuildingSnapshot(
@@ -146,6 +146,9 @@ public sealed partial class Colony
             {
                 RegrowProgress = n.RegrowProgress,
                 IsPlanted = n.IsPlanted,
+                // Antes da 0.42, a árvore sem madeira era um toco, ou a muda que alguém plantou nele.
+                Stage = n.Kind != NodeKind.Tree || n.Amount > 0 ? n.Stage ?? TreeStage.Adult
+                    : n.Stage is null or TreeStage.Adult ? n.IsPlanted ? TreeStage.Seedling : TreeStage.Stump : n.Stage.Value,
                 IsThin = n.IsThin,
                 AmountBefore = n.AmountBefore ?? n.Amount,
                 AmountAtMidnight = n.AmountAtMidnight ?? n.Amount,
@@ -253,8 +256,8 @@ public sealed partial class Colony
         }));
         if (scenario is not null)
         {
-            // O casco não entra em partida que começou com o barco inteiro.
-            foreach (var node in SourcesOf(map, scenario).Where(n => n.Kind != NodeKind.Wreck && colony.NodeAt(n.Position) is null).ToList())
+            // O casco não entra em partida que começou com o barco inteiro, nem nasce árvore onde uma já saiu do lugar.
+            foreach (var node in SourcesOf(map, scenario).Where(n => n.Kind is not (NodeKind.Wreck or NodeKind.Tree) && colony.NodeAt(n.Position) is null).ToList())
             {
                 colony.AddNode(node);
             }

@@ -39,6 +39,22 @@ public enum ForestAlternative
     WaitRecovery,
 }
 
+/// <summary>Nome que a mata ganha pelo que a vila fez com ela. Há dois de cada, para duas matas não terem o mesmo.</summary>
+public enum ForestName
+{
+    /// <summary>Descansou por escolha da vila e voltou.</summary>
+    Kept,
+    KeptToo,
+
+    /// <summary>Ficou rala e voltou sozinha.</summary>
+    Reborn,
+    RebornToo,
+
+    /// <summary>Quase não sobrou árvore.</summary>
+    Lost,
+    LostToo,
+}
+
 /// <summary>
 /// Leitura de uma mata, derivada das árvores que a formam. Não guarda estoque: a madeira continua
 /// morando só nos <see cref="ResourceNode"/>.
@@ -50,12 +66,28 @@ public sealed record ForestDiagnosis(
     ForestSeverity Severity,
     ForestTrend Trend,
     bool IsFallow,
-    IReadOnlyList<ForestAlternative> Alternatives);
+    IReadOnlyList<ForestAlternative> Alternatives)
+{
+    /// <summary>Se é a maior da ilha, de árvores mais grossas.</summary>
+    public bool IsOld { get; init; }
+
+    /// <summary>Nulo enquanto nada marcante aconteceu nela.</summary>
+    public ForestName? Name { get; init; }
+
+    public int Stumps { get; init; }
+
+    public int Seedlings { get; init; }
+
+    public int Young { get; init; }
+
+    /// <summary>Tocos sem árvore adulta por perto: ali, só plantando.</summary>
+    public int BareStumps { get; init; }
+}
 
 /// <summary>
 /// A mata que lembra: agrupamentos de árvores derivados dos nós, contadores de extração e
 /// regeneração por janela, pousio que redireciona a coleta automática e diagnóstico legível.
-/// A regeneração das árvores não muda; só a leitura e a escolha da fonte.
+/// Como cada árvore cresce está em Colony.Growth.cs.
 /// </summary>
 public sealed partial class Colony
 {
@@ -73,6 +105,11 @@ public sealed partial class Colony
         public long WindowStartMinute { get; set; }
 
         public ForestTrend Trend { get; set; } = ForestTrend.Unknown;
+
+        /// <summary>A maior mata da ilha, de árvores mais grossas.</summary>
+        public bool IsOld { get; set; }
+
+        public ForestName? Name { get; set; }
 
         public bool IsFallow { get; set; }
 
@@ -126,16 +163,18 @@ public sealed partial class Colony
         else if (AvailabilityPercent(region) > region.FallowStartPercent)
         {
             WriteForestFact(ChronicleKind.ForestRecovered, region);
+            if (AvailabilityPercent(region) >= region.FallowStartPercent + Rules.Forest.NamedFromPercent)
+            {
+                NameForest(region, ForestName.Kept, ForestName.KeptToo);
+            }
         }
 
         return CommandResult.Ok;
     }
 
     /// <summary>
-    /// Deriva os agrupamentos das árvores existentes, uma vez por partida. A âncora é a menor
-    /// posição do agrupamento e não muda durante a partida: na v1 nenhum nó nasce ou some do mapa.
-    /// Se um dia agrupamentos se conectarem, a reconciliação preserva a identidade da âncora
-    /// original e registra a fusão, nunca troca a identidade em silêncio.
+    /// Deriva os agrupamentos das árvores do começo da partida. A âncora é a menor posição do agrupamento e não muda mais,
+    /// nem quem faz parte dele: a árvore que renasce em outro ponto continua na mesma mata, e o salvamento guarda isso.
     /// </summary>
     private void BuildForests()
     {
@@ -178,7 +217,34 @@ public sealed partial class Colony
             group.ForEach(n => _forestByTree[n.Id] = region);
         }
 
+        MarkOldForest();
         _forests.Sort((a, b) => (a.Anchor.Y, a.Anchor.X).CompareTo((b.Anchor.Y, b.Anchor.X)));
+    }
+
+    /// <summary>A maior mata, se houver mais de uma e uma for maior.</summary>
+    private void MarkOldForest()
+    {
+        var bySize = _forests.OrderByDescending(f => f.Trees.Count).ToList();
+        if (bySize.Count > 1 && bySize[0].Trees.Count > bySize[1].Trees.Count)
+        {
+            bySize[0].IsOld = true;
+        }
+    }
+
+    /// <summary>A mata ganha nome uma vez. Ele só muda se ela se perder, ou se a perdida voltar.</summary>
+    private void NameForest(ForestRegion region, ForestName name, ForestName other)
+    {
+        if (region.Name is { } current && IsLost(current) == IsLost(name))
+        {
+            return;
+        }
+
+        region.Name = _forests.Exists(f => f.Name == name) ? other : name;
+        _chronicle.Add(new ChronicleEntry(
+            _chronicle.Count + 1, ChronicleKind.ForestNamed, Time.TotalMinutes, Place: region.Anchor, Forest: region.Name));
+        Report(new GameEvent(EventKind.ForestNamed, Time.TotalMinutes, NodeId: region.Trees[0].Id, Forest: region.Name));
+
+        static bool IsLost(ForestName name) => name is ForestName.Lost or ForestName.LostToo;
     }
 
     private static IEnumerable<GridPosition> Neighbors(GridPosition position) =>
@@ -217,7 +283,7 @@ public sealed partial class Colony
     /// exceção é a ordem direta do fundador (<see cref="CuttingStep.Asked"/>), que não consulta
     /// esta regra.
     /// </summary>
-    private bool CanGatherAutomatically(ResourceNode node) => !IsInFallow(node);
+    private bool CanGatherAutomatically(ResourceNode node) => node.Stage != TreeStage.Young && !IsInFallow(node);
 
     /// <summary>Conta uma unidade retirada da árvore, no ponto em que ela sai do nó.</summary>
     private void CountForestExtraction(ResourceNode node)
@@ -228,12 +294,12 @@ public sealed partial class Colony
         }
     }
 
-    /// <summary>Conta uma unidade que a árvore repôs, no ponto em que ela volta ao nó.</summary>
-    private void CountForestRegrowth(ResourceNode node)
+    /// <summary>Conta a madeira que a árvore repôs, no ponto em que ela volta ao nó.</summary>
+    private void CountForestRegrowth(ResourceNode node, int amount)
     {
         if (RegionOf(node) is { } region)
         {
-            region.RegeneratedInWindow++;
+            region.RegeneratedInWindow += amount;
         }
     }
 
@@ -267,6 +333,19 @@ public sealed partial class Colony
             {
                 region.IsDegraded = false;
                 WriteForestFact(ChronicleKind.ForestRecovered, region);
+                if (region.IsFallow)
+                {
+                    NameForest(region, ForestName.Kept, ForestName.KeptToo);
+                }
+                else
+                {
+                    NameForest(region, ForestName.Reborn, ForestName.RebornToo);
+                }
+            }
+
+            if (severity == ForestSeverity.Critical)
+            {
+                NameForest(region, ForestName.Lost, ForestName.LostToo);
             }
         }
     }
@@ -274,7 +353,7 @@ public sealed partial class Colony
     /// <summary>Disponibilidade derivada: madeira em pé sobre a capacidade das árvores da mata.</summary>
     private int AvailabilityPercent(ForestRegion region)
     {
-        var capacity = region.Trees.Count * Rules.Nodes[NodeKind.Tree].Capacity;
+        var capacity = region.Trees.Count * WoodOf(region);
         return capacity == 0 ? 100 : 100 * region.Trees.Sum(n => n.Amount) / capacity;
     }
 
@@ -305,7 +384,7 @@ public sealed partial class Colony
             alternatives.Add(ForestAlternative.OtherForest);
         }
 
-        if (region.Trees.Exists(n => n is { Amount: 0, IsPlanted: false }))
+        if (region.Trees.Exists(n => n.Stage == TreeStage.Stump))
         {
             alternatives.Add(ForestAlternative.PlantSeedlings);
         }
@@ -318,7 +397,15 @@ public sealed partial class Colony
         alternatives.Add(ForestAlternative.WaitRecovery);
         return new ForestDiagnosis(
             region.Anchor, region.Trees.Count, AvailabilityPercent(region), SeverityOf(region),
-            region.Trend, region.IsFallow, alternatives);
+            region.Trend, region.IsFallow, alternatives)
+        {
+            IsOld = region.IsOld,
+            Name = region.Name,
+            Stumps = region.Trees.Count(t => t.Stage == TreeStage.Stump),
+            Seedlings = region.Trees.Count(t => t.Stage == TreeStage.Seedling),
+            Young = region.Trees.Count(t => t.Stage == TreeStage.Young),
+            BareStumps = region.Trees.Count(t => t.Stage == TreeStage.Stump && !HasSeedNear(t)),
+        };
     }
 
     /// <summary>Avisos da mata: só severa ou crítica e em declínio. Degradada se recuperando não avisa.</summary>
@@ -345,7 +432,7 @@ public sealed partial class Colony
             .. _forests.Select(region => new ForestSnapshot(
                 region.Anchor, region.ExtractedInWindow, region.RegeneratedInWindow,
                 region.WindowStartMinute, region.Trend, region.IsFallow,
-                region.FallowStartPercent, region.IsDegraded)),
+                region.FallowStartPercent, region.IsDegraded, region.Name, [.. region.Trees.Select(t => t.Id)])),
         ];
     }
 
@@ -355,7 +442,16 @@ public sealed partial class Colony
     /// </summary>
     private void LoadForests(IReadOnlyList<ForestSnapshot>? saved)
     {
-        BuildForests();
+        if (saved is { Count: > 0 } && saved.All(f => f.Trees is not null))
+        {
+            RestoreForests(saved);
+        }
+        else
+        {
+            BuildForests();
+            FillOldForest();
+        }
+
         foreach (var state in saved ?? [])
         {
             if (_forests.Find(f => f.Anchor == state.Anchor) is not { } region)
@@ -370,6 +466,23 @@ public sealed partial class Colony
             region.IsFallow = state.IsFallow;
             region.FallowStartPercent = state.FallowStartPercent;
             region.IsDegraded = state.IsDegraded;
+            region.Name = state.Name;
         }
+    }
+
+    /// <summary>As árvores mudaram de lugar desde o começo: quem é de cada mata vem do salvamento, não da posição.</summary>
+    private void RestoreForests(IReadOnlyList<ForestSnapshot> saved)
+    {
+        _forests.Clear();
+        _forestByTree.Clear();
+        var trees = _nodes.Where(n => n.Kind == NodeKind.Tree).ToDictionary(n => n.Id);
+        foreach (var state in saved)
+        {
+            var region = new ForestRegion { Anchor = state.Anchor, Trees = [.. state.Trees!.Where(trees.ContainsKey).Select(id => trees[id])] };
+            _forests.Add(region);
+            region.Trees.ForEach(t => _forestByTree[t.Id] = region);
+        }
+
+        MarkOldForest();
     }
 }

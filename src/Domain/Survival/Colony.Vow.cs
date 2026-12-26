@@ -24,7 +24,7 @@ public sealed partial class Colony
         get
         {
             var options = new List<VowKind>();
-            if (_nodes.Exists(n => n.Kind == NodeKind.Tree && n.Amount < Rules.Nodes[NodeKind.Tree].Capacity) && ForestPolicy != DilemmaChoice.CutForest)
+            if (_nodes.Exists(n => n.Kind == NodeKind.Tree && n.Amount < CapacityOf(n)) && ForestPolicy != DilemmaChoice.CutForest)
             {
                 options.Add(VowKind.Forest);
             }

@@ -845,7 +845,7 @@ public static partial class Texts
             DilemmaChoice.Forgive => "O roubo foi perdoado. Nem todos concordaram.",
             DilemmaChoice.OpenStore => "O estoque foi aberto por um dia, e todos comeram à vontade.",
             DilemmaChoice.SpareForest => "A mata vai descansar. A madeira rende menos por uns dias.",
-            DilemmaChoice.CutForest => "O machado não para. A madeira rende mais, e as árvores não rebrotam por uns dias.",
+            DilemmaChoice.CutForest => "O machado não para. A madeira rende mais, e as mudas não crescem por uns dias.",
             DilemmaChoice.PushHarder => "O grupo aperta o ritmo até o inverno.",
             DilemmaChoice.KeepRest => "As folgas ficam, com inverno ou sem inverno.",
             DilemmaChoice.LetItOut => "A folha saiu como foi escrita, com o que havia contra quem lidera.",
@@ -903,6 +903,9 @@ public static partial class Texts
         EventKind.ColdNightNear => ColdNightWarning(colony),
         EventKind.ColdNightOver => colony.ColdNight is { } night && ColdNightCost(colony, night) is { } cost ? $"A noite mais fria passou. {cost}" : "A noite mais fria passou.",
         EventKind.VowBroken => "A vila faltou com a promessa que gravou.",
+        EventKind.SeedlingSprouted => "Uma muda nasceu perto de um toco. A mata volta sozinha onde sobram árvores adultas, e leva cerca de um ano.",
+        EventKind.ForestNamed => $"{WhyNamed(gameEvent.Forest!.Value)}.",
+        EventKind.NodeDepleted when gameEvent.Node == NodeKind.Tree => "Uma árvore caiu e deixou um toco.",
         EventKind.NodeDepleted => $"Esgotado por enquanto: {Name(gameEvent.Node!.Value).ToLowerInvariant()}.",
         _ => gameEvent.Kind.ToString(),
     };
@@ -922,7 +925,7 @@ public static partial class Texts
             $"Deixar a mata descansar: por {colony.Rules.Community.ForestDays} dias a madeira rende " +
             $"{100 - colony.Rules.Community.SpareWoodPercent}% a menos, e as árvores continuam crescendo.\n" +
             $"Seguir derrubando: a madeira rende {colony.Rules.Community.CutWoodPercent - 100}% a mais pelos mesmos dias, mas nenhuma " +
-            "árvore rebrota, e a mata pelada entristece o grupo.\n\nO que você decide?",
+            "muda cresce, e a mata pelada entristece o grupo.\n\nO que você decide?",
         DilemmaKind.Rhythm =>
             $"O outono começou, e em {colony.Rules.DaysPerSeason} dias chega o inverno. Uns querem trabalhar sem parar até lá; outros dizem " +
             "que ninguém aguenta assim.\n\n" +
@@ -1070,6 +1073,8 @@ public static partial class Texts
             ChronicleKind.LoanLost => $"{who} não conseguiu pagar o que devia ao banco de {NameOf(colony, entry.OtherId)}.",
             ChronicleKind.BankInherited => $"{who} passou a cuidar do banco que era de {NameOf(colony, entry.OtherId)}.",
             ChronicleKind.BankClosed => $"O banco de {who} fechou.",
+            ChronicleKind.FirstSeedling => "A primeira muda nasceu perto de um toco.",
+            ChronicleKind.ForestNamed => $"{WhyNamed(entry.Forest!.Value)}.",
             ChronicleKind.ForestFallow => "Uma mata foi deixada em pousio, para descansar da coleta.",
             ChronicleKind.ForestDegraded => "Uma mata ficou rala de tanto corte.",
             ChronicleKind.ForestRecovered => "Uma mata se recuperou do corte.",
@@ -1450,9 +1455,10 @@ public static partial class Texts
         {
             return colony.IsInfinite(node)
                 ? Name(node.Kind)
-                : node is { Amount: 0, IsPlanted: true } ? "Muda plantada: vira árvore mais depressa"
+                : node.Kind == NodeKind.Tree && node.Stage != TreeStage.Adult
+                    ? $"{TreeName(node)}: {(colony.DaysToGrow(node) is { } days ? days == 1 ? "adulta em cerca de 1 dia" : $"adulta em cerca de {days} dias" : "só volta com muda plantada")}"
                 : node.Kind == NodeKind.FishSpot ? $"{Name(node.Kind)}: {LowerFirst(ShoalState(node, colony))}"
-                : $"{Name(node.Kind)}: {node.Amount} de {colony.Rules.Nodes[node.Kind].Capacity}";
+                : $"{Name(node.Kind)}: {node.Amount} de {colony.CapacityOf(node)}";
         }
 
         if (colony.WolfTracks is { } tracks && colony.WolfTrail.Contains(cell))

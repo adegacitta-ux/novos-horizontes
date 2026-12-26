@@ -131,6 +131,16 @@ public sealed partial class Colony
                 continue;
             }
 
+            if (node.Kind == NodeKind.Tree)
+            {
+                if (IsRegrowing(node.Kind))
+                {
+                    GrowTree(node);
+                }
+
+                continue;
+            }
+
             if (!IsRegrowing(node.Kind) || (node.Kind == NodeKind.BerryBush && percent >= SeasonRule.BerryGrowthPercent))
             {
                 continue;
@@ -140,13 +150,11 @@ public sealed partial class Colony
             if (rule.RegrowMinutes == 0 || node.Amount >= rule.Capacity)
             {
                 node.RegrowProgress = 0;
-                node.IsPlanted = false;
             }
-            else if ((node.RegrowProgress += node.IsPlanted ? Rules.Pastimes.PlantedGrowth : 1) >= rule.RegrowMinutes)
+            else if (++node.RegrowProgress >= rule.RegrowMinutes)
             {
                 node.RegrowProgress = 0;
                 node.Amount++;
-                CountForestRegrowth(node);
             }
         }
     }
@@ -852,6 +860,11 @@ public sealed partial class Colony
             }
             else if (IsEmpty(node))
             {
+                if (node.Kind == NodeKind.Tree)
+                {
+                    Fell(node);
+                }
+
                 Report(new GameEvent(EventKind.NodeDepleted, Time.TotalMinutes, person.Id, Node: node.Kind));
             }
         }

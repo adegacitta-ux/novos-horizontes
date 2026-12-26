@@ -28,6 +28,9 @@ public partial class ColonyView : Node2D
     private const float FarZoom = 0.85f;
     private const float NearZoom = 1.9f;
 
+    /// <summary>O tamanho da árvore jovem diante da adulta; vale também no 3D.</summary>
+    public const float YoungSize = 0.48f;
+
     /// <summary>Folga em volta da tela, para sombras compridas e desenhos altos não sumirem na borda.</summary>
     private const float ScreenMargin = 190f;
 
@@ -983,19 +986,27 @@ public partial class ColonyView : Node2D
             return;
         }
 
-        if (node.Amount == 0)
+        if (node.Stage == TreeStage.Stump)
         {
             DrawSprite("stump", at);
-            if (node.IsPlanted)
-            {
-                DrawSprite("sapling", at + new Vector2(11, 5));
-            }
-
             return;
         }
 
-        // A árvore encolhe conforme a madeira é retirada.
-        var fullness = (float)node.Amount / _colony!.Rules.Nodes[node.Kind].Capacity;
+        if (node.Stage == TreeStage.Seedling)
+        {
+            // A muda plantada fica ao lado do toco; a que nasce sozinha, em chão limpo.
+            if (node.IsPlanted)
+            {
+                DrawSprite("stump", at);
+            }
+
+            DrawSprite("sapling", at + (node.IsPlanted ? new Vector2(11, 5) : Vector2.Zero), 1f, Colors.White, WindAt(at));
+            return;
+        }
+
+        // A árvore encolhe conforme a madeira é retirada; a jovem ainda é bem menor.
+        var fullness = (float)node.Amount / _colony!.CapacityOf(node);
+        var growth = node.Stage == TreeStage.Young ? YoungSize : Mathf.Lerp(0.7f, 1f, fullness);
         var variation = 0.9f + (Sprites.Vary(node.Position.X, node.Position.Y, 4, 21) / 100f);
         var kind = Sprites.Vary(node.Position.X, node.Position.Y, 7, 10) switch
         {
@@ -1004,7 +1015,7 @@ public partial class ColonyView : Node2D
             _ => "oak",
         };
         var leaves = WithLeaves(kind, node.Position);
-        DrawSprite(leaves, at, variation * Mathf.Lerp(0.7f, 1f, fullness), Colors.White, WindAt(at));
+        DrawSprite(leaves, at, variation * growth, Colors.White, WindAt(at));
         if (leaves == "oak_autumn" && _zoom >= NearZoom)
         {
             DrawFallingLeaves(at, node.Id);

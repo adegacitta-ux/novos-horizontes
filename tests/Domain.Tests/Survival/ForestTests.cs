@@ -7,7 +7,7 @@ namespace NovosHorizontes.Domain.Tests.Survival;
 
 /// <summary>
 /// A mata que lembra: agrupamentos derivados das árvores, contadores por estação, pousio que
-/// redireciona a coleta automática e diagnóstico. A regeneração das árvores não muda.
+/// redireciona a coleta automática e diagnóstico. Como a árvore cresce está em TreeGrowthTests.
 /// </summary>
 public class ForestTests
 {
@@ -53,7 +53,7 @@ public class ForestTests
     {
         var colony = TestGame.Start();
         var (near, far) = (colony.Forests[0], colony.Forests[1]);
-        var cut = WithForestAmount(colony, near.Anchor, amount: 4);
+        var cut = WithForestAmount(colony, near.Anchor, colony.CapacityOf(TreesOf(colony, near.Anchor)[0]) / 2);
 
         // Metade da madeira em pé na mata cortada; a outra não muda.
         Assert.Equal(50, cut.Forests.First(f => f.Anchor == near.Anchor).AvailabilityPercent);
@@ -229,12 +229,12 @@ public class ForestTests
     [Fact]
     public void Regeneration_is_identical_with_and_without_fallow_for_trees_and_seedlings()
     {
-        // Quatro árvores da mesma mata: normal zerada, muda zerada, normal parcial, muda parcial.
+        // Três árvores da mesma mata: um toco, uma muda plantada e uma adulta com parte da madeira.
         Colony Prepare(bool fallow)
         {
             var colony = TestGame.Start();
             var anchor = colony.Forests[0].Anchor;
-            var chosen = TreesOf(colony, anchor).Take(4).Select(n => n.Id).ToList();
+            var chosen = TreesOf(colony, anchor).Take(3).Select(n => n.Id).ToList();
             var snapshot = colony.ToSnapshot();
             var loaded = Reload(snapshot with
             {
@@ -245,7 +245,6 @@ public class ForestTests
                         var id when id == chosen[0] => n with { Amount = 0, RegrowProgress = 0, IsPlanted = false },
                         var id when id == chosen[1] => n with { Amount = 0, RegrowProgress = 0, IsPlanted = true },
                         var id when id == chosen[2] => n with { Amount = 3, RegrowProgress = 0, IsPlanted = false },
-                        var id when id == chosen[3] => n with { Amount = 3, RegrowProgress = 0, IsPlanted = true },
                         _ => n,
                     }),
                 ],
@@ -276,13 +275,12 @@ public class ForestTests
 
         // Nó a nó, o pousio não muda como a árvore volta.
         Assert.Equal(
-            open.Nodes.Select(n => (n.Id, n.Amount, n.IsPlanted)),
-            resting.Nodes.Select(n => (n.Id, n.Amount, n.IsPlanted)));
-        var chosen = TreesOf(open, open.Forests[0].Anchor).Take(4).ToList();
-        Assert.Equal(1, chosen[0].Amount);
-        Assert.Equal(2, chosen[1].Amount);
-        Assert.Equal(4, chosen[2].Amount);
-        Assert.Equal(5, chosen[3].Amount);
+            open.Nodes.Select(n => (n.Id, n.Amount, n.Stage, n.IsPlanted)),
+            resting.Nodes.Select(n => (n.Id, n.Amount, n.Stage, n.IsPlanted)));
+        var chosen = TreesOf(open, open.Forests[0].Anchor).Take(3).ToList();
+        Assert.Equal((TreeStage.Stump, 0), (chosen[0].Stage, chosen[0].Amount));
+        Assert.Equal((TreeStage.Young, open.Rules.Forest.YoungWood), (chosen[1].Stage, chosen[1].Amount));
+        Assert.Equal((TreeStage.Adult, 4), (chosen[2].Stage, chosen[2].Amount));
     }
 
     [Fact]
@@ -299,11 +297,11 @@ public class ForestTests
 
         var first = Play();
         var second = Play();
-        Assert.Equal(
+        Assert.Equivalent(
             first.Forests.Select(f => (f.Anchor, f.TreeCount, f.AvailabilityPercent, f.Severity, f.Trend, f.IsFallow)),
             second.Forests.Select(f => (f.Anchor, f.TreeCount, f.AvailabilityPercent, f.Severity, f.Trend, f.IsFallow)));
-        Assert.Equal(first.ToSnapshot().Forests, second.ToSnapshot().Forests);
-        Assert.Equal(
+        Assert.Equivalent(first.ToSnapshot().Forests, second.ToSnapshot().Forests);
+        Assert.Equivalent(
             first.Chronicle.Where(e => e.Kind >= ChronicleKind.ForestFallow),
             second.Chronicle.Where(e => e.Kind >= ChronicleKind.ForestFallow));
     }

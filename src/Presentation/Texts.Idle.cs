@@ -13,6 +13,7 @@ public static partial class Texts
             IdleKind.NoTask => ("Sem tarefa", "Escolha uma ao lado do nome"),
             IdleKind.Stopped => ($"Parado: {Name(cause.Goal!.Value)} está em Parar", $"{Waiting(cause.Work)}. Mude em Prioridades"),
             IdleKind.ForestFallow => ("Parado: as matas com madeira estão em pousio", "Clique numa árvore para voltar a coletar nela"),
+            IdleKind.TreesGrowing => ("Parado: as árvores que restam são jovens", "Espere crescerem, ou clique em uma para o fundador cortar"),
             IdleKind.NoTool => ($"Parado: falta {ToolNeeded(cause)}", "Fabrique em Ferramentas"),
             IdleKind.ToolInUse => (cause.Count == 1
                 ? $"Parado: a única {Tool(cause)} está em uso"
@@ -61,6 +62,7 @@ public static partial class Texts
         IdleKind.NoTool or IdleKind.ToolInUse => "falta machado livre",
         IdleKind.SourceEmpty => "não há árvore para cortar",
         IdleKind.ForestFallow => "as matas com madeira estão em pousio",
+        IdleKind.TreesGrowing => "as árvores que restam são jovens",
         IdleKind.EnoughHands => "já há gente nas árvores que restam",
         IdleKind.Unreachable => "não há caminho até as árvores",
         _ => "parou de cortar",

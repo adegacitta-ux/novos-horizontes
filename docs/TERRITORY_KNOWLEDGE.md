@@ -8,7 +8,7 @@ O mapa existe, e o conhecimento é que se conquista. A ilha aparece inteira, com
 
 ## 2. O que existe hoje
 
-Na primeira missão, o fundador reconhece água, árvores, frutas e bichos. A ilha tem duas matas e cinco pontos de pesca. Todas as árvores rendem igual, e os lobos vêm sempre pelo mesmo caminho, de uma toca distante. As lições do tempo livre ensinam ofícios, não lugares.
+Na primeira missão, o fundador reconhece água, árvores, frutas e bichos. A ilha tem duas matas e cinco pontos de pesca. Desde a 0.42, as árvores da mata maior, a antiga, rendem mais, e os lobos vêm sempre pelo mesmo caminho, de uma toca distante. As lições do tempo livre ensinam ofícios, não lugares.
 
 ## 3. A menor versão (4b)
 
@@ -34,7 +34,7 @@ O painel do morador diz o que ele conhece. O clique no lugar mostra quem o conhe
 
 | Parte | Entrega |
 | --- | --- |
-| Matas de riqueza diferente | 4 |
+| Matas de riqueza diferente | 4, feito na 0.42 |
 | Conhecer matas e pontos de pesca, com aviso, ensino e Crônica | 4b, depois do PR 105 e da 0.28 |
 | Trilha dos lobos | 5 |
 | Pais que levam os filhos aos lugares | 6 |

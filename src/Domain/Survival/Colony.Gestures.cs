@@ -21,7 +21,7 @@ public sealed partial class Colony
     private bool StopAtStump(Person person)
     {
         if (!MayShow(person, GestureKind.Stumps) || IsNight || IsRaining || person.Cargo is not null
-            || _nodes.Find(n => n is { Kind: NodeKind.Tree, Amount: 0, IsPlanted: false } && n.Position.DistanceTo(person.Position) == 1) is not { } stump)
+            || _nodes.Find(n => n is { Kind: NodeKind.Tree, Stage: TreeStage.Stump } && n.Position.DistanceTo(person.Position) == 1) is not { } stump)
         {
             return false;
         }

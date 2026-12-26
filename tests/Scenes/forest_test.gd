@@ -1,9 +1,12 @@
 extends SceneTree
-## A mata em descanso: o painel da árvore, o botão do pousio e o aviso de quem fica parado, em 2D e em 3D.
+## A mata: o painel da árvore, o botão do pousio e as idades, do toco à árvore jovem, em 2D e em 3D.
 ## Uso: godot --path . -s tests/Scenes/forest_test.gd
 
 const SAVE := "teste-mata"
 const SAMPLE := "res://tests/Domain.Tests/Infrastructure/OldSaves/0.31-dia-14.json"
+
+const GROWING := "teste-mata-crescendo"
+const GROWING_SAMPLE := "res://tests/Domain.Tests/Infrastructure/OldSaves/0.42-dia-15.json"
 
 const CELL := 1.75
 const TREE := Vector2i(16, 27)
@@ -22,6 +25,7 @@ func _run() -> void:
 	var folder := ProjectSettings.globalize_path("user://saves")
 	DirAccess.make_dir_recursive_absolute(folder)
 	_write_worn_forest(folder.path_join(SAVE + ".json"))
+	DirAccess.copy_absolute(GROWING_SAMPLE, folder.path_join(GROWING + ".json"))
 	_main = load("res://scenes/main/main.tscn").instantiate()
 	root.add_child(_main)
 	_hud = _main.get_node("UI/Hud")
@@ -36,6 +40,7 @@ func _run() -> void:
 		await _tap(KEY_ESCAPE)
 		print("--- ", mode)
 		await _check_fallow()
+		await _check_ages()
 
 	# O modo escolhido fica gravado nas preferências; os outros testes esperam o 2D.
 	await _open()
@@ -44,6 +49,7 @@ func _run() -> void:
 	await _frames(3)
 	_press("2D")
 	DirAccess.remove_absolute(folder.path_join(SAVE + ".json"))
+	DirAccess.remove_absolute(folder.path_join(GROWING + ".json"))
 	print("Falhas: %d" % _failures)
 	quit(1 if _failures > 0 else 0)
 
@@ -73,8 +79,25 @@ func _check_fallow() -> void:
 	_check(_button("Deixar esta mata em pousio") != null, "outro clique desfaz")
 
 
-func _open() -> void:
-	_main.call("LoadFromMenu", SAVE)
+## O toco, a muda e a árvore jovem dizem o que são, quanto falta e o que esperar delas.
+func _check_ages() -> void:
+	await _open(GROWING)
+	await _click_at(Vector2i(17, 25), 2, 0.1)
+	_check(_sees("Toco de árvore") and _sees("Não rebrota aqui. "), "o toco diz que não volta no mesmo lugar")
+	await _click_at(Vector2i(17, 24), 2, 0.1)
+	_check(_sees("Muda plantada") and _sees("Alguém plantou e cuida dela. "), "a muda plantada diz quem cuida dela")
+	_check(_sees("Mata menor") and _sees("Crescendo"), "o painel conta o que cresce naquela mata")
+	for scale: float in [1.5, 1.0]:
+		_hud.SetScale(scale)
+		await _frames(6)
+		var button := _button("Deixar esta mata em pousio")
+		_check(button != null and root.get_visible_rect().grow(1).encloses(button.get_global_rect()), "com o texto %.1f, o painel da muda cabe na tela" % scale)
+	await _click_at(Vector2i(16, 23), 10, 0.5)
+	_check(_sees("Árvore jovem") and _sees("os moradores a poupam"), "a jovem dá pouca madeira e é poupada")
+
+
+func _open(save := SAVE) -> void:
+	_main.call("LoadFromMenu", save)
 	await _frames(5)
 
 

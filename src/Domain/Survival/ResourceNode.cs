@@ -2,6 +2,19 @@ using NovosHorizontes.Domain.World;
 
 namespace NovosHorizontes.Domain.Survival;
 
+/// <summary>A idade de uma árvore. As outras fontes são sempre <see cref="Adult"/>.</summary>
+public enum TreeStage
+{
+    Adult,
+
+    /// <summary>Cortada até o fim. Só vira mata de novo com semente por perto ou com uma muda plantada.</summary>
+    Stump,
+    Seedling,
+
+    /// <summary>Já dá um pouco de madeira, mas o grupo poupa; só a ordem direta do fundador a derruba.</summary>
+    Young,
+}
+
 /// <summary>Fonte de recurso no mapa.</summary>
 public sealed class ResourceNode
 {
@@ -19,12 +32,15 @@ public sealed class ResourceNode
 
     public NodeKind Kind { get; }
 
-    public GridPosition Position { get; }
+    /// <summary>Só muda nas árvores: a muda nasce perto do toco, nunca no lugar dele.</summary>
+    public GridPosition Position { get; internal set; }
+
+    public TreeStage Stage { get; internal set; }
 
     /// <summary>Unidades disponíveis. Sem significado para fontes inesgotáveis.</summary>
     public int Amount { get; internal set; }
 
-    /// <summary>Se alguém plantou uma muda aqui; ela cresce mais depressa.</summary>
+    /// <summary>Se a muda foi plantada por alguém; ela cresce mais depressa até virar adulta.</summary>
     public bool IsPlanted { get; internal set; }
 
     /// <summary>Só nos cardumes: caiu tanto que o jogo avisou, e ainda não se recuperou.</summary>
