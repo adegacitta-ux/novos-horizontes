@@ -93,6 +93,21 @@ Propostas a validar:
 
 As relações devem continuar sendo calculadas pelas regras existentes. Não criar afinidade apenas porque duas pessoas foram colocadas lado a lado para uma animação.
 
+**Profundidade social desde o início:** a vida social começa com as pessoas, não com a construção de um equipamento comunitário. Desde a chegada, moradores podem conversar, demonstrar preferências, criar vínculos, discordar, ajudar e lembrar acontecimentos conforme os sistemas existentes e as oportunidades reais. Não é necessário construir uma roda de conversa para que essas relações existam.
+
+A roda de conversa é uma ferramenta de organização e expressão coletiva, não o desbloqueio da vida social. Sua construção amplia ou estrutura reuniões e decisões em grupo; não deve ser pré-requisito para conversas espontâneas, amizades, rivalidades, cooperação, ensino ou resolução informal de pequenos problemas.
+
+A progressão desejada é:
+- **Grupo inicial:** conversas e vínculos espontâneos, histórias pessoais, preferências de companhia e pequenos desentendimentos, sem exigir infraestrutura social.
+- **Assentamento:** encontros e conversas coletivas mais frequentes quando houver motivos, com possibilidade de discutir necessidades e decisões comuns.
+- **Comunidade organizada:** roda de conversa e outros espaços ampliam a capacidade de reunir pessoas e dar forma a decisões coletivas.
+- **Sociedade complexa:** assembleias, representantes e instituições surgem quando a escala e os sistemas políticos existentes justificarem essas ferramentas.
+
+Não transformar essa progressão em desbloqueios rígidos por dia ou população. O que já existe deve aparecer cedo; ferramentas formais surgem quando resolvem uma necessidade real. A ausência de uma construção não pode deixar os moradores artificialmente isolados ou impedir relações que poderiam ocorrer em espaços comuns disponíveis.
+
+**Retenção e experiência inicial:** as metas de descoberta, decisão, causa e consequência, vínculo e vontade de continuar nos primeiros 45 minutos devem ser avaliadas em partidas reais. Não basta que um sistema esteja tecnicamente disponível: o jogador precisa perceber pessoas distintas, relações em formação e oportunidades de influenciar a comunidade. Se uma experiência importante só aparece depois de uma construção tardia ou de um marco distante, investigar se ela pode começar de forma simples e orgânica antes disso, sem antecipar instituições ou sistemas avançados.
+
+
 ### 4.5 Ecossistema e animais
 
 **Direção:** animais e ambiente devem parecer parte de um ecossistema, não objetos estáticos.
@@ -135,9 +150,9 @@ A ordem abaixo é uma recomendação de planejamento, não uma promessa de imple
 
 | Prioridade | Tema | Motivo |
 |---|---|---|
-| P0 — validar base | Rotina de sono, alimentação, trabalho e descanso | Tornar transições existentes coerentes e compreensíveis |
+| P0 — validar base | Rotina de sono, alimentação, trabalho, descanso e vida social inicial | Tornar transições existentes coerentes e fazer o jogador conhecer os moradores cedo |
 | P1 | Cooperação espontânea | Reduzir períodos ociosos e gargalos sem microgerenciamento |
-| P1 | Convivência e visitas entre conhecidos | Dar presença às relações já simuladas |
+| P1 | Convivência e visitas entre conhecidos | Dar presença às relações já simuladas, sem depender de construções sociais |
 | P1 | Aprendizado entre moradores | Reforçar aptidões e transmissão entre gerações |
 | P2 | Rotina ecológica mais rica | Fazer animais e ambiente reagirem ao contexto |
 | P2 | Visitantes com motivações mais variadas | Conectar sociedade, oportunidades e crescimento |
