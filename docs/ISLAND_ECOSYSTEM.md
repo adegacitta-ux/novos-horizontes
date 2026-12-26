@@ -23,6 +23,7 @@ A ilha deve funcionar como um ecossistema, e não como um cenário com bichos so
 
 ### 1.3 Galinhas e porcos
 - As galinhas soltas aparecem no dia 18, e o chiqueiro é liberado no dia 21.
+- **Origem (confirmada pelo Ronan em 2026-12-26):** as galinhas vêm no barco ou soltas, e os porcos vêm dos javalis da mata. Falta o jogo mostrar isso melhor na tela.
 - Os bichos são pegos vivos. Um javali levado ao chiqueiro vira porco na hora. Os moradores só pegam javali quando a espécie está farta, e só até formar o casal.
 - Os animais comem do estoque e precisam de trato todo dia. Depois de dois dias sem trato, foge um por dia, e ele pode ser pego de novo. Cerca gasta também deixa fugir.
 - Com trato, as galinhas botam ovos, em menor número no inverno, e as duas espécies têm filhotes fora dele.
