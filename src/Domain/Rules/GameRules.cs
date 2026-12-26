@@ -90,6 +90,8 @@ public sealed record GameRules
 
     public required MendingRule Mending { get; init; }
 
+    public required HomeRule Homes { get; init; }
+
     public required HusbandryRule Husbandry { get; init; }
 
     /// <summary>Bichos de criação; a chave é a espécie já no cercado.</summary>
@@ -223,6 +225,7 @@ public sealed record GameRules
         Proposals.Validate();
         Vow.Validate();
         ColdNight.Validate();
+        Homes.Validate();
         Require(Evening.StartHour < NightStartHour, "O fim da tarde vem antes da noite.");
         Succession.Validate();
         RequireAll(Trust.DailyChange, nameof(Trust.DailyChange));
@@ -271,7 +274,7 @@ public sealed record GameRules
         }
     }
 
-    private static void Require(bool condition, string message)
+    internal static void Require(bool condition, string message)
     {
         if (!condition)
         {

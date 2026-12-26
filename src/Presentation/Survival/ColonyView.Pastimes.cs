@@ -170,7 +170,10 @@ public partial class ColonyView
         for (var i = 0; i < Comforts.Length && i < tent.Comfort; i++)
         {
             var (sprite, depth) = Comforts[i];
-            items.Add((at.Y + depth, () => DrawSprite(sprite, at)));
+
+            // O beiral da cabana e da casa passa por cima do lugar do varal: ele fica um pouco mais longe.
+            var place = i == 1 && (tent.Stage != HomeStage.Tent || tent.Rebuild is not null) ? at.Lerp(_toWorld(new(tent.Position.X, tent.Position.Y + 1)), 0.1f) : at;
+            items.Add((at.Y + depth, () => DrawSprite(sprite, place)));
         }
 
         if (tent.ComfortWork > 0 || tent.Wood > 0)

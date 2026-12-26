@@ -97,7 +97,7 @@ public sealed partial class Colony
         }
 
         var home = new[] { TentOf(person), Trusts(person) ? TentOf(Founder) : null }
-            .FirstOrDefault(t => t is { IsComplete: true } && t.Comfort < Rules.Pastimes.HomeLevels && !NeedsRepair(t)
+            .FirstOrDefault(t => t is { IsComplete: true, Rebuild: null } && t.Comfort < Rules.Pastimes.HomeLevels && !NeedsRepair(t)
                 && (HasOwnComfortWood(t) || (IsMet(Goal.Wood) && CanPayComfort(t)))
                 && !_people.Exists(p => p != person && p.Order is { Pastime: PastimeKind.Home } o && o.TargetId == t.Id));
         return home is null ? null : new Order(OrderKind.Pastime, TargetId: home.Id, Pastime: PastimeKind.Home);

@@ -22,6 +22,21 @@ public sealed class Building
     /// <summary>Dono da barraca; nulo para o que é do grupo.</summary>
     public int? OwnerId { get; internal set; }
 
+    /// <summary>Quem divide a casa com o dono; nulo enquanto o casal ainda dorme em duas barracas.</summary>
+    public int? PartnerId { get; internal set; }
+
+    /// <summary>O que a moradia já é: barraca, cabana ou casa.</summary>
+    public HomeStage Stage { get; internal set; }
+
+    /// <summary>A etapa em obra, com a moradia ainda em uso; nula fora de obra.</summary>
+    public HomeStage? Rebuild { get; internal set; }
+
+    /// <summary>Se há trabalho de obra a fazer aqui, na primeira vez ou na moradia que cresce.</summary>
+    public bool IsUnderWork => !IsComplete || Rebuild is not null;
+
+    /// <summary>Se é a moradia desta pessoa.</summary>
+    public bool Shelters(int personId) => OwnerId == personId || PartnerId == personId;
+
     public int WorkDone { get; internal set; }
 
     public bool IsComplete { get; internal set; }

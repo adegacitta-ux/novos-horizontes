@@ -115,6 +115,13 @@ public enum EventKind
     /// <summary>A barraca de alguém ficou mais acolhedora; a quantidade é o número de melhorias, e o outro é quem fez.</summary>
     HomeImproved,
 
+    /// <summary>Uma moradia entrou em obra: <c>Stage</c> é o que ela vai ser.</summary>
+    HomeStarted,
+    HomeRaised,
+
+    /// <summary>Um casal passou a morar em uma casa que já existia.</summary>
+    HomeShared,
+
     /// <summary>Alguém ganhou um talento com as lições do outro.</summary>
     SkillLearned,
 
@@ -294,7 +301,9 @@ public sealed record GameEvent(
     ResourceKind? Good = null,
     int? BusinessId = null,
     Sight? Sight = null,
-    int? NodeId = null);
+    int? NodeId = null,
+    HomeStage? Stage = null,
+    int? BuildingId = null);
 
 public enum AlertKind
 {
@@ -418,6 +427,9 @@ public enum CommandResult
     NotEnoughStone,
     NotEnoughFood,
     NeedsWorkbench,
+
+    /// <summary>A moradia só cresce depois de ajeitada e sem goteira.</summary>
+    NeedsCare,
     NeedsTool,
     NeedsWeapon,
     NotEnoughHide,

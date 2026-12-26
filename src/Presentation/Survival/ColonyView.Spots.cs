@@ -209,14 +209,15 @@ public partial class ColonyView
     {
         const float Body = 0.15f;
         var grid = GridOf(at);
-        return _colony!.Buildings.Any(b => HalfSizeOf(b.Kind) is > 0f and var half
+        return _colony!.Buildings.Any(b => HalfSizeOf(b) is > 0f and var half
             && Mathf.Abs(grid.X - b.Position.X) < half + Body && Mathf.Abs(grid.Y - b.Position.Y) < half + Body);
     }
 
     /// <summary>Metade do lado de cada construção fechada, em células; zero para as que têm espaço dentro.</summary>
-    private static float HalfSizeOf(BuildingKind kind) => kind switch
+    private static float HalfSizeOf(Building building) => building.Kind switch
     {
         BuildingKind.Storehouse => 0.74f,
+        BuildingKind.Tent when building.Stage != HomeStage.Tent || building.Rebuild is not null => 0.62f,
         BuildingKind.Tent => 0.6f,
         _ => 0f,
     };

@@ -1,6 +1,6 @@
 # Vida, reforma e reaproveitamento das construções
 
-Direção do Ronan, de 2026-12-25. A seção 1 descreve o jogo atual, conferido no código da versão 0.24. O resto é direção futura.
+Direção do Ronan, de 2026-12-25. A seção 1 descreve o jogo atual, conferido no código da versão 0.24, com a moradia da 0.38. O resto é direção futura.
 
 ## 1. Como é hoje
 
@@ -20,7 +20,9 @@ Direção do Ronan, de 2026-12-25. A seção 1 descreve o jogo atual, conferido 
 
 **Demolir** devolve metade do material, ou tudo se a obra não terminou. Os bichos do cercado ficam soltos.
 
-**Não existem** reforma, ampliação, mudança de uso, abandono nem histórico da construção. O que cada uma faz depende só do tipo.
+**A moradia cresce (0.38).** A barraca bem cuidada vira cabana e depois casa, no mesmo lugar, com material e trabalho. Cabana e casa se gastam menos e seguram mais o frio. É a única reforma do jogo.
+
+**Não existem** ampliação de outras construções, mudança de uso nem abandono. O que as outras fazem depende só do tipo.
 
 ## 2. Direção
 

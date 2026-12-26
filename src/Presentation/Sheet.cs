@@ -31,6 +31,9 @@ public enum SheetCommand
 
     /// <summary>Deixar a mata da árvore escolhida em pousio, ou voltar a coletar nela.</summary>
     ToggleForestFallow,
+
+    /// <summary>Começar a próxima etapa de uma moradia.</summary>
+    RaiseHome,
 }
 
 /// <summary>Um botão do painel; com um problema, aparece apagado e diz por quê.</summary>

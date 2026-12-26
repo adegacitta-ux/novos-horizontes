@@ -1153,16 +1153,17 @@ public partial class ColonyView : Node2D
 
     private void DrawBuilding(Building building, Vector2 at)
     {
+        if (building is { Kind: BuildingKind.Tent, IsComplete: true })
+        {
+            DrawHome(building, at);
+            return;
+        }
+
         if (building.IsComplete)
         {
             DrawSprite(building.Kind == BuildingKind.Board ? BoardLook : SpriteFor(building.Kind, building.OwnerId), at, 1f, WearOf(building));
             DrawRepairSign(building, at - new Vector2(0, building.Kind == BuildingKind.Storehouse ? 90 : 52));
-            if (_colony!.People.FirstOrDefault(p => p.Id == building.OwnerId) is { } owner && IsInsideTent(owner))
-            {
-                DrawOccupied(at);
-            }
-
-            if (_colony.IsTorchLit(building))
+            if (_colony!.IsTorchLit(building))
             {
                 DrawSprite($"flame_{((int)(_clock * 7) + building.Id) % 3}", at + new Vector2(0, -37), 0.5f);
             }
@@ -1224,19 +1225,6 @@ public partial class ColonyView : Node2D
         var icon = Sprites.Icon(job.Kind);
         DrawTextureRect(icon, new Rect2(at + new Vector2(-30, -62), new Vector2(20, 20)), false);
         DrawBar(at + new Vector2(-8, -54), 34f, job.Progress, new Color("f2d15c"));
-    }
-
-    /// <summary>Lanterna acesa dentro da barraca e, à noite, o sono de quem dorme nela.</summary>
-    private void DrawOccupied(Vector2 at)
-    {
-        var flicker = 1f + (0.08f * Mathf.Sin((float)(_clock * 5) + at.X));
-
-        // Perto da fogueira a luz dela já soma verde; ali o brilho é mais vermelho, para não sair amarelo.
-        var green = Mathf.Lerp(0.34f, 0.72f, Mathf.Clamp(at.DistanceTo(_toWorld(_colony!.Camp)) / 300f, 0f, 1f));
-        var glow = new Color(1.5f * flicker, green * flicker, 0.18f, _colony!.IsNight ? 0.8f : 0.22f);
-        DrawPolygon(
-            [at + new Vector2(13, -20), at + new Vector2(10, 9), at + new Vector2(20, 3)],
-            [glow with { A = glow.A * 0.15f }, glow, glow with { A = glow.A * 0.7f }]);
     }
 
     private void DrawPerson(Person person, Vector2 at)

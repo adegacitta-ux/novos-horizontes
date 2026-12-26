@@ -8,7 +8,7 @@ public sealed partial class Colony
 {
     private int LoadFor(Building site)
     {
-        var rule = Rules.Buildings[site.Kind];
+        var rule = WorkRuleOf(site);
         return Math.Clamp((int)Math.Ceiling((double)(rule.WoodCost + rule.StoneCost) / Rules.Hauling.Trips), 1, Rules.CarryCapacity);
     }
 
@@ -21,7 +21,7 @@ public sealed partial class Colony
     /// <summary>Até onde a obra pode ir com o que já está nela.</summary>
     public int WorkAllowedAt(Building site)
     {
-        var rule = Rules.Buildings[site.Kind];
+        var rule = WorkRuleOf(site);
         var total = rule.WoodCost + rule.StoneCost;
         var ground = GroundWorkOf(site);
         return total == 0 ? rule.WorkMinutes
@@ -29,7 +29,7 @@ public sealed partial class Colony
     }
 
     /// <summary>Trabalho de preparar o chão, no começo de cada obra.</summary>
-    public int GroundWorkOf(Building site) => Rules.Buildings[site.Kind].WorkMinutes * Rules.Hauling.GroundPercent / 100;
+    public int GroundWorkOf(Building site) => WorkRuleOf(site).WorkMinutes * Rules.Hauling.GroundPercent / 100;
 
     /// <summary>
     /// Cuida do material antes do trabalho: entrega o que traz e busca o que falta. Nulo quando a pessoa pode trabalhar;
@@ -113,7 +113,7 @@ public sealed partial class Colony
     /// <summary>Se a pessoa está na obra sem ter o que fazer até o resto do material chegar.</summary>
     public bool IsWaitingForMaterial(Person person) =>
         person is { StepTarget: null, Cargo: null, Order: { Kind: OrderKind.Build } order }
-        && _buildings.Find(b => b.Id == order.TargetId) is { IsComplete: false } site
+        && _buildings.Find(b => b.Id == order.TargetId) is { IsUnderWork: true } site
         && site.WorkDone >= WorkAllowedAt(site);
 
     /// <summary>Devolve à pilha o material de obra que a pessoa carregava, para outro levar.</summary>
