@@ -530,8 +530,8 @@ public static partial class Texts
         {
             PastimeKind.Home => (isThere ? "Ajeitando: " : "Indo ajeitar: ")
                 + (BuildingIn(colony, order.TargetId) is { } home ? $"{LowerFirst(BuildingName(colony, home))}, {NextComfort(home)}" : "barraca"),
-            PastimeKind.Teach => $"{(isThere ? "Ensinando" : "Vai ensinar")} {companion}: {Subject(order.Skill)}",
-            PastimeKind.Learn => $"{(isThere ? "Aprendendo" : "Vai aprender")} com {companion}: {Subject(order.Skill)}",
+            PastimeKind.Teach => $"{(isThere ? "Ensinando" : "Vai ensinar")} {companion}: {(order.Place is null ? Subject(order.Skill) : PlaceIn(colony, order.Place))}",
+            PastimeKind.Learn => $"{(isThere ? "Aprendendo" : "Vai aprender")} com {companion}: {(order.Place is null ? Subject(order.Skill) : PlaceIn(colony, order.Place))}",
             PastimeKind.Animals => isThere ? "Mimando os bichos" : "Indo ver os bichos",
             PastimeKind.Pave => isThere ? "Calçando a trilha com pedras" : "Levando pedras para a trilha",
             PastimeKind.Read => isThere ? "Lendo a folha no mural" : "Indo ler a folha nova",
@@ -871,7 +871,7 @@ public static partial class Texts
         EventKind.ChildGrew when gameEvent.Amount >= colony.Rules.Succession.AdultFrom =>
             $"{NameOf(colony, gameEvent.PersonId)} fez {gameEvent.Amount} anos, chegou à vida adulta e vai cuidar de ter a própria barraca.",
         EventKind.ChildGrew => $"{NameOf(colony, gameEvent.PersonId)} fez {gameEvent.Amount} anos e começa a ajudar no trabalho.",
-        EventKind.FarewellNear => $"{NameOf(colony, gameEvent.PersonId)} está no fim da vida: {DaysLeft(gameEvent.Amount)}.",
+        EventKind.FarewellNear => $"{NameOf(colony, gameEvent.PersonId)} está no fim da vida: {DaysLeft(gameEvent.Amount)}.{LastToKnow(colony, gameEvent.PersonId)}",
         EventKind.HeirNamed => $"Todos já sabem: {NameOf(colony, gameEvent.PersonId)} vai continuar depois de você.",
         EventKind.TradeStarted => $"{DescribeTradeStart(colony, gameEvent.PersonId, gameEvent.OtherId, gameEvent.Goal!.Value)} "
             + "Quem se dedica cuida disso antes do resto e melhora com o tempo.",
@@ -905,6 +905,7 @@ public static partial class Texts
         EventKind.VowBroken => "A vila faltou com a promessa que gravou.",
         EventKind.SeedlingSprouted => "Uma muda nasceu perto de um toco. A mata volta sozinha onde sobram árvores adultas, e leva cerca de um ano.",
         EventKind.ForestNamed => $"{WhyNamed(gameEvent.Forest!.Value)}.",
+        EventKind.PlaceLearned or EventKind.PlaceFading or EventKind.PlaceForgotten => DescribePlace(colony, gameEvent),
         EventKind.NodeDepleted when gameEvent.Node == NodeKind.Tree => "Uma árvore caiu e deixou um toco.",
         EventKind.NodeDepleted => $"Esgotado por enquanto: {Name(gameEvent.Node!.Value).ToLowerInvariant()}.",
         _ => gameEvent.Kind.ToString(),
@@ -1075,6 +1076,8 @@ public static partial class Texts
             ChronicleKind.BankClosed => $"O banco de {who} fechou.",
             ChronicleKind.FirstSeedling => "A primeira muda nasceu perto de um toco.",
             ChronicleKind.ForestNamed => $"{WhyNamed(entry.Forest!.Value)}.",
+            ChronicleKind.PlaceKnown => Learned(colony, entry.PersonId, entry.Place, entry.Minute),
+            ChronicleKind.PlaceForgotten => Forgotten(who, PlaceIn(colony, entry.Place)),
             ChronicleKind.ForestFallow => "Uma mata foi deixada em pousio, para descansar da coleta.",
             ChronicleKind.ForestDegraded => "Uma mata ficou rala de tanto corte.",
             ChronicleKind.ForestRecovered => "Uma mata se recuperou do corte.",
@@ -1457,7 +1460,7 @@ public static partial class Texts
                 ? Name(node.Kind)
                 : node.Kind == NodeKind.Tree && node.Stage != TreeStage.Adult
                     ? $"{TreeName(node)}: {(colony.DaysToGrow(node) is { } days ? days == 1 ? "adulta em cerca de 1 dia" : $"adulta em cerca de {days} dias" : "só volta com muda plantada")}"
-                : node.Kind == NodeKind.FishSpot ? $"{Name(node.Kind)}: {LowerFirst(ShoalState(node, colony))}"
+                : node.Kind == NodeKind.FishSpot ? $"{NameOfShoal(colony, node)}: {LowerFirst(ShoalState(node, colony))}"
                 : $"{Name(node.Kind)}: {node.Amount} de {colony.CapacityOf(node)}";
         }
 

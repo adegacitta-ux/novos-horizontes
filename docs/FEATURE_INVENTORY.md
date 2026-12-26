@@ -154,6 +154,7 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 | Humor, estresse, lazer, confiança, promessas | Existe | `Colony.Mood.cs`; `Colony.Promises.cs`; fundador sem humor simulado |
 | Clima de cada casa, com causa e desde quando | Existe (0.41) | `Colony.Climates.cs`; `HouseRow.cs`; `Texts.Houses.cs` |
 | Rivalidade que nasce de um fato guardado | Existe (0.41) | `Grievance.cs`; não passa ainda para os filhos |
+| Moradores que conhecem as matas e os pontos de pesca, ensinam e esquecem | Existe (0.43) | `Colony.Places.cs`; `Texts.Places.cs`; falta a trilha dos lobos |
 | Relações (amigos, rivais, casal) | Parcial | Só 3 vínculos; sem grupos/facções; casal do líder exige comando → #115 |
 | Famílias, nascimento, envelhecimento, morte natural | Existe | 1 ano = 12 dias; gravidez visível e adoção decididas em 26 dez 2026 e ainda planejadas (`docs/LIFE_CYCLE_AND_FAMILIES.md`, seção 4) → #114 |
 | Sucessão da liderança com aceitação | Existe | `Colony.Succession.cs`; sem dinastia, disputa ou lei de herança → #115 |

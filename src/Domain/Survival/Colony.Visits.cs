@@ -298,6 +298,7 @@ public sealed partial class Colony
         person.IsVisitor = true;
         SendAboard(person);
         _people.Remove(person);
+        ForgetPlacesOf(person);
         _visitors.Add(person);
         DressPeople();
     }

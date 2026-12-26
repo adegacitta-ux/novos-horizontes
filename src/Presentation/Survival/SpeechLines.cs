@@ -183,6 +183,8 @@ public static class SpeechLines
             OrderKind.Pastime => person.Order!.Pastime switch
             {
                 PastimeKind.Home => ["Agora sim, parece uma casa.", "Falta só um capricho."],
+                PastimeKind.Teach when person.Order.Place is not null => ["Repara no silêncio daqui.", "Volta comigo amanhã.", "Isso não se aprende de longe."],
+                PastimeKind.Learn when person.Order.Place is not null => ["Nunca tinha reparado.", "E no inverno, como fica?"],
                 PastimeKind.Teach => ["Olha como eu faço.", "Sem pressa. De novo."],
                 PastimeKind.Learn => ["Assim?", "Quase peguei o jeito."],
                 PastimeKind.Animals => ["Vem cá, isso.", "Você me conhece, não é?"],

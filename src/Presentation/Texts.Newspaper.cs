@@ -98,6 +98,7 @@ public static partial class Texts
             ChronicleKind.BusinessClosed => ("Negócios", $"Fechou: {PressName(colony, fact.BusinessId)}."),
             ChronicleKind.BankOpened or ChronicleKind.BankInherited or ChronicleKind.BankClosed or ChronicleKind.LoanLost => ("Banco", Describe(fact, colony)),
             ChronicleKind.ForestNamed or ChronicleKind.FirstSeedling => ("Mata", Describe(fact, colony)),
+            ChronicleKind.PlaceKnown or ChronicleKind.PlaceForgotten => ("Lugares", Describe(fact, colony)),
             ChronicleKind.Milestone => ("Casa cheia", "O assentamento chegou a doze moradores."),
             _ => ("Aconteceu", Describe(fact, colony)),
         };
