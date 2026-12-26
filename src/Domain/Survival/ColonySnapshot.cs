@@ -267,7 +267,9 @@ public sealed record AnimalSnapshot(
 
 public sealed record CraftJobSnapshot(int Id, ToolKind Kind, int WorkDone);
 
-public sealed record NodeSnapshot(int Id, NodeKind Kind, GridPosition Position, int Amount, int RegrowProgress, bool IsPlanted = false);
+public sealed record NodeSnapshot(
+    int Id, NodeKind Kind, GridPosition Position, int Amount, int RegrowProgress, bool IsPlanted = false,
+    bool IsThin = false, int? AmountBefore = null, int? AmountAtMidnight = null);
 
 public sealed record BuildingSnapshot(
     int Id, BuildingKind Kind, GridPosition Position, int WorkDone, bool IsComplete, int? OwnerId = null, int Condition = 100,

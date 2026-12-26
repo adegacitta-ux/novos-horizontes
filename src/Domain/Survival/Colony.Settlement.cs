@@ -419,14 +419,9 @@ public sealed partial class Colony
             .Select(t => Rules.Tools[t.Kind].Power)
             .DefaultIfEmpty(rule.RequiresTool ? 0 : 1)
             .Max();
-        var sources = _nodes.Where(n => n.Kind == kind && !IsEmpty(n) && HasRoomFor(person, n)).ToList();
-        if (power == 0 || sources.Count == 0)
-        {
-            return null;
-        }
-
-        var distance = sources.Min(n => n.Position.DistanceTo(person.Position) + n.Position.DistanceTo(StorageNear(n.Position)));
-        return (distance, ((double)rule.MinutesPerUnit / power) + ((double)distance * Rules.MinutesPerStraightStep / Rules.CarryCapacity));
+        var sources = _nodes.Where(n => n.Kind == kind && WouldGather(n) && HasRoomFor(person, n));
+        return power == 0 || sources.MinBy(n => MinutesAt(person, n, power)) is not { } best ? null
+            : (WalkTo(person, best), MinutesAt(person, best, power));
     }
 
     private (int Distance, double Minutes)? HuntingCost(Person person, Goal goal)

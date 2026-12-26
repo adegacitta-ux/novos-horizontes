@@ -26,6 +26,9 @@ public enum IdleKind
     /// <summary>A fonte existe, mas nada cresceu de novo.</summary>
     SourceEmpty,
 
+    /// <summary>Os cardumes estão ralos, e o grupo espera que se recuperem.</summary>
+    ShoalsThin,
+
     /// <summary>Restam só os casais, e o grupo não os caça.</summary>
     TooFewAnimals,
 
@@ -165,6 +168,12 @@ public sealed partial class Colony
         if (full.Count == 0)
         {
             return new IdleCause(IdleKind.SourceEmpty, work);
+        }
+
+        full.RemoveAll(n => !WouldGather(n));
+        if (full.Count == 0)
+        {
+            return new IdleCause(IdleKind.ShoalsThin, work);
         }
 
         var free = full.Where(n => HasRoomFor(person, n)).ToList();

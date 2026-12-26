@@ -247,6 +247,9 @@ public enum EventKind
 
     /// <summary>Quem lidera foi ajudar sozinho pela primeira vez.</summary>
     FounderHelps,
+
+    /// <summary>Um cardume ficou ralo: saiu mais peixe do que nasceu.</summary>
+    ShoalThinned,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -273,7 +276,8 @@ public sealed record GameEvent(
     Goal? Goal = null,
     ResourceKind? Good = null,
     int? BusinessId = null,
-    Sight? Sight = null);
+    Sight? Sight = null,
+    int? NodeId = null);
 
 public enum AlertKind
 {
@@ -325,6 +329,9 @@ public enum AlertKind
 
     /// <summary>A casa de quem lidera guarda moedas demais; a quantidade é a parte dela, em porcentagem.</summary>
     LeaderHoards,
+
+    /// <summary>Um cardume em que se pesca está ralo; a quantidade são quantos estão assim.</summary>
+    ShoalThin,
 }
 
 /// <summary>Por que um estoque está acabando.</summary>
@@ -356,7 +363,8 @@ public sealed record Alert(
     MoodCause? Mood = null,
     BuildingKind? Building = null,
     PromiseKind? Promise = null,
-    int LastDay = 0)
+    int LastDay = 0,
+    int? NodeId = null)
 {
     public bool IsCritical => Kind is AlertKind.PersonInDanger or AlertKind.OutOfStock;
 }

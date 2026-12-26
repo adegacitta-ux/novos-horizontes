@@ -1001,7 +1001,7 @@ public partial class ColonyView : Node2D
     /// <summary>Sombras de peixes nadando em roda e, de vez em quando, um que salta.</summary>
     private void DrawShoal(ResourceNode node, Vector2 at)
     {
-        for (var i = 0; i < 2; i++)
+        for (var i = 0; i < (node.IsThin ? 1 : 2); i++)
         {
             var spread = (float)Mathf.PosMod((_clock * 0.3) + (i * 0.5) + (node.Id * 0.3), 1.0);
             DrawSetTransform(at, 0f, new Vector2(1f, 0.5f));
@@ -1014,7 +1014,7 @@ public partial class ColonyView : Node2D
             return;
         }
 
-        var count = Math.Min(5, (node.Amount + 1) / 2);
+        var count = FishSeenIn(node, _colony!);
         for (var i = 0; i < count; i++)
         {
             var angle = (float)(_clock * 0.7) + (i * Mathf.Tau / count) + node.Id;
@@ -1032,6 +1032,10 @@ public partial class ColonyView : Node2D
             DrawSprite("fish", at + new Vector2(12f - (jump * 24f), -Mathf.Sin(jump * Mathf.Pi) * 20f), 0.75f, Colors.White, 0.7f - (jump * 1.4f));
         }
     }
+
+    /// <summary>Quantos peixes se veem no ponto, de nenhum a oito, conforme o que resta do cardume.</summary>
+    internal static int FishSeenIn(ResourceNode shoal, Colony colony) =>
+        Mathf.CeilToInt(8f * shoal.Amount / colony.Rules.Nodes[shoal.Kind].Capacity);
 
     /// <summary>Linha e boia da vara, ou a rede aberta sobre o cardume.</summary>
     private void DrawFishing(Person person, Vector2 at, Vector2 water, float side, bool isBack, Vector2 hand)

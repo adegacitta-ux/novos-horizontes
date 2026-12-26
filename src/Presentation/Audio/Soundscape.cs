@@ -248,7 +248,7 @@ public partial class Soundscape : Node
                 or EventKind.FamilyLearned or EventKind.ChildGrew or EventKind.FarewellNear or EventKind.TrustLearned or EventKind.FoodStolen or EventKind.PromiseBroken or EventKind.TorchesOut
                 or EventKind.BusinessesLearned or EventKind.FounderHelps or EventKind.BusinessClosed or EventKind.NewspaperLearned or EventKind.EditionPublished or EventKind.NewsLeaked
                 or EventKind.LoanRefused or EventKind.LoanLate or EventKind.LoanLost or EventKind.VaultRanShort or EventKind.BankClosing or EventKind.BankClosed
-                or EventKind.TradeLeft or EventKind.LedgerLearned or EventKind.SpeciesScarce or EventKind.SpeciesDoomed:
+                or EventKind.TradeLeft or EventKind.LedgerLearned or EventKind.SpeciesScarce or EventKind.ShoalThinned or EventKind.SpeciesDoomed:
                 Notify("notice");
                 break;
         }

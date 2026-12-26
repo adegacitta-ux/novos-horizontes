@@ -43,7 +43,7 @@
     "BerryBush": { "resource": "Food", "capacity": 10, "minutesPerUnit": 25, "effort": 14, "regrowMinutes": 720 },
     "Tree": { "resource": "Wood", "capacity": 8, "minutesPerUnit": 36, "effort": 30, "regrowMinutes": 2880 },
     "Boulder": { "resource": "Stone", "capacity": 12, "minutesPerUnit": 30, "effort": 28, "regrowMinutes": 4320 },
-    "FishSpot": { "resource": "Food", "capacity": 12, "minutesPerUnit": 30, "effort": 10, "regrowMinutes": 240, "requiresTool": true }
+    "FishSpot": { "resource": "Food", "capacity": 20, "minutesPerUnit": 30, "effort": 10, "regrowMinutes": 240, "requiresTool": true }
   },
   // Caça: a chance de pegar é catchPercent vezes o power da arma. birthPercent é a chance diária de um filhote.
   "huntingDay": 4,
@@ -58,7 +58,7 @@
   // A fogueira queima madeira do estoque à noite e mantém os lobos a mais de fireRadius células.
   "wolves": { "firstDay": 6, "arrivalHour": 21, "packSize": 2, "fireRadius": 5, "minutesPerWood": 100, "foodStolen": 10 },
   "dilemmas": {
-    "hour": 10, "winterFoodDay": 10, "castawaysDay": 12, "rationHungerPercent": 120, "rationRestPercent": 60,
+    "hour": 10, "winterFoodDay": 10, "shortWinterPercent": 60, "castawaysDay": 12, "rationHungerPercent": 120, "rationRestPercent": 60,
     "foodGift": 15, "castawayHealth": 5000, "castawayFood": 1500
   },
   // Assentamento: metas por pessoa, peso de cada meta e o quanto a prioridade do jogador muda os dois.
@@ -165,6 +165,8 @@
   },
   // Quem lidera, parado de dia e sem ordem, espera isto e passa a ajudar: 120 minutos são 20 segundos na velocidade normal.
   "founder": { "helpAfterMinutes": 120 },
+  // Cardumes: com metade dos peixes, a volta é a mais rápida; com quase nenhum, é a mais lenta, mas nunca para.
+  "shoals": { "bestRegrowPercent": 130, "leastRegrowPercent": 20, "fullCatchAbove": 50, "leastCatchPercent": 35, "thinBelow": 30, "recoveredAt": 50 },
   // O material sai do estoque nas mãos: obras pequenas em trips viagens, e as grandes com cargas cheias.
   "hauling": { "trips": 5, "groundPercent": 20 },
   "ledger": { "startDay": 17, "keepDays": 12, "averageDays": 3, "notablePercent": 20 },
