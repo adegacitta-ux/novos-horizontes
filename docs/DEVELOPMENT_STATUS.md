@@ -1,0 +1,53 @@
+# Estado do desenvolvimento
+
+Foto do presente: onde o projeto está, o que está travado e o que ainda não foi
+validado. Este arquivo responde "o que já terminou, com qual prova?" — não
+substitui o `CHANGELOG`, as decisões em [DECISIONS.md](DECISIONS.md) nem o
+histórico de commits.
+
+**Foto de 26 dez 2026.** `main` em `b915227` — versão **0.27** ("Fundador ajuda
+sozinho quando está sem ordem", PR #99). Nenhuma frente abaixo está integrada à
+`main` além disso.
+
+## Regra de manutenção
+
+- Atualizar este arquivo **no mesmo PR** que muda o estado de um marco.
+- Um item só é **Concluído** com critério de aceite fechado e **prova nomeada**
+  (teste, build, trace ou partida jogada). Código escrito, branch verde ou PR
+  aberto não é conclusão.
+- Ao fechar uma frente, registrar também o que ficou **fora do escopo**, para
+  adiamento de propósito não parecer esquecimento.
+- Se este arquivo divergir do estado real do repositório, o repositório vence —
+  e a divergência deve ser corrigida no próximo PR que tocar o marco.
+
+## Frentes
+
+| Frente | Estado | Prova existente | Próximo passo |
+| --- | --- | --- | --- |
+| A mata que lembra — PR #105 (`feat/a-mata-que-lembra`, `acb4921`) | Em andamento, PR em rascunho | CI verde no head, incluindo testes de cena; testes de domínio da fatia e matriz de regeneração normal/muda com e sem pousio | Conferência visual do painel da árvore e playtest dos primeiros 45 minutos (percepção, causa, mudar a trajetória pelo pousio). Merge só com autorização explícita |
+| Forest Memory v1 — PR #106 (`feat/forest-memory-v1`, `de54f2e`) | Em andamento, PR em rascunho | Testes verdes na branch (suíte completa 421/421 na última rodada registrada) | Atualizar o corpo do PR, que cita commits e contagem anteriores ao head atual; revisão. É implementação paralela da mesma fatia do #105 — as duas não devem ser integradas juntas sem decisão |
+| Domicílio compartilhado — PR #104 (`c522379`) | Aguardando autorização, PR em rascunho | Decisão documentada em `DECISIONS.md` e `LIFE_CYCLE_AND_FAMILIES.md` (§3.1), marcada como diretriz futura | Conferência final de diff/base e merge somente com autorização explícita. Nenhuma mecânica implementada: hoje não há entidade domicílio nem capacidade de abrigo |
+| PRs de documentação #100–#103 | Abertos em rascunho, sem merge | Auditoria concluída: nenhum mesclável como está; núcleos aproveitáveis identificados por PR | Enxugar cada um antes de qualquer merge (#100 extrair núcleo; #101 percepção de injustiça; #102 contrato florestal derivado dos nós; #103 corrigir contradição com o portão do dia 14) |
+| Gap analysis — delegação e autonomia | Concluído como diagnóstico | Matriz de rastreabilidade com evidência arquivo a arquivo sobre a `main` `b915227` | Nenhuma implementação autorizada. Lacunas registradas: motivo exibido ≠ motivo determinante; memória narrativa sem retroalimentação; sem conhecimento por região |
+| Coletores passivos — `diagnostics/decision-trace-60d` (`40f1d0a`) | Concluído como diagnóstico | Paridade de 60 dias provada: snapshot idêntico com sinks ligados e desligados, mesma seed; suíte verde na branch | Normalização dos minutos zerados feita em análise; o commit local da normalização ainda não foi publicado na branch. Trace é prova descartável de auditoria, nunca entra em save nem em log normal |
+| Auditoria de progressão orgânica | Registrada, sem implementação | Diagnóstico a partir de partida no Ano 5, dia 58: diagnóstico contraditório, excedente sem conversão, autonomia que elimina decisões, crônica sem consequência | Abrir a auditoria de partida de ~60 dias medindo decisões com custo, consequência e alternativas reais, confrontando [ORGANIC_PROGRESSION.md](ORGANIC_PROGRESSION.md) com o comportamento real |
+
+## Fora de escopo / adiado de propósito
+
+Estes itens foram decididos como adiamento, não esquecimento:
+
+- **Fator de condição na regeneração florestal** — fora da v1 da mata; a
+  regeneração atual permanece intacta até haver partidas de teste.
+- **Nascimento de mata por área/sementes** — etapa futura do ecossistema, exige
+  simulação de partidas longas, inclusive do inverno, antes de entrar.
+- **Conhecimento por região dos moradores** — não implementar só para justificar
+  desvios; hoje o morador decide com informação perfeita.
+- **Memória comportamental retroalimentando decisões** — a Crônica e as
+  lembranças existem, mas não mudam escolha nenhuma; transformar isso em
+  aprendizagem é decisão de design futura.
+- **Domicílio implementado** — condições detalhadas, saída do domicílio e
+  patrimônio ficam para especificação posterior ao PR #104.
+- **Oficinas, equipamentos e sistemas novos de progressão** — só depois da
+  auditoria de progressão orgânica medir onde as decisões somem.
+- **Log normal como telemetria** — log de jogador é recibo de sessão e
+  integridade; trace detalhado vive só em branch de diagnóstico.
