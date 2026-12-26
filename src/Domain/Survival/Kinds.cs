@@ -44,6 +44,9 @@ public enum NodeKind
 
     /// <summary>Cardume perto da praia; só com vara ou rede.</summary>
     FishSpot,
+
+    /// <summary>O casco do barco em que o grupo naufragou. Só dá madeira quando quem lidera manda.</summary>
+    Wreck,
 }
 
 /// <summary>O que o grupo descobriu antes da hora, por ter enchido o estoque no primeiro dia.</summary>

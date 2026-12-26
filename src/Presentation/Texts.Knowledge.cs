@@ -62,6 +62,9 @@ public static partial class Texts
             $"Demolir devolve {rules.DemolitionRefundPercent}% do material.");
         Add(colony.IsAvailable(BuildingKind.Storehouse), Making, "Armazém",
             "O que é de todos fica no estoque, e o estoque tem limite. O que passa dele não cabe. Cada armazém central aumenta o limite.");
+        Add(colony.Wreck is not null, Making, "Casco do barco",
+            "O casco que ficou na praia pode virar madeira, uma vez só. Clique nele e escolha Desmontar o casco. As tábuas saem mais depressa do que a madeira de uma árvore, " +
+            $"com até {rules.Vow.WreckHands} pessoas por vez, e dá para parar no meio.\n\nSem essa ordem, ninguém mexe nele.");
         Add(colony.IsCraftingKnown, Making, "Ferramentas",
             "Com a ferramenta certa o trabalho rende mais e cansa menos. Elas se gastam e quebram: o botão Ferramentas mostra quanto falta e faz outra.\n\n" +
             "Sem ferramenta livre, trabalha-se à mão, mais devagar. Vara, rede e outras peças pedem a bancada.");
@@ -77,6 +80,9 @@ public static partial class Texts
             "Tempo livre, companhia e uma roda de conversa aliviam. Da convivência nascem amizades, rivalidades e casais.");
         Add(colony.Visitors.Count + colony.Departed.Count > 0 || colony.Chronicle.Any(e => e.Kind == ChronicleKind.Joined), Society, "Visitantes", VisitLesson(colony));
         Add(colony.IsTrustKnown, Society, "Confiança", TrustLesson(colony));
+        Add(colony.Vow is not null, Society, "A promessa da vila",
+            "A vila gravou em uma tábua o que promete a quem vem depois. Clique na tábua para ler as palavras e ver se elas ainda valem.\n\n" +
+            "A promessa não tem prazo. Quebrá-la custa confiança, mais de quem foi tocado por ela, e o jogo avisa antes de uma escolha que a quebra.");
         Add(colony.IsFamilyKnown, Society, "Família e sucessão", FamilyIntro(colony));
         Add(colony.Chronicle.Any(e => e.Kind == ChronicleKind.TradeStarted), Society, "Ofícios", TradesLesson);
         Add(colony.IsLedgerKnown, Trade, "Contas do estoque", LedgerLesson);

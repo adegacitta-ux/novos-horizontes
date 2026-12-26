@@ -35,13 +35,13 @@ public static class Notices
 
         EventKind.ToolBroke or EventKind.WinterNear or EventKind.SpeciesScarce or EventKind.SpeciesDoomed or EventKind.ShoalThinned
             or EventKind.PersonBrokeDown or EventKind.LeavingConsidered or EventKind.LeavingDecided or EventKind.ResidentLeft
-            or EventKind.BuildingWorn or EventKind.AnimalEscaped or EventKind.FoodStolen or EventKind.PromiseBroken or EventKind.TorchesOut
+            or EventKind.BuildingWorn or EventKind.AnimalEscaped or EventKind.FoodStolen or EventKind.PromiseBroken or EventKind.VowBroken or EventKind.TorchesOut
             or EventKind.TradeLeft or EventKind.WorkerLeft or EventKind.BusinessClosed or EventKind.NewsLeaked or EventKind.LoanRefused or EventKind.LoanLate or EventKind.LoanLost
             or EventKind.VaultRanShort or EventKind.BankClosing or EventKind.BankClosed => NoticeFamily.Problem,
         EventKind.BondFormed when happened.Bond == BondKind.Rivals => NoticeFamily.Problem,
 
         EventKind.CampChosen or EventKind.FireLit or EventKind.BuildingCompleted or EventKind.ToolCrafted or EventKind.VisitorJoined
-            or EventKind.LeavingGivenUp or EventKind.PromiseKept or EventKind.FeastHeld or EventKind.MilestoneReached
+            or EventKind.LeavingGivenUp or EventKind.PromiseKept or EventKind.VowMade or EventKind.WreckGone or EventKind.FeastHeld or EventKind.MilestoneReached
             or EventKind.AnimalPenned or EventKind.AnimalBorn or EventKind.SkillLearned or EventKind.FirstPaving
             or EventKind.ChildBorn or EventKind.HeirNamed or EventKind.LeaderChanged
             or EventKind.TradeStarted or EventKind.TradeLearned or EventKind.TradeImproved or EventKind.SavingsReady

@@ -73,6 +73,10 @@ public sealed partial class Colony
         SavingFor = SavingFor,
         AreSavingsReported = _areSavingsReported,
         Proposal = Proposal,
+        Wreck = Wreck is null ? null : WreckRecord,
+        Vow = Vow,
+        IsVowDue = IsVowDue,
+        VowPostponedUntil = _vowPostponedUntil,
         PostponedWorks = [.. _postponed],
         Chest = Chest,
         CoinsIssued = CoinsIssued,
@@ -178,6 +182,10 @@ public sealed partial class Colony
         colony.SavingFor = snapshot.SavingFor;
         colony._areSavingsReported = snapshot.AreSavingsReported;
         colony.Proposal = snapshot.Proposal;
+        colony.WreckRecord = snapshot.Wreck ?? new WreckRecord();
+        colony.Vow = snapshot.Vow;
+        colony.IsVowDue = snapshot.IsVowDue;
+        colony._vowPostponedUntil = snapshot.VowPostponedUntil;
         colony._postponed.AddRange(snapshot.PostponedWorks);
         foreach (var entry in snapshot.Ledger)
         {
@@ -234,7 +242,8 @@ public sealed partial class Colony
         }));
         if (scenario is not null)
         {
-            foreach (var node in SourcesOf(map, scenario).Where(n => colony.NodeAt(n.Position) is null).ToList())
+            // O casco não entra em partida que começou com o barco inteiro.
+            foreach (var node in SourcesOf(map, scenario).Where(n => n.Kind != NodeKind.Wreck && colony.NodeAt(n.Position) is null).ToList())
             {
                 colony.AddNode(node);
             }

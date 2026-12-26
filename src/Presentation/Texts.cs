@@ -14,15 +14,16 @@ public static partial class Texts
 {
     public const string Intro =
         "UM LUGAR PARA CHAMAR DE ABRIGO\n\n" +
-        "Você e mais três sobreviventes chegaram a uma terra desconhecida, com o pouco que coube no barco. " +
+        "Você e mais três sobreviventes saíram vivos do naufrágio do Constância, com o pouco que deu para salvar. " +
         "Ninguém sabe o que a noite reserva.\n\n" +
         "Antes de escurecer, o grupo precisa de um lugar para ficar, de uma barraca e de uma fogueira.\n\n" +
         "Siga o quadro Próximo passo, à direita, e a seta amarela no mapa: eles mostram o que fazer.";
 
     public static readonly string[] ArrivalCaptions =
     [
-        "Depois de dias à deriva, quatro sobreviventes avistam terra.",
-        "A ilha parece deserta. Por enquanto, é aqui que tudo recomeça.",
+        $"O {BoatName} levava gente a quem prometeram terra em troca de trabalho.",
+        "Depois da tempestade, ficaram quatro a bordo, sem leme e quase sem vela.",
+        "O casco abriu nas pedras da praia. Por enquanto, é aqui que tudo recomeça.",
     ];
 
     public const string SkipArrival = "Clique ou pressione uma tecla para pular";
@@ -75,6 +76,7 @@ public static partial class Texts
         NodeKind.Tree => "Árvore",
         NodeKind.Boulder => "Pedras",
         NodeKind.FishSpot => "Cardume",
+        NodeKind.Wreck => $"Casco do {BoatName}",
         _ => node.ToString(),
     };
 
@@ -165,7 +167,7 @@ public static partial class Texts
         "Você decide o que importa mais, no botão Prioridades, e continua escolhendo os seus próprios passos.";
 
     public static string LivestockIntro(LivestockRule hens) =>
-        "Alguém ouviu cacarejos na mata. São galinhas soltas, de algum naufrágio.\n\n" +
+        "Alguém ouviu cacarejos na mata. São galinhas soltas: as que fugiram do nosso barco, no dia do naufrágio.\n\n" +
         LivestockLesson(hens);
 
     private static string LivestockLesson(LivestockRule hens) =>
@@ -648,6 +650,7 @@ public static partial class Texts
             NodeKind.Tree => "Cortando madeira",
             NodeKind.Boulder => "Quebrando pedra",
             NodeKind.FishSpot => "Pescando",
+            NodeKind.Wreck => "Tirando tábuas do casco",
             _ => "Coletando",
         };
         return colony.ToolOf(person) is { } tool && colony.Rules.Tools[tool.Kind].Node == node ? $"{action} com {Name(tool.Kind).ToLowerInvariant()}" : action;
@@ -855,7 +858,7 @@ public static partial class Texts
             BuildingKind.Storehouse => "com a goteira, a comida estraga na chuva.",
             _ => "a cerca caiu, e os bichos podem fugir.",
         },
-        EventKind.HensSighted => "Há galinhas soltas na mata, de algum naufrágio. Com um galinheiro dá para criá-las.",
+        EventKind.HensSighted => "As galinhas que fugiram do naufrágio estão vivas, soltas na mata. Com um galinheiro dá para criá-las.",
         EventKind.AnimalPenned =>
             $"{NameOf(colony, gameEvent.PersonId)} trouxe {(gameEvent.Animal == AnimalKind.Hen ? "uma galinha" : "um porco")} " +
             $"para o {Name(gameEvent.Building!.Value).ToLowerInvariant()}.",
@@ -933,6 +936,9 @@ public static partial class Texts
         EventKind.LedgerLearned => "O grupo passou a anotar tudo o que entra e sai do estoque. Veja no botão Estoque.",
         EventKind.SavingsReady => $"O material guardado já paga a obra: {Name(gameEvent.Building!.Value).ToLowerInvariant()}. Escolha o lugar.",
         EventKind.LeaderChanged => DescribeChange(colony, gameEvent.PersonId, gameEvent.OtherId, gameEvent.Succession),
+        EventKind.WreckGone => $"Saiu a última tábua do {BoatName}. Na praia ficaram só as pedras.",
+        EventKind.VowMade => colony.Vow is { } vow ? $"A vila gravou uma promessa: {LowerFirst(Words(vow.Kind))}" : "",
+        EventKind.VowBroken => "A vila faltou com a promessa que gravou.",
         EventKind.NodeDepleted => $"Esgotado por enquanto: {Name(gameEvent.Node!.Value).ToLowerInvariant()}.",
         _ => gameEvent.Kind.ToString(),
     };
@@ -1031,7 +1037,7 @@ public static partial class Texts
         "Tudo o que marca este lugar fica na Crônica. Clique no rosto de alguém para ver o que essa pessoa lembra e para acompanhar a vida dela.";
 
     public static string RootedText(Colony colony) =>
-        $"{Date(colony.Rules, colony.Time.Day)}. Vocês chegaram em quatro, num barco à deriva. Hoje são {colony.People.Count(p => p.IsAlive)}.\n\n" +
+        $"{Date(colony.Rules, colony.Time.Day)}. Vocês chegaram em quatro, de um naufrágio. Hoje são {colony.People.Count(p => p.IsAlive)}.\n\n" +
         "Há bichos no cercado, luz na noite e gente que confia em você. O acampamento de náufragos criou raízes.\n\n" +
         "As metas do assentamento estão cumpridas. A vida segue, e a crônica também.";
 
@@ -1061,7 +1067,7 @@ public static partial class Texts
         {
             ChronicleKind.StoryTold => $"Junto do fogo, {who} contou de onde veio.",
             ChronicleKind.WishGranted => $"{who} viu o seu desejo se cumprir: {Name(colony.WishOf(colony.FindPerson(entry.PersonId!.Value)!)!)}.",
-            ChronicleKind.Arrival => "Quatro sobreviventes chegaram à ilha.",
+            ChronicleKind.Arrival => colony.Wreck is null ? "Quatro sobreviventes chegaram à ilha." : $"O {BoatName} naufragou, e quatro sobreviventes chegaram à ilha.",
             ChronicleKind.SettlementFounded => "O acampamento virou um assentamento.",
             ChronicleKind.Joined => $"{who} passou a morar aqui.",
             ChronicleKind.Left => entry.OtherId is null ? $"{who} foi embora no barco." : $"{who} foi embora com {NameOf(colony, entry.OtherId)}.",

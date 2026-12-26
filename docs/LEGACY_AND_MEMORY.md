@@ -1,6 +1,6 @@
 # Legado e memória: inverno, nomes e lenda
 
-Direção aprovada pelo Ronan em 2026-12-26. **Nada deste documento está implementado.** Cada versão de código espera a aprovação dele. Proposta original: https://claude.ai/artifact/VRwCwpmn3xfJj2bpFB4SQx
+Direção aprovada pelo Ronan em 2026-12-26. **Nada deste documento está implementado,** a não ser a promessa para quem vem depois e o casco na praia, da 0.33. Cada versão de código espera a aprovação dele. Proposta original: https://claude.ai/artifact/VRwCwpmn3xfJj2bpFB4SQx
 
 ## 1. O critério
 

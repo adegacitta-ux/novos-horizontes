@@ -23,6 +23,10 @@ public enum SheetCommand
 
     /// <summary>Ir ao mural e abrir a folha mais nova.</summary>
     ReadNews,
+
+    /// <summary>Mandar tirar as tábuas do casco, ou deixá-lo como está.</summary>
+    BreakWreck,
+    SpareWreck,
 }
 
 /// <summary>Um botão do painel; com um problema, aparece apagado e diz por quê.</summary>

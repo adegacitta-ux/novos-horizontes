@@ -138,6 +138,9 @@ public partial class Soundscape : Node
 
     public void PlayArrival() => PlayMusic("day");
 
+    /// <summary>O casco abre nas pedras.</summary>
+    public void PlayCrash() => Notify("break", NoticeFamily.Danger);
+
     public void PlayTitle() => PlayMusic("title");
 
     public void PlayClick() => _click.Play();

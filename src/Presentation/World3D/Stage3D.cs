@@ -114,11 +114,19 @@ public partial class Stage3D : Node3D
     public void Follow(Vector2 plane, double delta)
     {
         var place = Ground.At(plane);
+        Camera.Margin = MarginNow;
         Camera.Follow(place, delta);
-        Models3D.SetFocus(place + Vector3.Up, Mathf.Clamp(Camera.Distance * 0.11f, 0.9f, 2.6f));
+        Models3D.SetFocus(place + Vector3.Up, _view.Arrival is not null ? 0f : Mathf.Clamp(Camera.Distance * 0.11f, 0.9f, 2.6f));
     }
 
-    public void JumpTo(Vector2 plane) => Camera.JumpTo(Ground.At(plane));
+    public void JumpTo(Vector2 plane)
+    {
+        Camera.Margin = MarginNow;
+        Camera.JumpTo(Ground.At(plane));
+    }
+
+    /// <summary>Na chegada, o barco começa fora do mapa.</summary>
+    private float MarginNow => _view.Arrival is null ? 0f : 20f;
 
     public void ShowPlace(Vector2 plane) => Camera.ShowPlace(Ground.At(plane));
 

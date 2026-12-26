@@ -55,3 +55,5 @@ jobs:
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/proposal_test.gd
           timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/sound_test.gd
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
+            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/wreck_test.gd

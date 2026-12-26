@@ -211,6 +211,7 @@ public partial class Main : Node
 
         AskSuccession();
         AskDilemma();
+        AskVow();
 
         _view.Refresh((float)_pendingMinutes, _speed == 0 ? 0 : delta);
         _speech.Refresh(_speed == 0 ? 0 : delta);
@@ -614,7 +615,13 @@ public partial class Main : Node
 
     private void AdvanceArrival(Arrival arrival, double delta)
     {
+        var wasSailing = arrival.IsSailing;
         arrival.Advance(delta);
+        if (wasSailing && !arrival.IsSailing)
+        {
+            _sound.PlayCrash();
+        }
+
         _view.Refresh(0f, delta);
         Follow(arrival.IsSailing ? arrival.Boat : _view.PositionOf(_colony.Founder), delta);
         if (Is3D)
@@ -622,7 +629,7 @@ public partial class Main : Node
             _stage!.Refresh(ArrivalHour, 0f, 0f, 0f, 0f, false, null, delta);
         }
 
-        _hud.ShowCaption(Texts.ArrivalCaptions[arrival.IsSailing ? 0 : 1]);
+        _hud.ShowCaption(Texts.ArrivalCaptions[arrival.IsSailing ? arrival.IsHalfway ? 1 : 0 : 2]);
         _sound.Refresh(0f, 0f, 0f, false, _camera.Position, isArriving: true, delta);
         if (arrival.IsFinished(_colony.People.Count))
         {
@@ -797,7 +804,7 @@ public partial class Main : Node
         var speed = _speed == 0 ? _speedBeforePause : _speed;
         SetSpeed(0);
         _hud.ShowDialog(
-            Texts.Describe(dilemma, _colony),
+            Texts.Describe(dilemma, _colony) + (Texts.VowAtStake(dilemma, _colony) is { } stake ? $"\n\n{stake}" : ""),
             [.. Colony.ChoicesOf(dilemma)
                 .Where(c => _colony.CanDecide(c) == CommandResult.Ok)
                 .Select(c => (Texts.Name(c), (Action)(() =>
@@ -805,6 +812,34 @@ public partial class Main : Node
                     Report(_colony.Decide(c));
                     SetSpeed(speed);
                 })))]);
+    }
+
+    /// <summary>Com a ordem dada, quem lidera vai junto.</summary>
+    private void BreakWreck()
+    {
+        var result = _colony.BreakWreck();
+        Report(result == CommandResult.Ok ? _colony.GatherWithFounder(_colony.Wreck!.Id) : result);
+    }
+
+    /// <summary>Junto do fogo, a vila escolhe o que promete a quem vem depois.</summary>
+    private void AskVow()
+    {
+        if (!_colony.IsVowDue || _colony.PendingDilemma is not null || _hud.IsBlocking || _colony.IsOver)
+        {
+            return;
+        }
+
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        _hud.ShowDialog(
+            Texts.VowQuestion(_colony),
+            [.. _colony.VowOptions.Select(v => (Texts.Name(v), Choose(v))), ("Ainda não", Choose(null))]);
+
+        Action Choose(VowKind? vow) => () =>
+        {
+            Report(_colony.MakeVow(vow));
+            SetSpeed(speed);
+        };
     }
 
     /// <summary>O fim de quem lidera está perto: é a hora de decidir quem continua. Falso se não foi agora.</summary>
@@ -1057,10 +1092,10 @@ public partial class Main : Node
                 _hud.ClearSelection();
                 CatchWithFounder(animal, isSure: false);
                 return;
-            case ThingKind.Node when _colony.Nodes.FirstOrDefault(n => n.Id == thing.Id) is { } node && !_colony.IsEmpty(node):
+            case ThingKind.Node when _colony.Nodes.FirstOrDefault(n => n.Id == thing.Id) is { } node && !_colony.IsEmpty(node) && (node.Kind != NodeKind.Wreck || _colony.WreckRecord.IsBreaking):
                 _hud.ClearSelection();
                 Report(_colony.GatherWithFounder(node.Id));
-                if (node.Kind == NodeKind.FishSpot)
+                if (node.Kind is NodeKind.FishSpot or NodeKind.Wreck)
                 {
                     // O cardume muda com a pesca: quem manda pescar também vê como ele está.
                     break;
@@ -1101,6 +1136,24 @@ public partial class Main : Node
     {
         switch (command)
         {
+            case SheetCommand.BreakWreck when _colony.Vow is { Kind: VowKind.Wreck, State: VowState.Standing }:
+                var speed = _speed;
+                SetSpeed(0);
+                _hud.ShowDialog(Texts.WreckVowWarning(), ("Deixar o casco", () => SetSpeed(speed)), ("Desmontar", BreakVowed));
+
+                void BreakVowed()
+                {
+                    BreakWreck();
+                    SetSpeed(speed);
+                }
+
+                return;
+            case SheetCommand.BreakWreck:
+                BreakWreck();
+                return;
+            case SheetCommand.SpareWreck:
+                Report(_colony.SpareWreck());
+                return;
             case SheetCommand.ShowStock:
                 _hud.OpenStock(ResourceKind.Food);
                 break;
