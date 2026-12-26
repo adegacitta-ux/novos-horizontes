@@ -51,6 +51,8 @@ Reclamações mais comuns de quem joga títulos parecidos. Conferir a cada vers�
 8. **Os moradores tomam decisões burras.** Ninguém atravessa o mapa ignorando o que está perto; a escolha de fonte, estoque e tarefa considera a distância.
 9. **Há microgerenciamento demais.** O jogador orienta por prioridades e regras; corrigir pessoa por pessoa não pode ser necessário para a comunidade funcionar.
 10. **A dificuldade parece injusta.** Toda crise vem de escolhas ou de algo avisado antes, e tem saída.
+11. **O sistema novo não fala do legado.** Ele precisa ajudar a responder "O que a sua família fez com o mundo que herdou?" (`docs/ECOSYSTEM_PRINCIPLES.md`, seção 7).
+12. **A novidade chega por data, sem que ninguém sinta falta dela.** Instituição nasce da dor que resolve (`docs/ORGANIC_PROGRESSION.md`).
 
 Critérios acrescentados a partir da segunda pesquisa do Ronan (2026-12-24):
 - **Todo aviso importante responde cinco perguntas:** o que aconteceu, qual a causa, quem é afetado, o que deve acontecer e o que pode ser feito. A solução sugerida precisa atacar a causa verdadeira.

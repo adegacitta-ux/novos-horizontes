@@ -23,6 +23,8 @@ Valores atuais:
 | Tocha | 18 |
 | Mercado | 31 |
 | Oficina | 36 |
+| Mural do jornal | 39 |
+| Banco, aberto por um morador | 45 |
 
 Isso comprova que o desbloqueio atual combina calendário com alguns marcos de conhecimento específicos. Custos, materiais, limite de construções e terreno são verificados separadamente na colocação. Ainda não há um sistema geral de descoberta fundamentado em necessidades, oportunidades e capacidade comunitária. O guia consulta a disponibilidade existente; não substitui a regra de disponibilidade.
 
@@ -37,6 +39,37 @@ A progressão deve evoluir como parte do ecossistema. Uma construção passa a s
 5. **Capacidade social e operacional:** moradores capazes de executar, manter e utilizar a estrutura.
 
 Nem toda construção precisa usar os cinco critérios com o mesmo peso. Os requisitos devem refletir sua função e complexidade, e não virar uma árvore genérica artificial.
+
+## A regra da necessidade
+
+Dada pelo Ronan em 2026-12-26. **Ainda não está no jogo.**
+
+> Nenhuma instituição antes da dor que ela resolve, nenhuma dor sem caminho de resolução.
+
+- A instituição nasce quando o problema que ela resolve já existe e a comunidade o sente, não em uma data.
+- Antes dela, as pessoas resolvem como podem: a criança aprende observando, a família cuida do doente na barraca, os mais velhos lembram.
+- Quando a dor aparece, as condições materiais e humanas para resolvê-la precisam estar ao alcance.
+- O jogador nunca espera uma data diante de um botão apagado.
+- A dor é percebida a tempo por dois sinais, antes de a solução aparecer: um morador comenta o problema, e o painel mostra a dor crescendo em números reais, como "dois feridos sem cuidado".
+- Um gatilho só vale se a simulação consegue medi-lo. Sem o dado, ele não entra.
+
+A regra anda junto do critério do legado (`docs/ECOSYSTEM_PRINCIPLES.md`, seção 7).
+
+### Três instituições, como direção futura
+
+| Instituição | A dor que a faz nascer | Antes dela |
+| --- | --- | --- |
+| Escola | Crianças em idade de ajudar que não aprendem tudo só ajudando, e pais sem tempo de passar o que sabem | A criança aprende observando |
+| Casa de cuidado, depois hospital | Ferimento e doença deixam de ser exceção, há idosos que precisam de cuidado contínuo e a família já não dá conta | A família cuida, na barraca |
+| Biblioteca | A Crônica fica longa demais para a memória oral | Os mais velhos lembram e contam |
+
+A escola não ensina do zero: organiza o que a comunidade já sabe e pode perder quando alguém morre. A biblioteca é a instituição do legado, não um bônus de pesquisa: é quando a comunidade decide não esquecer. A biblioteca é a última das três.
+
+A escola e a casa de cuidado dependem do Marco 4, que traz educação, saúde e doenças. Os números de cada gatilho saem de simulação.
+
+### O que falta decidir
+
+A seção "Como deve funcionar", abaixo, ainda trata o dia configurado como primeiro dia possível. A troca dos dias atuais por gatilhos, um a um, espera a aprovação do Ronan. Até lá, valem os dias de `survival.json`.
 
 ## Como deve funcionar
 

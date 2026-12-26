@@ -123,7 +123,13 @@ A interface não deve prometer precisão que a simulação não calcula. Diferen
 
 ## 7. Como avaliar uma nova funcionalidade
 
-Antes de aprovar uma proposta, responder:
+Primeiro, o critério do legado, aprovado pelo Ronan em 2026-12-26:
+
+> O que a sua família fez com o mundo que herdou?
+
+Todo sistema novo precisa ajudar a responder a essa pergunta. Se a resposta for só "mais produção", ele espera. Correções, conforto de uso e desempenho não passam por esse filtro.
+
+Depois, antes de aprovar uma proposta, responder:
 
 1. Qual necessidade, oportunidade ou problema do mundo dá origem a ela?
 2. Quais sistemas existentes a alimentam?

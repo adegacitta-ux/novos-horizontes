@@ -1,6 +1,8 @@
 # Telas de passagem entre as etapas
 
-Direção do Ronan, de 2026-12-25. Ainda não está no jogo.
+**Substituído em 2026-12-26.** O Ronan trocou estas telas por mudanças vistas no próprio mundo e uma página da Crônica (`docs/FIRST_HOUR.md`, seção 6). O texto abaixo fica só como histórico, e as frases podem servir à Crônica. Não implementar.
+
+Direção do Ronan, de 2026-12-25.
 
 ## 1. A ideia
 
