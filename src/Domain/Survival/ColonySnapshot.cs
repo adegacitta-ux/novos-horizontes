@@ -263,7 +263,8 @@ public sealed record ToolSnapshot(int Id, ToolKind Kind, int UsesLeft, int? Hold
 
 public sealed record AnimalSnapshot(
     int Id, AnimalKind Kind, GridPosition Home, GridPosition Position, GridPosition? StepTarget = null,
-    int StepElapsed = 0, GridPosition? FleeTarget = null, bool IsLeaving = false, int? PenId = null, int? LeaderId = null, int BornDay = 0);
+    int StepElapsed = 0, GridPosition? FleeTarget = null, bool IsLeaving = false, int? PenId = null, int? LeaderId = null, int BornDay = 0,
+    bool IsStalking = false);
 
 public sealed record CraftJobSnapshot(int Id, ToolKind Kind, int WorkDone);
 

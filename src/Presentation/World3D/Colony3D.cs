@@ -813,6 +813,11 @@ public partial class Colony3D : Node3D
             beast.Yaw = Mathf.LerpAngle(beast.Yaw, Mathf.Atan2(moved.X, moved.Z), 1f - Mathf.Exp(-9f * delta));
             beast.Phase += Mathf.Min(moved.Length() * (animal.Kind is AnimalKind.Hen or AnimalKind.Rabbit ? 9f : 4.6f), 20f * delta);
         }
+        else if (_view.IsWatching(animal))
+        {
+            var camp = _ground.At(_colony.Camp) - at;
+            beast.Yaw = Mathf.LerpAngle(beast.Yaw, Mathf.Atan2(camp.X, camp.Z), 1f - Mathf.Exp(-3f * delta));
+        }
 
         var time = (float)_view.Clock;
         var hop = isMoving && animal.Kind == AnimalKind.Rabbit ? Mathf.Abs(Mathf.Sin(beast.Phase)) * 0.2f : 0f;
@@ -828,13 +833,14 @@ public partial class Colony3D : Node3D
         var breath = 1f + (isMoving ? 0f : 0.012f * Mathf.Sin((time * 2.4f) + animal.Id));
         beast.Node.Transform = new Transform3D(
             (new Basis(Vector3.Up, beast.Yaw) * new Basis(Vector3.Right, pitch)).Scaled(new Vector3(size, size * breath, size)), at + new Vector3(0, hop, 0));
+        beast.Paint.SetShaderParameter("fade", 1f - _view.PresenceOf(animal));
         beast.Paint.SetShaderParameter("stride", isMoving ? Mathf.Sin(beast.Phase) * 0.55f : 0f);
         if (!beast.Node.Visible)
         {
             return;
         }
 
-        if (animal.Kind == AnimalKind.Wolf && _night > 0.5f)
+        if (animal.Kind == AnimalKind.Wolf && _night > 0.5f && _view.PresenceOf(animal) > 0.6f)
         {
             // Os olhos brilham no escuro.
             foreach (var side in (ReadOnlySpan<float>)[-0.08f, 0.08f])
@@ -1054,6 +1060,13 @@ public partial class Colony3D : Node3D
 
     private void PutFootprints()
     {
+        var paws = _view.IsPrintInSnow ? new Color(0.30f, 0.36f, 0.48f, 0.8f * _view.PawStrength) : new Color(0.12f, 0.08f, 0.05f, 0.85f * _view.PawStrength);
+        foreach (var mark in _view.PawMarks)
+        {
+            var (ahead, aside) = (_ground.At(mark.At + mark.Ahead) - _ground.At(mark.At), _ground.At(mark.At + mark.Aside) - _ground.At(mark.At));
+            _air.Put("print", new Transform3D(new Basis(aside, new Vector3(0, 0.012f, 0), ahead), _ground.At(mark.At, 0.014f)), paws);
+        }
+
         foreach (var (at, heading, left, isSnow) in _view.Footprints)
         {
             var way = Ground3D.DirectionOf(heading);

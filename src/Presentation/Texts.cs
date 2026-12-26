@@ -773,9 +773,12 @@ public static partial class Texts
             $"Acabaram os {Plural(gameEvent.Animal)} da ilha.",
         EventKind.SpeciesDoomed => $"Resta um só {Name(gameEvent.Animal!.Value).ToLowerInvariant()}. A espécie não vai mais se reproduzir.",
         EventKind.WolvesAnnounced =>
-            $"O grupo ouviu uivos na mata. À noite a fogueira afasta os lobos, mas agora gasta madeira: guarde " +
+            $"O grupo ouviu uivos, e as pegadas estão frescas: os lobos vêm nesta noite. A fogueira os afasta, mas agora gasta madeira à noite: guarde " +
             $"{colony.FirewoodPerNight} por noite e durma na barraca.",
-        EventKind.WolvesCame => "Lobos rondam o acampamento. Fique perto da fogueira ou dentro da barraca.",
+        EventKind.WolfTracksFound =>
+            $"{(gameEvent.PersonId is null ? "Alguém" : NameOf(colony, gameEvent.PersonId))} achou pegadas de lobo que vêm {WolfOrigin(colony)}. " +
+            "São de noites atrás. No dia em que estiverem frescas, os lobos virão à noite.",
+        EventKind.WolvesCame => $"Uivos ao longe. Os lobos saíram {WolfOrigin(colony)} e vêm andando. Fique perto da fogueira ou dentro da barraca.",
         EventKind.WolfBite =>
             $"Um lobo mordeu {NameOf(colony, gameEvent.PersonId)}. À noite, quem está longe da fogueira e fora da barraca corre perigo.",
         EventKind.WolfScared => $"{NameOf(colony, gameEvent.PersonId)} espantou um lobo com a lança.",
@@ -1443,6 +1446,12 @@ public static partial class Texts
                 : node is { Amount: 0, IsPlanted: true } ? "Muda plantada: vira árvore mais depressa"
                 : node.Kind == NodeKind.FishSpot ? $"{Name(node.Kind)}: {LowerFirst(ShoalState(node, colony))}"
                 : $"{Name(node.Kind)}: {node.Amount} de {colony.Rules.Nodes[node.Kind].Capacity}";
+        }
+
+        if (colony.WolfTracks is { } tracks && colony.WolfTrail.Contains(cell))
+        {
+            return tracks == TrackAge.Old ? "Pegadas velhas de lobo: hoje eles não vêm"
+                : colony.IsNight ? "Pegadas de lobo: é por aqui que eles passam" : "Pegadas frescas de lobo: eles vêm à noite";
         }
 
         return colony.IsPaved(cell) ? "Trilha calçada: anda-se mais depressa" : Name(colony.Map.GetTerrain(cell));

@@ -23,7 +23,10 @@ public sealed class OtherVersionException(string? gameVersion, Exception cause)
 /// </summary>
 public sealed class SaveFile(string path)
 {
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 4;
+
+    /// <summary>A versão 4 só acrescentou fatos que as anteriores não leem; o que a 3 gravou continua valendo.</summary>
+    private const int LastVersionBeforeWolfTracks = 3;
 
     /// <summary>Até a versão 2, um ano de vida durava uma estação.</summary>
     private const int DaysPerYearOfLifeInVersion2 = 3;
@@ -133,7 +136,7 @@ public sealed class SaveFile(string path)
             return UpgradeFromVersion2(GameJson.Parse<ColonySnapshot>(envelope.Game.GetRawText()));
         }
 
-        if (envelope.Version != CurrentVersion)
+        if (envelope.Version is not (CurrentVersion or LastVersionBeforeWolfTracks))
         {
             throw new FormatException(
                 $"Partida salva na versão {envelope.Version}; esta versão do jogo lê a {CurrentVersion}.");
