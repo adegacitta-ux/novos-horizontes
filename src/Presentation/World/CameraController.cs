@@ -8,6 +8,9 @@ public partial class CameraController : Camera2D
     private Rect2 _bounds;
     private bool _isDetached;
 
+    /// <summary>Lugar pedido, enquanto a câmera ainda desliza até ele.</summary>
+    private Vector2? _place;
+
     /// <summary>Aproximação pedida, e o ponto da tela, a partir do centro, que fica parado até ela chegar.</summary>
     private float _wanted;
     private Vector2 _anchor;
@@ -48,29 +51,31 @@ public partial class CameraController : Camera2D
         MoveTo(target);
     }
 
-    /// <summary>Mostra um lugar e fica nele até o fundador andar.</summary>
-    public void ShowPlace(Vector2 target)
-    {
-        _isDetached = true;
-        MoveTo(target);
-    }
+    /// <summary>Desliza até um lugar e fica nele até o fundador andar.</summary>
+    public void ShowPlace(Vector2 target) => (_isDetached, _place) = (true, target.Clamp(_bounds.Position, _bounds.End));
 
     /// <summary>Volta a seguir o alvo depois de um arraste.</summary>
     public void Recenter() => _isDetached = false;
 
-    /// <summary>Aproxima a câmera do alvo, a menos que o jogador a tenha arrastado.</summary>
+    /// <summary>Aproxima a câmera do lugar pedido ou do alvo, a menos que o jogador a tenha arrastado.</summary>
     public void Follow(Vector2 target, double delta)
     {
-        if (!_isDetached)
+        if ((_isDetached ? _place : target) is not { } goal)
         {
-            MoveTo(Position.Lerp(target, 1f - Mathf.Exp(-FollowSpeed * (float)delta)));
+            return;
+        }
+
+        MoveTo(Position.Lerp(goal, 1f - Mathf.Exp(-FollowSpeed * (float)delta)));
+        if (_isDetached && Position.DistanceTo(goal) < 0.5f)
+        {
+            _place = null;
         }
     }
 
     /// <summary>Anda um tanto, em pontos da tela, e fica ali até o fundador andar.</summary>
     public void Pan(Vector2 pixels)
     {
-        _isDetached = true;
+        (_isDetached, _place) = (true, null);
         MoveTo(Position + (pixels / Zoom.X));
     }
 
