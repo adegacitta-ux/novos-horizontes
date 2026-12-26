@@ -15,6 +15,17 @@ Achado de pesquisa comparativa não é funcionalidade existente. A consolidaçã
 
 **Declaração central:** o pousio / “A mata que lembra” do PR #105 **não está na `main`** auditada — nenhuma ocorrência em `src/` ou `tests/`; só registro documental como PR em rascunho. Idem domicílio compartilhado (#104). `docs/DEVELOPMENT_STATUS.md` é foto de `b915227`/0.27 e está defasado em relação a este SHA.
 
+## Mudou depois deste SHA
+
+A versão 0.30 (`8e6bae3`, PR #146) entrou na `main` depois da auditoria. As tabelas abaixo continuam descrevendo `090b5c4`; nestes pontos, vale o que está aqui:
+
+- **Crônica (seção 4):** capítulos que viram por fato, página do ano, filtro por pessoa, nomes e lugares clicáveis. Alerta clicável continua planejado.
+- **Avisos (seções 3 e 4):** quase todas as novidades chegam em um aviso discreto com "Ler". Só decisão, casamento, sucessão, despedida, último animal da espécie e o começo da partida param o tempo.
+- **Objetivos (seção 3):** há sempre uma meta à vista, com o motivo.
+- **Construções (seção 5):** a partida guarda quem ergueu cada uma e quem morou nela, mesmo depois de demolida.
+
+Evidência: `src/Domain/Survival/Story.cs`, `src/Domain/Survival/Remembrance.cs`, `src/Presentation/Hud/ChroniclePanel.cs`, `src/Presentation/Hud/GameHud.Story.cs` e `tests/Domain.Tests/Survival/StoryTests.cs`.
+
 ## 1. Controles, câmera e interação
 
 | Funcionalidade | Estado | Evidência / limite |
@@ -29,7 +40,8 @@ Achado de pesquisa comparativa não é funcionalidade existente. A consolidaçã
 | Espaço pausa; 1/2/3 velocidades (pausa/1×/3×/10×) | Existe | `project.godot:63-78`; `Main.cs:82` |
 | F5/F9 salvar/carregar, F11 tela cheia, M silenciar | Existe | `project.godot:83-98` |
 | Troca 2D ↔ 3D na mesma partida/save/HUD | Existe | `DisplaySettings.cs:36-42`; padrão 2D, 3D “em teste” |
-| Remapear teclas, gamepad, toque | Não definido | Sem código nem doc no SHA |
+| Remapear teclas | Planejado | Aprovado na #142; sem código no SHA |
+| Gamepad, toque | Não definido | Sem código nem doc no SHA |
 | Navegação por teclado nos painéis da partida | Parcial | Menu navegável; botões do HUD sem foco de propósito (Espaço pausa) |
 
 Conflitos: WASD nunca move a câmera diretamente e recentraliza no fundador; botão direito tem dois donos no 3D (cancela ferramenta e gira câmera); paridade 2D/3D não declarada. Direção de controles unificados: Issue #142.
@@ -46,7 +58,7 @@ Conflitos: WASD nunca move a câmera diretamente e recentraliza no fundador; bot
 | Hover com informação e ajuda de teclas | Existe | `Main.cs:1262`; `Texts.cs:31` |
 | Categorias Sociedade/Produção/Economia/Governo/Ciência/Mundo | Planejado | `docs/UI_UX.md:47-86` descreve o desejado, sem implementação |
 | Alerta clicável até o problema | Planejado | `docs/UI_UX.md:240-249`; hoje alerta é só texto |
-| Busca/filtro, minimapa | Não definido | Sem código nem doc |
+| Busca e seleção de várias construções, minimapa | Planejado | `docs/ROADMAP.md:85`; `docs/OPENING_EXPERIENCE.md:427`; sem código |
 | Acessibilidade além de escala de texto | Não definido | Daltonismo, reduzir movimento e foco no HUD sem implementação |
 
 ## 3. Tutorial e conhecimento
@@ -71,7 +83,7 @@ Conflitos: WASD nunca move a câmera diretamente e recentraliza no fundador; bot
 | Central de notificações / histórico de toasts | Não definido | Toast único e sobrescrito (`GameHud.cs:794-801`) |
 | Clicar em alerta/crônica para ir ao fato | Planejado | `docs/UI_UX.md:332-341`; Issue #125 |
 
-Conflitos: a 10× um dilema pode nascer e o mundo seguir minutos simulados antes da pausa — acelerar o tempo ainda pode atropelar decisão; pausa manual pode ser desfeita ao responder dilema/apresentação; alertas críticos nunca pausam. Direções: #143 (menu de pausa), #144 (pausa automática/notificações).
+Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:591`); a janela abre no mesmo quadro, então em jogo fluido passa cerca de um minuto simulado, e em quadro lento podem passar até 20; pausa manual pode ser desfeita ao responder dilema/apresentação; alertas críticos nunca pausam. Direções: #143 (menu de pausa), #144 (pausa automática/notificações).
 
 ## 5. Construção e administração territorial
 
@@ -131,7 +143,7 @@ Conflitos: a 10× um dilema pode nascer e o mundo seguir minutos simulados antes
 | Autonomia de trabalho | Parcial | Pós-dia 13 por urgência/aptidão/confiança; antes é atribuição do jogador; informação perfeita, memória não retroalimenta escolha |
 | Humor, estresse, lazer, confiança, promessas | Existe | `Colony.Mood.cs`; `Colony.Promises.cs`; fundador sem humor simulado |
 | Relações (amigos, rivais, casal) | Parcial | Só 3 vínculos; sem grupos/facções; casal do líder exige comando → #115 |
-| Famílias, nascimento, envelhecimento, morte natural | Existe | 1 ano = 12 dias; sem adoção/parentalidade sem origem → #114 |
+| Famílias, nascimento, envelhecimento, morte natural | Existe | 1 ano = 12 dias; gravidez visível e adoção decididas em 26 dez 2026 e ainda planejadas (`docs/LIFE_CYCLE_AND_FAMILIES.md`, seção 4) → #114 |
 | Sucessão da liderança com aceitação | Existe | `Colony.Succession.cs`; sem dinastia, disputa ou lei de herança → #115 |
 | Crônica, memória pessoal, jornal | Existe | Memória não muda decisões; Crônica é registro → #125, #132 |
 | Clima e estações | Existe | 4 estações de 3 dias; temperatura exibida não é a que o corpo sente |
@@ -140,7 +152,7 @@ Conflitos: a 10× um dilema pode nascer e o mundo seguir minutos simulados antes
 | Comércio externo, diplomacia, expansão | Planejado | Barcos trazem só pessoas; mapa único 40×40 |
 | Ciência, tecnologia, educação | Parcial | Saber prático e ensino entre moradores; sem escola, biblioteca ou pesquisa |
 | Governo e serviços públicos | Parcial | Liderança informal, dilemas e políticas temporárias; sem leis, impostos ou eleições |
-| Fundador escolhível | Não definido | Grupo inicial fixo de 4, sem campo de sexo/gênero → #113 |
+| Fundador escolhível | Planejado | Hoje só o nome se escolhe; aparência e pronome estão na fila (`docs/ROADMAP.md`) → #113 |
 | Escala real | Existe (teto mole) | Chegadas param perto de 12; nascimentos teto 16 (19 com filhos do líder); sem bairros ou simulação agregada |
 | Progressão | Parcial | Predominantemente por calendário (ver conflitos); orgânico só em ofício por falta, negócio/banco por iniciativa, casal/nascimento, visitante, cardume e preço |
 | Virada para city-builder | Planejado | Teto atual é aldeia; critérios da virada são direção → #132 |
@@ -149,7 +161,7 @@ Conflitos: a 10× um dilema pode nascer e o mundo seguir minutos simulados antes
 
 1. **Calendário × “nenhuma instituição antes da dor”.** A regra aprovada ainda não está no jogo (`docs/ORGANIC_PROGRESSION.md`). No código, disponibilidade é primariamente `Time.Day >= AvailableDay` (`Colony.cs:187-191`), dias reais: barraca 2, armazém 2, bancada 3, roda de conversa 14, galinheiro 18, tocha 18, chiqueiro 21, banca 31, oficina 36, mural/jornal 39, banco 45; assentamento 13, humor 14, ledger 17, ofícios 28, negócios 36. Dor antes do dia não antecipa; dia alcançado libera sem dor.
 2. **WASD fundador × câmera** e botão direito com dois donos no 3D (seção 1; Issue #142).
-3. **Acelerar × decisões:** dilema pode nascer a 10× e o mundo seguir antes da pausa; pausa manual pode ser desfeita pela resposta (seção 4).
+3. **Acelerar × decisões:** em quadro lento a 10×, até 20 minutos simulados podem passar entre o dilema e a pausa; pausa manual pode ser desfeita pela resposta (seção 4).
 4. **Escala:** aldeia de ~12–19 pessoas em mapa 40×40; cidade, bairros e simulação agregada não provados.
 5. **Save:** `CurrentVersion = 3` lê 1 e 2 com conversão pontual; sem migração genérica nem leitura de versão futura.
 6. **Documento × código:** `docs/DEVELOPMENT_STATUS.md` defasado (foto de `b915227`); desgaste e preço de negócio têm divergências menores entre docs e código, registradas na auditoria da Issue #145.
