@@ -39,6 +39,18 @@ Direção futura:
 - Ter filhos pede cuidado, tempo, abrigo e comida, com custo real para a família e a comunidade.
 - Cada filho tem identidade própria. Hoje ele já nasce com a média das aptidões dos pais, um desvio e um talento só dele.
 
+### 3.1 Morar junto
+
+**Hoje.** Cada adulto tem ou constrói a própria barraca, e os casais não mudam isso. Os filhos ficam com os pais até terem a deles. Para as moedas, o casal e os filhos menores já contam como uma só casa. Barraca não tem limite de pessoas.
+
+**Direção.** Quatro coisas separadas: a relação entre as pessoas, o grupo que decide viver junto, o abrigo em que dorme e a construção.
+- Morar junto vem de uma escolha dos dois lados ou de uma necessidade, e não de um número de afinidade ou de dias.
+- Casais podem morar separados. Amigos e parentes podem dividir um abrigo, e isso não quer dizer romance.
+- O abrigo passa a ter lugar para um número certo de pessoas.
+- Barracas não se juntam sozinhas. Uma casa maior é outra obra, com custo e espaço próprios.
+
+Falta definir como alguém sai da casa, o que acontece com as moedas e como partidas salvas ganham o limite de lugares.
+
 ## 4. Gerações
 
 **Como uma criança chega à família (decidido em 2026-12-26, ainda não está no jogo).** Hoje o filho aparece de um dia para o outro, e só um aviso conta que nasceu.
