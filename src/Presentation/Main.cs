@@ -614,40 +614,45 @@ public partial class Main : Node
                 AutoSave();
             }
 
-            if (PresentFirstNight(lastEvent) || PresentFirstWeek(lastEvent) || PresentFamily(lastEvent) || PresentTrades(lastEvent) || PresentLedger(lastEvent) || PresentMarket(lastEvent) || PresentBusinesses(lastEvent)
-                || PresentNewspaper(lastEvent) || PresentBank(lastEvent))
+            AnnounceNews(lastEvent);
+            if (PresentFarewell(lastEvent))
             {
                 break;
             }
 
             if (_colony.IsSettlement && !wasSettlement)
             {
-                PresentSettlement();
-                break;
+                Announce("O acampamento virou um assentamento", Texts.SettlementIntro(_colony), "Ver prioridades", _hud.OpenPriorities);
             }
 
             if (_colony.IsLivestockKnown && !wasLivestockKnown)
             {
-                PresentLivestock();
-                break;
+                Announce(
+                    "Há galinhas soltas na mata", Texts.LivestockIntro(_colony.Rules.Livestock[AnimalKind.Hen]), "Marcar o galinheiro",
+                    () => SelectTool(BuildingKind.HenHouse, demolish: false));
             }
 
             if (_colony.IsTrustKnown && !wasTrustKnown)
             {
-                Present(Texts.TrustIntro(_colony), "Abrir a crônica", _hud.OpenChronicle);
-                break;
+                Announce("As pessoas já sabem se confiam em você", Texts.TrustIntro(_colony), "Abrir a crônica", _hud.OpenChronicle);
             }
 
             if (_colony.IsRooted && !wasRooted)
             {
-                Present(Texts.RootedText(_colony), "Ver a crônica", _hud.OpenChronicle);
-                break;
+                Announce("A vila criou raízes", Texts.RootedText(_colony), "Ver a crônica", _hud.OpenChronicle);
             }
 
             if (!hadVisitors && _colony.IsFirstVisit)
             {
-                PresentVisit();
-                break;
+                var visitor = _colony.Visitors[0];
+                Announce("Os primeiros visitantes desembarcaram", Texts.VisitIntro(_colony), $"Ver {visitor.Name}", () => _hud.OpenPerson(visitor.Id));
+            }
+
+            if (_colony.Time is { Minute: 0 } && _colony.Time.Hour == _colony.Rules.NightEndHour && _colony.Time.Day > 1
+                && (_colony.Time.Day - 1) % _colony.Rules.DaysPerYear == 0)
+            {
+                var year = Story.WholeYears(_colony);
+                _hud.ShowNotice(Texts.YearNotice(year), "Abrir", () => _hud.OpenYear(year));
             }
         }
 
@@ -668,55 +673,6 @@ public partial class Main : Node
             (shortcut, () =>
             {
                 open();
-                SetSpeed(speed);
-            }
-        ),
-            ("Continuar", () => SetSpeed(speed)));
-    }
-
-    /// <summary>Para o tempo e explica que agora cada morador escolhe o próprio trabalho.</summary>
-    private void PresentSettlement()
-    {
-        var speed = _speed == 0 ? _speedBeforePause : _speed;
-        SetSpeed(0);
-        _hud.ShowDialog(
-            Texts.SettlementIntro(_colony),
-            ("Ver prioridades", () =>
-            {
-                _hud.OpenPriorities();
-                SetSpeed(speed);
-            }
-        ),
-            ("Continuar", () => SetSpeed(speed)));
-    }
-
-    /// <summary>Para o tempo e explica a criação de bichos, com o galinheiro já na mão se der para pagar.</summary>
-    private void PresentLivestock()
-    {
-        var speed = _speed == 0 ? _speedBeforePause : _speed;
-        SetSpeed(0);
-        _hud.ShowDialog(
-            Texts.LivestockIntro(_colony.Rules.Livestock[AnimalKind.Hen]),
-            ("Marcar o galinheiro", () =>
-            {
-                SelectTool(BuildingKind.HenHouse, demolish: false);
-                SetSpeed(speed);
-            }
-        ),
-            ("Continuar", () => SetSpeed(speed)));
-    }
-
-    /// <summary>Na primeira visita, para o tempo e explica o que os visitantes procuram.</summary>
-    private void PresentVisit()
-    {
-        var speed = _speed == 0 ? _speedBeforePause : _speed;
-        SetSpeed(0);
-        var visitor = _colony.Visitors[0];
-        _hud.ShowDialog(
-            Texts.VisitIntro(_colony),
-            ($"Ver {visitor.Name}", () =>
-            {
-                _hud.TogglePerson(visitor.Id);
                 SetSpeed(speed);
             }
         ),
@@ -744,150 +700,83 @@ public partial class Main : Node
                 })))]);
     }
 
-    /// <summary>Conta as grandes horas da família. Falso se nada disso aconteceu neste minuto.</summary>
-    private bool PresentFamily(GameEvent? lastEvent)
+    /// <summary>O fim de quem lidera está perto: é a hora de decidir quem continua. Falso se não foi agora.</summary>
+    private bool PresentFarewell(GameEvent? lastEvent)
     {
         var leader = _colony.Founder;
-        var news = _colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).FirstOrDefault(e =>
-            e.Kind == EventKind.FamilyLearned || (e.Kind == EventKind.FarewellNear && e.PersonId == leader.Id)
-            || (e.Kind == EventKind.ChildBorn && _colony.FindPerson(e.PersonId!.Value)!.ParentIds.Contains(leader.Id)));
-        switch (news?.Kind)
-        {
-            case EventKind.FamilyLearned:
-                var friend = _colony.People.FirstOrDefault(p => _colony.CanMarry(p.Id) == CommandResult.Ok);
-                Present(
-                    Texts.FamilyIntro(_colony), friend is null ? "Ver as minhas amizades" : $"Ver {friend.Name}",
-                    () => _hud.OpenPerson(friend?.Id ?? leader.Id));
-                return true;
-            case EventKind.FarewellNear:
-                var heir = _colony.Heir ?? _colony.People.FirstOrDefault(p => _colony.CanNameHeir(p.Id) == CommandResult.Ok);
-                Present(Texts.FarewellText(_colony), heir is null ? "Abrir a crônica" : $"Ver {heir.Name}", () =>
-                {
-                    if (heir is null)
-                    {
-                        _hud.OpenChronicle();
-                    }
-                    else
-                    {
-                        _hud.OpenPerson(heir.Id);
-                    }
-                });
-                return true;
-            case EventKind.ChildBorn:
-                var child = _colony.FindPerson(news.PersonId!.Value)!;
-                Present(Texts.BirthText(_colony, child), $"Ver {child.Name}", () => _hud.OpenPerson(child.Id));
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    /// <summary>Na primeira vez que uma casa escolhe um ofício, explica o que isso muda. Falso se não foi agora.</summary>
-    /// <summary>Na primeira manhã, conta como a noite foi de verdade. Falso se não amanheceu agora.</summary>
-    private bool PresentFirstNight(GameEvent? lastEvent)
-    {
-        if (_colony.FirstNight is not { } night
-            || !_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).Any(e => e.Kind == EventKind.FirstNightOver))
+        if (!EventsSince(lastEvent).Any(e => e.Kind == EventKind.FarewellNear && e.PersonId == leader.Id))
         {
             return false;
         }
 
-        var speed = _speed == 0 ? _speedBeforePause : _speed;
-        SetSpeed(0);
-        _hud.ShowDialog(Texts.FirstMorning(_colony, night), ("Continuar", () => SetSpeed(Math.Min(speed, 1))));
-        return true;
-    }
-
-    /// <summary>Uma história junto do fogo ou o balanço da semana. Falso se não foi agora.</summary>
-    private bool PresentFirstWeek(GameEvent? lastEvent)
-    {
-        var news = _colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent))
-            .FirstOrDefault(e => e.Kind is EventKind.StoryTold or EventKind.FirstWeekOver);
-        if (news is null)
+        var heir = _colony.Heir ?? _colony.People.FirstOrDefault(p => _colony.CanNameHeir(p.Id) == CommandResult.Ok);
+        Present(Texts.FarewellText(_colony), heir is null ? "Abrir a crônica" : $"Ver {heir.Name}", () =>
         {
-            return false;
-        }
-
-        var speed = _speed == 0 ? _speedBeforePause : _speed;
-        SetSpeed(0);
-
-        // A câmera fica onde o jogador a deixou: a história se lê sem sair do lugar.
-        _hud.ShowDialog(
-            news.Kind == EventKind.StoryTold ? Texts.StoryText(_colony, _colony.FindPerson(news.PersonId!.Value)!) : Texts.FirstWeekSummary(_colony),
-            ("Continuar", () => SetSpeed(speed)));
+            if (heir is null)
+            {
+                _hud.OpenChronicle();
+            }
+            else
+            {
+                _hud.OpenPerson(heir.Id);
+            }
+        });
         return true;
     }
 
-    private bool PresentTrades(GameEvent? lastEvent)
+    private IEnumerable<GameEvent> EventsSince(GameEvent? last) => _colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, last)).Reverse();
+
+    /// <summary>Um aviso discreto para cada novidade deste minuto. O tempo segue, e o jogador lê quando quiser.</summary>
+    private void AnnounceNews(GameEvent? lastEvent)
     {
-        if (_colony.Chronicle.Count(e => e.Kind == ChronicleKind.TradeStarted) != 1
-            || _colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).FirstOrDefault(e => e.Kind == EventKind.TradeStarted) is not { } first)
+        foreach (var news in EventsSince(lastEvent))
         {
-            return false;
+            var person = news.PersonId is { } id ? _colony.FindPerson(id) : null;
+            switch (news.Kind)
+            {
+                case EventKind.FirstNightOver when _colony.FirstNight is { } night:
+                    Announce("A primeira noite passou", Texts.FirstMorning(_colony, night), "Ver a crônica", _hud.OpenChronicle);
+                    break;
+                case EventKind.StoryTold when person is not null:
+                    Announce($"{person.Name} contou de onde veio", Texts.StoryText(_colony, person), $"Ver {person.Name}", () => _hud.OpenPerson(person.Id));
+                    break;
+                case EventKind.FirstWeekOver:
+                    Announce("A primeira semana passou", Texts.FirstWeekSummary(_colony), "Ver a crônica", _hud.OpenChronicle);
+                    break;
+                case EventKind.FamilyLearned:
+                    var friend = _colony.People.FirstOrDefault(p => _colony.CanMarry(p.Id) == CommandResult.Ok) ?? _colony.Founder;
+                    Announce(
+                        "Já se pode pensar em família", Texts.FamilyIntro(_colony), friend.IsFounder ? "Ver as minhas amizades" : $"Ver {friend.Name}",
+                        () => _hud.OpenPerson(friend.Id));
+                    break;
+                case EventKind.ChildBorn when person is not null && person.ParentIds.Contains(_colony.Founder.Id):
+                    Announce($"Nasceu {person.Name}, da sua família", Texts.BirthText(_colony, person), $"Ver {person.Name}", () => _hud.OpenPerson(person.Id));
+                    break;
+                case EventKind.TradeStarted when person is not null && _colony.Chronicle.Count(e => e.Kind == ChronicleKind.TradeStarted) == 1:
+                    Announce($"{person.Name} escolheu um ofício", Texts.TradesIntro(_colony, news), $"Ver {person.Name}", () => _hud.OpenPerson(person.Id));
+                    break;
+                case EventKind.LedgerLearned:
+                    Announce("O estoque passou a ser anotado", Texts.LedgerIntro, "Ver o estoque", () => _hud.OpenStock(ResourceKind.Food));
+                    break;
+                case EventKind.MarketOpened:
+                    Announce("A banca de trocas abriu", Texts.MarketIntro(_colony, news.Amount), "Ver as moedas", _hud.OpenCoins);
+                    break;
+                case EventKind.BusinessesLearned:
+                    Announce("As casas já podem abrir negócios", Texts.BusinessIntro(_colony), "Ver os negócios", _hud.OpenBusinesses);
+                    break;
+                case EventKind.EditionPublished when news.Amount == 1:
+                    Announce("Saiu a primeira folha do jornal", Texts.NewspaperIntro(_colony), "Ler a folha", _hud.OpenNewspaper);
+                    break;
+                case EventKind.BankOpened when _colony.Chronicle.Count(e => e.Kind == ChronicleKind.BankOpened) == 1:
+                    Announce("Abriu o primeiro banco", Texts.BankIntro(_colony), "Ver o banco", _hud.OpenBank);
+                    break;
+            }
         }
-
-        Present(Texts.TradesIntro(_colony, first), $"Ver {_colony.FindPerson(first.PersonId!.Value)!.Name}", () => _hud.OpenPerson(first.PersonId!.Value));
-        return true;
     }
 
-    /// <summary>No dia em que o grupo passa a anotar o estoque, mostra para que serve. Falso se não foi agora.</summary>
-    private bool PresentLedger(GameEvent? lastEvent)
-    {
-        if (!_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).Any(e => e.Kind == EventKind.LedgerLearned))
-        {
-            return false;
-        }
-
-        Present(Texts.LedgerIntro, "Ver o estoque", () => _hud.OpenStock(ResourceKind.Food));
-        return true;
-    }
-
-    private bool PresentMarket(GameEvent? lastEvent)
-    {
-        if (_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).FirstOrDefault(e => e.Kind == EventKind.MarketOpened) is not { } opened)
-        {
-            return false;
-        }
-
-        Present(Texts.MarketIntro(_colony, opened.Amount), "Ver as moedas", _hud.OpenCoins);
-        return true;
-    }
-
-    private bool PresentBusinesses(GameEvent? lastEvent)
-    {
-        if (!_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).Any(e => e.Kind == EventKind.BusinessesLearned))
-        {
-            return false;
-        }
-
-        Present(Texts.BusinessIntro(_colony), "Ver os negócios", _hud.OpenBusinesses);
-        return true;
-    }
-
-    /// <summary>O primeiro banco pronto: diz o que ele faz e abre as contas.</summary>
-    private bool PresentBank(GameEvent? lastEvent)
-    {
-        if (!_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).Any(e => e.Kind == EventKind.BankOpened)
-            || _colony.Chronicle.Count(e => e.Kind == ChronicleKind.BankOpened) > 1)
-        {
-            return false;
-        }
-
-        Present(Texts.BankIntro(_colony), "Ver o banco", _hud.OpenBank);
-        return true;
-    }
-
-    /// <summary>A primeira folha do jornal: diz o que ele é e a abre. As seguintes só avisam.</summary>
-    private bool PresentNewspaper(GameEvent? lastEvent)
-    {
-        if (!_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).Any(e => e is { Kind: EventKind.EditionPublished, Amount: 1 }))
-        {
-            return false;
-        }
-
-        Present(Texts.NewspaperIntro(_colony), "Ler a folha", _hud.OpenNewspaper);
-        return true;
-    }
+    /// <summary>Deixa um aviso no alto da tela; abri-lo é que para o tempo e conta a novidade inteira.</summary>
+    private void Announce(string title, string text, string shortcut, Action open) =>
+        _hud.ShowNotice(title, "Ler", () => Present(text, shortcut, open));
 
     private void AskMarriage(int personId)
     {

@@ -584,6 +584,7 @@ public sealed partial class Colony
         }
 
         _buildings.Remove(building);
+        RecordGone(building);
         AddToStock(ResourceKind.Wood, building.Wood, StockFlow.Salvaged);
         ClearMarket(building);
         AddToStock(ResourceKind.Wood, rule.WoodCost * refund / 100, StockFlow.Salvaged);

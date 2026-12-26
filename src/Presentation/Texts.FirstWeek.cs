@@ -36,7 +36,6 @@ public static partial class Texts
             WeekGoal.Firewood => "Juntar lenha para duas noites",
             WeekGoal.KeepFire => "Manter a fogueira acesa",
             WeekGoal.WinterFood => "Guardar comida para o inverno",
-            WeekGoal.Story => $"Ouvir {name} junto do fogo, às {colony.Rules.FirstWeek.StoryHour}h",
             _ => $"Desejo de {name}: {Name(colony.WishOf(colony.FindPerson(task.PersonId!.Value)!)!)}",
         };
         return $"{(task.IsDone ? "✓" : "•")} {text}{(task.Target > 1 && !task.IsDone ? $": {task.Progress} de {task.Target}" : "")}"
