@@ -188,6 +188,12 @@ A versão pública PATCH/MINOR/MAJOR é uma decisão de release separada. Não d
 6. **Manter a versão pública `0.27.0` independente do schema 3.**
 7. **Não prometer modo legado somente leitura, migração reversível ou determinismo entre versões** sem implementação e testes que sustentem essas garantias.
 
+## Decisão posterior: identidade de conteúdo
+
+A definição conceitual que faltava nesta auditoria foi registrada em [CONTENT_IDENTITY.md](CONTENT_IDENTITY.md). A proposta cobre os arquivos de regras, o cenário e o mapa efetivamente referenciado, com hashes SHA-256 individuais e uma identidade composta versionada.
+
+Isso resolve a decisão de desenho em nível documental, mas **não fecha a lacuna de implementação**: o carregador ainda não calcula a identidade e o envelope do save ainda não a registra. Saves existentes continuam sem proveniência verificável. Permanecem pendentes a implementação, os testes do algoritmo e a política de interface para conteúdo divergente ou ausente.
+
 ## Conclusão
 
 A persistência atual tem uma base funcional de versionamento e migração, mas ainda não oferece rastreabilidade suficiente para avaliar integralmente a compatibilidade semântica de uma campanha entre revisões do jogo. O próximo documento especializado pode formalizar a matriz e os contratos, mas deve registrar explicitamente que a identidade de conteúdo e a cobertura histórica de migrações permanecem pendentes.
