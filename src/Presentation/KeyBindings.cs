@@ -132,6 +132,12 @@ public sealed class KeyBindings
 
     private static string Printed(Key physical)
     {
+        // Sem janela não há teclado de quem perguntar.
+        if (DisplayServer.GetName() == "headless")
+        {
+            return OS.GetKeycodeString(physical);
+        }
+
         var printed = DisplayServer.KeyboardGetLabelFromPhysical(physical);
         var text = printed is > Key.Space and < Key.Special ? char.ConvertFromUtf32((int)printed).ToUpperInvariant() : OS.GetKeycodeString(physical);
         return text.Length == 0 ? OS.GetKeycodeString(physical) : text;
