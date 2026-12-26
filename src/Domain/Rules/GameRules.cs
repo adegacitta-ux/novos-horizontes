@@ -135,6 +135,8 @@ public sealed record GameRules
 
     public required VowRule Vow { get; init; }
 
+    public required DiscoveryRule Discoveries { get; init; }
+
     public required ColdNightRule ColdNight { get; init; }
 
     public required HaulingRule Hauling { get; init; }
@@ -224,6 +226,7 @@ public sealed record GameRules
         Evening.Validate();
         Proposals.Validate();
         Vow.Validate();
+        Discoveries.Validate();
         ColdNight.Validate();
         Homes.Validate();
         Require(Evening.StartHour < NightStartHour, "O fim da tarde vem antes da noite.");

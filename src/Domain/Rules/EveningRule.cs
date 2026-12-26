@@ -60,4 +60,7 @@ public enum GestureKind
 
     /// <summary>Guarda as ferramentas de todos no fim do dia.</summary>
     Tools,
+
+    /// <summary>Para diante de algo que acabou de achar. Não é um hábito: acontece com qualquer um.</summary>
+    Found,
 }

@@ -182,7 +182,7 @@ public class MoodTests
         var colony = StartWithMood(new() { [ResourceKind.Water] = 10, [ResourceKind.Food] = 10 });
         colony.RunMinutes(900);
         var saved = SaveFile.Parse(SaveFile.Serialize(colony.ToSnapshot()));
-        var loaded = Colony.FromSnapshot(colony.Rules, TestGame.Map, saved, TestGame.Scenario);
+        var loaded = Colony.FromSnapshot(colony.Rules, TestGame.Map, saved);
         colony.RunMinutes(1500);
         loaded.RunMinutes(1500);
 

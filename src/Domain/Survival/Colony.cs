@@ -540,6 +540,7 @@ public sealed partial class Colony
                 StoneToCarry = Rules.Buildings[kind].StoneCost,
                 ProposedBy = Proposal is { } proposal && proposal.Building == kind ? proposal.PersonId : null,
             });
+            ClearTheWay();
             Proposal = Proposal?.Building == kind ? null : Proposal;
             SavingFor = SavingFor == kind ? null : SavingFor;
             if (kind == BuildingKind.Workshop)
@@ -634,7 +635,7 @@ public sealed partial class Colony
     private bool IsFree(GridPosition cell) =>
         Map.Contains(cell)
         && Map.GetTerrain(cell) is TerrainType.Grass or TerrainType.Sand
-        && cell != Camp && cell != Vow?.Place && NodeAt(cell) is null && BuildingAt(cell) is null
+        && cell != Camp && cell != Vow?.Place && !IsBoardAt(cell) && NodeAt(cell) is null && BuildingAt(cell) is null
         && !_buildings.Exists(b => (Rules.Buildings[b.Kind].Size > 1 && GateOf(b) == cell)
             || (b.Kind is BuildingKind.Market or BuildingKind.Bank && CounterAt(b.Position) == cell)
             || (b.Kind == BuildingKind.Board && FrontOf(b.Position).Contains(cell))

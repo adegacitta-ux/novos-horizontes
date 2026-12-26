@@ -48,6 +48,8 @@
     { "name": "Davi", "age": 24, "aptitudes": { "Strength": 15, "Handcraft": -10, "Nature": 5 } },
     { "name": "Elisa", "age": 29, "aptitudes": { "Strength": 0, "Handcraft": 10, "Nature": 10 } }
   ],
+  // Quem viveu na ilha antes e quem está ligado a isso; ver docs/CONSTANCIA_STORY.md.
+  "past": { "loader": "Bento", "seeker": "Miguel", "names": [ "Amaro", "Benvinda", "Cosme", "Ilda", "Lourdes", "Tomé" ], "sought": "Cosme" },
   "visitors": [
     { "name": "Fábio", "age": 38, "aptitudes": { "Strength": 5, "Handcraft": 20, "Nature": -10 }, "story": "Carpinteiro de navio. Cansou de consertar barcos dos outros." },
     { "name": "Glória", "age": 45, "aptitudes": { "Strength": -10, "Handcraft": 5, "Nature": 20 }, "story": "Conhece ervas e plantio. Perdeu a terra em uma cheia." },

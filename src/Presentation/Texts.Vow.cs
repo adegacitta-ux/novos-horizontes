@@ -106,6 +106,12 @@ public static partial class Texts
                 : new SheetAction(SheetCommand.BreakWreck, "Desmontar o casco",
                     colony.CanBreakWreck() is not CommandResult.Ok and var problem ? Describe(problem) : null),
         };
+        if (colony.Discoveries.FirstOrDefault(d => d.Kind == DiscoveryKind.OldName && d.Place == wreck.Position) is { } name)
+        {
+            state += name.FoundAt is null ? " O inverno soltou a tábua da proa, e há letras por baixo da tinta." : $" Na proa, por baixo da tinta, lê-se {OldBoatName}.";
+            actions.Insert(0, name.FoundAt is null ? new SheetAction(SheetCommand.GoThere, "Ir ler as letras") : new SheetAction(SheetCommand.ReadDiscovery, "Ler o nome antigo"));
+        }
+
         return new Sheet($"O casco do {BoatName}", state,
             [new SheetLine("Madeira nas tábuas", $"{wreck.Amount} de {capacity}", (float)wreck.Amount / capacity, ResourceKind.Wood)], actions);
     }

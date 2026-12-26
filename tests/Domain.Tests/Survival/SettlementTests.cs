@@ -179,7 +179,7 @@ public class SettlementTests
         colony.SetPriority(Goal.Wood, PriorityLevel.High);
         colony.RunMinutes(200);
         var saved = SaveFile.Parse(SaveFile.Serialize(colony.ToSnapshot()));
-        var loaded = Colony.FromSnapshot(colony.Rules, TestGame.Map, saved, TestGame.Scenario);
+        var loaded = Colony.FromSnapshot(colony.Rules, TestGame.Map, saved);
         colony.RunMinutes(1500);
         loaded.RunMinutes(1500);
 

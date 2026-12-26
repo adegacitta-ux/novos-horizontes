@@ -76,6 +76,7 @@ public sealed partial class Colony
         Proposal = Proposal,
         Wreck = Wreck is null ? null : WreckRecord,
         Vow = Vow,
+        Discoveries = [.. _discoveries],
         IsVowDue = IsVowDue,
         ColdNight = ColdNight,
         IsColdNightDue = IsColdNightDue,
@@ -191,6 +192,7 @@ public sealed partial class Colony
         colony.Proposal = snapshot.Proposal;
         colony.WreckRecord = snapshot.Wreck ?? new WreckRecord();
         colony.Vow = snapshot.Vow;
+        colony._discoveries.AddRange(snapshot.Discoveries);
         colony.IsVowDue = snapshot.IsVowDue;
         colony.ColdNight = snapshot.ColdNight;
         colony.IsColdNightDue = snapshot.IsColdNightDue;
@@ -427,7 +429,7 @@ public sealed partial class Colony
                 .All(p => Pathfinder.IsWalkable(map, p)),
             "alguém está fora da terra firme");
         Require(
-            snapshot.Nodes.Select(n => n.Position).Concat(snapshot.Buildings.Select(b => b.Position))
+            snapshot.Nodes.Select(n => n.Position).Concat(snapshot.Buildings.Select(b => b.Position)).Concat(snapshot.Discoveries.Select(d => d.Place))
                 .All(map.Contains),
             "há algo fora do mapa");
 

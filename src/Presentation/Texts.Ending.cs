@@ -43,6 +43,11 @@ public static partial class Texts
             _ => $"Atravessaram {end.Winters} invernos.",
         });
 
+        if (colony.Known(DiscoveryKind.OldBoard) is not null)
+        {
+            page.Add($"Acharam a tábua de quem viveu aqui antes: “{BoardWords}”");
+        }
+
         if (colony.Vow is { } vow)
         {
             page.Add(vow.BrokenAt is null
