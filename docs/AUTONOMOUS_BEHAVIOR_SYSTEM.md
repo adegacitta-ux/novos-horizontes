@@ -97,7 +97,7 @@ A autonomia pode identificar necessidades de ferramentas, materiais e manutenç�
 - fabricação exige receita, insumos, instalação e tempo, conforme o sistema aplicável;
 - a reposição de ferramentas compete por recursos com outras necessidades;
 - uma unidade em uso ou gasta não conta como disponível;
-- o conserto de ferramentas fica para depois, junto da oficina de ferramentas, como decidido em `docs/DECISIONS.md`;
+- o conserto de ferramentas fica para depois, na bancada, como decidido em `docs/DECISIONS.md`;
 - toda entrada, saída, perda e reserva deve ter causa rastreável.
 
 A falta de um item deve gerar explicação e alternativa viável, não criação automática de recursos.
@@ -177,7 +177,7 @@ Permitir que tarefas reconheçam pré-requisitos simples e aguardem, obtenham ou
 Adicionar divisão de tarefas, ajuda e substituição em casos delimitados, com ganho mensurável.
 
 ### Etapa D — Logística e produção
-Conectar coleta, transporte, fabricação e estoque, com o conserto de ferramentas quando houver a oficina delas, respeitando os marcos de economia e infraestrutura.
+Conectar coleta, transporte, fabricação e estoque, com o conserto de ferramentas na bancada, respeitando os marcos de economia e infraestrutura.
 
 ### Etapa E — Aprendizado e adaptação
 Aprofundar ensino, experiência e reação a mudanças de contexto, aproveitando sociedade, relações e memória.
