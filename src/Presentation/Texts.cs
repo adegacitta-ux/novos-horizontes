@@ -164,13 +164,6 @@ public static partial class Texts
         "faz melhor e pela distância, e o painel do grupo mostra o motivo.\n\n" +
         "Você decide o que importa mais, no botão Prioridades, e continua no comando do fundador.";
 
-    public const string MoodIntro =
-        "O perigo passou, e agora as pessoas têm tempo para sentir.\n\n" +
-        "Trabalho sem descanso, frio, fome e perdas deixam cada um estressado. Quem está mal rende menos e chega a largar o " +
-        "trabalho. Lazer e amigos aliviam, e a convivência cria amizades, rivalidades e casais.\n\n" +
-        "O rosto ao lado de cada nome mostra o humor. Clique nele para ver as causas. Uma roda de conversa, com bancos, " +
-        "descansa mais do que a fogueira.";
-
     public static string LivestockIntro(LivestockRule hens) =>
         "Alguém ouviu cacarejos na mata. São galinhas soltas, de algum naufrágio.\n\n" +
         "Com um galinheiro, o grupo pega as galinhas vivas e passa a ter ovos, crias e carne sem depender da mata. Em troca, " +
@@ -491,6 +484,16 @@ public static partial class Texts
         }
 
         var cargo = person.Cargo is { } load ? $" ({load.Amount} {Name(load.Resource).ToLowerInvariant()})" : "";
+        if (person is { Refreshing: null, Gesture: { } gesture })
+        {
+            return gesture.Kind switch
+            {
+                GestureKind.Stumps => "Parou diante de um toco",
+                GestureKind.Tents => "Olhando se os outros estão cobertos",
+                _ => "Guardando as ferramentas de todos",
+            };
+        }
+
         if (person.Refreshing is { } pause)
         {
             return (pause.Need == NeedKind.Water ? "Bebendo água" : "Comendo") + cargo;
@@ -797,10 +800,12 @@ public static partial class Texts
             "barraca. Veja em Situação o que ainda falta.",
         EventKind.SettlementFounded => "O acampamento virou um assentamento. Agora cada morador escolhe o próprio trabalho, e você define as prioridades.",
         EventKind.MoodLearned => "Cada morador agora tem humor. O rosto ao lado do nome mostra como ele está.",
-        EventKind.PersonBrokeDown => $"{NameOf(colony, gameEvent.PersonId)} chegou ao limite e largou o trabalho por umas horas.",
+        EventKind.PersonBrokeDown => $"{NameOf(colony, gameEvent.PersonId)} chegou ao limite e largou o trabalho por umas horas."
+            + (colony.Events.First(e => e.Kind == EventKind.PersonBrokeDown) == gameEvent ? " O painel dessa pessoa mostra as causas." : ""),
         EventKind.BondFormed => $"{NameOf(colony, gameEvent.PersonId)} e {NameOf(colony, gameEvent.OtherId)} " + gameEvent.Bond switch
         {
             BondKind.Couple => "agora são um casal.",
+            BondKind.Friends when IsFirst(colony, gameEvent, ChronicleKind.Friends) => "fizeram amizade, a primeira daqui. Vão preferir trabalhar lado a lado.",
             BondKind.Friends => "fizeram amizade.",
             _ => "não se suportam mais, e vão evitar trabalhar juntos.",
         },
@@ -1496,18 +1501,23 @@ public static partial class Texts
 
     private static int Percent(Objective objective) => 100 * objective.Progress / Math.Max(1, objective.Target);
 
+    /// <summary>Se é a primeira vez que isso acontece na partida; só então o aviso explica o que muda.</summary>
+    private static bool IsFirst(Colony colony, GameEvent happened, ChronicleKind kind) =>
+        colony.Chronicle.FirstOrDefault(e => e.Kind == kind) is { } first && first.Minute == happened.Minute && first.PersonId == happened.PersonId;
+
     private static string Idle(Colony colony, Person person)
     {
         if (person.IsFounder)
         {
-            return colony.IsFounderOnBench ? "Descansando no banco"
+            return colony.IsFounderHelping && colony.IsAtLeisure(person) && (colony.IsEvening || colony.IsUpLate(person)) ? "Junto dos outros, no fim do dia"
+                : colony.IsFounderOnBench ? "Descansando no banco"
                 : person.IsStaying ? "Ficando aqui, como você pediu"
                 : colony.IsFounderHelping && !colony.IsNight ? "Esperando: não há trabalho útil agora" : "Aguardando você";
         }
 
         if (colony.IsNight)
         {
-            return "Dormindo ao relento";
+            return colony.IsUpLate(person) ? "De conversa junto do fogo" : "Dormindo ao relento";
         }
 
         if (colony.StageOf(person) == LifeStage.Child)
@@ -1524,7 +1534,12 @@ public static partial class Texts
         if (colony.IsByTheFire(person))
         {
             var told = colony.TellerToday;
-            return told is null ? "Junto do fogo" : told == person ? "Contando de onde veio" : $"Ouvindo {told.Name}";
+            return told is null || !colony.IsStoryTime ? "Junto dos outros, no fim do dia" : told == person ? "Contando de onde veio" : $"Ouvindo {told.Name}";
+        }
+
+        if (colony.IsEvening && colony.IsAtLeisure(person))
+        {
+            return "Junto dos outros, no fim do dia";
         }
 
         if (person.IsTakingTimeOff)

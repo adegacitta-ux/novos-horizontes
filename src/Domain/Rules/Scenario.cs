@@ -71,6 +71,9 @@ public sealed record ScenarioPerson(string Name, int Age)
 
     /// <summary>O que ela confessa querer ao contar.</summary>
     public Wish? Wish { get; init; }
+
+    /// <summary>O que ela faz sem perceber, por causa do que viveu.</summary>
+    public GestureKind? Gesture { get; init; }
 }
 
 /// <summary>Algo que alguém gostaria de ver no acampamento.</summary>

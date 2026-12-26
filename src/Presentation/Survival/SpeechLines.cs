@@ -65,6 +65,12 @@ public static class SpeechLines
             return ["Não aguento mais.", "Me deixem em paz.", "Assim não dá para viver."];
         }
 
+        // O gesto fala por si.
+        if (person.Gesture is not null)
+        {
+            return [];
+        }
+
         if (colony.IsAtLeisure(person))
         {
             return Company(colony, person);
@@ -193,6 +199,18 @@ public static class SpeechLines
         if (colony.Distrusts(person))
         {
             yield return "Promessa não enche barriga.";
+        }
+
+        if (colony.IsUpLate(person))
+        {
+            yield return "Só mais um pouco e eu vou.";
+            yield return "Nunca vi tantas estrelas.";
+        }
+        else if (colony.IsEvening)
+        {
+            yield return "O resto fica para amanhã.";
+            yield return "Senta, descansa essas costas.";
+            yield return "Tem lugar aqui do meu lado.";
         }
 
         yield return "Era disso que eu precisava.";

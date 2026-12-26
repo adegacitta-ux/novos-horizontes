@@ -536,14 +536,20 @@ public partial class ColonyView : Node2D
         }
     }
 
-    /// <summary>Meia-lua atrás do fogo, na hora das histórias: no 2D, quem se senta sempre mostra o rosto.</summary>
-    private static readonly Vector2[] StorySpots = [new(-48, -8), new(34, -16), new(4, -36), new(-30, -20)];
+    /// <summary>Meia-lua atrás do fogo, no fim do dia: no 2D, quem se senta sempre mostra o rosto.</summary>
+    private static readonly Vector2[] StorySpots =
+        [new(-48, -8), new(34, -16), new(4, -36), new(-30, -20), new(50, 4), new(-58, 12), new(26, -34), new(-16, -44)];
 
     /// <summary>Deslocamento a partir do centro da célula em que a pessoa está.</summary>
     private Vector2 SpotOf(Person person)
     {
         Vector2[] around = [new(34, 14), new(-32, 16), new(-26, -18), new(30, -18)];
         var index = (person.Id - 1) % around.Length;
+        if (GestureShownBy(person) is { } gesture)
+        {
+            return GestureSpotOf(person, gesture);
+        }
+
         if (IsOnBench(person))
         {
             return BenchSpotOf(person);
@@ -551,7 +557,7 @@ public partial class ColonyView : Node2D
 
         if (_colony!.IsByTheFire(person))
         {
-            return _toWorld(_colony.Camp) - _toWorld(person.Position) + StorySpots[index % StorySpots.Length];
+            return _toWorld(_colony.Camp) - _toWorld(person.Position) + StorySpots[(person.Id - 1) % StorySpots.Length];
         }
 
         if (StallOf(person) is { } stall)
@@ -623,7 +629,7 @@ public partial class ColonyView : Node2D
 
     /// <summary>A obra ou a fonte em que a pessoa já está trabalhando; nulo se ela anda ou descansa.</summary>
     private GridPosition? WorkTargetOf(Person person) =>
-        person.IsTakingBreak || person.Refreshing is not null || (person.StoringMinutes > 0 && WorkshopOf(person) is null)
+        person.IsTakingBreak || person.Refreshing is not null || person.Gesture is not null || (person.StoringMinutes > 0 && WorkshopOf(person) is null)
             || _colony!.IsWaitingForMaterial(person) || _shuffles.ContainsKey(person.Id)
             ? null
             : PlaceOfWork(person);
@@ -813,16 +819,18 @@ public partial class ColonyView : Node2D
     private bool IsOnBench(Person person) =>
         IsSitting(person) && _colony!.IsBenchSeat(person.Position);
 
-    /// <summary>Quem lidera só se senta nos bancos: parado em outro lugar, espera de pé.</summary>
-    private bool IsSitting(Person person) => Arrival is null && (person.IsFounder ? _colony!.IsFounderOnBench : _colony!.IsAtLeisure(person));
+    /// <summary>Quem lidera só se senta nos bancos ou quando já largou o dia com os outros: à espera do jogador, fica de pé.</summary>
+    private bool IsSitting(Person person) => Arrival is null && (person.IsFounder
+        ? _colony!.IsFounderOnBench || (_colony.IsFounderHelping && (_colony.IsEvening || _colony.IsUpLate(person)) && _colony.IsAtLeisure(person))
+        : _colony!.IsAtLeisure(person));
 
     /// <summary>Senta para descansar, para comer, na roda e, sem barraca, para dormir.</summary>
     private bool IsSeated(Person person) =>
         person.IsTakingBreak || person.Refreshing is { Need: NeedKind.Food } || IsSitting(person) || IsDozing(person) || IsSittingByTheSea(person);
 
     /// <summary>Quem passa a noite ao relento cochila sentado.</summary>
-    private bool IsDozing(Person person) => Arrival is null && _colony!.IsNight && person is { IsAlive: true, StepTarget: null, Refreshing: null }
-        && (person.Order?.Kind == OrderKind.Rest || (person.Order is null && !person.IsFounder));
+    private bool IsDozing(Person person) => Arrival is null && _colony!.IsNight && person is { IsAlive: true, StepTarget: null, Refreshing: null, Gesture: null }
+        && !_colony.IsUpLate(person) && (person.Order?.Kind == OrderKind.Rest || (person.Order is null && !person.IsFounder));
 
     private void AddStoredGoods(List<(float Depth, Action Draw)> items)
     {

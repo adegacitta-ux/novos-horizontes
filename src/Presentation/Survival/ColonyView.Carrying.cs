@@ -112,6 +112,11 @@ public partial class ColonyView
             return null;
         }
 
+        if (isStill && GestureShownBy(person) is { } gesture)
+        {
+            return HeldInGesture(person, gesture);
+        }
+
         return !isWorking ? CarriedBy(person)
             : GatheredBy(person) == NodeKind.FreshWater ? WaterVesselOf(person)
             : person.Order?.Kind == OrderKind.Tend || IsAt(person, PastimeKind.Animals) ? "basket_empty"
