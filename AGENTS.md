@@ -22,16 +22,16 @@ Cada dimensão comprova uma coisa diferente; nenhuma substitui outra.
 
 ## Trailer de commit (obrigatório, em inglês)
 
-Todo commit feito por um agente leva, no corpo da mensagem, trailers padronizados:
+Todo commit feito por um agente leva, no corpo da mensagem, trailers padronizados. **Cada agente deve substituir `<agent-name>` pelo próprio identificador estável; `Muse` abaixo é apenas um exemplo, não um valor padrão a ser copiado.**
 
 ```text
-Agent: Muse
+Agent: <agent-name>
 Agent-Role: documentation
 Validation: not run
 Validation-Reason: documentation only
 ```
 
-- `Agent` — nome do agente (Muse, ChatGPT, Claude, ...).
+- `Agent` — nome do agente (Muse, ChatGPT, Claude, ...), preenchido por quem fez o commit.
 - `Agent-Role` — papel nesta alteração: `implementation`, `review` ou `documentation`.
 - `Validation` — o que foi executado e o resultado, sempre identificando o SHA exato testado. Exemplos:
   - `Validation: dotnet build — passed (SHA <sha>)`
