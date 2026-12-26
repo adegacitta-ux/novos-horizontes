@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using NovosHorizontes.Domain.Succession;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Infrastructure;
 using Xunit.Abstractions;
@@ -53,6 +54,76 @@ public class DecisionTrace60dTests(ITestOutputHelper output)
         Assert.True(on.CorrelatedCascades > 0, "Nenhuma cascata overwrite+consumo correlacionada.");
         Assert.True(on.CorrelatedCascades <= on.Overwrite);
         Assert.Equal(0, DecisionTrace.CurrentCorrelationId);
+    }
+
+
+    [Fact]
+    public void Normalization_of_lost_progress_minutes()
+    {
+        DecisionTrace.Clear();
+        DecisionTrace.Enabled = true;
+        Colony colony;
+        var residentDays = 0;
+        var workerDays = 0;
+        var dailyPopulation = new List<int>();
+        try
+        {
+            colony = Colony.Start(TestGame.Rules, TestGame.Map, TestGame.Scenario, Seed);
+            colony.Assign(2, Assignment.Water);
+            while (colony.Time.Day < Days + 1 && !colony.IsOver)
+            {
+                if (colony.Time.Minute == 0 && colony.Time.Hour == 0)
+                {
+                    var residents = colony.People.Count(p => p.IsAlive && !p.IsVisitor);
+                    residentDays += residents;
+                    workerDays += colony.People.Count(p => p.IsAlive && !p.IsVisitor && colony.StageOf(p) != LifeStage.Child);
+                    dailyPopulation.Add(residents);
+                }
+                colony.Tick();
+                if (colony.Time is { Day: 1, Hour: 12, Minute: 0 }) colony.Assign(3, Assignment.Food);
+                else if (colony.Time is { Day: 2, Hour: 6, Minute: 0 }) colony.Assign(4, Assignment.Wood);
+                if (colony.Place(BuildingKind.Tent, new(18, 21)) == CommandResult.Ok
+                    || colony.Place(BuildingKind.Storehouse, new(20, 18)) == CommandResult.Ok)
+                {
+                    colony.UseBuildingWithFounder(colony.Buildings[^1].Id);
+                }
+            }
+        }
+        finally { DecisionTrace.Enabled = false; }
+
+        var events = DecisionTrace.Events.ToList();
+        DecisionTrace.Clear();
+        var consumption = events.Where(e => e.Kind == DecisionTraceKind.Consumption).ToList();
+        var overwrites = events.Where(e => e.Kind == DecisionTraceKind.Overwrite).ToList();
+        var lostGather = consumption.Sum(e => e.LostGatherProgress);
+        var lostStoring = consumption.Sum(e => e.LostStoringMinutes);
+        var lostUnique = lostGather + lostStoring;
+        var lostOverwrite = overwrites.Sum(e => e.LostGatherProgress + e.LostStoringMinutes);
+        var correlated = consumption.Where(e => e.CorrelationId != 0).ToList();
+        var totalTicks = Days * GameTime.MinutesPerDay;
+        var resetTicks = consumption.Select(e => e.Minute).Distinct().Count();
+        var income = Enum.GetValues<ResourceKind>().SelectMany(r => colony.FlowsOf(r, Days))
+            .Where(f => f.Flow is StockFlow.Gathered or StockFlow.Fished or StockFlow.Butchered or StockFlow.Eggs)
+            .Sum(f => f.Amount);
+        var gathered = Enum.GetValues<ResourceKind>().SelectMany(r => colony.FlowsOf(r, Days))
+            .Where(f => f.Flow == StockFlow.Gathered).Sum(f => f.Amount);
+
+        output.WriteLine($"populacao diaria min/max/final: {dailyPopulation.Min()}/{dailyPopulation.Max()}/{dailyPopulation[^1]} amostras {dailyPopulation.Count}");
+        output.WriteLine($"morador-dia (vivo nao visitante, amostra 00:00): {residentDays}; trabalhador-dia (nao crianca): {workerDays}");
+        output.WriteLine($"ticks totais: {totalTicks}; ticks com reset: {resetTicks} ({100.0 * resetTicks / totalTicks:F2}%)");
+        output.WriteLine($"eventos consumo: {consumption.Count}; overwrite: {overwrites.Count}; overwrite com custo: {overwrites.Count(e => e.LostGatherProgress + e.LostStoringMinutes > 0)}");
+        output.WriteLine($"perda unica (consumo): gather {lostGather} + storing {lostStoring} = {lostUnique}");
+        output.WriteLine($"perda atribuida (overwrite): {lostOverwrite}; soma bruta anterior: {lostUnique + lostOverwrite}");
+        output.WriteLine($"correlacionado ReconsiderWork: eventos {correlated.Count}/{consumption.Count}, minutos {correlated.Sum(e => e.LostGatherProgress + e.LostStoringMinutes)}/{lostUnique}");
+        output.WriteLine($"por morador-dia: {1.0 * lostUnique / residentDays:F2} min; por trabalhador-dia: {1.0 * lostUnique / workerDays:F2} min");
+        output.WriteLine($"resets por 100 unidades de entrada (gathered+fished+butchered+eggs={income}): {100.0 * consumption.Count / income:F2}; minutos perdidos por unidade: {1.0 * lostUnique / income:F2}; gathered so: {gathered}");
+        foreach (var g in consumption.GroupBy(e => e.PersonId).OrderByDescending(g => g.Sum(e => e.LostGatherProgress + e.LostStoringMinutes)).Take(8))
+            output.WriteLine($"top morador {g.Key}: {g.Sum(e => e.LostGatherProgress + e.LostStoringMinutes)} min em {g.Count()} resets (gather {g.Sum(e => e.LostGatherProgress)}, storing {g.Sum(e => e.LostStoringMinutes)})");
+        foreach (var g in overwrites.GroupBy(e => ((Assignment)e.A, (Assignment)e.B)).OrderByDescending(g => g.Sum(e => e.LostGatherProgress + e.LostStoringMinutes)).Take(8))
+            output.WriteLine($"transicao {g.Key.Item1}->{g.Key.Item2}: {g.Count()} overwrites, {g.Sum(e => e.LostGatherProgress + e.LostStoringMinutes)} min atribuidos");
+        foreach (var g in consumption.GroupBy(e => e.A).OrderByDescending(g => g.Sum(e => e.LostGatherProgress + e.LostStoringMinutes)))
+            output.WriteLine($"ordem anterior {g.Key}: {g.Count()} resets, {g.Sum(e => e.LostGatherProgress + e.LostStoringMinutes)} min");
+        Assert.True(lostUnique > 0);
     }
 
     private sealed record RunResult(
