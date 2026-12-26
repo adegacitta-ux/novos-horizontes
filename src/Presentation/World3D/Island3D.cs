@@ -23,6 +23,7 @@ public partial class Island3D : Node3D
     private readonly List<MultiMeshInstance3D> _grass = [];
     private readonly ImmediateMesh _outline = new();
     private readonly ImmediateMesh _selection = new();
+    private readonly ImmediateMesh _order = new();
     private WorldMap _map = null!;
     private WorldView _world = null!;
     private int _quality = 1;
@@ -39,14 +40,17 @@ public partial class Island3D : Node3D
         MakeGrass();
         AddChild(CreateOutline(_outline));
         AddChild(CreateOutline(_selection));
+        // Por cima de tudo: na mata fechada, o chão da árvore clicada fica atrás das copas.
+        AddChild(CreateOutline(_order, isOnTop: true));
     }
 
-    private static MeshInstance3D CreateOutline(ImmediateMesh mesh) => new()
+    private static MeshInstance3D CreateOutline(ImmediateMesh mesh, bool isOnTop = false) => new()
     {
         Mesh = mesh,
         CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         MaterialOverride = new StandardMaterial3D
         {
+            NoDepthTest = isOnTop,
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             VertexColorUseAsAlbedo = true,
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
@@ -110,6 +114,16 @@ public partial class Island3D : Node3D
         if (mark is { } place)
         {
             DrawOutline(_selection, Ground.At(place.At), place.Half * Ground3D.Cell, 0.09f, color);
+        }
+    }
+
+    /// <summary>Sinal da última ordem, no chão; nulo esconde.</summary>
+    public void ShowOrder((Vector2 At, float Half, Color Color)? mark)
+    {
+        _order.ClearSurfaces();
+        if (mark is { } place)
+        {
+            DrawOutline(_order, Ground.At(place.At), place.Half * Ground3D.Cell, 0.09f, place.Color);
         }
     }
 

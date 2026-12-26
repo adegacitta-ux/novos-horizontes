@@ -107,6 +107,7 @@ public partial class Stage3D : Node3D
         _gulls.Refresh(_view.Arrival is null ? Ground.At(_shown.Camp) : Camera.Focus, (float)_view.Clock, 1f - Mathf.Max(night, overcast));
         _island.ShowCursor(_world.IsCursorEnabled ? _world.PickUnderMouse()?.Cell : null, _cursorColor);
         _island.ShowSelection(_view.SelectionMark, ColonyView.SelectionColor);
+        _island.ShowOrder(_view.OrderMark);
         _signs.Show(_colony.Signs, Camera);
     }
 

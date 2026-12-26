@@ -14,6 +14,7 @@ namespace NovosHorizontes.Presentation.Survival;
 public partial class ColonyView
 {
     public static readonly Color SelectionColor = new("e2b95c");
+    private static readonly Color RefusedColor = new("d9614c");
 
     /// <summary>O que foi desenhado por último, de trás para a frente. Sem desenho, vale a caixa inteira.</summary>
     private readonly List<(Pick Pick, Texture2D? Texture, Rect2 Rect)> _drawn = [];
@@ -22,8 +23,69 @@ public partial class ColonyView
     /// <summary>O que o jogador escolheu e fica em destaque no chão.</summary>
     public Thing? Selected { get; set; }
 
-    /// <summary>O que se vê neste ponto do mundo; nulo quando é só o chão.</summary>
+    /// <summary>Folga do clique, em pixels do jogo, em volta de bichos, fontes e construções.</summary>
+    private const float ClickSlack = 4f;
+
+    private const double OrderSeconds = 0.7;
+
+    /// <summary>Onde o último clique mandou agir, para o sinal no chão; some sozinho.</summary>
+    private (GridPosition Place, bool IsAccepted)? _order;
+    private double _orderAge;
+
+    /// <summary>Responde ao clique com um anel que se fecha no lugar: dourado se a ordem vale, vermelho se não.</summary>
+    public void ShowOrder(GridPosition place, bool isAccepted) => (_order, _orderAge) = ((place, isAccepted), 0);
+
+    /// <summary>O tempo do sinal é o de quem joga, e corre também em pausa.</summary>
+    public void AdvanceOrder(double delta)
+    {
+        _orderAge += delta;
+        if (_orderAge >= OrderSeconds)
+        {
+            _order = null;
+        }
+    }
+
+    /// <summary>Centro, meia largura em células e cor do sinal da última ordem; nulo quando já sumiu.</summary>
+    public (Vector2 At, float Half, Color Color)? OrderMark
+    {
+        get
+        {
+            if (_order is not var (place, isAccepted) || Arrival is not null)
+            {
+                return null;
+            }
+
+            var age = (float)(_orderAge / OrderSeconds);
+            return (_toWorld(place), Mathf.Lerp(0.95f, 0.4f, Mathf.Sqrt(age)), (isAccepted ? SelectionColor : RefusedColor) with { A = 1f - (age * age) });
+        }
+    }
+
+    /// <summary>
+    /// O que se vê neste ponto do mundo; nulo quando é só o chão. Quem erra um bicho, uma árvore ou uma construção por
+    /// pouco, ou clica no vão entre os galhos, também acerta. Pessoas ficam de fora da folga, para não roubar o clique do chão.
+    /// </summary>
     public Pick? ThingAt(Vector2 point, Predicate<Thing> isWanted)
+    {
+        if (DrawnAt(point, isWanted) is { } exact)
+        {
+            return exact;
+        }
+
+        for (var i = 0; i < 8; i++)
+        {
+            if (DrawnAt(point + (Vector2.FromAngle(i * Mathf.Pi / 4f) * ClickSlack), t => HasSlack(t) && isWanted(t)) is { } near)
+            {
+                return near;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>O que aceita um clique que passou perto, igual no 2D e no 3D.</summary>
+    public static bool HasSlack(Thing thing) => thing.Kind is ThingKind.Animal or ThingKind.Node or ThingKind.Building;
+
+    private Pick? DrawnAt(Vector2 point, Predicate<Thing> isWanted)
     {
         for (var i = _drawn.Count - 1; i >= 0; i--)
         {
@@ -112,15 +174,18 @@ public partial class ColonyView
 
     private void DrawSelection()
     {
-        if (SelectionMark is not var (at, half))
+        if (SelectionMark is var (at, half))
         {
-            return;
+            DrawRing(at, half, SelectionColor);
         }
+    }
 
+    private void DrawRing(Vector2 at, float half, Color color)
+    {
         // As construções do 2D passam um pouco da própria célula; a folga deixa o destaque à vista em volta delas.
         var (wide, high) = (43f * half, 21.5f * half);
         Vector2[] ring = [at + new Vector2(0, -high), at + new Vector2(wide, 0), at + new Vector2(0, high), at + new Vector2(-wide, 0), at + new Vector2(0, -high)];
-        DrawPolyline(ring, new Color(0, 0, 0, 0.45f), 4f, true);
-        DrawPolyline(ring, SelectionColor, 2.2f, true);
+        DrawPolyline(ring, new Color(0, 0, 0, 0.45f * color.A), 4f, true);
+        DrawPolyline(ring, color, 2.2f, true);
     }
 }

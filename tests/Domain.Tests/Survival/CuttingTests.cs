@@ -126,6 +126,32 @@ public class CuttingTests
     }
 
     [Fact]
+    public void Clicking_the_same_tree_again_and_again_does_not_slow_him_down()
+    {
+        Assert.Equal(MinutesToFirstLog(clicksEveryMinute: false), MinutesToFirstLog(clicksEveryMinute: true));
+
+        static int MinutesToFirstLog(bool clicksEveryMinute)
+        {
+            var colony = Start();
+            Cut(colony);
+            var tree = colony.Founder.Order!.TargetId!.Value;
+            var minutes = 0;
+            for (; colony.Founder.Cargo is null && minutes < 1000; minutes++)
+            {
+                if (clicksEveryMinute)
+                {
+                    Assert.Equal(CommandResult.Ok, colony.GatherWithFounder(tree));
+                }
+
+                colony.Tick();
+            }
+
+            Assert.NotNull(colony.Founder.Cargo);
+            return minutes;
+        }
+    }
+
+    [Fact]
     public void Another_order_replaces_the_work_at_once_and_a_break_does_not()
     {
         var colony = Start(reserve: 12);

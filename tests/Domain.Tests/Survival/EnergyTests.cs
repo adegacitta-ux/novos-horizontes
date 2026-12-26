@@ -49,6 +49,52 @@ public class EnergyTests
     }
 
     [Fact]
+    public void A_new_work_order_is_answered_at_once_and_he_rests_there()
+    {
+        var colony = WindedFounder();
+        var from = colony.Founder.Position;
+        var far = colony.Nodes.Where(n => n.Kind == NodeKind.Tree && !colony.IsEmpty(n)).MaxBy(n => n.Position.DistanceTo(from))!;
+
+        Assert.Equal(CommandResult.Ok, colony.GatherWithFounder(far.Id));
+        Assert.True(colony.IsFounderWinded);
+        colony.RunMinutes(1);
+        Assert.NotNull(colony.Founder.StepTarget);
+
+        colony.RunUntil(() => colony.Founder.IsTakingBreak, 500);
+        Assert.Equal(1, colony.Founder.Position.DistanceTo(far.Position));
+        Assert.Equal(far.Id, colony.Founder.Order?.TargetId);
+        colony.RunUntil(() => !colony.IsFounderWinded, 200);
+    }
+
+    [Fact]
+    public void Insisting_on_the_same_target_does_not_cut_the_break_short()
+    {
+        var colony = WindedFounder();
+        var target = colony.Founder.Order!.TargetId!.Value;
+        Assert.Equal(CommandResult.Ok, colony.GatherWithFounder(target));
+        Assert.True(colony.Founder.IsTakingBreak);
+        colony.RunMinutes(1);
+        Assert.True(colony.Founder.IsTakingBreak);
+    }
+
+    private static Colony WindedFounder()
+    {
+        var colony = TestGame.Start();
+        for (var i = 0; !colony.Founder.IsTakingBreak && i < 3000; i++)
+        {
+            if (colony.Founder.Order is null)
+            {
+                colony.GatherWithFounder(colony.Nodes.First(n => n.Kind == NodeKind.Tree && !colony.IsEmpty(n)).Id);
+            }
+
+            colony.Tick();
+        }
+
+        Assert.True(colony.Founder.IsTakingBreak);
+        return colony;
+    }
+
+    [Fact]
     public void A_night_of_sleep_restores_the_group()
     {
         var colony = TestGame.Start();

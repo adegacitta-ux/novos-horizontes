@@ -113,9 +113,36 @@ func _check_closing() -> void:
 
 	await _click_at(Vector2i(20, 18), 46)
 	await _click_at(Vector2i(20, 29), 0)
-	_check(_open_panels() == 0 and await _founder_does("Aguardando você"), "no chão livre, o clique só fecha o painel")
-	await _click_at(Vector2i(20, 29), 0)
-	_check(await _founder_does("Andando"), "o clique seguinte manda andar")
+	_check(_open_panels() == 0 and await _founder_does("Andando"), "no chão livre, um clique basta para fechar o painel e mandar andar")
+	await _check_slack()
+
+
+## Um clique que erra a parede por pouco ainda é do armazém; mais longe, é do chão. O 3D tem a mesma folga, em metros.
+func _check_slack() -> void:
+	if not _main.get_node("World").visible:
+		return
+	await _click_at(Vector2i(20, 18), 46)
+	var terrain: TileMapLayer = _main.get_node("World/Terrain")
+	var wall := _left_edge("storehouse", Vector2(56, 80), 46)
+	var at := terrain.map_to_local(Vector2i(20, 18)) + Vector2(wall, -46)
+	for step: Array in [[3.0, true], [9.0, false]]:
+		_hud.call("ClearSelection")
+		await _click(terrain.get_global_transform_with_canvas() * (at - Vector2(step[0], 0)))
+		await _frames(2)
+		_check((_title() == "Armazém") == step[1], "a %d pixels da parede, o clique %s do armazém (abriu: %s)" % [step[0], "é" if step[1] else "não é", _title()])
+	_hud.call("ClearSelection")
+
+
+## Onde começa a tinta do desenho, à esquerda do ponto de apoio, a uma altura do chão. Em pixels do 2D.
+func _left_edge(sprite: String, anchor: Vector2, height: float) -> float:
+	var image: Image = load("res://assets/sprites/%s.png" % sprite).get_image()
+	if image.is_compressed():
+		image.decompress()
+	var row := int((anchor.y - height) * 4.0)
+	for x in image.get_width():
+		if image.get_pixel(x, row).a > 0.2:
+			return x / 4.0 - anchor.x
+	return 0.0
 
 
 func _check_orders() -> void:

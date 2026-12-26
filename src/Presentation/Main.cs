@@ -271,6 +271,7 @@ public partial class Main : Node
         _campfire.Refresh(_colony.IsFireLit ? night * (_colony.IsFireHigh ? 1.45f : 1f) : _colony.IsFireBuilt ? night * 0.12f : 0f, _weather.Snow, delta);
         RefreshTorches(night, delta);
         var marker = _isPlaying ? MarkerFor(Guide.Next(_colony)) : null;
+        _view.AdvanceOrder(delta);
         _view.SetMarker(marker is { } tip ? tip.Ground - new Vector2(0, tip.Height) : null, delta);
         RefreshCell();
         if (Is3D)
@@ -1240,7 +1241,7 @@ public partial class Main : Node
             if (result == CommandResult.Ok)
             {
                 // O fundador já vai trabalhar na obra que acabou de marcar.
-                Report(_colony.UseBuildingWithFounder(_colony.BuildingAt(cell)!.Id));
+                Obey(_colony.UseBuildingWithFounder(_colony.BuildingAt(cell)!.Id), cell);
                 SelectTool(null, demolish: false);
             }
         }
@@ -1256,11 +1257,11 @@ public partial class Main : Node
         {
             ClickThing(thing, cell);
         }
-        else if (!_hud.CloseThing())
+        else
         {
-            // No chão livre, um clique com o painel aberto só o fecha; o seguinte é que manda andar.
+            // No chão livre, o clique fecha o painel que estiver aberto e já manda andar.
             _hud.ClearSelection();
-            Report(_colony.MoveFounder(cell));
+            Obey(_colony.MoveFounder(cell), cell);
         }
     }
 
@@ -1286,7 +1287,7 @@ public partial class Main : Node
                 return;
             case ThingKind.Node when _colony.Nodes.FirstOrDefault(n => n.Id == thing.Id) is { } node && !_colony.IsEmpty(node) && (node.Kind != NodeKind.Wreck || _colony.WreckRecord.IsBreaking):
                 _hud.ClearSelection();
-                Report(_colony.GatherWithFounder(node.Id));
+                Obey(_colony.GatherWithFounder(node.Id), node.Position);
                 if (node.Kind is NodeKind.FishSpot or NodeKind.Wreck || _colony.ForestOf(node) is { IsFallow: true } or { Severity: not ForestSeverity.Normal })
                 {
                     // O cardume muda com a pesca, e a mata, com o corte: quem manda trabalhar ali também vê como está.
@@ -1296,31 +1297,52 @@ public partial class Main : Node
                 return;
             case ThingKind.Camp when _colony.Mission == MissionStage.Landing:
                 _hud.ClearSelection();
-                Report(_colony.MoveFounder(cell));
+                Obey(_colony.MoveFounder(cell), cell);
                 return;
             case ThingKind.Camp when _colony.Founder.Cargo is not null:
-                Report(_colony.DepositWithFounder());
+                Obey(_colony.DepositWithFounder(), cell);
                 break;
             case ThingKind.Camp when _colony.CraftJobs.Count > 0 && _colony.CraftPosition == _colony.Camp:
-                Report(_colony.CraftWithFounder());
+                Obey(_colony.CraftWithFounder(), cell);
                 break;
             case ThingKind.Camp when !_colony.IsFireBuilt:
-                Report(_colony.LightFireWithFounder());
+                Obey(_colony.LightFireWithFounder(), cell);
                 break;
             case ThingKind.Building when _colony.Buildings.FirstOrDefault(b => b.Id == thing.Id) is { } building:
                 if (building is { Kind: BuildingKind.Benches, IsComplete: true })
                 {
-                    Report(_colony.MoveFounder(cell));
+                    Obey(_colony.MoveFounder(cell), cell);
                 }
                 else if (!building.IsComplete || _colony.TentOf(_colony.Founder) == building)
                 {
-                    Report(_colony.UseBuildingWithFounder(building.Id));
+                    Obey(_colony.UseBuildingWithFounder(building.Id), building.Position);
                 }
 
                 break;
         }
 
         _hud.Open(thing);
+    }
+
+    /// <summary>
+    /// Responde a um clique no mundo: um sinal no chão e um som na hora, mesmo em pausa, e o motivo quando a ordem não
+    /// pode ser cumprida ou quando falta fôlego para começar.
+    /// </summary>
+    private void Obey(CommandResult result, GridPosition place)
+    {
+        var isAccepted = result == CommandResult.Ok;
+        _view.ShowOrder(place, isAccepted);
+        Report(result);
+        if (!isAccepted)
+        {
+            return;
+        }
+
+        _sound.PlayClick();
+        if (_colony.IsFounderWinded)
+        {
+            _hud.ShowToast(Texts.Winded(_colony.Founder));
+        }
     }
 
     /// <summary>Um botão do painel aberto.</summary>
@@ -1396,7 +1418,7 @@ public partial class Main : Node
         var result = isHunt ? _colony.HuntWithFounder(animal.Id, isSure) : _colony.CaptureWithFounder(animal.Id, isSure);
         if (result != CommandResult.EndangersSpecies)
         {
-            Report(result);
+            Obey(result, animal.Position);
             return;
         }
 
