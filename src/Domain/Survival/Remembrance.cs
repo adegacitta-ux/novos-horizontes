@@ -6,8 +6,9 @@ namespace NovosHorizontes.Domain.Survival;
 /// <param name="BuiltAt">Nulo quando a partida é anterior a este registro: ninguém anotou.</param>
 /// <param name="Builders">Quem trabalhou na obra, na ordem em que chegou.</param>
 /// <param name="Dwellers">Quem morou ali, na ordem em que chegou.</param>
+/// <param name="ProposedBy">De quem foi a ideia; nulo quando não veio de um morador.</param>
 public sealed record BuildingRecord(
-    int Id, BuildingKind Kind, GridPosition Place, long? BuiltAt, IReadOnlyList<int> Builders, IReadOnlyList<int> Dwellers, long? GoneAt = null);
+    int Id, BuildingKind Kind, GridPosition Place, long? BuiltAt, IReadOnlyList<int> Builders, IReadOnlyList<int> Dwellers, long? GoneAt = null, int? ProposedBy = null);
 
 /// <summary>O começo de tudo: quando o lugar foi escolhido e quem acendeu o fogo.</summary>
 /// <param name="WasChosen">Falso quando a tarde avançou sem escolha e o grupo se instalou por conta própria.</param>

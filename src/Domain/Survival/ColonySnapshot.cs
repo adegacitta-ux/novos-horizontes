@@ -125,6 +125,10 @@ public sealed record ColonySnapshot
 
     public bool AreSavingsReported { get; init; }
 
+    public Proposal? Proposal { get; init; }
+
+    public IReadOnlyList<PostponedWork> PostponedWorks { get; init; } = [];
+
     /// <summary>Moedas da caixa comum.</summary>
     public int Chest { get; init; }
 
@@ -263,6 +267,10 @@ public sealed record PersonSnapshot
     /// <summary>Nulo também em partidas anteriores aos gestos: vale o do cenário.</summary>
     public GestureKind? Habit { get; init; }
 
+    public int? Look { get; init; }
+
+    public Address Address { get; init; }
+
     public Gesture? Gesture { get; init; }
 
     public int GestureDay { get; init; }
@@ -294,4 +302,4 @@ public sealed record NodeSnapshot(
 public sealed record BuildingSnapshot(
     int Id, BuildingKind Kind, GridPosition Position, int WorkDone, bool IsComplete, int? OwnerId = null, int Condition = 100,
     int TendedDay = 0, int Eggs = 0, int CaredDay = 0, int Comfort = 0, int ComfortWork = 0, int Wood = 0,
-    int WoodToCarry = 0, int StoneToCarry = 0, IReadOnlyList<int>? Builders = null);
+    int WoodToCarry = 0, int StoneToCarry = 0, IReadOnlyList<int>? Builders = null, int? ProposedBy = null);

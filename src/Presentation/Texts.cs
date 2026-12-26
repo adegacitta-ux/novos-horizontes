@@ -161,7 +161,8 @@ public static partial class Texts
     private const string SettlementLesson =
         "Ninguém mais espera uma ordem sua para cada tarefa. Cada um escolhe o que fazer pelo que está faltando, pelo que " +
         "faz melhor e pela distância, e o painel do grupo mostra o motivo.\n\n" +
-        "Você decide o que importa mais, no botão Prioridades, e continua no comando do fundador.";
+        "Quando alguém sentir falta de uma obra, vem propor. Com o seu sim, o grupo cuida dela do começo ao fim.\n\n" +
+        "Você decide o que importa mais, no botão Prioridades, e continua escolhendo os seus próprios passos.";
 
     public static string LivestockIntro(LivestockRule hens) =>
         "Alguém ouviu cacarejos na mata. São galinhas soltas, de algum naufrágio.\n\n" +
@@ -1311,6 +1312,18 @@ public static partial class Texts
         ObjectiveKind.FinishBoard => (
             $"Termine o mural: {Percent(objective)}%",
             "Clique na obra ou aumente Obras em Prioridades. A primeira folha sai em uma das manhãs seguintes."),
+        ObjectiveKind.AnswerProposal => (
+            $"Alguém quer falar de uma obra: {LowerFirst(Name(objective.Building!.Value))}",
+            "Ouça e decida. Com um sim, o grupo cuida dela do começo ao fim."),
+        ObjectiveKind.GroupGathers => (
+            $"O grupo junta material para a obra: {objective.Progress} de {objective.Target}",
+            $"{Name(objective.Building!.Value)}. Não é preciso mandar ninguém. Você pode ajudar com madeira ou pedra."),
+        ObjectiveKind.PlaceProposed => (
+            $"Escolha o lugar: {LowerFirst(Name(objective.Building!.Value))}",
+            "O material está junto. Com o botão da obra aceso, embaixo, clique no lugar que preferir."),
+        ObjectiveKind.GroupBuilds => (
+            $"O grupo ergue a obra: {Percent(objective)}%",
+            $"{Name(objective.Building!.Value)}. Não é preciso mandar ninguém. Para ajudar, clique na obra."),
         ObjectiveKind.ChangeTask => (
             objective.Target == 1 ? "Mude a tarefa de alguém" : $"Mude a tarefa de {objective.Target} pessoas",
             "O que elas buscam já enche o estoque. No painel do grupo, à esquerda, escolha outra tarefa, como Madeira ou Pedra."),
@@ -1584,6 +1597,6 @@ public static partial class Texts
         _ => "necessidade não atendida",
     };
 
-    private static string NameOf(Colony colony, int? personId) =>
+    internal static string NameOf(Colony colony, int? personId) =>
         (personId is { } id ? colony.FindPerson(id)?.Name : null) ?? "Alguém";
 }

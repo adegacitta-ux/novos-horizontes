@@ -170,6 +170,8 @@
     "stayMinutes": 10, "restedMinutes": 30, "friendMinutes": 15, "friendsThatCount": 2, "spreadMinutes": 20, "chilledBelow": 7000,
     "gestureMinutes": { "Stumps": 30, "Tents": 18, "Tools": 36 }, "tentsToCheck": 3
   },
+  // No assentamento, os moradores propõem a próxima obra; reach é até onde procuram lugar, em células.
+  "proposals": { "hour": 9, "daysAfterNo": 4, "fullPercent": 90, "trust": 4, "reach": 9 },
   // Quem lidera, parado de dia e sem ordem, espera isto e passa a ajudar: 120 minutos são 20 segundos na velocidade normal.
   "founder": { "helpAfterMinutes": 120 },
   // Cardumes: com metade dos peixes, a volta é a mais rápida; com quase nenhum, é a mais lenta, mas nunca para.

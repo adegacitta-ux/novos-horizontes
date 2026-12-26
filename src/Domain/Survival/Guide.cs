@@ -70,6 +70,18 @@ public enum ObjectiveKind
     ShelterAll,
     SpendFirstNight,
 
+    /// <summary>No assentamento: responder a quem propôs uma obra.</summary>
+    AnswerProposal,
+
+    /// <summary>O grupo junta o material da obra aceita; não há nada a fazer.</summary>
+    GroupGathers,
+
+    /// <summary>O material está junto, e quem lidera quis escolher o lugar.</summary>
+    PlaceProposed,
+
+    /// <summary>O grupo ergue a obra que um morador propôs.</summary>
+    GroupBuilds,
+
     /// <summary>No assentamento: dizer o que vem primeiro.</summary>
     SetPriorities,
 
@@ -78,7 +90,7 @@ public enum ObjectiveKind
 }
 
 /// <summary>Próximo passo sugerido, com o andamento quando ele é uma quantidade.</summary>
-public sealed record Objective(ObjectiveKind Kind, int Progress = 0, int Target = 0, MilestoneKind? Milestone = null);
+public sealed record Objective(ObjectiveKind Kind, int Progress = 0, int Target = 0, MilestoneKind? Milestone = null, BuildingKind? Building = null);
 
 /// <summary>
 /// Ensina o jogo aos poucos: indica um passo por vez, só sobre desafios que o jogador já conhece.
@@ -123,6 +135,16 @@ public static class Guide
             return new Objective(ObjectiveKind.GetFood);
         }
 
+        if (colony.Proposal is { State: ProposalState.Asked } asked)
+        {
+            return new Objective(ObjectiveKind.AnswerProposal, Building: asked.Building);
+        }
+
+        if (colony.Proposal is { State: ProposalState.AwaitingPlace } ready && colony.AreSavingsReady)
+        {
+            return new Objective(ObjectiveKind.PlaceProposed, Building: ready.Building);
+        }
+
         if (FirstTool(colony, tent) is { } first)
         {
             return first;
@@ -141,7 +163,7 @@ public static class Guide
         }
 
         var warehouse = colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Storehouse);
-        if (colony.IsAvailable(BuildingKind.Storehouse) && warehouse is not { IsComplete: true })
+        if (Asks(warehouse) && colony.IsAvailable(BuildingKind.Storehouse) && warehouse is not { IsComplete: true })
         {
             return ForBuilding(
                 colony, BuildingKind.Storehouse, warehouse,
@@ -149,7 +171,7 @@ public static class Guide
         }
 
         var benches = colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Benches);
-        if (colony.IsMoodKnown && benches is not { IsComplete: true })
+        if (Asks(benches) && colony.IsMoodKnown && benches is not { IsComplete: true })
         {
             return ForBuilding(
                 colony, BuildingKind.Benches, benches,
@@ -157,7 +179,7 @@ public static class Guide
         }
 
         var henHouse = colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.HenHouse);
-        if (colony.IsAvailable(BuildingKind.HenHouse) && henHouse is not { IsComplete: true })
+        if (Asks(henHouse) && colony.IsAvailable(BuildingKind.HenHouse) && henHouse is not { IsComplete: true })
         {
             return ForBuilding(
                 colony, BuildingKind.HenHouse, henHouse,
@@ -165,15 +187,15 @@ public static class Guide
         }
 
         var pigPen = colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.PigPen);
-        if (colony.IsAvailable(BuildingKind.PigPen) && pigPen is not { IsComplete: true })
+        if (Asks(pigPen) && colony.IsAvailable(BuildingKind.PigPen) && pigPen is not { IsComplete: true })
         {
             return ForBuilding(
                 colony, BuildingKind.PigPen, pigPen,
                 ObjectiveKind.WoodForPigPen, ObjectiveKind.PlacePigPen, ObjectiveKind.FinishPigPen);
         }
 
-        var torch = colony.Buildings.FirstOrDefault(b => b is { Kind: BuildingKind.Torch, IsComplete: false });
-        if (torch is not null || (colony.IsAvailable(BuildingKind.Torch) && colony.ExposedPens > 0
+        var torch = colony.Buildings.FirstOrDefault(b => b is { Kind: BuildingKind.Torch, IsComplete: false, ProposedBy: null });
+        if (torch is not null || (Asks(null) && colony.IsAvailable(BuildingKind.Torch) && colony.ExposedPens > 0
             && colony.Buildings.Count(b => b.Kind == BuildingKind.Torch) < colony.LimitOf(BuildingKind.Torch)))
         {
             return ForBuilding(
@@ -182,7 +204,7 @@ public static class Guide
         }
 
         var market = colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Market);
-        if (colony.IsAvailable(BuildingKind.Market) && market is not { IsComplete: true })
+        if (Asks(market) && colony.IsAvailable(BuildingKind.Market) && market is not { IsComplete: true })
         {
             return ForBuilding(
                 colony, BuildingKind.Market, market,
@@ -190,7 +212,7 @@ public static class Guide
         }
 
         var board = colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Board);
-        if (colony.IsSettlement && colony.IsAvailable(BuildingKind.Board) && board is not { IsComplete: true })
+        if (Asks(board) && colony.IsSettlement && colony.IsAvailable(BuildingKind.Board) && board is not { IsComplete: true })
         {
             return ForBuilding(
                 colony, BuildingKind.Board, board,
@@ -205,6 +227,11 @@ public static class Guide
         if (colony.IsCraftingKnown && (NextTool(colony) ?? NextHunt(colony)) is { } step)
         {
             return step;
+        }
+
+        if (ProposedStep(colony) is { } proposed)
+        {
+            return proposed;
         }
 
         if (colony.IsSettlement && colony.Season != Season.Autumn)
@@ -222,6 +249,27 @@ public static class Guide
         return food < colony.WinterFoodTarget ? new Objective(ObjectiveKind.StoreFoodForWinter, food, colony.WinterFoodTarget)
             : wood < colony.WinterWoodTarget ? new Objective(ObjectiveKind.StoreWoodForWinter, wood, colony.WinterWoodTarget)
             : colony.IsSettlement ? SettlementStep(colony) : null;
+
+        // Quando a própria vila propõe as obras, o guia só fala das que o jogador começou.
+        bool Asks(Building? site) => site is null ? !colony.ProposesWorks : site.ProposedBy is null;
+    }
+
+    /// <summary>O andamento da obra que um morador propôs: o material que falta ou o trabalho do grupo.</summary>
+    private static Objective? ProposedStep(Colony colony)
+    {
+        if (colony.Proposal is { } open && !colony.AreSavingsReady)
+        {
+            return new Objective(
+                ObjectiveKind.GroupGathers,
+                Gathered(ResourceKind.Wood) + Gathered(ResourceKind.Stone),
+                colony.ReservedOf(ResourceKind.Wood) + colony.ReservedOf(ResourceKind.Stone),
+                Building: open.Building);
+        }
+
+        return colony.Buildings.FirstOrDefault(b => b is { IsComplete: false, ProposedBy: not null }) is { } site
+            ? new Objective(ObjectiveKind.GroupBuilds, site.WorkDone, colony.Rules.Buildings[site.Kind].WorkMinutes, Building: site.Kind) : null;
+
+        int Gathered(ResourceKind resource) => Math.Min(colony.Stock[resource], colony.ReservedOf(resource));
     }
 
     /// <summary>

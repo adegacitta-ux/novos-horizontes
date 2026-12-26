@@ -154,7 +154,7 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 | Comércio externo, diplomacia, expansão | Planejado | Barcos trazem só pessoas; mapa único 40×40 |
 | Ciência, tecnologia, educação | Parcial | Saber prático e ensino entre moradores; sem escola, biblioteca ou pesquisa |
 | Governo e serviços públicos | Parcial | Liderança informal, dilemas e políticas temporárias; sem leis, impostos ou eleições |
-| Fundador escolhível | Planejado | Hoje só o nome se escolhe; aparência e pronome estão na fila (`docs/ROADMAP.md`) → #113 |
+| Fundador escolhível | Implementado na 0.31 | Nome, aparência e tratamento na tela Nova Partida (`FounderPicker.cs`), sem diferença de regra → #113 |
 | Escala real | Existe (teto mole) | Chegadas param perto de 12; nascimentos teto 16 (19 com filhos do líder); sem bairros ou simulação agregada |
 | Progressão | Parcial | Predominantemente por calendário (ver conflitos); orgânico só em ofício por falta, negócio/banco por iniciativa, casal/nascimento, visitante, cardume e preço |
 | Virada para city-builder | Planejado | Teto atual é aldeia; critérios da virada são direção → #132 |

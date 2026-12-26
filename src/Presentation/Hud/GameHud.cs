@@ -25,6 +25,7 @@ public partial class GameHud : Control
     private readonly Label _objective = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly Label _howTo = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly VBoxContainer _guide = new();
+    private readonly Button _hear = CreateButton("Ouvir");
     private readonly Label _alerts = new()
     {
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
@@ -197,6 +198,9 @@ public partial class GameHud : Control
 
     /// <summary>O jogador quer se casar com a pessoa.</summary>
     public event Action<int>? MarriageChosen;
+
+    /// <summary>O jogador quer ouvir quem propôs uma obra.</summary>
+    public event Action? ProposalChosen;
 
     /// <summary>O jogador anuncia quem vai continuar a gestão.</summary>
     public event Action<int>? HeirChosen;
@@ -779,6 +783,12 @@ public partial class GameHud : Control
     private void RefreshGuide(Objective? objective, Colony colony, double delta)
     {
         _guide.Visible = objective is not null;
+        _hear.Visible = objective?.Kind == ObjectiveKind.AnswerProposal;
+        if (_hear.Visible && colony.Proposal is { } proposal)
+        {
+            _hear.Text = $"Ouvir {Texts.NameOf(colony, proposal.PersonId)}";
+        }
+
         if (objective is not null)
         {
             var (title, howTo) = Texts.Describe(objective, colony.IsSettlement);
@@ -798,7 +808,8 @@ public partial class GameHud : Control
                 or (BuildingKind.Workbench, ObjectiveKind.PlaceWorkbench) or (BuildingKind.Benches, ObjectiveKind.PlaceBenches)
                 or (BuildingKind.HenHouse, ObjectiveKind.PlaceHenHouse) or (BuildingKind.PigPen, ObjectiveKind.PlacePigPen)
                 or (BuildingKind.Torch, ObjectiveKind.PlaceTorch) or (BuildingKind.Market, ObjectiveKind.PlaceMarket)
-                or (BuildingKind.Board, ObjectiveKind.PlaceBoard);
+                or (BuildingKind.Board, ObjectiveKind.PlaceBoard)
+                || (objective?.Kind == ObjectiveKind.PlaceProposed && objective.Building == kind);
             button.Modulate = isNext ? new Color(glow, glow, glow) : Colors.White;
         }
 
@@ -983,6 +994,9 @@ public partial class GameHud : Control
         _howTo.CustomMinimumSize = new Vector2(230, 0);
         _guide.AddChild(_howTo);
         _reportsDetails.Add(_howTo);
+        _hear.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+        _hear.Pressed += () => ProposalChosen?.Invoke();
+        _guide.AddChild(_hear);
         _guide.AddChild(CreateDetailLine());
         reports.AddChild(CreateAim());
         foreach (var goal in Enum.GetValues<MissionGoal>())

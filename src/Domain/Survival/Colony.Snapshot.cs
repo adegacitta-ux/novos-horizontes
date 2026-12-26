@@ -30,7 +30,7 @@ public sealed partial class Colony
             .. _buildings.Select(b => new BuildingSnapshot(
                 b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete, b.OwnerId, b.Condition, b.TendedDay, b.Eggs,
                 b.CaredDay, b.Comfort, b.ComfortWork, b.Wood, b.WoodToCarry, b.StoneToCarry,
-                b.IsComplete || b.Builders.Count == 0 ? null : [.. b.Builders])),
+                b.IsComplete || b.Builders.Count == 0 ? null : [.. b.Builders], b.IsComplete ? null : b.ProposedBy)),
         ],
         Tools = [.. _tools.Select(t => new ToolSnapshot(t.Id, t.Kind, t.UsesLeft, t.HolderId))],
         CraftJobs = [.. _craftJobs.Select(j => new CraftJobSnapshot(j.Id, j.Kind, j.WorkDone))],
@@ -72,6 +72,8 @@ public sealed partial class Colony
         LedgerSince = _ledgerSince,
         SavingFor = SavingFor,
         AreSavingsReported = _areSavingsReported,
+        Proposal = Proposal,
+        PostponedWorks = [.. _postponed],
         Chest = Chest,
         CoinsIssued = CoinsIssued,
         IsFirstSaleDone = _isFirstSaleDone,
@@ -154,6 +156,7 @@ public sealed partial class Colony
                 WoodToCarry = b.WoodToCarry,
                 StoneToCarry = b.StoneToCarry,
                 Builders = [.. b.Builders ?? []],
+                ProposedBy = b.ProposedBy,
             }));
         colony._bonds.AddRange(snapshot.Bonds);
         colony._events.AddRange(snapshot.Events);
@@ -174,6 +177,8 @@ public sealed partial class Colony
         colony._ledgerSince = snapshot.LedgerSince > 0 ? snapshot.LedgerSince : colony.Time.Day;
         colony.SavingFor = snapshot.SavingFor;
         colony._areSavingsReported = snapshot.AreSavingsReported;
+        colony.Proposal = snapshot.Proposal;
+        colony._postponed.AddRange(snapshot.PostponedWorks);
         foreach (var entry in snapshot.Ledger)
         {
             colony._ledger[(entry.Day, entry.Resource, entry.Flow)] = entry.Amount;
@@ -298,6 +303,8 @@ public sealed partial class Colony
         GatherProgress = p.GatherProgress,
         Refreshing = p.Refreshing,
         Habit = p.Habit,
+        Look = p.Look,
+        Address = p.Address,
         Gesture = p.Gesture,
         GestureDay = p.GestureDay,
         TentsChecked = p.TentsChecked,
@@ -351,6 +358,8 @@ public sealed partial class Colony
             Cargo = saved.Cargo,
             GatherProgress = saved.GatherProgress,
             Refreshing = saved.Refreshing,
+            Look = saved.Look,
+            Address = saved.Address,
             Habit = saved.Habit ?? scenario?.People.FirstOrDefault(p => p.Name == saved.Name)?.Gesture,
             Gesture = saved.Gesture,
             GestureDay = saved.GestureDay,
