@@ -89,7 +89,7 @@
     "leisureLossWorking": 8, "leisureByFire": 12, "leisureByFireUntil": 6000, "leisureByCircle": 30,
     "timeOffBelow": 2500, "stressedTimeOffBelow": 5000, "timeOffUntil": 8000,
     "togetherWithin": 3, "affinityNearby": 5, "affinityAtLeisure": 10, "clashPercent": 18, "getAlongPercent": 40, "friendsThatCount": 2,
-    "bondFrom": 3000, "coupleFrom": 9000, "adultAge": 18, "friendWorkPercent": 150, "rivalWorkPercent": 0
+    "bondFrom": 3000, "coupleFrom": 9000, "adultAge": 18, "friendWorkPercent": 150, "rivalWorkPercent": 0, "grievanceCost": 500, "grievancesFromDay": 8, "grievanceRepeatDays": 9, "causeHoldsPercent": 60
   },
   // Barcos de passagem: quem soma stayFrom ou mais nas causas pede para ficar. Tempos no limite do estresse em minutos.
   "visits": {

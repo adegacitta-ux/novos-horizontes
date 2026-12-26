@@ -15,8 +15,17 @@ public partial class GameHud
     /// <summary>Tudo da coluna da direita que some quando ela recolhe, menos o objetivo e o que é urgente.</summary>
     private readonly List<Control> _reportsDetails = [];
     private readonly Label _situation = new() { Text = "Situação" };
+    private readonly HBoxContainer _peopleTabs = new() { Name = "PeopleTabs", Visible = false };
+    private readonly Button _peopleTab = CreateButton("Pessoas", toggle: true);
+    private readonly Button _housesTab = CreateButton("Casas", toggle: true);
+    private readonly VBoxContainer _houses = new() { Name = "Houses", Visible = false };
+    private bool _isByHouse;
     private PanelContainer _peopleFrame = null!;
     private Control _panelColumn = null!;
+
+    /// <summary>De quantos em quantos minutos do jogo a lista de casas se atualiza.</summary>
+    private const int RefreshMinutes = 10;
+    private (Colony? Colony, long Moment) _housesShown;
     private bool _isPeopleOpen = true;
     private bool _isReportsOpen = true;
 
@@ -55,12 +64,70 @@ public partial class GameHud
     private bool IsUnderPanel(Control notice) =>
         Frames.FirstOrDefault(f => f.Visible) is { } open && open.GetGlobalRect().Intersects(notice.GetGlobalRect());
 
+    /// <summary>A mesma coluna mostra uma linha por pessoa ou uma por casa. A escolha só aparece quando o humor já existe.</summary>
+    private void AddPeopleTabs(VBoxContainer column)
+    {
+        _peopleTab.Name = "PeopleTab";
+        _housesTab.Name = "HousesTab";
+        _peopleTab.TooltipText = "Uma linha por pessoa, com o que ela faz agora";
+        _housesTab.TooltipText = "Uma linha por casa: como está, por quê e desde quando. As que precisam de você vêm primeiro";
+        _peopleTab.Pressed += () => _isByHouse = false;
+        _housesTab.Pressed += () => _isByHouse = true;
+        _peopleTabs.AddChild(_peopleTab);
+        _peopleTabs.AddChild(_housesTab);
+        column.AddChild(_peopleTabs);
+    }
+
+    private VBoxContainer PeopleList => _isByHouse ? _houses : _people;
+
+    /// <summary>O clima muda de hora em hora; as linhas só são refeitas quando a ordem das casas muda.</summary>
+    private void RefreshHouses(Colony colony)
+    {
+        _isByHouse &= colony.IsMoodKnown;
+        _people.Visible = !_isByHouse;
+        _houses.Visible = _isByHouse;
+        _peopleTab.SetPressedNoSignal(!_isByHouse);
+        _housesTab.SetPressedNoSignal(_isByHouse);
+        var shown = _isByHouse ? (colony, colony.Time.TotalMinutes / RefreshMinutes) : default;
+        if (!_isByHouse || shown == _housesShown)
+        {
+            _housesShown = shown;
+            return;
+        }
+
+        _housesShown = shown;
+        var climates = colony.HouseClimates;
+        var rows = _houses.GetChildren().OfType<HouseRow>().ToList();
+        if (!rows.Select(r => r.HeadId).SequenceEqual(climates.Select(c => c.House.Head.Id)))
+        {
+            foreach (var row in rows)
+            {
+                _houses.RemoveChild(row);
+                row.QueueFree();
+            }
+
+            rows = [.. climates.Select(c => new HouseRow(c.House.Head.Id))];
+            foreach (var row in rows)
+            {
+                row.Chosen += TogglePerson;
+                _houses.AddChild(row);
+            }
+        }
+
+        foreach (var (row, climate) in rows.Zip(climates))
+        {
+            row.Refresh(colony, climate);
+        }
+    }
+
     /// <summary>A lista também recolhe enquanto um painel largo, com o texto grande, passaria por cima dela.</summary>
     private void RefreshPeopleColumn(Colony colony)
     {
         var isCovered = Frames.FirstOrDefault(f => f.Visible) is { } open
-            && open.GlobalPosition.X / _scale < _peopleFrame.Position.X + _people.GetCombinedMinimumSize().X + 28;
+            && open.GlobalPosition.X / _scale < _peopleFrame.Position.X + PeopleList.GetCombinedMinimumSize().X + 28;
         _peopleScroll.Visible = _isPeopleOpen && !isCovered;
+        _peopleTabs.Visible = _peopleScroll.Visible && colony.IsMoodKnown;
+        RefreshHouses(colony);
         _peopleHeader.Text = $"{Arrow(_peopleScroll.Visible)} Moradores: {colony.People.Count(p => p.IsAlive)}";
         _peopleHeader.TooltipText = (_isPeopleOpen ? "Recolher a lista" : "Abrir a lista") + $". {KeyBindings.NameOf("columns_toggle")} recolhe ou abre as duas colunas";
         _peopleFrame.ResetSize();

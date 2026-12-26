@@ -361,7 +361,9 @@ public static partial class Texts
             lines.Add(new SheetLine("Arrumada", Comforts(tent).TrimStart(',', ' ')));
         }
 
-        return residents.Any(colony.IsInTent) ? "Tem gente dentro agora." : "Vazia agora.";
+        var state = residents.Any(colony.IsInTent) ? "Tem gente dentro agora." : "Vazia agora.";
+        var climate = colony.IsMoodKnown ? colony.HouseClimates.FirstOrDefault(c => c.House.Members.Any(residents.Contains)) : null;
+        return climate?.Level is null ? state : $"{state} {ClimateLine(climate, colony)}";
     }
 
     private static void AddCrafting(Colony colony, List<SheetLine> lines, List<SheetAction> actions)

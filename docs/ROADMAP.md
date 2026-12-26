@@ -52,7 +52,7 @@ Aprovada pelo Ronan em 2026-12-26, a partir das issues que ele abriu ao jogar. E
    - **2a:** o que está acima, com os capítulos da primeira hora como metas, menos janelas que param o tempo, a página do ano na Crônica e o registro do que hoje se perde. Depois da primeira hora, a meta segue os atos de `docs/NARRATIVE_DIRECTION.md`. Feito na 0.30, menos as obras propostas pelos moradores e a aparência do fundador, feitas na 0.31.
    - **2b:** naufrágio, casco na praia e a promessa para quem vem depois. Feito na 0.33, menos o nome antigo sob a tinta da proa.
    - **2c:** o primeiro inverno como encontro, conforme `docs/LEGACY_AND_MEMORY.md`, seção 2. Feito na 0.35.
-3. **Casa e ferramentas** (118, 120, 127): troncos para sentar, suporte com as ferramentas livres, barraca que vira cabana e casa por cuidado, material e trabalho, conserto de ferramentas na bancada e roda de conversa a partir do dia 8. Feito na 0.37: troncos, suporte, conserto e roda. Feito na 0.38: a barraca que vira cabana e casa, e a casa do casal (`docs/LIFE_CYCLE_AND_FAMILIES.md`, seção 3). O clima de cada casa fica para uma versão própria.
+3. **Casa e ferramentas** (118, 120, 127): troncos para sentar, suporte com as ferramentas livres, barraca que vira cabana e casa por cuidado, material e trabalho, conserto de ferramentas na bancada e roda de conversa a partir do dia 8. Feito na 0.37: troncos, suporte, conserto e roda. Feito na 0.38: a barraca que vira cabana e casa, e a casa do casal (`docs/LIFE_CYCLE_AND_FAMILIES.md`, seção 3). O clima de cada casa veio em uma versão própria, a 0.41.
 4. **A mata que cresce** (110): depois do PR 105, toco, muda, jovem e adulta, com simulação de partidas longas antes de entrar. A mata poupada ou perdida ganha nome, e uma mata pode ser mais rica que a outra.
    - **4b:** os moradores passam a conhecer as matas e os pontos de pesca, ensinam uns aos outros e registram na Crônica (`docs/TERRITORY_KNOWLEDGE.md`).
 5. **Caça e lobos** (119, 109): caça em etapas visíveis, sem mudar as chances; a lança ajuda contra lobos, mas deixa de ser garantia. A trilha dos lobos vira um lugar a conhecer.
@@ -65,7 +65,7 @@ Aprovada pelo Ronan em 2026-12-26, a partir das issues que ele abriu ao jogar. E
 
 Depois das sete entregas: a Crônica de uma partida como lenda em outra (`docs/LEGACY_AND_MEMORY.md`, seção 4).
 
-**Da vila à cidade.** Aprovado pelo Ronan em 2026-12-26, em `docs/GROWTH_AND_EXPANSION.md`, e encaixado nesta fila: o clima de cada casa entra com a entrega 3; a primeira lavoura, logo depois da 4; a vila de 40 a 80, depois da 6. Em seguida vêm abrir lugar na ilha e a primeira travessia, que fecha a primeira versão pública.
+**Da vila à cidade.** Aprovado pelo Ronan em 2026-12-26, em `docs/GROWTH_AND_EXPANSION.md`, e encaixado nesta fila: o clima de cada casa, feito na 0.41; a primeira lavoura, logo depois da 4; a vila de 40 a 80, depois da 6. Em seguida vêm abrir lugar na ilha e a primeira travessia, que fecha a primeira versão pública.
 
 Conservação de comida e pomares ficam com a primeira lavoura; água segura e doenças, com o Marco 4; cais, com o comércio por barco; outras terras, com o Marco 7.
 

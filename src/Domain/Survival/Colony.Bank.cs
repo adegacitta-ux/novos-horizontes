@@ -455,6 +455,11 @@ public sealed partial class Colony
             LoanState.Lost => EventKind.LoanLost,
             _ => next.LateDays == 1 ? EventKind.LoanLate : null,
         };
+        if (next.State == LoanState.Lost && FindPerson(loan.BorrowerId) is { } borrower)
+        {
+            Resent(borrower, new Grievance(GrievanceKind.LoanLost, Time.TotalMinutes, borrower.Id), p => p.Id == bank.OwnerId);
+        }
+
         if (news is { } kind)
         {
             Report(new GameEvent(kind, Time.TotalMinutes, loan.BorrowerId, OtherId: bank.OwnerId, Amount: next.State == LoanState.Paid ? loan.Amount : next.Left));

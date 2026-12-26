@@ -62,6 +62,7 @@ public sealed partial class Colony
             TakeFromStock(ResourceKind.Food, rule.FoodStolen, StockFlow.Theft);
             PendingDilemma = DilemmaKind.Theft;
             Report(new GameEvent(EventKind.FoodStolen, Time.TotalMinutes, thief.Id, Amount: rule.FoodStolen, Mood: MainWorry(thief)));
+            Resent(thief, new Grievance(GrievanceKind.Theft, Time.TotalMinutes, thief.Id));
         }
         else
         {

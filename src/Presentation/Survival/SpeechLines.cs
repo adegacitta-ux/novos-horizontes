@@ -108,7 +108,7 @@ public static class SpeechLines
         // Rivais que se cruzam discutem, quando o trabalho os põe lado a lado.
         if (!colony.IsAtLeisure(person) && RivalBeside(colony, person) is { } rival)
         {
-            return [new($"Sai da minha frente, {rival.Name}!", Tone.Argue), new($"Isso não é da sua conta, {rival.Name}!", Tone.Argue), new("De novo isso?", Tone.Argue)];
+            return [.. Blame(colony, person, rival), new($"Sai da minha frente, {rival.Name}!", Tone.Argue), new($"Isso não é da sua conta, {rival.Name}!", Tone.Argue), new("De novo isso?", Tone.Argue)];
         }
 
         // O gesto fala por si.
@@ -210,6 +210,26 @@ public static class SpeechLines
                 _ => ["Hoje o dia está bonito.", "Já parece um lugar para morar."],
             },
         };
+    }
+
+    /// <summary>Quem ficou magoado diz por quê.</summary>
+    private static IEnumerable<Line> Blame(Colony colony, Person person, Person rival)
+    {
+        if (colony.BondBetween(person, rival)?.Grievance is not { } fact || fact.ById != rival.Id)
+        {
+            yield break;
+        }
+
+        yield return new(fact.Kind switch
+        {
+            GrievanceKind.BrokenTool => $"Tudo o que você pega quebra, {rival.Name}!",
+            GrievanceKind.KeptTool => "E eu trabalhando à mão!",
+            GrievanceKind.RestedInNeed => $"Descansou bem, {rival.Name}?",
+            GrievanceKind.AteWhileHungry => "Você comeu e eu não!",
+            GrievanceKind.Theft => $"Eu sei o que você tirou do armazém, {rival.Name}.",
+            GrievanceKind.Unpaid => $"Cadê o meu pagamento, {rival.Name}?",
+            _ => "E o que você deve ao banco?",
+        }, Tone.Argue);
     }
 
     private static Person? RivalBeside(Colony colony, Person person) => colony.BondsOf(person)

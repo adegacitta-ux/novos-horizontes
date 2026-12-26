@@ -86,7 +86,12 @@ public static partial class Texts
         Add(colony.IsSettlement, Society, "Prioridades", SettlementLesson);
         Add(colony.IsMoodKnown, Society, "Humor e amizades",
             "O rosto ao lado do nome mostra como cada um está. Clique nele para ver as causas. Quem está bem rende mais; quem está no limite larga o trabalho.\n\n" +
-            "Tempo livre, companhia e uma roda de conversa aliviam. Da convivência nascem amizades, rivalidades e casais.");
+            "Tempo livre, companhia e uma roda de conversa aliviam. Da convivência nascem amizades e casais.\n\n" +
+            "Uma rivalidade nasce de um fato: alguém ficou com o único machado, tirou comida escondido, não pagou. " +
+            "O painel de cada pessoa mostra a mágoa antes de ela virar briga, e a Crônica guarda o dia.");
+        Add(colony.IsMoodKnown, Society, "O clima de cada casa",
+            "Em Moradores, escolha Casas para ver uma linha por casa: como ela está, por quê e desde quando. As que precisam de você vêm primeiro.\n\n" +
+            "Vale o clima de quem está pior, e não a média: fome, frio e luto não ficam escondidos atrás de uma vila contente. Clique na casa para ver a pessoa.");
         Add(colony.Visitors.Count + colony.Departed.Count > 0 || colony.Chronicle.Any(e => e.Kind == ChronicleKind.Joined), Society, "Visitantes", VisitLesson(colony));
         Add(colony.IsTrustKnown, Society, "Confiança", TrustLesson(colony));
         Add(colony.Vow is not null, Society, "A promessa da vila",

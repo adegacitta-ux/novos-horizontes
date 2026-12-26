@@ -248,12 +248,12 @@ public static partial class Texts
     private static string Name(MoodCause cause) => cause switch
     {
         MoodCause.Overwork => "Muito trabalho, pouco lazer",
-        MoodCause.CozyHome => "Barraca bem cuidada",
+        MoodCause.CozyHome => "Moradia bem cuidada",
         MoodCause.GoodMeal => "Uma refeição comprada na banca",
         MoodCause.OwnTrade => "Tem um ofício que é seu",
         MoodCause.Unpaid => "O pagamento não veio",
         MoodCause.LostBusiness => "O negócio da casa fechou",
-        MoodCause.LeaderHoards => "Quase todas as moedas estão na casa de quem lidera",
+        MoodCause.LeaderHoards => "Moedas presas na casa de quem lidera",
         MoodCause.Thirst => "Sede",
         MoodCause.Hunger => "Fome",
         MoodCause.Cold => "Frio",
@@ -779,7 +779,7 @@ public static partial class Texts
             BondKind.Couple => "agora são um casal.",
             BondKind.Friends when IsFirst(colony, gameEvent, ChronicleKind.Friends) => "fizeram amizade, a primeira daqui. Vão preferir trabalhar lado a lado.",
             BondKind.Friends => "fizeram amizade.",
-            _ => "não se suportam mais, e vão evitar trabalhar juntos.",
+            _ => $"não se suportam mais, e vão evitar trabalhar juntos.{GrievanceNote(gameEvent.Grievance, colony)}",
         },
         EventKind.TrailFormed =>
             "De tanto o grupo passar pelos mesmos lugares, surgiu uma trilha. Nela se anda mais depressa. Onde ninguém passa, o mato volta.",
@@ -1041,7 +1041,7 @@ public static partial class Texts
             ChronicleKind.Couple => $"{who} e {NameOf(colony, entry.OtherId)} viraram um casal.",
             ChronicleKind.HomeRaised => DescribeHomeRaised(entry.PersonId, entry.OtherId, entry.Stage ?? HomeStage.House, BuildersOf(colony, entry.BuildingId, entry.Stage), colony),
             ChronicleKind.HomeShared => $"{Dwellers(colony, entry.PersonId, entry.OtherId)} passaram a morar juntos.",
-            ChronicleKind.Rivals => $"{who} e {NameOf(colony, entry.OtherId)} brigaram e não se falam.",
+            ChronicleKind.Rivals => $"{who} e {NameOf(colony, entry.OtherId)} brigaram e não se falam.{GrievanceNote(entry.Grievance, colony)}",
             ChronicleKind.FirstBuilding => entry.Building switch
             {
                 { } kind when IsFeminine(kind) => $"Ficou pronta a primeira {Name(kind).ToLowerInvariant()}.",

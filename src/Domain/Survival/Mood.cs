@@ -92,7 +92,8 @@ public enum BondKind
 }
 
 /// <summary>Relação entre duas pessoas; a afinidade cresce ou cai com a convivência.</summary>
-public sealed record Bond(int FirstId, int SecondId, int Affinity, BondKind Kind = BondKind.None)
+/// <param name="Grievance">O fato que uma não perdoa na outra; nulo sem mágoa e em rivalidades de partidas antigas.</param>
+public sealed record Bond(int FirstId, int SecondId, int Affinity, BondKind Kind = BondKind.None, Grievance? Grievance = null)
 {
     public bool Has(int personId) => FirstId == personId || SecondId == personId;
 

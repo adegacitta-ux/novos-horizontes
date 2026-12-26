@@ -448,6 +448,11 @@ public sealed partial class Colony
                 UnpaidDays = paid < due ? record.UnpaidDays + 1 : due > 0 ? 0 : record.UnpaidDays,
                 IdleDays = worker.LoadsToday > 0 ? 0 : record.IdleDays + 1,
             };
+            if (next.UnpaidDays > record.UnpaidDays)
+            {
+                Resent(owner, new Grievance(GrievanceKind.Unpaid, Time.TotalMinutes, owner.Id), p => p == worker);
+            }
+
             if (next.UnpaidDays >= rule.UnpaidDays)
             {
                 left.Add((next, JobEnd.Unpaid));

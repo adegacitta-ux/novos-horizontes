@@ -290,6 +290,8 @@ public sealed record PersonSnapshot
 
     public Address Address { get; init; }
 
+    public Feeling? Feeling { get; init; }
+
     public Gesture? Gesture { get; init; }
 
     public int GestureDay { get; init; }

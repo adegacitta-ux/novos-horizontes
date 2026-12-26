@@ -7,7 +7,7 @@ Plano aprovado pelo Ronan em 2026-12-26. **Nada deste documento está implementa
 - A informação não some, ela amadurece: a pessoa tem humor, a casa tem clima, o bairro tem caráter e a cidade tem espírito.
 - A causa sobe junto com o tom. Toda camada diz o que pesa e desde quando, e permite descer até a pessoa e o fato de origem.
 - O tom geral não esconde quem sofre: fome, frio, luto e risco de partir aparecem pelo nome da casa.
-- Uma rivalidade herdada aponta para o fato na Crônica, mesmo quando ninguém vivo lembra. Hoje a rivalidade nasce de um sorteio, sem fato; isso precisa mudar antes.
+- Uma rivalidade herdada aponta para o fato na Crônica, mesmo quando ninguém vivo lembra. Desde a 0.41, toda rivalidade nova guarda o fato e o dia (`Grievance.cs`); a herança dela ainda não existe.
 - Ao crescer, ninguém perde nome, idade, família, laços com nome, aptidões nem lembranças marcantes. Mover a câmera não muda o resultado da partida.
 - Expandir o mapa é uma conquista: nasce de uma falta, custa gente e material e pode dar errado com aviso antes. Não há botão de comprar terreno.
 
@@ -32,7 +32,7 @@ A ferramenta está no PR 140, que não é para mesclar.
 
 | Etapa | Menor versão | Encaixe | Precisa antes |
 | --- | --- | --- | --- |
-| 1. O clima de cada casa | Uma linha por casa, com clima, causa e desde quando; um clique leva à pessoa | Com a entrega 3 | Rivalidade que nasce de um fato gravado |
+| 1. O clima de cada casa (feito na 0.41) | Uma linha por casa, com clima, causa e desde quando; um clique leva à pessoa | Com a entrega 3 | Rivalidade que nasce de um fato gravado |
 | 2. A primeira lavoura | Uma cultura, um canteiro, uma colheita por ano | Logo depois da entrega 4 | Terreno com cultivo, guardado na partida |
 | 3. A vila de 40 a 80 | Até 40 pessoas, casas de família e coluna por casas; sai o limite fixo de 16 | Depois da entrega 6 | Correção das relações e caminhos mais leves |
 | 4. Abrir lugar na ilha | Limpar um trecho de mata, com o nome guardado; aterro e sobrado depois | Depois da etapa 3 | Terreno que muda e fica salvo |
