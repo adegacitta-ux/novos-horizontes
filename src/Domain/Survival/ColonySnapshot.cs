@@ -136,6 +136,10 @@ public sealed record ColonySnapshot
 
     public int VowPostponedUntil { get; init; }
 
+    public ColdNight? ColdNight { get; init; }
+
+    public bool IsColdNightDue { get; init; }
+
     public IReadOnlyList<PostponedWork> PostponedWorks { get; init; } = [];
 
     /// <summary>Moedas da caixa comum.</summary>

@@ -78,6 +78,12 @@ public partial class Main : Node
     /// <summary>Quanto o mouse precisa andar com o botão apertado para ser arraste, e não clique.</summary>
     private const float DragFrom = 6f;
 
+    /// <summary>De perto o bastante para ver o fogo e as barracas, no 2D e no 3D.</summary>
+    private const float ColdNightZoom = 2.1f;
+    private const float ColdNightDistance = 15f;
+    private float _coldNightHeight;
+    private (bool Is3D, float Zoom)? _beforeColdNight;
+
     /// <summary>Quanto o mouse já andou desde que o jogador apertou o botão de arrastar sobre o mundo; nulo sem botão.</summary>
     private float? _dragged;
     private bool _isWorldVisible;
@@ -224,6 +230,9 @@ public partial class Main : Node
         AskSuccession();
         AskDilemma();
         AskVow();
+        AskColdNight();
+        FrameColdNight();
+        _world.IsCursorEnabled = !_hud.IsDialogOpen;
 
         // No fim da partida o relógio para, mas a fumaça, o mar e o vento seguem.
         var flow = _speed == 0 && !_colony.IsOver ? 0 : delta;
@@ -248,7 +257,7 @@ public partial class Main : Node
         var lowSun = Mathf.Pow(Mathf.Abs((2f * day) - 1f), 3f) * 0.75f;
         _light.Color = DayLight.Lerp(LowSunLight, lowSun).Lerp(RainLight, _weather.Strength).Lerp(NightLight, night);
         _campfire.Position = _world.ToWorld(_colony.Camp) + new Vector2(0, -8);
-        _campfire.Refresh(_colony.IsFireLit ? night : _colony.IsFireBuilt ? night * 0.12f : 0f, _weather.Snow, delta);
+        _campfire.Refresh(_colony.IsFireLit ? night * (_colony.IsFireHigh ? 1.45f : 1f) : _colony.IsFireBuilt ? night * 0.12f : 0f, _weather.Snow, delta);
         RefreshTorches(night, delta);
         var marker = _isPlaying ? MarkerFor(Guide.Next(_colony)) : null;
         _view.SetMarker(marker is { } tip ? tip.Ground - new Vector2(0, tip.Height) : null, delta);
@@ -889,6 +898,71 @@ public partial class Main : Node
         };
     }
 
+    /// <summary>Na noite mais fria a câmera chega perto do fogo, e a vila mostra o que tem. Só há escolha se faltar algo.</summary>
+    private void AskColdNight()
+    {
+        if (!_colony.IsColdNightDue || _colony.ColdNight is not { } night || _colony.PendingDilemma is not null || _hud.IsBlocking || _colony.IsOver)
+        {
+            return;
+        }
+
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        SelectTool(null, demolish: false);
+
+        // Abrir de novo a partida com a pergunta na tela não pode trocar a aproximação que o jogador tinha.
+        if (_beforeColdNight is not { } known || known.Is3D != Is3D)
+        {
+            _beforeColdNight = (Is3D, Is3D ? _stage!.Camera.Distance : _camera.Zoom.X);
+        }
+
+        ZoomTo(Is3D ? ColdNightDistance : ColdNightZoom);
+        var options = _colony.ColdNightOptions;
+        _hud.ShowColdNight(_colony, night, _view.LookFor,
+            options.Count == 0 ? [("Continuar", Choose(ColdNightChoice.AsWeAre))] : [.. options.Select(o => (Texts.Name(o, _colony), Choose(o)))]);
+
+        Action Choose(ColdNightChoice choice) => () =>
+        {
+            Report(_colony.FaceColdNight(choice));
+            Recenter();
+            SetSpeed(speed);
+        };
+    }
+
+    /// <summary>O fogo fica no meio do que sobra acima do painel, com qualquer tamanho de texto.</summary>
+    private void FrameColdNight()
+    {
+        if (_hud.ColdNightHeight != _coldNightHeight)
+        {
+            _coldNightHeight = _hud.ColdNightHeight;
+            if (_coldNightHeight > 0f)
+            {
+                var below = _coldNightHeight / 2f;
+                ShowPlace(_world.ToWorld(_colony.Camp) + new Vector2(0, Is3D ? below * 0.33f : below / ColdNightZoom));
+            }
+            else if (_beforeColdNight is { } before)
+            {
+                _beforeColdNight = null;
+                if (before.Is3D == Is3D)
+                {
+                    ZoomTo(before.Zoom);
+                }
+            }
+        }
+    }
+
+    private void ZoomTo(float zoom)
+    {
+        if (Is3D)
+        {
+            _stage!.Camera.ZoomTo(zoom);
+        }
+        else
+        {
+            _camera.ZoomTo(zoom);
+        }
+    }
+
     /// <summary>O fim de quem lidera está perto: é a hora de decidir quem continua. Falso se não foi agora.</summary>
     private bool PresentFarewell(GameEvent? lastEvent)
     {
@@ -928,6 +1002,9 @@ public partial class Main : Node
                     break;
                 case EventKind.StoryTold when person is not null:
                     Announce($"{person.Name} contou de onde veio", Texts.StoryText(_colony, person), $"Ver {person.Name}", () => _hud.OpenPerson(person.Id));
+                    break;
+                case EventKind.ColdNightOver when _colony.ColdNight is { } night && (Texts.ColdNightCost(_colony, night) is not null || night.Choice is not null):
+                    Announce("A noite mais fria passou", Texts.ColdNightMorning(_colony, night), "Ver a crônica", _hud.OpenChronicle);
                     break;
                 case EventKind.FirstWeekOver:
                     Announce("A primeira semana passou", Texts.FirstWeekSummary(_colony), "Ver a crônica", _hud.OpenChronicle);

@@ -69,6 +69,9 @@ public partial class OrbitCamera : Camera3D
         (_pace, _wanted, _anchor) = (FarewellPace, Mathf.Max(distance, _distance), Focus);
     }
 
+    /// <summary>Chega perto do que olha, ou volta à distância que havia.</summary>
+    public void ZoomTo(float distance) => (_wanted, _anchor) = (Mathf.Clamp(distance, NearLimit, FarLimit), Focus);
+
     public void Recenter() => _isDetached = false;
 
     public void Follow(Vector3 target, double delta)

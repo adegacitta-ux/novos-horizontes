@@ -208,7 +208,7 @@ public partial class GameHud : Control
     /// <summary>Qualquer botão apertado.</summary>
     public event Action? Clicked;
 
-    public bool IsDialogOpen => _dialog.Visible;
+    public bool IsDialogOpen => _dialog.Visible || _coldShade.Visible;
 
     public MenuScreen Menu { get; } = new();
 
@@ -219,7 +219,7 @@ public partial class GameHud : Control
     public Thing? Selected { get; private set; }
 
     /// <summary>Se o menu ou uma mensagem espera uma resposta.</summary>
-    public bool IsBlocking => _dialog.Visible || Menu.Visible;
+    public bool IsBlocking => IsDialogOpen || Menu.Visible;
 
     /// <summary>Esconde os painéis e abre espaço para a legenda da chegada.</summary>
     public void StartArrival() => SetArrivalMode(true);
@@ -272,6 +272,7 @@ public partial class GameHud : Control
         AddNotices();
         AddToast();
         AddCaption();
+        AddColdNight();
         AddDialog();
         AddChild(Ending);
         AddChild(Menu);
@@ -615,7 +616,7 @@ public partial class GameHud : Control
     public void ContinueDialog()
     {
         if (Time.GetTicksMsec() - _dialogOpenedAt > DialogGuardMsec
-            && _dialogButtons.GetChildren().OfType<Button>().LastOrDefault() is { Text: "Continuar" or "Começar" } button)
+            && (_coldShade.Visible ? _coldNight.Answers : _dialogButtons.GetChildren().OfType<Button>()).LastOrDefault() is { Text: "Continuar" or "Começar" } button)
         {
             button.EmitSignal(BaseButton.SignalName.Pressed);
         }
@@ -653,6 +654,7 @@ public partial class GameHud : Control
 
     private void CloseDialog()
     {
+        _coldShade.Visible = false;
         _dialog.Visible = false;
         HideBehindDialog(false);
         foreach (var child in _dialogButtons.GetChildren())

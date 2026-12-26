@@ -44,6 +44,10 @@ public static partial class Texts
         Add(colony.IsNeedActive(NeedKind.Shelter), Survival, "Frio, chuva e neve",
             "Chuva e noite esfriam quem está fora de um abrigo. Uma barraca aquece, e uma fogueira acesa aquece mais.\n\n" +
             "No inverno a barraca sozinha não basta: é preciso lenha para a noite inteira ou roupa de pele.");
+        Add(colony.ColdNight is not null || colony.Events.Any(e => e.Kind == EventKind.ColdNightNear), Survival, "A noite mais fria",
+            $"Cada inverno tem uma noite pior que as outras, no {rules.ColdNight.DayOfWinter}º dia da estação. O vento avisa na véspera.\n\n" +
+            "Quem tem roupa de pele dorme bem. Quem não tem perde o calor do corpo, a saúde cai e a pessoa amanhece cansada. " +
+            $"Lenha sobrando deixa fazer um fogo alto, que gasta {rules.ColdNight.HighFireWood} a mais e aquece todas as barracas.");
         Add(colony.IsFireBuilt, Survival, "Fogueira",
             "Dá luz e calor durante a noite e queima madeira do estoque; no inverno, o dobro." +
             (colony.AreWolvesKnown ? " Os lobos não chegam perto dela." : "") + " Clique nela para ver quanta lenha uma noite inteira gasta.");

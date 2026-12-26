@@ -724,7 +724,12 @@ public partial class Colony3D : Node3D
 
         Flame(camp + new Vector3(0, 0.08f, 0), 0.85f, 1.15f, 1);
         Flame(camp + new Vector3(0.1f, 0.06f, 0.08f), 0.55f, 0.75f, 4);
-        LightAt(0, camp + new Vector3(0, 0.95f, 0), 13f, 0.25f + (3.1f * _night), 0);
+        if (_colony.IsFireHigh)
+        {
+            Flame(camp + new Vector3(-0.06f, 0.2f, -0.05f), 1.1f, 1.75f, 2);
+        }
+
+        LightAt(0, camp + new Vector3(0, 0.95f, 0), _colony.IsFireHigh ? 17f : 13f, (0.25f + (3.1f * _night)) * (_colony.IsFireHigh ? 1.4f : 1f), 0);
         var time = (float)_view.Clock;
         for (var i = 0; i < 9; i++)
         {

@@ -65,6 +65,9 @@ public partial class CameraController : Camera2D
         (_pace, _wanted, _anchor) = (FarewellPace, Mathf.Min(zoom, Zoom.X), Vector2.Zero);
     }
 
+    /// <summary>Chega perto de um lugar, ou volta à aproximação que havia.</summary>
+    public void ZoomTo(float zoom) => (_wanted, _anchor) = (Mathf.Clamp(zoom, MinZoom, MaxZoom), Vector2.Zero);
+
     /// <summary>Volta a seguir o alvo depois de um arraste.</summary>
     public void Recenter() => _isDetached = false;
 
