@@ -22,6 +22,9 @@ public partial class Colony3D : Node3D
     /// <summary>Quanto o banco da roda levanta quem se senta nele.</summary>
     private const float BenchSeat = 0.3f;
 
+    /// <summary>O mesmo para os troncos em volta da fogueira, mais baixos.</summary>
+    private const float LogSeat = 0.24f;
+
     /// <summary>Pedra e lona são mais claras que o resto: aqui voltam ao tom certo.</summary>
     private static readonly Color Stone = new(0.82f, 0.79f, 0.74f);
     private static readonly Color Canvas = new(0.74f, 0.71f, 0.66f);
@@ -239,6 +242,11 @@ public partial class Colony3D : Node3D
         foreach (var (_, at) in _view.Goods)
         {
             Try(_view.OwnerOfGoods(at), _ground.At(at), 0.32f, 0.7f);
+        }
+
+        if (_view.Rack.Any())
+        {
+            Try(_view.RackPick, _ground.At(_view.Rack.First().At), 0.7f, 1.4f);
         }
 
         foreach (var figure in _view.Figures)
@@ -551,10 +559,9 @@ public partial class Colony3D : Node3D
             _lights[i].Visible = false;
         }
 
-        if (_colony.CraftJobs.Count > 0)
+        if (_view.OnTheBench is { } job)
         {
-            var job = _colony.CraftJobs[0];
-            _signs.Add((_ground.At(_colony.CraftPosition, 1.7f), new Sign3D(Sprites.Icon(job.Kind), (float)job.WorkDone / _colony.Rules.Tools[job.Kind].WorkMinutes)));
+            _signs.Add((_ground.At(_colony.CraftPosition, 1.7f), new Sign3D(Sprites.Icon(job.Kind), job.Progress)));
         }
     }
 
@@ -709,6 +716,16 @@ public partial class Colony3D : Node3D
         if (_view.CampGhost is { } ghost)
         {
             PutCampGhost(ghost.Cell, ghost.IsAllowed);
+        }
+
+        foreach (var (name, at) in _view.Rack)
+        {
+            _props.Put(name, PropBatch.Standing(_ground.At(at), 0f));
+        }
+
+        foreach (var (_, at, turn) in _view.SeatLogs)
+        {
+            _props.Put("seat_log", PropBatch.Standing(_ground.At(at), Mathf.DegToRad(turn)));
         }
 
         foreach (var (name, at) in _view.Goods)
@@ -924,7 +941,7 @@ public partial class Colony3D : Node3D
             }
 
             var isOnBench = figure.IsSitting && _view.IsBenchSeat(person);
-            body.Show(place, facing, figure.Pose, figure.Held, isOnBench ? BenchSeat : 0f, delta);
+            body.Show(place, facing, figure.Pose, figure.Held, isOnBench ? BenchSeat : figure.IsSitting && _view.IsOnLog(person) ? LogSeat : 0f, delta);
             if (figure.Beside is { } item)
             {
                 var side = facing.Cross(Vector3.Up);

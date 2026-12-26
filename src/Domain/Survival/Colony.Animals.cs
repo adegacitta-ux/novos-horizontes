@@ -250,6 +250,11 @@ public sealed partial class Colony
             return false;
         }
 
+        if (FetchTool(person, t => t.Prey.Contains(animal.Kind)) is { } isFetching)
+        {
+            return isFetching;
+        }
+
         var travel = TravelTo(person, animal.Position, 1);
         if (travel != Travel.Arrived)
         {
@@ -262,7 +267,7 @@ public sealed partial class Colony
         }
 
         var rule = Rules.Animals[animal.Kind];
-        if (TakeTool(person, t => t.Prey.Contains(animal.Kind)) is not { } weapon)
+        if (HeldTool(person, t => t.Prey.Contains(animal.Kind)) is not { } weapon)
         {
             return false;
         }

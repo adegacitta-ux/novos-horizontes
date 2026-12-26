@@ -333,8 +333,42 @@ public static partial class Texts
         if (colony.CraftJobs.Count > 0)
         {
             actions.Add(new SheetAction(SheetCommand.Craft, "Trabalhar na peça",
-                colony.Founder.Order?.Kind == OrderKind.Craft ? "Você já está nela."
+                colony.Founder.Order is { Kind: OrderKind.Craft } at && colony.CraftJobs.Any(j => j.Id == at.TargetId) ? "Você já está nela."
                 : colony.Founder.Cargo is not null ? "Antes, guarde o que você carrega." : null));
+        }
+
+        if (colony.HasWorkbench)
+        {
+            AddMending(colony, lines, actions);
+        }
+    }
+
+    /// <summary>O conserto em andamento e a próxima ferramenta que vale consertar.</summary>
+    private static void AddMending(Colony colony, List<SheetLine> lines, List<SheetAction> actions)
+    {
+        foreach (var tool in colony.Tools.Where(t => t.MendWork > 0))
+        {
+            var part = (float)tool.MendWork / colony.MendingMinutes(tool.Kind);
+            var mender = colony.People.FirstOrDefault(p => colony.ToolBeingMendedBy(p) == tool);
+            lines.Add(new SheetLine($"Conserto: {Name(tool.Kind).ToLowerInvariant()}",
+                $"{Math.Min(100, (int)(100 * part))}%{(mender is null ? ", ninguém agora" : $", com {Called(mender)}")}", part));
+        }
+
+        if (colony.ToolBeingMendedBy(colony.Founder) is not null)
+        {
+            actions.Add(new SheetAction(SheetCommand.Mend, "Consertar ferramenta", "Você já está nela."));
+        }
+        else if (colony.ToolWorthMending is { } worn)
+        {
+            var (wood, stone) = colony.MendingCost(worn.Kind);
+            if (worn.MendWork == 0)
+            {
+                lines.Add(new SheetLine($"Gasto: {Name(worn.Kind).ToLowerInvariant()}",
+                    $"resta {Math.Max(1, 100 * worn.UsesLeft / colony.Rules.Tools[worn.Kind].Uses)}%, conserto: {LowerFirst(Cost(wood, stone))}", IsBad: true));
+            }
+
+            actions.Add(new SheetAction(SheetCommand.Mend, $"Consertar: {Name(worn.Kind).ToLowerInvariant()}",
+                colony.Founder.Cargo is not null ? "Antes, guarde o que você carrega." : Describe(colony.CanMend())));
         }
     }
 

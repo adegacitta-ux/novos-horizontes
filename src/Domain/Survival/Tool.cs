@@ -31,8 +31,14 @@ public sealed class Tool
 
     public int UsesLeft { get; internal set; }
 
-    /// <summary>Quem está usando a ferramenta agora.</summary>
+    /// <summary>Quem está com a ferramenta ou, com <see cref="IsOnRack"/>, quem vem buscá-la.</summary>
     public int? HolderId { get; internal set; }
+
+    /// <summary>Se quem a reservou ainda está a caminho do lugar das ferramentas.</summary>
+    public bool IsOnRack { get; internal set; }
+
+    /// <summary>Trabalho já feito no conserto; acima de zero, o material já foi pago.</summary>
+    public int MendWork { get; internal set; }
 }
 
 /// <summary>Ferramenta sendo fabricada, com o material já pago.</summary>

@@ -402,6 +402,8 @@ public partial class ColonyView : Node2D
             }
 
             AddStoredGoods(items);
+            AddRack(items);
+            AddSeatLogs(items);
         }
 
         var boat = Arrival?.Boat ?? _boat + (_colony.Wreck is null ? Swell(0f) : Vector2.Zero);
@@ -560,7 +562,7 @@ public partial class ColonyView : Node2D
         }
     }
 
-    /// <summary>Meia-lua atrás do fogo, no fim do dia: no 2D, quem se senta sempre mostra o rosto.</summary>
+    /// <summary>Sem lugar nos troncos, o chão em volta: no 2D, quem se senta sempre mostra o rosto.</summary>
     private static readonly Vector2[] StorySpots =
         [new(-48, -8), new(34, -16), new(4, -36), new(-30, -20), new(50, 4), new(-58, 12), new(26, -34), new(-16, -44)];
 
@@ -581,7 +583,8 @@ public partial class ColonyView : Node2D
 
         if (_colony!.IsByTheFire(person))
         {
-            return _toWorld(_colony.Camp) - _toWorld(person.Position) + StorySpots[(person.Id - 1) % StorySpots.Length];
+            return _toWorld(_colony.Camp) - _toWorld(person.Position)
+                + (LogSeatOf(person) is { } seat ? seat + new Vector2(0, Is3D ? 0 : -5) : StorySpots[(person.Id - 1) % StorySpots.Length]);
         }
 
         if (StallOf(person) is { } stall)
@@ -884,10 +887,10 @@ public partial class ColonyView : Node2D
     /// <summary>Lugar de cada recurso guardado, em volta do armazém ou, antes dele, da fogueira.</summary>
     private static (ResourceKind Resource, string Sprite, Vector2 Corner)[] GoodsCorners(bool isWarehouse) =>
     [
-        (ResourceKind.Water, "barrel", isWarehouse ? new Vector2(-34, 9) : new Vector2(-48, 2)),
-        (ResourceKind.Food, "basket", isWarehouse ? new Vector2(-6, 23) : new Vector2(-40, 20)),
-        (ResourceKind.Wood, "logs", isWarehouse ? new Vector2(36, 10) : new Vector2(46, 0)),
-        (ResourceKind.Stone, "stones", isWarehouse ? new Vector2(18, 24) : new Vector2(38, 21)),
+        (ResourceKind.Water, "barrel", isWarehouse ? new Vector2(-34, 9) : new Vector2(-56, 13)),
+        (ResourceKind.Food, "basket", isWarehouse ? new Vector2(-6, 23) : new Vector2(-38, 25)),
+        (ResourceKind.Wood, "logs", isWarehouse ? new Vector2(36, 10) : new Vector2(56, 13)),
+        (ResourceKind.Stone, "stones", isWarehouse ? new Vector2(18, 24) : new Vector2(38, 25)),
         (ResourceKind.Hide, "hides", isWarehouse ? new Vector2(-30, 26) : new Vector2(0, 32)),
     ];
 
@@ -1205,18 +1208,17 @@ public partial class ColonyView : Node2D
         DrawBar(at + new Vector2(-16, -top), 36f, progress, new Color("f2d15c"));
     }
 
-    /// <summary>Ferramenta que está sendo feita, com o quanto falta.</summary>
+    /// <summary>Ferramenta que está sendo feita ou consertada, com o quanto falta.</summary>
     private void DrawCraft(Vector2 at)
     {
-        if (_colony!.CraftJobs.Count == 0)
+        if (OnTheBench is not { } job)
         {
             return;
         }
 
-        var job = _colony.CraftJobs[0];
         var icon = Sprites.Icon(job.Kind);
         DrawTextureRect(icon, new Rect2(at + new Vector2(-30, -62), new Vector2(20, 20)), false);
-        DrawBar(at + new Vector2(-8, -54), 34f, (float)job.WorkDone / _colony.Rules.Tools[job.Kind].WorkMinutes, new Color("f2d15c"));
+        DrawBar(at + new Vector2(-8, -54), 34f, job.Progress, new Color("f2d15c"));
     }
 
     /// <summary>Lanterna acesa dentro da barraca e, à noite, o sono de quem dorme nela.</summary>

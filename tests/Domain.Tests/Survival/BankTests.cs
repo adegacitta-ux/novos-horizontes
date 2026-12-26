@@ -144,7 +144,7 @@ public class BankTests
     [Fact]
     public void When_the_banker_dies_alone_the_vault_pays_everyone_and_the_bank_ends()
     {
-        var colony = Start(s => WithBank(WithCoins(s), Ana, 10, b => b with { Vault = 12, Deposits = [new Deposit(null, 10), new Deposit(Bento, 5)], Loans = [new Loan(1, Clara, 3, 1, 1, Day)] }) is var t
+        var colony = Start(s => WithBank(WithCoins(s, (Clara, 8)), Ana, 10, b => b with { Vault = 12, Deposits = [new Deposit(null, 10), new Deposit(Bento, 5)], Loans = [new Loan(1, Clara, 3, 1, 1, Day)] }) is var t
             ? t with { Stock = Dry(t), People = Dying(t, Ana) } : s);
         colony.StayWithFounder();
         var chest = colony.Chest;

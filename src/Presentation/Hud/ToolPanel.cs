@@ -53,7 +53,7 @@ public partial class ToolPanel : VBoxContainer
             // A ferramenta do barco já chega gasta, por isso a conta é sobre uma nova.
             var state = owned.Count == 0
                 ? "O grupo não tem"
-                : $"Tem {owned.Count}, resta {string.Join(" e ", owned.Select(t => $"{Math.Max(1, 100 * t.UsesLeft / rule.Uses)}%"))}";
+                : $"Tem {owned.Count}, resta {string.Join(" e ", owned.Select(t => $"{Math.Max(1, 100 * t.UsesLeft / rule.Uses)}%{Holder(colony, t)}"))}";
             if (rule.IsClothing)
             {
                 state = $"Vestidos: {owned.Count} de {colony.People.Count(p => p.IsAlive)}";
@@ -65,6 +65,11 @@ public partial class ToolPanel : VBoxContainer
             card.Disabled = problem is not null;
         }
     }
+
+    /// <summary>Com quem a ferramenta está; vazio se ela está livre, no suporte.</summary>
+    private static string Holder(Colony colony, Tool tool) =>
+        !tool.IsOnRack && colony.People.FirstOrDefault(p => p.Id == tool.HolderId) is { } holder
+            ? $" ({(holder.IsFounder ? "você" : holder.Name)})" : "";
 
     /// <summary>Cartões que só aparecem quando o grupo aprende a caçar.</summary>
     private static bool NeedsHunting(ToolKind kind) => kind is ToolKind.Knife or ToolKind.Spear or ToolKind.Coat;

@@ -70,8 +70,12 @@ public static partial class Texts
             "O casco que ficou na praia pode virar madeira, uma vez só. Clique nele e escolha Desmontar o casco. As tábuas saem mais depressa do que a madeira de uma árvore, " +
             $"com até {rules.Vow.WreckHands} pessoas por vez, e dá para parar no meio.\n\nSem essa ordem, ninguém mexe nele.");
         Add(colony.IsCraftingKnown, Making, "Ferramentas",
-            "Com a ferramenta certa o trabalho rende mais e cansa menos. Elas se gastam e quebram: o botão Ferramentas mostra quanto falta e faz outra.\n\n" +
+            "Com a ferramenta certa o trabalho rende mais e cansa menos. Elas se gastam e quebram: o botão Ferramentas mostra quanto falta, com quem cada uma está e faz outra.\n\n" +
+            "As livres ficam penduradas no suporte, junto da fogueira e depois atrás da bancada. Quem vai trabalhar passa ali, pega a sua e a devolve no fim.\n\n" +
             "Sem ferramenta livre, trabalha-se à mão, mais devagar. Vara, rede e outras peças pedem a bancada.");
+        Add(colony.HasWorkbench, Making, "Conserto de ferramentas",
+            $"Na bancada, a ferramenta com menos de {rules.Mending.BelowPercent}% de uso volta a ficar como nova, por cerca de {rules.Mending.CostPercent}% do material de uma nova. " +
+            "Os moradores consertam sozinhos quando há material. Para o fundador consertar, clique na bancada.\n\nA que quebra não tem conserto.");
         Add(colony.IsHuntingKnown, Making, "Caça e roupas",
             "Coelhos e javalis dão carne e peles, e com peles se faz roupa quente. A faca só serve para coelhos; a lança, para todos.\n\n" +
             "Os bichos precisam se reproduzir. Quem caça demais fica sem eles, e o jogo avisa quando restam poucos.");

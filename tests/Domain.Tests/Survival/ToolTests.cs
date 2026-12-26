@@ -33,9 +33,10 @@ public class ToolTests
         var tree = NodeKind.Tree;
         foreach (var colony in new[] { withAxe, bareHands })
         {
-            colony.GatherWithFounder(colony.Nodes.First(n => n.Kind == tree).Id);
-            colony.RunUntil(() => colony.Founder.StepTarget is null && colony.Founder.Position != colony.Camp);
-            colony.RunMinutes(100);
+            var node = colony.Nodes.First(n => n.Kind == tree);
+            colony.GatherWithFounder(node.Id);
+            colony.RunUntil(() => colony.Founder.StepTarget is null && colony.Founder.Position.DistanceTo(node.Position) <= 1);
+            colony.RunMinutes(75);
         }
 
         Assert.Equal((4, 2), (withAxe.Founder.Cargo?.Amount, bareHands.Founder.Cargo?.Amount));

@@ -272,7 +272,7 @@ public sealed partial class Colony
 
         foreach (var tool in _tools.Where(t => IsCraftingKnown && !Rules.Tools[t.Kind].IsClothing && IsWorn(t)))
         {
-            if (_tools.Count(t => t.Kind == tool.Kind) == 1 && !_craftJobs.Exists(j => j.Kind == tool.Kind))
+            if (_tools.Count(t => t.Kind == tool.Kind) == 1 && !_craftJobs.Exists(j => j.Kind == tool.Kind) && !_people.Exists(p => ToolBeingMendedBy(p) == tool))
             {
                 alerts.Add(new Alert(AlertKind.ToolWorn, Tool: tool.Kind, Amount: tool.UsesLeft));
             }

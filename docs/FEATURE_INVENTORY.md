@@ -98,6 +98,8 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 | Custo, transporte de material e obra por ordem | Existe | `Colony.cs:522-544`; `Colony.Simulation.cs:894,934` |
 | Limites por tipo (1 por tipo; armazém escala; tocha máx. 4) | Parcial | `Colony.cs:170-173,517-520`; banco nunca colocável pelo jogador |
 | Demolição com devolução parcial | Existe | `Colony.cs:546-598` |
+| Suporte com as ferramentas livres, pegar e devolver, conserto na bancada | Existe (0.37) | `Colony.ToolRack.cs`; `ColonyView.Rack.cs`; ferramenta quebrada não tem conserto |
+| Troncos para sentar em volta da fogueira | Existe (0.37) | `ColonyView.Rack.cs`; oito lugares; só desenho, sem custo |
 | Desgaste e conserto autônomo | Parcial | Só barraca, armazém, galinheiro e chiqueiro desgastam (`Colony.Upkeep.cs:28-29`); condição 0 não vira ruína |
 | Melhoria de moradia | Parcial | Só conforto da barraca, 3 níveis, por passatempo |
 | Estoque único com capacidade por recurso | Parcial | Base 40 + 80/armazém; sem estoque por prédio (`Colony.cs:63-64`) |
