@@ -186,7 +186,7 @@ Direção proposta pelo Ronan: os acontecimentos históricos, a memória das fam
 Cada morador guarda só o que foi importante para ele, e isso pesa na biografia, nas relações e nas decisões. O mesmo acontecimento pode deixar lembranças diferentes: na mesma enchente, um perde a casa e outro, um parente. As regras estão no [SOCIETY](SOCIETY.md).
 
 ### Crônica, confiança e promessas (Marco 2)
-O botão Crônica conta a história do assentamento por dia e mostra sete metas longas. O jogador pode acompanhar moradores: o nome aparece no mapa, e o que acontece com eles fica em destaque. O painel de cada um mostra o que a pessoa não esquece.
+O botão Crônica conta a história do assentamento em capítulos, com uma página por ano, e mostra sete metas longas. O jogador pode acompanhar moradores: o nome aparece no mapa, e o que acontece com eles fica em destaque. O painel de cada um mostra o que a pessoa não esquece.
 
 Cada morador tem uma confiança no fundador, que vem do bem-estar, das escolhas e da palavra cumprida. De tempos em tempos alguém pede uma promessa com prazo: comida guardada, consertos, roupas, roda de conversa, tochas ou uma festa. Quem desconfia deixa de seguir as prioridades, e quem está tenso e desconfiado pode roubar comida.
 

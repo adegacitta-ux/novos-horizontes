@@ -89,6 +89,14 @@ public sealed record ColonySnapshot
     /// <summary>Nulo em saves anteriores à crônica: ela é recontada pelo que ficou registrado.</summary>
     public IReadOnlyList<ChronicleEntry>? Chronicle { get; init; }
 
+    /// <summary>Nulo em saves anteriores a este registro.</summary>
+    public Beginnings? Beginnings { get; init; }
+
+    /// <summary>Nulo em saves anteriores a este registro: só se sabe o que está de pé.</summary>
+    public IReadOnlyList<BuildingRecord>? BuildingRecords { get; init; }
+
+    public IReadOnlyList<YearMark> YearMarks { get; init; } = [];
+
     public IReadOnlyList<Promise> Promises { get; init; } = [];
 
     public IReadOnlyList<int> Followed { get; init; } = [];
@@ -286,4 +294,4 @@ public sealed record NodeSnapshot(
 public sealed record BuildingSnapshot(
     int Id, BuildingKind Kind, GridPosition Position, int WorkDone, bool IsComplete, int? OwnerId = null, int Condition = 100,
     int TendedDay = 0, int Eggs = 0, int CaredDay = 0, int Comfort = 0, int ComfortWork = 0, int Wood = 0,
-    int WoodToCarry = 0, int StoneToCarry = 0);
+    int WoodToCarry = 0, int StoneToCarry = 0, IReadOnlyList<int>? Builders = null);

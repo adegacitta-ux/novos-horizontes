@@ -110,13 +110,16 @@ public sealed partial class Colony
     }
 
     /// <summary>Marca o acampamento; todos seguem para lá com o que trazem do barco.</summary>
-    public CommandResult ChooseCamp(GridPosition cell)
+    public CommandResult ChooseCamp(GridPosition cell) => ChooseCamp(cell, isByDefault: false);
+
+    private CommandResult ChooseCamp(GridPosition cell, bool isByDefault)
     {
         var result = CanCamp(cell);
         if (result == CommandResult.Ok)
         {
             Camp = cell;
             Mission = MissionStage.Camping;
+            Beginnings = Beginnings with { CampAt = Time.TotalMinutes, WasChosen = !isByDefault };
             foreach (var person in _people.Where(p => p.IsAlive))
             {
                 person.SetOrder(new Order(OrderKind.Deposit));
@@ -195,7 +198,7 @@ public sealed partial class Colony
             : Map.Positions().Where(p => CanCamp(p) == CommandResult.Ok).OrderBy(p => p.DistanceTo(Camp)).Cast<GridPosition?>().FirstOrDefault();
         if (cell is { } place)
         {
-            ChooseCamp(place);
+            ChooseCamp(place, isByDefault: true);
         }
     }
 
@@ -257,6 +260,7 @@ public sealed partial class Colony
         }
 
         IsFireBuilt = true;
+        Beginnings = Beginnings with { FireAt = Time.TotalMinutes, FireById = person.Id };
         Report(new GameEvent(EventKind.FireLit, Time.TotalMinutes, person.Id));
         return false;
     }

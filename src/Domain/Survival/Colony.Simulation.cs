@@ -48,6 +48,7 @@ public sealed partial class Colony
         UpdateLedger();
         UpdatePromises();
         UpdateMilestones();
+        UpdateRemembrance();
         RegrowGround();
         UpdateVisits();
         foreach (var person in _people)
@@ -925,6 +926,11 @@ public sealed partial class Colony
             Wear(tool, person);
         }
 
+        if (!site.Builders.Contains(person.Id))
+        {
+            site.Builders.Add(person.Id);
+        }
+
         site.WorkDone = Math.Min(site.WorkDone + WorkIn(person, SkillKind.Handcraft, PowerOf(tool)), allowed);
         if (site.WorkDone < Rules.Buildings[site.Kind].WorkMinutes)
         {
@@ -932,6 +938,7 @@ public sealed partial class Colony
         }
 
         site.IsComplete = true;
+        RecordBuilt(site);
         OpenWorkshop(site);
         OpenBankHouse(site);
         Report(new GameEvent(EventKind.BuildingCompleted, Time.TotalMinutes, site.OwnerId, Building: site.Kind));

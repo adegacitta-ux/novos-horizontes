@@ -29,7 +29,8 @@ public sealed partial class Colony
         [
             .. _buildings.Select(b => new BuildingSnapshot(
                 b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete, b.OwnerId, b.Condition, b.TendedDay, b.Eggs,
-                b.CaredDay, b.Comfort, b.ComfortWork, b.Wood, b.WoodToCarry, b.StoneToCarry)),
+                b.CaredDay, b.Comfort, b.ComfortWork, b.Wood, b.WoodToCarry, b.StoneToCarry,
+                b.IsComplete || b.Builders.Count == 0 ? null : [.. b.Builders])),
         ],
         Tools = [.. _tools.Select(t => new ToolSnapshot(t.Id, t.Kind, t.UsesLeft, t.HolderId))],
         CraftJobs = [.. _craftJobs.Select(j => new CraftJobSnapshot(j.Id, j.Kind, j.WorkDone))],
@@ -56,6 +57,9 @@ public sealed partial class Colony
         Bonds = [.. _bonds],
         Priorities = new Dictionary<Goal, PriorityLevel>(_priorities),
         Chronicle = [.. _chronicle],
+        Beginnings = Beginnings,
+        BuildingRecords = [.. _records],
+        YearMarks = [.. _yearMarks],
         Promises = [.. _promises],
         Followed = [.. _followed],
         ThiefId = _thiefId,
@@ -149,6 +153,7 @@ public sealed partial class Colony
                 Wood = b.Wood,
                 WoodToCarry = b.WoodToCarry,
                 StoneToCarry = b.StoneToCarry,
+                Builders = [.. b.Builders ?? []],
             }));
         colony._bonds.AddRange(snapshot.Bonds);
         colony._events.AddRange(snapshot.Events);
@@ -205,6 +210,7 @@ public sealed partial class Colony
             colony._chronicle.AddRange(snapshot.Chronicle);
         }
 
+        colony.LoadRemembrance(snapshot);
         colony.FireFuel = snapshot.FireFuel;
         (colony.Mission, colony.FirstNight) = (snapshot.Mission, snapshot.FirstNight);
         (colony.IsFireBuilt, colony._hasFireWood, colony.FireWork) = (snapshot.IsFireBuilt, snapshot.HasFireWood, snapshot.FireWork);

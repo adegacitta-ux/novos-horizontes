@@ -52,13 +52,13 @@ Quem chega depois pode receber ferida e gesto de uma lista, ligados ao que viveu
 - **Orientação:** a dica curta vem depois que o problema aparece.
 - **Consulta:** o guia Conhecimento, de `docs/TUTORIAL_AND_KNOWLEDGE.md`, cresce com o que já foi visto.
 
-A Crônica guarda a história, a consequência de cada decisão e o que o grupo aprendeu, em capítulos.
+A Crônica guarda a história, a consequência de cada decisão e o que o grupo aprendeu, em capítulos. Existe desde a 0.30: o segundo começa na primeira manhã, o terceiro com o armazém ou o inverno, o quarto com o assentamento, e o quinto com o primeiro casal, filho, ofício ou herdeiro.
 
 ## 6. Da sobrevivência à cidade
 
 O jogo tem duas fases, sobrevivência e depois construção de cidade, com passagem gradual na mesma vila e com as mesmas pessoas. Mudanças de etapa aparecem no próprio mundo e em uma página da Crônica, sem tela de passagem.
 
-Para a cidade nascer sobre a primeira hora, a partida precisa passar a guardar o que hoje se perde: na Crônica, a escolha do lugar, a primeira barraca e a primeira fogueira; das construções, quem as ergueu e quem morou nelas, mesmo depois de demolidas. Sobrenome de família ainda não existe. O lugar e o dono de cada construção de pé e as trilhas já ficam gravados; as trilhas não calçadas somem sem uso.
+Para a cidade nascer sobre a primeira hora, a partida precisa passar a guardar o que hoje se perde: na Crônica, a escolha do lugar, a primeira barraca e a primeira fogueira; das construções, quem as ergueu e quem morou nelas, mesmo depois de demolidas. Desde a 0.30 isso fica gravado, com o retrato de cada virada de ano. Sobrenome de família ainda não existe. O lugar e o dono de cada construção de pé e as trilhas já ficam gravados; as trilhas não calçadas somem sem uso.
 
 A disputa entre memória e eficiência fica para a segunda geração. O descendente que encontra e lê a Crônica é a cena final desse arco.
 

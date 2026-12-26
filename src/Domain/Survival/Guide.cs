@@ -235,6 +235,20 @@ public static class Guide
             return new Objective(ObjectiveKind.SetPriorities);
         }
 
+        if (NextMilestone(colony) is { } next)
+        {
+            return next;
+        }
+
+        var (food, wood) = (colony.Stock[ResourceKind.Food], colony.Stock[ResourceKind.Wood]);
+        return food < colony.StorageCapacity * 9 / 10 ? new Objective(ObjectiveKind.StoreFoodForWinter, food, colony.StorageCapacity)
+            : wood < colony.StorageCapacity * 9 / 10 ? new Objective(ObjectiveKind.StoreWoodForWinter, wood, colony.StorageCapacity)
+            : null;
+    }
+
+    /// <summary>A próxima conquista da crônica que já está ao alcance; nulo quando nenhuma está.</summary>
+    internal static Objective? NextMilestone(Colony colony)
+    {
         var living = colony.People.Count(p => p.IsAlive);
         if (colony.IsTrustKnown && !colony.HasReached(MilestoneKind.Trusted))
         {
@@ -266,10 +280,7 @@ public static class Guide
             return Reach(MilestoneKind.WordKept);
         }
 
-        var (food, wood) = (colony.Stock[ResourceKind.Food], colony.Stock[ResourceKind.Wood]);
-        return food < colony.StorageCapacity * 9 / 10 ? new Objective(ObjectiveKind.StoreFoodForWinter, food, colony.StorageCapacity)
-            : wood < colony.StorageCapacity * 9 / 10 ? new Objective(ObjectiveKind.StoreWoodForWinter, wood, colony.StorageCapacity)
-            : null;
+        return null;
     }
 
     /// <summary>Os objetivos da primeira missão e o andamento de cada um; vazio em partidas sem ela.</summary>
@@ -339,11 +350,6 @@ public static class Guide
         if (day == 7)
         {
             Add(7, WeekGoal.WinterFood, colony.Stock[ResourceKind.Food], colony.WinterFoodTarget);
-        }
-
-        if (colony.NextTeller is { } teller)
-        {
-            tasks.Add(new WeekTask(WeekGoal.Story, 0, 1, teller.Id));
         }
 
         foreach (var person in colony.People.Where(p => p.IsAlive))

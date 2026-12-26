@@ -82,7 +82,9 @@ public sealed class SaveFileTests : IDisposable
         colony.Place(BuildingKind.Tent, new(18, 21));
         colony.UseBuildingWithFounder(1);
         colony.RunUntil(() => colony.Buildings[0].IsComplete);
-        var version1 = SaveFile.Serialize(colony.ToSnapshot())
+
+        // Naquela época não se anotava quem ergueu o quê.
+        var version1 = SaveFile.Serialize(colony.ToSnapshot() with { BuildingRecords = null })
             .Replace($"\"version\":{SaveFile.CurrentVersion}", "\"version\":1")
             .Replace(",\"ownerId\":1", "")
             .Replace("\"Tent\"", "\"Shelter\"");
