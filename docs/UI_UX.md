@@ -246,6 +246,17 @@ Alertas devem ser priorizados por urgência e permitir abrir diretamente o paine
 4. O que deve acontecer se nada mudar?
 5. O que o jogador pode fazer?
 
+**Como é (0.34), o som como informação.** Os avisos têm quatro famílias, que se reconhecem pelo ouvido e pela tela:
+
+| Família | Som | Na tela |
+|---|---|---|
+| Novidade | Dois sinos que sobem | Aviso simples |
+| Conquista | Quatro sinos | Aviso simples |
+| Problema a resolver | Duas batidas de madeira que descem | "!" e borda amarela |
+| Perigo agora | Tambor grave | "!!" e borda vermelha |
+
+Uivo, ataque de lobo e bichos assustados soam do lado em que acontecem e ganham uma placa com uma seta para o lugar. **Nada importante existe só no som**, e nenhum aviso depende só da cor. De vários fatos no mesmo instante, aparece o mais grave.
+
 A ajuda contextual deve explicar controles e sistemas no momento em que aparecem. O quadro de próximo passo pode orientar o jogador no começo, sem substituir a liberdade de explorar menus.
 
 ## 11. Diretrizes visuais e responsividade

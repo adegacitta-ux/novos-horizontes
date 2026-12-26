@@ -6,6 +6,20 @@ using NovosHorizontes.Domain.Survival;
 
 namespace NovosHorizontes.Presentation.Survival;
 
+/// <summary>Como uma fala soa.</summary>
+public enum Tone
+{
+    Murmur,
+    Laugh,
+    Argue,
+}
+
+/// <summary>Uma fala e o tom dela; sem dizer nada, é um murmúrio.</summary>
+public readonly record struct Line(string Text, Tone Tone = Tone.Murmur)
+{
+    public static implicit operator Line(string text) => new(text);
+}
+
 /// <summary>O que cada morador diria agora. Só fala do que está mesmo acontecendo com ele.</summary>
 public static class SpeechLines
 {
@@ -13,7 +27,7 @@ public static class SpeechLines
     private const int Low = GameRules.Full * 4 / 10;
 
     /// <summary>As falas possíveis e se o assunto é urgente, para passar na frente dos outros.</summary>
-    public static (bool IsUrgent, IReadOnlyList<string> Lines) For(Colony colony, Person person)
+    public static (bool IsUrgent, IReadOnlyList<Line> Lines) For(Colony colony, Person person)
     {
         if (IsLow(colony, person, NeedKind.Water))
         {
@@ -43,7 +57,7 @@ public static class SpeechLines
     private static bool IsLow(Colony colony, Person person, NeedKind need) =>
         colony.IsNeedActive(need) && person.GetNeed(need).Value < Low;
 
-    private static IEnumerable<string> Everyday(Colony colony, Person person)
+    private static IEnumerable<Line> Everyday(Colony colony, Person person)
     {
         if (person.IsVisitor)
         {
@@ -52,7 +66,7 @@ public static class SpeechLines
 
         if (colony.StageOf(person) == LifeStage.Child)
         {
-            return ["Olha o que eu achei!", "Você não me pega!", "Conta aquela história de novo?", "Quando eu crescer, vou ter um barco."];
+            return ["Olha o que eu achei!", new("Ha ha! Você não me pega!", Tone.Laugh), "Conta aquela história de novo?", "Quando eu crescer, vou ter um barco."];
         }
 
         if (colony.IsFarewell(person))
@@ -68,6 +82,12 @@ public static class SpeechLines
         if (colony.Proposal is { State: ProposalState.Asked } proposal && proposal.PersonId == person.Id)
         {
             return ["Tive uma ideia.", "Preciso falar com você.", "Dava para fazer uma coisa boa ali."];
+        }
+
+        // Rivais que se cruzam discutem, quando o trabalho os põe lado a lado.
+        if (!colony.IsAtLeisure(person) && RivalBeside(colony, person) is { } rival)
+        {
+            return [new($"Sai da minha frente, {rival.Name}!", Tone.Argue), new($"Isso não é da sua conta, {rival.Name}!", Tone.Argue), new("De novo isso?", Tone.Argue)];
         }
 
         // O gesto fala por si.
@@ -170,8 +190,13 @@ public static class SpeechLines
         };
     }
 
+    private static Person? RivalBeside(Colony colony, Person person) => colony.BondsOf(person)
+        .Where(b => b.Kind == BondKind.Rivals)
+        .Select(b => colony.FindPerson(b.Other(person.Id)))
+        .FirstOrDefault(p => p is { IsAlive: true } && p.Position.DistanceTo(person.Position) <= 2);
+
     /// <summary>Na roda, a conversa depende de quem está junto.</summary>
-    private static IEnumerable<string> Company(Colony colony, Person person)
+    private static IEnumerable<Line> Company(Colony colony, Person person)
     {
         foreach (var bond in colony.BondsOf(person))
         {
@@ -185,12 +210,14 @@ public static class SpeechLines
                 case BondKind.Friends:
                     yield return $"Lembra da travessia, {other.Name}?";
                     yield return $"Senta aqui, {other.Name}.";
+                    yield return new($"Ha ha! Só você mesmo, {other.Name}.", Tone.Laugh);
+                    yield return new("Ha ha ha! Conta de novo.", Tone.Laugh);
                     break;
                 case BondKind.Couple:
                     yield return $"Que bom ter você aqui, {other.Name}.";
                     break;
                 case BondKind.Rivals:
-                    yield return $"Lá vem {other.Name} de novo.";
+                    yield return new($"Lá vem {other.Name} de novo.", Tone.Argue);
                     break;
             }
         }
@@ -198,6 +225,7 @@ public static class SpeechLines
         if (colony.IsFeasting)
         {
             yield return "Passa mais um pedaço.";
+            yield return new("Ha ha! Faz tempo que eu não ria assim.", Tone.Laugh);
             yield return "Devia ser assim toda semana.";
         }
 

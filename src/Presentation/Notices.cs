@@ -1,0 +1,83 @@
+using Godot;
+using NovosHorizontes.Domain.Survival;
+
+namespace NovosHorizontes.Presentation;
+
+/// <summary>De que tipo é um aviso, do mais leve ao mais grave. O som e a tela usam a mesma divisão.</summary>
+public enum NoticeFamily
+{
+    /// <summary>Aparece escrito, sem som.</summary>
+    None,
+
+    /// <summary>Algo a saber: dois sinos que sobem.</summary>
+    News,
+
+    /// <summary>Algo que deu certo: quatro sinos.</summary>
+    Achievement,
+
+    /// <summary>Algo a resolver: duas batidas de madeira que descem.</summary>
+    Problem,
+
+    /// <summary>Alguém ou a vila corre perigo agora: tambor grave.</summary>
+    Danger,
+}
+
+/// <summary>
+/// Junta cada acontecimento à sua família. Nada importante existe só no som: o aviso escrito leva a cor e o sinal da mesma
+/// família. Ver docs/UI_UX.md, seção 10.
+/// </summary>
+public static class Notices
+{
+    public static NoticeFamily Of(GameEvent happened) => happened.Kind switch
+    {
+        EventKind.PersonDied or EventKind.WolvesAnnounced or EventKind.WolvesCame or EventKind.WolfBite or EventKind.HunterHurt
+            or EventKind.WolfStole or EventKind.WolfTookAnimal or EventKind.FireWentOut => NoticeFamily.Danger,
+
+        EventKind.ToolBroke or EventKind.WinterNear or EventKind.SpeciesScarce or EventKind.SpeciesDoomed or EventKind.ShoalThinned
+            or EventKind.PersonBrokeDown or EventKind.LeavingConsidered or EventKind.LeavingDecided or EventKind.ResidentLeft
+            or EventKind.BuildingWorn or EventKind.AnimalEscaped or EventKind.FoodStolen or EventKind.PromiseBroken or EventKind.TorchesOut
+            or EventKind.TradeLeft or EventKind.WorkerLeft or EventKind.BusinessClosed or EventKind.NewsLeaked or EventKind.LoanRefused or EventKind.LoanLate or EventKind.LoanLost
+            or EventKind.VaultRanShort or EventKind.BankClosing or EventKind.BankClosed => NoticeFamily.Problem,
+        EventKind.BondFormed when happened.Bond == BondKind.Rivals => NoticeFamily.Problem,
+
+        EventKind.CampChosen or EventKind.FireLit or EventKind.BuildingCompleted or EventKind.ToolCrafted or EventKind.VisitorJoined
+            or EventKind.LeavingGivenUp or EventKind.PromiseKept or EventKind.FeastHeld or EventKind.MilestoneReached
+            or EventKind.AnimalPenned or EventKind.AnimalBorn or EventKind.SkillLearned or EventKind.FirstPaving
+            or EventKind.ChildBorn or EventKind.HeirNamed or EventKind.LeaderChanged
+            or EventKind.TradeStarted or EventKind.TradeLearned or EventKind.TradeImproved or EventKind.SavingsReady
+            or EventKind.MarketOpened or EventKind.FirstSale or EventKind.BusinessOpened or EventKind.BusinessInherited
+            or EventKind.BankOpened or EventKind.BankInherited or EventKind.LoanGranted or EventKind.LoanRepaid
+            or EventKind.BondFormed => NoticeFamily.Achievement,
+
+        EventKind.SightFound or EventKind.FirstNightOver or EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
+            or EventKind.HuntingLearned or EventKind.WolfTracksFound or EventKind.MoodLearned or EventKind.BoatSighted or EventKind.TrailFormed
+            or EventKind.UpkeepLearned or EventKind.HensSighted or EventKind.FamilyLearned or EventKind.ChildGrew or EventKind.FarewellNear
+            or EventKind.TrustLearned or EventKind.BusinessesLearned or EventKind.FounderHelps or EventKind.NewspaperLearned
+            or EventKind.EditionPublished or EventKind.LedgerLearned => NoticeFamily.News,
+
+        _ => NoticeFamily.None,
+    };
+
+    public static string SoundOf(NoticeFamily family) => family switch
+    {
+        NoticeFamily.Danger => "danger",
+        NoticeFamily.Problem => "problem",
+        NoticeFamily.Achievement => "success",
+        _ => "notice",
+    };
+
+    /// <summary>O sinal escrito antes do aviso, que não depende da cor.</summary>
+    public static string SignOf(NoticeFamily family) => family switch
+    {
+        NoticeFamily.Danger => "!! ",
+        NoticeFamily.Problem => "! ",
+        _ => "",
+    };
+
+    public static Color ColorOf(NoticeFamily family) => family switch
+    {
+        NoticeFamily.Danger => Signals.Critical,
+        NoticeFamily.Problem => Signals.Low,
+        _ => Colors.Transparent,
+    };
+}

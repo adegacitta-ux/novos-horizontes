@@ -13,7 +13,7 @@ namespace NovosHorizontes.Presentation.Audio;
 /// </summary>
 public partial class Soundscape : Node
 {
-    private const int ActionVoices = 8;
+    private const int ActionVoices = 12;
 
     /// <summary>Intervalo mínimo entre dois sons iguais, para muita gente trabalhando não virar ruído.</summary>
     private const double RepeatSeconds = 0.12;
@@ -23,6 +23,19 @@ public partial class Soundscape : Node
 
     /// <summary>Silêncio, em segundos reais, antes de uma manhã ou uma noite comum trazer música de novo.</summary>
     private const double QuietSeconds = 150;
+
+    /// <summary>De quanto em quanto tempo real se confere a mata em volta e quem corre perigo.</summary>
+    private const double WatchSeconds = 0.5;
+
+    /// <summary>Quem oscila na beira do perigo não faz o tambor repetir sem parar.</summary>
+    private const double DangerRestSeconds = 20;
+
+    /// <summary>Até onde se ouve a mata, em células, e quantas árvores nesse espaço são uma mata cheia.</summary>
+    private const int WoodReach = 9;
+    private const float FullWood = 45f;
+
+    /// <summary>Abaixo desta parte, a árvore já não abriga pássaros.</summary>
+    private const int LeafyWood = 2;
 
     private static readonly string[] Ambience = ["sea", "rain", "wind", "crickets", "birds"];
 
@@ -36,6 +49,13 @@ public partial class Soundscape : Node
     private readonly AudioStreamPlayer _click = new() { Name = "Click", Bus = AudioSettings.EffectsBus };
     private readonly AudioStreamPlayer _select = new() { Name = "Select", Bus = AudioSettings.EffectsBus, VolumeDb = -12, PitchScale = 0.7f };
     private readonly AudioStreamPlayer _music = new() { Name = "Music", Bus = AudioSettings.MusicBus };
+    private readonly AudioStreamPlayer2D _call = new() { Name = "Call", Bus = AudioSettings.EffectsBus, MaxDistance = 100000, Attenuation = 0.01f };
+    private readonly HashSet<Alert> _dangers = [];
+    private Vector2 _listener;
+    private double _nextWatch;
+    private double _nextDanger;
+    private float _birds;
+    private NoticeFamily _noticeFamily;
     private List<Vector2> _sea = [];
     private Colony? _colony;
     private GameEvent? _lastEvent;
@@ -69,6 +89,7 @@ public partial class Soundscape : Node
         _fire.Stream = Loop("fire");
         AddChild(_fire);
         AddChild(_notice);
+        AddChild(_call);
         _click.Stream = Stream("click");
         AddChild(_click);
         _select.Stream = _click.Stream;
@@ -87,12 +108,33 @@ public partial class Soundscape : Node
         _sea = [.. colony.Map.Positions()
             .Where(p => colony.Map.GetTerrain(p) == TerrainType.Water && colony.NodeAt(p)?.Kind != NodeKind.FreshWater)
             .Select(toWorld)];
-        _fire.Position = toWorld(colony.Camp);
         _fire.Stop();
+        _call.Stop();
+        _voices.ForEach(v => v.Stop());
+        _notice.Stop();
+        (_nextWatch, _nextDanger) = (0, 0);
+        LastNotice = "";
+        _dangers.Clear();
+        _dangers.UnionWith(PeopleInDanger());
         StopMusic();
     }
 
     private Func<GridPosition, Vector2> _toWorld = _ => Vector2.Zero;
+
+    /// <summary>Onde um lugar do mapa fica para quem ouve: com a câmera do 3D girada, a esquerda da tela é outra.</summary>
+    public Func<Vector2, Vector2> Hear { get; set; } = place => place;
+
+    /// <summary>Um som de perigo tem lugar, e a tela mostra o mesmo: o que foi e onde.</summary>
+    public event Action<string, Vector2>? Pointed;
+
+    /// <summary>O último aviso que soou, para os testes.</summary>
+    public string LastNotice { get; private set; } = "";
+
+    /// <summary>Para que lado soou o último chamado: menor que zero à esquerda, maior à direita.</summary>
+    public float CallSide => _call.Position.X - _listener.X;
+
+    /// <summary>Quanto a mata em volta canta, de 0 a 1.</summary>
+    public float Birdsong => _birds;
 
     public void PlayArrival() => PlayMusic("day");
 
@@ -113,7 +155,7 @@ public partial class Soundscape : Node
 
         _lastPlayed[name] = _clock;
         voice.Stream = Stream($"{name}_{GD.Randi() % 3}");
-        voice.Position = position;
+        voice.Position = Hear(position);
         voice.PitchScale = pitch * (float)GD.RandRange(0.92, 1.08);
         voice.VolumeDb = -9;
         voice.Play();
@@ -131,6 +173,18 @@ public partial class Soundscape : Node
         }
 
         _clock += delta;
+        _listener = listener;
+        _fire.Position = Hear(_toWorld(_colony.Camp));
+        if (_clock >= _nextWatch)
+        {
+            _nextWatch = _clock + WatchSeconds;
+            _birds = BirdsAround(listener);
+            if (!isArriving)
+            {
+                WatchPeople();
+            }
+        }
+
         var shore = _sea.Count == 0 ? 1000f : _sea.Min(p => p.DistanceTo(listener));
 
         // No frio os grilos se calam, mesmo sem neve.
@@ -139,7 +193,7 @@ public partial class Soundscape : Node
         Fade("rain", isSnowing ? 0f : 0.7f * rain, delta);
         Fade("wind", (0.45f * snow) + (rain * (isSnowing ? 0.35f : 0.15f)), delta);
         Fade("crickets", night * warmth * (1f - rain) * 0.6f, delta);
-        Fade("birds", (1f - night) * (1f - snow) * (1f - rain) * 0.7f, delta);
+        Fade("birds", (1f - night) * (1f - snow) * (1f - rain) * 0.75f * _birds, delta);
 
         var isFireLit = _colony.IsFireLit && !isArriving;
         if (isFireLit != _fire.Playing)
@@ -189,7 +243,7 @@ public partial class Soundscape : Node
             StopMusic();
             if (_colony.PendingDilemma is not null)
             {
-                Notify("dilemma");
+                Notify("dilemma", NoticeFamily.Danger);
             }
         }
         else if (!isAsking && _wasAsking && !_colony.IsOver)
@@ -201,7 +255,7 @@ public partial class Soundscape : Node
         _wasAsking = isAsking;
         if (_wasFireLit && !_colony.IsFireLit)
         {
-            Notify("fire_out");
+            Notify("fire_out", NoticeFamily.Danger);
         }
 
         _wasFireLit = _colony.IsFireLit;
@@ -209,49 +263,88 @@ public partial class Soundscape : Node
 
     private void React(GameEvent happened)
     {
+        var place = happened.PersonId is { } id && _colony!.FindPerson(id) is { } person ? _toWorld(person.Position) : (Vector2?)null;
         switch (happened.Kind)
         {
             case EventKind.PersonDied:
                 StopMusic();
-                Notify("death");
+                Notify("death", NoticeFamily.Danger);
+                return;
+            case EventKind.WolvesAnnounced or EventKind.WolvesCame when _colony!.WolfTrail.Count > 0:
+                var isComing = happened.Kind == EventKind.WolvesCame;
+                var den = _toWorld(_colony.WolfTrail[0]);
+                Call("howl", den, isComing ? -4 : -13);
+                LastNotice = "howl";
+                Pointed?.Invoke(isComing ? "Uivo: os lobos vêm deste lado" : "Uivo ao longe", den);
+                return;
+            case EventKind.WolfBite or EventKind.HunterHurt when place is { } hurt:
+                Growl(hurt, happened.Kind == EventKind.WolfBite ? "Ataque de lobo" : "Caçador ferido");
                 break;
-            case EventKind.WolvesCame:
-                Notify("howl");
+            case EventKind.WolfStole:
+                Growl(_toWorld(_colony!.StoragePosition), "Lobos na comida");
                 break;
-            case EventKind.WolfBite or EventKind.HunterHurt or EventKind.WolfStole or EventKind.WolfTookAnimal:
-                Notify("growl");
-                break;
-            case EventKind.ToolBroke:
-                Notify("break");
-                break;
-            case EventKind.CampChosen:
-                _fire.Position = _toWorld(_colony!.Camp);
-                Notify("success");
-                break;
-            case EventKind.FireLit or EventKind.BuildingCompleted or EventKind.ToolCrafted or EventKind.VisitorJoined or EventKind.LeavingGivenUp
-                or EventKind.PromiseKept or EventKind.FeastHeld or EventKind.MilestoneReached
-                or EventKind.AnimalPenned or EventKind.AnimalBorn or EventKind.SkillLearned or EventKind.FirstPaving
-                or EventKind.ChildBorn or EventKind.HeirNamed or EventKind.LeaderChanged
-                or EventKind.TradeStarted or EventKind.TradeLearned or EventKind.TradeImproved or EventKind.SavingsReady
-                or EventKind.MarketOpened or EventKind.FirstSale or EventKind.BusinessOpened or EventKind.BusinessInherited
-                or EventKind.BankOpened or EventKind.BankInherited or EventKind.LoanGranted or EventKind.LoanRepaid
-                or EventKind.BondFormed when happened.Bond != BondKind.Rivals:
-                Notify("success");
+            case EventKind.WolfTookAnimal:
+                var thief = _colony!.Animals.FirstOrDefault(a => a.Kind == AnimalKind.Wolf)?.Position ?? _colony.StoragePosition;
+                Growl(_toWorld(thief), "Lobos no cercado");
                 break;
             case EventKind.SeasonStarted:
                 PlayMusic(SeasonMusic);
-                break;
-            case EventKind.SightFound or EventKind.FirstNightOver or EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
-                or EventKind.HuntingLearned or EventKind.WolfTracksFound or EventKind.WolvesAnnounced or EventKind.WinterNear or EventKind.MoodLearned
-                or EventKind.BoatSighted or EventKind.TrailFormed or EventKind.LeavingConsidered or EventKind.LeavingDecided or EventKind.ResidentLeft
-                or EventKind.UpkeepLearned or EventKind.BuildingWorn or EventKind.HensSighted or EventKind.AnimalEscaped
-                or EventKind.FamilyLearned or EventKind.ChildGrew or EventKind.FarewellNear or EventKind.TrustLearned or EventKind.FoodStolen or EventKind.PromiseBroken or EventKind.TorchesOut
-                or EventKind.BusinessesLearned or EventKind.FounderHelps or EventKind.BusinessClosed or EventKind.NewspaperLearned or EventKind.EditionPublished or EventKind.NewsLeaked
-                or EventKind.LoanRefused or EventKind.LoanLate or EventKind.LoanLost or EventKind.VaultRanShort or EventKind.BankClosing or EventKind.BankClosed
-                or EventKind.TradeLeft or EventKind.LedgerLearned or EventKind.SpeciesScarce or EventKind.ShoalThinned or EventKind.SpeciesDoomed:
-                Notify("notice");
-                break;
+                return;
+            case EventKind.ToolBroke:
+                Notify("break", NoticeFamily.Problem);
+                return;
+            case EventKind.FireWentOut:
+                // O chiado da fogueira que se apaga já avisa.
+                return;
         }
+
+        var family = Notices.Of(happened);
+        if (family != NoticeFamily.None)
+        {
+            Notify(Notices.SoundOf(family), family);
+        }
+    }
+
+    private void Growl(Vector2 place, string label)
+    {
+        Call("growl", place, -3);
+        Pointed?.Invoke(label, place);
+    }
+
+    /// <summary>De 0,1, terreno limpo, a 1, mata cheia: o silêncio dos pássaros conta que a mata acabou.</summary>
+    private float BirdsAround(Vector2 listener)
+    {
+        var cell = _toWorld(new GridPosition(1, 0)).DistanceTo(_toWorld(new GridPosition(0, 0)));
+        var trees = _colony!.Nodes.Count(n => n.Kind == NodeKind.Tree && n.Amount >= LeafyWood
+            && ((_toWorld(n.Position) - listener) * new Vector2(1f, 2f)).Length() < WoodReach * cell * 1.27f);
+        return Mathf.Clamp(trees / FullWood, 0.1f, 1f);
+    }
+
+    private IEnumerable<Alert> PeopleInDanger() =>
+        _colony!.GetAlerts().Where(a => a.Kind == AlertKind.PersonInDanger).Select(a => new Alert(a.Kind, a.PersonId, a.Need));
+
+    /// <summary>Quem entra em perigo de vida soa uma vez; a coluna da direita diz quem é e o que fazer.</summary>
+    private void WatchPeople()
+    {
+        var now = PeopleInDanger().ToHashSet();
+        if (now.Any(a => !_dangers.Contains(a)) && _clock >= _nextDanger)
+        {
+            _nextDanger = _clock + DangerRestSeconds;
+            Notify("danger", NoticeFamily.Danger);
+        }
+
+        _dangers.Clear();
+        _dangers.UnionWith(now);
+    }
+
+    /// <summary>O uivo chega de longe, mas sempre se ouve, e do lado de onde veio.</summary>
+    private void Call(string name, Vector2 from, float volume)
+    {
+        var way = (Hear(from) - _listener).Normalized();
+        _call.Position = _listener + (way * GetViewport().GetVisibleRect().Size.X * 0.42f / GetViewport().CanvasTransform.Scale.X);
+        _call.Stream = Stream(name);
+        _call.VolumeDb = volume;
+        _call.Play();
     }
 
     private void FollowTime()
@@ -265,14 +358,16 @@ public partial class Soundscape : Node
         _wasNight = isNight;
     }
 
-    private void Notify(string name)
+    /// <summary>Um aviso só interrompe outro da mesma gravidade ou mais leve.</summary>
+    private void Notify(string name, NoticeFamily family)
     {
-        // Um aviso grave não é cortado por outro mais leve.
-        if (_notice.Playing && name is "notice" or "success")
+        if (_notice.Playing && (family < _noticeFamily || family <= NoticeFamily.Achievement))
         {
             return;
         }
 
+        _noticeFamily = family;
+        LastNotice = name;
         _notice.Stream = Stream(name);
         _notice.VolumeDb = -5;
         _notice.Play();

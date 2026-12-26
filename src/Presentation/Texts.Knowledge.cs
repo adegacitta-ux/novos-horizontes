@@ -50,6 +50,12 @@ public static partial class Texts
         Add(colony.AreWolvesKnown, Survival, "Lobos",
             "Vêm de longe, à noite, e evitam a luz. Quem está em uma barraca ou junto da fogueira acesa fica a salvo; quem passa a noite ao relento, longe da luz, não. Sem fogo, eles também levam comida.\n\n" +
             "Uma lança espanta os lobos." + (colony.IsAvailable(BuildingKind.Torch) ? " Uma tocha protege o que fica longe da fogueira e gasta uma madeira por noite." : ""));
+        Add(true, Survival, "O que se ouve",
+            "Dois sinos que sobem trazem uma novidade, e quatro, uma conquista. Duas batidas que descem são um problema a resolver, escrito com \"!\". " +
+            "O tambor é perigo agora, escrito com \"!!\".\n\n" +
+            "O som vem do lado em que a coisa está. Uivo e ataque ganham uma placa com uma seta para o lugar" +
+            (colony.IsLivestockKnown ? ", e galinhas e porcos se agitam quando sentem um lobo" : "") + ".\n\n" +
+            "Mata cheia tem mais pássaros do que mata gasta. Nada importante existe só no som: tudo também aparece na tela.");
         Add(colony.IsAvailable(BuildingKind.Tent), Making, "Construir",
             "Escolha a obra embaixo e clique em um lugar livre. O material vai nas mãos, da pilha até a obra, e quem constrói faz o resto. " +
             "Para desistir antes de marcar o lugar, use o botão Largar, Esc ou o botão direito.\n\n" +

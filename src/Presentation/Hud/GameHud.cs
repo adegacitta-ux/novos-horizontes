@@ -32,7 +32,7 @@ public partial class GameHud : Control
         CustomMinimumSize = new Vector2(230, 0),
     };
     private readonly RichTextLabel _events = new() { BbcodeEnabled = true, FitContent = true, ScrollActive = false };
-    private readonly Label _toast = new() { HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly Label _toast = new() { Name = "Toast", HorizontalAlignment = HorizontalAlignment.Center };
     private readonly Label _cell = new() { Name = "CellInfo", HorizontalAlignment = HorizontalAlignment.Center };
     private readonly VBoxContainer _people = new();
     private readonly ScrollContainer _peopleScroll = new()
@@ -574,9 +574,14 @@ public partial class GameHud : Control
 
     public void ShowCell(string text) => _cell.Text = text;
 
-    public void ShowToast(string text)
+    public void ShowToast(string text, NoticeFamily family = NoticeFamily.None)
     {
-        _toast.Text = text;
+        _toast.Text = Notices.SignOf(family) + text;
+
+        // A borda e o sinal dizem o mesmo que o som: algo a resolver ou perigo agora.
+        var style = (StyleBoxFlat)_toastPanel.GetThemeStylebox("panel");
+        style.BorderColor = Notices.ColorOf(family);
+        style.SetBorderWidthAll(family >= NoticeFamily.Problem ? 2 : 0);
         _toastLeft = ToastSeconds;
     }
 
@@ -903,12 +908,15 @@ public partial class GameHud : Control
         var latest = colony.Events.LastOrDefault();
         if (latest is not null && !ReferenceEquals(latest, _lastEvent))
         {
+            // De vários fatos no mesmo instante, aparece o mais grave; entre iguais, o mais novo.
+            var fresh = colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, _lastEvent)).Where(e => e.Kind != EventKind.NodeDepleted).ToList();
             _lastEvent = latest;
 
-            // O que ganhou um aviso com botão não precisa de outro dizendo o mesmo.
-            if (latest.Kind != EventKind.NodeDepleted && !wasAnnounced)
+            // O que ganhou um aviso com botão não precisa de outro dizendo o mesmo, a não ser que haja perigo.
+            var shown = fresh.MaxBy(Notices.Of);
+            if (shown is not null && (!wasAnnounced || Notices.Of(shown) == NoticeFamily.Danger))
             {
-                ShowToast(Texts.Describe(latest, colony));
+                ShowToast(Texts.Describe(shown, colony), Notices.Of(shown));
             }
         }
     }

@@ -46,6 +46,8 @@ Um dilema fica em `Colony.PendingDilemma` até o jogador responder com `Decide`.
 
 `Soundscape` cuida do som: compara o estado da partida com o do quadro anterior e lê os acontecimentos novos, sem que o domínio saiba dele. Os golpes de trabalho vêm de `ColonyView.Sounded`, no quadro em que o desenho acerta. São dois canais, música e efeitos, com volumes em `AudioSettings`.
 
+`Notices.Of` diz a família de cada acontecimento (novidade, conquista, problema ou perigo), e dela saem o som, o sinal escrito e a cor do aviso. Um `EventKind` novo que mereça aviso entra ali, ou aparece escrito sem som. `Soundscape.Hear` troca um lugar do mapa pelo lugar de quem ouve, com a câmera do 3D girada, e `SoundCues` escreve na tela, com uma seta, o que os sons de perigo dizem. `ColonyView.Sounds.cs` dá voz aos bichos de criação e aos passos na neve, e o tom de cada fala (`Line.Tone`) escolhe entre murmúrio, riso e discussão. `tests/Scenes/sound_test.gd` confere tudo isso.
+
 Balanceamento em `data/rules/survival.json`, incluindo o dia em que cada desafio começa. Situação inicial em `data/scenarios/*.json`.
 
 ### Regras do domínio
