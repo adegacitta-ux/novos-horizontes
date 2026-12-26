@@ -72,6 +72,7 @@ public partial class Main : Node
 
     /// <summary>Se há partida em andamento; no menu inicial, a ilha é só o fundo.</summary>
     private bool _isPlaying;
+    private readonly SoundCues _cues = new() { Name = "SoundCues" };
     private readonly CameraPan _pan = new() { Name = "CameraPan" };
 
     /// <summary>Quanto o mouse precisa andar com o botão apertado para ser arraste, e não clique.</summary>
@@ -119,6 +120,12 @@ public partial class Main : Node
         _sound = GetNode<Soundscape>("Sound");
         _view.Sounded += (name, at) => _sound.PlayAt(name, at);
         _speech.Murmured += _sound.PlayAt;
+        _cues.Locate = _view.OnScreen;
+        _cues.Toward = place => (_sound.Hear(place) - _camera.Position).Normalized();
+        _sound.Hear = HeardAt;
+        _sound.Pointed += _cues.Point;
+        _view.Alarmed += _cues.Point;
+        _speech.AddSibling(_cues);
         _hud.Clicked += _sound.PlayClick;
         _hud.SoundChanged += ChangeSound;
         _hud.ShowSound(_audio.Music, _audio.Effects, _audio.IsMuted);
@@ -208,6 +215,7 @@ public partial class Main : Node
 
         _view.Refresh((float)_pendingMinutes, _speed == 0 ? 0 : delta);
         _speech.Refresh(_speed == 0 ? 0 : delta);
+        _cues.Refresh(_speed == 0 ? 0 : delta);
         _world.ShowTrails(_colony);
         PanCamera(delta);
         Follow(_view.PositionOf(_colony.Founder), delta);
@@ -399,6 +407,7 @@ public partial class Main : Node
     {
         _hud.SetScale(_display.Scale);
         _speech.TextScale = _display.Scale;
+        _cues.TextScale = _display.Scale;
     }
 
     /// <summary>Tela de abertura. Uma partida nova fica parada por trás, sem ser desenhada.</summary>
@@ -511,6 +520,21 @@ public partial class Main : Node
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Onde um lugar fica para quem ouve. Os lados do som seguem o plano do 2D; com a câmera do 3D girada, o mapa gira em
+    /// volta de quem ouve, para o som vir do lado em que a coisa aparece.
+    /// </summary>
+    private Vector2 HeardAt(Vector2 place)
+    {
+        if (!Is3D)
+        {
+            return place;
+        }
+
+        var ground = (place - _camera.Position) * new Vector2(1f, 2f);
+        return _camera.Position + (ground.Rotated(Mathf.DegToRad(_stage!.Camera.Turn - 45f)) * new Vector2(1f, 0.5f));
     }
 
     /// <summary>Acompanha um lugar. A câmera do 2D vai junto com a do 3D, porque é dela que se ouve.</summary>
@@ -645,6 +669,7 @@ public partial class Main : Node
         _world.ShowTrails(colony);
         _weather.Show(colony, _world);
         _sound.Show(colony, _world.ToWorld);
+        _cues.Clear();
         _hud.Show(colony);
         _stage?.Show(colony);
         JumpTo(_world.ToWorld(colony.Founder.Position));

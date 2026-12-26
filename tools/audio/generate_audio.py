@@ -465,7 +465,121 @@ def writing(rng):
         save(f"write_{i}", soften(track), peak=0.22)
 
 
+# --- Sinais: sons que dizem algo ---------------------------------------------------------------
+
+def voice(rng, pitch, tones, length, breath=0.12):
+    """Voz sustentada em uma vogal; pitch é a altura em cada instante, e tones, as duas cores da vogal."""
+    t = times(length)
+    phase = np.cumsum(pitch) / RATE
+    track = np.zeros(len(t))
+    for n in range(1, int(3600 / pitch.min())):
+        f = pitch * n
+        gain = 1 / (1 + ((f - tones[0]) / 130) ** 2) + 0.5 / (1 + ((f - tones[1]) / 190) ** 2) + 0.03
+        track += gain / n ** 0.4 * np.sin(TAU * n * phase)
+    return track + breath * noise(rng, length, 400, 3500)
+
+
+def alerts(rng):
+    """Problema desce, em madeira; perigo bate grave, como tambor. Os sinos da novidade sobem."""
+    problem = np.zeros(int(1.0 * RATE))
+    for at, f in ((0.0, 466), (0.2, 330)):
+        add(problem, knock(rng, [(f, 1, 0.11), (f * 2.7, 0.35, 0.04), (f * 0.5, 0.4, 0.08)], 0.6, 0.12, 600, 3000), at)
+    save("problem", soften(reverb(rng, problem, 0.7, 0.25), 0.001, 0.2), peak=0.5)
+
+    danger = np.zeros(int(1.5 * RATE))
+    for at, gain in ((0.0, 1.0), (0.17, 0.8), (0.5, 1.0), (0.67, 0.8)):
+        t = times(0.6)
+        skin = np.sin(TAU * np.cumsum(82 + 60 * decay(t, 0.03)) / RATE) * decay(t, 0.13)
+        skin += (0.5 * np.sin(TAU * 196 * t) + 0.35 * np.sin(TAU * 415 * t)) * decay(t, 0.07) + 0.3 * noise(rng, 0.6, 300, 2200) * decay(t, 0.02)
+        add(danger, gain * skin, at)
+    save("danger", soften(reverb(rng, np.tanh(1.4 * danger), 0.8, 0.25), 0.001, 0.2), peak=0.45)
+
+
+def voices(rng):
+    """Riso e discussão, sem palavras, na voz grave e na aguda."""
+    for name, base, size in (("low", 118, 1.0), ("high", 205, 1.14)):
+        for i in range(3):
+            laugh = np.zeros(int(1.5 * RATE))
+            at, count = 0.0, 4 + i
+            for k in range(count):
+                length = rng.uniform(0.1, 0.13)
+                t = times(length)
+                pitch = base * (1.75 - 0.6 * k / count) * rng.uniform(0.96, 1.05) * (1 + 0.1 * np.sin(np.pi * t / length))
+                add(laugh, 0.18 * noise(rng, 0.05, 700, 3500) * np.sin(np.pi * times(0.05) / 0.05), at)
+                add(laugh, voice(rng, pitch, (760 * size, 1250 * size), length, 0.2) * np.sin(np.pi * t / length) ** 0.8 * (1 - 0.5 * k / count), at + 0.035)
+                at += length + 0.06
+            save(f"laugh_{name}_{i}", soften(laugh), peak=0.45)
+
+            argue = np.zeros(int(1.6 * RATE))
+            at = 0.0
+            for k in range(4 + i):
+                length = rng.uniform(0.09, 0.17)
+                t = times(length)
+                stress = 1.0 if k % 2 == 0 else 0.6
+                pitch = base * (1.25 + 0.3 * stress) * rng.uniform(0.95, 1.08) * (1.1 - 0.25 * t / length)
+                tones = [(700, 1150), (520, 1750), (560, 950)][rng.integers(3)]
+                say = np.tanh(1.6 * voice(rng, pitch, (tones[0] * size, tones[1] * size), length, 0.25))
+                add(argue, stress * say * np.minimum(1, t / 0.012) * decay(t, length), at)
+                at += length + rng.uniform(0.02, 0.05)
+            save(f"argue_{name}_{i}", soften(argue), peak=0.35)
+
+
+def cluck(rng, start, end, length):
+    t = times(length)
+    x = t / length
+    pitch = start * (end / start) ** x * (1 + 0.03 * np.sin(TAU * 34 * t))
+    return voice(rng, pitch, (1050, 2300), length, 0.2) * np.sin(np.pi * x ** 0.6) ** 1.2
+
+
+def beasts(rng):
+    """Galinhas e porcos, à vontade e assustados."""
+    for i in range(3):
+        calm = np.zeros(int(1.2 * RATE))
+        at = 0.0
+        for _ in range(2 + i):
+            add(calm, 0.7 * cluck(rng, rng.uniform(520, 600), rng.uniform(360, 420), rng.uniform(0.06, 0.09)), at)
+            at += rng.uniform(0.13, 0.22)
+        if i == 2:
+            add(calm, cluck(rng, 430, 760, 0.3), at)
+        save(f"cluck_{i}", soften(calm), peak=0.3)
+
+        scared = np.zeros(int(1.5 * RATE))
+        at = 0.0
+        for _ in range(5 + i):
+            add(scared, cluck(rng, rng.uniform(760, 860), rng.uniform(560, 640), 0.06), at)
+            at += rng.uniform(0.075, 0.1)
+        add(scared, 1.2 * cluck(rng, 620, 1050, 0.36), at)
+        save(f"cluck_alarm_{i}", soften(scared), peak=0.5)
+
+        calm = np.zeros(int(0.9 * RATE))
+        at = 0.0
+        for _ in range(1 + i % 2 + 1):
+            length = rng.uniform(0.14, 0.24)
+            t = times(length)
+            snort = np.tanh(2.5 * np.sin(TAU * np.cumsum(rng.uniform(74, 92) * (1.15 - 0.3 * t / length)) / RATE))
+            add(calm, (snort * 0.6 + 0.6 * noise(rng, length, 180, 900)) * (0.6 + 0.4 * np.sin(TAU * 31 * t)) * np.sin(np.pi * t / length), at)
+            at += length + rng.uniform(0.05, 0.12)
+        save(f"grunt_{i}", soften(calm), peak=0.35)
+
+        length = 0.55 + 0.1 * i
+        t = times(length)
+        pitch = np.interp(t / length, [0, 0.2, 0.7, 1], [480, 900, 820, 420]) * (1 + 0.04 * np.sin(TAU * 27 * t))
+        squeal = np.tanh(1.8 * voice(rng, pitch, (1400, 2700), length, 0.3)) * np.sin(np.pi * t / length) ** 0.5
+        save(f"grunt_alarm_{i}", soften(squeal), peak=0.38)
+
+
+def snow(rng):
+    """Passo na neve: a crosta que cede em muitos grãos."""
+    for i in range(3):
+        track = 0.35 * swish(rng, 0.2, 900, 5200)
+        for _ in range(26):
+            t = times(0.012)
+            grain = noise(rng, 0.012, 1500, 7500) * decay(t, 0.003)
+            add(track, rng.uniform(0.2, 1.1) * grain, 0.02 + 0.13 * rng.beta(1.6, 2.4))
+        save(f"snow_{i}", soften(track), peak=0.3)
+
+
 if __name__ == "__main__":
     # Cada grupo tem a própria semente: mexer em um não muda os outros.
-    for seed, make in enumerate((sea, rain, wind, fire, crickets, birds, actions, day, night, winter, dawn, murmurs, coins, writing)):
+    for seed, make in enumerate((sea, rain, wind, fire, crickets, birds, actions, day, night, winter, dawn, murmurs, coins, writing, alerts, voices, beasts, snow)):
         make(np.random.default_rng(seed))
