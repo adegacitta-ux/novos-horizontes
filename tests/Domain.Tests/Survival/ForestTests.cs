@@ -251,6 +251,13 @@ public class ForestTests
                 ],
                 Priorities = Enum.GetValues<Goal>().ToDictionary(g => g, _ => PriorityLevel.Stopped),
                 People = [.. snapshot.People.Select(p => p with { IsTakingTimeOff = !p.IsFounder, Order = null })],
+                // Barracas prontas: ninguém coleta madeira para a própria casa durante a medição.
+                Buildings =
+                [
+                    .. snapshot.People.Select(p => new BuildingSnapshot(
+                        p.Id, BuildingKind.Tent, new GridPosition(16 + p.Id, 17), 90, true, p.Id)),
+                ],
+                NextBuildingId = 10,
                 Stock = snapshot.Stock.ToDictionary(r => r.Key, _ => 100),
             });
             loaded.StayWithFounder();
@@ -342,5 +349,174 @@ public class ForestTests
         Assert.Equal(ForestTrend.Falling, loaded.Forests.First(f => f.Anchor == anchor).Trend);
         Assert.Equal(0, loaded.ToSnapshot().Forests.First(f => f.Anchor == anchor).ExtractedInWindow);
         Assert.Single(loaded.Chronicle, e => e.Kind == ChronicleKind.ForestFallow);
+    }
+
+    [Fact]
+    public void An_automatic_order_already_under_way_abandons_a_forest_that_enters_fallow()
+    {
+        var colony = TestGame.StartWithWood(wood: 0);
+        var ana = colony.People[1];
+        Assert.Equal(CommandResult.Ok, colony.Assign(ana.Id, Assignment.Wood));
+        colony.RunUntil(() => ana.Order is { Kind: OrderKind.Gather, TargetId: { } id }
+            && colony.Nodes.First(n => n.Id == id).Kind == NodeKind.Tree);
+        var abandoned = colony.Nodes.First(n => n.Id == ana.Order!.TargetId);
+        var anchor = colony.ForestOf(abandoned)!.Anchor;
+        var extractedBefore = colony.ToSnapshot().Forests.First(f => f.Anchor == anchor).ExtractedInWindow;
+
+        Assert.Equal(CommandResult.Ok, colony.SetForestFallow(anchor, fallow: true));
+
+        // Não basta parar: ela replaneja e o novo destino é uma árvore da outra mata.
+        colony.RunUntil(() => ana.Order is { Kind: OrderKind.Gather, TargetId: { } id }
+            && colony.Nodes.First(n => n.Id == id) is { Kind: NodeKind.Tree } target
+            && colony.ForestOf(target)!.Anchor != anchor, 2 * GameTime.MinutesPerDay);
+        var replanned = colony.Nodes.First(n => n.Id == ana.Order!.TargetId);
+        Assert.NotEqual(abandoned.Id, replanned.Id);
+        Assert.NotEqual(anchor, colony.ForestOf(replanned)!.Anchor);
+        Assert.Equal(extractedBefore,
+            colony.ToSnapshot().Forests.First(f => f.Anchor == anchor).ExtractedInWindow);
+    }
+
+    [Fact]
+    public void Wood_for_ones_own_tent_also_respects_the_fallow()
+    {
+        var ana = 2;
+        var colony = CommunityTests.Start(40, s => s with
+        {
+            Stock = s.Stock.ToDictionary(r => r.Key, r => r.Key == ResourceKind.Wood ? 0 : 100),
+            Buildings = [.. s.Buildings.Where(b => !(b.Kind == BuildingKind.Tent && b.OwnerId == ana))],
+            People = [.. s.People.Select(p => p.Id == ana ? p with { Order = null, Cargo = null } : p)],
+        });
+        colony.StayWithFounder();
+        var person = colony.People.First(p => p.Id == ana);
+        var near = colony.Forests.OrderBy(f => f.Anchor.DistanceTo(person.Position)).First();
+        Assert.Equal(CommandResult.Ok, colony.SetForestFallow(near.Anchor, fallow: true));
+
+        colony.RunUntil(() => person.Order is { Kind: OrderKind.Gather, ForHome: true, TargetId: { } id }
+            && colony.Nodes.First(n => n.Id == id).Kind == NodeKind.Tree, GameTime.MinutesPerDay);
+        var target = colony.Nodes.First(n => n.Id == person.Order!.TargetId);
+        Assert.NotEqual(near.Anchor, colony.ForestOf(target)!.Anchor);
+    }
+
+    [Fact]
+    public void A_business_job_also_respects_the_fallow()
+    {
+        var (ana, bento, day) = (2, 3, 40);
+        var camp = TestGame.Scenario.Camp;
+        var colony = CommunityTests.Start(day, s => s with
+        {
+            Minute = s.Minute - 5,
+            Stock = s.Stock.ToDictionary(r => r.Key, _ => 100),
+            Buildings =
+            [
+                .. s.Buildings,
+                new BuildingSnapshot(95, BuildingKind.Market, new GridPosition(camp.X + 4, camp.Y + 1), 240, true),
+                new BuildingSnapshot(96, BuildingKind.Workshop, new GridPosition(camp.X + 4, camp.Y + 5), 360, true, ana),
+            ],
+            NextBuildingId = 97,
+            Businesses =
+            [
+                new Business(1, ana, ana, ResourceKind.Wood, 96, day - 3, 100, TestGame.Rules.Businesses.StartWage)
+                {
+                    Employees = [new Employee(bento, day - 1)],
+                },
+            ],
+            LastBusinessDay = day,
+            Chest = 1,
+            CoinsIssued = 201,
+            People = [.. s.People.Select(p => p with { Coins = p.Id == ana ? 100 : 0, Order = null, Cargo = null })],
+        });
+        colony.StayWithFounder();
+        var worker = colony.People.First(p => p.Id == bento);
+        var near = colony.Forests.OrderBy(f => f.Anchor.DistanceTo(worker.Position)).First();
+        Assert.Equal(CommandResult.Ok, colony.SetForestFallow(near.Anchor, fallow: true));
+
+        colony.RunUntil(() => worker.Order is { Kind: OrderKind.Gather, ForSale: true, BusinessId: 1, TargetId: { } id }
+            && colony.Nodes.First(n => n.Id == id).Kind == NodeKind.Tree, GameTime.MinutesPerDay);
+        var target = colony.Nodes.First(n => n.Id == worker.Order!.TargetId);
+        Assert.NotEqual(near.Anchor, colony.ForestOf(target)!.Anchor);
+    }
+
+    [Fact]
+    public void Gathering_to_sell_at_the_market_also_respects_the_fallow()
+    {
+        var ana = 2;
+        var camp = TestGame.Scenario.Camp;
+        var colony = CommunityTests.Start(40, s => s with
+        {
+            Stock = s.Stock.ToDictionary(r => r.Key, _ => 100),
+            Buildings =
+            [
+                .. s.Buildings,
+                new BuildingSnapshot(95, BuildingKind.Market, new GridPosition(camp.X + 4, camp.Y + 1), 240, true),
+            ],
+            NextBuildingId = 96,
+            Chest = 1,
+            CoinsIssued = 1,
+            People =
+            [
+                .. s.People.Select(p => p.Id == ana
+                    ? p with
+                    {
+                        Coins = 0,
+                        Order = null,
+                        Cargo = null,
+                        Trade = new Trade(Goal.Wood, 30),
+                        GoalMinutes = new Dictionary<Goal, int> { [Goal.Wood] = TestGame.Rules.Trades.SkilledFrom },
+                    }
+                    : p with { Coins = 0 }),
+            ],
+        });
+        colony.StayWithFounder();
+        var seller = colony.People.First(p => p.Id == ana);
+        var near = colony.Forests.OrderBy(f => f.Anchor.DistanceTo(seller.Position)).First();
+        Assert.Equal(CommandResult.Ok, colony.SetForestFallow(near.Anchor, fallow: true));
+
+        colony.RunUntil(() => seller.Order is { Kind: OrderKind.Gather, ForSale: true, BusinessId: null, TargetId: { } id }
+            && colony.Nodes.First(n => n.Id == id).Kind == NodeKind.Tree, 2 * GameTime.MinutesPerDay);
+        var target = colony.Nodes.First(n => n.Id == seller.Order!.TargetId);
+        Assert.NotEqual(near.Anchor, colony.ForestOf(target)!.Anchor);
+    }
+
+    [Fact]
+    public void Severity_thresholds_put_the_exact_limit_in_the_upper_band()
+    {
+        // Convenção: atenção abaixo de 60, severa abaixo de 40, crítica abaixo de 20.
+        // Nos pontos exatos vale a faixa superior: 60 Normal, 40 Atenção, 20 Severa.
+        var colony = TestGame.Start();
+        var anchor = colony.Forests.OrderBy(f => f.TreeCount).First().Anchor;
+        var trees = TreesOf(colony, anchor);
+        var capacity = trees.Count * colony.Rules.Nodes[NodeKind.Tree].Capacity;
+
+        Colony AtPercent(int percent)
+        {
+            // Menor total cuja porcentagem inteira é exatamente o valor pedido.
+            var total = Enumerable.Range(0, capacity + 1).First(x => 100 * x / capacity == percent);
+            var remaining = total;
+            var amounts = trees.ToDictionary(n => n.Id, _ =>
+            {
+                var amount = Math.Min(colony.Rules.Nodes[NodeKind.Tree].Capacity, remaining);
+                remaining -= amount;
+                return amount;
+            });
+            var snapshot = colony.ToSnapshot();
+            return Reload(snapshot with
+            {
+                Nodes = [.. snapshot.Nodes.Select(n => amounts.TryGetValue(n.Id, out var amount)
+                    ? n with { Amount = amount }
+                    : n)],
+            });
+        }
+
+        foreach (var (percent, severity) in new[]
+        {
+            (60, ForestSeverity.Normal), (59, ForestSeverity.Attention),
+            (40, ForestSeverity.Attention), (39, ForestSeverity.Severe),
+            (20, ForestSeverity.Severe), (19, ForestSeverity.Critical),
+        })
+        {
+            var diagnosis = AtPercent(percent).Forests.First(f => f.Anchor == anchor);
+            Assert.Equal(percent, diagnosis.AvailabilityPercent);
+            Assert.Equal(severity, diagnosis.Severity);
+        }
     }
 }

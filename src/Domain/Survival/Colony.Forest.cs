@@ -205,6 +205,15 @@ public sealed partial class Colony
 
     private bool IsInFallow(ResourceNode node) => RegionOf(node)?.IsFallow == true;
 
+    /// <summary>
+    /// A regra única do pousio: nenhum caminho automático escolhe nem continua coletando uma
+    /// árvore de mata em descanso — coleta do grupo, ordem já em andamento, madeira para a
+    /// própria barraca, emprego em negócio e coleta para venda passam todos por aqui. A única
+    /// exceção é a ordem direta do fundador (<see cref="CuttingStep.Asked"/>), que não consulta
+    /// esta regra.
+    /// </summary>
+    private bool CanGatherAutomatically(ResourceNode node) => !IsInFallow(node);
+
     /// <summary>Conta uma unidade retirada da árvore, no ponto em que ela sai do nó.</summary>
     private void CountForestExtraction(ResourceNode node)
     {
@@ -264,6 +273,10 @@ public sealed partial class Colony
         return capacity == 0 ? 100 : 100 * region.Trees.Sum(n => n.Amount) / capacity;
     }
 
+    /// <summary>
+    /// Convenção dos limiares: atenção abaixo de 60%, severa abaixo de 40%, crítica abaixo de
+    /// 20%. Nos pontos exatos vale a faixa superior — 60% é Normal, 40% é Atenção, 20% é Severa.
+    /// </summary>
     private ForestSeverity SeverityOf(ForestRegion region)
     {
         var percent = AvailabilityPercent(region);

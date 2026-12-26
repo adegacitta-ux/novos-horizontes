@@ -188,6 +188,7 @@
   "trails": { "appearsFrom": 30, "fadesBelow": 12, "maxWear": 150, "regrowPercent": 15, "speedPercent": 150, "noticedFrom": 6 },
   // A mata que lembra: limiares provisórios de disponibilidade e janela de leitura de uma estação.
   // Não mudam a regeneração das árvores; só a leitura, o diagnóstico e o pousio.
+  // Convenção: atenção abaixo de 60, severa abaixo de 40, crítica abaixo de 20; nos pontos exatos vale a faixa superior.
   "forest": { "windowDays": 3, "attentionBelowPercent": 60, "severeBelowPercent": 40, "criticalBelowPercent": 20 },
   // Negócios das casas: oficina, contratação e pagamento por carga.
   "businesses": {

@@ -531,7 +531,7 @@ public sealed partial class Colony
 
         var canGather = !Rules.Nodes[kind].RequiresTool || HasFreeTool(person, kind);
         var sources = _nodes.Where(n => n.Kind == kind && canGather && !IsEmpty(n) && HasRoomFor(person, n)
-            && (kind != NodeKind.Tree || !IsInFallow(n)));
+            && CanGatherAutomatically(n));
         if (Nearest(person, sources, n => n.Position) is { } node)
         {
             return new Order(OrderKind.Gather, TargetId: node.Id);
@@ -654,7 +654,8 @@ public sealed partial class Colony
             return home;
         }
 
-        var trees = _nodes.Where(n => Rules.Nodes[n.Kind].Resource == ResourceKind.Wood && !IsEmpty(n));
+        var trees = _nodes.Where(n => Rules.Nodes[n.Kind].Resource == ResourceKind.Wood && !IsEmpty(n)
+            && CanGatherAutomatically(n));
         return person.Cargo?.Amount >= cost || Nearest(person, trees, n => n.Position) is not { } tree
             ? null
             : new Order(OrderKind.Gather, TargetId: tree.Id, ForHome: true);
@@ -755,6 +756,14 @@ public sealed partial class Colony
             // Com o estoque cheio, a carga fica com a pessoa e a ordem termina.
             var delivery = Deposit(person);
             return delivery == Travel.OnTheWay || (delivery == Travel.Arrived && person.Cargo is null && !order.ForSale);
+        }
+
+        // A mata entrou em pousio com a ordem em andamento: a coleta automática abandona o alvo
+        // e replaneja para outra fonte. Só a ordem direta do fundador continua cortando aqui.
+        // Entregar carga já coletada, acima, não é extração e segue valendo.
+        if (order.Cutting != CuttingStep.Asked && !CanGatherAutomatically(node))
+        {
+            return false;
         }
 
         if (IsEmpty(node))
