@@ -6,6 +6,8 @@ Um simulador, hoje em 2D isométrico e em passagem para 3D, de sobrevivência, c
 ## 2. Fantasia do jogador
 “Eu comecei com quase nada e ajudei uma sociedade a nascer, crescer, prosperar e deixar um legado.”
 
+A pergunta que o jogo faz, e que todo sistema novo precisa ajudar a responder: “O que a sua família fez com o mundo que herdou?”
+
 ### Dificuldade
 Equilibrada por padrão. Erros custam vidas, recursos e confiança, mas com esforço dá para se recuperar. Toda crise tem causa visível, aviso antes e uma saída.
 

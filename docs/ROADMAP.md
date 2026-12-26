@@ -51,10 +51,13 @@ Aprovada pelo Ronan em 2026-12-26, a partir das issues que ele abriu ao jogar. E
 2. **Rumo e história** (112, 111, 125, 113): uma meta por etapa sempre à vista; moradores propõem a próxima obra; Crônica em capítulos, com nomes e lugares clicáveis; escolha da aparência e do pronome do fundador, sem diferença de habilidade. Sai em duas versões, conforme `docs/FIRST_HOUR.md`:
    - **2a:** o que está acima, com os capítulos da primeira hora como metas, menos janelas que param o tempo e o registro do que hoje se perde.
    - **2b:** naufrágio, casco na praia e a promessa para quem vem depois.
+   - **2c:** o primeiro inverno como encontro, conforme `docs/LEGACY_AND_MEMORY.md`, seção 2. Só depois de repetir a medição com a 0.28.
 3. **Casa e ferramentas** (118, 120, 127): troncos para sentar, suporte com as ferramentas livres, barraca que vira cabana e casa por cuidado, material e trabalho, conserto de ferramentas na bancada e roda de conversa a partir do dia 8.
-4. **A mata que cresce** (110): depois do PR 105, toco, muda, jovem e adulta, com simulação de partidas longas antes de entrar.
+4. **A mata que cresce** (110): depois do PR 105, toco, muda, jovem e adulta, com simulação de partidas longas antes de entrar. A mata poupada ou perdida ganha nome.
 5. **Caça e lobos** (119, 109): caça em etapas visíveis, sem mudar as chances; a lança ajuda contra lobos, mas deixa de ser garantia.
-6. **Família e chegadas** (126, 124): casamento visível junto da fogueira e morador que recebe quem chega, junto com a gravidez e a adoção.
+6. **Família e chegadas** (126, 124): casamento visível junto da fogueira e morador que recebe quem chega, junto com a gravidez e a adoção. Entram também o nome da criança do inverno duro, a primeira criança chamada Ronan e a rua com o nome do fundador.
+
+Depois das seis entregas: a Crônica de uma partida como lenda em outra (`docs/LEGACY_AND_MEMORY.md`, seção 4).
 
 Conservação de comida, lavoura e pomares ficam com as primeiras lavouras; água segura e doenças, com o Marco 4; cais, com o comércio por barco; outras terras, com o Marco 7.
 

@@ -6,6 +6,10 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-26 | Todo sistema novo precisa ajudar a responder "O que a sua família fez com o mundo que herdou?"; correções, conforto de uso e desempenho ficam fora do filtro | Aprovado pelo Ronan; evita sistemas que só somam produção. Ver `docs/ECOSYSTEM_PRINCIPLES.md`, seção 7 |
+| 2026-12-26 | O primeiro inverno vira um encontro sem barra de vida, na versão 2c; até o Marco 4, frio e fraqueza no lugar de doença | Aprovado pelo Ronan. Ainda não está no jogo; ver `docs/LEGACY_AND_MEMORY.md`, seção 2 |
+| 2026-12-26 | Mata, rua e crianças ganham nomes a partir do que aconteceu; a primeira criança de toda partida se chama Ronan | Aprovado pelo Ronan. Ainda não está no jogo; ver `docs/LEGACY_AND_MEMORY.md`, seção 3 |
+| 2026-12-26 | A Crônica de uma partida pode virar lenda em outra, sem servidor, depois das seis entregas da fila | Aprovado pelo Ronan. Ainda não está no jogo; ver `docs/LEGACY_AND_MEMORY.md`, seção 4 |
 | 2026-12-26 | A primeira hora segue cinco capítulos: Chegada, Sobrevivência, Permanência, Comunidade e Legado. Cada um tem uma decisão e uma consequência visível, e o último fecha com uma promessa para quem vem depois. Só decisões e o fechamento param o tempo. Ainda não está no jogo | Direção do Ronan; roteiro do Claude aprovado por ele. Detalhes em `docs/FIRST_HOUR.md` |
 | 2026-12-26 | O grupo chega por naufrágio, em um barco com nome, e o casco fica na praia até alguém o desmontar. Substitui o desembarque de barco inteiro. Ainda não está no jogo | Aprovado pelo Ronan. O nome *Constância*, o nome antigo sob a tinta e o uso das tábuas são sugestões do Claude |
 | 2026-12-26 | Sem telas de passagem entre as etapas: a mudança aparece no próprio mundo e em uma página da Crônica. Substitui a decisão de 2026-12-25 | Aprovado pelo Ronan, que pediu uma transformação sem corte, da sobrevivência à cidade |

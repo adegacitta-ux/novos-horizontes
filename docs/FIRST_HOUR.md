@@ -44,7 +44,7 @@ As histórias já existem em `data/scenarios/first_landing.json`. Falta o gesto 
 - **Bento,** que perdeu o irmão para o frio, passa pelas barracas antes de dormir.
 - **Clara,** que perdeu as ferramentas que fez, guarda as de todos no fim do dia.
 
-Quem chega depois pode receber ferida e gesto de uma lista, ligados ao que viveu na partida. Nenhum nome de criança é fixo.
+Quem chega depois pode receber ferida e gesto de uma lista, ligados ao que viveu na partida. A primeira criança nascida se chama Ronan; os outros nomes seguem `docs/LEGACY_AND_MEMORY.md`, seção 3.
 
 ## 5. Ensino e Crônica
 
