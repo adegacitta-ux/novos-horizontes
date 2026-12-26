@@ -14,15 +14,12 @@ public enum WeekGoal
     KeepFire,
     WinterFood,
 
-    /// <summary>Ouvir a história de alguém junto do fogo.</summary>
-    Story,
-
     /// <summary>Cumprir o que alguém contou querer.</summary>
     Wish,
 }
 
 /// <summary>O andamento de um objetivo da semana, medido no estado da partida.</summary>
-/// <param name="PersonId">De quem é a história ou o desejo.</param>
+/// <param name="PersonId">De quem é o desejo.</param>
 /// <param name="IsLate">Se vem de um dia anterior e ainda não foi feito.</param>
 public sealed record WeekTask(WeekGoal Goal, int Progress, int Target, int? PersonId = null, bool IsLate = false)
 {

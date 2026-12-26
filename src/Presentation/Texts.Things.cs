@@ -20,6 +20,7 @@ public static partial class Texts
         ThingKind.Animal when colony.Animals.FirstOrDefault(a => a.Id == thing.Id) is { } animal => DescribeAnimal(colony, animal),
         ThingKind.Person when colony.People.FirstOrDefault(p => p.Id == thing.Id) is { IsAlive: false } person => DescribeGrave(colony, person),
         ThingKind.Boat => DescribeBoat(colony, thing.Id),
+        ThingKind.Vow => DescribeVow(colony),
         _ => null,
     };
 
@@ -34,6 +35,8 @@ public static partial class Texts
                     : $"Túmulo de {person.Name}";
             case { Kind: ThingKind.Boat } thing:
                 return DescribeBoat(colony, thing.Id)?.Title ?? "";
+            case { Kind: ThingKind.Vow } when colony.Vow is { } vow:
+                return $"A promessa da vila: {LowerFirst(Name(vow.Kind))}. Clique para ler";
             case { Kind: ThingKind.Animal } thing when colony.Animals.FirstOrDefault(a => a.Id == thing.Id) is { } animal:
                 return AnimalText(colony, animal);
             default:
@@ -204,10 +207,20 @@ public static partial class Texts
 
     private static Sheet DescribeNode(Colony colony, ResourceNode node)
     {
+        if (node.Kind == NodeKind.FishSpot)
+        {
+            return DescribeShoal(colony, node);
+        }
+
+        if (node.Kind == NodeKind.Wreck)
+        {
+            return DescribeWreck(colony, node);
+        }
+
         var rule = colony.Rules.Nodes[node.Kind];
         var isEmpty = colony.IsEmpty(node);
         var title = isEmpty && node.Kind == NodeKind.Tree ? node.IsPlanted ? "Muda plantada" : "Toco de árvore" : Name(node.Kind);
-        var state = !isEmpty ? "O fundador pode colher aqui."
+        var state = !isEmpty ? "Você pode colher aqui."
             : node is { Kind: NodeKind.Tree, IsPlanted: true } ? "Vira árvore mais depressa do que um toco."
             : rule.RegrowMinutes == 0 ? "Não sobrou nada, e não se renova."
             : node.Kind == NodeKind.BerryBush && colony.Season == Season.Winter ? "Sem frutas. No inverno nenhuma cresce."
@@ -249,6 +262,18 @@ public static partial class Texts
         _ => "ainda sem histórico de uma estação",
     };
 
+    /// <summary>De onde os lobos vêm, pelo que há em volta da toca.</summary>
+    private static string WolfOrigin(Colony colony)
+    {
+        if (colony.WolfTrail is not [var den, ..])
+        {
+            return "de longe";
+        }
+
+        var isByRocks = colony.Map.Positions().Any(p => p.DistanceTo(den) <= 1 && colony.Map.GetTerrain(p) == TerrainType.Rock);
+        return isByRocks ? "do outro lado da serra" : "do fundo da mata";
+    }
+
     private static Sheet DescribeAnimal(Colony colony, Animal animal)
     {
         if (animal.Kind != AnimalKind.Wolf)
@@ -256,7 +281,9 @@ public static partial class Texts
             return new Sheet(Name(animal.Kind), "", [new SheetLine("Soltos na ilha", $"{colony.WildCountOf(animal.Kind)}")], []);
         }
 
-        return new Sheet(Name(animal.Kind), animal.IsLeaving ? "Está voltando para a mata." : "Ronda o acampamento.",
+        return new Sheet(Name(animal.Kind), animal.IsLeaving ? "Está voltando para a toca."
+            : animal.Position.DistanceTo(colony.Camp) > colony.Rules.Wolves.FireRadius + 3 ? $"Veio {WolfOrigin(colony)} e se aproxima do acampamento."
+            : colony.IsFireLit ? "Ronda o acampamento, na beira da luz." : "Ronda o acampamento, sem fogo que o segure.",
             [new SheetLine("Teme a luz da fogueira e das tochas"), new SheetLine("Quem tem uma lança o espanta")], []);
     }
 

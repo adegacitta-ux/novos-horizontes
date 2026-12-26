@@ -24,6 +24,10 @@ public enum SheetCommand
     /// <summary>Ir ao mural e abrir a folha mais nova.</summary>
     ReadNews,
 
+    /// <summary>Mandar tirar as tábuas do casco, ou deixá-lo como está.</summary>
+    BreakWreck,
+    SpareWreck,
+
     /// <summary>Deixar a mata da árvore escolhida em pousio, ou voltar a coletar nela.</summary>
     ToggleForestFallow,
 }

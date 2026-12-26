@@ -39,6 +39,22 @@ public readonly record struct Cargo(ResourceKind Resource, int Amount, int Hides
 /// <summary>Pausa curta para beber ou comer, com os minutos que faltam. O consumo já aconteceu, no começo dela.</summary>
 public readonly record struct Refreshment(NeedKind Need, int MinutesLeft);
 
+/// <summary>Uma parada que mostra quem a pessoa é: diante de quê, e por quantos minutos ainda.</summary>
+public readonly record struct Gesture(GestureKind Kind, GridPosition Cell, int MinutesLeft);
+
+/// <summary>Como o jogo se refere a quem fundou o lugar. É só texto: nenhuma regra olha para isto.</summary>
+public enum Address
+{
+    /// <summary>O fundador, ele.</summary>
+    Masculine,
+
+    /// <summary>A fundadora, ela.</summary>
+    Feminine,
+
+    /// <summary>Sempre pelo nome.</summary>
+    ByName,
+}
+
 /// <summary>Um habitante. Só a <see cref="Colony"/> altera seu estado.</summary>
 public sealed class Person
 {
@@ -97,6 +113,24 @@ public sealed class Person
 
     /// <summary>O que parou um instante para fazer, beber ou comer; nulo se não parou.</summary>
     public Refreshment? Refreshing { get; internal set; }
+
+    /// <summary>O que faz sem perceber, por causa do que viveu; nulo para quem não tem um gesto próprio.</summary>
+    public GestureKind? Habit { get; internal init; }
+
+    /// <summary>A aparência escolhida por quem joga; nulo para a que o cenário dá. Não muda nada no que a pessoa sabe ou aguenta.</summary>
+    public int? Look { get; internal init; }
+
+    /// <summary>Como o jogo se refere a quem fundou o lugar.</summary>
+    public Address Address { get; internal init; }
+
+    /// <summary>O que a fez parar um instante sem ninguém pedir; nulo se não parou.</summary>
+    public Gesture? Gesture { get; internal set; }
+
+    /// <summary>Dia do último gesto; um por dia basta.</summary>
+    internal int GestureDay { get; set; }
+
+    /// <summary>Barracas que já olhou nesta noite.</summary>
+    internal int TentsChecked { get; set; }
 
     /// <summary>Há quantos minutos está diante do estoque guardando a carga.</summary>
     public int StoringMinutes { get; internal set; }

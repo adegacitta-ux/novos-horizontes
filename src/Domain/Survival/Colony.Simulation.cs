@@ -28,6 +28,7 @@ public sealed partial class Colony
         ReportChallenges();
         UpdateMission();
         UpdateFirstWeek();
+        UpdateEvening();
         UpdateHeadStart();
         AnnounceCrafting();
         UpdateWeather();
@@ -45,9 +46,13 @@ public sealed partial class Colony
         UpdateBusinesses();
         UpdateBank();
         UpdateNewspaper();
+        UpdateProposals();
+        UpdateVow();
+        UpdateColdNight();
         UpdateLedger();
         UpdatePromises();
         UpdateMilestones();
+        UpdateRemembrance();
         RegrowGround();
         UpdateVisits();
         foreach (var person in _people)
@@ -118,8 +123,13 @@ public sealed partial class Colony
         var percent = Time.TotalMinutes % 100;
         foreach (var node in _nodes)
         {
-            if (!IsRegrowing(node.Kind) || (node.Kind == NodeKind.BerryBush && percent >= SeasonRule.BerryGrowthPercent)
-                || (node.Kind == NodeKind.FishSpot && percent >= SeasonRule.FishGrowthPercent))
+            if (node.Kind == NodeKind.FishSpot)
+            {
+                RegrowShoal(node);
+                continue;
+            }
+
+            if (!IsRegrowing(node.Kind) || (node.Kind == NodeKind.BerryBush && percent >= SeasonRule.BerryGrowthPercent))
             {
                 continue;
             }
@@ -153,7 +163,8 @@ public sealed partial class Colony
             };
             var need = person.GetNeed(kind);
             var value = Math.Clamp(need.Value + change, 0, GameRules.Full);
-            if (value < rule.ConsumeBelow && kind != NeedKind.Shelter && TryConsume(person, ResourceFor(kind)))
+            var eatsBelow = kind == NeedKind.Food && IsAtSupper(person) ? Math.Max(rule.ConsumeBelow, GameRules.Full - rule.RestoredPerUnit) : rule.ConsumeBelow;
+            if (value < eatsBelow && kind != NeedKind.Shelter && !(kind == NeedKind.Food && WaitsToEat(person)) && TryConsume(person, ResourceFor(kind)))
             {
                 value = Math.Min(value + rule.RestoredPerUnit, GameRules.Full);
                 if (rule.ConsumeMinutes > 0 && !IsSheltered(person))
@@ -186,6 +197,8 @@ public sealed partial class Colony
         {
             { StepTarget: not null } => -rule.WalkingLoss,
             { IsTakingBreak: true } => WithRations(rule.RestRecovery),
+            // Quem gela na noite mais fria treme em vez de dormir, e amanhece cansado.
+            _ when IsSheltered(person) && IsColdestNight && person.GetNeed(NeedKind.Shelter).Value == 0 => -rule.IdleRecovery,
             _ when IsSheltered(person) => WithRations(rule.SleepRecovery),
             { Order: null } when IsNight && Mission is MissionStage.Landing or MissionStage.Camping =>
                 IsFireLit ? Rules.FirstMission.OutdoorsWithFire : Rules.FirstMission.OutdoorsWithoutFire,
@@ -283,6 +296,7 @@ public sealed partial class Colony
         {
             person.IsTakingBreak = false;
             person.Refreshing = null;
+            person.Gesture = null;
             Steer(person);
             return;
         }
@@ -290,6 +304,12 @@ public sealed partial class Colony
         if (person.Refreshing is { } pause)
         {
             person.Refreshing = pause.MinutesLeft > 1 ? pause with { MinutesLeft = pause.MinutesLeft - 1 } : null;
+            return;
+        }
+
+        if (person.Gesture is { } gesture)
+        {
+            person.Gesture = gesture.MinutesLeft > 1 ? gesture with { MinutesLeft = gesture.MinutesLeft - 1 } : null;
             return;
         }
 
@@ -314,12 +334,19 @@ public sealed partial class Colony
             person.SetOrder(null);
         }
 
+        if (StopAtStump(person))
+        {
+            return;
+        }
+
         ReconsiderWork(person);
         ReconsiderHelp(person);
 
-        if (IsOnOwn(person) && IsStoryTime && person.Order is { Kind: not (OrderKind.Rest or OrderKind.Move or OrderKind.Deposit) })
+        if (IsOnOwn(person) && IsGathering
+            && person.Order is { Kind: not (OrderKind.Rest or OrderKind.Move or OrderKind.Deposit or OrderKind.Shop or OrderKind.Bank) } && !(person.Order.ForHome && NeedsTentTonight(person)))
         {
             person.SetOrder(null);
+            person.Choice = null;
         }
 
         // No tempo livre, termina a entrega que está fazendo antes de cuidar da barraca.
@@ -371,11 +398,17 @@ public sealed partial class Colony
         {
             if (TentOf(person) is { IsComplete: true } tent)
             {
-                return new Order(OrderKind.Rest, TargetId: tent.Id);
+                if (IsUpLate(person))
+                {
+                    return null;
+                }
+
+                return CheckTents(person, out var way) ? way : new Order(OrderKind.Rest, TargetId: tent.Id);
             }
 
             // Sem barraca, passa a noite junto da fogueira, e não em cima dela.
-            return person.IsFounder || person.Position.DistanceTo(Camp) <= 1 ? null : new Order(OrderKind.Move, FiresideFor(person));
+            return !IsOnOwn(person) || person.Position.DistanceTo(Camp) <= 1 ? null
+                : new Order(OrderKind.Move, FiresideFor(person)) { IsOwnIdea = person.IsFounder };
         }
 
         if (person is { IsFounder: true, CuttingHalt.Kind: IdleKind.Nightfall })
@@ -393,9 +426,9 @@ public sealed partial class Colony
             return new Order(OrderKind.Rest, TargetId: TentOf(person)!.Id);
         }
 
-        if (IsStoryTime)
+        if (IsGathering && CanWork(person))
         {
-            return ChooseStoryPlace(person);
+            return ChooseEveningPlace(person);
         }
 
         if (!CanWork(person))
@@ -529,10 +562,14 @@ public sealed partial class Colony
             return null;
         }
 
+        if (kind == NodeKind.Tree && WreckToBreak(person) is { } wreck)
+        {
+            return new Order(OrderKind.Gather, TargetId: wreck.Id);
+        }
+
         var canGather = !Rules.Nodes[kind].RequiresTool || HasFreeTool(person, kind);
-        var sources = _nodes.Where(n => n.Kind == kind && canGather && !IsEmpty(n) && HasRoomFor(person, n)
-            && CanGatherAutomatically(n));
-        if (Nearest(person, sources, n => n.Position) is { } node)
+        var sources = _nodes.Where(n => n.Kind == kind && canGather && WouldGather(n) && HasRoomFor(person, n));
+        if ((kind == NodeKind.FishSpot ? BestShoal(person, sources) : Nearest(person, sources, n => n.Position)) is { } node)
         {
             return new Order(OrderKind.Gather, TargetId: node.Id);
         }
@@ -654,8 +691,7 @@ public sealed partial class Colony
             return home;
         }
 
-        var trees = _nodes.Where(n => Rules.Nodes[n.Kind].Resource == ResourceKind.Wood && !IsEmpty(n)
-            && CanGatherAutomatically(n));
+        var trees = _nodes.Where(n => n.Kind == NodeKind.Tree && WouldGather(n));
         return person.Cargo?.Amount >= cost || Nearest(person, trees, n => n.Position) is not { } tree
             ? null
             : new Order(OrderKind.Gather, TargetId: tree.Id, ForHome: true);
@@ -741,6 +777,11 @@ public sealed partial class Colony
             return false;
         }
 
+        // Só a palavra do jogador, com o fundador, insiste em um cardume ralo. Em uma mata em pousio, ela vale para a árvore
+        // que ele apontou, e não para as seguintes do corte contínuo.
+        var isOver = person.IsFounder && !order.IsOwnIdea
+            ? IsEmpty(node) || (order.Cutting != CuttingStep.Asked && !CanGatherAutomatically(node))
+            : !WouldGather(node);
         var rule = Rules.Nodes[node.Kind];
         if (order.ForHome && person.Cargo is { Resource: ResourceKind.Wood } wood
             && wood.Amount >= Rules.Buildings[BuildingKind.Tent].WoodCost)
@@ -750,7 +791,7 @@ public sealed partial class Colony
 
         DropCargoWithoutRoom(person, rule.Resource);
         if (person.Cargo is { } cargo
-            && (cargo.Resource != rule.Resource || cargo.Amount >= Rules.CarryCapacity || (IsEmpty(node) && !order.ForHome)
+            && (cargo.Resource != rule.Resource || cargo.Amount >= Rules.CarryCapacity || (isOver && !order.ForHome)
                 || cargo.Use != UseOf(order)))
         {
             // Com o estoque cheio, a carga fica com a pessoa e a ordem termina.
@@ -758,15 +799,7 @@ public sealed partial class Colony
             return delivery == Travel.OnTheWay || (delivery == Travel.Arrived && person.Cargo is null && !order.ForSale);
         }
 
-        // A mata entrou em pousio com a ordem em andamento: a coleta automática abandona o alvo
-        // e replaneja para outra fonte. Só a ordem direta do fundador continua cortando aqui.
-        // Entregar carga já coletada, acima, não é extração e segue valendo.
-        if (order.Cutting != CuttingStep.Asked && !CanGatherAutomatically(node))
-        {
-            return false;
-        }
-
-        if (IsEmpty(node))
+        if (isOver)
         {
             return false;
         }
@@ -789,7 +822,7 @@ public sealed partial class Colony
         }
 
         person.GatherProgress += WorkIn(person, SkillOf(node.Kind), PowerOf(tool), node.Kind);
-        if (person.GatherProgress >= rule.MinutesPerUnit)
+        if (person.GatherProgress >= MinutesPerUnitAt(node))
         {
             person.GatherProgress = 0;
             Wear(tool, person);
@@ -798,10 +831,15 @@ public sealed partial class Colony
             {
                 node.Amount--;
                 CountForestExtraction(node);
-                if (node.Amount == 0)
-                {
-                    Report(new GameEvent(EventKind.NodeDepleted, Time.TotalMinutes, person.Id, Node: node.Kind));
-                }
+            }
+
+            if (node.Kind == NodeKind.Wreck)
+            {
+                RecordWreckWork(person, node);
+            }
+            else if (IsEmpty(node))
+            {
+                Report(new GameEvent(EventKind.NodeDepleted, Time.TotalMinutes, person.Id, Node: node.Kind));
             }
         }
 
@@ -913,6 +951,11 @@ public sealed partial class Colony
             Wear(tool, person);
         }
 
+        if (!site.Builders.Contains(person.Id))
+        {
+            site.Builders.Add(person.Id);
+        }
+
         site.WorkDone = Math.Min(site.WorkDone + WorkIn(person, SkillKind.Handcraft, PowerOf(tool)), allowed);
         if (site.WorkDone < Rules.Buildings[site.Kind].WorkMinutes)
         {
@@ -920,6 +963,12 @@ public sealed partial class Colony
         }
 
         site.IsComplete = true;
+        RecordBuilt(site);
+        if (site.ProposedBy is { } proposer && FindPerson(proposer) is { } dreamer && IsTrustKnown)
+        {
+            ChangeTrust(dreamer, Rules.Proposals.Trust);
+        }
+
         OpenWorkshop(site);
         OpenBankHouse(site);
         Report(new GameEvent(EventKind.BuildingCompleted, Time.TotalMinutes, site.OwnerId, Building: site.Kind));

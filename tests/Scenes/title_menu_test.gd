@@ -25,6 +25,10 @@ func _run() -> void:
 
 	await _choose("Nova Partida")
 	_check(_main.find_child("FounderName", true, false).has_focus(), "a nova partida já espera o nome")
+	await _check_sizes("nova partida")
+	_main.find_child("Look_9", true, false).pressed.emit()
+	_check(_main.find_child("Look_9", true, false).button_pressed and not _main.find_child("Look_0", true, false).button_pressed, "uma só aparência escolhida")
+	_check(_button("A fundadora").button_pressed, "o tratamento acompanha a aparência até a pessoa escolher outro")
 	_main.find_child("FounderName", true, false).text = "Teresa"
 	await _tap(KEY_ENTER)
 	_check(not _main.get_node("UI/Title").visible, "Enter no nome começa a partida")
@@ -56,6 +60,7 @@ func _run() -> void:
 
 	await _choose("Controles")
 	await _check_sizes("controles")
+	await _check_keys()
 	await _choose("Voltar")
 
 	var target := _button("Controles")
@@ -88,6 +93,38 @@ func _run() -> void:
 	quit(mini(_failures, 1))
 
 
+## Troca uma tecla, recusa uma que já tem uso e volta às do jogo.
+func _check_keys() -> void:
+	await _change_key("time_pause", KEY_P)
+	_check(_key("time_pause").text == "P", "a página mostra a tecla nova")
+	_check(_key("time_pause").has_focus(), "o foco continua na tecla trocada")
+	_check(InputMap.action_get_events("time_pause").size() == 1, "a tecla antiga deixa de valer")
+	await _check_sizes("controles com uma tecla trocada")
+	await _change_key("time_pause", KEY_M)
+	_check(_key("time_pause").text == "P", "uma tecla já usada é recusada")
+	_check(_button("Voltar às teclas do jogo") != null, "a recusa não fecha a página")
+	await _change_key("time_pause", KEY_ESCAPE)
+	_check(_key("time_pause").text == "P" and _key("time_pause").is_visible_in_tree(), "Esc desiste da troca sem sair da página")
+	_button("Voltar às teclas do jogo").grab_focus()
+	await _tap(KEY_ENTER)
+	await _frames(5)
+	_check(_key("time_pause").text == "Espaço", "as teclas do jogo voltam")
+	_check(_button("Voltar às teclas do jogo") == null, "sem troca, não há o que desfazer")
+
+
+func _change_key(action: String, key: Key) -> void:
+	_key(action).grab_focus()
+	await _tap(KEY_ENTER)
+	await _frames(5)
+	_check(_key(action).text == "...", "a ação espera a tecla nova")
+	await _tap(key)
+	await _frames(5)
+
+
+func _key(action: String) -> Button:
+	return _main.find_child("Key_" + action, true, false)
+
+
 ## Compara o que o menu mostra com o arquivo salvo mais novo.
 func _check_summary() -> void:
 	var newest := ""
@@ -105,7 +142,7 @@ func _check_summary() -> void:
 
 func _check_sizes(page: String) -> void:
 	var hud: Control = _main.get_node("UI/Hud")
-	for scale: float in [1.0, 1.3]:
+	for scale: float in [1.0, 1.3, 1.5]:
 		hud.SetScale(scale)
 		for size in SIZES:
 			root.size = size

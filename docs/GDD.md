@@ -6,6 +6,8 @@ Um simulador, hoje em 2D isométrico e em passagem para 3D, de sobrevivência, c
 ## 2. Fantasia do jogador
 “Eu comecei com quase nada e ajudei uma sociedade a nascer, crescer, prosperar e deixar um legado.”
 
+A pergunta que o jogo faz, e que todo sistema novo precisa ajudar a responder: “O que a sua família fez com o mundo que herdou?”
+
 ### Dificuldade
 Equilibrada por padrão. Erros custam vidas, recursos e confiança, mas com esforço dá para se recuperar. Toda crise tem causa visível, aviso antes e uma saída.
 
@@ -139,6 +141,7 @@ Políticas tributárias, comerciais, educacionais, sanitárias, habitacionais, t
 Escolhas em que toda opção tem um preço, sem resposta certa. As pessoas se lembram: quem foi acolhido pode salvar a cidade anos depois, e quem foi punido pode liderar uma revolta.
 
 - **Sobrevivência (Marco 1B):** acolher náufragos famintos quando a comida mal dá; guardar comida para o inverno ou alimentar todos bem agora; punir ou perdoar quem roubou do armazém para dar à família, depois que houver famílias.
+  - A pergunta sobre a comida aparece no primeiro inverno e volta nos seguintes quando o estoque tem menos de 60% do que o grupo precisa para comer bem até a primavera. Racionar vale só para aquele inverno. Quem escolhe comer bem ainda pode passar fome.
 - **Assentamento (Marco 2):** derrubar a mata para crescer, perdendo caça e madeira no futuro; obrigar todos a trabalhar mais antes do inverno ou deixar que descansem.
 - **Cidade (Marcos 3 a 5):** uma fábrica que traz empregos e polui o rio; fechar o porto durante uma doença ou arriscar mais doentes; pagar a escola ou o hospital.
 - **Família e poder (Marcos 5 e 6):** o herdeiro mais velho incapaz ou a mais nova brilhante; a lei para o filho que cometeu um crime; aceitar eleições ou se agarrar ao poder.
@@ -183,7 +186,7 @@ Direção proposta pelo Ronan: os acontecimentos históricos, a memória das fam
 Cada morador guarda só o que foi importante para ele, e isso pesa na biografia, nas relações e nas decisões. O mesmo acontecimento pode deixar lembranças diferentes: na mesma enchente, um perde a casa e outro, um parente. As regras estão no [SOCIETY](SOCIETY.md).
 
 ### Crônica, confiança e promessas (Marco 2)
-O botão Crônica conta a história do assentamento por dia e mostra sete metas longas. O jogador pode acompanhar moradores: o nome aparece no mapa, e o que acontece com eles fica em destaque. O painel de cada um mostra o que a pessoa não esquece.
+O botão Crônica conta a história do assentamento em capítulos, com uma página por ano, e mostra sete metas longas. O jogador pode acompanhar moradores: o nome aparece no mapa, e o que acontece com eles fica em destaque. O painel de cada um mostra o que a pessoa não esquece.
 
 Cada morador tem uma confiança no fundador, que vem do bem-estar, das escolhas e da palavra cumprida. De tempos em tempos alguém pede uma promessa com prazo: comida guardada, consertos, roupas, roda de conversa, tochas ou uma festa. Quem desconfia deixa de seguir as prioridades, e quem está tenso e desconfiado pode roubar comida.
 

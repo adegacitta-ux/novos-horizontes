@@ -23,12 +23,14 @@ public sealed partial class Colony
         IsFirstTrailKnown = _isFirstTrailKnown,
         IsLivestockKnown = IsLivestockKnown,
         FoodDays = new Dictionary<FoodSource, int>(_foodDays),
-        Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress, n.IsPlanted))],
+        Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress, n.IsPlanted,
+            n.IsThin, n.Kind == NodeKind.FishSpot ? n.AmountBefore : null, n.Kind == NodeKind.FishSpot ? n.AmountAtMidnight : null))],
         Buildings =
         [
             .. _buildings.Select(b => new BuildingSnapshot(
                 b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete, b.OwnerId, b.Condition, b.TendedDay, b.Eggs,
-                b.CaredDay, b.Comfort, b.ComfortWork, b.Wood, b.WoodToCarry, b.StoneToCarry)),
+                b.CaredDay, b.Comfort, b.ComfortWork, b.Wood, b.WoodToCarry, b.StoneToCarry,
+                b.IsComplete || b.Builders.Count == 0 ? null : [.. b.Builders], b.IsComplete ? null : b.ProposedBy)),
         ],
         Tools = [.. _tools.Select(t => new ToolSnapshot(t.Id, t.Kind, t.UsesLeft, t.HolderId))],
         CraftJobs = [.. _craftJobs.Select(j => new CraftJobSnapshot(j.Id, j.Kind, j.WorkDone))],
@@ -36,7 +38,7 @@ public sealed partial class Colony
         Animals =
         [
             .. _animals.Select(a => new AnimalSnapshot(
-                a.Id, a.Kind, a.Home, a.Position, a.StepTarget, a.StepElapsed, a.FleeTarget, a.IsLeaving, a.PenId, a.LeaderId, a.BornDay)),
+                a.Id, a.Kind, a.Home, a.Position, a.StepTarget, a.StepElapsed, a.FleeTarget, a.IsLeaving, a.PenId, a.LeaderId, a.BornDay, a.IsStalking)),
         ],
         NextAnimalId = _nextAnimalId,
         HeadStart = _headStart,
@@ -51,9 +53,13 @@ public sealed partial class Colony
         Decisions = [.. _decisions],
         IsSettlement = IsSettlement,
         IsMoodKnown = IsMoodKnown,
+        EveningDay = _eveningDay,
         Bonds = [.. _bonds],
         Priorities = new Dictionary<Goal, PriorityLevel>(_priorities),
         Chronicle = [.. _chronicle],
+        Beginnings = Beginnings,
+        BuildingRecords = [.. _records],
+        YearMarks = [.. _yearMarks],
         Promises = [.. _promises],
         Followed = [.. _followed],
         ThiefId = _thiefId,
@@ -66,6 +72,14 @@ public sealed partial class Colony
         LedgerSince = _ledgerSince,
         SavingFor = SavingFor,
         AreSavingsReported = _areSavingsReported,
+        Proposal = Proposal,
+        Wreck = Wreck is null ? null : WreckRecord,
+        Vow = Vow,
+        IsVowDue = IsVowDue,
+        ColdNight = ColdNight,
+        IsColdNightDue = IsColdNightDue,
+        VowPostponedUntil = _vowPostponedUntil,
+        PostponedWorks = [.. _postponed],
         Chest = Chest,
         CoinsIssued = CoinsIssued,
         IsFirstSaleDone = _isFirstSaleDone,
@@ -96,6 +110,7 @@ public sealed partial class Colony
             _nextBuildingId = snapshot.NextBuildingId,
             IsSettlement = snapshot.IsSettlement,
             IsMoodKnown = snapshot.IsMoodKnown,
+            _eveningDay = snapshot.EveningDay,
             Boat = snapshot.Boat,
             _nextBoatDay = snapshot.NextBoatDay,
             _isFirstTrailKnown = snapshot.IsFirstTrailKnown,
@@ -125,7 +140,14 @@ public sealed partial class Colony
         }
 
         colony._nodes.AddRange(snapshot.Nodes.Select(
-            n => new ResourceNode(n.Id, n.Kind, n.Position, n.Amount) { RegrowProgress = n.RegrowProgress, IsPlanted = n.IsPlanted }));
+            n => new ResourceNode(n.Id, n.Kind, n.Position, n.Amount)
+            {
+                RegrowProgress = n.RegrowProgress,
+                IsPlanted = n.IsPlanted,
+                IsThin = n.IsThin,
+                AmountBefore = n.AmountBefore ?? n.Amount,
+                AmountAtMidnight = n.AmountAtMidnight ?? n.Amount,
+            }));
         colony._buildings.AddRange(snapshot.Buildings.Select(
             b => new Building(b.Id, b.Kind, b.Position, b.OwnerId)
             {
@@ -140,6 +162,8 @@ public sealed partial class Colony
                 Wood = b.Wood,
                 WoodToCarry = b.WoodToCarry,
                 StoneToCarry = b.StoneToCarry,
+                Builders = [.. b.Builders ?? []],
+                ProposedBy = b.ProposedBy,
             }));
         colony._bonds.AddRange(snapshot.Bonds);
         colony._events.AddRange(snapshot.Events);
@@ -160,6 +184,14 @@ public sealed partial class Colony
         colony._ledgerSince = snapshot.LedgerSince > 0 ? snapshot.LedgerSince : colony.Time.Day;
         colony.SavingFor = snapshot.SavingFor;
         colony._areSavingsReported = snapshot.AreSavingsReported;
+        colony.Proposal = snapshot.Proposal;
+        colony.WreckRecord = snapshot.Wreck ?? new WreckRecord();
+        colony.Vow = snapshot.Vow;
+        colony.IsVowDue = snapshot.IsVowDue;
+        colony.ColdNight = snapshot.ColdNight;
+        colony.IsColdNightDue = snapshot.IsColdNightDue;
+        colony._vowPostponedUntil = snapshot.VowPostponedUntil;
+        colony._postponed.AddRange(snapshot.PostponedWorks);
         foreach (var entry in snapshot.Ledger)
         {
             colony._ledger[(entry.Day, entry.Resource, entry.Flow)] = entry.Amount;
@@ -196,6 +228,7 @@ public sealed partial class Colony
             colony._chronicle.AddRange(snapshot.Chronicle);
         }
 
+        colony.LoadRemembrance(snapshot);
         colony.FireFuel = snapshot.FireFuel;
         (colony.Mission, colony.FirstNight) = (snapshot.Mission, snapshot.FirstNight);
         (colony.IsFireBuilt, colony._hasFireWood, colony.FireWork) = (snapshot.IsFireBuilt, snapshot.HasFireWood, snapshot.FireWork);
@@ -210,10 +243,12 @@ public sealed partial class Colony
             PenId = a.PenId,
             LeaderId = a.LeaderId,
             BornDay = a.BornDay,
+            IsStalking = a.IsStalking,
         }));
         if (scenario is not null)
         {
-            foreach (var node in SourcesOf(map, scenario).Where(n => colony.NodeAt(n.Position) is null).ToList())
+            // O casco não entra em partida que começou com o barco inteiro.
+            foreach (var node in SourcesOf(map, scenario).Where(n => n.Kind != NodeKind.Wreck && colony.NodeAt(n.Position) is null).ToList())
             {
                 colony.AddNode(node);
             }
@@ -282,6 +317,12 @@ public sealed partial class Colony
         Cargo = p.Cargo,
         GatherProgress = p.GatherProgress,
         Refreshing = p.Refreshing,
+        Habit = p.Habit,
+        Look = p.Look,
+        Address = p.Address,
+        Gesture = p.Gesture,
+        GestureDay = p.GestureDay,
+        TentsChecked = p.TentsChecked,
         StoringMinutes = p.StoringMinutes,
         LoadsToday = p.LoadsToday,
         Path = [.. p.Path],
@@ -332,6 +373,12 @@ public sealed partial class Colony
             Cargo = saved.Cargo,
             GatherProgress = saved.GatherProgress,
             Refreshing = saved.Refreshing,
+            Look = saved.Look,
+            Address = saved.Address,
+            Habit = saved.Habit ?? scenario?.People.FirstOrDefault(p => p.Name == saved.Name)?.Gesture,
+            Gesture = saved.Gesture,
+            GestureDay = saved.GestureDay,
+            TentsChecked = saved.TentsChecked,
             StoringMinutes = saved.StoringMinutes,
             LoadsToday = saved.LoadsToday,
             Path = [.. saved.Path],

@@ -11,6 +11,8 @@ uniform float wet = 0.0;
 uniform float stride = 0.0;
 uniform float hip = 0.0;
 uniform float glow = 0.0;
+// Quanto a peça já sumiu, em pontos: 0 mostra tudo.
+uniform float fade = 0.0;
 // As cores vêm da arte em 2D, feita para uma luz mais forte que a do jogo.
 uniform float lift = 1.75;
 // Quem o jogador acompanha: o que fica entre a câmera e essa pessoa fica vazado. w é o raio da abertura, 0 desliga.
@@ -30,6 +32,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (fade > 0.0 && fade > fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))))) {
+		discard;
+	}
 	if (focus.w > 0.0) {
 		vec3 sight = focus.xyz - CAMERA_POSITION_WORLD;
 		float far = length(sight);

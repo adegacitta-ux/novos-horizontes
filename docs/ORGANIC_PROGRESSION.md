@@ -23,6 +23,8 @@ Valores atuais:
 | Tocha | 18 |
 | Mercado | 31 |
 | Oficina | 36 |
+| Mural do jornal | 39 |
+| Banco, aberto por um morador | 45 |
 
 Isso comprova que o desbloqueio atual combina calendário com alguns marcos de conhecimento específicos. Custos, materiais, limite de construções e terreno são verificados separadamente na colocação. Ainda não há um sistema geral de descoberta fundamentado em necessidades, oportunidades e capacidade comunitária. O guia consulta a disponibilidade existente; não substitui a regra de disponibilidade.
 
@@ -38,9 +40,76 @@ A progressão deve evoluir como parte do ecossistema. Uma construção passa a s
 
 Nem toda construção precisa usar os cinco critérios com o mesmo peso. Os requisitos devem refletir sua função e complexidade, e não virar uma árvore genérica artificial.
 
+## A regra da necessidade
+
+Dada pelo Ronan em 2026-12-26. **Ainda não está no jogo.**
+
+> Nenhuma instituição antes da dor que ela resolve, nenhuma dor sem caminho de resolução.
+
+- A instituição nasce quando o problema que ela resolve já existe e a comunidade o sente, não em uma data.
+- Antes dela, as pessoas resolvem como podem: a criança aprende observando, a família cuida do doente na barraca, os mais velhos lembram.
+- Quando a dor aparece, as condições materiais e humanas para resolvê-la precisam estar ao alcance.
+- O jogador nunca espera uma data diante de um botão apagado.
+- A dor é percebida a tempo por dois sinais, antes de a solução aparecer: um morador comenta o problema, e o painel mostra a dor crescendo em números reais, como "dois feridos sem cuidado".
+- Um gatilho só vale se a simulação consegue medi-lo. Sem o dado, ele não entra.
+
+A regra anda junto do critério do legado (`docs/ECOSYSTEM_PRINCIPLES.md`, seção 7).
+
+### Três instituições, como direção futura
+
+| Instituição | A dor que a faz nascer | Antes dela |
+| --- | --- | --- |
+| Escola | Crianças em idade de ajudar que não aprendem tudo só ajudando, e pais sem tempo de passar o que sabem | A criança aprende observando |
+| Casa de cuidado, depois hospital | Ferimento e doença deixam de ser exceção, há idosos que precisam de cuidado contínuo e a família já não dá conta | A família cuida, na barraca |
+| Biblioteca | A Crônica fica longa demais para a memória oral | Os mais velhos lembram e contam |
+
+A escola não ensina do zero: organiza o que a comunidade já sabe e pode perder quando alguém morre. A biblioteca é a instituição do legado, não um bônus de pesquisa: é quando a comunidade decide não esquecer. A biblioteca é a última das três.
+
+A escola e a casa de cuidado dependem do Marco 4, que traz educação, saúde e doenças. Os números de cada gatilho saem de simulação.
+
+### Oito gatilhos aprovados
+
+Aprovados pelo Ronan em 2026-12-26. **Ainda não estão no jogo:** até a versão que os trouxer, valem os dias de `survival.json`. A simulação já mede todos.
+
+| Novidade | Dia de hoje | Gatilho que o substitui | Dado no código |
+| --- | ---: | --- | --- |
+| Assentamento e tempo livre | 13 | O primeiro inverno passou e todos têm barraca | `Season`, `TentOf` |
+| Contas do estoque | 17 | No ritmo atual, algo acaba em dois dias | `DaysUntilEmpty` |
+| Variedade da comida | 20 | Três dias comendo a mesma coisa | `RecentFoods` |
+| Casamento e filhos | 24 | Casal com vínculo, casa e comida | `CoupleOf` |
+| Dilemas da vila | 25 | Furto: alguém em aperto e comida no estoque. Mata: 35% cortada. Ritmo: outono | `FindThief`, `CutForestPercent`, `Season` |
+| Calçamento | 26 | Já é assentamento, há trilha gasta e sobra pedra | `Wear`, `CanPayPaving` |
+| Oficina e negócios | 36 | Três compras que ninguém conseguiu atender, e alguém com ofício e moedas | `MarketDay.Missed`, `IsReadyToOpen` |
+| Banco | 45 | Um negócio aberto, e alguém com moedas paradas e um amigo | `OpenBankByInitiative` |
+
+Cuidados para a implementação:
+
+- **Variedade da comida** não apareceu em nenhuma das seis partidas simuladas. Se continuar assim, pode só contar no humor, sem ser anunciada.
+- As medidas são da versão anterior à 0.28. Repetir em partidas longas antes e depois da troca.
+
+### Três gatilhos que ainda pedem uma medida
+
+Aprovados pelo Ronan em 2026-12-26, no mesmo dia. Entram na mesma versão da oficina, do banco e dos dilemas, que dependem deles. **Ainda não estão no jogo.** Cada um só vale quando a medida que falta existir e passar pelas partidas simuladas.
+
+| Novidade | Dia de hoje | Gatilho que o substitui | Já mede | Falta medir |
+| --- | ---: | --- | --- | --- |
+| Confiança e promessas | 23 | Um morador tem algo real a pedir | `NextRequest` | O pedido antes do dia 23 |
+| Ofícios das casas | 28 | A mesma falta se repete por dias, e alguém já trabalha nisso | `TradeNeedPercent`, `MinutesOn` | A falta antes do dia 28, quando a conta começa |
+| Mercado e moedas | 31 | Uma casa tem ofício, e a vila produz comida acima da meta | `Trade`, `TargetOf` | Há quantos dias sobra comida |
+
+### Uma novidade por vez
+
+Aprovado pelo Ronan em 2026-12-26. Sem datas, quase tudo coube entre os dias 13 e 20 nas partidas simuladas. Por isso abre uma novidade por vez, com pelo menos dois dias entre elas e a necessidade mais urgente na frente. Os números finais saem de partidas longas.
+
+### Continuam por data
+
+Humor (14), roda de conversa (14, já aprovada para o 8), galinheiro (18) e chiqueiro (21) têm gatilho medido só em parte. Conserto (15) e jornal (39) ainda não têm medida. Nenhum deles trava os gatilhos aprovados, e cada um volta ao Ronan quando a simulação medir. A tocha fica no dia 18, por escolha dele.
+
+Lista completa, com as medidas: https://claude.ai/artifact/28rTjFpBjnWTwPZqCGqYQS
+
 ## Como deve funcionar
 
-- O dia configurado passa a ser o **primeiro dia possível**, não uma promessa de desbloqueio automático.
+- Onde ainda há data, o dia configurado é o **primeiro dia possível**, não uma promessa de desbloqueio automático. Os gatilhos aprovados acima dispensam a data.
 - Uma construção pode ser descoberta depois do dia mínimo quando seus requisitos forem satisfeitos.
 - A descoberta deve ser causada por fatos da simulação, não por um contador oculto sem explicação.
 - O jogador deve conseguir entender o que já foi alcançado e o que falta.

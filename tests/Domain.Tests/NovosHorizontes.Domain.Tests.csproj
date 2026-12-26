@@ -23,6 +23,7 @@
     <ProjectReference Include="../../src/Infrastructure/NovosHorizontes.Infrastructure.csproj" />
     <Content Include="../../data/maps/**" LinkBase="maps" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../data/rules/**" LinkBase="rules" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Infrastructure/OldSaves/*.json" Link="OldSaves/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../data/scenarios/**" LinkBase="scenarios" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -108,5 +108,9 @@ public sealed partial class Colony
             .FirstOrDefault(c => CheckGround(BuildingKind.Benches, c!.Value) == CommandResult.Ok);
         circle.Position = place ?? circle.Position;
         _buildings.Insert(index, circle);
+        if (_records.FindIndex(r => r.Id == circle.Id) is >= 0 and var record)
+        {
+            _records[record] = _records[record] with { Place = circle.Position };
+        }
     }
 }

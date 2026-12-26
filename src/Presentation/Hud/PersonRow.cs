@@ -11,12 +11,11 @@ namespace NovosHorizontes.Presentation.Hud;
 /// <summary>Linha do painel do grupo: nome, atividade, necessidades e tarefa.</summary>
 public partial class PersonRow : VBoxContainer
 {
-    private static readonly Color Good = new("8a9a6a");
-    private static readonly Color Low = new("c79a45");
-    private static readonly Color Empty = new("b5523c");
-
     private const int IconSize = 15;
     private const int CrowdedFrom = 6;
+
+    /// <summary>O nome da barra, sem o sinal de falta.</summary>
+    private const string NameMeta = "nome";
 
     private readonly Dictionary<NeedKind, ProgressBar> _needs = [];
     private readonly Label _title = new();
@@ -180,7 +179,7 @@ public partial class PersonRow : VBoxContainer
     {
         var label = new Label { Text = text };
         label.AddThemeFontSizeOverride("font_size", 10);
-        label.Modulate = new Color(1, 1, 1, 0.6f);
+        label.SetMeta(NameMeta, text);
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 0);
         column.AddChild(label);
@@ -197,14 +196,18 @@ public partial class PersonRow : VBoxContainer
             CustomMinimumSize = new Vector2(41, 4),
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
         };
-        bar.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = Good });
+        bar.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = Signals.Good });
         return bar;
     }
 
+    /// <summary>A cor e, no nome da barra, um ou dois sinais dizem quando falta.</summary>
     private static void SetBar(ProgressBar bar, int value)
     {
         bar.Value = value;
-        ((StyleBoxFlat)bar.GetThemeStylebox("fill")).BgColor =
-            value < GameRules.Full / 5 ? Empty : value < GameRules.Full / 2 ? Low : Good;
+        var (color, sign) = value < GameRules.Full / 5 ? (Signals.Critical, " !!") : value < GameRules.Full / 2 ? (Signals.Low, " !") : (Signals.Good, "");
+        ((StyleBoxFlat)bar.GetThemeStylebox("fill")).BgColor = color;
+        var label = bar.GetParent().GetChild<Label>(0);
+        label.Text = label.GetMeta(NameMeta).AsString() + sign;
+        label.Modulate = new Color(1, 1, 1, sign == "" ? 0.6f : 1f);
     }
 }

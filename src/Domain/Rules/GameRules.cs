@@ -117,11 +117,21 @@ public sealed record GameRules
 
     public required FounderRule Founder { get; init; }
 
+    public required ShoalRule Shoals { get; init; }
+
     public required TorchRule Torches { get; init; }
 
     public required FirstMissionRule FirstMission { get; init; }
 
     public required FirstWeekRule FirstWeek { get; init; }
+
+    public required EveningRule Evening { get; init; }
+
+    public required ProposalRule Proposals { get; init; }
+
+    public required VowRule Vow { get; init; }
+
+    public required ColdNightRule ColdNight { get; init; }
 
     public required HaulingRule Hauling { get; init; }
 
@@ -139,9 +149,9 @@ public sealed record GameRules
         RequireAll(Animals, nameof(Animals));
         Require(Animals.Values.All(a => a.StepMinutes > 0), "StepMinutes deve ser positivo.");
         Require(
-            Wolves is { MinutesPerWood: > 0, FireRadius: > 0 }
-                && (Wolves.ArrivalHour >= NightStartHour || Wolves.ArrivalHour < NightEndHour),
-            "Os lobos chegam à noite, e a lenha precisa durar.");
+            Wolves is { MinutesPerWood: > 0, FireRadius: > 0, StalkStepMinutes: > 0 }
+                && Wolves.DepartHour >= NightStartHour,
+            "Os lobos saem da toca à noite, antes da meia-noite, e a lenha precisa durar.");
         RequireAll(Buildings, nameof(Buildings));
         RequireAll(Settlement.ReservePerPerson, nameof(Settlement.ReservePerPerson));
         RequireAll(Settlement.Weights, nameof(Settlement.Weights));
@@ -203,6 +213,12 @@ public sealed record GameRules
         Newspaper.Validate();
         Bank.Validate();
         Founder.Validate();
+        Shoals.Validate();
+        Evening.Validate();
+        Proposals.Validate();
+        Vow.Validate();
+        ColdNight.Validate();
+        Require(Evening.StartHour < NightStartHour, "O fim da tarde vem antes da noite.");
         Succession.Validate();
         RequireAll(Trust.DailyChange, nameof(Trust.DailyChange));
         Require(
@@ -446,6 +462,9 @@ public sealed record DilemmaRule
 
     public required int WinterFoodDay { get; init; }
 
+    /// <summary>Do segundo inverno em diante, a pergunta da comida volta quando há menos que esta parte do necessário.</summary>
+    public required int ShortWinterPercent { get; init; }
+
     public required int CastawaysDay { get; init; }
 
     /// <summary>Fome no inverno de quem divide a comida, no lugar da porcentagem da estação.</summary>
@@ -640,7 +659,14 @@ public sealed record WolfRule
     /// <summary>Dia da primeira visita, que é certa. O aviso chega ao meio-dia.</summary>
     public required int FirstDay { get; init; }
 
-    public required int ArrivalHour { get; init; }
+    /// <summary>Quando saem da toca e uivam. Chegam à beira da luz perto de uma hora depois.</summary>
+    public required int DepartHour { get; init; }
+
+    /// <summary>Minutos por célula quando vêm andando ou rondam; correndo vale o passo do animal.</summary>
+    public required int StalkStepMinutes { get; init; }
+
+    /// <summary>Quanto da ronda a matilha passa parada, olhando.</summary>
+    public required int WatchPercent { get; init; }
 
     public required int PackSize { get; init; }
 

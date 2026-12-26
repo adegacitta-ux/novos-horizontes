@@ -5,11 +5,12 @@
   // A partida nova começa na praia, com a escolha do lugar; camp é a sugestão do jogo.
   "firstMission": true,
   "camp": { "x": 20, "y": 21 },
-  // Chegada de barco: de onde ele vem, onde para e onde o grupo pisa na ilha.
+  // Naufrágio: de onde o barco vem, onde o casco fica e onde o grupo pisa na ilha.
   "arrival": {
     "sea": { "x": 17, "y": 48 },
     "mooring": { "x": 17, "y": 35 },
     "shore": { "x": 17, "y": 33 },
+    "isWreck": true,
     // Os barcos de passagem param ao lado do primeiro.
     "visitorMooring": { "x": 13, "y": 35 },
     "visitorShore": { "x": 14, "y": 33 }
@@ -29,19 +30,19 @@
     { "kind": "Boar", "position": { "x": 14, "y": 25 } },
     { "kind": "Boar", "position": { "x": 13, "y": 26 } }
   ],
-  // Galinhas de um naufrágio, que aparecem quando o assentamento já anda.
+  // Galinhas que fugiram do casco e aparecem quando o assentamento já anda.
   "looseHens": [ { "x": 26, "y": 27 }, { "x": 27, "y": 26 }, { "x": 15, "y": 30 }, { "x": 28, "y": 27 } ],
   "people": [
     { "name": "Fundador", "age": 32, "aptitudes": { "Strength": 5, "Handcraft": 5, "Nature": 0 } },
     { "name": "Ana", "age": 27, "aptitudes": { "Strength": -5, "Handcraft": 0, "Nature": 15 },
       "story": "Meu pai tinha um pomar. Numa seca, vendemos as árvores para lenha, uma por uma. No último inverno contávamos os grãos na mesa, e eu fingia que não estava com fome. Foi por isso que entrei no barco.",
-      "storyDay": 4, "wish": { "kind": "FoodStock", "amount": 40 } },
+      "storyDay": 4, "gesture": "Stumps", "wish": { "kind": "FoodStock", "amount": 40 } },
     { "name": "Bento", "age": 41, "aptitudes": { "Strength": 15, "Handcraft": 5, "Nature": -10 },
       "story": "Carreguei pedra no porto por vinte anos. Meu irmão também. Uma noite de geada, o alojamento não tinha cobertor para todos, e ele disse que não precisava do dele. De manhã, não acordou. Ainda acordo no meio da noite para ver se os outros estão cobertos.",
-      "storyDay": 5, "wish": { "kind": "Coats" } },
+      "storyDay": 5, "gesture": "Tents", "wish": { "kind": "Coats" } },
     { "name": "Clara", "age": 35, "aptitudes": { "Strength": -10, "Handcraft": 15, "Nature": 0 },
       "story": "Fui aprendiz de marceneiro, a melhor da oficina. Quando o mestre morreu, os filhos dele venderam tudo, até as ferramentas que eu tinha feito. Saí de lá com as mãos vazias. Nunca tive uma bancada que fosse minha.",
-      "storyDay": 3, "wish": { "kind": "Workbench" } }
+      "storyDay": 3, "gesture": "Tools", "wish": { "kind": "Workbench" } }
   ],
   "castaways": [
     { "name": "Davi", "age": 24, "aptitudes": { "Strength": 15, "Handcraft": -10, "Nature": 5 } },

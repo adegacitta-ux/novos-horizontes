@@ -50,8 +50,12 @@ public partial class Main : Node
     private Soundscape _sound = null!;
     private AudioSettings _audio = null!;
     private DisplaySettings _display = null!;
+    private KeyBindings _keys = null!;
     private Arrival? _arrival;
     private double _pendingMinutes;
+
+    /// <summary>Minuto da última proposta de obra já avisada.</summary>
+    private long _announcedProposal = -1;
     private int _speed;
     private int _speedBeforePause = 1;
 
@@ -68,8 +72,33 @@ public partial class Main : Node
 
     /// <summary>Se há partida em andamento; no menu inicial, a ilha é só o fundo.</summary>
     private bool _isPlaying;
-    private readonly EdgePan _edge = new() { Name = "EdgePan" };
+    private readonly SoundCues _cues = new() { Name = "SoundCues" };
+    private readonly CameraPan _pan = new() { Name = "CameraPan" };
+
+    /// <summary>Quanto o mouse precisa andar com o botão apertado para ser arraste, e não clique.</summary>
+    private const float DragFrom = 6f;
+
+    /// <summary>De perto o bastante para ver o fogo e as barracas, no 2D e no 3D.</summary>
+    private const float ColdNightZoom = 2.1f;
+    private const float ColdNightDistance = 15f;
+    private float _coldNightHeight;
+    private (bool Is3D, float Zoom)? _beforeColdNight;
+
+    /// <summary>Quanto o mouse já andou desde que o jogador apertou o botão de arrastar sobre o mundo; nulo sem botão.</summary>
+    private float? _dragged;
     private bool _isWorldVisible;
+
+    /// <summary>Segundos entre o fim da partida e cada parte da despedida.</summary>
+    private const double FireOutAfter = 3.5;
+    private const double PageAfter = 7;
+    private const double FarewellSeconds = 14;
+
+    /// <summary>Até onde a câmera se afasta, no 2D e, em metros, no 3D.</summary>
+    private const float EndingZoom = 0.85f;
+    private const float EndingDistance = 46f;
+
+    private double _sinceEnd;
+    private bool _isEndingOpen;
 
     /// <summary>Espaço em que o jogador salvou ou de onde carregou esta partida.</summary>
     private string? _slot;
@@ -96,17 +125,25 @@ public partial class Main : Node
         var preferences = new Preferences();
         _audio = new AudioSettings(preferences);
         _display = new DisplaySettings(preferences, GetWindow());
+        _keys = new KeyBindings(preferences);
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--mundo=", StringComparison.Ordinal)) is { } asked && int.TryParse(asked[8..], out var chosen))
         {
             _display.TryWorld(Math.Clamp(chosen, 0, DisplaySettings.WorldNames.Length - 1));
         }
 
-        _hud.SetScale(_display.Scale);
+        SetTextScale();
+        _hud.RefreshKeys();
         _hud.SetColumns(preferences.Read("tela", "moradores", true).AsBool(), preferences.Read("tela", "andamento", true).AsBool());
         _hud.ColumnsChanged += (isPeopleOpen, isReportsOpen) => preferences.Write("tela", ("moradores", isPeopleOpen), ("andamento", isReportsOpen));
         _sound = GetNode<Soundscape>("Sound");
         _view.Sounded += (name, at) => _sound.PlayAt(name, at);
         _speech.Murmured += _sound.PlayAt;
+        _cues.Locate = _view.OnScreen;
+        _cues.Toward = place => (_sound.Hear(place) - _camera.Position).Normalized();
+        _sound.Hear = HeardAt;
+        _sound.Pointed += _cues.Point;
+        _view.Alarmed += _cues.Point;
+        _speech.AddSibling(_cues);
         _hud.Clicked += _sound.PlayClick;
         _hud.SoundChanged += ChangeSound;
         _hud.ShowSound(_audio.Music, _audio.Effects, _audio.IsMuted);
@@ -117,11 +154,13 @@ public partial class Main : Node
         _world.Finder = _view.ThingAt;
         _world.IsPickable = IsPickable;
         _camera.Frame(_world.Bounds);
-        AddChild(_edge);
+        AddChild(_pan);
         GD.Print($"Mapa carregado: {_data.Map.Width}x{_data.Map.Height}");
 
         _hud.SpeedChosen += ChooseSpeed;
         _hud.BuildChosen += kind => SelectTool(_placing == kind ? null : kind, demolish: false);
+        _hud.ToolDropped += () => SelectTool(null, demolish: false);
+        _hud.FounderChosen += Recenter;
         _hud.CampChosen += () => SelectCampTool(!_isChoosingCamp);
         _hud.FireChosen += () => Report(_colony.LightFireWithFounder());
         _hud.CraftChosen += kind => Report(_colony.Craft(kind));
@@ -146,12 +185,9 @@ public partial class Main : Node
                 ShowPlace(_view.PositionOf(person));
             }
         };
-        _hud.PlaceChosen += place =>
-        {
-            _camera.ShowPlace(_world.ToWorld(place));
-            _stage?.ShowPlace(_world.ToWorld(place));
-        };
+        _hud.PlaceChosen += place => ShowPlace(_world.ToWorld(place));
         _hud.MarriageChosen += AskMarriage;
+        _hud.ProposalChosen += AskProposal;
         _hud.HeirChosen += id => Report(_colony.NameHeir(id));
         _hud.MenuChosen += () => OpenMenu(_hud.Menu.OpenPause);
         ConnectMenu(_hud.Menu);
@@ -166,6 +202,11 @@ public partial class Main : Node
         if (what == NotificationWMCloseRequest)
         {
             Quit();
+        }
+        else if (what == NotificationApplicationFocusOut && _isPlaying && _arrival is null && _speed > 0 && !_hud.IsBlocking && _display.PausesUnfocused)
+        {
+            // Quem foi atender alguém encontra a partida como deixou. O aviso de pausa diz como continuar.
+            SetSpeed(0);
         }
     }
 
@@ -184,19 +225,30 @@ public partial class Main : Node
             return;
         }
 
-        SteerFounder();
         AdvanceTime(delta);
 
         AskSuccession();
         AskDilemma();
+        AskVow();
+        AskColdNight();
+        FrameColdNight();
+        _world.IsCursorEnabled = !_hud.IsDialogOpen;
 
-        _view.Refresh((float)_pendingMinutes, _speed == 0 ? 0 : delta);
+        // No fim da partida o relógio para, mas a fumaça, o mar e o vento seguem.
+        var flow = _speed == 0 && !_colony.IsOver ? 0 : delta;
+        if (_colony.IsOver)
+        {
+            AdvanceEnding(delta);
+        }
+
+        _view.Refresh((float)_pendingMinutes, flow);
         _speech.Refresh(_speed == 0 ? 0 : delta);
+        _cues.Refresh(_speed == 0 ? 0 : delta);
         _world.ShowTrails(_colony);
-        PanAtEdge(delta);
+        PanCamera(delta);
         Follow(_view.PositionOf(_colony.Founder), delta);
         var night = NightAt(_colony.Time);
-        _weather.Refresh(_colony, _world, _speed == 0 ? 0 : delta);
+        _weather.Refresh(_colony, _world, flow);
         var hour = _colony.Time.Hour + (_colony.Time.Minute / 60f);
         var day = Mathf.Clamp(Mathf.InverseLerp(_colony.Rules.NightEndHour, _colony.Rules.NightStartHour, hour), 0f, 1f);
         _view.SetLight(day, night, _weather.Strength);
@@ -205,17 +257,25 @@ public partial class Main : Node
         var lowSun = Mathf.Pow(Mathf.Abs((2f * day) - 1f), 3f) * 0.75f;
         _light.Color = DayLight.Lerp(LowSunLight, lowSun).Lerp(RainLight, _weather.Strength).Lerp(NightLight, night);
         _campfire.Position = _world.ToWorld(_colony.Camp) + new Vector2(0, -8);
-        _campfire.Refresh(_colony.IsFireLit ? night : _colony.IsFireBuilt ? night * 0.12f : 0f, _weather.Snow, delta);
+        _campfire.Refresh(_colony.IsFireLit ? night * (_colony.IsFireHigh ? 1.45f : 1f) : _colony.IsFireBuilt ? night * 0.12f : 0f, _weather.Snow, delta);
         RefreshTorches(night, delta);
         var marker = _isPlaying ? MarkerFor(Guide.Next(_colony)) : null;
         _view.SetMarker(marker is { } tip ? tip.Ground - new Vector2(0, tip.Height) : null, delta);
         RefreshCell();
         if (Is3D)
         {
-            _stage!.Refresh(day, night, _weather.Strength, _weather.Autumn, _weather.Snow, _weather.IsSnow, marker, _speed == 0 ? 0 : delta);
+            _stage!.Refresh(day, night, _weather.Strength, _weather.Autumn, _weather.Snow, _weather.IsSnow, marker, flow);
         }
 
-        _hud.Refresh(_colony, _speed, _placing, _demolishing, _isChoosingCamp, delta);
+        if (_colony.IsOver)
+        {
+            _hud.RefreshEnding(delta);
+        }
+        else
+        {
+            _hud.Refresh(_colony, _speed, _placing, _demolishing, _isChoosingCamp, delta);
+        }
+
         _view.Selected = _hud.Selected;
         _sound.Refresh(night, _weather.Strength, _weather.Snow, _weather.IsSnow, _camera.Position, isArriving: false, delta);
     }
@@ -262,6 +322,21 @@ public partial class Main : Node
             return;
         }
 
+        if (_isPlaying && _colony.IsOver)
+        {
+            if (@event.IsActionPressed("tool_cancel") && !_hud.Ending.GoBack())
+            {
+                OpenMenu(_hud.Menu.OpenPause);
+            }
+            else if (!_isEndingOpen && @event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } or InputEventKey { Pressed: true, Echo: false })
+            {
+                // Quem já viu ou tem pressa vai direto à página.
+                _sinceEnd = Math.Max(_sinceEnd, PageAfter);
+            }
+
+            return;
+        }
+
         if (_arrival is not null)
         {
             if (@event is InputEventMouseButton { Pressed: true } or InputEventKey { Pressed: true, Echo: false })
@@ -273,15 +348,16 @@ public partial class Main : Node
             return;
         }
 
-        if (@event is InputEventMouseButton { Pressed: true } button)
+        if (Drag(@event))
         {
-            if (button.ButtonIndex == MouseButton.Left && _world.PickAtScreen(button.Position) is { } pick)
+            return;
+        }
+
+        if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } button)
+        {
+            if (_world.PickAtScreen(button.Position) is { } pick)
             {
                 Click(pick);
-            }
-            else if (button.ButtonIndex == MouseButton.Right)
-            {
-                SelectTool(null, demolish: false);
             }
         }
         else if (@event.IsActionPressed("tool_cancel"))
@@ -295,6 +371,14 @@ public partial class Main : Node
             {
                 OpenMenu(_hud.Menu.OpenPause);
             }
+        }
+        else if (@event.IsActionPressed("camera_home"))
+        {
+            Recenter();
+        }
+        else if (@event.IsActionPressed("camera_camp"))
+        {
+            ShowPlace(_world.ToWorld(_colony.Camp));
         }
         else if (@event.IsActionPressed("columns_toggle"))
         {
@@ -336,10 +420,6 @@ public partial class Main : Node
         menu.Resumed += () =>
         {
             SetSpeed(_speedBeforeMenu);
-            if (_colony.IsOver)
-            {
-                ShowGameOver();
-            }
         };
         menu.NewGameChosen += StartNewGame;
         menu.SaveChosen += slot =>
@@ -351,20 +431,38 @@ public partial class Main : Node
             }
         };
         menu.LoadChosen += LoadFromMenu;
+        menu.Families = () => _data.Families;
+        menu.DescribeFamily = _data.DescribeFamily;
+        menu.FamilyChosen += name => Load(name, out _);
+        menu.IsStoryOver = () => _isPlaying && _colony.IsOver;
+        _hud.Ending.NewFamilyChosen += () => OpenMenu(menu.OpenNewGame);
+        _hud.Ending.LoadChosen += () => OpenMenu(menu.OpenLoad);
+        _hud.Ending.TitleChosen += ShowTitle;
+        _hud.Ending.PlaceChosen += place => ShowPlace(_world.ToWorld(place));
         menu.TitleChosen += () => LeaveGame(ShowTitle, "Voltar ao menu inicial");
         menu.QuitChosen += Quit;
         menu.FullscreenChosen += _display.SetFullscreen;
         menu.EdgePanChosen += _display.SetEdgePan;
+        menu.UnfocusedPauseChosen += _display.SetPausesUnfocused;
+        menu.Keys = _keys;
+        menu.KeysChanged += _hud.RefreshKeys;
         menu.TextSizeChosen += size =>
         {
             _display.SetTextSize(size);
-            _hud.SetScale(_display.Scale);
+            SetTextScale();
         };
         menu.WorldChosen += world =>
         {
             _display.SetWorld(world);
             ApplyWorld();
         };
+    }
+
+    private void SetTextScale()
+    {
+        _hud.SetScale(_display.Scale);
+        _speech.TextScale = _display.Scale;
+        _cues.TextScale = _display.Scale;
     }
 
     /// <summary>Tela de abertura. Uma partida nova fica parada por trás, sem ser desenhada.</summary>
@@ -415,25 +513,83 @@ public partial class Main : Node
         }
 
         _camera.SetProcessUnhandledInput(!Is3D);
+        _hud.ShowTurning(Is3D);
     }
 
-    /// <summary>Com o mouse encostado na borda da tela, a câmera passeia, também em pausa.</summary>
-    private void PanAtEdge(double delta)
+    /// <summary>Com as teclas, ou com o mouse encostado na borda da tela, a câmera passeia, também em pausa.</summary>
+    private void PanCamera(double delta)
     {
-        var way = _isPlaying && !_hud.Menu.Visible && _display.HasEdgePan ? _edge.Read(delta) : Vector2.Zero;
-        if (way == Vector2.Zero)
+        if (_isPlaying && !_hud.Menu.Visible && _pan.Read(_display.HasEdgePan, delta) is var way && way != Vector2.Zero)
         {
-            return;
+            PanBy(way);
         }
+    }
 
+    /// <summary>Anda com a câmera um tanto, em pontos da tela; ela fica ali até o jogador pedir para voltar ao fundador.</summary>
+    private void PanBy(Vector2 pixels)
+    {
         if (Is3D)
         {
-            _stage!.Camera.Pan(way);
+            _stage!.Camera.Pan(pixels);
         }
         else
         {
-            _camera.Pan(way);
+            _camera.Pan(pixels);
         }
+    }
+
+    /// <summary>
+    /// O botão direito arrasta a câmera e, se o mouse não sair do lugar, larga a ferramenta. No 2D, que não gira, o do meio
+    /// também arrasta. Verdadeiro se o evento era disso.
+    /// </summary>
+    private bool Drag(InputEvent @event)
+    {
+        var isRight = @event.IsAction("camera_drag");
+        if (@event is InputEventMouseButton { Pressed: true } && (isRight || (!Is3D && @event.IsAction("camera_orbit"))))
+        {
+            _dragged = 0f;
+            return true;
+        }
+
+        if (@event is InputEventMouseButton && isRight && _dragged is { } moved)
+        {
+            _dragged = null;
+            if (moved < DragFrom)
+            {
+                SelectTool(null, demolish: false);
+            }
+
+            return true;
+        }
+
+        if (@event is not InputEventMouseMotion motion || _dragged is not { } soFar
+            || !(Input.IsActionPressed("camera_drag") || (!Is3D && Input.IsActionPressed("camera_orbit"))))
+        {
+            return false;
+        }
+
+        _dragged = soFar + motion.Relative.Length();
+        if (_dragged >= DragFrom)
+        {
+            PanBy(-motion.Relative);
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Onde um lugar fica para quem ouve. Os lados do som seguem o plano do 2D; com a câmera do 3D girada, o mapa gira em
+    /// volta de quem ouve, para o som vir do lado em que a coisa aparece.
+    /// </summary>
+    private Vector2 HeardAt(Vector2 place)
+    {
+        if (!Is3D)
+        {
+            return place;
+        }
+
+        var ground = (place - _camera.Position) * new Vector2(1f, 2f);
+        return _camera.Position + (ground.Rotated(Mathf.DegToRad(_stage!.Camera.Turn - 45f)) * new Vector2(1f, 0.5f));
     }
 
     /// <summary>Acompanha um lugar. A câmera do 2D vai junto com a do 3D, porque é dela que se ouve.</summary>
@@ -466,9 +622,15 @@ public partial class Main : Node
     {
         void Open()
         {
-            if (Load(name))
+            if (!Load(name, out var isBackup))
             {
-                _hud.ShowToast("Partida carregada em pausa. Pressione Espaço para continuar.");
+                return;
+            }
+
+            _hud.ShowToast($"Partida carregada em pausa. Pressione {KeyBindings.NameOf("time_pause")} para continuar.");
+            if (isBackup && !_colony.IsOver)
+            {
+                _hud.ShowDialog(Texts.BackupOpened(_colony), ("Entendi", () => { }));
             }
         }
 
@@ -492,9 +654,9 @@ public partial class Main : Node
             $"{action} sem salvar", leave);
     }
 
-    private void StartNewGame(string founderName)
+    private void StartNewGame(FounderChoice founder)
     {
-        Show(_data.NewGame(founderName));
+        Show(_data.NewGame(founder));
         _slot = null;
         _arrival = new Arrival(_data.Map, _data.Arrival, _colony.People.Select(p => p.Position), _world.ToWorld);
         _view.Arrival = _arrival;
@@ -508,7 +670,13 @@ public partial class Main : Node
 
     private void AdvanceArrival(Arrival arrival, double delta)
     {
+        var wasSailing = arrival.IsSailing;
         arrival.Advance(delta);
+        if (wasSailing && !arrival.IsSailing)
+        {
+            _sound.PlayCrash();
+        }
+
         _view.Refresh(0f, delta);
         Follow(arrival.IsSailing ? arrival.Boat : _view.PositionOf(_colony.Founder), delta);
         if (Is3D)
@@ -516,7 +684,7 @@ public partial class Main : Node
             _stage!.Refresh(ArrivalHour, 0f, 0f, 0f, 0f, false, null, delta);
         }
 
-        _hud.ShowCaption(Texts.ArrivalCaptions[arrival.IsSailing ? 0 : 1]);
+        _hud.ShowCaption(Texts.ArrivalCaptions[arrival.IsSailing ? arrival.IsHalfway ? 1 : 0 : 2]);
         _sound.Refresh(0f, 0f, 0f, false, _camera.Position, isArriving: true, delta);
         if (arrival.IsFinished(_colony.People.Count))
         {
@@ -542,6 +710,7 @@ public partial class Main : Node
         _hud.FinishArrival();
         _title.Close();
         _colony = colony;
+        _announcedProposal = -1;
         SetWorldVisible(true);
         _isPlaying = true;
         _pendingMinutes = 0;
@@ -555,12 +724,14 @@ public partial class Main : Node
         _world.ShowTrails(colony);
         _weather.Show(colony, _world);
         _sound.Show(colony, _world.ToWorld);
+        _cues.Clear();
         _hud.Show(colony);
         _stage?.Show(colony);
         JumpTo(_world.ToWorld(colony.Founder.Position));
+        _view.SailedMinutes = 0;
         if (colony.IsOver)
         {
-            ShowGameOver();
+            StartEnding(FarewellSeconds);
         }
     }
 
@@ -570,7 +741,14 @@ public partial class Main : Node
         _stage?.JumpTo(place);
     }
 
-    /// <summary>Mostra um lugar e fica nele até o fundador andar.</summary>
+    /// <summary>Volta a acompanhar o fundador, aos poucos.</summary>
+    private void Recenter()
+    {
+        _camera.Recenter();
+        _stage?.Camera.Recenter();
+    }
+
+    /// <summary>Desliza até um lugar que o jogador pediu para ver e fica nele até ele pedir para voltar ao fundador.</summary>
     private void ShowPlace(Vector2 place)
     {
         _camera.ShowPlace(place);
@@ -588,7 +766,7 @@ public partial class Main : Node
         for (var i = 0; i < MaxMinutesPerFrame && _pendingMinutes >= 1; i++)
         {
             _pendingMinutes--;
-            var (wasSettlement, wasMoodKnown, hadVisitors) = (_colony.IsSettlement, _colony.IsMoodKnown, _colony.Visitors.Count > 0);
+            var (wasSettlement, hadVisitors) = (_colony.IsSettlement, _colony.Visitors.Count > 0);
             var wasLivestockKnown = _colony.IsLivestockKnown;
             var (wasTrustKnown, wasRooted) = (_colony.IsTrustKnown, _colony.IsRooted);
             var lastEvent = _colony.Events.LastOrDefault();
@@ -605,53 +783,53 @@ public partial class Main : Node
                 AutoSave();
             }
 
-            if (PresentFirstNight(lastEvent) || PresentFirstWeek(lastEvent) || PresentFamily(lastEvent) || PresentTrades(lastEvent) || PresentLedger(lastEvent) || PresentMarket(lastEvent) || PresentBusinesses(lastEvent)
-                || PresentNewspaper(lastEvent) || PresentBank(lastEvent))
+            AnnounceNews(lastEvent);
+            AnnounceProposal();
+            if (PresentFarewell(lastEvent))
             {
                 break;
             }
 
             if (_colony.IsSettlement && !wasSettlement)
             {
-                PresentSettlement();
-                break;
-            }
-
-            if (_colony.IsMoodKnown && !wasMoodKnown)
-            {
-                PresentMood();
-                break;
+                Announce("O acampamento virou um assentamento", Texts.SettlementIntro(_colony), "Ver prioridades", _hud.OpenPriorities);
             }
 
             if (_colony.IsLivestockKnown && !wasLivestockKnown)
             {
-                PresentLivestock();
-                break;
+                Announce(
+                    "Há galinhas soltas na mata", Texts.LivestockIntro(_colony.Rules.Livestock[AnimalKind.Hen]), "Marcar o galinheiro",
+                    () => SelectTool(BuildingKind.HenHouse, demolish: false));
             }
 
             if (_colony.IsTrustKnown && !wasTrustKnown)
             {
-                Present(Texts.TrustIntro(_colony), "Abrir a crônica", _hud.OpenChronicle);
-                break;
+                Announce("As pessoas já sabem se confiam em você", Texts.TrustIntro(_colony), "Abrir a crônica", _hud.OpenChronicle);
             }
 
             if (_colony.IsRooted && !wasRooted)
             {
-                Present(Texts.RootedText(_colony), "Ver a crônica", _hud.OpenChronicle);
-                break;
+                Announce("A vila criou raízes", Texts.RootedText(_colony), "Ver a crônica", _hud.OpenChronicle);
             }
 
             if (!hadVisitors && _colony.IsFirstVisit)
             {
-                PresentVisit();
-                break;
+                var visitor = _colony.Visitors[0];
+                Announce("Os primeiros visitantes desembarcaram", Texts.VisitIntro(_colony), $"Ver {visitor.Name}", () => _hud.OpenPerson(visitor.Id));
+            }
+
+            if (_colony.Time is { Minute: 0 } && _colony.Time.Hour == _colony.Rules.NightEndHour && _colony.Time.Day > 1
+                && (_colony.Time.Day - 1) % _colony.Rules.DaysPerYear == 0)
+            {
+                var year = Story.WholeYears(_colony);
+                _hud.ShowNotice(Texts.YearNotice(year), "Abrir", () => _hud.OpenYear(year));
             }
         }
 
         _pendingMinutes = Math.Min(_pendingMinutes, 1);
         if (_colony.IsOver)
         {
-            ShowGameOver();
+            EndStory();
         }
     }
 
@@ -671,76 +849,6 @@ public partial class Main : Node
             ("Continuar", () => SetSpeed(speed)));
     }
 
-    /// <summary>Para o tempo e explica que agora cada morador escolhe o próprio trabalho.</summary>
-    private void PresentSettlement()
-    {
-        var speed = _speed == 0 ? _speedBeforePause : _speed;
-        SetSpeed(0);
-        _hud.ShowDialog(
-            Texts.SettlementIntro(_colony),
-            ("Ver prioridades", () =>
-            {
-                _hud.OpenPriorities();
-                SetSpeed(speed);
-            }
-        ),
-            ("Continuar", () => SetSpeed(speed)));
-    }
-
-    /// <summary>Para o tempo e explica o humor e as relações.</summary>
-    private void PresentMood()
-    {
-        var speed = _speed == 0 ? _speedBeforePause : _speed;
-        SetSpeed(0);
-        var resident = _colony.People.FirstOrDefault(_colony.HasMood);
-        _hud.ShowDialog(
-            Texts.MoodIntro,
-            ("Ver um morador", () =>
-            {
-                if (resident is not null)
-                {
-                    _hud.TogglePerson(resident.Id);
-                }
-
-                SetSpeed(speed);
-            }
-        ),
-            ("Continuar", () => SetSpeed(speed)));
-    }
-
-    /// <summary>Para o tempo e explica a criação de bichos, com o galinheiro já na mão se der para pagar.</summary>
-    private void PresentLivestock()
-    {
-        var speed = _speed == 0 ? _speedBeforePause : _speed;
-        SetSpeed(0);
-        _hud.ShowDialog(
-            Texts.LivestockIntro(_colony.Rules.Livestock[AnimalKind.Hen]),
-            ("Marcar o galinheiro", () =>
-            {
-                SelectTool(BuildingKind.HenHouse, demolish: false);
-                SetSpeed(speed);
-            }
-        ),
-            ("Continuar", () => SetSpeed(speed)));
-    }
-
-    /// <summary>Na primeira visita, para o tempo e explica o que os visitantes procuram.</summary>
-    private void PresentVisit()
-    {
-        var speed = _speed == 0 ? _speedBeforePause : _speed;
-        SetSpeed(0);
-        var visitor = _colony.Visitors[0];
-        _hud.ShowDialog(
-            Texts.VisitIntro(_colony),
-            ($"Ver {visitor.Name}", () =>
-            {
-                _hud.TogglePerson(visitor.Id);
-                SetSpeed(speed);
-            }
-        ),
-            ("Continuar", () => SetSpeed(speed)));
-    }
-
     /// <summary>Para o tempo e mostra o dilema que espera uma escolha.</summary>
     private void AskDilemma()
     {
@@ -752,7 +860,7 @@ public partial class Main : Node
         var speed = _speed == 0 ? _speedBeforePause : _speed;
         SetSpeed(0);
         _hud.ShowDialog(
-            Texts.Describe(dilemma, _colony),
+            Texts.Describe(dilemma, _colony) + (Texts.VowAtStake(dilemma, _colony) is { } stake ? $"\n\n{stake}" : ""),
             [.. Colony.ChoicesOf(dilemma)
                 .Where(c => _colony.CanDecide(c) == CommandResult.Ok)
                 .Select(c => (Texts.Name(c), (Action)(() =>
@@ -762,152 +870,218 @@ public partial class Main : Node
                 })))]);
     }
 
-    /// <summary>Conta as grandes horas da família. Falso se nada disso aconteceu neste minuto.</summary>
-    private bool PresentFamily(GameEvent? lastEvent)
+    /// <summary>Com a ordem dada, quem lidera vai junto.</summary>
+    private void BreakWreck()
+    {
+        var result = _colony.BreakWreck();
+        Report(result == CommandResult.Ok ? _colony.GatherWithFounder(_colony.Wreck!.Id) : result);
+    }
+
+    /// <summary>Junto do fogo, a vila escolhe o que promete a quem vem depois.</summary>
+    private void AskVow()
+    {
+        if (!_colony.IsVowDue || _colony.PendingDilemma is not null || _hud.IsBlocking || _colony.IsOver)
+        {
+            return;
+        }
+
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        _hud.ShowDialog(
+            Texts.VowQuestion(_colony),
+            [.. _colony.VowOptions.Select(v => (Texts.Name(v), Choose(v))), ("Ainda não", Choose(null))]);
+
+        Action Choose(VowKind? vow) => () =>
+        {
+            Report(_colony.MakeVow(vow));
+            SetSpeed(speed);
+        };
+    }
+
+    /// <summary>Na noite mais fria a câmera chega perto do fogo, e a vila mostra o que tem. Só há escolha se faltar algo.</summary>
+    private void AskColdNight()
+    {
+        if (!_colony.IsColdNightDue || _colony.ColdNight is not { } night || _colony.PendingDilemma is not null || _hud.IsBlocking || _colony.IsOver)
+        {
+            return;
+        }
+
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        SelectTool(null, demolish: false);
+
+        // Abrir de novo a partida com a pergunta na tela não pode trocar a aproximação que o jogador tinha.
+        if (_beforeColdNight is not { } known || known.Is3D != Is3D)
+        {
+            _beforeColdNight = (Is3D, Is3D ? _stage!.Camera.Distance : _camera.Zoom.X);
+        }
+
+        ZoomTo(Is3D ? ColdNightDistance : ColdNightZoom);
+        var options = _colony.ColdNightOptions;
+        _hud.ShowColdNight(_colony, night, _view.LookFor,
+            options.Count == 0 ? [("Continuar", Choose(ColdNightChoice.AsWeAre))] : [.. options.Select(o => (Texts.Name(o, _colony), Choose(o)))]);
+
+        Action Choose(ColdNightChoice choice) => () =>
+        {
+            Report(_colony.FaceColdNight(choice));
+            Recenter();
+            SetSpeed(speed);
+        };
+    }
+
+    /// <summary>O fogo fica no meio do que sobra acima do painel, com qualquer tamanho de texto.</summary>
+    private void FrameColdNight()
+    {
+        if (_hud.ColdNightHeight != _coldNightHeight)
+        {
+            _coldNightHeight = _hud.ColdNightHeight;
+            if (_coldNightHeight > 0f)
+            {
+                var below = _coldNightHeight / 2f;
+                ShowPlace(_world.ToWorld(_colony.Camp) + new Vector2(0, Is3D ? below * 0.33f : below / ColdNightZoom));
+            }
+            else if (_beforeColdNight is { } before)
+            {
+                _beforeColdNight = null;
+                if (before.Is3D == Is3D)
+                {
+                    ZoomTo(before.Zoom);
+                }
+            }
+        }
+    }
+
+    private void ZoomTo(float zoom)
+    {
+        if (Is3D)
+        {
+            _stage!.Camera.ZoomTo(zoom);
+        }
+        else
+        {
+            _camera.ZoomTo(zoom);
+        }
+    }
+
+    /// <summary>O fim de quem lidera está perto: é a hora de decidir quem continua. Falso se não foi agora.</summary>
+    private bool PresentFarewell(GameEvent? lastEvent)
     {
         var leader = _colony.Founder;
-        var news = _colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).FirstOrDefault(e =>
-            e.Kind == EventKind.FamilyLearned || (e.Kind == EventKind.FarewellNear && e.PersonId == leader.Id)
-            || (e.Kind == EventKind.ChildBorn && _colony.FindPerson(e.PersonId!.Value)!.ParentIds.Contains(leader.Id)));
-        switch (news?.Kind)
-        {
-            case EventKind.FamilyLearned:
-                var friend = _colony.People.FirstOrDefault(p => _colony.CanMarry(p.Id) == CommandResult.Ok);
-                Present(
-                    Texts.FamilyIntro(_colony), friend is null ? "Ver as minhas amizades" : $"Ver {friend.Name}",
-                    () => _hud.OpenPerson(friend?.Id ?? leader.Id));
-                return true;
-            case EventKind.FarewellNear:
-                var heir = _colony.Heir ?? _colony.People.FirstOrDefault(p => _colony.CanNameHeir(p.Id) == CommandResult.Ok);
-                Present(Texts.FarewellText(_colony), heir is null ? "Abrir a crônica" : $"Ver {heir.Name}", () =>
-                {
-                    if (heir is null)
-                    {
-                        _hud.OpenChronicle();
-                    }
-                    else
-                    {
-                        _hud.OpenPerson(heir.Id);
-                    }
-                });
-                return true;
-            case EventKind.ChildBorn:
-                var child = _colony.FindPerson(news.PersonId!.Value)!;
-                Present(Texts.BirthText(_colony, child), $"Ver {child.Name}", () => _hud.OpenPerson(child.Id));
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    /// <summary>Na primeira vez que uma casa escolhe um ofício, explica o que isso muda. Falso se não foi agora.</summary>
-    /// <summary>Na primeira manhã, conta como a noite foi de verdade. Falso se não amanheceu agora.</summary>
-    private bool PresentFirstNight(GameEvent? lastEvent)
-    {
-        if (_colony.FirstNight is not { } night
-            || !_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).Any(e => e.Kind == EventKind.FirstNightOver))
+        if (!EventsSince(lastEvent).Any(e => e.Kind == EventKind.FarewellNear && e.PersonId == leader.Id))
         {
             return false;
         }
 
-        var speed = _speed == 0 ? _speedBeforePause : _speed;
-        SetSpeed(0);
-        _hud.ShowDialog(Texts.FirstMorning(_colony, night), ("Continuar", () => SetSpeed(Math.Min(speed, 1))));
+        var heir = _colony.Heir ?? _colony.People.FirstOrDefault(p => _colony.CanNameHeir(p.Id) == CommandResult.Ok);
+        Present(Texts.FarewellText(_colony), heir is null ? "Abrir a crônica" : $"Ver {heir.Name}", () =>
+        {
+            if (heir is null)
+            {
+                _hud.OpenChronicle();
+            }
+            else
+            {
+                _hud.OpenPerson(heir.Id);
+            }
+        });
         return true;
     }
 
-    /// <summary>Uma história junto do fogo ou o balanço da semana. Falso se não foi agora.</summary>
-    private bool PresentFirstWeek(GameEvent? lastEvent)
+    private IEnumerable<GameEvent> EventsSince(GameEvent? last) => _colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, last)).Reverse();
+
+    /// <summary>Um aviso discreto para cada novidade deste minuto. O tempo segue, e o jogador lê quando quiser.</summary>
+    private void AnnounceNews(GameEvent? lastEvent)
     {
-        var news = _colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent))
-            .FirstOrDefault(e => e.Kind is EventKind.StoryTold or EventKind.FirstWeekOver);
-        if (news is null)
+        foreach (var news in EventsSince(lastEvent))
         {
-            return false;
+            var person = news.PersonId is { } id ? _colony.FindPerson(id) : null;
+            switch (news.Kind)
+            {
+                case EventKind.FirstNightOver when _colony.FirstNight is { } night:
+                    Announce("A primeira noite passou", Texts.FirstMorning(_colony, night), "Ver a crônica", _hud.OpenChronicle);
+                    break;
+                case EventKind.StoryTold when person is not null:
+                    Announce($"{person.Name} contou de onde veio", Texts.StoryText(_colony, person), $"Ver {person.Name}", () => _hud.OpenPerson(person.Id));
+                    break;
+                case EventKind.ColdNightOver when _colony.ColdNight is { } night && (Texts.ColdNightCost(_colony, night) is not null || night.Choice is not null):
+                    Announce("A noite mais fria passou", Texts.ColdNightMorning(_colony, night), "Ver a crônica", _hud.OpenChronicle);
+                    break;
+                case EventKind.FirstWeekOver:
+                    Announce("A primeira semana passou", Texts.FirstWeekSummary(_colony), "Ver a crônica", _hud.OpenChronicle);
+                    break;
+                case EventKind.FamilyLearned:
+                    var friend = _colony.People.FirstOrDefault(p => _colony.CanMarry(p.Id) == CommandResult.Ok) ?? _colony.Founder;
+                    Announce(
+                        "Já se pode pensar em família", Texts.FamilyIntro(_colony), friend.IsFounder ? "Ver as minhas amizades" : $"Ver {friend.Name}",
+                        () => _hud.OpenPerson(friend.Id));
+                    break;
+                case EventKind.ChildBorn when person is not null && person.ParentIds.Contains(_colony.Founder.Id):
+                    Announce($"Nasceu {person.Name}, da sua família", Texts.BirthText(_colony, person), $"Ver {person.Name}", () => _hud.OpenPerson(person.Id));
+                    break;
+                case EventKind.TradeStarted when person is not null && _colony.Chronicle.Count(e => e.Kind == ChronicleKind.TradeStarted) == 1:
+                    Announce($"{person.Name} escolheu um ofício", Texts.TradesIntro(_colony, news), $"Ver {person.Name}", () => _hud.OpenPerson(person.Id));
+                    break;
+                case EventKind.LedgerLearned:
+                    Announce("O estoque passou a ser anotado", Texts.LedgerIntro, "Ver o estoque", () => _hud.OpenStock(ResourceKind.Food));
+                    break;
+                case EventKind.MarketOpened:
+                    Announce("A banca de trocas abriu", Texts.MarketIntro(_colony, news.Amount), "Ver as moedas", _hud.OpenCoins);
+                    break;
+                case EventKind.BusinessesLearned:
+                    Announce("As casas já podem abrir negócios", Texts.BusinessIntro(_colony), "Ver os negócios", _hud.OpenBusinesses);
+                    break;
+                case EventKind.EditionPublished when news.Amount == 1:
+                    Announce("Saiu a primeira folha do jornal", Texts.NewspaperIntro(_colony), "Ler a folha", _hud.OpenNewspaper);
+                    break;
+                case EventKind.BankOpened when _colony.Chronicle.Count(e => e.Kind == ChronicleKind.BankOpened) == 1:
+                    Announce("Abriu o primeiro banco", Texts.BankIntro(_colony), "Ver o banco", _hud.OpenBank);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>Deixa um aviso no alto da tela; abri-lo é que para o tempo e conta a novidade inteira.</summary>
+    private void Announce(string title, string text, string shortcut, Action open) =>
+        _hud.ShowNotice(title, "Ler", () => Present(text, shortcut, open));
+
+    /// <summary>Um morador propôs uma obra. O aviso some sozinho quando a conversa acaba de outro jeito.</summary>
+    private void AnnounceProposal()
+    {
+        if (_colony.Proposal is { State: ProposalState.Asked } asked && asked.Minute != _announcedProposal)
+        {
+            _announcedProposal = asked.Minute;
+            _hud.ShowNotice(Texts.ProposalNotice(asked, _colony), "Ouvir", AskProposal, () => _colony.Proposal == asked);
+        }
+    }
+
+    private void AskProposal()
+    {
+        if (_colony.Proposal is not { State: ProposalState.Asked } asked || _hud.IsBlocking)
+        {
+            return;
         }
 
         var speed = _speed == 0 ? _speedBeforePause : _speed;
         SetSpeed(0);
-        if (news.Kind == EventKind.StoryTold)
-        {
-            ShowPlace(_world.ToWorld(_colony.Camp));
-        }
-
         _hud.ShowDialog(
-            news.Kind == EventKind.StoryTold ? Texts.StoryText(_colony, _colony.FindPerson(news.PersonId!.Value)!) : Texts.FirstWeekSummary(_colony),
-            ("Continuar", () => SetSpeed(speed)));
-        return true;
-    }
+            Texts.Describe(asked, _colony),
+            ("Concordar", () => Reply(ProposalAnswer.Accept)),
+            ("Quero escolher o lugar", () =>
+            {
+                Reply(ProposalAnswer.ChoosePlace);
+                if (_colony.AreSavingsReady)
+                {
+                    SelectTool(asked.Building, demolish: false);
+                }
+            }
+        ),
+            ("Agora não", () => Reply(ProposalAnswer.NotNow)));
 
-    private bool PresentTrades(GameEvent? lastEvent)
-    {
-        if (_colony.Chronicle.Count(e => e.Kind == ChronicleKind.TradeStarted) != 1
-            || _colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).FirstOrDefault(e => e.Kind == EventKind.TradeStarted) is not { } first)
+        void Reply(ProposalAnswer answer)
         {
-            return false;
+            Report(_colony.Answer(answer));
+            SetSpeed(speed);
         }
-
-        Present(Texts.TradesIntro(_colony, first), $"Ver {_colony.FindPerson(first.PersonId!.Value)!.Name}", () => _hud.OpenPerson(first.PersonId!.Value));
-        return true;
-    }
-
-    /// <summary>No dia em que o grupo passa a anotar o estoque, mostra para que serve. Falso se não foi agora.</summary>
-    private bool PresentLedger(GameEvent? lastEvent)
-    {
-        if (!_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).Any(e => e.Kind == EventKind.LedgerLearned))
-        {
-            return false;
-        }
-
-        Present(Texts.LedgerIntro, "Ver o estoque", () => _hud.OpenStock(ResourceKind.Food));
-        return true;
-    }
-
-    private bool PresentMarket(GameEvent? lastEvent)
-    {
-        if (_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).FirstOrDefault(e => e.Kind == EventKind.MarketOpened) is not { } opened)
-        {
-            return false;
-        }
-
-        Present(Texts.MarketIntro(_colony, opened.Amount), "Ver as moedas", _hud.OpenCoins);
-        return true;
-    }
-
-    private bool PresentBusinesses(GameEvent? lastEvent)
-    {
-        if (!_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).Any(e => e.Kind == EventKind.BusinessesLearned))
-        {
-            return false;
-        }
-
-        Present(Texts.BusinessIntro(_colony), "Ver os negócios", _hud.OpenBusinesses);
-        return true;
-    }
-
-    /// <summary>O primeiro banco pronto: diz o que ele faz e abre as contas.</summary>
-    private bool PresentBank(GameEvent? lastEvent)
-    {
-        if (!_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).Any(e => e.Kind == EventKind.BankOpened)
-            || _colony.Chronicle.Count(e => e.Kind == ChronicleKind.BankOpened) > 1)
-        {
-            return false;
-        }
-
-        Present(Texts.BankIntro(_colony), "Ver o banco", _hud.OpenBank);
-        return true;
-    }
-
-    /// <summary>A primeira folha do jornal: diz o que ele é e a abre. As seguintes só avisam.</summary>
-    private bool PresentNewspaper(GameEvent? lastEvent)
-    {
-        if (!_colony.Events.Reverse().TakeWhile(e => !ReferenceEquals(e, lastEvent)).Any(e => e is { Kind: EventKind.EditionPublished, Amount: 1 }))
-        {
-            return false;
-        }
-
-        Present(Texts.NewspaperIntro(_colony), "Ler a folha", _hud.OpenNewspaper);
-        return true;
     }
 
     private void AskMarriage(int personId)
@@ -947,7 +1121,7 @@ public partial class Main : Node
             [.. plan.Candidates.Take(Texts.MaxCandidates).Select(c => (Texts.SuccessorButton(plan, c, _colony), (Action)(() =>
             {
                 Report(_colony.ChooseSuccessor(c.PersonId));
-                _camera.Recenter();
+                Recenter();
                 SetSpeed(speed);
             })))]);
     }
@@ -972,27 +1146,6 @@ public partial class Main : Node
 
             _torches[i].Refresh(i < lit.Count ? night : 0f, _weather.Snow, delta);
         }
-    }
-
-    private void SteerFounder()
-    {
-        if (_hud.IsBlocking)
-        {
-            _colony.SteerFounder(0, 0);
-            return;
-        }
-
-        // Na projeção isométrica, "para cima" na tela é a diagonal (-1, -1) da grade.
-        var right = Mathf.RoundToInt(Input.GetAxis("move_left", "move_right"));
-        var down = Mathf.RoundToInt(Input.GetAxis("move_up", "move_down"));
-        if (right != 0 || down != 0)
-        {
-            _camera.Recenter();
-            _stage?.Camera.Recenter();
-        }
-
-        var (x, y) = Is3D ? _stage!.Camera.Steer(right, down) : (right + down, down - right);
-        _colony.SteerFounder(x, y);
     }
 
     private bool IsUsingTool => _placing is not null || _demolishing || _isChoosingCamp;
@@ -1053,7 +1206,7 @@ public partial class Main : Node
 
     /// <summary>
     /// Pessoas e construções prontas abrem o painel, sem ordem. Lugares de trabalho dão a ordem ao fundador; obras, a
-    /// fogueira, a roda e a barraca dele fazem as duas coisas. O que não tem trabalho a oferecer mostra o que se sabe.
+    /// fogueira, a roda, os cardumes e a barraca dele fazem as duas coisas. O que não tem trabalho a oferecer mostra o que se sabe.
     /// </summary>
     private void ClickThing(Thing thing, GridPosition cell)
     {
@@ -1063,9 +1216,15 @@ public partial class Main : Node
                 _hud.ClearSelection();
                 CatchWithFounder(animal, isSure: false);
                 return;
-            case ThingKind.Node when _colony.Nodes.FirstOrDefault(n => n.Id == thing.Id) is { } node && !_colony.IsEmpty(node):
+            case ThingKind.Node when _colony.Nodes.FirstOrDefault(n => n.Id == thing.Id) is { } node && !_colony.IsEmpty(node) && (node.Kind != NodeKind.Wreck || _colony.WreckRecord.IsBreaking):
                 _hud.ClearSelection();
                 Report(_colony.GatherWithFounder(node.Id));
+                if (node.Kind is NodeKind.FishSpot or NodeKind.Wreck)
+                {
+                    // O cardume muda com a pesca: quem manda pescar também vê como ele está.
+                    break;
+                }
+
                 return;
             case ThingKind.Camp when _colony.Mission == MissionStage.Landing:
                 _hud.ClearSelection();
@@ -1101,6 +1260,24 @@ public partial class Main : Node
     {
         switch (command)
         {
+            case SheetCommand.BreakWreck when _colony.Vow is { Kind: VowKind.Wreck, State: VowState.Standing }:
+                var speed = _speed;
+                SetSpeed(0);
+                _hud.ShowDialog(Texts.WreckVowWarning(), ("Deixar o casco", () => SetSpeed(speed)), ("Desmontar", BreakVowed));
+
+                void BreakVowed()
+                {
+                    BreakWreck();
+                    SetSpeed(speed);
+                }
+
+                return;
+            case SheetCommand.BreakWreck:
+                BreakWreck();
+                return;
+            case SheetCommand.SpareWreck:
+                Report(_colony.SpareWreck());
+                return;
             case SheetCommand.ShowStock:
                 _hud.OpenStock(ResourceKind.Food);
                 break;
@@ -1395,7 +1572,7 @@ public partial class Main : Node
     {
         if (_colony.IsOver)
         {
-            _hud.ShowToast("A partida terminou; não há o que salvar.");
+            _hud.ShowToast("Esta história terminou e já está guardada.");
             return false;
         }
 
@@ -1424,20 +1601,29 @@ public partial class Main : Node
             _hud.ShowToast("Não foi possível salvar a partida. Veja se há espaço no disco.");
             return false;
         }
+        catch (OtherVersionException error)
+        {
+            GD.PushWarning(error.Message);
+            _hud.ShowToast("Esse espaço guarda uma partida de outra versão do jogo. Escolha outro.");
+            return false;
+        }
     }
 
-    private bool Load(string name)
+    private bool Load(string name, out bool isBackup)
     {
+        isBackup = false;
         try
         {
-            Show(_data.Load(name));
+            Show(_data.Load(name, out isBackup));
             _slot = SaveStore.Slots.Contains(name) ? name : null;
             return true;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException)
         {
             GD.PushWarning(error.Message);
-            _hud.ShowToast("Não foi possível abrir essa partida.");
+            _hud.ShowToast(error is OtherVersionException
+                ? "Essa partida está inteira, mas foi feita em outra versão do jogo. Abra-a na versão em que foi salva."
+                : "Não foi possível abrir essa partida.");
             return false;
         }
     }
@@ -1448,23 +1634,61 @@ public partial class Main : Node
         _hud.ShowSound(_audio.Music, _audio.Effects, _audio.IsMuted);
     }
 
-    private void ShowGameOver()
+    /// <summary>
+    /// Não resta quem cuide do lugar. A câmera se afasta, o fogo se apaga e, por último, abre a última página. A história
+    /// fica guardada antes de qualquer outra coisa.
+    /// </summary>
+    private void EndStory()
+    {
+        TrySave(() => _data.KeepFamily(_colony));
+        StartEnding(0);
+    }
+
+    /// <param name="since">Segundos desde o fim; quem revê uma família já a encontra depois de tudo.</param>
+    private void StartEnding(double since)
     {
         SetSpeed(0);
-        var lastEvent = _colony.Events[^1];
-        var text = $"Fim da partida no dia {_colony.Time.Day}.\n\n{Texts.Describe(lastEvent, _colony)}\n\n" +
-            $"Não restou ninguém para continuar.\n\n{Texts.Summary(_colony)}";
-        (string, Action) restart = ("Recomeçar", () => StartNewGame(_colony.FindPerson(_colony.Terms[0].PersonId)!.Name));
-        _hud.ShowDialog(text, restart, ("Voltar a um salvamento", () => OpenMenu(_hud.Menu.OpenLoad)), ("Menu inicial", ShowTitle));
+        SelectTool(null, demolish: false);
+        _world.IsCursorEnabled = false;
+        _cues.Clear();
+        _hud.StartEnding();
+        var camp = _world.ToWorld(_colony.Camp);
+        _camera.PullBack(camp, EndingZoom);
+        _stage?.PullBack(camp, EndingDistance);
+        _sinceEnd = since;
+        _isEndingOpen = false;
+        AdvanceEnding(0);
+    }
+
+    private void AdvanceEnding(double delta)
+    {
+        // Com o menu aberto, a despedida espera.
+        if (!_isPlaying || _hud.Menu.Visible)
+        {
+            return;
+        }
+
+        _sinceEnd += delta;
+        _view.SailedMinutes = (float)(Math.Min(_sinceEnd / FarewellSeconds, 1) * _colony.Rules.Visits.SailMinutes);
+        if (_sinceEnd >= FireOutAfter)
+        {
+            _colony.LetFireDie();
+        }
+
+        if (_sinceEnd >= PageAfter && !_isEndingOpen)
+        {
+            _isEndingOpen = true;
+            _hud.Ending.Open(_colony);
+        }
     }
 
     /// <summary>De 0, dia claro, a 1, noite fechada.</summary>
     private float NightAt(GameTime time)
     {
-        // Uma hora de transição ao anoitecer e ao amanhecer.
+        // Uma hora de transição. O dia clareia antes de o grupo levantar: quando o trabalho começa, já há sol baixo e sombras longas.
         var hour = time.Hour + (time.Minute / 60f);
         return hour < 12
-            ? 1f - Mathf.Clamp(hour - _colony.Rules.NightEndHour + 0.5f, 0f, 1f)
+            ? 1f - Mathf.Clamp(hour - _colony.Rules.NightEndHour + 1f, 0f, 1f)
             : Mathf.Clamp(hour - _colony.Rules.NightStartHour + 0.5f, 0f, 1f);
     }
 }

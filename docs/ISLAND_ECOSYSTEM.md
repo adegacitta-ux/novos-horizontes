@@ -7,8 +7,11 @@ A ilha deve funcionar como um ecossistema, e não como um cenário com bichos so
 ## 1. Como é hoje
 
 ### 1.1 Lobos
-- Só existem nas noites em que aparecem. Chegam às 21h, sempre em dupla, saindo da mata, e voltam para ela ao amanhecer.
-- A primeira visita é certa, na noite do dia 6, com aviso ao meio-dia. Depois, a chance depende da estação: maior no inverno, menor no verão.
+- Só existem nas noites em que aparecem. Saem da toca às 20h, sempre em dupla, com um uivo, e vêm andando: levam perto de uma hora até a beira da luz. Ao amanhecer voltam a pé pelo mesmo caminho e somem na toca.
+- A toca é o canto de terra firme mais longe do acampamento, com mata ou serra ao lado. O caminho é sempre o mesmo naquela partida.
+- Deixam pegadas nesse caminho. As frescas, desde a manhã, querem dizer que eles vêm naquela noite, sem falha. As velhas, mais apagadas, são da noite anterior.
+- Andam juntos: quem vai atrás segue quem vai na frente, e com a fogueira acesa os dois rondam a beira da luz, param e observam. Não pisam na luz da fogueira nem das tochas.
+- A primeira visita é certa, na noite do dia 6. Alguém acha as primeiras pegadas na véspera, e no dia o grupo ouve os uivos ao meio-dia. Depois, a chance depende da estação: maior no inverno, menor no verão.
 - Procuram quem está fora da barraca e da luz. Se não há ninguém exposto, vão aos cercados fora da luz. Com a fogueira apagada, também levam comida do estoque.
 - A fogueira acesa os mantém longe e, a partir desse aviso, gasta madeira à noite. Até quatro tochas protegem outros lugares, com uma madeira por noite cada; o dia em que são liberadas está em `survival.json`.
 - Quem tem lança os espanta. Uma mordida fere, mas nunca mata sozinha.
@@ -23,6 +26,7 @@ A ilha deve funcionar como um ecossistema, e não como um cenário com bichos so
 
 ### 1.3 Galinhas e porcos
 - As galinhas soltas aparecem no dia 18, e o chiqueiro é liberado no dia 21.
+- **Origem (confirmada pelo Ronan em 2026-12-26):** as galinhas vêm no barco ou soltas, e os porcos vêm dos javalis da mata. Falta o jogo mostrar isso melhor na tela.
 - Os bichos são pegos vivos. Um javali levado ao chiqueiro vira porco na hora. Os moradores só pegam javali quando a espécie está farta, e só até formar o casal.
 - Os animais comem do estoque e precisam de trato todo dia. Depois de dois dias sem trato, foge um por dia, e ele pode ser pego de novo. Cerca gasta também deixa fugir.
 - Com trato, as galinhas botam ovos, em menor número no inverno, e as duas espécies têm filhotes fora dele.

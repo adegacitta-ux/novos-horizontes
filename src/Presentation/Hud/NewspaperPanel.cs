@@ -24,6 +24,7 @@ public partial class NewspaperPanel : VBoxContainer
     private readonly VBoxContainer _news = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly VBoxContainer _figures = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly ScrollContainer _scroll;
+    private readonly ScrollContainer _figuresScroll;
     private readonly Button _older = PaperButton("Anterior");
     private readonly Button _newer = PaperButton("Seguinte");
 
@@ -64,7 +65,8 @@ public partial class NewspaperPanel : VBoxContainer
         _figures.AddThemeConstantOverride("separation", 3);
         columns.AddChild(_scroll);
         columns.AddChild(new ColorRect { Color = FadedInk with { A = 0.6f }, CustomMinimumSize = new Vector2(1, 0) });
-        columns.AddChild(Column(_figures, FiguresWidth));
+        _figuresScroll = Column(_figures, FiguresWidth);
+        columns.AddChild(_figuresScroll);
         AddChild(columns);
         AddChild(Rule(1));
         AddChild(_note);
@@ -77,6 +79,15 @@ public partial class NewspaperPanel : VBoxContainer
 
     /// <summary>Volta à folha mais nova.</summary>
     public void Reset() => (_number, _shown) = (null, "");
+
+    /// <summary>Com o texto grande sobra menos altura: a folha encurta e rola, em vez de sair da tela.</summary>
+    public void Fit(float room)
+    {
+        var rest = GetCombinedMinimumSize().Y - _scroll.CustomMinimumSize.Y;
+        var height = Mathf.Clamp(room - rest, 80, SheetHeight);
+        _scroll.CustomMinimumSize = new Vector2(NewsWidth, height);
+        _figuresScroll.CustomMinimumSize = new Vector2(FiguresWidth, height);
+    }
 
     public void Refresh(Colony colony)
     {

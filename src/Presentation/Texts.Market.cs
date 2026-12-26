@@ -11,10 +11,13 @@ public static partial class Texts
     public static string MarketIntro(Colony colony, int each) =>
         $"A banca está de pé. No fundo do barco havia um saco de moedas que não serviam para nada; agora cada pessoa ficou com {each}, " +
         "e uma parte foi para a caixa comum.\n\n" +
+        MarketLesson +
+        (colony.Founder.Cargo is null ? "Você também pode vender: colha algo, clique na banca e venda." : "Você também pode vender: clique na banca para vender o que está nas suas mãos.");
+
+    private const string MarketLesson =
         "Com o estoque do grupo em dia, cada casa pode buscar algo por conta própria e vender. O que uma casa gasta, outra ganha. " +
         "O preço sobe quando alguém fica sem comprar e cai quando sobra mercadoria.\n\n" +
-        "Ninguém depende de dinheiro para viver: o estoque do grupo continua servindo a todos. " +
-        (colony.Founder.Cargo is null ? "Você também pode vender: colha algo, clique na banca e venda." : "Você também pode vender: clique na banca para vender o que está nas suas mãos.");
+        "Ninguém depende de dinheiro para viver: o estoque do grupo continua servindo a todos. ";
 
     public static string Coins(int amount) => amount == 1 ? "1 moeda" : $"{amount} moedas";
 

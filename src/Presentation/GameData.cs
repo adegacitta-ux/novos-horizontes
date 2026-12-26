@@ -6,6 +6,7 @@ using NovosHorizontes.Domain.Rules;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
 using NovosHorizontes.Infrastructure;
+using NovosHorizontes.Presentation.Hud;
 using NovosHorizontes.Presentation.Title;
 using FileAccess = Godot.FileAccess;
 
@@ -16,7 +17,8 @@ public sealed class GameData
 {
     private readonly GameRules _rules;
     private readonly Scenario _scenario;
-    private readonly SaveStore _saves = new(ProjectSettings.GlobalizePath("user://saves"));
+    private readonly SaveStore _saves = new(
+        ProjectSettings.GlobalizePath("user://saves"), ProjectSettings.GetSetting("application/config/version").AsString());
 
     public GameData(string scenarioPath)
     {
@@ -39,20 +41,47 @@ public sealed class GameData
     public IReadOnlyList<SaveInfo> Saves => _saves.List();
 
     /// <summary>Sem nome, o fundador usa o do cenário.</summary>
-    public Colony NewGame(string? founderName = null) => Colony.Start(
-        _rules, Map, _scenario, (int)(GD.Randi() >> 1), string.IsNullOrWhiteSpace(founderName) ? null : founderName);
+    public Colony NewGame(FounderChoice? founder = null) => Colony.Start(
+        _rules, Map, _scenario, (int)(GD.Randi() >> 1),
+        founder is null ? null : string.IsNullOrWhiteSpace(founder.Name) ? Texts.DefaultName(founder.Address) : founder.Name,
+        founder?.Look, founder?.Address ?? Address.Masculine);
 
     public void Save(Colony colony, string slot) => _saves.Write(slot, colony.ToSnapshot());
 
     public void AutoSave(Colony colony) => _saves.AutoSave(colony.ToSnapshot());
 
+    /// <summary>As partidas que chegaram ao fim.</summary>
+    public IReadOnlyList<SaveInfo> Families => _saves.Families();
+
+    public void KeepFamily(Colony colony) => _saves.KeepFamily(colony.ToSnapshot());
+
+    /// <summary>De quem foi a partida, quanta gente passou por ela e quanto durou.</summary>
+    public string DescribeFamily(SaveInfo save)
+    {
+        if (save.Game is not { } game)
+        {
+            return Describe(save);
+        }
+
+        var first = game.Terms.Count > 0 ? game.Terms[0].PersonId : game.People[0].Id;
+        var founder = game.People.Concat(game.Departed).FirstOrDefault(p => p.Id == first)?.Name ?? "Alguém";
+        var day = new GameTime(game.Minute).Day;
+        var others = game.People.Count + game.Departed.Count(p => game.Chronicle?.Any(e => e.Kind == ChronicleKind.Left && e.PersonId == p.Id) == true) - 1;
+        var company = others switch { 0 => "", 1 => " e mais 1 pessoa", _ => $" e mais {others} pessoas" };
+        return $"{founder}{company}: {(day == 1 ? "1 dia" : $"{day} dias")}, até o ano {_rules.YearOf(day)} ({save.SavedAt:dd/MM HH:mm})";
+    }
+
     /// <summary>Dia, estação, pessoas e quando foi salva.</summary>
     public string Describe(SaveInfo save)
     {
-        var when = $"{(save.IsAuto ? "automático, " : "")}{save.SavedAt:dd/MM HH:mm}";
+        var kind = save.IsKept ? "cópia de antes da atualização, "
+            : (save.IsAuto ? "automático, " : "") + (save.State == SaveState.Backup ? "cópia anterior, " : "");
+        var when = $"{kind}{save.SavedAt:dd/MM HH:mm}";
         if (save.Game is not { } game)
         {
-            return $"Arquivo danificado ({when})";
+            return save.State == SaveState.OtherVersion
+                ? $"Inteira, mas feita em outra versão do jogo{(save.GameVersion is { } version ? $", a {version}" : "")} ({when})"
+                : $"Arquivo danificado ({when})";
         }
 
         var day = new GameTime(game.Minute).Day;
@@ -70,13 +99,14 @@ public sealed class GameData
         }
 
         var day = new GameTime(game.Minute).Day;
-        var place = save.IsAuto ? "Salvamento automático" : $"Espaço {SaveStore.Slots.ToList().IndexOf(save.Name) + 1}";
+        var place = save.IsKept ? "Cópia de antes da atualização" : save.IsAuto ? "Salvamento automático" : $"Espaço {SaveStore.Slots.ToList().IndexOf(save.Name) + 1}";
         return new SaveSummary(_rules.YearOf(day), Texts.Name(_rules.SeasonOf(day)), day, LivingIn(game), place, save.SavedAt);
     }
 
-    public Colony Load(string name)
+    /// <param name="isBackup">Se o arquivo principal se perdeu e a partida veio da cópia anterior.</param>
+    public Colony Load(string name, out bool isBackup)
     {
-        var snapshot = _saves.Read(name);
+        (var snapshot, _, isBackup) = _saves.Open(name);
         if (snapshot.ScenarioId != _scenario.Id)
         {
             throw new System.FormatException($"A partida salva é de outro cenário: {snapshot.ScenarioId}.");

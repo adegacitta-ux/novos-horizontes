@@ -575,6 +575,26 @@ public class ForestTests
     }
 
     [Fact]
+    public void Helping_on_their_own_the_founder_also_spares_a_resting_forest()
+    {
+        var colony = RestEveryForest(CommunityTests.Start(30, s => s with { Stock = StockWith(water: 8) }));
+        var helped = false;
+        for (var i = 0; i < GameTime.MinutesPerDay; i++)
+        {
+            colony.Tick();
+            if (colony.Founder.Order is not { IsOwnIdea: true } order)
+            {
+                continue;
+            }
+
+            helped = true;
+            Assert.DoesNotContain(colony.Nodes, n => n.Kind == NodeKind.Tree && order.Kind == OrderKind.Gather && n.Id == order.TargetId);
+        }
+
+        Assert.True(helped);
+    }
+
+    [Fact]
     public void With_every_forest_in_fallow_the_market_sells_something_else()
     {
         var camp = TestGame.Scenario.Camp;

@@ -11,9 +11,6 @@ public partial class ThingPanel : VBoxContainer
     private const float TextWidth = 340f;
     private const float BarWidth = 84f;
 
-    private static readonly Color Fine = new("8a9a6a");
-    private static readonly Color Bad = new("d08a5c");
-
     private readonly Label _title = new() { Name = "Title", SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly Label _state = StockPanel.Small("");
     private readonly GridContainer _lines = new() { Name = "Lines", Columns = 4 };
@@ -104,17 +101,17 @@ public partial class ThingPanel : VBoxContainer
         var bar = new Control { CustomMinimumSize = new Vector2(line.Fill is null ? 0 : BarWidth, 0) };
         if (line.Fill is { } fill)
         {
-            foreach (var (part, color) in new[] { (1f, new Color("2b2721")), (Mathf.Clamp(fill, 0f, 1f), line.IsBad ? Bad : Fine) })
+            foreach (var (part, color) in new[] { (1f, new Color("2b2721")), (Mathf.Clamp(fill, 0f, 1f), line.IsBad ? Signals.BadText : Signals.Good) })
             {
                 bar.AddChild(new ColorRect { Color = color, Position = new Vector2(0, 5), Size = new Vector2(BarWidth * part, 8), MouseFilter = MouseFilterEnum.Ignore });
             }
         }
 
         _lines.AddChild(bar);
-        var value = StockPanel.Small(line.Value);
+        var value = StockPanel.Small(line.IsBad && line.Value != "" ? $"! {line.Value}" : line.Value);
         if (line.IsBad)
         {
-            value.AddThemeColorOverride("font_color", Bad);
+            value.AddThemeColorOverride("font_color", Signals.BadText);
         }
 
         _lines.AddChild(value);

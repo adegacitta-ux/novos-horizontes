@@ -28,6 +28,7 @@ public static partial class Texts
                 Assignment.Food or Assignment.Fish => "Volta com os dias",
                 _ => "",
             }),
+            IdleKind.ShoalsThin => ("Parado: os cardumes estão ralos", "O grupo espera que se recuperem. Busque outra comida"),
             IdleKind.TooFewAnimals => ("Parado: só restam os últimos animais", "Espera que tenham filhotes"),
             IdleKind.EnoughHands => ($"Tempo livre: {Others(cause)}", "Por ora, quem está lá dá conta"),
             IdleKind.GoalsMet => ("Tempo livre: metas cumpridas", "Volta quando algo faltar"),

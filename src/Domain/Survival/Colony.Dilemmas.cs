@@ -77,6 +77,12 @@ public sealed partial class Colony
     public bool IsRationing => Season == Season.Winter && _decisions.Exists(
         d => d.Choice == DilemmaChoice.Ration && Time.Day - new GameTime(d.Minute).Day < Rules.DaysPerSeason);
 
+    /// <summary>Comida para comer bem, só com o estoque, nos dias de inverno que faltam, contando hoje.</summary>
+    public int FoodToEndOfWinter =>
+        WinterFoodTarget * (Rules.DaysPerSeason - ((Time.Day - 1) % Rules.DaysPerSeason)) / Rules.DaysPerSeason;
+
+    private bool IsShortForWinter => _stock[ResourceKind.Food] < FoodToEndOfWinter * Rules.Dilemmas.ShortWinterPercent / 100;
+
     private int HungerPercent => IsRationing ? Rules.Dilemmas.RationHungerPercent
         : IsSparing ? SeasonRule.HungerPercent * Rules.FirstWeek.SparingHungerPercent / 100 : SeasonRule.HungerPercent;
 
@@ -130,6 +136,11 @@ public sealed partial class Colony
         {
             PendingDilemma = null;
             AnswerApplicant(visitor, choice == DilemmaChoice.AcceptVisitor);
+            if (choice == DilemmaChoice.DeclineVisitor)
+            {
+                BreakVow(VowKind.OpenDoor);
+            }
+
             return result;
         }
 
@@ -150,6 +161,11 @@ public sealed partial class Colony
         else if (choice == DilemmaChoice.Welcome)
         {
             WelcomeCastaways();
+        }
+        else if (choice == DilemmaChoice.Refuse)
+        {
+            BreakVow(VowKind.OpenDoor);
+            ApplyCommunityChoice(choice);
         }
         else if (choice == DilemmaChoice.ShareProvisions)
         {
@@ -179,8 +195,9 @@ public sealed partial class Colony
             return;
         }
 
-        // Cada dilema aparece uma vez. O da comida só faz sentido no inverno.
-        if (Time.Day >= Rules.Dilemmas.WinterFoodDay && Season == Season.Winter && !WasDecided(DilemmaKind.WinterFood))
+        // Cada dilema aparece uma vez. O da comida, que só faz sentido no inverno, volta nos invernos apertados.
+        if (Time.Day >= Rules.Dilemmas.WinterFoodDay && Season == Season.Winter
+            && (!WasDecided(DilemmaKind.WinterFood) || (IsShortForWinter && !WasDecidedWithin(DilemmaKind.WinterFood, Rules.DaysPerSeason))))
         {
             PendingDilemma = DilemmaKind.WinterFood;
         }

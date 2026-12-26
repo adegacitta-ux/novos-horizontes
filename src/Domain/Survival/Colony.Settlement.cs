@@ -186,7 +186,7 @@ public sealed partial class Colony
     /// <summary>Reavalia o trabalho a cada hora, em minutos diferentes por pessoa, ou quando ela fica sem nada.</summary>
     private void ReconsiderWork(Person person)
     {
-        if (!IsSettlement || person.IsFounder || !CanWork(person) || IsNight || person.IsTakingTimeOff
+        if (!IsSettlement || person.IsFounder || !CanWork(person) || IsNight || IsGathering || person.IsTakingTimeOff
             || person.Order is { Kind: OrderKind.Rest or OrderKind.Hunt or OrderKind.Tend or OrderKind.Capture or OrderKind.Slaughter } or { ForHome: true })
         {
             return;
@@ -419,15 +419,9 @@ public sealed partial class Colony
             .Select(t => Rules.Tools[t.Kind].Power)
             .DefaultIfEmpty(rule.RequiresTool ? 0 : 1)
             .Max();
-        var sources = _nodes.Where(n => n.Kind == kind && !IsEmpty(n) && HasRoomFor(person, n)
-            && CanGatherAutomatically(n)).ToList();
-        if (power == 0 || sources.Count == 0)
-        {
-            return null;
-        }
-
-        var distance = sources.Min(n => n.Position.DistanceTo(person.Position) + n.Position.DistanceTo(StorageNear(n.Position)));
-        return (distance, ((double)rule.MinutesPerUnit / power) + ((double)distance * Rules.MinutesPerStraightStep / Rules.CarryCapacity));
+        var sources = _nodes.Where(n => n.Kind == kind && WouldGather(n) && HasRoomFor(person, n));
+        return power == 0 || sources.MinBy(n => MinutesAt(person, n, power)) is not { } best ? null
+            : (WalkTo(person, best), MinutesAt(person, best, power));
     }
 
     private (int Distance, double Minutes)? HuntingCost(Person person, Goal goal)

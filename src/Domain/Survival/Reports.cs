@@ -248,6 +248,25 @@ public enum EventKind
 
     /// <summary>Quem lidera foi ajudar sozinho pela primeira vez.</summary>
     FounderHelps,
+
+    /// <summary>Um cardume ficou ralo: saiu mais peixe do que nasceu.</summary>
+    ShoalThinned,
+
+    /// <summary>Alguém achou as primeiras pegadas de lobo, na véspera da primeira visita.</summary>
+    WolfTracksFound,
+
+    /// <summary>Saiu a última tábua do casco.</summary>
+    WreckGone,
+
+    /// <summary>A vila prometeu algo a quem vem depois.</summary>
+    VowMade,
+    VowBroken,
+
+    /// <summary>O vento mudou: a noite seguinte é a mais fria do inverno.</summary>
+    ColdNightNear,
+
+    /// <summary>A noite mais fria do primeiro inverno acabou.</summary>
+    ColdNightOver,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -274,7 +293,8 @@ public sealed record GameEvent(
     Goal? Goal = null,
     ResourceKind? Good = null,
     int? BusinessId = null,
-    Sight? Sight = null);
+    Sight? Sight = null,
+    int? NodeId = null);
 
 public enum AlertKind
 {
@@ -327,6 +347,9 @@ public enum AlertKind
     /// <summary>A casa de quem lidera guarda moedas demais; a quantidade é a parte dela, em porcentagem.</summary>
     LeaderHoards,
 
+    /// <summary>Um cardume em que se pesca está ralo; a quantidade são quantos estão assim.</summary>
+    ShoalThin,
+
     /// <summary>Uma mata está severa ou crítica e em declínio; o lugar é a âncora e a quantidade, a disponibilidade.</summary>
     ForestDegrading,
 }
@@ -361,6 +384,7 @@ public sealed record Alert(
     BuildingKind? Building = null,
     PromiseKind? Promise = null,
     int LastDay = 0,
+    int? NodeId = null,
     GridPosition? Place = null)
 {
     public bool IsCritical => Kind is AlertKind.PersonInDanger or AlertKind.OutOfStock;

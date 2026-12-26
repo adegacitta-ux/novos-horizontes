@@ -77,7 +77,7 @@ public partial class Colony3D : Node3D
     }
 
     /// <summary>Barras e avisos deste quadro, para quem desenha a tela por cima.</summary>
-    public IReadOnlyList<(Vector3 At, Sign3D Sign)> Signs => _signs;
+    public IReadOnlyList<(Vector3 At, Sign3D Sign)> Signs => _colony.IsOver ? [] : _signs;
 
     public override void _Ready()
     {
@@ -161,7 +161,7 @@ public partial class Colony3D : Node3D
 
         if (kind is { } value)
         {
-            _ghost.Mesh = Models3D.Get(PenOf(value) is { } pen ? $"{pen}_back" : value == BuildingKind.Tent ? $"tent_{_view.LookFor(_colony.Founder) % 6}" : value.ToString().ToLowerInvariant());
+            _ghost.Mesh = Models3D.Get(PenOf(value) is { } pen ? $"{pen}_back" : value == BuildingKind.Tent ? $"tent_{_view.TentLookOf(_colony.Founder)}" : value.ToString().ToLowerInvariant());
             _ghost.Transform = PropBatch.Standing(PenOf(value) is null ? _ground.At(cell) : PenCenter(cell), 0f);
             _ghostPaint.AlbedoColor = isAllowed ? new Color(0.55f, 0.95f, 0.6f, 0.5f) : new Color(1f, 0.35f, 0.3f, 0.5f);
         }
@@ -247,9 +247,14 @@ public partial class Colony3D : Node3D
             Try(new Pick(person.Position, new Thing(ThingKind.Person, person.Id)), _ground.At(figure.At), 0.34f, person.IsAlive ? 1.8f * _view.BodyOf(person).Size : 0.8f);
         }
 
+        if (_colony.Vow is { } vow)
+        {
+            Try(ColonyView.VowPick(vow), _ground.At(vow.Place), 0.4f, 1.1f);
+        }
+
         for (var id = 0; id < 2; id++)
         {
-            if (_view.BoatAt(id) is { } boat)
+            if ((id == 1 || _view.BoatModel is not null) && _view.BoatAt(id) is { } boat)
             {
                 Try(_view.BoatPick(id), _ground.At(boat) with { Y = 0f }, 1.2f, 0.9f);
             }
@@ -430,7 +435,7 @@ public partial class Colony3D : Node3D
 
         var center = _ground.At(node.Position) with { Y = 0f };
         var time = (float)_view.Clock;
-        var count = Math.Min(5, (node.Amount + 1) / 2);
+        var count = ColonyView.FishSeenIn(node, _colony);
         for (var i = 0; i < count; i++)
         {
             var angle = (time * 0.7f) + (i * Mathf.Tau / count) + node.Id;
@@ -508,8 +513,8 @@ public partial class Colony3D : Node3D
                 continue;
             }
 
-            var look = building.Kind == BuildingKind.Tent && building.OwnerId is { } id && _colony.FindPerson(id) is { } owner ? _view.LookFor(owner) : 0;
-            _props.Put(building.Kind == BuildingKind.Tent ? $"tent_{look % 6}" : building.Kind == BuildingKind.Board ? _view.BoardLook : name, PropBatch.Standing(at, 0f), building.Kind == BuildingKind.Tent ? WearOf(building) * Canvas : WearOf(building));
+            var look = building.Kind == BuildingKind.Tent && building.OwnerId is { } id && _colony.FindPerson(id) is { } owner ? _view.TentLookOf(owner) : 0;
+            _props.Put(building.Kind == BuildingKind.Tent ? $"tent_{look}" : building.Kind == BuildingKind.Board ? _view.BoardLook : name, PropBatch.Standing(at, 0f), building.Kind == BuildingKind.Tent ? WearOf(building) * Canvas : WearOf(building));
             switch (building.Kind)
             {
                 case BuildingKind.Tent:
@@ -719,7 +724,12 @@ public partial class Colony3D : Node3D
 
         Flame(camp + new Vector3(0, 0.08f, 0), 0.85f, 1.15f, 1);
         Flame(camp + new Vector3(0.1f, 0.06f, 0.08f), 0.55f, 0.75f, 4);
-        LightAt(0, camp + new Vector3(0, 0.95f, 0), 13f, 0.25f + (3.1f * _night), 0);
+        if (_colony.IsFireHigh)
+        {
+            Flame(camp + new Vector3(-0.06f, 0.2f, -0.05f), 1.1f, 1.75f, 2);
+        }
+
+        LightAt(0, camp + new Vector3(0, 0.95f, 0), _colony.IsFireHigh ? 17f : 13f, (0.25f + (3.1f * _night)) * (_colony.IsFireHigh ? 1.4f : 1f), 0);
         var time = (float)_view.Clock;
         for (var i = 0; i < 9; i++)
         {
@@ -740,20 +750,44 @@ public partial class Colony3D : Node3D
     private void PutBoats()
     {
         var (own, passing) = _view.Boats;
-        PutBoat(own, _view.Arrival?.Heading ?? new Vector2(1, -0.5f), 0f);
+        if (_view.BoatModel is { } model)
+        {
+            PutBoat(model, own, BoatHeading, 0f);
+        }
+
+        if (_colony.Wreck is { } wreck)
+        {
+            var way = Ground3D.DirectionOf(BoatHeading);
+            _props.Put("reef", new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(way.X, way.Z)), _ground.At(wreck.Position) with { Y = -0.02f }));
+        }
+
+        if (_colony.Vow is { } vow)
+        {
+            _props.Put("vow", PropBatch.Standing(_ground.At(vow.Place), 0f, 1.35f));
+        }
+
         if (passing is { } other)
         {
-            PutBoat(other, _colony.Boat?.LeftAt is null ? _view.PassingHeading : -_view.PassingHeading, 2f);
+            PutBoat("boat", other, _colony.Boat?.LeftAt is null ? _view.PassingHeading : -_view.PassingHeading, 2f);
         }
     }
 
-    private void PutBoat(Vector2 at, Vector2 heading, float phase)
+    private Vector2 BoatHeading => _view.Arrival?.Heading ?? new Vector2(1, -0.5f);
+
+    private void PutBoat(string model, Vector2 at, Vector2 heading, float phase)
     {
         var time = (float)Time.GetTicksMsec() * 0.001f;
         var way = Ground3D.DirectionOf(heading);
+        if (model.StartsWith("wreck", StringComparison.Ordinal))
+        {
+            // Encalhado: não balança.
+            _props.Put(model, new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(way.X, way.Z)), _ground.At(at) with { Y = -0.02f }));
+            return;
+        }
+
         var turn = new Basis(Vector3.Up, Mathf.Atan2(way.X, way.Z))
             * new Basis(Vector3.Back, Mathf.Sin((time * 0.9f) + phase) * 0.035f) * new Basis(Vector3.Right, Mathf.Sin((time * 0.7f) + phase) * 0.02f);
-        _props.Put("boat", new Transform3D(turn, BoatPlace(at, time + phase)));
+        _props.Put(model, new Transform3D(turn, BoatPlace(at, time + phase)));
     }
 
     private Vector3 BoatPlace(Vector2 at, float time) => _ground.At(at) with { Y = -0.08f + (Mathf.Sin(time * 1.1f) * 0.035f) };
@@ -813,6 +847,11 @@ public partial class Colony3D : Node3D
             beast.Yaw = Mathf.LerpAngle(beast.Yaw, Mathf.Atan2(moved.X, moved.Z), 1f - Mathf.Exp(-9f * delta));
             beast.Phase += Mathf.Min(moved.Length() * (animal.Kind is AnimalKind.Hen or AnimalKind.Rabbit ? 9f : 4.6f), 20f * delta);
         }
+        else if (_view.IsWatching(animal))
+        {
+            var camp = _ground.At(_colony.Camp) - at;
+            beast.Yaw = Mathf.LerpAngle(beast.Yaw, Mathf.Atan2(camp.X, camp.Z), 1f - Mathf.Exp(-3f * delta));
+        }
 
         var time = (float)_view.Clock;
         var hop = isMoving && animal.Kind == AnimalKind.Rabbit ? Mathf.Abs(Mathf.Sin(beast.Phase)) * 0.2f : 0f;
@@ -828,13 +867,14 @@ public partial class Colony3D : Node3D
         var breath = 1f + (isMoving ? 0f : 0.012f * Mathf.Sin((time * 2.4f) + animal.Id));
         beast.Node.Transform = new Transform3D(
             (new Basis(Vector3.Up, beast.Yaw) * new Basis(Vector3.Right, pitch)).Scaled(new Vector3(size, size * breath, size)), at + new Vector3(0, hop, 0));
+        beast.Paint.SetShaderParameter("fade", 1f - _view.PresenceOf(animal));
         beast.Paint.SetShaderParameter("stride", isMoving ? Mathf.Sin(beast.Phase) * 0.55f : 0f);
         if (!beast.Node.Visible)
         {
             return;
         }
 
-        if (animal.Kind == AnimalKind.Wolf && _night > 0.5f)
+        if (animal.Kind == AnimalKind.Wolf && _night > 0.5f && _view.PresenceOf(animal) > 0.6f)
         {
             // Os olhos brilham no escuro.
             foreach (var side in (ReadOnlySpan<float>)[-0.08f, 0.08f])
@@ -1054,6 +1094,13 @@ public partial class Colony3D : Node3D
 
     private void PutFootprints()
     {
+        var paws = _view.IsPrintInSnow ? new Color(0.30f, 0.36f, 0.48f, 0.8f * _view.PawStrength) : new Color(0.12f, 0.08f, 0.05f, 0.85f * _view.PawStrength);
+        foreach (var mark in _view.PawMarks)
+        {
+            var (ahead, aside) = (_ground.At(mark.At + mark.Ahead) - _ground.At(mark.At), _ground.At(mark.At + mark.Aside) - _ground.At(mark.At));
+            _air.Put("print", new Transform3D(new Basis(aside, new Vector3(0, 0.012f, 0), ahead), _ground.At(mark.At, 0.014f)), paws);
+        }
+
         foreach (var (at, heading, left, isSnow) in _view.Footprints)
         {
             var way = Ground3D.DirectionOf(heading);

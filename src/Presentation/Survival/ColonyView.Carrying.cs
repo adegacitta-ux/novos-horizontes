@@ -42,7 +42,7 @@ public partial class ColonyView
             {
                 NodeKind.FreshWater => WaterVesselOf(person),
                 NodeKind.BerryBush => "basket_empty",
-                NodeKind.Boulder => "hammer",
+                NodeKind.Boulder or NodeKind.Wreck => "hammer",
                 NodeKind.Tree when tool == ToolKind.Axe => "axe",
                 NodeKind.FishSpot => tool == ToolKind.FishingRod ? "rod" : "basket_empty",
                 _ => null,
@@ -110,6 +110,11 @@ public partial class ColonyView
         if (!person.IsAlive || (isStill && IsWaitingOnBeach(person)) || person.Refreshing is not null || (isStill && isSitting))
         {
             return null;
+        }
+
+        if (isStill && GestureShownBy(person) is { } gesture)
+        {
+            return HeldInGesture(person, gesture);
         }
 
         return !isWorking ? CarriedBy(person)

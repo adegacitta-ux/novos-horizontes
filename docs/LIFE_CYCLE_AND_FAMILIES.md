@@ -39,7 +39,24 @@ Direção futura:
 - Ter filhos pede cuidado, tempo, abrigo e comida, com custo real para a família e a comunidade.
 - Cada filho tem identidade própria. Hoje ele já nasce com a média das aptidões dos pais, um desvio e um talento só dele.
 
+**A casa do casal (direção do Ronan, 2026-12-26, ainda não está no jogo).** Quando duas pessoas se casam, as duas barracas dão lugar a uma casa.
+
+- Hoje cada um do casal continua com a própria barraca, e os filhos moram na dos pais. O cuidado melhora a barraca em até três níveis, mas ela não vira casa.
+- O casal escolhe o lugar de uma das duas barracas. A casa é uma obra à parte, com madeira, trabalho e etapas visíveis; as barracas não se fundem.
+- Enquanto a obra dura, o casal dorme nas barracas. Elas são desmontadas quando a casa fica pronta, e ninguém fica sem teto.
+- A Crônica registra a casa e quem a ergueu.
+- Barracas de quem não se casou seguem o outro caminho, por cuidado e material (`docs/ROADMAP.md`, fila do playtest, entrega 3).
+- A leitura do lugar, da obra e do desmonte é do Claude. Em aberto: custo, tempo, quanta gente cabe, o destino do material e do conforto das barracas, e a casa de quem fica viúvo.
+
 ## 4. Gerações
+
+**Como uma criança chega à família (decidido em 2026-12-26, ainda não está no jogo).** Hoje o filho aparece de um dia para o outro, e só um aviso conta que nasceu.
+- **Nascimento, primeiro:** de um casal com vínculo, abrigo e comida, com a gravidez visível antes de a criança chegar.
+- **Adoção, depois:** para órfãos e recém-chegados.
+- O aviso e a Crônica dizem de onde a criança veio. As famílias das partidas salvas continuam como estão.
+- Em aberto: a duração da gravidez, o efeito dela no trabalho, o que a criança adotada herda e quais casais podem ter filhos. Hoje qualquer casal pode, porque o jogo não registra o sexo das pessoas.
+
+**Uniões (decidido em 2026-12-26).** Um par por vez, como hoje. Separação e nova união vêm mais adiante, e ainda não estão no jogo. Uniões múltiplas ficam para quando houver costumes e leis.
 
 Nascer, crescer, envelhecer e morrer mudam população, trabalho, relações e sucessão por causas reais da simulação. A morte não apaga a história: o parentesco e a Crônica já a guardam. Ter filhos não garante um herdeiro adulto nem adequado. A troca de líder segue [SUCCESSION](SUCCESSION.md) hoje e [SUCCESSION_AND_LEGACY](SUCCESSION_AND_LEGACY.md) no futuro.
 

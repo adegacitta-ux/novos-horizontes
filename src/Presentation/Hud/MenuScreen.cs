@@ -30,6 +30,10 @@ public partial class MenuScreen : ColorRect
     private readonly Stack<Action> _history = new();
     private Action _current = () => { };
     private bool _isEntering;
+
+    /// <summary>A ação que espera uma tecla nova, e o que aconteceu com a última troca.</summary>
+    private string? _waiting;
+    private string? _keyNote;
     private float _titleHeight;
     private (float Music, float Effects, bool IsMuted) _volumes;
 
@@ -47,6 +51,14 @@ public partial class MenuScreen : ColorRect
 
     public Func<IReadOnlyList<SaveInfo>> Saves { get; set; } = () => [];
 
+    /// <summary>As partidas que chegaram ao fim.</summary>
+    public Func<IReadOnlyList<SaveInfo>> Families { get; set; } = () => [];
+
+    public Func<SaveInfo, string> DescribeFamily { get; set; } = save => save.Name;
+
+    /// <summary>Se a partida aberta já terminou: não há o que salvar nem o que perder.</summary>
+    public Func<bool> IsStoryOver { get; set; } = () => false;
+
     public Func<SaveInfo, string> DescribeSave { get; set; } = save => save.Name;
 
     /// <summary>O resumo de uma partida que abre; nulo se ela está danificada ou é de outro cenário.</summary>
@@ -54,17 +66,22 @@ public partial class MenuScreen : ColorRect
 
     public DisplaySettings? Display { get; set; }
 
+    public KeyBindings? Keys { get; set; }
+
     /// <summary>Outro item ficou escolhido, pelo mouse ou pelo teclado.</summary>
     public event Action? ItemSelected;
 
     public event Action? Resumed;
 
     /// <summary>Nome do fundador; vazio usa o do cenário.</summary>
-    public event Action<string>? NewGameChosen;
+    public event Action<FounderChoice>? NewGameChosen;
 
     public event Action<string>? SaveChosen;
 
     public event Action<string>? LoadChosen;
+
+    /// <summary>O jogador quer rever uma família que já passou.</summary>
+    public event Action<string>? FamilyChosen;
 
     public event Action? TitleChosen;
 
@@ -73,6 +90,11 @@ public partial class MenuScreen : ColorRect
     public event Action<bool>? FullscreenChosen;
 
     public event Action<bool>? EdgePanChosen;
+
+    public event Action<bool>? UnfocusedPauseChosen;
+
+    /// <summary>O jogador trocou uma tecla ou voltou às do jogo.</summary>
+    public event Action? KeysChanged;
 
     public event Action<int>? TextSizeChosen;
 
@@ -159,6 +181,8 @@ public partial class MenuScreen : ColorRect
 
     public void OpenSave() => Open(isTitle: false, ShowSave);
 
+    public void OpenNewGame() => Open(isTitle: false, ShowNewGame);
+
     public void OpenLoad() => Open(isTitle: false, ShowLoad);
 
     public void Close()
@@ -217,10 +241,29 @@ public partial class MenuScreen : ColorRect
         _title.ShowItems(true);
         var saves = Saves();
         var last = saves.Select(save => (save.Name, Summary: Summarize(save))).FirstOrDefault(s => s.Summary is not null);
-        _title.Fill(last.Summary, () => LoadChosen?.Invoke(last.Name),
+        void Resume() => LoadChosen?.Invoke(last.Name);
+
+        // A mais nova é de outra versão: continuar de uma mais antiga só com o jogador sabendo.
+        var isNewestElsewhere = last.Summary is not null && saves[0].State == SaveState.OtherVersion;
+        _title.Fill(last.Summary, () =>
+        {
+            if (isNewestElsewhere)
+            {
+                Confirm(
+                    $"A sua partida mais recente, de {saves[0].SavedAt:dd/MM HH:mm}, está inteira, mas foi feita em outra versão do jogo" +
+                    $"{(saves[0].GameVersion is { } version ? $", a {version}," : "")} e só abre nela.\n\n" +
+                    $"Continuar de um salvamento mais antigo, do dia {last.Summary!.Day}?",
+                    "Continuar mesmo assim", Resume);
+            }
+            else
+            {
+                Resume();
+            }
+        },
         [
             ("Nova Partida", true, () => Go(ShowNewGame)),
             ("Carregar Partida", saves.Count > 0, () => Go(ShowLoad)),
+            .. Families().Count > 0 ? [(Texts.FamiliesTitle, true, () => Go(ShowFamilies))] : Array.Empty<(string, bool, Action)>(),
             ("Opções", true, () => Go(ShowOptions)),
             ("Controles", true, () => Go(ShowControls)),
             ("Sair", true, () => QuitChosen?.Invoke()),
@@ -231,34 +274,34 @@ public partial class MenuScreen : ColorRect
     private void ShowNewGame()
     {
         Start("Nova partida");
-        AddText("Você é o fundador deste lugar. Qual é o seu nome?");
-        var name = new LineEdit
-        {
-            Name = "FounderName",
-            PlaceholderText = "Fundador",
-            MaxLength = 14,
-            Alignment = HorizontalAlignment.Center,
-            CustomMinimumSize = new Vector2(ButtonWidth, 32),
-            SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
-        };
-        name.TextSubmitted += text => NewGameChosen?.Invoke(text.Trim());
-        _page.AddChild(name);
-        name.GrabFocus();
-        AddButton("Embarcar", () => NewGameChosen?.Invoke(name.Text.Trim()));
+        AddText("Você funda este lugar. Quem é você?");
+        var picker = new FounderPicker();
+        picker.Chosen += choice => NewGameChosen?.Invoke(choice);
+        _page.AddChild(picker);
+        picker.FocusName();
+        AddButton("Embarcar", picker.Embark);
         AddBack();
     }
 
     private void ShowPause()
     {
         Start("Jogo em pausa");
-        AddButton("Voltar ao jogo", GoBack);
-        AddButton("Salvar partida", () => Go(ShowSave));
+        var isOver = IsStoryOver();
+        AddButton(isOver ? "Voltar à última página" : "Voltar ao jogo", GoBack);
+        if (!isOver)
+        {
+            AddButton("Salvar partida", () => Go(ShowSave));
+        }
+
         AddButton("Carregar partida", () => Go(ShowLoad));
         AddButton("Opções", () => Go(ShowOptions));
         AddButton("Controles", () => Go(ShowControls));
         AddButton("Menu inicial", () => TitleChosen?.Invoke());
         AddButton("Sair do jogo", () => QuitChosen?.Invoke());
-        AddText("Ao sair, a partida é salva sozinha.", 12);
+        if (!isOver)
+        {
+            AddText("Ao sair, a partida é salva sozinha.", 12);
+        }
     }
 
     private void ShowSave()
@@ -268,7 +311,7 @@ public partial class MenuScreen : ColorRect
         foreach (var (slot, index) in SaveStore.Slots.Select((slot, index) => (slot, index)))
         {
             var isUsed = saves.TryGetValue(slot, out var save);
-            AddWideButton($"{index + 1}. {(isUsed ? DescribeSave(save!) : "Espaço vazio")}", () =>
+            var button = AddWideButton($"{index + 1}. {(isUsed ? DescribeSave(save!) : "Espaço vazio")}", () =>
             {
                 if (isUsed)
                 {
@@ -281,6 +324,7 @@ public partial class MenuScreen : ColorRect
                     SaveChosen?.Invoke(slot);
                 }
             });
+            button.Disabled = save?.State == SaveState.OtherVersion;
         }
 
         AddBack();
@@ -289,21 +333,36 @@ public partial class MenuScreen : ColorRect
     private void ShowLoad()
     {
         Start("Carregar partida");
-        var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         var saves = Saves();
-        foreach (var save in saves)
-        {
-            var button = GameHud.CreateButton(DescribeSave(save));
-            button.Name = $"Load_{save.Name}";
-            button.Alignment = HorizontalAlignment.Left;
-            button.Disabled = save.Game is null;
-            button.Pressed += () => ChooseLoad(save);
-            list.AddChild(button);
-        }
-
         if (saves.Count == 0)
         {
             AddText("Ainda não há partida salva.");
+        }
+
+        AddList(saves, "Load", DescribeSave, ChooseLoad);
+        AddBack();
+    }
+
+    private void ShowFamilies()
+    {
+        Start(Texts.FamiliesTitle);
+        AddText("Cada uma deixou uma vila e uma crônica. Escolha uma para rever.");
+        AddList(Families(), "Family", DescribeFamily, family => FamilyChosen?.Invoke(family.Name));
+        AddBack();
+    }
+
+    /// <summary>Uma linha por arquivo; os que esta versão não abre aparecem sem poder ser escolhidos.</summary>
+    private void AddList(IReadOnlyList<SaveInfo> saves, string prefix, Func<SaveInfo, string> describe, Action<SaveInfo> choose)
+    {
+        var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        foreach (var save in saves)
+        {
+            var button = GameHud.CreateButton(describe(save));
+            button.Name = $"{prefix}_{save.Name}";
+            button.Alignment = HorizontalAlignment.Left;
+            button.Disabled = save.Game is null;
+            button.Pressed += () => choose(save);
+            list.AddChild(button);
         }
 
         var scroll = new ScrollContainer
@@ -313,12 +372,11 @@ public partial class MenuScreen : ColorRect
         };
         scroll.AddChild(list);
         _page.AddChild(scroll);
-        AddBack();
     }
 
     private void ChooseLoad(SaveInfo save)
     {
-        if (IsTitle)
+        if (IsTitle || IsStoryOver())
         {
             LoadChosen?.Invoke(save.Name);
             return;
@@ -334,7 +392,7 @@ public partial class MenuScreen : ColorRect
         Start("Opções");
         if (Display is { } display)
         {
-            var fullscreen = GameHud.CreateButton(display.IsFullscreen ? "Tela cheia: sim (F11)" : "Tela cheia: não (F11)", toggle: true);
+            var fullscreen = GameHud.CreateButton(display.IsFullscreen ? $"Tela cheia: sim ({KeyBindings.NameOf("display_fullscreen")})" : $"Tela cheia: não ({KeyBindings.NameOf("display_fullscreen")})", toggle: true);
             fullscreen.Name = "Fullscreen";
             fullscreen.SetPressedNoSignal(display.IsFullscreen);
             fullscreen.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
@@ -358,9 +416,21 @@ public partial class MenuScreen : ColorRect
             };
             _page.AddChild(edge);
 
+            var away = GameHud.CreateButton(display.PausesUnfocused ? "Pausar ao trocar de janela: sim" : "Pausar ao trocar de janela: não", toggle: true);
+            away.Name = "UnfocusedPause";
+            away.SetPressedNoSignal(display.PausesUnfocused);
+            away.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+            away.CustomMinimumSize = new Vector2(ButtonWidth, 34);
+            away.Pressed += () =>
+            {
+                UnfocusedPauseChosen?.Invoke(!display.PausesUnfocused);
+                RefreshOptions();
+            };
+            _page.AddChild(away);
+
             AddText("Tamanho do texto e dos painéis");
             var sizes = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-            string[] names = ["Normal", "Grande", "Muito grande"];
+            string[] names = ["Normal", "Grande", "Muito grande", "Enorme"];
             for (var i = 0; i < names.Length; i++)
             {
                 var size = i;
@@ -403,13 +473,15 @@ public partial class MenuScreen : ColorRect
     }
 
     /// <summary>Refaz a página depois que o botão apertado termina o próprio sinal.</summary>
-    public void RefreshOptions() => Callable.From(() =>
+    public void RefreshOptions() => Rebuild(ShowOptions);
+
+    private void Rebuild(Action page) => Callable.From(() =>
     {
-        if (Visible && _current == ShowOptions)
+        if (Visible && _current == page)
         {
             // O foco continua no botão que o jogador apertou.
             var focused = GetViewport().GuiGetFocusOwner()?.Name;
-            ShowOptions();
+            page();
             _panel.Modulate = Colors.White;
             _isEntering = true;
             (_page.FindChild(focused ?? "", true, false) as Control)?.GrabFocus();
@@ -420,8 +492,74 @@ public partial class MenuScreen : ColorRect
     private void ShowControls()
     {
         Start("Controles");
-        AddText(Texts.Controls, 15, HorizontalAlignment.Left);
+        AddText(Texts.MouseControls, 13, HorizontalAlignment.Left);
+        if (Keys is { } keys)
+        {
+            AddText(_waiting is not null ? "Aperte a nova tecla, ou Esc para desistir." : _keyNote ?? "Teclas: escolha uma para trocar.", 14);
+            var list = new GridContainer { Columns = 6 };
+            list.AddThemeConstantOverride("h_separation", 10);
+            list.AddThemeConstantOverride("v_separation", 3);
+
+            // Três colunas, lidas de cima para baixo.
+            var rows = (KeyBindings.Actions.Length + 2) / 3;
+            foreach (var index in Enumerable.Range(0, rows * 3).OrderBy(i => i % rows).ThenBy(i => i))
+            {
+                if (index >= KeyBindings.Actions.Length)
+                {
+                    list.AddChild(new Control());
+                    list.AddChild(new Control());
+                    continue;
+                }
+
+                var (action, name) = KeyBindings.Actions[index];
+                var label = new Label { Text = name };
+                label.AddThemeFontSizeOverride("font_size", 13);
+                list.AddChild(label);
+                var button = GameHud.CreateButton(_waiting == action ? "..." : KeyBindings.NameOf(action), toggle: true);
+                button.Name = $"Key_{action}";
+                button.CustomMinimumSize = new Vector2(130, 0);
+                button.SetPressedNoSignal(_waiting == action);
+                button.Pressed += () =>
+                {
+                    (_waiting, _keyNote) = (action, null);
+                    Rebuild(ShowControls);
+                };
+                list.AddChild(button);
+            }
+
+            _page.AddChild(list);
+            if (keys.IsChanged)
+            {
+                AddButton("Voltar às teclas do jogo", () =>
+                {
+                    keys.Reset();
+                    (_waiting, _keyNote) = (null, "As teclas do jogo voltaram.");
+                    KeysChanged?.Invoke();
+                    Rebuild(ShowControls);
+                });
+            }
+        }
+
         AddBack();
+    }
+
+    /// <summary>Enquanto uma ação espera a tecla nova, a próxima tecla é dela, e não do menu.</summary>
+    public override void _Input(InputEvent @event)
+    {
+        if (_waiting is not { } action || !Visible || @event is not InputEventKey { Pressed: true, Echo: false } pressed)
+        {
+            return;
+        }
+
+        GetViewport().SetInputAsHandled();
+        _waiting = null;
+        if (pressed.PhysicalKeycode != Key.Escape)
+        {
+            _keyNote = Keys!.Change(action, pressed.PhysicalKeycode);
+            KeysChanged?.Invoke();
+        }
+
+        Rebuild(ShowControls);
     }
 
     /// <summary>Um item ganhou o foco. O primeiro de cada página ganha sozinho, e não soa.</summary>
@@ -496,6 +634,11 @@ public partial class MenuScreen : ColorRect
 
     private void Clear()
     {
+        if (_current != ShowControls)
+        {
+            (_waiting, _keyNote) = (null, null);
+        }
+
         foreach (var child in _page.GetChildren())
         {
             _page.RemoveChild(child);
@@ -528,13 +671,14 @@ public partial class MenuScreen : ColorRect
         _page.AddChild(button);
     }
 
-    private void AddWideButton(string text, Action action)
+    private Button AddWideButton(string text, Action action)
     {
         var button = GameHud.CreateButton(text);
         button.Alignment = HorizontalAlignment.Left;
         button.CustomMinimumSize = new Vector2(0, 36);
         button.Pressed += action;
         _page.AddChild(button);
+        return button;
     }
 
     private void AddBack(string text = "Voltar") => AddButton(text, GoBack);

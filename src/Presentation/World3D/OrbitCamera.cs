@@ -4,7 +4,7 @@ using Godot;
 namespace NovosHorizontes.Presentation.World3D;
 
 /// <summary>
-/// Câmera que gira em volta de quem o jogador acompanha. A roda aproxima, o botão do meio arrasta, e o direito ou Q e E giram.
+/// Câmera que gira em volta de quem o jogador acompanha. A roda aproxima, e o botão do meio ou as teclas de girar giram.
 /// </summary>
 public partial class OrbitCamera : Camera3D
 {
@@ -18,12 +18,19 @@ public partial class OrbitCamera : Camera3D
     private Ground3D _ground = null!;
     private Vector3 _limit;
     private bool _isDetached;
+
+    /// <summary>Lugar pedido, enquanto a câmera ainda desliza até ele.</summary>
+    private Vector3? _place;
     private float _distance = 21f;
     private float _wanted = 21f;
     private float _tilt = 38f;
 
     /// <summary>Ponto do mundo que fica parado na tela enquanto a câmera se aproxima ou se afasta.</summary>
     private Vector3 _anchor;
+
+    /// <summary>Parte da rapidez normal com que a câmera se move; menor na despedida.</summary>
+    private const float FarewellPace = 0.09f;
+    private float _pace = 1f;
 
     /// <summary>Ponto que a câmera olha.</summary>
     public Vector3 Focus { get; private set; }
@@ -35,6 +42,9 @@ public partial class OrbitCamera : Camera3D
 
     public float FollowSpeed { get; set; } = 6f;
 
+    /// <summary>Quanto a câmera pode passar da borda do mapa, em metros; a chegada começa em mar aberto.</summary>
+    public float Margin { get; set; }
+
     public void Frame(Ground3D ground, int width, int height)
     {
         _ground = ground;
@@ -44,31 +54,40 @@ public partial class OrbitCamera : Camera3D
 
     public void JumpTo(Vector3 target)
     {
-        _isDetached = false;
+        (_isDetached, _pace, _wanted) = (false, 1f, _distance);
         MoveTo(target);
         Aim();
     }
 
-    /// <summary>Mostra um lugar e fica nele até o fundador andar.</summary>
-    public void ShowPlace(Vector3 target)
+    /// <summary>Desliza até um lugar e fica nele até o jogador pedir para voltar ao fundador.</summary>
+    public void ShowPlace(Vector3 target) => (_isDetached, _place) = (true, WithinLimits(target));
+
+    /// <summary>Afasta-se devagar até ver o lugar inteiro. A roda, o arraste e o giro continuam valendo.</summary>
+    public void PullBack(Vector3 place, float distance)
     {
-        _isDetached = true;
-        MoveTo(target);
-        Aim();
+        ShowPlace(place);
+        (_pace, _wanted, _anchor) = (FarewellPace, Mathf.Max(distance, _distance), Focus);
     }
+
+    /// <summary>Chega perto do que olha, ou volta à distância que havia.</summary>
+    public void ZoomTo(float distance) => (_wanted, _anchor) = (Mathf.Clamp(distance, NearLimit, FarLimit), Focus);
 
     public void Recenter() => _isDetached = false;
 
     public void Follow(Vector3 target, double delta)
     {
         var before = _distance;
-        _distance = Mathf.Lerp(_distance, _wanted, 1f - Mathf.Exp(-12f * (float)delta));
+        _distance = Mathf.Lerp(_distance, _wanted, 1f - Mathf.Exp(-12f * _pace * (float)delta));
 
         // Mantém o mesmo ponto do mundo sob o cursor, como no 2D.
         MoveTo(_anchor + ((Focus - _anchor) * (_distance / before)));
-        if (!_isDetached)
+        if ((_isDetached ? _place : target) is { } goal)
         {
-            MoveTo(Focus.Lerp(target, 1f - Mathf.Exp(-FollowSpeed * (float)delta)));
+            MoveTo(Focus.Lerp(goal, 1f - Mathf.Exp(-FollowSpeed * _pace * (float)delta)));
+            if (_isDetached && Focus.DistanceTo(goal) < 0.02f)
+            {
+                _place = null;
+            }
         }
 
         Aim();
@@ -81,22 +100,10 @@ public partial class OrbitCamera : Camera3D
         Aim();
     }
 
-    /// <summary>Direção no chão, em células, do que o jogador pede com as teclas, conforme o giro da câmera.</summary>
-    public (int X, int Y) Steer(int right, int down)
-    {
-        if (right == 0 && down == 0)
-        {
-            return (0, 0);
-        }
-
-        var way = new Vector3(right, 0, down).Rotated(Vector3.Up, Mathf.DegToRad(Turn)).Normalized();
-        return (Mathf.RoundToInt(way.X), Mathf.RoundToInt(way.Z));
-    }
-
-    /// <summary>Anda um tanto, em pontos da tela, e fica ali até o fundador andar.</summary>
+    /// <summary>Anda um tanto, em pontos da tela, e fica ali até o jogador pedir para voltar ao fundador.</summary>
     public void Pan(Vector2 pixels)
     {
-        _isDetached = true;
+        (_isDetached, _place) = (true, null);
         var way = new Vector3(pixels.X, 0, pixels.Y).Rotated(Vector3.Up, Mathf.DegToRad(Turn));
         MoveTo(Focus + (way * _distance * 0.0011f));
     }
@@ -122,11 +129,7 @@ public partial class OrbitCamera : Camera3D
             return;
         }
 
-        if (@event is InputEventMouseMotion motion && Input.IsActionPressed("camera_drag"))
-        {
-            Pan(-motion.Relative);
-        }
-        else if (@event is InputEventMouseMotion turning && Input.IsActionPressed("camera_orbit"))
+        if (@event is InputEventMouseMotion turning && Input.IsActionPressed("camera_orbit"))
         {
             Turn = Mathf.PosMod(Turn - (turning.Relative.X * TurnPerPixel), 360f);
             _tilt = Mathf.Clamp(_tilt + (turning.Relative.Y * TurnPerPixel * 0.7f), 8f, 82f);
@@ -143,18 +146,27 @@ public partial class OrbitCamera : Camera3D
 
     private void ZoomBy(float factor, InputEvent wheel)
     {
+        _pace = 1f;
         _wanted = Mathf.Clamp(_wanted * factor, NearLimit, FarLimit);
 
         // O ponto sob o cursor, na altura para a qual a câmera olha; acima do horizonte não há um, e vale o centro.
-        var mouse = wheel is InputEventMouse { Position: var at } ? at : GetViewport().GetMousePosition();
+        // Um botão da tela também vale o centro, porque o cursor está sobre ele, e não sobre o que se quer ver.
+        var mouse = wheel switch
+        {
+            InputEventMouse { Position: var at } => at,
+            InputEventAction => GetViewport().GetVisibleRect().Size / 2,
+            _ => GetViewport().GetMousePosition(),
+        };
         var level = new Plane(Vector3.Up, Position.Y - (Basis.Z.Y * _distance));
         _anchor = level.IntersectsRay(ProjectRayOrigin(mouse), ProjectRayNormal(mouse)) is { } hit && hit.DistanceTo(Focus) < _distance * 2f
             ? hit with { Y = Focus.Y }
             : Focus;
     }
 
-    private void MoveTo(Vector3 place) => Focus = new Vector3(
-        Math.Clamp(place.X, 0, _limit.X), place.Y, Math.Clamp(place.Z, 0, _limit.Z));
+    private void MoveTo(Vector3 place) => Focus = WithinLimits(place);
+
+    private Vector3 WithinLimits(Vector3 place) =>
+        new(Math.Clamp(place.X, -Margin, _limit.X + Margin), place.Y, Math.Clamp(place.Z, -Margin, _limit.Z + Margin));
 
     private void Aim()
     {

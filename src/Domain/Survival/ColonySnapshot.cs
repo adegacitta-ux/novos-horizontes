@@ -65,6 +65,8 @@ public sealed record ColonySnapshot
 
     public bool IsMoodKnown { get; init; }
 
+    public int EveningDay { get; init; }
+
     public IReadOnlyList<Bond> Bonds { get; init; } = [];
 
     public IReadOnlyList<PersonSnapshot> Visitors { get; init; } = [];
@@ -86,6 +88,14 @@ public sealed record ColonySnapshot
 
     /// <summary>Nulo em saves anteriores à crônica: ela é recontada pelo que ficou registrado.</summary>
     public IReadOnlyList<ChronicleEntry>? Chronicle { get; init; }
+
+    /// <summary>Nulo em saves anteriores a este registro.</summary>
+    public Beginnings? Beginnings { get; init; }
+
+    /// <summary>Nulo em saves anteriores a este registro: só se sabe o que está de pé.</summary>
+    public IReadOnlyList<BuildingRecord>? BuildingRecords { get; init; }
+
+    public IReadOnlyList<YearMark> YearMarks { get; init; } = [];
 
     public IReadOnlyList<Promise> Promises { get; init; } = [];
 
@@ -114,6 +124,23 @@ public sealed record ColonySnapshot
     public BuildingKind? SavingFor { get; init; }
 
     public bool AreSavingsReported { get; init; }
+
+    public Proposal? Proposal { get; init; }
+
+    /// <summary>Nulo antes de alguém mexer no casco e em partidas sem naufrágio.</summary>
+    public WreckRecord? Wreck { get; init; }
+
+    public Vow? Vow { get; init; }
+
+    public bool IsVowDue { get; init; }
+
+    public int VowPostponedUntil { get; init; }
+
+    public ColdNight? ColdNight { get; init; }
+
+    public bool IsColdNightDue { get; init; }
+
+    public IReadOnlyList<PostponedWork> PostponedWorks { get; init; } = [];
 
     /// <summary>Moedas da caixa comum.</summary>
     public int Chest { get; init; }
@@ -253,6 +280,19 @@ public sealed record PersonSnapshot
 
     public Refreshment? Refreshing { get; init; }
 
+    /// <summary>Nulo também em partidas anteriores aos gestos: vale o do cenário.</summary>
+    public GestureKind? Habit { get; init; }
+
+    public int? Look { get; init; }
+
+    public Address Address { get; init; }
+
+    public Gesture? Gesture { get; init; }
+
+    public int GestureDay { get; init; }
+
+    public int TentsChecked { get; init; }
+
     public int StoringMinutes { get; init; }
 
     public int LoadsToday { get; init; }
@@ -266,11 +306,14 @@ public sealed record ToolSnapshot(int Id, ToolKind Kind, int UsesLeft, int? Hold
 
 public sealed record AnimalSnapshot(
     int Id, AnimalKind Kind, GridPosition Home, GridPosition Position, GridPosition? StepTarget = null,
-    int StepElapsed = 0, GridPosition? FleeTarget = null, bool IsLeaving = false, int? PenId = null, int? LeaderId = null, int BornDay = 0);
+    int StepElapsed = 0, GridPosition? FleeTarget = null, bool IsLeaving = false, int? PenId = null, int? LeaderId = null, int BornDay = 0,
+    bool IsStalking = false);
 
 public sealed record CraftJobSnapshot(int Id, ToolKind Kind, int WorkDone);
 
-public sealed record NodeSnapshot(int Id, NodeKind Kind, GridPosition Position, int Amount, int RegrowProgress, bool IsPlanted = false);
+public sealed record NodeSnapshot(
+    int Id, NodeKind Kind, GridPosition Position, int Amount, int RegrowProgress, bool IsPlanted = false,
+    bool IsThin = false, int? AmountBefore = null, int? AmountAtMidnight = null);
 
 /// <summary>Contadores, janela e pousio de uma mata, pela âncora. Nenhum estoque: ele mora nos nós.</summary>
 public sealed record ForestSnapshot(
@@ -286,4 +329,4 @@ public sealed record ForestSnapshot(
 public sealed record BuildingSnapshot(
     int Id, BuildingKind Kind, GridPosition Position, int WorkDone, bool IsComplete, int? OwnerId = null, int Condition = 100,
     int TendedDay = 0, int Eggs = 0, int CaredDay = 0, int Comfort = 0, int ComfortWork = 0, int Wood = 0,
-    int WoodToCarry = 0, int StoneToCarry = 0);
+    int WoodToCarry = 0, int StoneToCarry = 0, IReadOnlyList<int>? Builders = null, int? ProposedBy = null);

@@ -121,13 +121,11 @@ public sealed partial class Colony
         }
     }
 
-    /// <summary>Se a pessoa está parada junto do fogo na hora das histórias.</summary>
+    /// <summary>Se a pessoa está sentada junto do fogo no fim do dia, sem roda de conversa pronta.</summary>
     public bool IsByTheFire(Person person) =>
-        IsStoryTime && person is { IsAlive: true, Order: null, StepTarget: null, IsTakingBreak: false } && person.Position.DistanceTo(Camp) <= 1;
+        GathersByTheFire && (IsGathering || IsUpLate(person)) && IsSettledNear(person, Camp, 1);
 
-    /// <summary>Guarda o que tem nas mãos e vai para junto do fogo.</summary>
     private Order? ChooseStoryPlace(Person person) =>
-        person.Cargo is not null ? new Order(OrderKind.Deposit)
-        : person.Position != Camp && person.Position.DistanceTo(Camp) <= 1 ? null
+        person.Position != Camp && person.Position.DistanceTo(Camp) <= 1 ? null
         : new Order(OrderKind.Move, FiresideFor(person));
 }

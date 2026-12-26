@@ -36,19 +36,43 @@ func _run() -> void:
 	_check(_button(main, "Escolher o lugar do acampamento") == null, "clicar no chão escolhe o lugar do acampamento")
 	_check(await _walk_to(camera, founder, Vector2(18, 27), 150), "clicar no chão leva o fundador até a célula")
 
-	await _tap(KEY_1)
+	await _tap(KEY_SPACE)
 	for turn: int in [0, 1]:
 		if turn == 1:
 			await _hold(KEY_Q, 40)
 		for step: Array in [[KEY_D, Vector2.RIGHT], [KEY_A, Vector2.LEFT], [KEY_W, Vector2.UP], [KEY_S, Vector2.DOWN]]:
-			await _frames(30)
-			var before := founder.position
+			var before: Vector3 = camera.Focus
 			await _hold(step[0], 12)
-			var moved := camera.unproject_position(founder.position) - camera.unproject_position(before)
+			var moved := camera.unproject_position(camera.Focus) - camera.unproject_position(before)
 			_check(moved.normalized().dot(step[1]) > 0.7,
-					"com a câmera %s, a tecla %s move o fundador" % ["girada" if turn else "no lugar", OS.get_keycode_string(step[0])])
+					"com a câmera %s, a tecla %s move a câmera" % ["girada" if turn else "no lugar", OS.get_keycode_string(step[0])])
 
-	await _tap(KEY_SPACE)
+	await _tap(KEY_F)
+	await _frames(60)
+	_check(camera.Focus.distance_to(founder.position) < 3.0, "a tecla F volta ao fundador")
+
+	var angle: float = camera.Turn
+	await _drag(Vector2(120, 0), MOUSE_BUTTON_MIDDLE)
+	_check(not is_equal_approx(camera.Turn, angle), "o botão do meio gira")
+	angle = camera.Turn
+	var focus: Vector3 = camera.Focus
+	await _drag(Vector2(240, 0))
+	_check(is_equal_approx(camera.Turn, angle) and camera.Focus.distance_to(focus) > 3.0, "o botão direito arrasta, sem girar")
+	var turn_button := _center(main.find_child("Camera_turn_left", true, false))
+	await _move_mouse(turn_button)
+	var hold := _wheel(MOUSE_BUTTON_LEFT)
+	hold.position = turn_button
+	hold.global_position = turn_button
+	await _press(hold)
+	await _frames(15)
+	_check(absf(camera.Turn - angle) > 5.0, "o botão da tela gira enquanto está apertado")
+	await _click(turn_button)
+	angle = camera.Turn
+	await _frames(15)
+	_check(is_equal_approx(camera.Turn, angle), "e para quando o jogador solta")
+	await _tap(KEY_F)
+	await _frames(60)
+
 	var near := camera.position.distance_to(founder.position)
 	for i in 30:
 		await _press(_wheel(MOUSE_BUTTON_WHEEL_DOWN))

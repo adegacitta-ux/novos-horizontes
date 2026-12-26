@@ -14,34 +14,31 @@ public static partial class Texts
 {
     public const string Intro =
         "UM LUGAR PARA CHAMAR DE ABRIGO\n\n" +
-        "Você e mais três sobreviventes chegaram a uma terra desconhecida, com o pouco que coube no barco. " +
+        "Você e mais três sobreviventes saíram vivos do naufrágio do Constância, com o pouco que deu para salvar. " +
         "Ninguém sabe o que a noite reserva.\n\n" +
         "Antes de escurecer, o grupo precisa de um lugar para ficar, de uma barraca e de uma fogueira.\n\n" +
         "Siga o quadro Próximo passo, à direita, e a seta amarela no mapa: eles mostram o que fazer.";
 
     public static readonly string[] ArrivalCaptions =
     [
-        "Depois de dias à deriva, quatro sobreviventes avistam terra.",
-        "A ilha parece deserta. Por enquanto, é aqui que tudo recomeça.",
+        $"O {BoatName} levava gente a quem prometeram terra em troca de trabalho.",
+        "Depois da tempestade, ficaram quatro a bordo, sem leme e quase sem vela.",
+        "O casco abriu nas pedras da praia. Por enquanto, é aqui que tudo recomeça.",
     ];
 
     public const string SkipArrival = "Clique ou pressione uma tecla para pular";
 
-    public const string Help =
-        "WASD ou setas: andar   |   Clique: ir, coletar, construir   |   Espaço: pausar   |   1, 2, 3: velocidade   |   Esc: menu";
+    /// <summary>A linha de ajuda embaixo da tela, com as teclas que o jogador escolheu.</summary>
+    public static string Help =>
+        $"Clique: andar, coletar, construir   |   {KeyBindings.NameOfMoves()}: câmera   |   {KeyBindings.NameOf("time_pause")}: pausar   |   " +
+        $"{KeyBindings.NameOf("time_normal")}, {KeyBindings.NameOf("time_fast")}, {KeyBindings.NameOf("time_fastest")}: velocidade   |   Esc: menu";
 
-    public const string Controls =
-        "WASD ou setas: andar com o fundador\n" +
-        "Clique esquerdo: ir, coletar, construir, entrar na barraca\n" +
-        "Clique esquerdo em uma pessoa ou construção pronta: ver de perto\n" +
-        "Clique direito: largar a construção escolhida\n" +
-        "Roda do mouse: aproximar e afastar\n" +
-        "Mouse na borda da tela, ou botão do meio arrastado: andar com a câmera\n" +
-        "No mundo em 3D: Q, E ou o botão direito arrastado giram a câmera\n" +
-        "Espaço: pausar. Teclas 1, 2 e 3: velocidade\n" +
-        "F5: salvar. F9: carregar\n" +
-        "Tab: recolher ou abrir as colunas dos lados\n" +
-        "F11: tela cheia. M: silenciar\n" +
+    /// <summary>O que o mouse faz; as teclas têm uma lista própria na mesma página.</summary>
+    public const string MouseControls =
+        "Clique esquerdo: andar com o fundador, coletar, construir, ver uma pessoa ou construção\n" +
+        "Botão direito: arrastar a câmera ou, sem arrastar, largar a construção escolhida\n" +
+        "Botão do meio: girar o mundo em 3D\n" +
+        "Roda: aproximar e afastar. Borda da tela: andar com a câmera\n" +
         "Esc: fechar o painel, tirar o destaque ou abrir o menu";
 
     public static string Name(TerrainType terrain) => terrain switch
@@ -79,6 +76,7 @@ public static partial class Texts
         NodeKind.Tree => "Árvore",
         NodeKind.Boulder => "Pedras",
         NodeKind.FishSpot => "Cardume",
+        NodeKind.Wreck => $"Casco do {BoatName}",
         _ => node.ToString(),
     };
 
@@ -160,19 +158,19 @@ public static partial class Texts
 
     public static string SettlementIntro(Colony colony) =>
         $"O inverno passou, e {colony.People.Count(p => p.IsAlive)} pessoas continuam de pé. O acampamento virou um assentamento.\n\n" +
+        SettlementLesson;
+
+    private const string SettlementLesson =
         "Ninguém mais espera uma ordem sua para cada tarefa. Cada um escolhe o que fazer pelo que está faltando, pelo que " +
         "faz melhor e pela distância, e o painel do grupo mostra o motivo.\n\n" +
-        "Você decide o que importa mais, no botão Prioridades, e continua no comando do fundador.";
-
-    public const string MoodIntro =
-        "O perigo passou, e agora as pessoas têm tempo para sentir.\n\n" +
-        "Trabalho sem descanso, frio, fome e perdas deixam cada um estressado. Quem está mal rende menos e chega a largar o " +
-        "trabalho. Lazer e amigos aliviam, e a convivência cria amizades, rivalidades e casais.\n\n" +
-        "O rosto ao lado de cada nome mostra o humor. Clique nele para ver as causas. Uma roda de conversa, com bancos, " +
-        "descansa mais do que a fogueira.";
+        "Quando alguém sentir falta de uma obra, vem propor. Com o seu sim, o grupo cuida dela do começo ao fim.\n\n" +
+        "Você decide o que importa mais, no botão Prioridades, e continua escolhendo os seus próprios passos.";
 
     public static string LivestockIntro(LivestockRule hens) =>
-        "Alguém ouviu cacarejos na mata. São galinhas soltas, de algum naufrágio.\n\n" +
+        "Alguém ouviu cacarejos na mata. São galinhas soltas: as que fugiram do nosso barco, no dia do naufrágio.\n\n" +
+        LivestockLesson(hens);
+
+    private static string LivestockLesson(LivestockRule hens) =>
         "Com um galinheiro, o grupo pega as galinhas vivas e passa a ter ovos, crias e carne sem depender da mata. Em troca, " +
         "elas comem do estoque e precisam de trato todo dia. Se ninguém cuida, elas fogem em " + $"{hens.HungryDays + 1} dias.\n\n" +
         "Faça o cercado perto da fogueira. Os lobos atacam o que fica fora da luz. Se ele ficar longe do fogo, marque uma tocha ao lado: ela acende sozinha à noite, com uma madeira do estoque.";
@@ -182,10 +180,13 @@ public static partial class Texts
         var names = string.Join(" e ", colony.Visitors.Select(v => v.Name));
         var isOne = colony.Visitors.Count == 1;
         return $"A notícia de que há gente vivendo aqui se espalhou. {names} {(isOne ? "desembarcou" : "desembarcaram")} para conhecer o lugar.\n\n" +
-            $"Visitantes ficam {colony.Rules.Visits.StayDays} dias. Comem do estoque, não trabalham e dormem no barco. Reparam na comida guardada, " +
-            "no humor dos moradores, na roda de conversa e em quem os trata bem. Quem gostar vai pedir para ficar, e a decisão é sua.\n\n" +
-            "O barco também leva quem quer ir embora. Um morador infeliz por muito tempo avisa antes: ainda dá tempo de ajudar.";
+            VisitLesson(colony);
     }
+
+    private static string VisitLesson(Colony colony) =>
+        $"Visitantes ficam {colony.Rules.Visits.StayDays} dias. Comem do estoque, não trabalham e dormem no barco. Reparam na comida guardada, " +
+        "no humor dos moradores, na roda de conversa e em quem os trata bem. Quem gostar vai pedir para ficar, e a decisão é sua.\n\n" +
+        "O barco também leva quem quer ir embora. Um morador infeliz por muito tempo avisa antes: ainda dá tempo de ajudar.";
 
     /// <summary>Quem é o visitante e para que lado ele pende.</summary>
     public static string VisitorMind(Colony colony, Person person) =>
@@ -318,53 +319,10 @@ public static partial class Texts
         _ => "o pior já passou, e o lazer está ajudando",
     };
 
-    /// <summary>O que ficou da partida, para o fim dela.</summary>
-    public static string Summary(Colony colony)
-    {
-        var dead = colony.People.Where(p => !p.IsAlive && p.DeathCause is not null && colony.Terms.All(t => t.PersonId != p.Id)).Select(p => p.Name).ToList();
-        var friends = colony.Bonds.Count(b => b.Kind == BondKind.Friends);
-        var couples = colony.Bonds.Count(b => b.Kind == BondKind.Couple);
-        var living = colony.People.Count(p => p.IsAlive);
-        var lines = new List<string>
-        {
-            colony.Terms.Count > 1 ? "Quem cuidou deste lugar:\n" + string.Join("\n", Leaders(colony))
-                : $"{colony.Founder.Name} liderou o grupo por {colony.Time.Day} {(colony.Time.Day == 1 ? "dia" : "dias")}.",
-            living switch
-            {
-                0 => "Ninguém sobreviveu.",
-                1 => "Uma pessoa sobreviveu.",
-                _ => $"{living} pessoas sobreviveram.",
-            },
-        };
-        if (dead.Count > 0)
-        {
-            lines.Add($"Ficaram pelo caminho: {string.Join(", ", dead)}.");
-        }
-
-        var newcomers = colony.People.Count(p => colony.StoryOf(p) is not null);
-        if (newcomers > 0)
-        {
-            lines.Add(newcomers == 1 ? "Uma pessoa veio de fora e ficou." : $"{newcomers} pessoas vieram de fora e ficaram.");
-        }
-
-        var gone = colony.Departed.Where(p => colony.Events.Any(e => e.Kind == EventKind.ResidentLeft && e.PersonId == p.Id)).Select(p => p.Name).ToList();
-        if (gone.Count > 0)
-        {
-            lines.Add($"Foram embora: {string.Join(", ", gone)}.");
-        }
-
-        if (friends + couples > 0)
-        {
-            lines.Add($"Amizades: {friends}. Casais: {couples}.");
-        }
-
-        if (colony.Decisions.Count > 0)
-        {
-            lines.Add($"Decisões: {string.Join(", ", colony.Decisions.Select(d => Name(d.Choice).ToLowerInvariant()))}.");
-        }
-
-        return string.Join("\n", lines);
-    }
+    /// <summary>Quando o arquivo principal se perdeu e a partida veio da cópia anterior.</summary>
+    public static string BackupOpened(Colony colony) =>
+        $"O arquivo desta partida estava danificado. Esta é a cópia anterior, do dia {colony.Time.Day}.\n\n" +
+        "O que aconteceu depois dela se perdeu. Em Carregar partida pode haver um salvamento mais novo.";
 
     /// <summary>Décimos de dia, como "1,5 dia".</summary>
     private static string Days(int tenths) => tenths < 10 ? "menos de um dia" : $"{tenths / 10},{tenths % 10} dia";
@@ -491,6 +449,16 @@ public static partial class Texts
         }
 
         var cargo = person.Cargo is { } load ? $" ({load.Amount} {Name(load.Resource).ToLowerInvariant()})" : "";
+        if (person is { Refreshing: null, Gesture: { } gesture })
+        {
+            return gesture.Kind switch
+            {
+                GestureKind.Stumps => "Parou diante de um toco",
+                GestureKind.Tents => "Olhando se os outros estão cobertos",
+                _ => "Guardando as ferramentas de todos",
+            };
+        }
+
         if (person.Refreshing is { } pause)
         {
             return (pause.Need == NeedKind.Water ? "Bebendo água" : "Comendo") + cargo;
@@ -634,6 +602,7 @@ public static partial class Texts
             NodeKind.Tree => "Cortando madeira",
             NodeKind.Boulder => "Quebrando pedra",
             NodeKind.FishSpot => "Pescando",
+            NodeKind.Wreck => "Tirando tábuas do casco",
             _ => "Coletando",
         };
         return colony.ToolOf(person) is { } tool && colony.Rules.Tools[tool.Kind].Node == node ? $"{action} com {Name(tool.Kind).ToLowerInvariant()}" : action;
@@ -695,6 +664,7 @@ public static partial class Texts
         AlertKind.PersonDying => $"{NameOf(colony, alert.PersonId)} está no fim da vida: {DaysLeft(alert.Amount)}",
         AlertKind.NoHeirNamed => "Ninguém sabe quem vai continuar depois de você. Clique no rosto de alguém da família e anuncie",
         AlertKind.LeaderHoards => $"A sua casa guarda {alert.Amount}% das moedas, e os outros se ressentem. Divida algumas em Estoque, Moedas",
+        AlertKind.ShoalThin => $"Cardume {PlaceOfShoal(colony, alert.NodeId)} com pouco peixe, e ainda se pesca nele. " + ShoalAdvice(colony),
         AlertKind.PersonCold => $"{NameOf(colony, alert.PersonId)} passa frio: falta lenha ou roupa de pele",
         AlertKind.ToolWorn => $"Quase quebrando: {Name(alert.Tool!.Value).ToLowerInvariant()}. Faça outra em Ferramentas",
         AlertKind.StorageFull => $"Estoque cheio: {Name(alert.Resource!.Value).ToLowerInvariant()}" +
@@ -763,13 +733,18 @@ public static partial class Texts
             "Comida, água e calor recuperam a saúde.",
         EventKind.SpeciesScarce =>
             $"Restam só dois {Plural(gameEvent.Animal)}. Os moradores vão poupá-los para que se reproduzam.",
+        EventKind.ShoalThinned =>
+            $"O cardume {PlaceOfShoal(colony, gameEvent.NodeId)} está ralo: saiu mais peixe do que nasceu. Os moradores vão deixá-lo em paz até se recuperar.",
         EventKind.SpeciesDoomed when colony.CountOf(gameEvent.Animal!.Value) == 0 =>
             $"Acabaram os {Plural(gameEvent.Animal)} da ilha.",
         EventKind.SpeciesDoomed => $"Resta um só {Name(gameEvent.Animal!.Value).ToLowerInvariant()}. A espécie não vai mais se reproduzir.",
         EventKind.WolvesAnnounced =>
-            $"O grupo ouviu uivos na mata. À noite a fogueira afasta os lobos, mas agora gasta madeira: guarde " +
+            $"O grupo ouviu uivos, e as pegadas estão frescas: os lobos vêm nesta noite. A fogueira os afasta, mas agora gasta madeira à noite: guarde " +
             $"{colony.FirewoodPerNight} por noite e durma na barraca.",
-        EventKind.WolvesCame => "Lobos rondam o acampamento. Fique perto da fogueira ou dentro da barraca.",
+        EventKind.WolfTracksFound =>
+            $"{(gameEvent.PersonId is null ? "Alguém" : NameOf(colony, gameEvent.PersonId))} achou pegadas de lobo que vêm {WolfOrigin(colony)}. " +
+            "São de noites atrás. No dia em que estiverem frescas, os lobos virão à noite.",
+        EventKind.WolvesCame => $"Uivos ao longe. Os lobos saíram {WolfOrigin(colony)} e vêm andando. Fique perto da fogueira ou dentro da barraca.",
         EventKind.WolfBite =>
             $"Um lobo mordeu {NameOf(colony, gameEvent.PersonId)}. À noite, quem está longe da fogueira e fora da barraca corre perigo.",
         EventKind.WolfScared => $"{NameOf(colony, gameEvent.PersonId)} espantou um lobo com a lança.",
@@ -793,10 +768,12 @@ public static partial class Texts
             "barraca. Veja em Situação o que ainda falta.",
         EventKind.SettlementFounded => "O acampamento virou um assentamento. Agora cada morador escolhe o próprio trabalho, e você define as prioridades.",
         EventKind.MoodLearned => "Cada morador agora tem humor. O rosto ao lado do nome mostra como ele está.",
-        EventKind.PersonBrokeDown => $"{NameOf(colony, gameEvent.PersonId)} chegou ao limite e largou o trabalho por umas horas.",
+        EventKind.PersonBrokeDown => $"{NameOf(colony, gameEvent.PersonId)} chegou ao limite e largou o trabalho por umas horas."
+            + (colony.Events.First(e => e.Kind == EventKind.PersonBrokeDown) == gameEvent ? " O painel dessa pessoa mostra as causas." : ""),
         EventKind.BondFormed => $"{NameOf(colony, gameEvent.PersonId)} e {NameOf(colony, gameEvent.OtherId)} " + gameEvent.Bond switch
         {
             BondKind.Couple => "agora são um casal.",
+            BondKind.Friends when IsFirst(colony, gameEvent, ChronicleKind.Friends) => "fizeram amizade, a primeira daqui. Vão preferir trabalhar lado a lado.",
             BondKind.Friends => "fizeram amizade.",
             _ => "não se suportam mais, e vão evitar trabalhar juntos.",
         },
@@ -835,7 +812,7 @@ public static partial class Texts
             BuildingKind.Storehouse => "com a goteira, a comida estraga na chuva.",
             _ => "a cerca caiu, e os bichos podem fugir.",
         },
-        EventKind.HensSighted => "Há galinhas soltas na mata, de algum naufrágio. Com um galinheiro dá para criá-las.",
+        EventKind.HensSighted => "As galinhas que fugiram do naufrágio estão vivas, soltas na mata. Com um galinheiro dá para criá-las.",
         EventKind.AnimalPenned =>
             $"{NameOf(colony, gameEvent.PersonId)} trouxe {(gameEvent.Animal == AnimalKind.Hen ? "uma galinha" : "um porco")} " +
             $"para o {Name(gameEvent.Building!.Value).ToLowerInvariant()}.",
@@ -913,6 +890,11 @@ public static partial class Texts
         EventKind.LedgerLearned => "O grupo passou a anotar tudo o que entra e sai do estoque. Veja no botão Estoque.",
         EventKind.SavingsReady => $"O material guardado já paga a obra: {Name(gameEvent.Building!.Value).ToLowerInvariant()}. Escolha o lugar.",
         EventKind.LeaderChanged => DescribeChange(colony, gameEvent.PersonId, gameEvent.OtherId, gameEvent.Succession),
+        EventKind.WreckGone => $"Saiu a última tábua do {BoatName}. Na praia ficaram só as pedras.",
+        EventKind.VowMade => colony.Vow is { } vow ? $"A vila gravou uma promessa: {LowerFirst(Words(vow.Kind))}" : "",
+        EventKind.ColdNightNear => ColdNightWarning(colony),
+        EventKind.ColdNightOver => colony.ColdNight is { } night && ColdNightCost(colony, night) is { } cost ? $"A noite mais fria passou. {cost}" : "A noite mais fria passou.",
+        EventKind.VowBroken => "A vila faltou com a promessa que gravou.",
         EventKind.NodeDepleted => $"Esgotado por enquanto: {Name(gameEvent.Node!.Value).ToLowerInvariant()}.",
         _ => gameEvent.Kind.ToString(),
     };
@@ -921,8 +903,8 @@ public static partial class Texts
     public static string Describe(DilemmaKind dilemma, Colony colony) => dilemma switch
     {
         DilemmaKind.WinterFood =>
-            $"O inverno chegou. Há {colony.Stock[ResourceKind.Food]} de comida no estoque, e nenhuma fruta vai crescer por " +
-            $"{colony.Rules.DaysPerSeason} dias.\n\nRepartir: todos comem bem menos, mas descansam mal e param mais vezes.\n" +
+            $"É inverno, e nenhuma fruta cresce até a primavera. Há {colony.Stock[ResourceKind.Food]} de comida no estoque. " +
+            $"Só com ele, comer bem até lá pede cerca de {colony.FoodToEndOfWinter}.\n\nRepartir: todos comem bem menos, mas descansam mal e param mais vezes.\n" +
             "Comer bem: todos trabalham com força, e a comida acaba mais depressa.\n\nO que o grupo faz?",
         DilemmaKind.NewResident when colony.Applicant is { } visitor => DescribeApplicant(visitor, colony),
         DilemmaKind.Provisions => DescribeProvisions(colony),
@@ -1001,14 +983,17 @@ public static partial class Texts
 
     public static string TrustIntro(Colony colony) =>
         "Já são mais de vinte dias de escolhas suas, e as pessoas se lembram delas.\n\n" +
-        "Cada morador agora tem uma confiança em você, de 0 a 100. Quem vive bem confia um pouco mais a cada dia. Com " +
+        TrustLesson(colony);
+
+    private static string TrustLesson(Colony colony) =>
+        "Cada morador tem uma confiança em você, de 0 a 100. Quem vive bem confia um pouco mais a cada dia. Com " +
         $"{colony.Rules.Trust.TrustsFrom} ou mais, a pessoa rende melhor. Com {colony.Rules.Trust.DistrustsBelow} ou menos, ela ignora as suas " +
         "prioridades e faz o que acha certo.\n\n" +
         "De tempos em tempos alguém vai pedir a sua palavra. Prometa só o que puder cumprir.\n\n" +
         "Tudo o que marca este lugar fica na Crônica. Clique no rosto de alguém para ver o que essa pessoa lembra e para acompanhar a vida dela.";
 
     public static string RootedText(Colony colony) =>
-        $"{Date(colony.Rules, colony.Time.Day)}. Vocês chegaram em quatro, num barco à deriva. Hoje são {colony.People.Count(p => p.IsAlive)}.\n\n" +
+        $"{Date(colony.Rules, colony.Time.Day)}. Vocês chegaram em quatro, de um naufrágio. Hoje são {colony.People.Count(p => p.IsAlive)}.\n\n" +
         "Há bichos no cercado, luz na noite e gente que confia em você. O acampamento de náufragos criou raízes.\n\n" +
         "As metas do assentamento estão cumpridas. A vida segue, e a crônica também.";
 
@@ -1038,9 +1023,10 @@ public static partial class Texts
         {
             ChronicleKind.StoryTold => $"Junto do fogo, {who} contou de onde veio.",
             ChronicleKind.WishGranted => $"{who} viu o seu desejo se cumprir: {Name(colony.WishOf(colony.FindPerson(entry.PersonId!.Value)!)!)}.",
-            ChronicleKind.Arrival => "Quatro sobreviventes chegaram à ilha.",
+            ChronicleKind.Arrival => colony.Wreck is null ? "Quatro sobreviventes chegaram à ilha." : $"O {BoatName} naufragou, e quatro sobreviventes chegaram à ilha.",
             ChronicleKind.SettlementFounded => "O acampamento virou um assentamento.",
             ChronicleKind.Joined => $"{who} passou a morar aqui.",
+            ChronicleKind.Left when Ending.IsRescue(colony, entry) => $"Um barco levou {who} para longe da ilha.",
             ChronicleKind.Left => entry.OtherId is null ? $"{who} foi embora no barco." : $"{who} foi embora com {NameOf(colony, entry.OtherId)}.",
             ChronicleKind.Died => $"{who} morreu" + (entry.Cause is { } cause ? $" de {Name(cause).ToLowerInvariant()}." : $" de velhice, aos {colony.AgeOf(colony.FindPerson(entry.PersonId!.Value)!)} anos."),
             ChronicleKind.Friends => $"{who} e {NameOf(colony, entry.OtherId)} fizeram amizade.",
@@ -1150,7 +1136,7 @@ public static partial class Texts
             "Escolha a tarefa Comida para alguém no painel do grupo, ou clique em um arbusto com frutas."),
         ObjectiveKind.LookAround => (
             $"Conheça o entorno: {objective.Progress} de {objective.Target}",
-            "Ande com WASD ou clique no chão. Procure água, árvores, frutas e sinais de perigo antes de escolher onde ficar. " +
+            $"Clique no chão para andar; {KeyBindings.NameOfMoves()} levam a câmera. Procure água, árvores, frutas e sinais de perigo antes de escolher onde ficar. " +
             "Se preferir, escolha o lugar agora mesmo, no botão embaixo."),
         ObjectiveKind.ChooseCamp => (
             "Escolha o lugar do acampamento",
@@ -1174,7 +1160,7 @@ public static partial class Texts
         ObjectiveKind.SpendFirstNight => (
             "Passe a primeira noite",
             "Ao escurecer, clique na sua barraca para o fundador dormir. De manhã, você vê como cada um passou a noite. " +
-            "As teclas 2 e 3 aceleram o tempo."),
+            $"As teclas {KeyBindings.NameOf("time_fast")} e {KeyBindings.NameOf("time_fastest")} aceleram o tempo."),
         ObjectiveKind.PlaceTent => (
             "Escolha onde montar a barraca",
             "Clique no botão Sua barraca, embaixo, e depois em um lugar livre no chão, perto do acampamento."),
@@ -1292,6 +1278,18 @@ public static partial class Texts
         ObjectiveKind.FinishBoard => (
             $"Termine o mural: {Percent(objective)}%",
             "Clique na obra ou aumente Obras em Prioridades. A primeira folha sai em uma das manhãs seguintes."),
+        ObjectiveKind.AnswerProposal => (
+            $"Alguém quer falar de uma obra: {LowerFirst(Name(objective.Building!.Value))}",
+            "Ouça e decida. Com um sim, o grupo cuida dela do começo ao fim."),
+        ObjectiveKind.GroupGathers => (
+            $"O grupo junta material para a obra: {objective.Progress} de {objective.Target}",
+            $"{Name(objective.Building!.Value)}. Não é preciso mandar ninguém. Você pode ajudar com madeira ou pedra."),
+        ObjectiveKind.PlaceProposed => (
+            $"Escolha o lugar: {LowerFirst(Name(objective.Building!.Value))}",
+            "O material está junto. Com o botão da obra aceso, embaixo, clique no lugar que preferir."),
+        ObjectiveKind.GroupBuilds => (
+            $"O grupo ergue a obra: {Percent(objective)}%",
+            $"{Name(objective.Building!.Value)}. Não é preciso mandar ninguém. Para ajudar, clique na obra."),
         ObjectiveKind.ChangeTask => (
             objective.Target == 1 ? "Mude a tarefa de alguém" : $"Mude a tarefa de {objective.Target} pessoas",
             "O que elas buscam já enche o estoque. No painel do grupo, à esquerda, escolha outra tarefa, como Madeira ou Pedra."),
@@ -1438,7 +1436,14 @@ public static partial class Texts
             return colony.IsInfinite(node)
                 ? Name(node.Kind)
                 : node is { Amount: 0, IsPlanted: true } ? "Muda plantada: vira árvore mais depressa"
+                : node.Kind == NodeKind.FishSpot ? $"{Name(node.Kind)}: {LowerFirst(ShoalState(node, colony))}"
                 : $"{Name(node.Kind)}: {node.Amount} de {colony.Rules.Nodes[node.Kind].Capacity}";
+        }
+
+        if (colony.WolfTracks is { } tracks && colony.WolfTrail.Contains(cell))
+        {
+            return tracks == TrackAge.Old ? "Pegadas velhas de lobo: hoje eles não vêm"
+                : colony.IsNight ? "Pegadas de lobo: é por aqui que eles passam" : "Pegadas frescas de lobo: eles vêm à noite";
         }
 
         return colony.IsPaved(cell) ? "Trilha calçada: anda-se mais depressa" : Name(colony.Map.GetTerrain(cell));
@@ -1488,18 +1493,23 @@ public static partial class Texts
 
     private static int Percent(Objective objective) => 100 * objective.Progress / Math.Max(1, objective.Target);
 
+    /// <summary>Se é a primeira vez que isso acontece na partida; só então o aviso explica o que muda.</summary>
+    private static bool IsFirst(Colony colony, GameEvent happened, ChronicleKind kind) =>
+        colony.Chronicle.FirstOrDefault(e => e.Kind == kind) is { } first && first.Minute == happened.Minute && first.PersonId == happened.PersonId;
+
     private static string Idle(Colony colony, Person person)
     {
         if (person.IsFounder)
         {
-            return colony.IsFounderOnBench ? "Descansando no banco"
+            return colony.IsFounderHelping && colony.IsAtLeisure(person) && (colony.IsEvening || colony.IsUpLate(person)) ? "Junto dos outros, no fim do dia"
+                : colony.IsFounderOnBench ? "Descansando no banco"
                 : person.IsStaying ? "Ficando aqui, como você pediu"
                 : colony.IsFounderHelping && !colony.IsNight ? "Esperando: não há trabalho útil agora" : "Aguardando você";
         }
 
         if (colony.IsNight)
         {
-            return "Dormindo ao relento";
+            return colony.IsUpLate(person) ? "De conversa junto do fogo" : "Dormindo ao relento";
         }
 
         if (colony.StageOf(person) == LifeStage.Child)
@@ -1516,7 +1526,12 @@ public static partial class Texts
         if (colony.IsByTheFire(person))
         {
             var told = colony.TellerToday;
-            return told is null ? "Junto do fogo" : told == person ? "Contando de onde veio" : $"Ouvindo {told.Name}";
+            return told is null || !colony.IsStoryTime ? "Junto dos outros, no fim do dia" : told == person ? "Contando de onde veio" : $"Ouvindo {told.Name}";
+        }
+
+        if (colony.IsEvening && colony.IsAtLeisure(person))
+        {
+            return "Junto dos outros, no fim do dia";
         }
 
         if (person.IsTakingTimeOff)
@@ -1548,6 +1563,6 @@ public static partial class Texts
         _ => "necessidade não atendida",
     };
 
-    private static string NameOf(Colony colony, int? personId) =>
+    internal static string NameOf(Colony colony, int? personId) =>
         (personId is { } id ? colony.FindPerson(id)?.Name : null) ?? "Alguém";
 }

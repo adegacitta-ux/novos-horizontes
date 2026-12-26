@@ -6,7 +6,7 @@ using NovosHorizontes.Domain.Survival;
 
 namespace NovosHorizontes.Presentation.Survival;
 
-/// <summary>Balões de fala sobre os moradores, poucos por vez, cada um com um murmúrio. Só apresentação.</summary>
+/// <summary>Balões de fala sobre os moradores, poucos por vez, cada um com um murmúrio, um riso ou uma discussão. Só apresentação.</summary>
 public partial class Speech : Control
 {
     private const int MaxBalloons = 2;
@@ -21,9 +21,9 @@ public partial class Speech : Control
     /// <summary>Beirada da tela ocupada pelos painéis, onde o balão ficaria escondido.</summary>
     private static readonly Vector2 PanelMargin = new(330, 100);
 
-    private const int FontSize = 14;
-    private const int NameSize = 13;
-    private static readonly Vector2 Padding = new(9, 5);
+    private const int BaseFontSize = 14;
+    private const int BaseNameSize = 13;
+    private static readonly Vector2 BasePadding = new(9, 5);
     private static readonly Color Paper = new(0.90f, 0.86f, 0.76f, 0.95f);
     private static readonly Color Ink = new("2a241c");
 
@@ -36,8 +36,17 @@ public partial class Speech : Control
     private double _clock;
     private double _nextAt;
 
-    /// <summary>Nome do murmúrio, lugar de quem fala e tom da voz.</summary>
+    /// <summary>Nome do som, lugar de quem fala e tom da voz.</summary>
     public event Action<string, Vector2, float>? Murmured;
+
+    /// <summary>Quanto o jogador aumentou o texto; as falas e os nomes crescem com os painéis.</summary>
+    public float TextScale { get; set; } = 1f;
+
+    private int FontSize => Mathf.RoundToInt(BaseFontSize * TextScale);
+
+    private int NameSize => Mathf.RoundToInt(BaseNameSize * TextScale);
+
+    private Vector2 Padding => BasePadding * TextScale;
 
     public override void _Ready()
     {
@@ -80,7 +89,7 @@ public partial class Speech : Control
             .Where(p => !p.IsFounder && _balloons.All(b => b.Person != p) && _clock - _lastSpoke.GetValueOrDefault(p.Id, -1000) > PersonRestSeconds)
             .Where(p => _view!.HeadOnScreen(p) is { } head && area.HasPoint(head))
             .Select(p => (Person: p, Say: SpeechLines.For(_colony, p)))
-            .Select(c => (c.Person, c.Say.IsUrgent, Lines: c.Say.Lines.Where(l => _clock - _lastSaid.GetValueOrDefault(l, -1000) > LineRestSeconds).ToList()))
+            .Select(c => (c.Person, c.Say.IsUrgent, Lines: c.Say.Lines.Where(l => _clock - _lastSaid.GetValueOrDefault(l.Text, -1000) > LineRestSeconds).ToList()))
             .Where(c => c.Lines.Count > 0)
             .OrderByDescending(c => c.IsUrgent)
             .ThenBy(_ => _random.Next())
@@ -91,11 +100,12 @@ public partial class Speech : Control
         }
 
         var (person, _, lines) = candidates[0];
-        var text = lines[_random.Next(lines.Count)];
+        var (text, tone) = lines[_random.Next(lines.Count)];
         _balloons.Add((person, text, _clock));
         _lastSpoke[person.Id] = _clock;
         _lastSaid[text] = _clock;
-        Murmured?.Invoke(_view!.HasHighVoice(person) ? "murmur_high" : "murmur_low", _view.HeadOf(person)!.Value, _view.PitchOf(person));
+        var voice = tone switch { Tone.Laugh => "laugh", Tone.Argue => "argue", _ => "murmur" };
+        Murmured?.Invoke($"{voice}_{(_view!.HasHighVoice(person) ? "high" : "low")}", _view.HeadOf(person)!.Value, _view.PitchOf(person));
         return true;
     }
 

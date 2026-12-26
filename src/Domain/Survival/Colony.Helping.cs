@@ -94,9 +94,9 @@ public sealed partial class Colony
             return Own(new Order(OrderKind.Rest, TargetId: TentOf(person)!.Id));
         }
 
-        if (IsStoryTime)
+        if (IsGathering)
         {
-            return ChooseStoryPlace(person) is { } place ? Own(place) : null;
+            return ChooseEveningPlace(person) is { } place ? Own(place) : null;
         }
 
         if (IsFeasting || (Time.TotalMinutes + (person.Id * 7)) % IdleDecisionMinutes != 0)

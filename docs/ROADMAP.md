@@ -42,7 +42,30 @@ Fora deste marco: herança de bens, genealogia profunda e dinastias completas.
 Em paralelo aos marcos, a partir de 2026-12-25, por escolha do Ronan. Etapas: (1) a ilha atual inteira em 3D, ligada em Opções, com o 2D como padrão; (2) o Ronan confere no PC dele a aparência e os quadros por segundo; (3) o que falta para igualar o 2D, em ARCHITECTURE.md, com as pessoas refeitas (pronto em 2026-12-25); (4) com paridade suficiente, o 3D vira o padrão e o 2D sai. Até lá, o 2D segue jogável e toda novidade, visual ou de função, aparece nos dois.
 
 ## Evolução visual
-Também em paralelo, em uma só frente e em entregas pequenas: interface, natureza da ilha, assentamento, pessoas e movimentos, câmera e luz. Correções do que o Ronan aponta jogando vêm antes. Detalhes em `docs/UI_UX.md`, seções 17 e 18. Cada etapa alcançada ganha uma tela de passagem, uma vez por partida e só com fatos dela (`docs/MILESTONE_TRANSITION_SCREENS.md`).
+Também em paralelo, em uma só frente e em entregas pequenas: interface, natureza da ilha, assentamento, pessoas e movimentos, câmera e luz. Correções do que o Ronan aponta jogando vêm antes. Detalhes em `docs/UI_UX.md`, seções 17 e 18. Cada etapa alcançada aparece no próprio mundo e em uma página da Crônica, sem tela de passagem (`docs/FIRST_HOUR.md`, seção 6).
+
+## Fila do playtest, dentro do Marco 3
+Aprovada pelo Ronan em 2026-12-26, a partir das issues que ele abriu ao jogar. Entra depois da 0.28 e dos consertos da câmera (issue 116) e dos lobos (issue 123). O que já entrou está marcado em cada item, e cada entrega espera ele jogar e aprovar.
+
+1. **Vida fora do trabalho** (121, 122): fim da tarde livre desde a primeira semana, cancelado só por falta de água, comida ou lenha; recolhimento em horários diferentes; sem a janela do dia 14; manhã mais clara. Entram aqui os gestos de Ana, Bento e Clara (`docs/FIRST_HOUR.md`, seção 4). Feito na 0.29.
+2. **Rumo e história** (112, 111, 125, 113, 132): uma meta por etapa sempre à vista; moradores propõem a próxima obra; Crônica em capítulos, com nomes e lugares clicáveis; escolha da aparência e do pronome do fundador, sem diferença de habilidade. Sai em duas versões, conforme `docs/FIRST_HOUR.md`:
+   - **2a:** o que está acima, com os capítulos da primeira hora como metas, menos janelas que param o tempo, a página do ano na Crônica e o registro do que hoje se perde. Depois da primeira hora, a meta segue os atos de `docs/NARRATIVE_DIRECTION.md`. Feito na 0.30, menos as obras propostas pelos moradores e a aparência do fundador, feitas na 0.31.
+   - **2b:** naufrágio, casco na praia e a promessa para quem vem depois. Feito na 0.33, menos o nome antigo sob a tinta da proa.
+   - **2c:** o primeiro inverno como encontro, conforme `docs/LEGACY_AND_MEMORY.md`, seção 2. Feito na 0.35.
+3. **Casa e ferramentas** (118, 120, 127): troncos para sentar, suporte com as ferramentas livres, barraca que vira cabana e casa por cuidado, material e trabalho, conserto de ferramentas na bancada e roda de conversa a partir do dia 8. Entra aqui a casa do casal: quem se casa troca as duas barracas por uma casa (`docs/LIFE_CYCLE_AND_FAMILIES.md`, seção 3).
+4. **A mata que cresce** (110): depois do PR 105, toco, muda, jovem e adulta, com simulação de partidas longas antes de entrar. A mata poupada ou perdida ganha nome, e uma mata pode ser mais rica que a outra.
+   - **4b:** os moradores passam a conhecer as matas e os pontos de pesca, ensinam uns aos outros e registram na Crônica (`docs/TERRITORY_KNOWLEDGE.md`).
+5. **Caça e lobos** (119, 109): caça em etapas visíveis, sem mudar as chances; a lança ajuda contra lobos, mas deixa de ser garantia. A trilha dos lobos vira um lugar a conhecer.
+6. **Família e chegadas** (126, 124): casamento visível junto da fogueira, que passa a ser o começo da obra da casa, e morador que recebe quem chega, junto com a gravidez e a adoção. Entram também o nome da criança do inverno duro, a primeira criança chamada Ronan, a rua com o nome do fundador e os pais que levam os filhos aos lugares que conhecem.
+7. **Herança entre gerações** (133, 134): promessa que o herdeiro mantém, adapta ou abandona, valores da família tirados de fatos, herdeiro com opinião, crianças que aprendem um ofício e lugares abandonados. O resto dessas issues se divide entre as entregas anteriores, conforme `docs/NARRATIVE_DIRECTION.md`.
+
+**Novidades por necessidade:** onze gatilhos aprovados substituem datas (`docs/ORGANIC_PROGRESSION.md`). Encaixe sugerido pelo Claude: o do casamento na entrega 6; os outros dez, em uma versão própria depois das sete entregas, com partidas longas simuladas antes e depois. Os avisos na fala dos moradores (134) entram junto.
+
+Depois das sete entregas: a Crônica de uma partida como lenda em outra (`docs/LEGACY_AND_MEMORY.md`, seção 4).
+
+**Da vila à cidade.** Aprovado pelo Ronan em 2026-12-26, em `docs/GROWTH_AND_EXPANSION.md`, e encaixado nesta fila: o clima de cada casa entra com a entrega 3; a primeira lavoura, logo depois da 4; a vila de 40 a 80, depois da 6. Em seguida vêm abrir lugar na ilha e a primeira travessia, que fecha a primeira versão pública.
+
+Conservação de comida e pomares ficam com a primeira lavoura; água segura e doenças, com o Marco 4; cais, com o comércio por barco; outras terras, com o Marco 7.
 
 ## Marco 3 — Sociedade e economia
 Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias. O entretenimento também pode virar atividade comercial. O fundador e sua família também podem abrir negócios. Relatórios mostram produção, consumo, perdas e gargalos de cada recurso, com estoque reservado para obras importantes. O comércio segue oferta, demanda, encomendas e contratos, sem depender da sorte.
@@ -50,7 +73,7 @@ Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados;
 O dinheiro surge aqui, em moedas. As empresas são semiautônomas: contratam, produzem e ajustam preços dentro de limites, e podem prosperar ou falir. Depois que esse ciclo funcionar, entram a primeira versão do jornal e o primeiro banco, com depósitos e crédito simples para empresas.
 **Pronto quando:** trabalho, produção e consumo formam ciclo coerente.
 
-**Em andamento.** A versão 0.18 traz os ofícios, a 0.19, as contas do estoque e o material guardado para obras, a 0.20, as moedas e a banca em que as casas trocam, e a 0.21, os primeiros negócios, com oficina, contratação e pagamento. A 0.22 volta ao começo da partida, a pedido do Ronan, com a primeira missão, e a 0.23 a continua até o dia 7, com uma escolha, as histórias dos companheiros e objetivos por dia. A 0.24 traz a temperatura em °C e a neve que se acumula e derrete aos poucos, a 0.25, o jornal no mural, a 0.26, o primeiro banco, aberto por uma casa, e a 0.27, o fundador que ajuda sozinho quando está sem ordem. As etapas propostas estão em `docs/ECONOMY.md`.
+**Em andamento.** A versão 0.18 traz os ofícios, a 0.19, as contas do estoque e o material guardado para obras, a 0.20, as moedas e a banca em que as casas trocam, e a 0.21, os primeiros negócios, com oficina, contratação e pagamento. A 0.22 volta ao começo da partida, a pedido do Ronan, com a primeira missão, e a 0.23 a continua até o dia 7, com uma escolha, as histórias dos companheiros e objetivos por dia. A 0.24 traz a temperatura em °C e a neve que se acumula e derrete aos poucos, a 0.25, o jornal no mural, a 0.26, o primeiro banco, aberto por uma casa, a 0.27, o fundador que ajuda sozinho quando está sem ordem, e a 0.28, os cardumes que diminuem e voltam conforme o que sobrou. As etapas propostas estão em `docs/ECONOMY.md`.
 
 ## Marco 4 — Infraestrutura e tecnologia
 Problemas de água/saneamento; pesquisa; formação profissional e atração de especialistas; construção/manutenção; efeitos sobre saúde e produtividade. Doenças precisam de diagnóstico e pesquisa de vacinas e curas, e afetam a produção. As plantas medicinais entram aqui, com o saber vindo da experiência e do estudo, conforme `docs/BOTANY_AND_MEDICINAL_KNOWLEDGE.md`. Desgaste, reforma e mudança de uso das construções seguem `docs/BUILDING_LIFECYCLE_AND_REUSE.md`.
@@ -70,7 +93,7 @@ Relacionamentos completos, a partir da versão simples do Marco 2; casais, desce
 ## Marco 7 — Mundo externo
 Cidades independentes, comércio internacional, rotas, contratos, diplomacia e acordos científicos. O comércio traz navios mais pesados, caminhões maiores e pedidos de estação de trem, e engenheiros especialistas precisam resolver a logística. A segurança entre divisas inclui a criação de um exército.
 
-A cidade se expande para ilhas vizinhas e depois para o continente, conforme o GDD.
+A cidade se expande para ilhas vizinhas e depois para o continente, conforme o GDD. A primeira travessia e a segunda vila vêm antes deste marco, conforme `docs/GROWTH_AND_EXPANSION.md`.
 
 ## Governo e expansão, entre os marcos
 Instituições, orçamento e os primeiros regimes entram no Marco 5; sucessão conforme o regime, no Marco 6; outras sociedades, diplomacia, rotas e exército, no Marco 7. Federações, impérios e vários continentes vêm depois, sem data. Detalhes em `docs/POLITICAL_SYSTEM.md`, `docs/SUCCESSION_AND_LEGACY.md` e `docs/TERRITORIAL_GOVERNANCE.md`.

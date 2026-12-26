@@ -167,6 +167,47 @@ public class FamilyTests
     }
 
     [Fact]
+    public void Small_children_left_alone_are_taken_by_a_boat()
+    {
+        var colony = WithDyingFounder(s => s with
+        {
+            People = [.. WithChild(s, Rosa, "Rosa", 5).People.Where(p => p.Id is Founder or Rosa)],
+        });
+        colony.RunUntil(() => colony.IsOver, 12 * GameTime.MinutesPerDay);
+
+        var end = Ending.Of(colony);
+        Assert.Equal([Rosa], end.Rescued);
+        Assert.Equal(Founder, end.Last?.PersonId);
+        Assert.Empty(end.Left);
+        Assert.DoesNotContain(colony.People, p => p.IsAlive);
+        Assert.Equal(colony.Time.TotalMinutes, colony.Boat?.LeftAt);
+
+        // Reabrir a história não a muda, e o relógio não anda mais.
+        var again = Reload(colony);
+        again.Tick();
+        Assert.True(again.IsOver);
+        Assert.Equal(SaveFile.Serialize(colony.ToSnapshot()), SaveFile.Serialize(again.ToSnapshot()));
+    }
+
+    [Fact]
+    public void The_last_page_tells_who_came_what_was_built_and_who_was_last()
+    {
+        var colony = WithDyingFounder(s => s with { People = [.. s.People.Take(1)] });
+        var wasLit = colony.IsFireLit;
+        colony.LetFireDie();
+        Assert.Equal(wasLit, colony.IsFireLit);
+        colony.RunUntil(() => colony.IsOver, 12 * GameTime.MinutesPerDay);
+        colony.LetFireDie();
+
+        var end = Ending.Of(colony);
+        Assert.False(colony.IsFireLit);
+        Assert.Equal([Founder], end.Founders);
+        Assert.Equal((Founder, 0, 0), (end.Last!.PersonId!.Value, end.Lost.Count, end.Rescued.Count));
+        Assert.Equal(Story.WholeYears(colony), end.Winters);
+        Assert.Equal(colony.BuildingRecords.Count, end.Built.Count);
+    }
+
+    [Fact]
     public void A_save_from_the_middle_of_a_succession_asks_again()
     {
         var colony = WithDyingFounder(s => WithChild(WithChild(s, Rosa, "Rosa", 24), Caio, "Caio", 19));
@@ -241,7 +282,7 @@ public class FamilyTests
         Assert.Equal(Founder, colony.TentOf(rosa)?.OwnerId);
         colony.StayWithFounder();
 
-        colony.RunUntil(() => colony.TentOf(rosa) is { OwnerId: Rosa, IsComplete: true }, 12 * GameTime.MinutesPerDay);
+        colony.RunUntil(() => colony.TentOf(rosa) is { OwnerId: Rosa, IsComplete: true }, 13 * GameTime.MinutesPerDay);
 
         Assert.True(colony.AgeOf(rosa) >= TestGame.Rules.Succession.AdultFrom);
     }

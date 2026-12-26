@@ -15,8 +15,6 @@ public partial class PersonPanel : VBoxContainer
     /// <summary>Leva o peso das causas da visita à escala das do humor.</summary>
     private const int VisitWeight = 1000;
 
-    private static readonly Color Worse = new("c0664d");
-    private static readonly Color Better = new("8a9a6a");
 
     private readonly TextureRect _face = new()
     {
@@ -144,7 +142,7 @@ public partial class PersonPanel : VBoxContainer
         if (_trust.Visible)
         {
             _trust.Text = Texts.Trust(colony, person);
-            _trust.AddThemeColorOverride("font_color", colony.Distrusts(person) ? Worse : colony.Trusts(person) ? Better : new Color("c9c2b0"));
+            _trust.AddThemeColorOverride("font_color", colony.Distrusts(person) ? Signals.BadText : colony.Trusts(person) ? Signals.GoodText : new Color("c9c2b0"));
         }
 
         _title.Text = $"{person.Name}, {Texts.Age(colony, person)}";
@@ -215,7 +213,7 @@ public partial class PersonPanel : VBoxContainer
         {
             var other = colony.FindPerson(bond.Other(person.Id))!;
             var line = Small(new Label { Text = Texts.Describe(bond.Kind, other.Name) });
-            line.AddThemeColorOverride("font_color", bond.Kind == BondKind.Rivals ? Worse : Better);
+            line.AddThemeColorOverride("font_color", bond.Kind == BondKind.Rivals ? Signals.BadText : Signals.GoodText);
             _bonds.AddChild(line);
         }
 
@@ -280,13 +278,13 @@ public partial class PersonPanel : VBoxContainer
                 _ => "Melhora o humor",
             },
         };
-        var label = Small(new Label { Text = text });
+        var label = Small(new Label { Text = amount > 0 ? $"! {text}" : text });
         label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         row.AddChild(label);
         var track = new Control { CustomMinimumSize = new Vector2(BarWidth, 6), SizeFlagsVertical = SizeFlags.ShrinkCenter };
         track.AddChild(new ColorRect
         {
-            Color = amount > 0 ? Worse : Better,
+            Color = amount > 0 ? Signals.BadText : Signals.Good,
             Size = new Vector2(Mathf.Clamp(Math.Abs(amount) / 4000f, 0.05f, 1f) * BarWidth, 6),
         });
         row.AddChild(track);

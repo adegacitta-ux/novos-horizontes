@@ -83,6 +83,9 @@ public sealed partial class Colony
 
     private readonly List<ForestRegion> _forests = [];
 
+    /// <summary>A mata de cada árvore, pelo número do nó: a escolha de trabalho pergunta isso o tempo todo.</summary>
+    private readonly Dictionary<int, ForestRegion> _forestByTree = [];
+
     /// <summary>Diagnóstico de todas as matas, na ordem determinística das âncoras.</summary>
     public IReadOnlyList<ForestDiagnosis> Forests
     {
@@ -137,6 +140,7 @@ public sealed partial class Colony
     private void BuildForests()
     {
         _forests.Clear();
+        _forestByTree.Clear();
         var trees = _nodes.Where(n => n.Kind == NodeKind.Tree)
             .OrderBy(n => n.Position.Y).ThenBy(n => n.Position.X).ToList();
         var byPosition = trees.ToDictionary(n => n.Position);
@@ -171,6 +175,7 @@ public sealed partial class Colony
             };
             region.IsDegraded = SeverityOf(region) is ForestSeverity.Severe or ForestSeverity.Critical;
             _forests.Add(region);
+            group.ForEach(n => _forestByTree[n.Id] = region);
         }
 
         _forests.Sort((a, b) => (a.Anchor.Y, a.Anchor.X).CompareTo((b.Anchor.Y, b.Anchor.X)));
@@ -200,7 +205,7 @@ public sealed partial class Colony
         }
 
         EnsureForests();
-        return _forests.Find(f => f.Trees.Contains(node));
+        return _forestByTree.GetValueOrDefault(node.Id);
     }
 
     private bool IsInFallow(ResourceNode node) => RegionOf(node)?.IsFallow == true;

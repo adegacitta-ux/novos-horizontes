@@ -214,6 +214,12 @@ public partial class ColonyView : Node2D
         _cast = cast;
         _familyLooks.Clear();
         _seenSince.Clear();
+        foreach (var person in colony.People)
+        {
+            // Quem já estava na partida aparece de uma vez, mesmo com ela aberta em pausa; só quem chega depois surge aos poucos.
+            _seenSince[person.Id] = -1;
+        }
+
         _facing.Clear();
         _offsets.Clear();
         _standingSpots.Clear();
@@ -223,6 +229,8 @@ public partial class ColonyView : Node2D
         _lastWorkFrame.Clear();
         _soldBefore = colony.MarketDays.Sum(d => d.Sold);
         ForgetMotion();
+        ForgetWolves();
+        ForgetSounds();
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         _rocks =
         [
@@ -254,8 +262,10 @@ public partial class ColonyView : Node2D
         if (delta > 0)
         {
             AdvanceStrides(delta);
+            UpdateWolves(delta);
             SoundWork();
             SoundSales();
+            SoundAnimals();
         }
 
         QueueRedraw();
@@ -296,8 +306,7 @@ public partial class ColonyView : Node2D
             return from;
         }
 
-        var minutes = animal.FleeTarget is null ? _colony!.Rules.Animals[animal.Kind].StepMinutes : 1;
-        return from.Lerp(_toWorld(target), Mathf.Clamp((animal.StepElapsed + _minuteFraction) / minutes, 0f, 1f));
+        return from.Lerp(_toWorld(target), Mathf.Clamp((animal.StepElapsed + _minuteFraction) / _colony!.StepMinutesOf(animal), 0f, 1f));
     }
 
     public override void _Draw()
@@ -317,6 +326,7 @@ public partial class ColonyView : Node2D
         // De trás para a frente, pela altura na tela.
         _casters.Clear();
         _drawn.Clear();
+        DrawPaws();
         DrawFootprints();
         DrawSelection();
         var items = new List<(float Depth, Action Draw)>();
@@ -325,7 +335,7 @@ public partial class ColonyView : Node2D
             items.Add((position.Y, () => DrawSprite(sprite, position)));
         }
 
-        foreach (var node in _colony.Nodes.Where(n => n.Kind != NodeKind.FreshWater))
+        foreach (var node in _colony.Nodes.Where(n => n.Kind is not (NodeKind.FreshWater or NodeKind.Wreck)))
         {
             var at = _toWorld(node.Position) + Jitter(node.Position, node.Kind switch
             {
@@ -394,8 +404,24 @@ public partial class ColonyView : Node2D
             AddStoredGoods(items);
         }
 
-        var boat = Arrival?.Boat ?? _boat + Swell(0f);
-        items.Add((boat.Y - 20f, DrawAs(BoatPick(0), () => DrawSprite("boat", boat))));
+        var boat = Arrival?.Boat ?? _boat + (_colony.Wreck is null ? Swell(0f) : Vector2.Zero);
+        if (BoatModel is { } model)
+        {
+            items.Add((boat.Y - 20f, DrawAs(BoatPick(0), () => DrawSprite(model, boat))));
+        }
+
+        if (_colony.Wreck is not null)
+        {
+            // As pedras do choque ficam na frente do casco.
+            items.Add((_boat.Y - 19f, () => DrawSprite("reef", _boat)));
+        }
+
+        if (_colony.Vow is { } vow)
+        {
+            var post = _toWorld(vow.Place);
+            items.Add((post.Y, DrawAs(VowPick(vow), () => DrawSprite("vow", post))));
+        }
+
         if (PassingBoat is { } passing)
         {
             items.Add((passing.Y - 20f, DrawAs(BoatPick(1), () => DrawSprite("boat", passing))));
@@ -534,14 +560,20 @@ public partial class ColonyView : Node2D
         }
     }
 
-    /// <summary>Meia-lua atrás do fogo, na hora das histórias: no 2D, quem se senta sempre mostra o rosto.</summary>
-    private static readonly Vector2[] StorySpots = [new(-48, -8), new(34, -16), new(4, -36), new(-30, -20)];
+    /// <summary>Meia-lua atrás do fogo, no fim do dia: no 2D, quem se senta sempre mostra o rosto.</summary>
+    private static readonly Vector2[] StorySpots =
+        [new(-48, -8), new(34, -16), new(4, -36), new(-30, -20), new(50, 4), new(-58, 12), new(26, -34), new(-16, -44)];
 
     /// <summary>Deslocamento a partir do centro da célula em que a pessoa está.</summary>
     private Vector2 SpotOf(Person person)
     {
         Vector2[] around = [new(34, 14), new(-32, 16), new(-26, -18), new(30, -18)];
         var index = (person.Id - 1) % around.Length;
+        if (GestureShownBy(person) is { } gesture)
+        {
+            return GestureSpotOf(person, gesture);
+        }
+
         if (IsOnBench(person))
         {
             return BenchSpotOf(person);
@@ -549,7 +581,7 @@ public partial class ColonyView : Node2D
 
         if (_colony!.IsByTheFire(person))
         {
-            return _toWorld(_colony.Camp) - _toWorld(person.Position) + StorySpots[index % StorySpots.Length];
+            return _toWorld(_colony.Camp) - _toWorld(person.Position) + StorySpots[(person.Id - 1) % StorySpots.Length];
         }
 
         if (StallOf(person) is { } stall)
@@ -621,7 +653,7 @@ public partial class ColonyView : Node2D
 
     /// <summary>A obra ou a fonte em que a pessoa já está trabalhando; nulo se ela anda ou descansa.</summary>
     private GridPosition? WorkTargetOf(Person person) =>
-        person.IsTakingBreak || person.Refreshing is not null || (person.StoringMinutes > 0 && WorkshopOf(person) is null)
+        person.IsTakingBreak || person.Refreshing is not null || person.Gesture is not null || (person.StoringMinutes > 0 && WorkshopOf(person) is null)
             || _colony!.IsWaitingForMaterial(person) || _shuffles.ContainsKey(person.Id)
             ? null
             : PlaceOfWork(person);
@@ -695,8 +727,7 @@ public partial class ColonyView : Node2D
         items.Add((at.Y + 8f, DrawAs(PickOf(pen), () =>
         {
             DrawSprite($"{sprite}_work_{(progress < 0.5f ? 0 : 1)}", center);
-            DrawSprite("icon_hammer", center + new Vector2(-27, -68), 0.7f);
-            DrawBar(center + new Vector2(-16, -70), 36f, progress, new Color("f2d15c"));
+            DrawWorkBadge(center + new Vector2(-27, -68), center + new Vector2(-16, -70), progress);
         }
         )));
     }
@@ -714,7 +745,7 @@ public partial class ColonyView : Node2D
     }
 
     private string SpriteFor(BuildingKind kind, int? ownerId) => kind == BuildingKind.Tent
-        ? $"tent_{(ownerId is { } id && _colony!.FindPerson(id) is { } owner ? LookOf(owner) : 0) % TentLooks}"
+        ? $"tent_{(ownerId is { } id && _colony!.FindPerson(id) is { } owner ? TentLookOf(owner) : 0)}"
         : kind.ToString().ToLowerInvariant();
 
     /// <summary>Os moradores e quem está de passagem.</summary>
@@ -731,19 +762,33 @@ public partial class ColonyView : Node2D
         // O fundador pode ter qualquer nome; quem o sucede continua com o próprio rosto.
         if (person.Id == FounderId)
         {
-            return 0;
+            return person.Look ?? 0;
         }
 
         for (var i = 1; i < _cast.Count; i++)
         {
             if (_cast[i] == person.Name)
             {
-                return i % PersonLooks;
+                return YieldTo(_colony!.FindPerson(FounderId)?.Look, i % PersonLooks);
             }
         }
 
         return (person.Id - 1) % PersonLooks;
     }
+
+    /// <summary>Quem viria com a aparência que o jogador escolheu recebe outra, para não haver dois iguais desde o começo.</summary>
+    private static int YieldTo(int? taken, int look) => look != taken ? look : look switch
+    {
+        5 or 9 => 11,
+        11 => 9,
+        _ => 0,
+    };
+
+    /// <summary>Cor da barraca, que acompanha o dono; a de quem fundou o lugar é sempre a mesma.</summary>
+    public int TentLookOf(Person owner) => (owner.Id == FounderId ? 0 : LookOf(owner)) % TentLooks;
+
+    /// <summary>Minutos que o barco navega depois do fim da partida, quando o relógio já parou.</summary>
+    public float SailedMinutes { get; set; }
 
     /// <summary>Lugar do barco de passagem; nulo quando não há nenhum. Ele desacelera ao chegar e acelera ao partir.</summary>
     public Vector2? PassingBoat
@@ -755,7 +800,12 @@ public partial class ColonyView : Node2D
                 return null;
             }
 
-            var now = _colony.Time.TotalMinutes + _minuteFraction;
+            var now = _colony.Time.TotalMinutes + _minuteFraction + SailedMinutes;
+            if (_colony.IsOver && boat.LeftAt + _colony.Rules.Visits.SailMinutes <= now)
+            {
+                return null;
+            }
+
             var away = Mathf.Clamp((boat.LeftAt is { } left ? now - left : boat.LandsAt - now) / _colony.Rules.Visits.SailMinutes, 0f, 1f);
             var swell = new Vector2(0, Mathf.Sin((float)_clock * 1.7f) * 1.2f);
             return _passing.Mooring.Lerp(_passing.Sea, away * away) + swell;
@@ -811,16 +861,18 @@ public partial class ColonyView : Node2D
     private bool IsOnBench(Person person) =>
         IsSitting(person) && _colony!.IsBenchSeat(person.Position);
 
-    /// <summary>Quem lidera só se senta nos bancos: parado em outro lugar, espera de pé.</summary>
-    private bool IsSitting(Person person) => Arrival is null && (person.IsFounder ? _colony!.IsFounderOnBench : _colony!.IsAtLeisure(person));
+    /// <summary>Quem lidera só se senta nos bancos ou quando já largou o dia com os outros: à espera do jogador, fica de pé.</summary>
+    private bool IsSitting(Person person) => Arrival is null && (person.IsFounder
+        ? _colony!.IsFounderOnBench || (_colony.IsFounderHelping && (_colony.IsEvening || _colony.IsUpLate(person)) && _colony.IsAtLeisure(person))
+        : _colony!.IsAtLeisure(person));
 
     /// <summary>Senta para descansar, para comer, na roda e, sem barraca, para dormir.</summary>
     private bool IsSeated(Person person) =>
         person.IsTakingBreak || person.Refreshing is { Need: NeedKind.Food } || IsSitting(person) || IsDozing(person) || IsSittingByTheSea(person);
 
     /// <summary>Quem passa a noite ao relento cochila sentado.</summary>
-    private bool IsDozing(Person person) => Arrival is null && _colony!.IsNight && person is { IsAlive: true, StepTarget: null, Refreshing: null }
-        && (person.Order?.Kind == OrderKind.Rest || (person.Order is null && !person.IsFounder));
+    private bool IsDozing(Person person) => Arrival is null && _colony!.IsNight && person is { IsAlive: true, StepTarget: null, Refreshing: null, Gesture: null }
+        && !_colony.IsUpLate(person) && (person.Order?.Kind == OrderKind.Rest || (person.Order is null && !person.IsFounder));
 
     private void AddStoredGoods(List<(float Depth, Action Draw)> items)
     {
@@ -956,6 +1008,11 @@ public partial class ColonyView : Node2D
             }
         }
 
+        else if (IsWatching(animal))
+        {
+            _animalLooksLeft[animal.Id] = _toWorld(_colony!.Camp).X < at.X;
+        }
+
         var side = _animalLooksLeft.GetValueOrDefault(animal.Id, animal.Id % 2 == 0) ? -1f : 1f;
         var stride = Mathf.Abs(Mathf.Sin((float)(_clock * 9) + animal.Id));
         var frame = isMoving && stride > 0.5f ? 1 : 0;
@@ -984,15 +1041,19 @@ public partial class ColonyView : Node2D
         }
 
         DrawSetTransform(at - new Vector2(0, hop), 0f, new Vector2(side, breath));
-        _casters.Add((sprite.Texture, sprite.At(Vector2.Zero, size), null, at, side));
+        if (PresenceOf(animal) > 0.6f)
+        {
+            _casters.Add((sprite.Texture, sprite.At(Vector2.Zero, size), null, at, side));
+        }
+
         var isNightWolf = animal.Kind == AnimalKind.Wolf && _colony.IsNight;
 
         // Mais claro à noite, para o vulto do lobo se destacar da mata.
-        DrawTextureRect(sprite.Texture, sprite.At(Vector2.Zero, size), false, isNightWolf ? new Color(1.7f, 1.7f, 1.7f) : Colors.White);
+        DrawTextureRect(sprite.Texture, sprite.At(Vector2.Zero, size), false, (isNightWolf ? new Color(1.7f, 1.7f, 1.7f) : Colors.White) with { A = PresenceOf(animal) });
         if (isNightWolf)
         {
             // Os olhos brilham no escuro.
-            DrawCircle(new Vector2(21f, -20f), 1.1f, new Color(4f, 3.2f, 0.8f));
+            DrawCircle(new Vector2(21f, -20f), 1.1f, new Color(4f, 3.2f, 0.8f, PresenceOf(animal)));
         }
 
         DrawSetTransform(Vector2.Zero);
@@ -1001,7 +1062,7 @@ public partial class ColonyView : Node2D
     /// <summary>Sombras de peixes nadando em roda e, de vez em quando, um que salta.</summary>
     private void DrawShoal(ResourceNode node, Vector2 at)
     {
-        for (var i = 0; i < 2; i++)
+        for (var i = 0; i < (node.IsThin ? 1 : 2); i++)
         {
             var spread = (float)Mathf.PosMod((_clock * 0.3) + (i * 0.5) + (node.Id * 0.3), 1.0);
             DrawSetTransform(at, 0f, new Vector2(1f, 0.5f));
@@ -1014,7 +1075,7 @@ public partial class ColonyView : Node2D
             return;
         }
 
-        var count = Math.Min(5, (node.Amount + 1) / 2);
+        var count = FishSeenIn(node, _colony!);
         for (var i = 0; i < count; i++)
         {
             var angle = (float)(_clock * 0.7) + (i * Mathf.Tau / count) + node.Id;
@@ -1032,6 +1093,10 @@ public partial class ColonyView : Node2D
             DrawSprite("fish", at + new Vector2(12f - (jump * 24f), -Mathf.Sin(jump * Mathf.Pi) * 20f), 0.75f, Colors.White, 0.7f - (jump * 1.4f));
         }
     }
+
+    /// <summary>Quantos peixes se veem no ponto, de nenhum a oito, conforme o que resta do cardume.</summary>
+    internal static int FishSeenIn(ResourceNode shoal, Colony colony) =>
+        Mathf.CeilToInt(8f * shoal.Amount / colony.Rules.Nodes[shoal.Kind].Capacity);
 
     /// <summary>Linha e boia da vara, ou a rede aberta sobre o cardume.</summary>
     private void DrawFishing(Person person, Vector2 at, Vector2 water, float side, bool isBack, Vector2 hand)
@@ -1110,8 +1175,7 @@ public partial class ColonyView : Node2D
         if (building.Kind == BuildingKind.Torch)
         {
             DrawSprite("torch_work", at);
-            DrawSprite("icon_hammer", at + new Vector2(-27, -58), 0.7f);
-            DrawBar(at + new Vector2(-16, -60), 36f, (float)building.WorkDone / _colony!.Rules.Buildings[building.Kind].WorkMinutes, new Color("f2d15c"));
+            DrawWorkBadge(at + new Vector2(-27, -58), at + new Vector2(-16, -60), (float)building.WorkDone / _colony!.Rules.Buildings[building.Kind].WorkMinutes);
             return;
         }
 
@@ -1143,14 +1207,13 @@ public partial class ColonyView : Node2D
             DrawSprite("logs", at + new Vector2(top > 90f ? 46f : 34f, -4f), 0.8f);
         }
 
-        DrawSprite("icon_hammer", at + new Vector2(-27, 2 - top), 0.7f);
-        DrawBar(at + new Vector2(-16, -top), 36f, progress, new Color("f2d15c"));
+        DrawWorkBadge(at + new Vector2(-27, 2 - top), at + new Vector2(-16, -top), progress);
     }
 
     /// <summary>Ferramenta que está sendo feita, com o quanto falta.</summary>
     private void DrawCraft(Vector2 at)
     {
-        if (_colony!.CraftJobs.Count == 0)
+        if (_colony!.CraftJobs.Count == 0 || _colony.IsOver)
         {
             return;
         }
@@ -1314,7 +1377,7 @@ public partial class ColonyView : Node2D
 
         // Sem machado, a madeira é juntada com as mãos.
         var tool = person.Order!.Kind is OrderKind.Build or OrderKind.Craft or OrderKind.Repair
-            || _colony.Nodes.FirstOrDefault(n => n.Id == person.Order.TargetId)?.Kind == NodeKind.Boulder
+            || _colony.Nodes.FirstOrDefault(n => n.Id == person.Order.TargetId)?.Kind is NodeKind.Boulder or NodeKind.Wreck
                 ? HammerFrame
                 : held == ToolKind.Axe ? AxeFrame : ReachFrame;
         return tool == ReachFrame
@@ -1448,6 +1511,16 @@ public partial class ColonyView : Node2D
         }
     }
 
+    /// <summary>Martelo e quanto falta da obra. No fim da partida ninguém mais vai terminá-la.</summary>
+    private void DrawWorkBadge(Vector2 hammer, Vector2 bar, float progress)
+    {
+        if (_colony is { IsOver: false })
+        {
+            DrawSprite("icon_hammer", hammer, 0.7f);
+            DrawBar(bar, 36f, progress, new Color("f2d15c"));
+        }
+    }
+
     private void DrawBar(Vector2 at, float width, float fraction, Color color)
     {
         DrawRect(new Rect2(at - Vector2.One, new Vector2(width + 2, 6)), Shade);
@@ -1479,7 +1552,7 @@ public partial class ColonyView : Node2D
         }
 
         if (color.A >= 1f && !name.StartsWith("icon", StringComparison.Ordinal) && !name.StartsWith("fire", StringComparison.Ordinal)
-            && name is not ("berry" or "boat" or "fish"))
+            && name is not ("berry" or "boat" or "boat_adrift" or "wreck_0" or "wreck_1" or "wreck_2" or "fish"))
         {
             _casters.Add((sprite.Texture, sprite.At(Vector2.Zero, scale), null, ground, 1f));
         }

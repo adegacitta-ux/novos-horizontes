@@ -246,6 +246,19 @@ Alertas devem ser priorizados por urgência e permitir abrir diretamente o paine
 4. O que deve acontecer se nada mudar?
 5. O que o jogador pode fazer?
 
+**Como é (0.34), o som como informação.** Os avisos têm quatro famílias, que se reconhecem pelo ouvido e pela tela:
+
+| Família | Som | Na tela |
+|---|---|---|
+| Novidade | Dois sinos que sobem | Aviso simples |
+| Conquista | Quatro sinos | Aviso simples |
+| Problema a resolver | Duas batidas de madeira que descem | "!" e borda amarela |
+| Perigo agora | Tambor grave | "!!" e borda vermelha |
+
+Uivo, ataque de lobo e bichos assustados soam do lado em que acontecem e ganham uma placa com uma seta para o lugar. **Nada importante existe só no som**, e nenhum aviso depende só da cor. De vários fatos no mesmo instante, aparece o mais grave.
+
+**Como é (0.36), o fim da partida.** Não há janela de derrota. Os painéis de jogo somem, a câmera se afasta até caber a vila, o fogo se apaga e, uns sete segundos depois, a última página da Crônica abre à direita, sem cobrir a vila. Um clique ou uma tecla adianta. A página traz, nesta ordem: começar com outra família, ler a crônica inteira, voltar a um salvamento e menu inicial. O texto não julga o jogador e não inventa nada que a partida não tenha registrado.
+
 A ajuda contextual deve explicar controles e sistemas no momento em que aparecem. O quadro de próximo passo pode orientar o jogador no começo, sem substituir a liberdade de explorar menus.
 
 ## 11. Diretrizes visuais e responsividade
@@ -258,6 +271,8 @@ A ajuda contextual deve explicar controles e sistemas no momento em que aparecem
 - Preferir layouts por containers e regras responsivas em vez de posicionamentos rígidos frágeis.
 - Manter tamanho de clique confortável e foco perceptível.
 - Testar em resoluções de referência do projeto e em escalas de interface distintas.
+
+**Como é (0.32), para quem enxerga pouco, não distingue cores ou joga com uma mão.** O texto tem quatro tamanhos, até 150%, e os balões de fala crescem junto. Com o texto maior, a barra de cima encurta os botões de velocidade (1x, 3x, 10x), os avisos quebram a linha para caber entre as colunas, e nada sai da tela. A linha de ajuda nunca some. As cores de bom, atenção e grave (`Signals.cs`) diferem também no claro e escuro, e o ruim leva "!" escrito. Barras no nível crítico levam "!!". As teclas se trocam em Controles. Reduzir movimento e foco de teclado nos botões da partida ainda não existem.
 
 ## 12. Requisitos técnicos e limites de arquitetura
 
@@ -335,10 +350,14 @@ A lista de moradores destaca necessidade urgente, tarefa travada e acontecimento
 - Uma consequência posterior é um registro novo, ligado ao primeiro; o passado não é reescrito.
 - Não repetir registro sem mudança real.
 
+**Como é (0.30).** À esquerda, os capítulos e as páginas dos anos; à direita, os marcos do capítulo, com a consequência embaixo quando a simulação a conhece. "Mostrar o dia a dia" traz o resto, e o filtro mostra só uma pessoa ou só as acompanhadas. Nomes e lugares levam até eles; quem morreu ou partiu leva à própria história.
+
 ### 15.4 Janelas de explicação
 - Título curto, blocos pequenos e uma ação principal clara. "Abrir a Crônica" não disputa atenção com ela.
 - Uma explicação já entendida não volta sozinha; fica disponível para rever, conforme `docs/TUTORIAL_AND_KNOWLEDGE.md`.
 - Instrução, aviso, previsão e decisão são visualmente diferentes. Quando usar cada um está em `docs/EMERGENT_BEHAVIOR.md`, seção 10.2.
+
+**Como é (0.30).** Novidade chega em uma faixa no alto, com título, "Ler" e "×", e o tempo segue. Várias esperam em fila, com a conta de quantas faltam. "Ler" abre o texto completo, e aí sim o tempo para. Decisão, casamento, sucessão, despedida e o último animal da espécie abrem a janela na hora.
 
 ### 15.5 Pronto quando
 - Todo morador parado durante o dia mostra uma causa verdadeira, conferida por teste para cada caso da tabela.

@@ -27,10 +27,13 @@ public static partial class Texts
     {
         var goal = first.Goal!.Value;
         return $"{NameOf(colony, first.PersonId)} reparou que {Lacking(goal)} e decidiu viver {TradeOf(goal)}. É o primeiro ofício daqui.\n\n" +
-            "Quem tem um ofício cuida dele antes do resto e melhora com o tempo. A placa na entrada da barraca mostra do que a casa vive, " +
-            "e os filhos podem seguir o mesmo caminho.\n\n" +
-            "Você não escolhe por ninguém. Mas o que ficar em prioridade alta no botão Prioridades chama mais gente para esse ofício.";
+            TradesLesson;
     }
+
+    private const string TradesLesson =
+        "Quem tem um ofício cuida dele antes do resto e melhora com o tempo. A placa na entrada da barraca mostra do que a casa vive, " +
+        "e os filhos podem seguir o mesmo caminho.\n\n" +
+        "Você não escolhe por ninguém. Mas o que ficar em prioridade alta no botão Prioridades chama mais gente para esse ofício.";
 
     /// <summary>Ofício, desde quando e o que ele muda; vazio para quem faz de tudo.</summary>
     public static string TradeNote(Colony colony, Person person)

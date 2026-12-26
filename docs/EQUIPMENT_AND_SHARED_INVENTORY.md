@@ -13,7 +13,7 @@ Esta é uma regra de design para orientar a evolução da simulação. A documen
 - A roupa de pele fica com a pessoa e não se gasta.
 - O painel de ferramentas mostra quantas o grupo tem e quanto resta de cada uma. Ainda não mostra quantas estão em uso.
 
-O conserto de ferramentas ainda não existe e fica para depois, junto da oficina de ferramentas. Até lá, ferramenta gasta é substituída por outra.
+O conserto de ferramentas ainda não existe. Entra na bancada, sem esperar a oficina de ferramentas (decisão de 2026-12-26). Até lá, ferramenta gasta é substituída por outra.
 
 ## Princípios
 
@@ -22,7 +22,7 @@ O conserto de ferramentas ainda não existe e fica para depois, junto da oficina
 3. **Uso exclusivo simultâneo:** cada unidade de um item só pode estar em uso por um habitante de cada vez.
 4. **Quantidade limita a capacidade:** a quantidade disponível define quantos habitantes podem executar simultaneamente atividades que exigem aquele item e, nas outras, quantos trabalham com a ajuda dele.
 5. **Devolução ao estoque:** ao terminar ou interromper uma atividade, o item utilizável retorna ao estoque comunitário, salvo se tiver sido consumido, perdido ou danificado de forma irrecuperável.
-6. **Desgaste e manutenção:** equipamentos podem perder condição com o uso. Hoje são substituídos; o reparo entra depois, com a oficina de ferramentas.
+6. **Desgaste e manutenção:** equipamentos podem perder condição com o uso. Hoje são substituídos; o reparo entra depois, na bancada.
 7. **Trabalho à mão e alternativa:** sem unidade disponível, o habitante faz o trabalho à mão, mais devagar. Se a atividade exige o equipamento, como a pesca e a caça, ele procura outra atividade viável. A falta não deve paralisar toda a rotina sem explicação.
 
 ## Ciclo de uso

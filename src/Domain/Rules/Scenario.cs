@@ -53,10 +53,12 @@ public sealed record Scenario
 
 /// <summary>
 /// De onde o barco vem (pode ser fora do mapa), onde para e onde o grupo desembarca. Os barcos de passagem param ao
-/// lado, em <paramref name="VisitorMooring"/>, e deixam os visitantes em <paramref name="VisitorShore"/>.
+/// lado, em <paramref name="VisitorMooring"/>, e deixam os visitantes em <paramref name="VisitorShore"/>. Em um naufrágio
+/// (<paramref name="IsWreck"/>), o casco fica onde o barco parou.
 /// </summary>
 public sealed record ScenarioArrival(
-    GridPosition Sea, GridPosition Mooring, GridPosition Shore, GridPosition VisitorMooring, GridPosition VisitorShore);
+    GridPosition Sea, GridPosition Mooring, GridPosition Shore, GridPosition VisitorMooring, GridPosition VisitorShore,
+    bool IsWreck = false);
 
 public sealed record ScenarioPerson(string Name, int Age)
 {
@@ -71,6 +73,9 @@ public sealed record ScenarioPerson(string Name, int Age)
 
     /// <summary>O que ela confessa querer ao contar.</summary>
     public Wish? Wish { get; init; }
+
+    /// <summary>O que ela faz sem perceber, por causa do que viveu.</summary>
+    public GestureKind? Gesture { get; init; }
 }
 
 /// <summary>Algo que alguém gostaria de ver no acampamento.</summary>

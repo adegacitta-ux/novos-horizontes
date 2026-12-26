@@ -1005,8 +1005,8 @@ def grave():
     ball((-.158, 0, .405), .027, material("#8d7c5c", .3, 30, bump=.8), (1, 1, .9))
 
 
-def boat():
-    """Barco a remo e vela de proa para cima e à direita, o rumo da chegada."""
+def hull(missing=(), torn=0):
+    """Casco de proa para cima e à direita, o rumo da chegada. missing: tábuas que faltam, como (lado, fiada, começo, fim), de 0 a 1."""
     rng = random.Random(4)
     strakes = [material(c, .35, 6, bump=.6, stretch=(6, .7, 6)) for c in ("#5f4a36", "#6d553d", "#554230", "#665039", "#74593f")]
     beam, rope = material("#46372a", .3, 8, bump=.5), material("#8d7c5c", .2, 20)
@@ -1023,9 +1023,20 @@ def boat():
     for side in (-1, 1):
         for p in range(planks):
             low, high = p / planks, (p + 1.12) / planks
-            grid = [[Vector((side * (q.x + .012 * (1 - k)), q.y, q.z)) for q in (rib(i / steps, min(1, low + (high - low) * k)) for i in range(steps + 1))] for k in (0, 1)]
-            cloth(grid, strakes[p], .022)
-        tube([Vector((side * q.x, q.y, q.z + .012)) for q in (rib(i / steps, 1) for i in range(steps + 1))], .024, beam, 8)
+            holes = sorted((start, end) for s, row, start, end in missing if (s, row) == (side, p))
+            at = 0
+            for start, end in [*holes, (1, 1)]:
+                if start - at > 1 / steps:
+                    span = range(round(at * steps), round(start * steps) + 1)
+                    cloth([[Vector((side * (q.x + .012 * (1 - k)), q.y, q.z)) for q in (rib(i / steps, min(1, low + (high - low) * k)) for i in span)] for k in (0, 1)], strakes[p], .022)
+                at = end
+        if not any(s == side and row == planks - 1 for s, row, *_ in missing):
+            tube([Vector((side * q.x, q.y, q.z + .012)) for q in (rib(i / steps, 1) for i in range(steps + 1))], .024, beam, 8)
+    # As cavernas só aparecem onde falta tábua.
+    if missing:
+        for i in range(8):
+            t = .1 + i * .11
+            tube([Vector((side * q.x * .96, q.y, q.z)) for side, vs in ((-1, (1, .75, .5, .25, 0)), (1, (0, .25, .5, .75, 1))) for q in (rib(t, v) for v in vs)], .022, beam, 6)
     # Popa reta, quilha da proa, fundo, cavernas e bancos.
     back = [rib(0, v) for v in (0, .5, 1)]
     mesh([Vector((q.x * sx, q.y, q.z)) for sx in (-1, 1) for q in back], [(0, 1, 4, 3), (1, 2, 5, 4)], material("#5a4734", .35, 6, bump=.5, stretch=(.7, 6, 6)))
@@ -1034,9 +1045,15 @@ def boat():
         t = .06 + i * .1
         q = rib(t, .1)
         box((0, q.y, .06), (q.x * 1.86, .22, .025), strakes[i % 5])
-    for t in (.16, .36, .56, .76):
+    for t in (.16, .36, .56, .76)[torn:]:
         q = rib(t, .72)
         box((0, q.y, q.z), (q.x * 1.98, .13, .03), strakes[4])
+    return strakes, beam, rope, prow
+
+
+def boat():
+    """Barco a remo e vela."""
+    strakes, beam, rope, prow = hull()
     # Mastro, verga e vela remendada, meio recolhida.
     mast = .28
     tube([(0, mast, .04), (0, mast, 1.72)], [.034, .02], beam)
@@ -1067,6 +1084,85 @@ def boat():
     for side in (-1, 1):
         tube([(side * .3, -.7, .33), (side * .26, .55, .36)], .014, strakes[4], 8)
         box((side * .305, -.82, .325), (.07, .3, .015), strakes[4])
+
+
+def lean(turn, shift=(0, 0, 0)):
+    """Inclina tudo o que já está na cena."""
+    bpy.context.view_layer.update()
+    for thing in bpy.data.objects:
+        if thing.type == "MESH" and thing.parent is None:
+            thing.matrix_world = Matrix.Translation(shift) @ turn @ thing.matrix_world
+
+
+def rags(mast, beam, rope):
+    """O que a tempestade deixou: meia verga e a vela em tiras."""
+    tube([(.02, mast - .42, 1.1), (.03, mast + .3, 1.34)], .017, beam)
+    canvas = material("#948668", .2, 5, bump=.35)
+    for i, (start, length) in enumerate(((-.38, .62), (-.2, .34), (-.02, .74), (.14, .27))):
+        top = 1.12 + .33 * (start + .4)
+        cloth([[Vector((.03 + .13 * math.sin(v * 2.6 + i) * v, mast + start + u * .13 * (1 - v * .45) + .1 * v, top - v * length)) for u in (0, .5, 1)]
+               for v in (k / 9 for k in range(10))], canvas, .007)
+    tube([(0, mast + .02, 1.3), (.2, mast + .3, .8), (.36, mast + .5, .34)], .006, rope, 5)
+
+
+def boat_adrift():
+    """O mesmo barco depois da tempestade: adernado, com o mastro partido e a vela rasgada."""
+    strakes, beam, rope, prow = hull(((1, 4, .3, .52),))
+    mast = .28
+    tube([(0, mast, .04), (.02, mast, 1.4)], [.034, .026], beam)
+    rags(mast, beam, rope)
+    box((.05, -.93, .2), (.34, .24, .2), material("#54402d", .3, 7, bump=.5))
+    lean(Matrix.Rotation(math.radians(9), 4, "Y") @ Matrix.Rotation(math.radians(-4), 4, "X"))
+
+
+def wreck(stage=2):
+    """O casco aberto na praia. stage: 2 inteiro, 1 com metade das tábuas tiradas, 0 só com a quilha e as cavernas."""
+    holes = [(1, 2, .17, .37), (1, 3, .12, .43), (1, 4, .2, .36), (-1, 4, .55, .8)]
+    if stage < 2:
+        holes = [(side, row, .0 if row > 2 else .3, .78 if row > 2 else .66) for side in (-1, 1) for row in (1, 2, 3, 4)]
+    if stage < 1:
+        holes = [(side, row, 0, 1) for side in (-1, 1) for row in (1, 2, 3, 4)]
+    strakes, beam, rope, prow = hull(holes, torn=2 - stage)
+    mast = .28
+    tube([(0, mast, .04), (.02, mast + .01, .62)], [.034, .03], beam)
+    lean(Matrix.Rotation(math.radians(17), 4, "Y") @ Matrix.Rotation(math.radians(-5), 4, "X"), (0, 0, .02))
+    if stage == 2:
+        # O mastro caído sobre a borda, com o que sobrou da vela.
+        tube([(.12, .34, .5), (.62, -.5, .06)], [.03, .02], beam)
+        cloth([[Vector((.2 + .42 * u + .05 * math.sin(v * 7), .26 - .74 * u + .3 * v, .44 - .37 * u - .3 * v * (1 - u) + .015 * math.sin(u * 17 + v * 5))) for u in (k / 8 for k in range(9))]
+               for v in (k / 5 for k in range(6))], material("#948668", .2, 5, bump=.35), .008)
+    rng = random.Random(9)
+    for i in range((2 - stage) * 2 + 3):
+        x, y, turn = rng.uniform(.5, .82) * (1 if i % 3 else -1), rng.uniform(-.95, .6), rng.uniform(0, math.pi)
+        tube([(x - .19 * math.cos(turn), y - .19 * math.sin(turn), .02), (x + .19 * math.cos(turn), y + .19 * math.sin(turn), .03)], .022, strakes[i % 5], 5)
+
+
+def reef():
+    """As pedras em que o barco bateu, na mesma posição do casco: ficam na praia mesmo depois da última tábua."""
+    wet, weed = "#5d5b55", "#4b4c42"
+    rock((.8, -.3, .05), .29, (1.1, .9, .9), 31, wet, weed)
+    rock((1.08, -.02, .0), .18, (1.2, 1, .7), 33, wet, weed)
+    rock((.78, -.78, .0), .2, (1, 1.1, .7), 32, wet, weed)
+    rock((1.2, -.5, -.02), .15, (1, 1, .7), 34, wet, weed)
+    rock((-.98, .0, .0), .2, (1, 1.2, .7), 35, wet, weed)
+
+
+def vow(stage=1):
+    """A tábua gravada com a promessa, em dois paus fincados, com pedras no pé."""
+    post, plank = material("#4d3d2e", .3, 8, bump=.6), material("#86694a", .3, 6, bump=.5, stretch=(6, .8, 6))
+    for y in (-.2, .2):
+        tube([(0, y, 0), (.01, y * 1.03, .62)], [.032, .026], post)
+    box((.015, 0, .45), (.045, .56, .24), plank)
+    carved = material("#33281e", .2, 8)
+    for row, (start, end) in enumerate(((-.2, .19), (-.17, .21), (-.2, .06))):
+        at = start
+        rng = random.Random(row)
+        while at < end:
+            wide = rng.uniform(.025, .06)
+            box((.04, at + wide / 2, .52 - row * .065), (.008, wide, .02), carved)
+            at += wide + .02
+    for i, (x, y) in enumerate(((.08, -.24), (-.06, -.17), (.09, .16), (-.05, .25))):
+        rock((x, y, .02), .05, (1, 1, .7), 80 + i, "#77726a", None)
 
 
 def pebbles():
@@ -1316,6 +1412,7 @@ SPRITES = {
     "board": (84, 84, 42, 60, board), **{f"board_{i}": (84, 84, 42, 60, lambda i=i: board(sheets=i)) for i in range(1, 4)}, **{f"board_work_{i}": (84, 84, 42, 60, lambda i=i: board(i)) for i in range(2)},
     "berry": (8, 8, 4, 5, berry), "fish": (28, 16, 14, 8, fish), "grave": (36, 40, 17, 29, grave),
     "fish_basket": (24, 20, 12, 15, fish_basket), "meat": (24, 20, 12, 15, meat), "boat": (136, 124, 62, 88, boat),
+    "boat_adrift": (136, 124, 62, 88, boat_adrift), **{f"wreck_{i}": (136, 124, 62, 88, lambda i=i: wreck(i)) for i in range(3)}, "vow": (44, 46, 22, 36, vow), "reef": (136, 124, 62, 88, reef),
     **{f"hen_{i}": (28, 26, 13, 21, lambda i=i: hen(i)) for i in range(2)},
     **{f"hen_pale_{i}": (28, 26, 13, 21, lambda i=i: hen(i, "#b9a98c", "#6b5f50")) for i in range(2)},
     **{f"pig_{i}": (52, 40, 25, 32, lambda i=i: pig(i)) for i in range(2)},
@@ -1327,7 +1424,7 @@ SPRITES = {
 
 # No inverno, a neve cobre o que olha para cima, e o carvalho perde as folhas.
 SPRITES |= {f"{name}_winter": SPRITES[name] for name in
-            ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "logs", "stones", "stump", "grave", "boat",
+            ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "logs", "stones", "stump", "grave", "boat", "vow", "reef", "wreck_0", "wreck_1", "wreck_2",
              *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1",
              *(f"{name}_{part}" for name in ("hen_house", "pig_pen") for part in ("back", "front", "work_0", "work_1")),
              "market", "market_work_0", "market_work_1", "workshop", "workshop_work_0", "workshop_work_1", "workshop_work_2", "bank", "bank_work_0", "bank_work_1", "bank_work_2", "board", "board_1", "board_2", "board_3", "board_work_0", "board_work_1", "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "home_rug", "home_line", "sapling")}

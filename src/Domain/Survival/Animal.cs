@@ -32,7 +32,7 @@ public sealed class Animal
 
     public AnimalKind Kind { get; internal set; }
 
-    /// <summary>Centro da área onde vive; para o lobo, o ponto da mata de onde veio.</summary>
+    /// <summary>Centro da área onde vive; para o lobo, a toca de onde veio.</summary>
     public GridPosition Home { get; internal set; }
 
     public GridPosition Position { get; internal set; }
@@ -45,8 +45,11 @@ public sealed class Animal
     /// <summary>Para onde corre ao escapar de um caçador; nulo quando está à vontade.</summary>
     public GridPosition? FleeTarget { get; internal set; }
 
-    /// <summary>Se o lobo já fez o que veio fazer, ou se assustou, e está voltando para a mata.</summary>
+    /// <summary>Se o lobo já fez o que veio fazer, ou se assustou, e está voltando para a toca.</summary>
     public bool IsLeaving { get; internal set; }
+
+    /// <summary>Se o lobo anda devagar, à espreita, em vez de correr.</summary>
+    public bool IsStalking { get; internal set; }
 
     /// <summary>Cercado em que vive; nulo para quem está solto.</summary>
     public int? PenId { get; internal set; }

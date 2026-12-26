@@ -63,7 +63,7 @@ public sealed partial class Colony
     public int StorageCapacity =>
         Rules.BaseStorage + _buildings.Where(b => b.IsComplete).Sum(b => Rules.Buildings[b.Kind].StorageBonus);
 
-    public static Colony Start(GameRules rules, WorldMap map, Scenario scenario, int seed = 0, string? founderName = null)
+    public static Colony Start(GameRules rules, WorldMap map, Scenario scenario, int seed = 0, string? founderName = null, int? founderLook = null, Address founderAddress = Address.Masculine)
     {
         var colony = new Colony(
             rules, map, scenario.Id, scenario.Camp, new GameTime(scenario.StartHour * 60), seed)
@@ -89,6 +89,9 @@ public sealed partial class Colony
             colony._people.Add(new Person(id, id == 1 && founderName is not null ? founderName : person.Name, colony.Life.BirthDayFor(person.Age, 1), id == 1, scenario.Camp)
             {
                 Aptitudes = person.Aptitudes,
+                Habit = person.Gesture,
+                Look = id == 1 ? founderLook : null,
+                Address = id == 1 ? founderAddress : Address.Masculine,
             });
         }
 
@@ -128,7 +131,8 @@ public sealed partial class Colony
                 .Select(p => new ScenarioNode(NodeKind.Tree, p)))
             .Concat(map.Positions()
                 .Where(p => map.GetTerrain(p) == TerrainType.Rock && IsReachable(map, p))
-                .Select(p => new ScenarioNode(NodeKind.Boulder, p)));
+                .Select(p => new ScenarioNode(NodeKind.Boulder, p)))
+            .Concat(scenario.Arrival.IsWreck ? [new ScenarioNode(NodeKind.Wreck, scenario.Arrival.Mooring)] : []);
 
     private static bool IsReachable(WorldMap map, GridPosition cell) =>
         Pathfinder.IsWalkable(map, cell with { X = cell.X - 1 }) || Pathfinder.IsWalkable(map, cell with { X = cell.X + 1 })
@@ -256,6 +260,7 @@ public sealed partial class Colony
             alerts.Add(new Alert(AlertKind.LeaderHoards, Amount: LeaderSharePercent));
         }
 
+        alerts.AddRange(ShoalWarnings());
         var missing = living.Count(p => TentOf(p) is not { IsComplete: true });
         if (IsNeedKnown(NeedKind.Shelter) && missing > 0)
         {
@@ -328,8 +333,7 @@ public sealed partial class Colony
             return CommandResult.NeedsTool;
         }
 
-        return IsEmpty(node)
-            ? CommandResult.NothingToDo
+        return IsEmpty(node) || !(node.Kind != NodeKind.Wreck || WreckRecord.IsBreaking) ? CommandResult.NothingToDo
             : GiveFounderOrder(
                 new Order(OrderKind.Gather, TargetId: nodeId, Cutting: node.Kind == NodeKind.Tree ? CuttingStep.Asked : null), node.Position, p => p.DistanceTo(node.Position) <= 1);
     }
@@ -533,7 +537,9 @@ public sealed partial class Colony
             {
                 WoodToCarry = Rules.Buildings[kind].WoodCost,
                 StoneToCarry = Rules.Buildings[kind].StoneCost,
+                ProposedBy = Proposal is { } proposal && proposal.Building == kind ? proposal.PersonId : null,
             });
+            Proposal = Proposal?.Building == kind ? null : Proposal;
             SavingFor = SavingFor == kind ? null : SavingFor;
             if (kind == BuildingKind.Workshop)
             {
@@ -585,6 +591,7 @@ public sealed partial class Colony
         }
 
         _buildings.Remove(building);
+        RecordGone(building);
         AddToStock(ResourceKind.Wood, building.Wood, StockFlow.Salvaged);
         ClearMarket(building);
         AddToStock(ResourceKind.Wood, rule.WoodCost * refund / 100, StockFlow.Salvaged);
@@ -601,7 +608,7 @@ public sealed partial class Colony
     private bool IsFree(GridPosition cell) =>
         Map.Contains(cell)
         && Map.GetTerrain(cell) is TerrainType.Grass or TerrainType.Sand
-        && cell != Camp && NodeAt(cell) is null && BuildingAt(cell) is null
+        && cell != Camp && cell != Vow?.Place && NodeAt(cell) is null && BuildingAt(cell) is null
         && !_buildings.Exists(b => (Rules.Buildings[b.Kind].Size > 1 && GateOf(b) == cell)
             || (b.Kind is BuildingKind.Market or BuildingKind.Bank && CounterAt(b.Position) == cell)
             || (b.Kind == BuildingKind.Board && FrontOf(b.Position).Contains(cell))

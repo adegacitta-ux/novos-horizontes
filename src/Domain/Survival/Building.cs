@@ -51,4 +51,10 @@ public sealed class Building
     public int WoodToCarry { get; internal set; }
 
     public int StoneToCarry { get; internal set; }
+
+    /// <summary>Quem já trabalhou nesta obra, na ordem em que chegou.</summary>
+    internal List<int> Builders { get; init; } = [];
+
+    /// <summary>De quem foi a ideia; nulo quando quem lidera mandou fazer por conta própria.</summary>
+    public int? ProposedBy { get; internal set; }
 }

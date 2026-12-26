@@ -29,6 +29,9 @@ public enum IdleKind
     /// <summary>A fonte existe, mas nada cresceu de novo.</summary>
     SourceEmpty,
 
+    /// <summary>Os cardumes estão ralos, e o grupo espera que se recuperem.</summary>
+    ShoalsThin,
+
     /// <summary>Restam só os casais, e o grupo não os caça.</summary>
     TooFewAnimals,
 
@@ -58,7 +61,7 @@ public sealed partial class Colony
     /// </summary>
     public IdleCause? WhyIdle(Person person)
     {
-        if ((person.IsFounder && !IsFounderHelping) || person.IsVisitor || !person.IsAlive || IsNight || IsOver || !CanWork(person)
+        if ((person.IsFounder && !IsFounderHelping) || person.IsVisitor || !person.IsAlive || IsNight || IsGathering || IsOver || !CanWork(person)
             || person.Order is { Kind: not (OrderKind.Move or OrderKind.Pastime) })
         {
             return null;
@@ -174,6 +177,12 @@ public sealed partial class Colony
         if (open.Count == 0)
         {
             return new IdleCause(IdleKind.ForestFallow, work);
+        }
+
+        open.RemoveAll(n => !WouldGather(n));
+        if (open.Count == 0)
+        {
+            return new IdleCause(IdleKind.ShoalsThin, work);
         }
 
         var free = open.Where(n => HasRoomFor(person, n)).ToList();
