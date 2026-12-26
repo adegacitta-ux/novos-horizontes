@@ -150,18 +150,21 @@ public partial class Stage3D : Node3D
 
         var (from, way) = (Camera.ProjectRayOrigin(screen), Camera.ProjectRayNormal(screen));
         var ground = Ground.Hit(from, way);
-        if (_colony.Hit(from, way, _world.IsPickable) is { } thing && (ground is not { } floor || thing.Far < from.DistanceTo(floor)))
+        GridPosition? cell = ground is { } at ? new(Mathf.RoundToInt(at.X / Ground3D.Cell), Mathf.RoundToInt(at.Z / Ground3D.Cell)) : null;
+        if (InFront(_colony.Hit(from, way, _world.IsPickable)) is { } exact)
         {
-            return thing.Pick;
+            return exact;
         }
 
-        if (ground is not { } at)
+        if ((cell is not { } place || _view.IsBare(place)) && InFront(_colony.NearHit(from, way, _world.IsPickable)) is { } near)
         {
-            return null;
+            return near;
         }
 
-        var cell = new GridPosition(Mathf.RoundToInt(at.X / Ground3D.Cell), Mathf.RoundToInt(at.Z / Ground3D.Cell));
-        return _shown.Map.Contains(cell) ? new Pick(cell) : null;
+        return cell is { } bare && _shown.Map.Contains(bare) ? new Pick(bare) : null;
+
+        Pick? InFront((Pick Pick, float Far)? hit) =>
+            hit is { } thing && (ground is not { } floor || thing.Far < from.DistanceTo(floor)) ? thing.Pick : null;
     }
 
     private Vector2? OnScreen(Vector2 plane, float height)

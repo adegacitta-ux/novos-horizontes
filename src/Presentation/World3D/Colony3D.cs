@@ -177,8 +177,11 @@ public partial class Colony3D : Node3D
     public void PutMarker(Vector3 tip) => _air.Put("marker", new Transform3D(Basis.Identity, tip + new Vector3(0, 0.12f + (0.28f * Mathf.Abs(Mathf.Sin((float)Time.GetTicksMsec() * 0.003f))), 0)), Gold);
 
     /// <summary>O que o raio toca antes do chão: pessoas, copas, paredes, pilhas e bichos também respondem ao clique.</summary>
-    public (Pick Pick, float Far)? Hit(Vector3 from, Vector3 way, Predicate<Thing> isWanted) =>
-        Hit(from, way, isWanted, 0f) ?? Hit(from, way, t => ColonyView.HasSlack(t) && isWanted(t), ClickSlack);
+    public (Pick Pick, float Far)? Hit(Vector3 from, Vector3 way, Predicate<Thing> isWanted) => Hit(from, way, isWanted, 0f);
+
+    /// <summary>O mesmo com a folga, para o clique que passou perto.</summary>
+    public (Pick Pick, float Far)? NearHit(Vector3 from, Vector3 way, Predicate<Thing> isWanted) =>
+        Hit(from, way, t => ColonyView.HasSlack(t) && isWanted(t), ClickSlack);
 
     private (Pick Pick, float Far)? Hit(Vector3 from, Vector3 way, Predicate<Thing> isWanted, float slack)
     {

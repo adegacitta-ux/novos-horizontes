@@ -71,7 +71,7 @@ public partial class ColonyView
             return exact;
         }
 
-        for (var i = 0; i < 8; i++)
+        for (var i = 0; IsBare(CellAt(point)) && i < 8; i++)
         {
             if (DrawnAt(point + (Vector2.FromAngle(i * Mathf.Pi / 4f) * ClickSlack), t => HasSlack(t) && isWanted(t)) is { } near)
             {
@@ -81,6 +81,11 @@ public partial class ColonyView
 
         return null;
     }
+
+    /// <summary>Se a célula não tem dono. A folga do vizinho não toma o clique de quem ocupa o chão apontado.</summary>
+    public bool IsBare(GridPosition cell) =>
+        _colony is { } colony && cell != colony.Camp && colony.AnimalAt(cell) is null && colony.BuildingAt(cell) is null
+        && colony.NodeAt(cell) is null && !colony.IsCircleAt(cell);
 
     /// <summary>O que aceita um clique que passou perto, igual no 2D e no 3D.</summary>
     public static bool HasSlack(Thing thing) => thing.Kind is ThingKind.Animal or ThingKind.Node or ThingKind.Building;
