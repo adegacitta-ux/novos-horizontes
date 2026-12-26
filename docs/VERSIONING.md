@@ -1,70 +1,100 @@
-# Versionamento e histórico de evolução
+# Versionamento, builds e rastreabilidade
 
 ## Objetivo
 
-Manter uma identificação única e verificável para cada estado distribuível de **Novos Horizontes**, permitindo acompanhar a evolução sem confundir versões do jogo, commits de desenvolvimento, branches ou versões de salvamento.
+Identificar de forma inequívoca cada estado distribuível de **Novos Horizontes**, acompanhar a evolução do produto e comunicar mudanças sem confundir versão pública, build técnica, estado do roadmap ou formato dos salvamentos.
 
-## Versão atual
+O número da versão é um identificador de entrega. Ele não é um plano de arquitetura, uma medida de progresso nem uma garantia de qualidade.
 
-- **Versão do jogo:** `0.27.0`
-- **Estado:** desenvolvimento (pré-release)
-- **Base de referência desta política:** commit `b915227461b08212eeecca592ec7740bea81ad62`
-- **Fonte da versão em runtime/exportação:** `config/version` em `project.godot`
+## Camadas de identificação
 
-A versão anterior `0.27` foi normalizada para `0.27.0`. Isso não representa uma nova funcionalidade nem uma alteração de conteúdo; apenas explicita o componente de correção.
+### 1. Versão de entrega
 
-## Convenção
+- **Versão atual registrada:** `0.27.0`
+- **Estado:** desenvolvimento.
+- **Fonte no projeto:** `config/version` em `project.godot`.
 
-O projeto usa `MAJOR.MINOR.PATCH`, mantendo o major em zero enquanto o jogo estiver em desenvolvimento:
+A versão de entrega é usada no changelog e, quando houver distribuição, nas notas públicas. Enquanto o major for zero, o projeto segue em desenvolvimento e pode haver mudanças incompatíveis entre versões.
 
-- **MINOR** (`0.x.0`): novo marco jogável, sistema relevante ou conjunto coerente de funcionalidades que amplia o escopo do jogo.
-- **PATCH** (`0.x.y`): correções, ajustes internos, regressões e melhorias compatíveis que não constituem um novo marco.
-- **MAJOR** (`1.0.0`): primeira versão considerada lançamento público estável, quando o núcleo prometido estiver completo e os critérios de compatibilidade e qualidade de lançamento forem aprovados.
+Convenção `MAJOR.MINOR.PATCH`:
 
-Não aumentar a versão por cada commit. Vários commits podem compor uma versão; branches e PRs não recebem automaticamente uma versão oficial.
+- **MINOR** (`0.x.0`): novo marco jogável, sistema relevante ou conjunto coerente de funcionalidades que amplie o produto.
+- **PATCH** (`0.x.y`): correções, ajustes e melhorias compatíveis que não constituam um novo marco.
+- **MAJOR** (`1.0.0`): primeiro lançamento público estável, após aprovação dos critérios de conteúdo, qualidade, desempenho e compatibilidade.
 
-## Identidade e rastreabilidade
+Não incrementar a versão a cada commit. Vários commits podem compor uma entrega. Branches, PRs e builds de diagnóstico não recebem automaticamente uma versão pública.
 
-Cada versão publicada ou candidata a publicação deve apontar para:
+A normalização de `0.27` para `0.27.0` apenas explicitou o componente PATCH; não representa uma nova funcionalidade.
 
-1. número da versão em `project.godot`;
-2. commit Git exato (SHA completo);
-3. PR ou conjunto de mudanças que compõe a versão;
-4. resultado de build e testes executados;
-5. notas de mudança em `CHANGELOG.md`.
+### 2. Identidade técnica da build
 
-Uma tag Git anotada `vMAJOR.MINOR.PATCH` deve ser criada somente quando a versão estiver validada e aprovada para marcar. Não criar tags para cada commit de trabalho.
+Uma build candidata ou distribuída deve registrar, quando disponível:
 
-## Processo para cada atualização
+- versão de entrega;
+- número/identificador da build e data de geração;
+- SHA completo do commit;
+- branch de origem;
+- plataforma e configuração de exportação;
+- versão do Godot/.NET usada;
+- resultado de build e testes, com comandos e ambiente;
+- versão do formato de salvamento e política de migração aplicável.
 
-1. Implementar e revisar as mudanças em branch própria.
-2. Executar build e testes aplicáveis; registrar exatamente o que foi executado e seu resultado.
-3. Decidir se as mudanças justificam PATCH ou MINOR, conforme a convenção acima.
-4. Atualizar `config/version` em `project.godot` e acrescentar a entrada correspondente em `CHANGELOG.md` no mesmo PR.
-5. Registrar o SHA resultante após o merge. Só então criar a tag anotada correspondente, se a versão for uma candidata validada.
-6. Atualizar a seção de versão atual deste documento quando a mudança entrar na branch principal.
+O SHA identifica o código-fonte exato. O número da build identifica uma execução de compilação/exportação. Nenhum dos dois substitui a versão de entrega.
 
-Não declarar uma versão validada quando build/testes não tiverem sido executados. Não inferir aprovação a partir de um PR aberto ou de uma branch.
+Não preencher metadados com valores presumidos. Se uma informação não foi coletada, marcar como **não registrado**. Não chamar uma build de validada quando os testes correspondentes não foram executados.
+
+### 3. Evolução do produto
+
+O progresso dos sistemas e marcos é acompanhado em [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), tendo [ROADMAP.md](ROADMAP.md) como planejamento de referência.
+
+O roadmap descreve intenção, dependências e critérios de conclusão; não promete datas ou inclusão automática em uma versão. Um sistema pode estar em desenvolvimento, parcialmente implementado ou aguardando validação sem estar pronto para distribuição.
+
+### 4. Comunicação e aprendizagem
+
+- [CHANGELOG.md](../CHANGELOG.md): mudanças agrupadas por versão de entrega, com foco no que muda para o jogador.
+- [TECHNICAL_NOTES.md](TECHNICAL_NOTES.md): validações técnicas, riscos conhecidos, regressões, decisões e análises pós-incidente.
+
+Notas públicas devem explicar efeitos observáveis. Notas técnicas podem registrar detalhes internos necessários para reproduzir, investigar ou prevenir problemas. Não misturar as duas audiências.
+
+## Processo de uma entrega
+
+1. Desenvolver em branch própria e revisar as mudanças.
+2. Identificar o escopo: correção, melhoria compatível ou marco/sistema relevante.
+3. Executar build e testes aplicáveis. Registrar comandos, ambiente, resultados e limitações em notas técnicas ou no registro de validação da entrega.
+4. Verificar especialmente os sistemas conectados afetados, não apenas o arquivo ou módulo alterado.
+5. Avaliar regressões em saves existentes, ordem de atualização da simulação, desempenho e partidas longas quando forem relevantes.
+6. Definir PATCH ou MINOR; atualizar `project.godot` e o `CHANGELOG.md` no mesmo conjunto de mudanças de entrega.
+7. Registrar o SHA exato da versão candidata e os resultados reais de validação.
+8. Após aprovação explícita para distribuição, criar uma tag Git anotada `vMAJOR.MINOR.PATCH` apontando para o commit validado.
+
+Uma branch experimental, harness de diagnóstico, instrumentação temporária ou hook de teste não deve entrar numa entrega por acidente. Antes de distribuir, revisar o diff e confirmar que ferramentas temporárias, flags de diagnóstico e alterações de ambiente foram removidas ou deliberadamente mantidas.
 
 ## Formato do changelog
 
-Organizar por versão, da mais recente para a mais antiga, com as categorias:
+Organizar por versão, da mais recente para a mais antiga, usando quando aplicável:
 
 - **Adicionado:** funcionalidades novas.
 - **Alterado:** mudanças perceptíveis em sistemas existentes.
 - **Corrigido:** bugs e regressões resolvidos.
 - **Removido:** funcionalidades retiradas.
-- **Técnico:** arquitetura, ferramentas e manutenção relevantes.
+- **Técnico:** mudanças internas relevantes para manutenção ou compatibilidade.
 
-Descrever efeitos observáveis e decisões importantes, não listar cada commit. Quando uma alteração não tiver sido testada, indicar isso explicitamente.
+Não listar cada commit. Não anunciar como concluído algo que ainda esteja em desenvolvimento. Identificar limitações conhecidas e validações pendentes quando forem relevantes.
 
-## Separação da versão dos salvamentos
+## Salvamentos e compatibilidade
 
-A versão do jogo não substitui a versão do formato de salvamento. Migrações e compatibilidade de saves devem continuar usando o mecanismo próprio de versionamento de dados. Atualizar a versão do jogo, por si só, não deve invalidar nem migrar um save.
+A versão do jogo não é a versão do formato de salvamento. O formato dos dados persistidos deve ter identificação e migrações próprias, com regras explícitas de leitura, atualização e compatibilidade.
+
+Uma mudança de versão do jogo não deve, por si só, invalidar ou migrar um save. Mudanças em estruturas persistidas precisam incluir testes de leitura de saves anteriores e de recuperação, conforme a política específica de persistência do projeto.
+
+Replay, determinismo, seeds, mods e compatibilidade de rede (caso esses recursos venham a existir) também exigem contratos próprios. Não presumir que o número da versão pública seja suficiente para garantir compatibilidade.
 
 ## Fonte de verdade
 
-- Versão executável: `project.godot`.
-- Histórico resumido: `CHANGELOG.md`.
-- Regras e processo: este documento.
-- Identidade exata de um estado: SHA do Git.
+- Versão de entrega configurada: `project.godot`.
+- Identidade exata do código: SHA Git.
+- Histórico público de mudanças: `CHANGELOG.md`.
+- Estado de desenvolvimento: `docs/DEVELOPMENT_STATUS.md`, com o roadmap como referência.
+- Registros técnicos, validações e riscos: `docs/TECHNICAL_NOTES.md`.
+- Planejamento e critérios dos marcos: `docs/ROADMAP.md`.
+- Compatibilidade de saves: mecanismo próprio de versionamento dos dados persistidos.
