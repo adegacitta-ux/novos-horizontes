@@ -6,6 +6,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-26 | O jogo ganha uma trama do começo ao fim: abertura narrada antes do naufrágio, um segredo sobre o barco revelado por fatos da partida, e duas escolhas, sobre o que contar às crianças e o nome do barco que parte. Ainda não está no jogo | O Ronan pediu profundidade, no tom de Hideo Kojima, para não ser só mais um jogo de sobrevivência; trama do Claude aprovada por ele. Ver `docs/CONSTANCIA_STORY.md` |
 | 2026-12-26 | Com a mata abaixo de 60% em pé, ou em descanso, o clique na árvore manda cortar e também abre o painel dela, com o botão do pousio, como nos cardumes. Com a mata cheia, o clique só manda cortar (0.37.1) | Escolha do Claude. O botão só aparecia em tocos, e o aviso do jogo mandava clicar em uma árvore |
 | 2026-12-26 | O formato das partidas salvas passa a 7, com a mata em descanso. Os formatos 3 a 6 abrem como estão (0.37.1) | Versões antigas não conhecem os fatos novos da Crônica |
 | 2026-12-26 | O pousio da mata é decisão de quem joga (PR 105, 0.37.1), e não automático (PR 106, fechado). Com todas as matas em pousio, os moradores escolhem outro trabalho, e o jogo diz que a causa é o pousio | Escolha do Ronan. Preservar a mata é uma decisão com custo, e quem joga precisa entender por que alguém está parado |

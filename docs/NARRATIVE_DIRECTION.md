@@ -2,7 +2,7 @@
 
 Direção das issues 132, 133 e 134, encaixada na fila com o sim do Ronan em 2026-12-26. As soluções são do Claude. **Só existe no jogo o que está dito como "hoje".** Cada versão de código espera a aprovação dele.
 
-Completa, sem repetir: `FIRST_HOUR.md` (primeira hora), `LEGACY_AND_MEMORY.md` (inverno, nomes e lenda), `TERRITORY_KNOWLEDGE.md` (lugares) e `ORGANIC_PROGRESSION.md` (regra das instituições).
+Completa, sem repetir: `FIRST_HOUR.md` (primeira hora), `CONSTANCIA_STORY.md` (a trama do barco), `LEGACY_AND_MEMORY.md` (inverno, nomes e lenda), `TERRITORY_KNOWLEDGE.md` (lugares) e `ORGANIC_PROGRESSION.md` (regra das instituições).
 
 ## 1. Estrela do Norte
 
