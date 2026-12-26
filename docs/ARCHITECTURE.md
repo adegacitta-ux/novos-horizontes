@@ -168,6 +168,7 @@ novos-horizontes/
 - `Main.ClickThing` decide entre dar a ordem e abrir o painel. `GameHud.Selected` guarda a única coisa escolhida; o painel sai dela, e abrir um fecha o outro. A coluna da direita encolhe e rola para não ficar por baixo do painel.
 - `Texts.Describe(Thing, Colony)` monta a ficha (`Sheet`) só com o que a simulação sabe, e `ThingPanel` mostra a de qualquer construção ou objeto. Uma construção nova precisa só da sua ficha. Moradores e a roda têm painel próprio.
 - `tests/Scenes/things_test.gd` clica em cada um deles, nos dois mundos, em cima da partida pronta `tests/Scenes/village.json`.
+- A câmera só sai de onde o jogador a deixou por um pedido dele: andar com o fundador, "ver no mapa" ou achar alguém. `ShowPlace` desliza até o lugar, nos dois mundos. Nenhum acontecimento a move; `tests/Scenes/fireside_test.gd` confere com uma história junto do fogo.
 
 ## Mundo em 3D
 Fica em `src/Presentation/World3D` e só é montado quando o jogador o liga.
