@@ -6,6 +6,7 @@ using NovosHorizontes.Domain.Rules;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
 using NovosHorizontes.Infrastructure;
+using NovosHorizontes.Presentation.Hud;
 using NovosHorizontes.Presentation.Title;
 using FileAccess = Godot.FileAccess;
 
@@ -40,8 +41,10 @@ public sealed class GameData
     public IReadOnlyList<SaveInfo> Saves => _saves.List();
 
     /// <summary>Sem nome, o fundador usa o do cenário.</summary>
-    public Colony NewGame(string? founderName = null) => Colony.Start(
-        _rules, Map, _scenario, (int)(GD.Randi() >> 1), string.IsNullOrWhiteSpace(founderName) ? null : founderName);
+    public Colony NewGame(FounderChoice? founder = null) => Colony.Start(
+        _rules, Map, _scenario, (int)(GD.Randi() >> 1),
+        founder is null ? null : string.IsNullOrWhiteSpace(founder.Name) ? Texts.DefaultName(founder.Address) : founder.Name,
+        founder?.Look, founder?.Address ?? Address.Masculine);
 
     public void Save(Colony colony, string slot) => _saves.Write(slot, colony.ToSnapshot());
 

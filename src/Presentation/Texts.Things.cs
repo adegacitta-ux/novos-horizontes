@@ -212,7 +212,7 @@ public static partial class Texts
         var rule = colony.Rules.Nodes[node.Kind];
         var isEmpty = colony.IsEmpty(node);
         var title = isEmpty && node.Kind == NodeKind.Tree ? node.IsPlanted ? "Muda plantada" : "Toco de árvore" : Name(node.Kind);
-        var state = !isEmpty ? "O fundador pode colher aqui."
+        var state = !isEmpty ? "Você pode colher aqui."
             : node is { Kind: NodeKind.Tree, IsPlanted: true } ? "Vira árvore mais depressa do que um toco."
             : rule.RegrowMinutes == 0 ? "Não sobrou nada, e não se renova."
             : node.Kind == NodeKind.BerryBush && colony.Season == Season.Winter ? "Sem frutas. No inverno nenhuma cresce."

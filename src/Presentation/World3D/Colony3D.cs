@@ -161,7 +161,7 @@ public partial class Colony3D : Node3D
 
         if (kind is { } value)
         {
-            _ghost.Mesh = Models3D.Get(PenOf(value) is { } pen ? $"{pen}_back" : value == BuildingKind.Tent ? $"tent_{_view.LookFor(_colony.Founder) % 6}" : value.ToString().ToLowerInvariant());
+            _ghost.Mesh = Models3D.Get(PenOf(value) is { } pen ? $"{pen}_back" : value == BuildingKind.Tent ? $"tent_{_view.TentLookOf(_colony.Founder)}" : value.ToString().ToLowerInvariant());
             _ghost.Transform = PropBatch.Standing(PenOf(value) is null ? _ground.At(cell) : PenCenter(cell), 0f);
             _ghostPaint.AlbedoColor = isAllowed ? new Color(0.55f, 0.95f, 0.6f, 0.5f) : new Color(1f, 0.35f, 0.3f, 0.5f);
         }
@@ -508,8 +508,8 @@ public partial class Colony3D : Node3D
                 continue;
             }
 
-            var look = building.Kind == BuildingKind.Tent && building.OwnerId is { } id && _colony.FindPerson(id) is { } owner ? _view.LookFor(owner) : 0;
-            _props.Put(building.Kind == BuildingKind.Tent ? $"tent_{look % 6}" : building.Kind == BuildingKind.Board ? _view.BoardLook : name, PropBatch.Standing(at, 0f), building.Kind == BuildingKind.Tent ? WearOf(building) * Canvas : WearOf(building));
+            var look = building.Kind == BuildingKind.Tent && building.OwnerId is { } id && _colony.FindPerson(id) is { } owner ? _view.TentLookOf(owner) : 0;
+            _props.Put(building.Kind == BuildingKind.Tent ? $"tent_{look}" : building.Kind == BuildingKind.Board ? _view.BoardLook : name, PropBatch.Standing(at, 0f), building.Kind == BuildingKind.Tent ? WearOf(building) * Canvas : WearOf(building));
             switch (building.Kind)
             {
                 case BuildingKind.Tent:

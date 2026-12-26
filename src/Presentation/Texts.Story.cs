@@ -114,6 +114,11 @@ public static partial class Texts
         if (line.Building is { } record)
         {
             var parts = new List<string>();
+            if (line.Note != StoryNote.Dismantled && IdeaOf(record.ProposedBy, colony) is { } idea)
+            {
+                parts.Add(idea);
+            }
+
             if (record.Builders.Count > 0)
             {
                 parts.Add($"Obra de {Names(record.Builders)}.");
@@ -167,7 +172,7 @@ public static partial class Texts
         var known = ids.Distinct().GroupBy(id => NameOf(colony, id)).ToDictionary(g => g.Key, g => g.First());
 
         // Sem nome escolhido, quem lidera se chama Fundador, e o artigo faz falta.
-        var safe = text.Replace("[", "[lb]").Replace(" de Fundador", " do Fundador");
+        var safe = text.Replace("[", "[lb]").Replace(" de Fundadora", " da Fundadora").Replace(" de Fundador", " do Fundador");
         return known.Count == 0 ? safe : Regex.Replace(
             safe, $@"\b(?:{string.Join("|", known.Keys.OrderByDescending(n => n.Length).Select(Regex.Escape))})\b",
             m => $"[url={PersonLink}:{known[m.Value]}][color={LinkColor}]{m.Value}[/color][/url]");

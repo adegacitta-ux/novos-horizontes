@@ -722,7 +722,7 @@ public partial class ColonyView : Node2D
     }
 
     private string SpriteFor(BuildingKind kind, int? ownerId) => kind == BuildingKind.Tent
-        ? $"tent_{(ownerId is { } id && _colony!.FindPerson(id) is { } owner ? LookOf(owner) : 0) % TentLooks}"
+        ? $"tent_{(ownerId is { } id && _colony!.FindPerson(id) is { } owner ? TentLookOf(owner) : 0)}"
         : kind.ToString().ToLowerInvariant();
 
     /// <summary>Os moradores e quem está de passagem.</summary>
@@ -739,19 +739,30 @@ public partial class ColonyView : Node2D
         // O fundador pode ter qualquer nome; quem o sucede continua com o próprio rosto.
         if (person.Id == FounderId)
         {
-            return 0;
+            return person.Look ?? 0;
         }
 
         for (var i = 1; i < _cast.Count; i++)
         {
             if (_cast[i] == person.Name)
             {
-                return i % PersonLooks;
+                return YieldTo(_colony!.FindPerson(FounderId)?.Look, i % PersonLooks);
             }
         }
 
         return (person.Id - 1) % PersonLooks;
     }
+
+    /// <summary>Quem viria com a aparência que o jogador escolheu recebe outra, para não haver dois iguais desde o começo.</summary>
+    private static int YieldTo(int? taken, int look) => look != taken ? look : look switch
+    {
+        5 or 9 => 11,
+        11 => 9,
+        _ => 0,
+    };
+
+    /// <summary>Cor da barraca, que acompanha o dono; a de quem fundou o lugar é sempre a mesma.</summary>
+    public int TentLookOf(Person owner) => (owner.Id == FounderId ? 0 : LookOf(owner)) % TentLooks;
 
     /// <summary>Lugar do barco de passagem; nulo quando não há nenhum. Ele desacelera ao chegar e acelera ao partir.</summary>
     public Vector2? PassingBoat

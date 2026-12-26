@@ -60,7 +60,7 @@ public partial class MenuScreen : ColorRect
     public event Action? Resumed;
 
     /// <summary>Nome do fundador; vazio usa o do cenário.</summary>
-    public event Action<string>? NewGameChosen;
+    public event Action<FounderChoice>? NewGameChosen;
 
     public event Action<string>? SaveChosen;
 
@@ -249,20 +249,12 @@ public partial class MenuScreen : ColorRect
     private void ShowNewGame()
     {
         Start("Nova partida");
-        AddText("Você é o fundador deste lugar. Qual é o seu nome?");
-        var name = new LineEdit
-        {
-            Name = "FounderName",
-            PlaceholderText = "Fundador",
-            MaxLength = 14,
-            Alignment = HorizontalAlignment.Center,
-            CustomMinimumSize = new Vector2(ButtonWidth, 32),
-            SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
-        };
-        name.TextSubmitted += text => NewGameChosen?.Invoke(text.Trim());
-        _page.AddChild(name);
-        name.GrabFocus();
-        AddButton("Embarcar", () => NewGameChosen?.Invoke(name.Text.Trim()));
+        AddText("Você funda este lugar. Quem é você?");
+        var picker = new FounderPicker();
+        picker.Chosen += choice => NewGameChosen?.Invoke(choice);
+        _page.AddChild(picker);
+        picker.FocusName();
+        AddButton("Embarcar", picker.Embark);
         AddBack();
     }
 

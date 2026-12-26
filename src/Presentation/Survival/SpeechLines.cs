@@ -65,6 +65,11 @@ public static class SpeechLines
             return ["Não aguento mais.", "Me deixem em paz.", "Assim não dá para viver."];
         }
 
+        if (colony.Proposal is { State: ProposalState.Asked } proposal && proposal.PersonId == person.Id)
+        {
+            return ["Tive uma ideia.", "Preciso falar com você.", "Dava para fazer uma coisa boa ali."];
+        }
+
         // O gesto fala por si.
         if (person.Gesture is not null)
         {

@@ -101,7 +101,7 @@ public sealed partial class Colony
             Report(new GameEvent(EventKind.LedgerLearned, Time.TotalMinutes));
         }
 
-        if (AreSavingsReady && !_areSavingsReported)
+        if (AreSavingsReady && !_areSavingsReported && Proposal is not { State: ProposalState.Underway })
         {
             _areSavingsReported = true;
             Report(new GameEvent(EventKind.SavingsReady, Time.TotalMinutes, Building: SavingFor));

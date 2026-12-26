@@ -63,7 +63,7 @@ public sealed partial class Colony
     public int StorageCapacity =>
         Rules.BaseStorage + _buildings.Where(b => b.IsComplete).Sum(b => Rules.Buildings[b.Kind].StorageBonus);
 
-    public static Colony Start(GameRules rules, WorldMap map, Scenario scenario, int seed = 0, string? founderName = null)
+    public static Colony Start(GameRules rules, WorldMap map, Scenario scenario, int seed = 0, string? founderName = null, int? founderLook = null, Address founderAddress = Address.Masculine)
     {
         var colony = new Colony(
             rules, map, scenario.Id, scenario.Camp, new GameTime(scenario.StartHour * 60), seed)
@@ -90,6 +90,8 @@ public sealed partial class Colony
             {
                 Aptitudes = person.Aptitudes,
                 Habit = person.Gesture,
+                Look = id == 1 ? founderLook : null,
+                Address = id == 1 ? founderAddress : Address.Masculine,
             });
         }
 
@@ -532,7 +534,9 @@ public sealed partial class Colony
             {
                 WoodToCarry = Rules.Buildings[kind].WoodCost,
                 StoneToCarry = Rules.Buildings[kind].StoneCost,
+                ProposedBy = Proposal is { } proposal && proposal.Building == kind ? proposal.PersonId : null,
             });
+            Proposal = Proposal?.Building == kind ? null : Proposal;
             SavingFor = SavingFor == kind ? null : SavingFor;
             if (kind == BuildingKind.Workshop)
             {
