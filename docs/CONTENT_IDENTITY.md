@@ -145,3 +145,66 @@ Exemplos:
 ## Relação com a auditoria
 
 A fotografia do sistema de persistência atual está em [SAVE_AUDIT.md](SAVE_AUDIT.md). A identidade já é calculada e anexada ao contexto de carregamento em memória; a gravação no envelope e a política de UX continuam pendentes.
+
+## Contrato de carregamento e divergência (decisão documental)
+
+Esta seção fecha o comportamento esperado antes de qualquer alteração no envelope do save ou na interface. Ela é uma especificação; **não descreve comportamento já implementado**.
+
+### Estados de comparação
+
+A comparação ocorre depois de ler e validar estruturalmente o envelope e calcular a identidade do conteúdo atualmente carregado, mas antes de reconstruir a colônia com regras, cenário e mapa atuais.
+
+| Estado | Condição | Tratamento |
+| --- | --- | --- |
+| **Igual** | O save contém uma tag suportada igual à tag atual | Prosseguir sem aviso de divergência de conteúdo. Isso não certifica equivalência do código de simulação. |
+| **Diferente** | O save contém uma tag suportada diferente da tag atual | Não carregar silenciosamente. Exibir aviso de conteúdo divergente e apresentar as opções permitidas pela política de produto. |
+| **Não verificado** | O save não contém tag, como os saves legados | Informar que a proveniência do conteúdo é desconhecida. Nunca atribuir a tag atual durante a leitura. |
+| **Não suportado** | A tag tem algoritmo/prefixo desconhecido ou formato inválido | Não declarar equivalência. Preservar o arquivo e informar que a identidade não pode ser interpretada. |
+
+Uma tag diferente ou ausente **não é, por si só, erro estrutural**. A camada de compatibilidade deve manter separadas a leitura do schema e a avaliação da identidade de conteúdo. A interface não deve chamar um save de corrompido apenas por divergência de conteúdo.
+
+### Política para cada estado
+
+- **Igual:** carregamento normal.
+- **Diferente:** exigir uma decisão explícita antes de carregar sob conteúdo atual. A decisão pode permitir uma sessão de carregamento com aviso, mas não deve reescrever automaticamente o save nem apagar sua proveniência original.
+- **Não verificado:** tratar de forma conservadora como conteúdo desconhecido. Se o produto permitir carregar, a confirmação deve deixar claro que não há como comprovar o conteúdo histórico.
+- **Não suportado:** não tentar reinterpretar, substituir ou remover a tag desconhecida. Preservar o arquivo original e oferecer apenas ações que não destruam dados.
+
+A decisão de produto sobre os textos, botões e possibilidade de continuar após o aviso ainda precisa de protótipo/revisão de UX. Até essa aprovação, a regra segura é não carregar silenciosamente os estados Diferente, Não verificado ou Não suportado.
+
+### Escrita e preservação da proveniência
+
+O envelope futuro deverá distinguir:
+
+- `contentTag`: identidade do conteúdo efetivamente usado para reconstruir a campanha;
+- `createdWithBuild`: SHA/identificador da build que criou o save, quando disponível;
+- `lastWrittenBuild`: SHA/identificador da build que gravou a última versão do save, quando disponível.
+
+A tag não pode ser preenchida retroativamente em um save legado durante a leitura. Para saves sem tag, a primeira gravação posterior só poderá registrar a identidade atual se a sessão tiver sido carregada com uma confirmação explícita de conteúdo não verificado e a política de UX tiver definido esse comportamento. A operação deverá preservar o original por backup/cópia antes de substituir o arquivo, e o histórico de proveniência deverá deixar claro que o conteúdo anterior era desconhecido; não se pode apresentar a tag atual como se fosse a tag de criação.
+
+Para saves com tag diferente, não substituir a tag antiga por uma nova apenas porque o usuário abriu a campanha. Se a política permitir continuar e salvar sob o conteúdo atual, isso será uma atualização de proveniência deliberada, informada ao jogador e protegida por backup. O comportamento deve ser testado para save manual, autosave, rotação e fallback de backup.
+
+### Schema: avaliação preliminar, sem incremento decidido
+
+A inclusão de metadados opcionais no envelope não exige automaticamente schema 4. O formato atual tem `version` e `game`; a desserialização usa `System.Text.Json`, cuja configuração e comportamento efetivo para propriedades adicionais devem ser cobertos por testes antes de depender de compatibilidade.
+
+A decisão de schema deverá seguir estes critérios:
+
+1. **Manter schema 3** somente se os novos campos forem opcionais, os saves v3 sem metadados continuarem legíveis sem ambiguidade, e a leitura de envelopes com os metadados não quebrar os leitores/migrações existentes que o projeto se compromete a suportar.
+2. **Criar schema 4** se a semântica obrigatória do envelope mudar, se campos passarem a ser necessários para interpretar corretamente o save, ou se a migração/validação exigir uma transformação estrutural explícita.
+3. Não incrementar schema apenas porque `contentTag` mudou: mudança de conteúdo e mudança estrutural são dimensões independentes.
+4. Antes de decidir, criar fixtures imutáveis de saves v1, v2 e v3 e testar leitura, migração, round-trip, backup e preservação dos metadados.
+5. Definir explicitamente a política de leitura por versões antigas/novas; não presumir que leitores antigos aceitam campos adicionais sem teste.
+
+**Decisão atual:** nenhum schema novo foi criado e `SaveFile.CurrentVersion = 3` permanece. A persistência de metadados e qualquer alteração em `SaveFile`, `SaveStore` ou UI ficam para uma etapa de implementação separada, depois da revisão deste contrato.
+
+### Critérios de aceite antes da implementação
+
+- Estados Igual, Diferente, Não verificado e Não suportado têm resultados distintos e testados.
+- Saves legados nunca recebem proveniência histórica inventada.
+- A divergência não é confundida com corrupção nem com incompatibilidade estrutural.
+- Nenhum carregamento ou salvamento silencioso substitui a proveniência original.
+- Falhas durante migração ou gravação preservam o arquivo original e o backup.
+- Testes cobrem slots manuais, autosaves, fallback de backup e saves legados.
+- O SHA exato submetido a build e testes é registrado no resultado de validação.
+
