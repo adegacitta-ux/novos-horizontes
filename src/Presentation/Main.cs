@@ -1072,6 +1072,21 @@ public partial class Main : Node
                 case EventKind.StoryTold when person is not null:
                     Announce($"{person.Name} contou de onde veio", Texts.StoryText(_colony, person), $"Ver {person.Name}", () => _hud.OpenPerson(person.Id));
                     break;
+                case EventKind.Discovered when _colony.Known(news.Discovery!.Value) is { } found:
+                    Announce(
+                        Texts.DiscoveryNotice(found, _colony), Texts.DiscoveryText(found, _colony), found.IsTold ? "Ver a crônica" : "Ver o lugar",
+                        () =>
+                        {
+                            if (found.IsTold)
+                            {
+                                _hud.OpenChronicle();
+                            }
+                            else
+                            {
+                                ShowPlace(_world.ToWorld(found.Place));
+                            }
+                        });
+                    break;
                 case EventKind.ColdNightOver when _colony.ColdNight is { } night && (Texts.ColdNightCost(_colony, night) is not null || night.Choice is not null):
                     Announce("A noite mais fria passou", Texts.ColdNightMorning(_colony, night), "Ver a crônica", _hud.OpenChronicle);
                     break;
@@ -1269,6 +1284,7 @@ public partial class Main : Node
     private Thing? ThingOn(GridPosition cell) =>
         _colony.AnimalAt(cell) is { } animal ? new Thing(ThingKind.Animal, animal.Id)
         : cell == _colony.Camp && _colony.Mission != MissionStage.Landing ? new Thing(ThingKind.Camp)
+        : _colony.Discoveries.FirstOrDefault(d => d.HasObject && d.Place == cell && d.Place != _colony.Wreck?.Position) is { } found ? new Thing(ThingKind.Discovery, (int)found.Kind)
         : _colony.BuildingAt(cell) is { } building ? new Thing(ThingKind.Building, building.Id)
         : _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Benches && _colony.IsCircleAt(cell)) is { } circle ? new Thing(ThingKind.Building, circle.Id)
         : _colony.NodeAt(cell) is { } node ? new Thing(ThingKind.Node, node.Id) : null;
@@ -1368,6 +1384,13 @@ public partial class Main : Node
             case SheetCommand.SpareWreck:
                 Report(_colony.SpareWreck());
                 return;
+            case SheetCommand.ReadDiscovery when _colony.Known(ReadIn(thing)) is { } known:
+                Present(Texts.DiscoveryText(known, _colony), "Ver a crônica", _hud.OpenChronicle);
+                return;
+            case SheetCommand.GoThere when thing.Kind == ThingKind.Discovery || (thing.Kind == ThingKind.Node && _colony.Known(DiscoveryKind.OldName) is null):
+                Obey(_colony.LookWithFounder(ReadIn(thing)), _colony.Discoveries.FirstOrDefault(d => d.Kind == ReadIn(thing))?.Place ?? _colony.Wreck!.Position);
+                _hud.ClearSelection();
+                break;
             case SheetCommand.ShowStock:
                 _hud.OpenStock(ResourceKind.Food);
                 break;
@@ -1403,6 +1426,9 @@ public partial class Main : Node
                 break;
         }
     }
+
+    /// <summary>No casco, a descoberta é o nome por baixo da tinta.</summary>
+    private static DiscoveryKind ReadIn(Thing thing) => thing.Kind == ThingKind.Discovery ? (DiscoveryKind)thing.Id : DiscoveryKind.OldName;
 
     /// <summary>Alterna o pousio da mata da árvore escolhida.</summary>
     private CommandResult ToggleForestFallow(Thing thing) =>

@@ -39,6 +39,8 @@ public sealed partial class OpeningStory : Control
     private const float MastBreaks = 4.6f;
     private const float FallSeconds = 1.9f;
 
+    private const float QuayZoom = 1.09f;
+
     /// <summary>Quando a pena começa e termina o nome.</summary>
     private const float SignFrom = 5.2f;
     private const float SignTo = 10.4f;
@@ -294,8 +296,9 @@ public sealed partial class OpeningStory : Control
         Sound("music", 0f);
         Sound("creak_1", 4.5f);
 
-        // A câmera anda devagar da casa para o barco.
-        var frame = Around(_quay, 1.09f, new Vector2(Mathf.Lerp(0.475f, 0.525f, Ease(time / SceneSeconds)), 0.54f));
+        // A câmera anda devagar da casa para o barco: em tela estreita, mais longe, para a porta e a mesa aparecerem inteiras.
+        var half = Size.X / Around(_quay, QuayZoom, Vector2.Zero).Size.X / 2;
+        var frame = Around(_quay, QuayZoom, new Vector2(Mathf.Lerp(half, 1f - half, Ease(time / SceneSeconds)), 0.54f));
         Put(_quay, frame);
         var bob = Mathf.Sin(time * 0.8f) * 0.0035f;
         Put(_quayBoat, frame with { Position = frame.Position + (new Vector2(0, bob) * frame.Size) });
@@ -340,7 +343,9 @@ public sealed partial class OpeningStory : Control
 
         // Chega perto do lugar do nome; a vela, fora da cena, treme.
         var close = Ease(time / SceneSeconds);
-        var frame = Around(_paper, Mathf.Lerp(1.06f, 1.3f, close), new Vector2(0.5f, Mathf.Lerp(0.5f, 0.58f, close)));
+        // Em tela larga o desenho cresce: chega menos perto e deixa o nome mais alto, livre do texto.
+        var wide = Mathf.Clamp((Size.X / Size.Y * _paper.Texture.GetHeight() / _paper.Texture.GetWidth()) - 1f, 0f, 0.4f) / 0.4f;
+        var frame = Around(_paper, Mathf.Lerp(1.06f, Mathf.Lerp(1.3f, 1.16f, wide), close), new Vector2(0.5f, Mathf.Lerp(0.5f, Mathf.Lerp(0.58f, 0.68f, wide), close)));
         Put(_paper, frame);
         Put(_ink, frame);
         var candle = 0.9f + (0.12f * Flicker(time));
@@ -429,8 +434,8 @@ public sealed partial class OpeningStory : Control
         _mast.Rotation = _twelve.Rotation + tilt;
         _mast.Modulate = new Color(1, 1, 1, 1f - Mathf.Clamp((sunk - 1.2f) / 1.4f, 0f, 1f));
 
-        // Fora do raio mal se vê quem está a bordo.
-        var seen = 0.62f + (1.25f * light);
+        // Fora do raio o mar e o céu seguem escuros, mas quem está a bordo se lê, e quem corta as cordas mais ainda.
+        var seen = 1.15f + (0.72f * light);
         _scenes[4].Modulate = new Color(seen, seen, seen * 1.04f);
         _skyRect.Modulate = _backWave.Modulate = _frontWave.Modulate = Colors.White;
         _flash.Color = _flash.Color with { A = 0.3f * light };

@@ -85,10 +85,10 @@ public partial class ColonyView
     /// <summary>Se a célula não tem dono. A folga do vizinho não toma o clique de quem ocupa o chão apontado.</summary>
     public bool IsBare(GridPosition cell) =>
         _colony is { } colony && cell != colony.Camp && colony.AnimalAt(cell) is null && colony.BuildingAt(cell) is null
-        && colony.NodeAt(cell) is null && !colony.IsCircleAt(cell);
+        && colony.NodeAt(cell) is null && !colony.IsCircleAt(cell) && !colony.Discoveries.Any(d => d.HasObject && d.Place == cell);
 
     /// <summary>O que aceita um clique que passou perto, igual no 2D e no 3D.</summary>
-    public static bool HasSlack(Thing thing) => thing.Kind is ThingKind.Animal or ThingKind.Node or ThingKind.Building;
+    public static bool HasSlack(Thing thing) => thing.Kind is ThingKind.Animal or ThingKind.Node or ThingKind.Building or ThingKind.Discovery;
 
     private Pick? DrawnAt(Vector2 point, Predicate<Thing> isWanted)
     {
@@ -142,6 +142,8 @@ public partial class ColonyView
                     return (_toWorld(node.Position), node.Kind == NodeKind.Wreck ? 1.2f : 0.5f);
                 case ThingKind.Vow when _colony.Vow is { } vow:
                     return (_toWorld(vow.Place), 0.5f);
+                case ThingKind.Discovery when _colony.Discoveries.FirstOrDefault(d => d.HasObject && (int)d.Kind == thing.Id) is { } relic:
+                    return (_toWorld(relic.Place), relic.Kind == DiscoveryKind.OldBoard ? 0.7f : 0.45f);
                 case ThingKind.Camp:
                     return (_toWorld(_colony.Camp), 0.55f);
                 case ThingKind.Boat when BoatAt(thing.Id) is { } boat:
@@ -164,6 +166,19 @@ public partial class ColonyView
     }
 
     public static Pick VowPick(Vow vow) => new(vow.Place, new Thing(ThingKind.Vow));
+
+    /// <summary>Os objetos que contam algo do barco ou da ilha, com o nome do desenho. O que está no casco vai no desenho dele.</summary>
+    public IEnumerable<(Discovery Relic, string Name)> Relics => _colony!.Discoveries
+        .Where(d => d.HasObject && d.Place != _colony.Wreck?.Position)
+        .Select(d => (d, d.Kind switch
+        {
+            DiscoveryKind.Paper => _colony.Decisions.Any(c => c.Choice == DilemmaChoice.Refuse) ? "relic_paper_sand" : "relic_paper",
+            DiscoveryKind.OldName => "relic_prow",
+            DiscoveryKind.Crates => "relic_crate",
+            _ => "relic_board",
+        }));
+
+    public static Pick RelicPick(Discovery relic) => new(relic.Place, new Thing(ThingKind.Discovery, (int)relic.Kind));
 
     public Pick CampPick => new(_colony!.Camp, new Thing(ThingKind.Camp));
 

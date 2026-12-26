@@ -448,6 +448,7 @@ public static partial class Texts
             return gesture.Kind switch
             {
                 GestureKind.Stumps => "Parou diante de um toco",
+                GestureKind.Found => "Olhando de perto o que achou",
                 GestureKind.Tents => "Olhando se os outros estão cobertos",
                 _ => "Guardando as ferramentas de todos",
             };
@@ -898,6 +899,7 @@ public static partial class Texts
         EventKind.LeaderChanged => DescribeChange(colony, gameEvent.PersonId, gameEvent.OtherId, gameEvent.Succession),
         EventKind.WreckGone => $"Saiu a última tábua do {BoatName}. Na praia ficaram só as pedras.",
         EventKind.VowMade => colony.Vow is { } vow ? $"A vila gravou uma promessa: {LowerFirst(Words(vow.Kind))}" : "",
+        EventKind.Discovered => colony.Known(gameEvent.Discovery!.Value) is { } found ? Tell(found, colony) : "",
         EventKind.ColdNightNear => ColdNightWarning(colony),
         EventKind.ColdNightOver => colony.ColdNight is { } night && ColdNightCost(colony, night) is { } cost ? $"A noite mais fria passou. {cost}" : "A noite mais fria passou.",
         EventKind.VowBroken => "A vila faltou com a promessa que gravou.",

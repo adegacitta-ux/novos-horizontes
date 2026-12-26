@@ -424,6 +424,12 @@ public partial class ColonyView : Node2D
             items.Add((post.Y, DrawAs(VowPick(vow), () => DrawSprite("vow", post))));
         }
 
+        foreach (var (relic, name) in Relics)
+        {
+            var at = _toWorld(relic.Place);
+            items.Add((at.Y, DrawAs(RelicPick(relic), () => DrawSprite(name, at))));
+        }
+
         if (PassingBoat is { } passing)
         {
             items.Add((passing.Y - 20f, DrawAs(BoatPick(1), () => DrawSprite("boat", passing))));
@@ -1548,7 +1554,7 @@ public partial class ColonyView : Node2D
         }
 
         if (color.A >= 1f && !name.StartsWith("icon", StringComparison.Ordinal) && !name.StartsWith("fire", StringComparison.Ordinal)
-            && name is not ("berry" or "boat" or "boat_adrift" or "wreck_0" or "wreck_1" or "wreck_2" or "fish"))
+            && name is not ("berry" or "boat" or "boat_adrift" or "fish") && !name.StartsWith("wreck", StringComparison.Ordinal))
         {
             _casters.Add((sprite.Texture, sprite.At(Vector2.Zero, scale), null, ground, 1f));
         }

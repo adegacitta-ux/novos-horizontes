@@ -110,6 +110,9 @@ def quay():
     """Antes do amanhecer: a casa sem porta, a fila de quem vai embora e o barco à espera. A luz do céu vem de trás deles."""
     stage(1920, 1080, (.4, -10.4, 1.75), (.4, 0, 2.05), 36, 96, ((.2, .3, .5), .38),
           [(2.6, (.62, .72, 1), (.5, 1, .22), .25), (.35, (.5, .62, 1), (-.6, -.5, 1), .6)])
+    # Um resto de luz do lado de cá, baixo e largo, para os rostos e as mãos se lerem sem tirar o frio da hora.
+    for x in (-1.6, 1.2, 3.9):
+        glow((x, -2.6, 1.9), 80, (.74, .8, 1), .9)
     WINTER["on"] = True
     rng = random.Random(7)
     # Pedras do cais, com a borda e o vão por onde se desce ao barco.
@@ -464,18 +467,21 @@ def bench(row, across):
 
 
 def branch_of_orchard(place, way):
-    """O galho do pomar: fino, com três folhas secas."""
+    """O galho do pomar, com as últimas folhas secas."""
     way = Vector(way).normalized()
-    wood = material("#4b3826", .3, 20, bump=.4)
-    tube([place - way * .06, place + way * .1, place + way * .24 + Vector((.01, 0, .01))], [.007, .006, .003], wood, 6)
-    tube([place + way * .1, place + way * .17 + Vector((.03, .03, .02))], [.004, .002], wood, 5)
-    for k, t in enumerate((.12, .18, .24)):
-        ball(place + way * t + Vector((.012 * (-1) ** k, .015, .015)), .02, material("#8a6a2c", .3, 12), (1, .55, .2), .2, k, 2)
+    wood = material("#5b4530", .3, 20, bump=.4)
+    tube([place - way * .1, place + way * .12, place + way * .27 + Vector((0, .02, .01)), place + way * .42], [.013, .012, .009, .004], wood, 7)
+    twigs = [(.12, (.02, .13, .07)), (.2, (.02, -.12, .09)), (.28, (.01, .1, .09))]
+    for t, off in twigs:
+        tube([place + way * t, place + way * t + Vector(off)], [.007, .003], wood, 5)
+    ends = [place + way * t + Vector(off) for t, off in twigs] + [place + way * .42, place + way * .33 + Vector((.01, -.03, .01))]
+    for k, end in enumerate(ends):
+        ball(end, .036, material(("#96642a", "#7d4c22")[k % 2], .3, 12), (.4, .75, 1.15), .3, k, 2)
 
 
 def blankets(place, turn):
     for k, color in enumerate(("#6b4a3a", "#4e5a63", "#7a6b4c")):
-        box(place + Vector((0, 0, .035 + k * .06)), (.42 - k * .02, .3, .055), material(color, .25, 16, bump=.6), turn=turn + k * .06, soft=.022)
+        box(place + Vector((0, 0, .03 + k * .055)), (.38 - k * .02, .28, .05), material(color, .25, 16, bump=.6), turn=turn + k * .06, soft=.022)
 
 
 def sail():
@@ -485,11 +491,11 @@ def sail():
     loaded_boat()
     calm = dict(SIT, hands=((.2, .1, .3), (.2, -.1, .3)), feet=((.2, .07, 0), (.17, -.08, 0)))
     # Do lado de cá, onde se vê: Ana com o galho, Bento com os cobertores e Clara com o remo que conserta.
-    ana = crew.person(1, pose(**calm | dict(hands=((.2, .04, .45), (.19, -.07, .4)), nod=.4, look=.05)), bench(2, .24), 135, .12, (.8, .5))
+    ana = crew.person(1, pose(**calm | dict(hands=((.21, .04, .43), (.2, -.08, .36)), nod=.34, look=.05)), bench(2, .24) + Vector((0, -.12, 0)), 135, .12, (.8, .5))
     branch_of_orchard(ana[0], (0, .5, .85))
-    bento = crew.person(2, pose(**calm | dict(hands=((.27, .09, .42), (.24, -.1, .36)), nod=.38, look=.1)), bench(1, .26), 130, .12, (.2, .2))
+    bento = crew.person(2, pose(**calm | dict(hands=((.27, .09, .34), (.24, -.1, .29)), nod=.3, look=.1)), bench(1, .26), 130, .12, (.2, .2))
     blankets(bento[0].lerp(bento[1], .5) + Vector((0, 0, .02)), 1.5)
-    clara = crew.person(3, pose(**calm | dict(hands=((.24, .06, .43), (.27, -.12, .44)), nod=.35, look=-.1, lean=.12)), bench(3, -.02) + Vector((0, -.1, .14)), 165, .12, (.85, .85))
+    clara = crew.person(3, pose(**calm | dict(hands=((.24, .06, .43), (.27, -.12, .44)), nod=.35, look=-.1, lean=.12)), bench(3, .06) + Vector((0, -.02, .14)), 165, .12, (.85, .85))
     tube([clara[1] + Vector((-.05, -.5, .0)), clara[0], clara[0] + (clara[0] - clara[1]).normalized() * .5], .02, material("#8b7355", .3, 8), 8)
     rope = material("#a08c66", .2, 30, bump=.6)
     for k in range(6):
@@ -499,15 +505,15 @@ def sail():
         (4, pose(hands=((.12, .16, .5), (.2, -.12, .62)), lean=.03, look=.2), Vector((0, -2.95, .2)), 175, 0, None),
         (10, pose(**calm | dict(nod=.3, lean=.16)), bench(0, .2), 150, .12, "man"),
         (7, pose(**calm | dict(look=.4)), bench(0, -.3), 110, .12, "woman"),
-        (13, pose(**calm | dict(nod=.55, lean=.18)), bench(1, -.4), 130, .12, None),
-        (6, pose(**calm | dict(look=-.4)), bench(2, -.4), 100, .12, None),
-        (12, pose(**calm | dict(look=.3)), bench(3, -.38) + Vector((0, -.35, 0)), 110, .12, None),
+        (13, pose(**calm | dict(nod=.55, lean=.18)), bench(1, -.4) + Vector((0, .68, 0)), 130, .12, None),
+        (6, pose(**calm | dict(look=-.4)), bench(2, -.45) + Vector((0, .5, 0)), 100, .12, None),
+        (12, pose(**calm | dict(look=.3)), bench(3, -.5) + Vector((0, -.53, 0)), 110, .12, None),
         (9, pose(hands=((.05, .13, .5), (.22, -.12, .72)), look=-.5), Vector((-.35, -1.6, .2)), 150, 0, "woman"),
-        (5, pose(**calm | dict(nod=.2)), Vector((-.08, 2.35, .8)), 170, .12, None),
+        (5, pose(**calm | dict(nod=.2)), Vector((-.08, 2.56, .8)), 170, .12, None),
         (0, pose(hands=((.16, .06, .93), (.05, -.15, .47)), lean=.04), Vector((-.02, 3.0, .42)), 178, 0, None),
     ]
     for number, stance, place, heading, seat, coat in others:
-        crew.person(number, stance, place, heading, seat, (.45, .45), float(number in (7, 10)), coat=coat)
+        crew.person(number, stance, place, heading, seat, (.45, .45), float(number in (7, 10)), coat=coat, dark=.8)
     sea_cut()
     print("linha d'agua", on_screen((0, 0, 0)), "horizonte", on_screen((-900, 0, 3.3)))
     shoot("sail")

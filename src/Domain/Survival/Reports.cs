@@ -274,6 +274,9 @@ public enum EventKind
 
     /// <summary>A noite mais fria do primeiro inverno acabou.</summary>
     ColdNightOver,
+
+    /// <summary>A vila descobriu algo sobre o barco ou a ilha, por um objeto ou por uma conversa.</summary>
+    Discovered,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -303,7 +306,8 @@ public sealed record GameEvent(
     Sight? Sight = null,
     int? NodeId = null,
     HomeStage? Stage = null,
-    int? BuildingId = null);
+    int? BuildingId = null,
+    DiscoveryKind? Discovery = null);
 
 public enum AlertKind
 {

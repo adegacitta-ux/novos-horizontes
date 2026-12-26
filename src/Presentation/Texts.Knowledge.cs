@@ -92,6 +92,9 @@ public static partial class Texts
         Add(colony.Vow is not null, Society, "A promessa da vila",
             "A vila gravou em uma tábua o que promete a quem vem depois. Clique na tábua para ler as palavras e ver se elas ainda valem.\n\n" +
             "A promessa não tem prazo. Quebrá-la custa confiança, mais de quem foi tocado por ela, e o jogo avisa antes de uma escolha que a quebra.");
+        Add(colony.Discoveries.Any(d => d.FoundAt is not null), Society, "O que a ilha guarda",
+            "O barco e a ilha têm uma história que ninguém contou a vocês. Ela aparece em objetos e em conversas, conforme o que acontece aqui.\n\n" +
+            "Clique em um objeto para ler de novo. O que ninguém viu de perto ainda também pode ser clicado, para você ir ver. Tudo fica na Crônica, e nada disso tem prazo.");
         Add(colony.IsFamilyKnown, Society, "Família e sucessão", FamilyIntro(colony));
         Add(colony.Chronicle.Any(e => e.Kind == ChronicleKind.TradeStarted), Society, "Ofícios", TradesLesson);
         Add(colony.IsLedgerKnown, Trade, "Contas do estoque", LedgerLesson);

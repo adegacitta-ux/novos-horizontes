@@ -17,6 +17,9 @@ public enum ThingKind
 
     /// <summary>A tábua com a promessa da vila; só existe uma.</summary>
     Vow,
+
+    /// <summary>Um objeto que conta algo do barco ou da ilha; o número é o <see cref="Domain.Survival.DiscoveryKind"/>.</summary>
+    Discovery,
 }
 
 /// <summary>Algo do mundo que o jogador pode apontar e escolher, igual no 2D e no 3D.</summary>

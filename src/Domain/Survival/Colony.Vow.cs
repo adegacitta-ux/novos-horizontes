@@ -128,8 +128,7 @@ public sealed partial class Colony
         }
 
         if (Vow is null && !IsVowDue && Time.Hour == Rules.Vow.Hour && Time.Minute == 0 && Time.Day >= _vowPostponedUntil
-            && _chronicle.Find(e => e.Kind == ChronicleKind.SettlementFounded) is { } founded
-            && Time.Day - new GameTime(founded.Minute).Day >= Rules.Vow.DaysSettled
+            && SettledDay is { } founded && Time.Day - founded >= Rules.Vow.DaysSettled && !DoesVowWaitForBoard(Time.Day - founded)
             && IsFireLit && !IsRaining && EveningShortage is null && PendingDilemma is null && PendingSuccession is null && VowOptions.Count > 1)
         {
             IsVowDue = true;
@@ -168,12 +167,17 @@ public sealed partial class Colony
             VowKind.OpenDoor => _scenario?.Arrival.VisitorShore ?? Camp,
             _ => Camp,
         };
-        return Map.Positions()
-            .Where(c => IsFree(c) && c.DistanceTo(Camp) >= 2 && Pathfinder.Find(Map, Camp, p => p == c) is not null)
-            // Encostada em uma construção, a tábua some atrás dela.
-            .OrderBy(c => c.DistanceTo(near) + (_buildings.Exists(b => b.Position.DistanceTo(c) <= 1) ? 3 : 0)).ThenBy(c => IsTrail(c)).ThenBy(c => c.DistanceTo(Camp)).ThenBy(c => c.Y).ThenBy(c => c.X)
-            .First();
+        return FreePlaceNear(near);
     }
+
+    private GridPosition FreePlaceNear(GridPosition near) =>
+        Map.Positions()
+            .Where(c => IsFree(c) && !HasDiscoveryAt(c) && c.DistanceTo(Camp) >= 2 && Pathfinder.Find(Map, Camp, p => p == c) is not null)
+            // Encostada em uma construção, a tábua some atrás dela.
+            .OrderBy(c => c.DistanceTo(near) + (IsBesideBuilding(c) ? 3 : 0)).ThenBy(c => IsTrail(c)).ThenBy(c => c.DistanceTo(Camp)).ThenBy(c => c.Y).ThenBy(c => c.X)
+            .First();
+
+    private bool IsBesideBuilding(GridPosition cell) => _buildings.Exists(b => b.Position.DistanceTo(cell) <= 1);
 
     /// <summary>Uma unidade a menos no casco: anota quem trabalhou e, na última, que ele se foi.</summary>
     private void RecordWreckWork(Person person, ResourceNode node)
@@ -183,6 +187,7 @@ public sealed partial class Colony
             WreckRecord = WreckRecord with { Workers = [.. WreckRecord.Workers, person.Id] };
         }
 
+        LoosenProw(person, node);
         if (node.Amount == 0)
         {
             WreckRecord = WreckRecord with { IsBreaking = false, GoneAt = Time.TotalMinutes };

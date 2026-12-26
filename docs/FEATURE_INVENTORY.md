@@ -68,6 +68,7 @@ Conflitos: WASD nunca move a câmera diretamente e recentraliza no fundador; bot
 | Funcionalidade | Estado | Evidência / limite |
 |---|---|---|
 | História do Constância, em seis cenas, pulável e guardada na Crônica | Existe (0.39) | `OpeningStory.cs`; `Texts.Opening.cs`; `NarrationPanel.cs`; sem voz gravada |
+| Descobertas do primeiro ano, cada uma nascida de um fato | Existe (0.40) | `Colony.Discoveries.cs`; `Texts.Discoveries.cs`; os sinais em outra ilha ficam para a primeira viagem |
 | Chegada em naufrágio, narrada, pulável | Existe (0.33) | `Arrival.cs`; o casco pode ser desmontado (`Colony.Vow.cs`) |
 | Promessa para quem vem depois | Existe (0.33) | `Colony.Vow.cs`; o herdeiro diante dela é da entrega 7 |
 | A noite mais fria do primeiro inverno, com escolha só se faltar algo | Existe (0.35) | `Colony.ColdNight.cs`; `ColdNightPanel.cs`; doenças ficam para o Marco 4 |

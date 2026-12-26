@@ -69,6 +69,13 @@ public static class SpeechLines
             return ["Olha o que eu achei!", new("Ha ha! Você não me pega!", Tone.Laugh), "Conta aquela história de novo?", "Quando eu crescer, vou ter um barco."];
         }
 
+        // Uma descoberta é assunto até o dia seguinte.
+        if (colony.Discoveries.LastOrDefault(d => d.FoundAt is { } at && colony.Time.TotalMinutes - at < GameTime.MinutesPerDay) is { } found
+            && !person.IsFounder && (person.Id + colony.Time.Hour) % 2 == 0)
+        {
+            return [.. Texts.DiscoveryLines(found, person).Select(l => new Line(l))];
+        }
+
         // A noite mais fria é assunto no dia seguinte.
         if (colony.ColdNight is { EndedAt: { } dawn } night && !person.IsFounder && colony.Time.TotalMinutes - dawn < GameTime.MinutesPerDay / 2
             && (person.Id + colony.Time.Hour) % 2 == 0)

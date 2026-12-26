@@ -29,6 +29,9 @@ public sealed record Scenario
     /// <summary>Náufragos que pedem abrigo mais tarde e chegam pela mesma praia.</summary>
     public IReadOnlyList<ScenarioPerson> Castaways { get; init; } = [];
 
+    /// <summary>De onde vem a história que a vila descobre aos poucos; nulo em cenários sem ela.</summary>
+    public ScenarioPast? Past { get; init; }
+
     /// <summary>Quem pode aparecer de visita, na ordem em que chega pela primeira vez.</summary>
     public IReadOnlyList<ScenarioPerson> Visitors { get; init; } = [];
 
@@ -77,6 +80,13 @@ public sealed record ScenarioPerson(string Name, int Age)
     /// <summary>O que ela faz sem perceber, por causa do que viveu.</summary>
     public GestureKind? Gesture { get; init; }
 }
+
+/// <summary>Quem está ligado ao segredo do barco e a quem viveu na ilha antes.</summary>
+/// <param name="Loader">Quem carregou os caixotes no porto e calou que estavam vazios.</param>
+/// <param name="Seeker">O visitante que procura alguém que embarcou anos antes.</param>
+/// <param name="Names">Os nomes gravados na tábua antiga.</param>
+/// <param name="Sought">Qual desses nomes é o de quem ele procura.</param>
+public sealed record ScenarioPast(string Loader, string Seeker, IReadOnlyList<string> Names, string Sought);
 
 /// <summary>Algo que alguém gostaria de ver no acampamento.</summary>
 public enum WishKind

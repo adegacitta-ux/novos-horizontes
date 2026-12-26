@@ -157,6 +157,7 @@ public sealed partial class Colony
         if (choice == DilemmaChoice.GiveFood)
         {
             TakeFromStock(ResourceKind.Food, Rules.Dilemmas.FoodGift, StockFlow.Shared);
+            LeavePaper(choice);
         }
         else if (choice == DilemmaChoice.Welcome)
         {
@@ -165,6 +166,7 @@ public sealed partial class Colony
         else if (choice == DilemmaChoice.Refuse)
         {
             BreakVow(VowKind.OpenDoor);
+            LeavePaper(choice);
             ApplyCommunityChoice(choice);
         }
         else if (choice == DilemmaChoice.ShareProvisions)

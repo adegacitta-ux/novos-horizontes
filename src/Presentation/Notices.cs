@@ -49,7 +49,7 @@ public static class Notices
             or EventKind.BankOpened or EventKind.BankInherited or EventKind.LoanGranted or EventKind.LoanRepaid
             or EventKind.BondFormed => NoticeFamily.Achievement,
 
-        EventKind.SightFound or EventKind.FirstNightOver or EventKind.ColdNightOver or EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
+        EventKind.SightFound or EventKind.Discovered or EventKind.FirstNightOver or EventKind.ColdNightOver or EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
             or EventKind.HuntingLearned or EventKind.WolfTracksFound or EventKind.MoodLearned or EventKind.BoatSighted or EventKind.TrailFormed or EventKind.HomeStarted
             or EventKind.UpkeepLearned or EventKind.HensSighted or EventKind.FamilyLearned or EventKind.ChildGrew or EventKind.FarewellNear
             or EventKind.TrustLearned or EventKind.BusinessesLearned or EventKind.FounderHelps or EventKind.NewspaperLearned

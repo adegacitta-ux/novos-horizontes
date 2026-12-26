@@ -132,6 +132,9 @@ public sealed record ColonySnapshot
 
     public Vow? Vow { get; init; }
 
+    /// <summary>Vazio em partidas de antes da versão 0.40.</summary>
+    public IReadOnlyList<Discovery> Discoveries { get; init; } = [];
+
     public bool IsVowDue { get; init; }
 
     public int VowPostponedUntil { get; init; }

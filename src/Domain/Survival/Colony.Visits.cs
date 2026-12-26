@@ -379,6 +379,12 @@ public sealed partial class Colony
             return;
         }
 
+        if (person.Gesture is { } gesture)
+        {
+            person.Gesture = gesture.MinutesLeft > 1 ? gesture with { MinutesLeft = gesture.MinutesLeft - 1 } : null;
+            return;
+        }
+
         if (person.IsBoarding || IsNight || IsRaining)
         {
             person.SetOrder(null);
@@ -396,6 +402,11 @@ public sealed partial class Colony
             if (person.Order is null && (Time.TotalMinutes + (person.Id * 31)) % MinutesPerLook == 0)
             {
                 person.SetOrder(ChooseWalk(person));
+            }
+
+            if (WantsToSeeBoard(person) is { } board && GoBeside(person, board.Place, () => RecogniseName(person, board.Place)))
+            {
+                return;
             }
 
             if (person.Order is { } order && !Execute(person, order))

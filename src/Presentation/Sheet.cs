@@ -14,6 +14,9 @@ public enum SheetCommand
     Craft,
     Mend,
     GoThere,
+
+    /// <summary>Mostra de novo a descoberta inteira.</summary>
+    ReadDiscovery,
     ShowStock,
     ShowCoins,
     ShowBusinesses,

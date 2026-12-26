@@ -19,9 +19,15 @@ public partial class ColonyView
     private Vector2 GestureSpotOf(Person person, Gesture gesture)
     {
         var fromTarget = _toWorld(gesture.Cell) - _toWorld(person.Position);
-        return gesture.Kind == GestureKind.Stumps
-            ? fromTarget + new Vector2(fromTarget.X > 0 ? -24f : 24f, 7f)
-            : fromTarget + OpenSpot(gesture.Cell, BuilderSpots);
+        return gesture.Kind switch
+        {
+            GestureKind.Stumps => fromTarget + new Vector2(fromTarget.X > 0 ? -24f : 24f, 7f),
+            // O casco fica na água: quem lê o nome continua na praia.
+            GestureKind.Found when gesture.Cell == _colony!.Wreck?.Position => Vector2.Zero,
+            // Do lado da tábua antiga em que não está a lenha.
+            GestureKind.Found when _colony!.Discoveries.Any(d => d.Kind == DiscoveryKind.OldBoard && d.Place == gesture.Cell) => fromTarget + new Vector2(22f, 10f),
+            _ => fromTarget + OpenSpot(gesture.Cell, BuilderSpots),
+        };
     }
 
     private string GesturePoseOf(Person person, Gesture gesture)
@@ -30,6 +36,12 @@ public partial class ColonyView
         {
             // Olha a ferramenta, abaixa e a deixa no lugar.
             return ToolTurnOf(person) switch { < 0.45f => ToolInTurn(person) is null ? "reach_2" : "haul_stand", < 0.6f => "dip_1", < 0.85f => "dip_0", _ => "reach_1" };
+        }
+
+        if (gesture.Kind == GestureKind.Found)
+        {
+            // Repara, abaixa para ver de perto e levanta devagar.
+            return Mathf.PosMod((_clock / 5.0) + (person.Id * 0.3), 1.0) switch { < 0.2 => "reach_1", < 0.3 => "dip_1", < 0.75 => "dip_0", < 0.85 => "dip_1", _ => "reach_2" };
         }
 
         // De cabeça baixa; de vez em quando, a mão vai até o toco ou até a lona.

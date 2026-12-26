@@ -1374,7 +1374,7 @@ def boat_adrift():
     lean(Matrix.Rotation(math.radians(9), 4, "Y") @ Matrix.Rotation(math.radians(-4), 4, "X"))
 
 
-def wreck(stage=2):
+def wreck(stage=2, is_bare=False):
     """O casco aberto na praia. stage: 2 inteiro, 1 com metade das tábuas tiradas, 0 só com a quilha e as cavernas."""
     holes = [(1, 2, .17, .37), (1, 3, .12, .43), (1, 4, .2, .36), (-1, 4, .55, .8)]
     if stage < 2:
@@ -1390,6 +1390,10 @@ def wreck(stage=2):
         tube([(.12, .34, .5), (.62, -.5, .06)], [.03, .02], beam)
         cloth([[Vector((.2 + .42 * u + .05 * math.sin(v * 7), .26 - .74 * u + .3 * v, .44 - .37 * u - .3 * v * (1 - u) + .015 * math.sin(u * 17 + v * 5))) for u in (k / 8 for k in range(9))]
                for v in (k / 5 for k in range(6))], material("#948668", .2, 5, bump=.35), .008)
+    if is_bare:
+        # O inverno soltou a tábua da proa: ela pende para fora, com o nome antigo à mostra.
+        prow_plank(Matrix.Translation((.6, .62, .06)) @ Matrix.Rotation(math.radians(10), 4, "Z") @ Matrix.Rotation(math.radians(-12), 4, "Y") @ Matrix.Rotation(math.radians(7), 4, "X") @ Matrix.Scale(.9, 4))
+        tube([(.42, 1.02, .52), (.5, 1.06, .44), (.55, 1.0, .36)], .012, rope, 6)
     rng = random.Random(9)
     for i in range((2 - stage) * 2 + 3):
         x, y, turn = rng.uniform(.5, .82) * (1 if i % 3 else -1), rng.uniform(-.95, .6), rng.uniform(0, math.pi)
@@ -1422,6 +1426,129 @@ def vow(stage=1):
             at += wide + .02
     for i, (x, y) in enumerate(((.08, -.24), (-.06, -.17), (.09, .16), (-.05, .25))):
         rock((x, y, .02), .05, (1, 1, .7), 80 + i, "#77726a", None)
+
+
+FONT = OUT.parent / "fonts" / "cinzel_600.woff2"
+
+
+def carve(words, middle, tall, mat, lay):
+    """Letras gravadas, em malha. lay leva cada ponto (ao longo, altura) para a superfície; middle é o meio da palavra."""
+    letters = bpy.data.curves.new("words", "FONT")
+    letters.body, letters.size, letters.font = words, tall, bpy.data.fonts.load(str(FONT))
+    letters.resolution_u = 2
+    shape = bpy.data.objects.new("words", letters)
+    bpy.context.scene.collection.objects.link(shape)
+    bpy.context.view_layer.update()
+    flat = shape.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    outline, faces = [(v.co.x, v.co.y) for v in flat.vertices], [tuple(f.vertices) for f in flat.polygons]
+    bpy.data.objects.remove(shape)
+    wide = max(x for x, _ in outline)
+    mesh([lay(middle[0] + x - wide / 2, middle[1] + y) for x, y in outline], faces, mat)
+
+
+def relic_paper(on_sand=False):
+    """O papel dos náufragos: na areia, debaixo de uma pedra; junto do fogo, em cima de um caixote virado."""
+    lift = .0 if on_sand else .24
+    if not on_sand:
+        crate_box(.24, None)
+    sheet = material("#d9caa2", .2, 9, bump=.2)
+    grid = [[Vector((-.13 + .26 * u, -.18 + .36 * v, lift + .012 + .02 * math.sin(u * 5 + v * 3) ** 2 + .05 * max(0, u - .75) * 4 * v)) for v in (k / 8 for k in range(9))] for u in (k / 8 for k in range(9))]
+    cloth(grid, sheet, .004)
+    ink = material("#3b2f24", .1, 8)
+    for row in range(5):
+        box((-.09 + row * .035, -.02 + .01 * (row % 2), lift + .034), (.008, .2 - .05 * (row == 4), .004), ink)
+    rock((.07, .1, lift + .045), .06, (1, 1, .7), 91, "#77726a", None)
+    if on_sand:
+        for i, (x, y) in enumerate(((-.2, -.2), (.2, -.12))):
+            rock((x, y, .01), .035, (1, 1, .6), 92 + i, "#8b8374", None)
+
+
+def crate_box(tall, inside):
+    """Caixote de tábuas, com a boca para cima; inside é o que se vê dentro, e nulo quando ele está virado."""
+    wood, dark = material("#8a6f4f", .4, 6, bump=.5, stretch=(6, .8, 6)), material("#5f4a35", .4, 6, bump=.5)
+    for side in (-1, 1):
+        for row in range(2):
+            z = tall * (.27 + .47 * row)
+            box((side * .17, 0, z), (.025, .46, tall * .42), wood)
+            box((0, side * .225, z), (.34, .025, tall * .42), wood)
+        for end in (-1, 1):
+            box((side * .188, end * .2, tall / 2), (.02, .05, tall), dark)
+    if inside is None:
+        for i in range(4):
+            box((-.135 + i * .09, 0, tall), (.082, .47, .022), wood)
+    else:
+        box((0, 0, .02), (.32, .44, .02), dark)
+
+
+def relic_crate():
+    """O caixote do porto, aberto: palha, a tampa encostada e nada mais."""
+    crate_box(.26, True)
+    rng, straw = random.Random(5), material("#c2a964", .3, 14, bump=.3)
+    for _ in range(60):
+        x, y, a = rng.uniform(-.12, .12), rng.uniform(-.18, .18), rng.uniform(0, math.tau)
+        tube([(x, y, .13 + rng.uniform(0, .07)), (x + .09 * math.cos(a), y + .09 * math.sin(a), .14 + rng.uniform(0, .1))], .005, straw, 4)
+    lid = material("#94785a", .4, 6, bump=.5, stretch=(6, .8, 6))
+    for i in range(3):
+        box((.27 + i * .035, .02, .05 + i * .085), (.022, .46, .082), lid, tilt=(-.38, 0, .92))
+    ink = material("#2f251c", .1, 8)
+    carve("Ferramentas", (.02, .1), .075, ink, lambda y, z: Vector((.33 + (z - .06) * -.0 + .02, y, z)))
+
+
+def prow_plank(move):
+    """A tábua da proa com o nome antigo; por cima dela, só restos da demão de tinta."""
+    known = set(bpy.data.objects)
+    plank, paint = material("#a98d66", .4, 7, bump=.5, stretch=(6, .8, 6)), material("#2f2a26", .35, 7, bump=.4)
+    for row in range(2):
+        box((0, 0, .08 + row * .155), (.035, .98 - .05 * row, .15), plank)
+    # O que sobrou da tinta, nas pontas e em cima.
+    for y, z, wide, tall in ((-.44, .16, .1, .3), (.45, .11, .07, .2), (.05, .305, .7, .03), (-.1, .02, .5, .025)):
+        box((.02, y, z), (.008, wide, tall), paint)
+    carve("Regresso", (0, .11), .2, material("#2a1f17", .1, 8), lambda y, z: Vector((.022, y, z)))
+    bpy.context.view_layer.update()
+    for thing in set(bpy.data.objects) - known:
+        thing.matrix_world = move @ thing.matrix_world
+
+
+def relic_prow():
+    """A tábua da proa guardada junto do fogo, apoiada em duas pedras."""
+    prow_plank(Matrix.Translation((0, 0, .08)) @ Matrix.Rotation(math.radians(-14), 4, "Y"))
+    for i, y in enumerate((-.3, .3)):
+        rock((-.02, y, .04), .085, (1, 1, .8), 95 + i, "#77726a", None)
+
+
+def relic_board():
+    """A tábua de quem viveu aqui antes: escura de velha, torta, com seis nomes, dois riscos e lenha seca coberta com casca."""
+    post, plank = material("#4a453c", .35, 8, bump=.7), material("#7d776a", .4, 6, bump=.7, stretch=(6, .8, 6))
+    for y in (-.22, .2):
+        tube([(0, y, -.02), (-.02, y + .02, .7)], [.036, .026], post)
+    box((.02, 0, .53), (.04, .6, .2), plank)
+    box((.02, .01, .33), (.04, .56, .18), plank)
+    cut = material("#2b241c", .1, 8)
+    for row, words in enumerate(("Quem vier depois", "ainda acha fogo aqui")):
+        carve(words, (0, .56 - row * .07), .06, cut, lambda y, z: Vector((.043, y, z)))
+    rng = random.Random(3)
+    for i in range(6):
+        y, z = -.17 + (i % 3) * .16, .375 - (i // 3) * .07
+        box((.043, y, z), (.006, rng.uniform(.08, .12), .02), cut)
+    for y in (.24, .265):
+        box((.043, y - .0, .33), (.006, .01, .12), cut)
+    moss = material("#5a6238", .4, 9, bump=.6)
+    for y, z, r in ((-.27, .62, .045), (.1, .63, .035), (-.24, .03, .06), (.2, .03, .05)):
+        ball((.0, y, z), r, moss, (1, 1.3, .5), .3)
+    # A lenha: três fiadas certas, com casca por cima para a chuva não entrar.
+    old, ends = bark("#6b6152"), material("#a89a7e", .3, 16)
+    for row, count in enumerate((4, 3, 2)):
+        for i in range(count):
+            y = -.62 - .105 * (i + row / 2)
+            z = .055 + row * .092
+            tube([(-.2, y, z), (.2, y, z)], [.054, .05], old, 10)
+            tube([(.2, y, z), (.206, y, z)], .043, ends, 10)
+    cover = material("#554a3b", .4, 8, bump=.8)
+    for side in (-1, 1):
+        cloth([[Vector((-.23 + .46 * u, -.777 + side * .24 * v, .36 - .2 * v + .012 * math.sin(u * 9 + v * 4))) for u in (k / 6 for k in range(7))] for v in (k / 4 for k in range(5))], cover, .014)
+    # Um toco alto e velho, de outro machado.
+    tube([(-.12, .56, -.01), (-.12, .56, .1), (-.13, .55, .33)], [.13, .095, .085], bark("#5a5347"), 14)
+    tube([(-.13, .55, .325), (-.13, .55, .34)], .076, material("#7b7361", .3, 14), 14)
 
 
 def pebbles():
@@ -1675,7 +1802,9 @@ SPRITES = {
     "board": (84, 84, 42, 60, board), **{f"board_{i}": (84, 84, 42, 60, lambda i=i: board(sheets=i)) for i in range(1, 4)}, **{f"board_work_{i}": (84, 84, 42, 60, lambda i=i: board(i)) for i in range(2)},
     "berry": (8, 8, 4, 5, berry), "fish": (28, 16, 14, 8, fish), "grave": (36, 40, 17, 29, grave),
     "fish_basket": (24, 20, 12, 15, fish_basket), "meat": (24, 20, 12, 15, meat), "boat": (136, 124, 62, 88, boat),
-    "boat_adrift": (136, 124, 62, 88, boat_adrift), **{f"wreck_{i}": (136, 124, 62, 88, lambda i=i: wreck(i)) for i in range(3)}, "vow": (44, 46, 22, 36, vow), "reef": (136, 124, 62, 88, reef),
+    "boat_adrift": (136, 124, 62, 88, boat_adrift), **{f"wreck_{i}": (136, 124, 62, 88, lambda i=i: wreck(i)) for i in range(3)}, **{f"wreck_{i}_bare": (136, 124, 62, 88, lambda i=i: wreck(i, True)) for i in (1, 2)}, "vow": (44, 46, 22, 36, vow),
+    "relic_paper": (40, 38, 20, 24, relic_paper), "relic_paper_sand": (40, 30, 20, 17, lambda: relic_paper(True)), "relic_crate": (48, 40, 24, 25, relic_crate),
+    "relic_prow": (68, 58, 34, 38, relic_prow), "relic_board": (96, 82, 42, 54, relic_board), "reef": (136, 124, 62, 88, reef),
     **{f"hen_{i}": (28, 26, 13, 21, lambda i=i: hen(i)) for i in range(2)},
     **{f"hen_pale_{i}": (28, 26, 13, 21, lambda i=i: hen(i, "#b9a98c", "#6b5f50")) for i in range(2)},
     **{f"pig_{i}": (52, 40, 25, 32, lambda i=i: pig(i)) for i in range(2)},
@@ -1687,7 +1816,7 @@ SPRITES = {
 
 # No inverno, a neve cobre o que olha para cima, e o carvalho perde as folhas.
 SPRITES |= {f"{name}_winter": SPRITES[name] for name in
-            ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "tool_rack", "seat_log_0", "seat_log_1", "seat_log_2", "seat_log_3", "logs", "stones", "stump", "grave", "boat", "vow", "reef", "wreck_0", "wreck_1", "wreck_2",
+            ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "tool_rack", "seat_log_0", "seat_log_1", "seat_log_2", "seat_log_3", "logs", "stones", "stump", "grave", "boat", "vow", "relic_paper", "relic_paper_sand", "relic_crate", "relic_prow", "relic_board", "wreck_1_bare", "wreck_2_bare", "reef", "wreck_0", "wreck_1", "wreck_2",
              *(f"{name}_{i}" for name in ("cabin", "house") for i in range(6)), *(f"{name}_work_{i}_{part}" for name in ("cabin", "house") for i in range(3) for part in SIDES),
              *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1",
              *(f"{name}_{part}" for name in ("hen_house", "pig_pen") for part in ("back", "front", "work_0", "work_1")),

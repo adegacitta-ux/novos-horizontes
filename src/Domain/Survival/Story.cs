@@ -49,15 +49,19 @@ public enum StoryNote
 
     /// <summary>A noite mais fria do primeiro inverno, com a causa e o que ela custou.</summary>
     ColdNight,
+
+    /// <summary>Algo que a vila descobriu sobre o barco ou a ilha.</summary>
+    Discovery,
 }
 
 /// <summary>Uma linha da história: um fato da crônica ou algo que a partida guardou à parte.</summary>
 /// <param name="IsLandmark">Se é um marco da vila, e não o dia a dia.</param>
 public sealed record StoryLine(
-    StoryNote Note, long Minute, bool IsLandmark, ChronicleEntry? Entry = null, BuildingRecord? Building = null, int? PersonId = null)
+    StoryNote Note, long Minute, bool IsLandmark, ChronicleEntry? Entry = null, BuildingRecord? Building = null, int? PersonId = null,
+    Discovery? Discovery = null)
 {
     public bool Involves(int personId) =>
-        PersonId == personId || Entry?.Involves(personId) == true
+        PersonId == personId || Discovery?.OtherId == personId || Entry?.Involves(personId) == true
         || (Building is { } home && (home.Builders.Contains(personId) || home.Dwellers.Contains(personId)));
 }
 
@@ -169,6 +173,8 @@ public static class Story
             }
         }
 
+        lines.AddRange(colony.Discoveries.Where(d => d.FoundAt is not null)
+            .Select(d => new StoryLine(StoryNote.Discovery, d.FoundAt!.Value, true, PersonId: d.PersonId, Discovery: d)));
         lines.AddRange(colony.BuildingRecords.Where(r => r.GoneAt is not null).Select(r => new StoryLine(StoryNote.Dismantled, r.GoneAt!.Value, false, Building: r)));
         return [.. lines.OrderBy(l => l.Minute).ThenBy(l => l.Entry?.Id ?? int.MaxValue)];
 

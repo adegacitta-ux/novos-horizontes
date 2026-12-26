@@ -48,6 +48,7 @@ public sealed partial class Colony
         UpdateBank();
         UpdateNewspaper();
         UpdateProposals();
+        UpdateDiscoveries();
         UpdateVow();
         UpdateColdNight();
         UpdateLedger();
@@ -335,7 +336,7 @@ public sealed partial class Colony
             person.SetOrder(null);
         }
 
-        if (StopAtStump(person))
+        if (StopAtStump(person) || GoLook(person))
         {
             return;
         }

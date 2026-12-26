@@ -95,7 +95,8 @@ public partial class ColonyView
             }
 
             var capacity = _colony.Rules.Nodes[wreck.Kind].Capacity;
-            return wreck.Amount == 0 ? null : wreck.Amount == capacity ? "wreck_2" : wreck.Amount * 2 > capacity ? "wreck_1" : "wreck_0";
+            var isBare = _colony.Discoveries.Any(d => d.Kind == DiscoveryKind.OldName && d.Place == wreck.Position);
+            return wreck.Amount == 0 ? null : wreck.Amount * 2 <= capacity ? "wreck_0" : $"wreck_{(wreck.Amount == capacity ? 2 : 1)}{(isBare ? "_bare" : "")}";
         }
     }
 

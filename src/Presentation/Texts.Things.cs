@@ -21,6 +21,7 @@ public static partial class Texts
         ThingKind.Person when colony.People.FirstOrDefault(p => p.Id == thing.Id) is { IsAlive: false } person => DescribeGrave(colony, person),
         ThingKind.Boat => DescribeBoat(colony, thing.Id),
         ThingKind.Vow => DescribeVow(colony),
+        ThingKind.Discovery => DescribeDiscovery(colony, (DiscoveryKind)thing.Id),
         _ => null,
     };
 
@@ -37,6 +38,8 @@ public static partial class Texts
                 return DescribeBoat(colony, thing.Id)?.Title ?? "";
             case { Kind: ThingKind.Vow } when colony.Vow is { } vow:
                 return $"A promessa da vila: {LowerFirst(Name(vow.Kind))}. Clique para ler";
+            case { Kind: ThingKind.Discovery } thing:
+                return DiscoveryHover(colony, (DiscoveryKind)thing.Id);
             case { Kind: ThingKind.Animal } thing when colony.Animals.FirstOrDefault(a => a.Id == thing.Id) is { } animal:
                 return AnimalText(colony, animal);
             default:
