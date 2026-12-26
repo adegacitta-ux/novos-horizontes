@@ -4,6 +4,8 @@
 > Este documento define a experiência pretendida. Não afirma que as mecânicas descritas já estejam implementadas.
 > Estado: o dia 1 (seção 4) está no jogo desde a versão 0.22. Os dias 2 a 7 têm objetivos, uma escolha e as histórias dos companheiros desde a 0.23, em forma mais simples do que a descrita aqui.
 
+> Desde 2026-12-26, o roteiro da primeira hora em cinco capítulos está em `docs/FIRST_HOUR.md` e vale mais que este documento onde os dois divergirem, como no naufrágio e nas histórias junto do fogo, que deixam de ser objetivo e janela.
+
 ## 1. Objetivo da abertura
 
 Apresentar o jogador ao mundo, ao fundador e aos primeiros sobreviventes por meio de uma sequência curta de objetivos jogáveis. A abertura deve ensinar os fundamentos quando eles se tornam necessários, sem transformar o jogo em uma lista extensa de tutoriais.

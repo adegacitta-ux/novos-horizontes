@@ -42,13 +42,15 @@ Fora deste marco: herança de bens, genealogia profunda e dinastias completas.
 Em paralelo aos marcos, a partir de 2026-12-25, por escolha do Ronan. Etapas: (1) a ilha atual inteira em 3D, ligada em Opções, com o 2D como padrão; (2) o Ronan confere no PC dele a aparência e os quadros por segundo; (3) o que falta para igualar o 2D, em ARCHITECTURE.md, com as pessoas refeitas (pronto em 2026-12-25); (4) com paridade suficiente, o 3D vira o padrão e o 2D sai. Até lá, o 2D segue jogável e toda novidade, visual ou de função, aparece nos dois.
 
 ## Evolução visual
-Também em paralelo, em uma só frente e em entregas pequenas: interface, natureza da ilha, assentamento, pessoas e movimentos, câmera e luz. Correções do que o Ronan aponta jogando vêm antes. Detalhes em `docs/UI_UX.md`, seções 17 e 18. Cada etapa alcançada ganha uma tela de passagem, uma vez por partida e só com fatos dela (`docs/MILESTONE_TRANSITION_SCREENS.md`).
+Também em paralelo, em uma só frente e em entregas pequenas: interface, natureza da ilha, assentamento, pessoas e movimentos, câmera e luz. Correções do que o Ronan aponta jogando vêm antes. Detalhes em `docs/UI_UX.md`, seções 17 e 18. Cada etapa alcançada aparece no próprio mundo e em uma página da Crônica, sem tela de passagem (`docs/FIRST_HOUR.md`, seção 6).
 
 ## Fila do playtest, dentro do Marco 3
 Aprovada pelo Ronan em 2026-12-26, a partir das issues que ele abriu ao jogar. Entra depois da 0.28 e dos consertos da câmera (issue 116) e dos lobos (issue 123). Nada disso está no jogo, e cada entrega espera ele jogar e aprovar.
 
-1. **Vida fora do trabalho** (121, 122): fim da tarde livre desde a primeira semana, cancelado só por falta de água, comida ou lenha; recolhimento em horários diferentes; sem a janela do dia 14; manhã mais clara.
-2. **Rumo e história** (112, 111, 125, 113): uma meta por etapa sempre à vista; moradores propõem a próxima obra; Crônica em capítulos, com nomes e lugares clicáveis; escolha da aparência e do pronome do fundador, sem diferença de habilidade.
+1. **Vida fora do trabalho** (121, 122): fim da tarde livre desde a primeira semana, cancelado só por falta de água, comida ou lenha; recolhimento em horários diferentes; sem a janela do dia 14; manhã mais clara. Entram aqui os gestos de Ana, Bento e Clara (`docs/FIRST_HOUR.md`, seção 4).
+2. **Rumo e história** (112, 111, 125, 113): uma meta por etapa sempre à vista; moradores propõem a próxima obra; Crônica em capítulos, com nomes e lugares clicáveis; escolha da aparência e do pronome do fundador, sem diferença de habilidade. Sai em duas versões, conforme `docs/FIRST_HOUR.md`:
+   - **2a:** o que está acima, com os capítulos da primeira hora como metas, menos janelas que param o tempo e o registro do que hoje se perde.
+   - **2b:** naufrágio, casco na praia e a promessa para quem vem depois.
 3. **Casa e ferramentas** (118, 120, 127): troncos para sentar, suporte com as ferramentas livres, barraca que vira cabana e casa por cuidado, material e trabalho, conserto de ferramentas na bancada e roda de conversa a partir do dia 8.
 4. **A mata que cresce** (110): depois do PR 105, toco, muda, jovem e adulta, com simulação de partidas longas antes de entrar.
 5. **Caça e lobos** (119, 109): caça em etapas visíveis, sem mudar as chances; a lança ajuda contra lobos, mas deixa de ser garantia.
