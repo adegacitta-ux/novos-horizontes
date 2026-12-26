@@ -53,10 +53,12 @@ public sealed record Scenario
 
 /// <summary>
 /// De onde o barco vem (pode ser fora do mapa), onde para e onde o grupo desembarca. Os barcos de passagem param ao
-/// lado, em <paramref name="VisitorMooring"/>, e deixam os visitantes em <paramref name="VisitorShore"/>.
+/// lado, em <paramref name="VisitorMooring"/>, e deixam os visitantes em <paramref name="VisitorShore"/>. Em um naufrágio
+/// (<paramref name="IsWreck"/>), o casco fica onde o barco parou.
 /// </summary>
 public sealed record ScenarioArrival(
-    GridPosition Sea, GridPosition Mooring, GridPosition Shore, GridPosition VisitorMooring, GridPosition VisitorShore);
+    GridPosition Sea, GridPosition Mooring, GridPosition Shore, GridPosition VisitorMooring, GridPosition VisitorShore,
+    bool IsWreck = false);
 
 public sealed record ScenarioPerson(string Name, int Age)
 {

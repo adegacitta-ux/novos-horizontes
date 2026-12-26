@@ -130,7 +130,8 @@ public sealed partial class Colony
                 .Select(p => new ScenarioNode(NodeKind.Tree, p)))
             .Concat(map.Positions()
                 .Where(p => map.GetTerrain(p) == TerrainType.Rock && IsReachable(map, p))
-                .Select(p => new ScenarioNode(NodeKind.Boulder, p)));
+                .Select(p => new ScenarioNode(NodeKind.Boulder, p)))
+            .Concat(scenario.Arrival.IsWreck ? [new ScenarioNode(NodeKind.Wreck, scenario.Arrival.Mooring)] : []);
 
     private static bool IsReachable(WorldMap map, GridPosition cell) =>
         Pathfinder.IsWalkable(map, cell with { X = cell.X - 1 }) || Pathfinder.IsWalkable(map, cell with { X = cell.X + 1 })
@@ -330,7 +331,7 @@ public sealed partial class Colony
             return CommandResult.NeedsTool;
         }
 
-        return IsEmpty(node) ? CommandResult.NothingToDo
+        return IsEmpty(node) || !(node.Kind != NodeKind.Wreck || WreckRecord.IsBreaking) ? CommandResult.NothingToDo
             : GiveFounderOrder(
                 new Order(OrderKind.Gather, TargetId: nodeId, Cutting: node.Kind == NodeKind.Tree ? CuttingStep.Asked : null), node.Position, p => p.DistanceTo(node.Position) <= 1);
     }
@@ -605,7 +606,7 @@ public sealed partial class Colony
     private bool IsFree(GridPosition cell) =>
         Map.Contains(cell)
         && Map.GetTerrain(cell) is TerrainType.Grass or TerrainType.Sand
-        && cell != Camp && NodeAt(cell) is null && BuildingAt(cell) is null
+        && cell != Camp && cell != Vow?.Place && NodeAt(cell) is null && BuildingAt(cell) is null
         && !_buildings.Exists(b => (Rules.Buildings[b.Kind].Size > 1 && GateOf(b) == cell)
             || (b.Kind is BuildingKind.Market or BuildingKind.Bank && CounterAt(b.Position) == cell)
             || (b.Kind == BuildingKind.Board && FrontOf(b.Position).Contains(cell))

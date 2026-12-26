@@ -46,6 +46,7 @@ public sealed partial class Colony
         UpdateBank();
         UpdateNewspaper();
         UpdateProposals();
+        UpdateVow();
         UpdateLedger();
         UpdatePromises();
         UpdateMilestones();
@@ -556,6 +557,11 @@ public sealed partial class Colony
             return null;
         }
 
+        if (kind == NodeKind.Tree && WreckToBreak(person) is { } wreck)
+        {
+            return new Order(OrderKind.Gather, TargetId: wreck.Id);
+        }
+
         var canGather = !Rules.Nodes[kind].RequiresTool || HasFreeTool(person, kind);
         var sources = _nodes.Where(n => n.Kind == kind && canGather && WouldGather(n) && HasRoomFor(person, n));
         if ((kind == NodeKind.FishSpot ? BestShoal(person, sources) : Nearest(person, sources, n => n.Position)) is { } node)
@@ -680,7 +686,7 @@ public sealed partial class Colony
             return home;
         }
 
-        var trees = _nodes.Where(n => Rules.Nodes[n.Kind].Resource == ResourceKind.Wood && !IsEmpty(n));
+        var trees = _nodes.Where(n => n.Kind == NodeKind.Tree && !IsEmpty(n));
         return person.Cargo?.Amount >= cost || Nearest(person, trees, n => n.Position) is not { } tree
             ? null
             : new Order(OrderKind.Gather, TargetId: tree.Id, ForHome: true);
@@ -813,7 +819,16 @@ public sealed partial class Colony
             person.GatherProgress = 0;
             Wear(tool, person);
             person.Cargo = new Cargo(rule.Resource, (person.Cargo?.Amount ?? 0) + 1, Source: SourceOf(node.Kind), Use: UseOf(order), BusinessId: order.BusinessId);
-            if (!IsInfinite(node) && --node.Amount == 0)
+            if (!IsInfinite(node))
+            {
+                node.Amount--;
+            }
+
+            if (node.Kind == NodeKind.Wreck)
+            {
+                RecordWreckWork(person, node);
+            }
+            else if (IsEmpty(node))
             {
                 Report(new GameEvent(EventKind.NodeDepleted, Time.TotalMinutes, person.Id, Node: node.Kind));
             }

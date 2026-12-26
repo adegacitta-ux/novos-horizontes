@@ -79,6 +79,29 @@ public partial class ColonyView
         }
     }
 
+    /// <summary>
+    /// O desenho do barco do grupo: à deriva, depois o casco, que encolhe com as tábuas tiradas. Nulo quando não sobrou nada.
+    /// Partidas anteriores ao naufrágio seguem com o barco inteiro.
+    /// </summary>
+    public string? BoatModel
+    {
+        get
+        {
+            if (_colony?.Wreck is not { } wreck)
+            {
+                return "boat";
+            }
+
+            if (Arrival is { IsSailing: true })
+            {
+                return "boat_adrift";
+            }
+
+            var capacity = _colony.Rules.Nodes[wreck.Kind].Capacity;
+            return wreck.Amount == 0 ? null : wreck.Amount == capacity ? "wreck_2" : wreck.Amount * 2 > capacity ? "wreck_1" : "wreck_0";
+        }
+    }
+
     /// <summary>Onde o barco do grupo está, e o de passagem, se há um.</summary>
     public (Vector2 Own, Vector2? Passing) Boats => (Arrival?.Boat ?? _boat, PassingBoat);
 

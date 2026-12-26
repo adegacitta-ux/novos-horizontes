@@ -26,15 +26,15 @@ O capítulo vira quando algo acontece na vila. Os dias são só referência de r
 
 - **Se o PR 105 não entrar,** o capítulo 3 decide entre gastar a madeira em obra ou guardá-la como lenha.
 - **Sinal da mata:** o aviso do PR 105 só aparece com menos de 40% em pé, o que não acontece na primeira hora. O sinal cedo é Ana diante dos primeiros tocos.
-- **A promessa** sai do que aconteceu: a mata que descansa, o casco que fica, a porta aberta a quem chega. Não tem prazo, e uma geração futura poderá mantê-la ou quebrá-la. É diferente das promessas a moradores, que começam no dia 23.
+- **A promessa** sai do que aconteceu: a mata que descansa, o casco que fica, a porta aberta a quem chega. Não tem prazo, e uma geração futura poderá mantê-la ou quebrá-la. É diferente das promessas a moradores, que começam no dia 23. Existe desde a 0.33, a partir do quarto dia de assentamento, em uma noite seca e sem falta de nada.
 - **Casamentos e filhos** começam no dia 24 e ficam fora da primeira hora.
 
 ## 3. O barco
 
-- A chegada passa a ser um naufrágio. Hoje o barco aparece inteiro e atracado.
-- Ele tem nome e motivo. Sugestão de nome: *Constância*. Levava gente a quem prometeram terra em troca de trabalho.
-- O casco fica na praia até alguém o desmontar. Desmontar rende tábuas prontas, com números a testar.
-- Sob a tinta da proa há um nome mais antigo. A resposta precisa estar escrita antes de a pergunta entrar no jogo.
+- A chegada é um naufrágio desde a 0.33: o barco vem à deriva e abre nas pedras da praia.
+- Ele tem nome e motivo. Chama-se *Constância*. Levava gente a quem prometeram terra em troca de trabalho.
+- O casco fica na praia até alguém o desmontar. Desmontar rende 16 de madeira, mais depressa que uma árvore, e só acontece por ordem de quem lidera (0.33).
+- Sob a tinta da proa há um nome mais antigo. A resposta precisa estar escrita antes de a pergunta entrar no jogo; por isso ficou fora da 0.33.
 
 ## 4. Feridas que explicam gestos
 
@@ -52,7 +52,7 @@ Quem chega depois pode receber ferida e gesto de uma lista, ligados ao que viveu
 - **Orientação:** a dica curta vem depois que o problema aparece.
 - **Consulta:** o guia Conhecimento, de `docs/TUTORIAL_AND_KNOWLEDGE.md`, cresce com o que já foi visto.
 
-A Crônica guarda a história, a consequência de cada decisão e o que o grupo aprendeu, em capítulos. Existe desde a 0.30: o segundo começa na primeira manhã, o terceiro com o armazém ou o inverno, o quarto com o assentamento, e o quinto com o primeiro casal, filho, ofício ou herdeiro.
+A Crônica guarda a história, a consequência de cada decisão e o que o grupo aprendeu, em capítulos. Existe desde a 0.30: o segundo começa na primeira manhã, o terceiro com o armazém ou o inverno, o quarto com o assentamento, e o quinto com a promessa ou o primeiro casal, filho, ofício ou herdeiro.
 
 ## 6. Da sobrevivência à cidade
 

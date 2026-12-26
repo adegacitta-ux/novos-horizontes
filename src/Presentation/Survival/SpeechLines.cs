@@ -55,6 +55,13 @@ public static class SpeechLines
             return ["Olha o que eu achei!", "Você não me pega!", "Conta aquela história de novo?", "Quando eu crescer, vou ter um barco."];
         }
 
+        // A promessa é assunto na noite em que é feita e no dia seguinte; quebrada, também.
+        if (colony.Vow is { } vow && !person.IsFounder && colony.Time.TotalMinutes - (vow.BrokenAt ?? vow.Minute) < GameTime.MinutesPerDay
+            && (person.Id + colony.Time.Hour) % 2 == 0)
+        {
+            return Texts.VowLines(vow, colony.IsTouchedBy(person, vow.Kind));
+        }
+
         if (colony.IsFarewell(person))
         {
             return ["Vi este lugar nascer.", "Cuidem bem disto aqui.", "Já posso descansar."];
@@ -159,6 +166,7 @@ public static class SpeechLines
                 NodeKind.FishSpot when node.IsThin => ["Quase não há mais peixe aqui.", "Antes mordiam mais depressa."],
                 NodeKind.FishSpot => ["Vamos, morde.", "O mar está bom hoje."],
                 NodeKind.Boulder => ["Pedra teimosa.", "Mais uma lasca."],
+                NodeKind.Wreck => ["Essa tábua ainda serve.", "Aguentou até onde deu.", "Cuidado com os pregos."],
                 _ => ["Água limpa, ainda bem."],
             },
             _ => colony.Season switch

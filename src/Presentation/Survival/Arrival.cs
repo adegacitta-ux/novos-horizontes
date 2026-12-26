@@ -8,12 +8,12 @@ using NovosHorizontes.Domain.World;
 namespace NovosHorizontes.Presentation.Survival;
 
 /// <summary>
-/// Cena de abertura: o barco chega, o grupo desembarca com os pertences nas mãos e se espalha pela praia. É só apresentação;
+/// Cena de abertura: o barco à deriva bate nas pedras, o grupo desembarca com os pertences nas mãos e se espalha pela praia. É só apresentação;
 /// a simulação fica parada no primeiro minuto.
 /// </summary>
 public sealed class Arrival
 {
-    private const float SailSeconds = 7f;
+    private const float SailSeconds = 9f;
     private const float SecondsBetweenPeople = 0.7f;
     private const float LandingSeconds = 0.8f;
     private const float CellsPerSecond = 2.4f;
@@ -42,14 +42,19 @@ public sealed class Arrival
 
     public bool IsSailing => Elapsed < SailSeconds;
 
-    /// <summary>O barco desacelera ao se aproximar e balança com as ondas.</summary>
+    public bool IsHalfway => Elapsed >= SailSeconds / 2;
+
+    /// <summary>O barco à deriva, o choque com as pedras e depois o casco parado.</summary>
     public Vector2 Boat
     {
         get
         {
             var progress = 1f - Mathf.Clamp(Elapsed / SailSeconds, 0f, 1f);
-            var swell = new Vector2(0, Mathf.Sin(Elapsed * 2.4f) * 2f * Mathf.Min(1f, progress * 4f));
-            return _mooring.Lerp(_sea, progress * progress) + swell;
+            // Sem leme, o barco vem jogado pelas ondas e bate; o casco ainda treme um instante.
+            var swell = new Vector2(Mathf.Sin(Elapsed * 1.3f) * 5f, Mathf.Sin(Elapsed * 2.4f) * 4f) * Mathf.Min(1f, progress * 4f);
+            var crash = Elapsed - SailSeconds;
+            var shake = crash is >= 0f and < 0.6f ? new Vector2(Mathf.Sin(crash * 46f) * 5f, 0f) * (1f - (crash / 0.6f)) : Vector2.Zero;
+            return _mooring.Lerp(_sea, Mathf.Pow(progress, 1.35f)) + swell + shake;
         }
     }
 

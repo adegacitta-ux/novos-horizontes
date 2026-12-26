@@ -9,7 +9,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
-from mathutils import Vector, noise
+from mathutils import Matrix, Vector, noise
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "sprites"
 SCALE = 4

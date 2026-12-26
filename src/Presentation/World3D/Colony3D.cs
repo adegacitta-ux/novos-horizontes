@@ -247,9 +247,14 @@ public partial class Colony3D : Node3D
             Try(new Pick(person.Position, new Thing(ThingKind.Person, person.Id)), _ground.At(figure.At), 0.34f, person.IsAlive ? 1.8f * _view.BodyOf(person).Size : 0.8f);
         }
 
+        if (_colony.Vow is { } vow)
+        {
+            Try(ColonyView.VowPick(vow), _ground.At(vow.Place), 0.4f, 1.1f);
+        }
+
         for (var id = 0; id < 2; id++)
         {
-            if (_view.BoatAt(id) is { } boat)
+            if ((id == 1 || _view.BoatModel is not null) && _view.BoatAt(id) is { } boat)
             {
                 Try(_view.BoatPick(id), _ground.At(boat) with { Y = 0f }, 1.2f, 0.9f);
             }
@@ -740,20 +745,44 @@ public partial class Colony3D : Node3D
     private void PutBoats()
     {
         var (own, passing) = _view.Boats;
-        PutBoat(own, _view.Arrival?.Heading ?? new Vector2(1, -0.5f), 0f);
+        if (_view.BoatModel is { } model)
+        {
+            PutBoat(model, own, BoatHeading, 0f);
+        }
+
+        if (_colony.Wreck is { } wreck)
+        {
+            var way = Ground3D.DirectionOf(BoatHeading);
+            _props.Put("reef", new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(way.X, way.Z)), _ground.At(wreck.Position) with { Y = -0.02f }));
+        }
+
+        if (_colony.Vow is { } vow)
+        {
+            _props.Put("vow", PropBatch.Standing(_ground.At(vow.Place), 0f, 1.35f));
+        }
+
         if (passing is { } other)
         {
-            PutBoat(other, _colony.Boat?.LeftAt is null ? _view.PassingHeading : -_view.PassingHeading, 2f);
+            PutBoat("boat", other, _colony.Boat?.LeftAt is null ? _view.PassingHeading : -_view.PassingHeading, 2f);
         }
     }
 
-    private void PutBoat(Vector2 at, Vector2 heading, float phase)
+    private Vector2 BoatHeading => _view.Arrival?.Heading ?? new Vector2(1, -0.5f);
+
+    private void PutBoat(string model, Vector2 at, Vector2 heading, float phase)
     {
         var time = (float)Time.GetTicksMsec() * 0.001f;
         var way = Ground3D.DirectionOf(heading);
+        if (model.StartsWith("wreck", StringComparison.Ordinal))
+        {
+            // Encalhado: não balança.
+            _props.Put(model, new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(way.X, way.Z)), _ground.At(at) with { Y = -0.02f }));
+            return;
+        }
+
         var turn = new Basis(Vector3.Up, Mathf.Atan2(way.X, way.Z))
             * new Basis(Vector3.Back, Mathf.Sin((time * 0.9f) + phase) * 0.035f) * new Basis(Vector3.Right, Mathf.Sin((time * 0.7f) + phase) * 0.02f);
-        _props.Put("boat", new Transform3D(turn, BoatPlace(at, time + phase)));
+        _props.Put(model, new Transform3D(turn, BoatPlace(at, time + phase)));
     }
 
     private Vector3 BoatPlace(Vector2 at, float time) => _ground.At(at) with { Y = -0.08f + (Mathf.Sin(time * 1.1f) * 0.035f) };

@@ -146,7 +146,8 @@ MODELS = {
     "tent_ground": (lambda: scenery.tent(0, -1), TENT),
     "home_garden": (scenery.home_garden, None), "home_garden_winter": (lambda: scenery.home_garden(True), None),
     "torch": (scenery.torch, grown(1, 1.25)), "torch_work": (lambda: scenery.torch(0), grown(1, 1.25)),
-    "boat": (scenery.boat, HALF_TURN),
+    "boat": (scenery.boat, HALF_TURN), "boat_adrift": (scenery.boat_adrift, HALF_TURN),
+    **{f"wreck_{i}": (lambda i=i: scenery.wreck(i), HALF_TURN) for i in range(3)}, "vow": (scenery.vow, None), "reef": (scenery.reef, HALF_TURN),
     **{f"{name}_{part}": (lambda p=is_pig, part=part: scenery.pen(p, part), None)
        for name, is_pig in (("hen_house", False), ("pig_pen", True)) for part in ("back", "front", 0, 1)},
     **{name: (lambda build=build, plumage=plumage: build(0, *plumage), TO_FRONT) for name, build, plumage in (

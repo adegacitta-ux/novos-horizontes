@@ -16,7 +16,7 @@ Os atos são a direção do jogo inteiro. Os cinco capítulos de `FIRST_HOUR.md`
 
 | Ato | Pergunta | Onde entra |
 | --- | --- | --- |
-| 1. Sobreviver | Chegamos ao dia seguinte? | Já existe; naufrágio na 2b |
+| 1. Sobreviver | Chegamos ao dia seguinte? | Já existe; naufrágio desde a 0.33 |
 | 2. Fundar | Este lugar é a nossa casa? | Entregas 1, 2a e 3 |
 | 3. Resistir | O que guardamos basta para o inverno? | 2c |
 | 4. Organizar | Quem faz o quê, e para quem? | Entregas 4, 5 e 6 e novidades por necessidade |
@@ -47,7 +47,7 @@ O ritmo alterna tensão, alívio, crescimento, perda e continuidade, sem ordem f
 
 **Página do ano, na 2a.** Na virada do ano, a Crônica ganha uma página com nascimentos, mortes, casais, obras, mata e promessas. Um aviso discreto leva até ela, sem parar o tempo. Existe desde a 0.30. Ano tranquilo aparece como tranquilo. Uma página por estação seria demais, porque cada estação dura três dias.
 
-**Promessas.** A promessa para quem vem depois nasce na 2b, sem prazo. A escolha do herdeiro vem na entrega 7. Os pedidos de moradores, com prazo, continuam como hoje.
+**Promessas.** A promessa para quem vem depois existe desde a 0.33, sem prazo. A escolha do herdeiro vem na entrega 7. Os pedidos de moradores, com prazo, continuam como hoje.
 
 ## 5. Entrega 7: herança entre gerações
 

@@ -43,7 +43,9 @@
     "BerryBush": { "resource": "Food", "capacity": 10, "minutesPerUnit": 25, "effort": 14, "regrowMinutes": 720 },
     "Tree": { "resource": "Wood", "capacity": 8, "minutesPerUnit": 36, "effort": 30, "regrowMinutes": 2880 },
     "Boulder": { "resource": "Stone", "capacity": 12, "minutesPerUnit": 30, "effort": 28, "regrowMinutes": 4320 },
-    "FishSpot": { "resource": "Food", "capacity": 20, "minutesPerUnit": 30, "effort": 10, "regrowMinutes": 240, "requiresTool": true }
+    "FishSpot": { "resource": "Food", "capacity": 20, "minutesPerUnit": 30, "effort": 10, "regrowMinutes": 240, "requiresTool": true },
+    // O casco do naufrágio: tábuas prontas, mais rápidas que uma árvore, e só uma vez.
+    "Wreck": { "resource": "Wood", "capacity": 16, "minutesPerUnit": 15, "effort": 24, "regrowMinutes": 0 }
   },
   // Caça: a chance de pegar é catchPercent vezes o power da arma. birthPercent é a chance diária de um filhote.
   "huntingDay": 4,
@@ -172,6 +174,8 @@
   },
   // No assentamento, os moradores propõem a próxima obra; reach é até onde procuram lugar, em células.
   "proposals": { "hour": 9, "daysAfterNo": 4, "fullPercent": 90, "trust": 4, "reach": 9 },
+  // A promessa para quem vem depois, na fogueira, com a vila já assentada; e quantas mãos trabalham de cada vez no casco.
+  "vow": { "hour": 19, "daysSettled": 4, "daysAfterNo": 4, "trust": 3, "trustOfTouched": 8, "brokenTrust": 5, "brokenTrustOfTouched": 12, "wreckHands": 2 },
   // Quem lidera, parado de dia e sem ordem, espera isto e passa a ajudar: 120 minutos são 20 segundos na velocidade normal.
   "founder": { "helpAfterMinutes": 120 },
   // Cardumes: com metade dos peixes, a volta é a mais rápida; com quase nenhum, é a mais lenta, mas nunca para.

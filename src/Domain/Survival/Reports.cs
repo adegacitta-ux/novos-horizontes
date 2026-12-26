@@ -253,6 +253,13 @@ public enum EventKind
 
     /// <summary>Alguém achou as primeiras pegadas de lobo, na véspera da primeira visita.</summary>
     WolfTracksFound,
+
+    /// <summary>Saiu a última tábua do casco.</summary>
+    WreckGone,
+
+    /// <summary>A vila prometeu algo a quem vem depois.</summary>
+    VowMade,
+    VowBroken,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>

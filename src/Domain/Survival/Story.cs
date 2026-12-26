@@ -39,6 +39,13 @@ public enum StoryNote
 
     /// <summary>Uma construção que deixou de existir.</summary>
     Dismantled,
+
+    /// <summary>O casco do naufrágio virou madeira.</summary>
+    WreckGone,
+
+    /// <summary>A promessa para quem vem depois, e o dia em que deixou de valer.</summary>
+    VowMade,
+    VowBroken,
 }
 
 /// <summary>Uma linha da história: um fato da crônica ou algo que a partida guardou à parte.</summary>
@@ -95,8 +102,9 @@ public static class Story
             First(e => e is { Kind: ChronicleKind.FirstBuilding, Building: BuildingKind.Storehouse }), Dawn((colony.Rules.DaysPerSeason * 3) + 1)));
         var founded = First(e => e.Kind == ChronicleKind.SettlementFounded);
         Add(ChapterKind.Community, founded);
-        Add(ChapterKind.Legacy, founded is null ? null : First(e => e.Minute >= founded
-            && e.Kind is ChronicleKind.Couple or ChronicleKind.Born or ChronicleKind.TradeStarted or ChronicleKind.HeirNamed));
+        var lasting = founded is null ? null : First(e => e.Minute >= founded
+            && e.Kind is ChronicleKind.Couple or ChronicleKind.Born or ChronicleKind.TradeStarted or ChronicleKind.HeirNamed);
+        Add(ChapterKind.Legacy, colony.Vow is { } vow ? Earliest(lasting, vow.Minute) : lasting);
         starts.AddRange(colony.Chronicle.Where(e => e.Kind == ChronicleKind.LeaderChanged).Select(e => (ChapterKind.Inheritance, e.Minute, e.PersonId)));
 
         // Quem lidera pode morrer cedo: a herança entra onde aconteceu, e os outros capítulos seguem depois dela.
@@ -137,6 +145,20 @@ public static class Story
         if (start.FireAt is { } lit)
         {
             lines.Add(new StoryLine(StoryNote.FirstFire, lit, true, PersonId: start.FireById));
+        }
+
+        if (colony.WreckRecord.GoneAt is { } gone)
+        {
+            lines.Add(new StoryLine(StoryNote.WreckGone, gone, true));
+        }
+
+        if (colony.Vow is { } vow)
+        {
+            lines.Add(new StoryLine(StoryNote.VowMade, vow.Minute, true, PersonId: vow.PersonId));
+            if (vow.BrokenAt is { } broken)
+            {
+                lines.Add(new StoryLine(StoryNote.VowBroken, broken, true));
+            }
         }
 
         lines.AddRange(colony.BuildingRecords.Where(r => r.GoneAt is not null).Select(r => new StoryLine(StoryNote.Dismantled, r.GoneAt!.Value, false, Building: r)));
