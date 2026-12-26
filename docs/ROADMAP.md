@@ -44,6 +44,18 @@ Em paralelo aos marcos, a partir de 2026-12-25, por escolha do Ronan. Etapas: (1
 ## Evolução visual
 Também em paralelo, em uma só frente e em entregas pequenas: interface, natureza da ilha, assentamento, pessoas e movimentos, câmera e luz. Correções do que o Ronan aponta jogando vêm antes. Detalhes em `docs/UI_UX.md`, seções 17 e 18. Cada etapa alcançada ganha uma tela de passagem, uma vez por partida e só com fatos dela (`docs/MILESTONE_TRANSITION_SCREENS.md`).
 
+## Fila do playtest, dentro do Marco 3
+Aprovada pelo Ronan em 2026-12-26, a partir das issues que ele abriu ao jogar. Entra depois da 0.28 e dos consertos da câmera (issue 116) e dos lobos (issue 123). Nada disso está no jogo, e cada entrega espera ele jogar e aprovar.
+
+1. **Vida fora do trabalho** (121, 122): fim da tarde livre desde a primeira semana, cancelado só por falta de água, comida ou lenha; recolhimento em horários diferentes; sem a janela do dia 14; manhã mais clara.
+2. **Rumo e história** (112, 111, 125, 113): uma meta por etapa sempre à vista; moradores propõem a próxima obra; Crônica em capítulos, com nomes e lugares clicáveis; escolha da aparência e do pronome do fundador, sem diferença de habilidade.
+3. **Casa e ferramentas** (118, 120, 127): troncos para sentar, suporte com as ferramentas livres, barraca que vira cabana e casa por cuidado, material e trabalho, conserto de ferramentas na bancada e roda de conversa a partir do dia 8.
+4. **A mata que cresce** (110): depois do PR 105, toco, muda, jovem e adulta, com simulação de partidas longas antes de entrar.
+5. **Caça e lobos** (119, 109): caça em etapas visíveis, sem mudar as chances; a lança ajuda contra lobos, mas deixa de ser garantia.
+6. **Família e chegadas** (126, 124): casamento visível junto da fogueira e morador que recebe quem chega, junto com a gravidez e a adoção.
+
+Conservação de comida, lavoura e pomares ficam com as primeiras lavouras; água segura e doenças, com o Marco 4; cais, com o comércio por barco; outras terras, com o Marco 7.
+
 ## Marco 3 — Sociedade e economia
 Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias. O entretenimento também pode virar atividade comercial. O fundador e sua família também podem abrir negócios. Relatórios mostram produção, consumo, perdas e gargalos de cada recurso, com estoque reservado para obras importantes. O comércio segue oferta, demanda, encomendas e contratos, sem depender da sorte.
 
