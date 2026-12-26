@@ -39,6 +39,28 @@ Direção futura:
 - Ter filhos pede cuidado, tempo, abrigo e comida, com custo real para a família e a comunidade.
 - Cada filho tem identidade própria. Hoje ele já nasce com a média das aptidões dos pais, um desvio e um talento só dele.
 
+### 3.1 Domicílio compartilhado e coabitação
+
+**Decisão de design aprovada (2026-12-25).** Moradores podem passar a viver no mesmo domicílio quando houver uma decisão recíproca entre eles ou uma necessidade concreta de compartilhar abrigo. A coabitação não deve ser consequência automática de namoro, casamento, afinidade ou crescimento da população.
+
+Separar quatro conceitos:
+- **Relacionamento:** vínculo entre pessoas. Não determina, por si só, onde elas moram.
+- **Domicílio:** grupo de moradores que decidiu ou precisou organizar a vida doméstica em conjunto.
+- **Abrigo:** estrutura física usada para dormir e se proteger. Deve comportar as pessoas que o compartilham.
+- **Construção:** estrutura material disponível, que pode ser ampliada ou substituída por uma moradia maior mediante uma decisão de construção.
+
+Regras de direção:
+- Casais podem escolher viver juntos, mas também podem continuar em abrigos separados.
+- Pessoas sem relacionamento amoroso podem compartilhar um abrigo por amizade, parentesco ou necessidade.
+- Compartilhar abrigo não prova romance, casamento ou parentesco.
+- A união do domicílio deve refletir uma escolha recíproca ou uma circunstância concreta; não deve ser imposta apenas por um limiar de afinidade ou por um número fixo de dias.
+- A capacidade física do abrigo limita quantas pessoas podem ocupá-lo. Não criar coabitação que exceda essa capacidade.
+- Duas barracas não se fundem fisicamente nem viram automaticamente uma construção maior. Se a comunidade precisar de uma moradia maior, isso é uma obra separada, com custo e capacidade próprios.
+
+**Princípio central:** primeiro as pessoas passam a formar um domicílio compartilhado; depois a ocupação dos abrigos e as construções refletem essa organização. As barracas não se unem por conta própria.
+
+Esta é uma diretriz de design futuro, não uma afirmação de que a coabitação ou a fusão de abrigos já esteja implementada. Condições detalhadas, prioridades de escolha, regras de saída do domicílio e efeitos sobre patrimônio permanecem em aberto para uma especificação posterior.
+
 ## 4. Gerações
 
 Nascer, crescer, envelhecer e morrer mudam população, trabalho, relações e sucessão por causas reais da simulação. A morte não apaga a história: o parentesco e a Crônica já a guardam. Ter filhos não garante um herdeiro adulto nem adequado. A troca de líder segue [SUCCESSION](SUCCESSION.md) hoje e [SUCCESSION_AND_LEGACY](SUCCESSION_AND_LEGACY.md) no futuro.
