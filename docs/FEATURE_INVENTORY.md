@@ -69,6 +69,7 @@ Conflitos: WASD nunca move a câmera diretamente e recentraliza no fundador; bot
 |---|---|---|
 | Chegada em naufrágio, com legendas, pulável | Existe (0.33) | `Arrival.cs`; `Texts.ArrivalCaptions`; o casco pode ser desmontado (`Colony.Vow.cs`) |
 | Promessa para quem vem depois | Existe (0.33) | `Colony.Vow.cs`; o herdeiro diante dela é da entrega 7 |
+| A noite mais fria do primeiro inverno, com escolha só se faltar algo | Existe (0.35) | `Colony.ColdNight.cs`; `ColdNightPanel.cs`; doenças ficam para o Marco 4 |
 | Quadro “Próximo passo” derivado do estado, com seta e botão pulsante | Existe | `src/Domain/Survival/Guide.cs:86-90`; `GameHud.cs:685-727` |
 | Objetivos da primeira missão e da primeira semana | Existe | `GameHud.cs:729-770` |
 | Apresentações contextuais ao desbloquear sistema | Existe | `Main.cs:612-720` |

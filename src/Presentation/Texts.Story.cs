@@ -101,11 +101,17 @@ public static partial class Texts
             StoryNote.Dismantled => $"{Name(record!.Kind)} {(IsFeminine(record.Kind) ? "desmontada" : "desmontado")}.",
             StoryNote.WreckGone => $"O casco do {BoatName} virou madeira para a vila.",
             StoryNote.VowMade => $"A vila gravou uma promessa: \"{Words(colony.Vow!.Kind)}\"",
+            StoryNote.ColdNight => ColdNightStory(colony, colony.ColdNight!),
             StoryNote.VowBroken => "A vila faltou com a promessa que tinha gravado.",
             _ => Describe(entry!, colony),
         };
         var ids = new[] { line.PersonId, entry?.PersonId, entry?.OtherId }.Concat(
             entry?.Kind == ChronicleKind.Born && entry.PersonId is { } child && colony.FindPerson(child) is { } born ? colony.ParentsOf(born).Select(p => (int?)p.Id) : []);
+        if (line.Note == StoryNote.ColdNight)
+        {
+            ids = ids.Concat(colony.ColdNight!.WithoutCoat.Concat(colony.ColdNight.FedFirst).Append(colony.ColdNight.ReceiverId ?? line.PersonId ?? 0).Where(i => colony.FindPerson(i) is not null).Select(i => (int?)i)).Distinct();
+        }
+
         var place = line.Note is StoryNote.CampChosen or StoryNote.FirstFire ? colony.Camp : line.Note is StoryNote.VowMade ? colony.Vow!.Place : line.Note is StoryNote.WreckGone ? colony.Wreck?.Position : record?.Place;
         var linked = Link(text, colony, ids.OfType<int>()) + (place is { } at ? $" {PlaceLinkTo(at)}" : "");
         return Effect(line, colony) is not { } effect ? linked : $"{linked}\n[color={DimColor}]{effect}[/color]";
@@ -117,6 +123,11 @@ public static partial class Texts
         if (line.Note == StoryNote.WreckGone && colony.WreckRecord.Workers.Count > 0)
         {
             return $"Trabalho de {Names(colony.WreckRecord.Workers)}.";
+        }
+
+        if (line.Note == StoryNote.ColdNight)
+        {
+            return ColdNightCost(colony, colony.ColdNight!);
         }
 
         if (line.Note == StoryNote.VowMade)

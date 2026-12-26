@@ -1,6 +1,6 @@
 # Legado e memória: inverno, nomes e lenda
 
-Direção aprovada pelo Ronan em 2026-12-26. **Nada deste documento está implementado,** a não ser a promessa para quem vem depois e o casco na praia, da 0.33. Cada versão de código espera a aprovação dele. Proposta original: https://claude.ai/artifact/VRwCwpmn3xfJj2bpFB4SQx
+Direção aprovada pelo Ronan em 2026-12-26. **Nada deste documento está implementado,** a não ser a promessa para quem vem depois e o casco na praia, da 0.33, e o primeiro inverno (seção 2), da 0.35. Cada versão de código espera a aprovação dele. Proposta original: https://claude.ai/artifact/VRwCwpmn3xfJj2bpFB4SQx
 
 ## 1. O critério
 
@@ -27,7 +27,17 @@ O inverno cobra o que foi feito no verão, sem barra de vida.
 | Sem armazém nem roupas | Repartir | 6 | Nenhuma morte |
 | Sem armazém nem roupas | Comer bem | 6 | Comida zerada em todas, mortes em 3 |
 
-A fogueira não apagou em nenhuma. Repetir com a 0.28 antes de mudar números. A meta é que um preparo mediano passe aperto, com aviso antes e saída.
+A fogueira não apagou em nenhuma. A meta é que um preparo mediano passe aperto, com aviso antes e saída.
+
+**Com a 0.35,** em 64 partidas simuladas de 14 dias (4 sementes, 4 preparos, comer bem ou repartir, agir ou não na noite mais fria):
+
+| Preparo até o dia 10 | Na noite mais fria | Resultado |
+| --- | --- | --- |
+| Seguiu o guia: 4 roupas para 4 pessoas | Nada a escolher | Ninguém gelou, nenhuma morte |
+| Com armazém, sem roupa | Cada um com o que tem | Os 4 gelaram, nenhuma morte |
+| Com armazém, sem roupa | Fogo alto | Gelaram de 0 a 2; a lenha caiu a cerca de 10 |
+| Sem armazém nem roupa, repartindo desde o dia 10 | Cada um com o que tem ou fogo alto | De 0 a 4 gelaram, nenhuma morte |
+| Sem armazém nem roupa, comendo bem | Falta comida: escolher quem come primeiro | 1 ou 2 mortes entre o dia 12 e o 14 |
 
 ## 3. Nomes que carregam história
 

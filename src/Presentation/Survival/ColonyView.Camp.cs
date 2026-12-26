@@ -41,6 +41,12 @@ public partial class ColonyView
 
         if (_colony.IsFireBuilt)
         {
+            if (_colony.IsFireHigh)
+            {
+                // A pilha mais alta: outra chama atrás e uma maior na frente.
+                DrawSprite($"fire_{(int)((_clock * 7) + 1) % 3}", camp + new Vector2(5, -5));
+            }
+
             DrawSprite(_colony.IsFireLit ? $"fire_{(int)(_clock * 7) % 3}" : "fire_out", camp);
             return;
         }

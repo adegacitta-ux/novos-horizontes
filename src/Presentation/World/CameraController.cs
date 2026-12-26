@@ -54,6 +54,9 @@ public partial class CameraController : Camera2D
     /// <summary>Desliza até um lugar e fica nele até o jogador pedir para voltar ao fundador.</summary>
     public void ShowPlace(Vector2 target) => (_isDetached, _place) = (true, target.Clamp(_bounds.Position, _bounds.End));
 
+    /// <summary>Chega perto de um lugar, ou volta à aproximação que havia.</summary>
+    public void ZoomTo(float zoom) => (_wanted, _anchor) = (Mathf.Clamp(zoom, MinZoom, MaxZoom), Vector2.Zero);
+
     /// <summary>Volta a seguir o alvo depois de um arraste.</summary>
     public void Recenter() => _isDetached = false;
 

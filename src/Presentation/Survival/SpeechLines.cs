@@ -69,6 +69,13 @@ public static class SpeechLines
             return ["Olha o que eu achei!", new("Ha ha! Você não me pega!", Tone.Laugh), "Conta aquela história de novo?", "Quando eu crescer, vou ter um barco."];
         }
 
+        // A noite mais fria é assunto no dia seguinte.
+        if (colony.ColdNight is { EndedAt: { } dawn } night && !person.IsFounder && colony.Time.TotalMinutes - dawn < GameTime.MinutesPerDay / 2
+            && (person.Id + colony.Time.Hour) % 2 == 0)
+        {
+            return [.. Texts.ColdNightLines(night, person).Select(l => new Line(l))];
+        }
+
         // A promessa é assunto na noite em que é feita e no dia seguinte; quebrada, também.
         if (colony.Vow is { } vow && !person.IsFounder && colony.Time.TotalMinutes - (vow.BrokenAt ?? vow.Minute) < GameTime.MinutesPerDay
             && (person.Id + colony.Time.Hour) % 2 == 0)

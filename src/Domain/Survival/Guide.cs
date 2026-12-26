@@ -224,7 +224,9 @@ public static class Guide
             return new Objective(ObjectiveKind.GetFirewood, colony.Stock[ResourceKind.Wood], colony.FirewoodPerNight);
         }
 
-        if (colony.IsCraftingKnown && (NextTool(colony) ?? NextHunt(colony)) is { } step)
+        // No outono a roupa vem antes da vara: quem passa a noite mais fria sem ela enfraquece.
+        if (colony.IsCraftingKnown && (colony.Season == Season.Autumn
+            ? NextHunt(colony) ?? NextTool(colony) : NextTool(colony) ?? NextHunt(colony)) is { } step)
         {
             return step;
         }

@@ -260,6 +260,12 @@ public enum EventKind
     /// <summary>A vila prometeu algo a quem vem depois.</summary>
     VowMade,
     VowBroken,
+
+    /// <summary>O vento mudou: a noite seguinte é a mais fria do inverno.</summary>
+    ColdNightNear,
+
+    /// <summary>A noite mais fria do primeiro inverno acabou.</summary>
+    ColdNightOver,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>

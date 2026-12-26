@@ -76,6 +76,8 @@ public sealed partial class Colony
         Wreck = Wreck is null ? null : WreckRecord,
         Vow = Vow,
         IsVowDue = IsVowDue,
+        ColdNight = ColdNight,
+        IsColdNightDue = IsColdNightDue,
         VowPostponedUntil = _vowPostponedUntil,
         PostponedWorks = [.. _postponed],
         Chest = Chest,
@@ -185,6 +187,8 @@ public sealed partial class Colony
         colony.WreckRecord = snapshot.Wreck ?? new WreckRecord();
         colony.Vow = snapshot.Vow;
         colony.IsVowDue = snapshot.IsVowDue;
+        colony.ColdNight = snapshot.ColdNight;
+        colony.IsColdNightDue = snapshot.IsColdNightDue;
         colony._vowPostponedUntil = snapshot.VowPostponedUntil;
         colony._postponed.AddRange(snapshot.PostponedWorks);
         foreach (var entry in snapshot.Ledger)

@@ -33,7 +33,7 @@ public static class Notices
         EventKind.PersonDied or EventKind.WolvesAnnounced or EventKind.WolvesCame or EventKind.WolfBite or EventKind.HunterHurt
             or EventKind.WolfStole or EventKind.WolfTookAnimal or EventKind.FireWentOut => NoticeFamily.Danger,
 
-        EventKind.ToolBroke or EventKind.WinterNear or EventKind.SpeciesScarce or EventKind.SpeciesDoomed or EventKind.ShoalThinned
+        EventKind.ToolBroke or EventKind.WinterNear or EventKind.ColdNightNear or EventKind.SpeciesScarce or EventKind.SpeciesDoomed or EventKind.ShoalThinned
             or EventKind.PersonBrokeDown or EventKind.LeavingConsidered or EventKind.LeavingDecided or EventKind.ResidentLeft
             or EventKind.BuildingWorn or EventKind.AnimalEscaped or EventKind.FoodStolen or EventKind.PromiseBroken or EventKind.VowBroken or EventKind.TorchesOut
             or EventKind.TradeLeft or EventKind.WorkerLeft or EventKind.BusinessClosed or EventKind.NewsLeaked or EventKind.LoanRefused or EventKind.LoanLate or EventKind.LoanLost
@@ -49,7 +49,7 @@ public static class Notices
             or EventKind.BankOpened or EventKind.BankInherited or EventKind.LoanGranted or EventKind.LoanRepaid
             or EventKind.BondFormed => NoticeFamily.Achievement,
 
-        EventKind.SightFound or EventKind.FirstNightOver or EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
+        EventKind.SightFound or EventKind.FirstNightOver or EventKind.ColdNightOver or EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
             or EventKind.HuntingLearned or EventKind.WolfTracksFound or EventKind.MoodLearned or EventKind.BoatSighted or EventKind.TrailFormed
             or EventKind.UpkeepLearned or EventKind.HensSighted or EventKind.FamilyLearned or EventKind.ChildGrew or EventKind.FarewellNear
             or EventKind.TrustLearned or EventKind.BusinessesLearned or EventKind.FounderHelps or EventKind.NewspaperLearned

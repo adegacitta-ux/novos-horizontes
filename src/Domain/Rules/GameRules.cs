@@ -129,6 +129,8 @@ public sealed record GameRules
 
     public required VowRule Vow { get; init; }
 
+    public required ColdNightRule ColdNight { get; init; }
+
     public required HaulingRule Hauling { get; init; }
 
     /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>
@@ -206,6 +208,7 @@ public sealed record GameRules
         Evening.Validate();
         Proposals.Validate();
         Vow.Validate();
+        ColdNight.Validate();
         Require(Evening.StartHour < NightStartHour, "O fim da tarde vem antes da noite.");
         Succession.Validate();
         RequireAll(Trust.DailyChange, nameof(Trust.DailyChange));

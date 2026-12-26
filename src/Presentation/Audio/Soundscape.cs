@@ -194,7 +194,7 @@ public partial class Soundscape : Node
         var warmth = Mathf.Clamp((_colony.Temperature - 80) / 60f, 0f, 1f);
         Fade("sea", 0.12f + (0.5f * (1f - Mathf.Clamp(shore / 600f, 0f, 1f))), delta);
         Fade("rain", isSnowing ? 0f : 0.7f * rain, delta);
-        Fade("wind", (0.45f * snow) + (rain * (isSnowing ? 0.35f : 0.15f)), delta);
+        Fade("wind", (_colony.IsColdestNight ? 0.5f : 0f) + (0.45f * snow) + (rain * (isSnowing ? 0.35f : 0.15f)), delta);
         Fade("crickets", night * warmth * (1f - rain) * 0.6f, delta);
         Fade("birds", (1f - night) * (1f - snow) * (1f - rain) * 0.75f * _birds, delta);
 
@@ -239,7 +239,7 @@ public partial class Soundscape : Node
 
         _lastEvent = events.LastOrDefault();
 
-        var isAsking = _colony.PendingDilemma is not null || _colony.PendingSuccession is not null;
+        var isAsking = _colony.PendingDilemma is not null || _colony.PendingSuccession is not null || _colony.IsColdNightDue;
         if (isAsking && !_wasAsking)
         {
             // A escolha é feita em silêncio, só com o sino.

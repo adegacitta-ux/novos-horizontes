@@ -46,6 +46,9 @@ public enum StoryNote
     /// <summary>A promessa para quem vem depois, e o dia em que deixou de valer.</summary>
     VowMade,
     VowBroken,
+
+    /// <summary>A noite mais fria do primeiro inverno, com a causa e o que ela custou.</summary>
+    ColdNight,
 }
 
 /// <summary>Uma linha da história: um fato da crônica ou algo que a partida guardou à parte.</summary>
@@ -150,6 +153,11 @@ public static class Story
         if (colony.WreckRecord.GoneAt is { } gone)
         {
             lines.Add(new StoryLine(StoryNote.WreckGone, gone, true));
+        }
+
+        if (colony.ColdNight is { EndedAt: { } dawn } night)
+        {
+            lines.Add(new StoryLine(StoryNote.ColdNight, dawn, true, PersonId: night.GiverId));
         }
 
         if (colony.Vow is { } vow)
