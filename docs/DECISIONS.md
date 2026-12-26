@@ -6,6 +6,10 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-26 | WASD e as setas passam a mover a câmera, e o fundador anda só por clique. O botão direito arrasta a câmera, e o do meio a gira no 3D. Vale em todas as fases. Ainda não está no jogo: hoje WASD anda com o fundador | Escolha do Ronan, a partir da issue 142; é o costume dos jogos de cidade |
+| 2026-12-26 | O caminho até a cidade segue oito etapas: clima de cada casa, primeira lavoura, vila de 40 a 80, abrir lugar na ilha, primeira travessia, segunda vila, cidade de 200 a 500 e continente. A lavoura vem logo depois da mata que cresce. Ainda não está no jogo | Plano do Claude aprovado pelo Ronan. Na 0.28, vilas simuladas de 32 pessoas acabaram de fome. Ver `docs/GROWTH_AND_EXPANSION.md` |
+| 2026-12-26 | Cada ilha é um mapa próprio, com viagem entre elas; a segunda vila é governada por alguém da vila, e o jogador visita e orienta. Detalha a expansão em três fases, de 2026-12-24. Ainda não está no jogo | Aprovado pelo Ronan |
+| 2026-12-26 | A primeira versão pública termina quando uma família parte de barco. É o fim da versão, e não do arco das gerações | Aprovado pelo Ronan |
 | 2026-12-26 | A Crônica se organiza em seis capítulos (Chegada, Sobrevivência, Permanência, Comunidade, Legado, Herança). Quem vira a página é um fato, nunca uma data. O dia a dia fica guardado atrás de um botão, com filtro por pessoa, e cada ano ganha uma página (0.30, issues 112, 125 e 132) | A lista por dia misturava o que muda a história com o que se repete. Nomes, quantidade e o que conta como marco são escolha do Claude |
 | 2026-12-26 | Há sempre uma meta à vista, com o motivo dela, no alto da coluna do andamento; o próximo passo vem logo abaixo (0.30, issue 112) | Depois da primeira semana faltava dizer para onde a vila ia |
 | 2026-12-26 | Só decisão, casamento, sucessão, despedida, último animal da espécie e o começo da partida param o tempo. O resto chega em um aviso discreto com o botão "Ler" (0.30, issue 132). Substitui as janelas que abriam sozinhas em cada novidade | `docs/UI_UX.md`, seções 10 e 15.4: aviso não interrompe nem abre janelas em sequência |
@@ -245,7 +249,7 @@ Aprovadas com o plano em 2026-12-24 como ponto de partida, a confirmar jogando.
 | Tema | Proposta | Rever em |
 | --- | --- | --- |
 | Duração do ano | 12 dias por ano, com 4 minutos por dia na velocidade normal; 40 anos levam 32 horas sem acelerar | Marco 2B |
-| População-alvo | 200 habitantes no Marco 2; 5.000 como meta de longo prazo | Marco 2 |
+| População-alvo | 40 a 80 habitantes na primeira ilha, depois da lavoura; 200 a 500 entre as ilhas; 5.000 como meta de longo prazo (`docs/GROWTH_AND_EXPANSION.md`) | Etapa 3 do plano |
 | Ordens do jogador | O fundador recebe ordens diretas; os demais recebem prioridades e decidem como cumpri-las | Marco 2 |
 | Sucessão | Escolher entre os filhos adultos; sem herdeiro, um membro do grupo assume | Marco 2B |
 | Primeiras pesquisas | Pagas pela comunidade, antes de haver governo | Marco 4 |
