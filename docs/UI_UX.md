@@ -182,6 +182,8 @@ Apresentar governo, serviços, orçamento, educação, saúde, pesquisa, infraes
 
 Adaptabilidade não significa esconder funções essenciais arbitrariamente. O jogador deve conseguir descobrir o que existe, entender o que ainda não está disponível e acessar informações importantes sem caça ao menu.
 
+**Vida social não depende de infraestrutura social.** Conversas espontâneas, vínculos, cooperação, preferências e desentendimentos devem ser percebidos desde o grupo inicial, conforme os sistemas de relações e convivência disponíveis. A roda de conversa organiza encontros e amplia decisões coletivas; não deve ser apresentada como a primeira oportunidade de interação social. O painel de andamento deve orientar o jogador para experiências relevantes, e não tratar a construção da roda como obrigação quando a comunidade ainda não tem uma necessidade concreta de reunião.
+
 ## 9. Comportamento, navegação e atalhos
 
 - Clique em uma categoria abre ou alterna seu painel.

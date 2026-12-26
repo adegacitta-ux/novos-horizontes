@@ -12,6 +12,8 @@ Apresentar o jogador ao mundo, ao fundador e aos primeiros sobreviventes por mei
 
 A primeira semana deve estabelecer cinco necessidades: abrigo, alimentação, água, proteção e organização do trabalho. Depois dela, a simulação deve assumir o protagonismo e permitir que a comunidade evolua organicamente.
 
+A abertura também deve estabelecer o começo da vida social. O jogador precisa perceber diferenças entre os moradores, conhecer ao menos algumas histórias e observar oportunidades de conversa, ajuda, aprendizado e formação de vínculos sem depender de construir a roda de conversa. A primeira semana não precisa forçar amizades ou conflitos: deve criar oportunidades reais e legíveis para que surjam conforme personalidade, relações e contexto. A roda de conversa organiza a vida coletiva em uma etapa posterior; não inaugura a convivência.
+
 ## 2. Princípios de design
 
 1. **Aprender fazendo:** cada sistema é apresentado por uma necessidade concreta.
