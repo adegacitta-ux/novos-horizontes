@@ -102,6 +102,7 @@ public sealed partial class Colony
             colony.AddNode(node);
         }
 
+        colony.BuildForests();
         colony.Write(ChronicleKind.Arrival, 0);
         colony._terms.Add(new LeadershipTerm(colony.Founder.Id, null, 1));
         colony.AddTools(scenario);
@@ -243,6 +244,7 @@ public sealed partial class Colony
             alerts.AddRange(PromiseReminders());
         }
 
+        alerts.AddRange(ForestWarnings());
         alerts.AddRange(living.Where(IsFarewell).Select(p => new Alert(AlertKind.PersonDying, p.Id, Amount: DaysLeftOf(p))));
         if (IsFamilyKnown && !IsRegency && Heir is null && StageOf(Founder) == LifeStage.Elder && living.Exists(p => CanNameHeir(p.Id) == CommandResult.Ok))
         {

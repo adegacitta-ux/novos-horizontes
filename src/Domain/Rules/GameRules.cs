@@ -84,6 +84,8 @@ public sealed record GameRules
 
     public required TrailRule Trails { get; init; }
 
+    public required ForestRule Forest { get; init; }
+
     public required UpkeepRule Upkeep { get; init; }
 
     public required HusbandryRule Husbandry { get; init; }
@@ -170,6 +172,13 @@ public sealed record GameRules
             Trails is { SpeedPercent: >= 100, FadesBelow: > 0 } && Trails.FadesBelow < Trails.AppearsFrom
                 && Trails.AppearsFrom <= Trails.MaxWear,
             "Uma trilha some com menos uso do que precisa para surgir.");
+        Require(
+            Forest is { WindowDays: > 0 }
+                && Forest.CriticalBelowPercent > 0
+                && Forest.CriticalBelowPercent < Forest.SevereBelowPercent
+                && Forest.SevereBelowPercent < Forest.AttentionBelowPercent
+                && Forest.AttentionBelowPercent <= 100,
+            "Os limiares da mata devem crescer de crítico até atenção, dentro de 0 a 100.");
         Require(
             Settlement is { PeoplePerStorehouse: > 0, TripsPerWorker: > 0 },
             "PeoplePerStorehouse e TripsPerWorker devem ser positivos.");
@@ -870,6 +879,25 @@ public sealed record TrailRule
 
     /// <summary>Células de trilha até o grupo comentar a novidade.</summary>
     public required int NoticedFrom { get; init; }
+}
+
+/// <summary>
+/// A mata que lembra: janela de leitura e limiares de disponibilidade, em porcentagem.
+/// Só a leitura e o pousio usam estes números; a regeneração das árvores não muda.
+/// </summary>
+public sealed record ForestRule
+{
+    /// <summary>Dias de cada janela de tendência. Três dias são uma estação.</summary>
+    public required int WindowDays { get; init; }
+
+    /// <summary>Abaixo disto, a mata pede atenção.</summary>
+    public required int AttentionBelowPercent { get; init; }
+
+    /// <summary>Abaixo disto, a mata está severamente explorada.</summary>
+    public required int SevereBelowPercent { get; init; }
+
+    /// <summary>Abaixo disto, a mata está crítica.</summary>
+    public required int CriticalBelowPercent { get; init; }
 }
 
 /// <summary>Desgaste das construções, de 100 a 0, e variedade da comida.</summary>

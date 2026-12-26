@@ -186,6 +186,9 @@
   "torches": { "max": 4, "radius": 3, "safeFrom": 3 },
   // Trilhas: passos sobre uma célula até o chão virar caminho, e quanto o mato recupera por dia.
   "trails": { "appearsFrom": 30, "fadesBelow": 12, "maxWear": 150, "regrowPercent": 15, "speedPercent": 150, "noticedFrom": 6 },
+  // A mata que lembra: limiares provisórios de disponibilidade e janela de leitura de uma estação.
+  // Não mudam a regeneração das árvores; só a leitura, o diagnóstico e o pousio.
+  "forest": { "windowDays": 3, "attentionBelowPercent": 60, "severeBelowPercent": 40, "criticalBelowPercent": 20 },
   // Negócios das casas: oficina, contratação e pagamento por carga.
   "businesses": {
     "startDay": 36, "hour": 9, "daysBetween": 4, "peoplePerBusiness": 5, "openCoins": 18, "materialCoins": 8,

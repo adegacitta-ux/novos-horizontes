@@ -23,6 +23,9 @@ public enum SheetCommand
 
     /// <summary>Ir ao mural e abrir a folha mais nova.</summary>
     ReadNews,
+
+    /// <summary>Deixar a mata da árvore escolhida em pousio, ou voltar a coletar nela.</summary>
+    ToggleForestFallow,
 }
 
 /// <summary>Um botão do painel; com um problema, aparece apagado e diz por quê.</summary>

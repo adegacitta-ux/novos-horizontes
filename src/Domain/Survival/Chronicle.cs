@@ -63,6 +63,15 @@ public enum ChronicleKind
     LoanLost,
     BankInherited,
     BankClosed,
+
+    /// <summary>O jogador deixou uma mata em pousio; o lugar é a âncora dela.</summary>
+    ForestFallow,
+
+    /// <summary>Uma mata entrou em estado severo ou crítico; o lugar é a âncora dela.</summary>
+    ForestDegraded,
+
+    /// <summary>Uma mata degradada voltou ao normal, ou o pousio terminou com ganho.</summary>
+    ForestRecovered,
 }
 
 /// <summary>

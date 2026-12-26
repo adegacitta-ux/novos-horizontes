@@ -33,6 +33,7 @@ public sealed partial class Colony
         UpdateWeather();
         ReturnTools();
         RegrowNodes();
+        UpdateForest();
         UpdateAnimals();
         RaiseDilemmas();
         UpdateSettlement();
@@ -133,6 +134,7 @@ public sealed partial class Colony
             {
                 node.RegrowProgress = 0;
                 node.Amount++;
+                CountForestRegrowth(node);
             }
         }
     }
@@ -528,7 +530,8 @@ public sealed partial class Colony
         }
 
         var canGather = !Rules.Nodes[kind].RequiresTool || HasFreeTool(person, kind);
-        var sources = _nodes.Where(n => n.Kind == kind && canGather && !IsEmpty(n) && HasRoomFor(person, n));
+        var sources = _nodes.Where(n => n.Kind == kind && canGather && !IsEmpty(n) && HasRoomFor(person, n)
+            && (kind != NodeKind.Tree || !IsInFallow(n)));
         if (Nearest(person, sources, n => n.Position) is { } node)
         {
             return new Order(OrderKind.Gather, TargetId: node.Id);
@@ -782,9 +785,14 @@ public sealed partial class Colony
             person.GatherProgress = 0;
             Wear(tool, person);
             person.Cargo = new Cargo(rule.Resource, (person.Cargo?.Amount ?? 0) + 1, Source: SourceOf(node.Kind), Use: UseOf(order), BusinessId: order.BusinessId);
-            if (!IsInfinite(node) && --node.Amount == 0)
+            if (!IsInfinite(node))
             {
-                Report(new GameEvent(EventKind.NodeDepleted, Time.TotalMinutes, person.Id, Node: node.Kind));
+                node.Amount--;
+                CountForestExtraction(node);
+                if (node.Amount == 0)
+                {
+                    Report(new GameEvent(EventKind.NodeDepleted, Time.TotalMinutes, person.Id, Node: node.Kind));
+                }
             }
         }
 

@@ -81,6 +81,7 @@ public sealed partial class Colony
         Prices = new Dictionary<ResourceKind, int>(_prices),
         MarketDays = [.. _marketDays],
         Events = [.. _events],
+        Forests = SaveForests(),
     };
 
     /// <summary>
@@ -228,6 +229,7 @@ public sealed partial class Colony
             }
         }
 
+        colony.LoadForests(snapshot.Forests);
         colony.MoveCircleOffStorehouse();
         colony.PlanSuccession();
         return colony;

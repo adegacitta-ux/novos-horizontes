@@ -1128,11 +1128,19 @@ public partial class Main : Node
                     SheetCommand.BankDeposit => _colony.BankWithFounder(BankErrand.Deposit),
                     SheetCommand.BankWithdraw => _colony.BankWithFounder(BankErrand.Withdraw),
                     SheetCommand.BankBorrow => _colony.BankWithFounder(BankErrand.Borrow),
+                    SheetCommand.ToggleForestFallow => ToggleForestFallow(thing),
                     _ => _colony.MoveFounder(thing.Kind == ThingKind.Camp ? _colony.Camp : _colony.Buildings.First(b => b.Id == thing.Id).Position),
                 });
                 break;
         }
     }
+
+    /// <summary>Alterna o pousio da mata da árvore escolhida.</summary>
+    private CommandResult ToggleForestFallow(Thing thing) =>
+        _colony.Nodes.FirstOrDefault(n => n.Id == thing.Id) is { } node
+        && _colony.ForestOf(node) is { } forest
+            ? _colony.SetForestFallow(forest.Anchor, !forest.IsFallow)
+            : CommandResult.InvalidTarget;
 
     /// <summary>Caça ou pega um bicho. Quando restam poucos da espécie, para o tempo e pergunta antes.</summary>
     private void CatchWithFounder(Animal animal, bool isSure)

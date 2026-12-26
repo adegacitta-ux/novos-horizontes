@@ -212,9 +212,42 @@ public static partial class Texts
             : rule.RegrowMinutes == 0 ? "Não sobrou nada, e não se renova."
             : node.Kind == NodeKind.BerryBush && colony.Season == Season.Winter ? "Sem frutas. No inverno nenhuma cresce."
             : "Nada para colher agora.";
-        return new Sheet(title, state, colony.IsInfinite(node) ? [] :
-            [new SheetLine(Name(rule.Resource), $"{node.Amount} de {rule.Capacity}", (float)node.Amount / rule.Capacity, rule.Resource)], []);
+        var lines = colony.IsInfinite(node) ? new List<SheetLine>() :
+            [new SheetLine(Name(rule.Resource), $"{node.Amount} de {rule.Capacity}", (float)node.Amount / rule.Capacity, rule.Resource)];
+        var actions = new List<SheetAction>();
+        if (colony.ForestOf(node) is { } forest)
+        {
+            lines.Add(new SheetLine(ForestName(colony, forest),
+                $"{forest.AvailabilityPercent}% em pé, {ForestTrendText(forest.Trend)}",
+                forest.AvailabilityPercent / 100f, ResourceKind.Wood,
+                forest.Severity is ForestSeverity.Severe or ForestSeverity.Critical));
+            lines.Add(new SheetLine("Pousio", forest.IsFallow
+                ? "em descanso: a coleta automática vai para a outra mata"
+                : "a coleta automática pode vir para cá"));
+            actions.Add(new SheetAction(SheetCommand.ToggleForestFallow,
+                forest.IsFallow ? "Voltar a coletar nesta mata" : "Deixar esta mata em pousio"));
+        }
+
+        return new Sheet(title, state, lines, actions);
     }
+
+    /// <summary>Nome da mata pela distância da âncora ao acampamento, sem inventar ponto cardeal.</summary>
+    internal static string ForestName(Colony colony, ForestDiagnosis forest)
+    {
+        var byDistance = colony.Forests.OrderBy(f => f.Anchor.DistanceTo(colony.Camp)).ToList();
+        return byDistance.Count < 2 ? "A mata"
+            : byDistance[0].Anchor == forest.Anchor ? "Mata perto do acampamento"
+            : byDistance[^1].Anchor == forest.Anchor ? "Mata longe do acampamento"
+            : "Mata do meio";
+    }
+
+    internal static string ForestTrendText(ForestTrend trend) => trend switch
+    {
+        ForestTrend.Falling => "caindo na última estação",
+        ForestTrend.Recovering => "se recuperando na última estação",
+        ForestTrend.Stable => "estável na última estação",
+        _ => "ainda sem histórico de uma estação",
+    };
 
     private static Sheet DescribeAnimal(Colony colony, Animal animal)
     {

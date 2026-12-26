@@ -703,6 +703,8 @@ public static partial class Texts
                 : colony.IsSettlement && colony.Buildings.Count(b => b.Kind == BuildingKind.Storehouse) < colony.LimitOf(BuildingKind.Storehouse)
                     ? ". O grupo cresceu: já dá para fazer mais um armazém"
                     : ""),
+        AlertKind.ForestDegrading => $"A mata está com {alert.Amount}% em pé e caindo: a coleta tirou mais do que ela repôs. " +
+            "Clique numa árvore dela e deixe a mata em pousio, ou colete na outra",
         _ => alert.Kind.ToString(),
     };
 
@@ -1072,6 +1074,9 @@ public static partial class Texts
             ChronicleKind.LoanLost => $"{who} não conseguiu pagar o que devia ao banco de {NameOf(colony, entry.OtherId)}.",
             ChronicleKind.BankInherited => $"{who} passou a cuidar do banco que era de {NameOf(colony, entry.OtherId)}.",
             ChronicleKind.BankClosed => $"O banco de {who} fechou.",
+            ChronicleKind.ForestFallow => "Uma mata foi deixada em pousio, para descansar da coleta.",
+            ChronicleKind.ForestDegraded => "Uma mata ficou rala de tanto corte.",
+            ChronicleKind.ForestRecovered => "Uma mata se recuperou do corte.",
             ChronicleKind.FirstSale => DescribeFirstSale(colony, entry.PersonId, entry.OtherId, null),
             ChronicleKind.LeaderChanged => DescribeChange(colony, entry.PersonId, entry.OtherId, entry.Succession),
             ChronicleKind.Milestone => $"Meta alcançada: {Name(entry.Milestone!.Value)}.",
