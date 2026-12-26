@@ -230,6 +230,7 @@ public partial class ColonyView : Node2D
         _soldBefore = colony.MarketDays.Sum(d => d.Sold);
         ForgetMotion();
         ForgetWolves();
+        ForgetSounds();
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         _rocks =
         [
@@ -264,6 +265,7 @@ public partial class ColonyView : Node2D
             UpdateWolves(delta);
             SoundWork();
             SoundSales();
+            SoundAnimals();
         }
 
         QueueRedraw();

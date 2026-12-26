@@ -89,8 +89,14 @@ public partial class ColonyView
                     _standing.Add((person.Id, at));
                 }
             }
-            else if (IsClose && Arrival is null && (int)(strides * 2f) != (int)(next * 2f) && GroundKeepsPrints(person.Position) is { } isSnow)
+            else if (Arrival is null && (int)(strides * 2f) != (int)(next * 2f))
             {
+                SoundStep(at);
+                if (!IsClose || GroundKeepsPrints(person.Position) is not { } isSnow)
+                {
+                    continue;
+                }
+
                 var heading = moved.Normalized();
                 var side = (int)(next * 2f) % 2 == 0 ? 2.2f : -2.2f;
                 _footprints.Enqueue((at + new Vector2(-heading.Y * side, heading.X * side * 0.5f), heading, _clock, isSnow));

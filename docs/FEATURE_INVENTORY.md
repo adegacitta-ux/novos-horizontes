@@ -83,7 +83,7 @@ Conflitos: WASD nunca move a câmera diretamente e recentraliza no fundador; bot
 | Toast de evento/erro, alertas de situação com críticos destacados | Existe | `GameHud.cs:481-500,772-780`; `Reports.cs:285,357-372` |
 | Acontecimentos recentes; Crônica por dia com filtro | Existe | `GameHud.cs:781-792`; `ChroniclePanel.cs:47-100` |
 | Jornal com edições e notícia clicável até o lugar | Existe | `NewspaperPanel.cs`; `GameHud.cs:1087` |
-| Balões de fala e sons de aviso | Existe | `Speech.cs`; `Soundscape.cs:185-252` |
+| Balões de fala e sons de aviso | Existe | `Speech.cs`; `Soundscape.cs`. Desde a 0.34, com direção, quatro famílias de aviso (`Notices.cs`) e placas na tela (`SoundCues.cs`) |
 | Central de notificações / histórico de toasts | Não definido | Toast único e sobrescrito (`GameHud.cs:794-801`) |
 | Clicar em alerta/crônica para ir ao fato | Planejado | `docs/UI_UX.md:332-341`; Issue #125 |
 
