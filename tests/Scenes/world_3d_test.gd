@@ -14,6 +14,10 @@ func _run() -> void:
 	_check(root.disable_3d, "a tela de abertura não gasta com o 3D")
 	await _press_button(main, "Nova Partida")
 	await _press_button(main, "Embarcar")
+	_check(root.disable_3d, "a história também não gasta com o 3D")
+	for scene in 5:
+		main.get_node("UI/Story").Next()
+		await _frames(32)
 	var stage: Node3D = main.get_node("Stage")
 	var camera: Camera3D = root.get_camera_3d()
 	_check(stage.visible and not root.disable_3d and camera != null, "o mundo em 3D aparece")

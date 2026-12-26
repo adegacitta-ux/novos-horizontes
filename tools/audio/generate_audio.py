@@ -579,7 +579,36 @@ def snow(rng):
         save(f"snow_{i}", soften(track), peak=0.3)
 
 
+def seafaring(rng):
+    """O barco da história: madeira que range, o mastro que parte e o trovão."""
+    for i in range(3):
+        length = 1.1 + 0.25 * i
+        t = times(length)
+        x = t / length
+        # A madeira prende e solta: estalos cada vez mais juntos, e depois mais espaçados.
+        pace = np.interp(x, [0, 0.35, 0.7, 1], [16, 46 + 9 * i, 34, 12]) * (1 + 0.06 * np.sin(TAU * 3.1 * t))
+        phase = np.cumsum(pace) / RATE
+        pulse = np.maximum(0, 1 - 9 * (phase % 1)) ** 2
+        body = sum(g * np.sin(TAU * f * (1 + 0.05 * np.sin(np.pi * x)) * t) for f, g in ((210 + 25 * i, 1), (395, 0.7), (760, 0.35)))
+        creak = pulse * (body + 0.5 * noise(rng, length, 300, 2600)) * np.sin(np.pi * x) ** 0.8
+        save(f"creak_{i}", soften(reverb(rng, creak, 0.5, 0.25), 0.02, 0.2), peak=0.3)
+
+    crack = np.zeros(int(2.4 * RATE))
+    for at, gain in ((0.0, 0.5), (0.16, 0.35), (0.42, 1.0), (0.5, 0.6), (0.63, 0.4)):
+        add(crack, gain * knock(rng, [(95, 1, 0.12), (240, 0.8, 0.06), (610, 0.5, 0.04), (1500, 0.3, 0.02)], 0.6, 1.2, 500, 7000), at)
+    fall = swish(rng, 1.4, 200, 1800) * 0.25
+    add(crack, fall, 0.7)
+    save("crack", soften(reverb(rng, crack, 1.2, 0.35), 0.001, 0.3), peak=0.75)
+
+    for i in range(2):
+        length = 4.6 + i
+        t = times(length)
+        rumble = noise(rng, length, 28, 170, -0.4) * decay(t, 1.3) * (0.55 + 0.45 * swell(rng, length, (3, 5, 9)))
+        rumble += 0.5 * noise(rng, length, 200, 2200, -0.5) * decay(t, 0.16 + 0.1 * i) * np.minimum(1, t / 0.01)
+        save(f"thunder_{i}", soften(reverb(rng, rumble, 1.5, 0.5), 0.004, 0.8), peak=0.7)
+
+
 if __name__ == "__main__":
     # Cada grupo tem a própria semente: mexer em um não muda os outros.
-    for seed, make in enumerate((sea, rain, wind, fire, crickets, birds, actions, day, night, winter, dawn, murmurs, coins, writing, alerts, voices, beasts, snow)):
+    for seed, make in enumerate((sea, rain, wind, fire, crickets, birds, actions, day, night, winter, dawn, murmurs, coins, writing, alerts, voices, beasts, snow, seafaring)):
         make(np.random.default_rng(seed))

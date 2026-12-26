@@ -32,7 +32,7 @@ func _run() -> void:
 	_main.find_child("FounderName", true, false).text = "Teresa"
 	await _tap(KEY_ENTER)
 	_check(not _main.get_node("UI/Title").visible, "Enter no nome começa a partida")
-	await _tap(KEY_SPACE)
+	await _tap(KEY_ESCAPE)
 	await _frames(5)
 	await _tap(KEY_ENTER)
 	await _tap(KEY_ESCAPE)

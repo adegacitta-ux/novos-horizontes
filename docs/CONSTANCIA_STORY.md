@@ -1,6 +1,6 @@
 # A história do Constância
 
-Trama aprovada inteira pelo Ronan em 2026-12-26. **Nada deste documento está no jogo,** a não ser o que está dito como "hoje". Cada versão de código espera ele jogar e aprovar. Proposta original: https://claude.ai/artifact/DvX9jwjd1AsWtDhrGZqcUJ
+Trama aprovada inteira pelo Ronan em 2026-12-26. A abertura (seção 1) está no jogo desde a 0.39; **o resto ainda não.** Cada versão de código espera ele jogar e aprovar. Proposta original: https://claude.ai/artifact/DvX9jwjd1AsWtDhrGZqcUJ
 
 Ele pediu uma narrativa com profundidade, no tom de Hideo Kojima, porque sem ela o jogo parece só mais um de sobrevivência. A trama e os personagens são originais. Este documento contém o segredo e o fim.
 
@@ -55,6 +55,6 @@ Nenhuma resposta é a certa. As duas mudam o que os descendentes dizem e o que a
 
 ## 5. Entregas
 
-1. **A abertura,** em versão própria, depois da 0.38. Nos modos 2D e 3D.
+1. **A abertura,** em versão própria, depois da 0.38. Nos modos 2D e 3D. Feito na 0.39 (`OpeningStory.cs`, `Texts.Opening.cs`).
 2. **As descobertas do primeiro ano:** o papel, o nome sob a tinta, a confissão de Bento e a tábua antiga. Entra no formato das partidas salvas; as antigas abrem sem descobertas inventadas.
 3. **As escolhas e o fim:** com a entrega 7, a primeira viagem e a partida do barco.

@@ -196,6 +196,9 @@ novos-horizontes/
 - `Texts.Lessons` monta a página Conhecimento a partir do que a partida já mostrou. Um sistema novo com janela de apresentação põe o texto em uma constante `...Lesson` e a acrescenta ali.
 - A câmera só sai de onde o jogador a deixou por um pedido dele: voltar ao fundador, ver o acampamento, "ver no mapa" ou achar alguém. `ShowPlace` desliza até o lugar, nos dois mundos. Nenhum acontecimento a move; `tests/Scenes/fireside_test.gd` confere com uma história junto do fogo.
 
+## História de abertura
+`OpeningStory` conta as cinco primeiras cenas antes da chegada; a sexta é a própria `Arrival`, no 2D ou no 3D. A partida já existe por trás, parada no minuto zero e sem ser desenhada. A cena só mostra: `Main` avança o tempo dela, passa os textos de `Texts.Opening` ao `NarrationPanel` e toca os sons que ela pede. O céu usa `sunset.gdshader`, o mesmo do menu, com outras cores; a água da frente é `swell.gdshader`, e a conta da onda se repete em `WaveAt`, para o barco subir com ela. Os lugares da porta, da lanterna, da linha d'água e do mastro foram medidos nos desenhos: `tools/art/render_opening.py` os escreve ao gerar cada um. Os desenhos saem da memória quando a história acaba.
+
 ## Mundo em 3D
 Fica em `src/Presentation/World3D` e só é montado quando o jogador o liga.
 

@@ -14,19 +14,13 @@ public static partial class Texts
 {
     public const string Intro =
         "UM LUGAR PARA CHAMAR DE ABRIGO\n\n" +
-        "Você e mais três sobreviventes saíram vivos do naufrágio do Constância, com o pouco que deu para salvar. " +
-        "Ninguém sabe o que a noite reserva.\n\n" +
+        "Vocês são quatro, com o pouco que deu para salvar do naufrágio do Constância. " +
+        "A história de como chegaram aqui fica na Crônica, que abre depois da primeira noite.\n\n" +
         "Antes de escurecer, o grupo precisa de um lugar para ficar, de uma barraca e de uma fogueira.\n\n" +
         "Siga o quadro Próximo passo, à direita, e a seta amarela no mapa: eles mostram o que fazer.";
 
-    public static readonly string[] ArrivalCaptions =
-    [
-        $"O {BoatName} levava gente a quem prometeram terra em troca de trabalho.",
-        "Depois da tempestade, ficaram quatro a bordo, sem leme e quase sem vela.",
-        "O casco abriu nas pedras da praia. Por enquanto, é aqui que tudo recomeça.",
-    ];
-
-    public const string SkipArrival = "Clique ou pressione uma tecla para pular";
+    public const string SkipScene = "Clique: próxima cena   |   Esc: pular a história";
+    public const string SkipArrival = "Clique ou pressione uma tecla para começar";
 
     /// <summary>A linha de ajuda embaixo da tela, com as teclas que o jogador escolheu.</summary>
     public static string Help =>

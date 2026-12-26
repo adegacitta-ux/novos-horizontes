@@ -7,6 +7,9 @@ using NovosHorizontes.Domain.World;
 
 namespace NovosHorizontes.Presentation.Audio;
 
+/// <summary>Quanto se ouve do mar, da chuva e do vento em uma cena da história, de 0 a 1.</summary>
+public readonly record struct StoryMood(float Sea, float Rain, float Wind);
+
 /// <summary>
 /// Sons do ambiente, das ações e música, a partir do estado da partida. A música entra em momentos marcantes e
 /// depois dá lugar ao silêncio. Os arquivos vêm de tools/audio/generate_audio.py.
@@ -50,6 +53,9 @@ public partial class Soundscape : Node
     private readonly AudioStreamPlayer _select = new() { Name = "Select", Bus = AudioSettings.EffectsBus, VolumeDb = -12, PitchScale = 0.7f };
     private readonly AudioStreamPlayer _music = new() { Name = "Music", Bus = AudioSettings.MusicBus };
     private readonly AudioStreamPlayer2D _call = new() { Name = "Call", Bus = AudioSettings.EffectsBus, MaxDistance = 100000, Attenuation = 0.01f };
+
+    /// <summary>Os sons da história não têm lugar no mapa.</summary>
+    private readonly AudioStreamPlayer[] _story = [.. Enumerable.Range(0, 4).Select(_ => new AudioStreamPlayer { Bus = AudioSettings.EffectsBus, VolumeDb = -4 })];
     private readonly HashSet<Alert> _dangers = [];
     private Vector2 _listener;
     private double _nextWatch;
@@ -95,6 +101,7 @@ public partial class Soundscape : Node
         _select.Stream = _click.Stream;
         AddChild(_select);
         AddChild(_music);
+        Array.ForEach(_story, v => AddChild(v));
         _music.Finished += () => _silentSince = _clock;
     }
 
@@ -136,7 +143,45 @@ public partial class Soundscape : Node
     /// <summary>Quanto a mata em volta canta, de 0 a 1.</summary>
     public float Birdsong => _birds;
 
-    public void PlayArrival() => PlayMusic("day");
+    public void PlayArrival()
+    {
+        Array.ForEach(_story, v => v.Stop());
+        PlayMusic("day");
+    }
+
+    /// <summary>A história do barco: a música da abertura some, e fica o que cada cena faz ouvir.</summary>
+    public void StartStory()
+    {
+        _fire.Stop();
+        StopMusic();
+    }
+
+    /// <summary>Um som da história: a madeira que range, o trovão, a pena no papel.</summary>
+    public void PlayStory(string name)
+    {
+        if (name == "music")
+        {
+            PlayMusic("winter");
+        }
+        else if (Array.Find(_story, v => !v.Playing) is { } voice)
+        {
+            voice.Stream = Stream(name);
+            voice.PitchScale = (float)GD.RandRange(0.95, 1.05);
+            voice.Play();
+        }
+    }
+
+    /// <summary>O ambiente da cena da história, no lugar do ambiente da ilha.</summary>
+    public void RefreshStory(StoryMood mood, double delta)
+    {
+        _clock += delta;
+        Fade("sea", mood.Sea, delta);
+        Fade("rain", mood.Rain, delta);
+        Fade("wind", mood.Wind, delta);
+        Fade("crickets", 0f, delta);
+        Fade("birds", 0f, delta);
+        AdvanceMusic(delta);
+    }
 
     /// <summary>O casco abre nas pedras.</summary>
     public void PlayCrash() => Notify("break", NoticeFamily.Danger);
