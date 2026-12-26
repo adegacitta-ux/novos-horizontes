@@ -14,8 +14,8 @@ public static partial class Texts
 {
     public const string Intro =
         "UM LUGAR PARA CHAMAR DE ABRIGO\n\n" +
-        "Você e mais três sobreviventes chegaram a uma terra desconhecida, com o pouco que coube no barco. " +
-        "Ninguém sabe o que a noite reserva.\n\n" +
+        "O casco ficou lá na praia. Ninguém voltou para buscar — e, com o tempo, ninguém mais quis voltar.\n" +
+        "O que sobrou da viagem é o que temos agora; a mata atrás da costa precisa durar.\n\n" +
         "Antes de escurecer, o grupo precisa de um lugar para ficar, de uma barraca e de uma fogueira.\n\n" +
         "Siga o quadro Próximo passo, à direita, e a seta amarela no mapa: eles mostram o que fazer.";
 
@@ -1038,7 +1038,7 @@ public static partial class Texts
         {
             ChronicleKind.StoryTold => $"Junto do fogo, {who} contou de onde veio.",
             ChronicleKind.WishGranted => $"{who} viu o seu desejo se cumprir: {Name(colony.WishOf(colony.FindPerson(entry.PersonId!.Value)!)!)}.",
-            ChronicleKind.Arrival => "Quatro sobreviventes chegaram à ilha.",
+            ChronicleKind.Arrival => "Naufrágio na costa sul. Sem como voltar, o grupo reuniu o que restou da carga e começou a transformar o acampamento em lar junto à mata.",
             ChronicleKind.SettlementFounded => "O acampamento virou um assentamento.",
             ChronicleKind.Joined => $"{who} passou a morar aqui.",
             ChronicleKind.Left => entry.OtherId is null ? $"{who} foi embora no barco." : $"{who} foi embora com {NameOf(colony, entry.OtherId)}.",
