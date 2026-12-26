@@ -146,11 +146,7 @@ public partial class Main : Node
                 ShowPlace(_view.PositionOf(person));
             }
         };
-        _hud.PlaceChosen += place =>
-        {
-            _camera.ShowPlace(_world.ToWorld(place));
-            _stage?.ShowPlace(_world.ToWorld(place));
-        };
+        _hud.PlaceChosen += place => ShowPlace(_world.ToWorld(place));
         _hud.MarriageChosen += AskMarriage;
         _hud.HeirChosen += id => Report(_colony.NameHeir(id));
         _hud.MenuChosen += () => OpenMenu(_hud.Menu.OpenPause);
@@ -576,7 +572,14 @@ public partial class Main : Node
         _stage?.JumpTo(place);
     }
 
-    /// <summary>Mostra um lugar e fica nele até o fundador andar.</summary>
+    /// <summary>Volta a acompanhar o fundador, aos poucos.</summary>
+    private void Recenter()
+    {
+        _camera.Recenter();
+        _stage?.Camera.Recenter();
+    }
+
+    /// <summary>Desliza até um lugar que o jogador pediu para ver e fica nele até o fundador andar.</summary>
     private void ShowPlace(Vector2 place)
     {
         _camera.ShowPlace(place);
@@ -834,11 +837,8 @@ public partial class Main : Node
 
         var speed = _speed == 0 ? _speedBeforePause : _speed;
         SetSpeed(0);
-        if (news.Kind == EventKind.StoryTold)
-        {
-            ShowPlace(_world.ToWorld(_colony.Camp));
-        }
 
+        // A câmera fica onde o jogador a deixou: a história se lê sem sair do lugar.
         _hud.ShowDialog(
             news.Kind == EventKind.StoryTold ? Texts.StoryText(_colony, _colony.FindPerson(news.PersonId!.Value)!) : Texts.FirstWeekSummary(_colony),
             ("Continuar", () => SetSpeed(speed)));
@@ -953,7 +953,7 @@ public partial class Main : Node
             [.. plan.Candidates.Take(Texts.MaxCandidates).Select(c => (Texts.SuccessorButton(plan, c, _colony), (Action)(() =>
             {
                 Report(_colony.ChooseSuccessor(c.PersonId));
-                _camera.Recenter();
+                Recenter();
                 SetSpeed(speed);
             })))]);
     }
@@ -993,8 +993,7 @@ public partial class Main : Node
         var down = Mathf.RoundToInt(Input.GetAxis("move_up", "move_down"));
         if (right != 0 || down != 0)
         {
-            _camera.Recenter();
-            _stage?.Camera.Recenter();
+            Recenter();
         }
 
         var (x, y) = Is3D ? _stage!.Camera.Steer(right, down) : (right + down, down - right);

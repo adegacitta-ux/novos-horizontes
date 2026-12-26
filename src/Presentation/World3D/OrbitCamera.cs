@@ -18,6 +18,9 @@ public partial class OrbitCamera : Camera3D
     private Ground3D _ground = null!;
     private Vector3 _limit;
     private bool _isDetached;
+
+    /// <summary>Lugar pedido, enquanto a câmera ainda desliza até ele.</summary>
+    private Vector3? _place;
     private float _distance = 21f;
     private float _wanted = 21f;
     private float _tilt = 38f;
@@ -49,13 +52,8 @@ public partial class OrbitCamera : Camera3D
         Aim();
     }
 
-    /// <summary>Mostra um lugar e fica nele até o fundador andar.</summary>
-    public void ShowPlace(Vector3 target)
-    {
-        _isDetached = true;
-        MoveTo(target);
-        Aim();
-    }
+    /// <summary>Desliza até um lugar e fica nele até o fundador andar.</summary>
+    public void ShowPlace(Vector3 target) => (_isDetached, _place) = (true, WithinLimits(target));
 
     public void Recenter() => _isDetached = false;
 
@@ -66,9 +64,13 @@ public partial class OrbitCamera : Camera3D
 
         // Mantém o mesmo ponto do mundo sob o cursor, como no 2D.
         MoveTo(_anchor + ((Focus - _anchor) * (_distance / before)));
-        if (!_isDetached)
+        if ((_isDetached ? _place : target) is { } goal)
         {
-            MoveTo(Focus.Lerp(target, 1f - Mathf.Exp(-FollowSpeed * (float)delta)));
+            MoveTo(Focus.Lerp(goal, 1f - Mathf.Exp(-FollowSpeed * (float)delta)));
+            if (_isDetached && Focus.DistanceTo(goal) < 0.02f)
+            {
+                _place = null;
+            }
         }
 
         Aim();
@@ -96,7 +98,7 @@ public partial class OrbitCamera : Camera3D
     /// <summary>Anda um tanto, em pontos da tela, e fica ali até o fundador andar.</summary>
     public void Pan(Vector2 pixels)
     {
-        _isDetached = true;
+        (_isDetached, _place) = (true, null);
         var way = new Vector3(pixels.X, 0, pixels.Y).Rotated(Vector3.Up, Mathf.DegToRad(Turn));
         MoveTo(Focus + (way * _distance * 0.0011f));
     }
@@ -153,8 +155,10 @@ public partial class OrbitCamera : Camera3D
             : Focus;
     }
 
-    private void MoveTo(Vector3 place) => Focus = new Vector3(
-        Math.Clamp(place.X, 0, _limit.X), place.Y, Math.Clamp(place.Z, 0, _limit.Z));
+    private void MoveTo(Vector3 place) => Focus = WithinLimits(place);
+
+    private Vector3 WithinLimits(Vector3 place) =>
+        new(Math.Clamp(place.X, 0, _limit.X), place.Y, Math.Clamp(place.Z, 0, _limit.Z));
 
     private void Aim()
     {
