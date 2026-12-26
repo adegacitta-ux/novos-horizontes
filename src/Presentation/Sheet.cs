@@ -12,6 +12,7 @@ public enum SheetCommand
     Store,
     LightFire,
     Craft,
+    Mend,
     GoThere,
     ShowStock,
     ShowCoins,

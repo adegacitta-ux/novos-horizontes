@@ -88,6 +88,8 @@ public sealed record GameRules
 
     public required UpkeepRule Upkeep { get; init; }
 
+    public required MendingRule Mending { get; init; }
+
     public required HusbandryRule Husbandry { get; init; }
 
     /// <summary>Bichos de criação; a chave é a espécie já no cercado.</summary>
@@ -195,6 +197,9 @@ public sealed record GameRules
         Require(
             Upkeep is { WearPerDay: > 0, RepairMinutes: > 0, VarietyDays: > 0 } && Upkeep.LeaksBelow < Upkeep.RepairBelow && Upkeep.RepairBelow <= 100,
             "O conserto precisa começar antes de a construção falhar.");
+        Require(
+            Mending is { BelowPercent: > 0 and < 100, CostPercent: > 0 and < 100, WorkPercent: > 0 and < 100 },
+            "Consertar uma ferramenta deve sair mais barato e mais rápido do que fazer outra.");
         Require(
             Livestock.ContainsKey(AnimalKind.Hen) && Livestock.All(l => l.Value is { Capacity: > 2, HungryDays: > 0, TendMinutes: > 0, CaptureMinutes: > 0 }
                 && Buildings[l.Value.Pen].Size > 1),
@@ -711,6 +716,26 @@ public sealed record ToolRule
     public required int Effort { get; init; }
 
     public bool NeedsWorkbench { get; init; }
+}
+
+/// <summary>Conserto de ferramentas na bancada, em partes do que custa fazer uma nova.</summary>
+public sealed record MendingRule
+{
+    /// <summary>Com menos do que isto dos usos, vale consertar.</summary>
+    public required int BelowPercent { get; init; }
+
+    public required int CostPercent { get; init; }
+
+    public required int WorkPercent { get; init; }
+
+    /// <summary>Arredonda para o mais perto, e nunca sai de graça.</summary>
+    public (int Wood, int Stone) CostOf(ToolRule tool)
+    {
+        var (wood, stone) = (Part(tool.WoodCost), Part(tool.StoneCost));
+        return wood + stone > 0 ? (wood, stone) : (1, 0);
+    }
+
+    private int Part(int cost) => ((cost * CostPercent) + 50) / 100;
 }
 
 /// <summary>Como os moradores do assentamento escolhem o próprio trabalho.</summary>

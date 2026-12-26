@@ -69,7 +69,7 @@ public partial class ColonyView
     {
         var center = _toWorld(person.Position);
         var wanted = center + SpotOf(person);
-        if (Arrival is not null || !person.IsAlive || person.StepTarget is not null || IsInside(person) || IsOnBench(person))
+        if (Arrival is not null || !person.IsAlive || person.StepTarget is not null || IsInside(person) || IsOnBench(person) || IsOnLog(person))
         {
             _standingSpots.Remove(person.Id);
             var isEntering = person.StepTarget is null || _colony!.BuildingAt(person.Position) is not null || _colony.BuildingAt(person.StepTarget.Value) is not null;
@@ -173,7 +173,7 @@ public partial class ColonyView
         }
 
         var fire = at - _toWorld(_colony!.Camp);
-        if (Mathf.Abs(fire.X) < 28f && fire.Y is > -16f and < 46f)
+        if ((Mathf.Abs(fire.X) < 28f && fire.Y is > -16f and < 46f) || IsOnTheLogs(fire) || (HasRack && (at - RackPlace) is { X: > -24f and < 28f, Y: > -10f and < 10f }))
         {
             return false;
         }

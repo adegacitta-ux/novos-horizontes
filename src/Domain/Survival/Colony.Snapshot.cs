@@ -32,7 +32,7 @@ public sealed partial class Colony
                 b.CaredDay, b.Comfort, b.ComfortWork, b.Wood, b.WoodToCarry, b.StoneToCarry,
                 b.IsComplete || b.Builders.Count == 0 ? null : [.. b.Builders], b.IsComplete ? null : b.ProposedBy)),
         ],
-        Tools = [.. _tools.Select(t => new ToolSnapshot(t.Id, t.Kind, t.UsesLeft, t.HolderId))],
+        Tools = [.. _tools.Select(t => new ToolSnapshot(t.Id, t.Kind, t.UsesLeft, t.HolderId, t.IsOnRack, t.MendWork))],
         CraftJobs = [.. _craftJobs.Select(j => new CraftJobSnapshot(j.Id, j.Kind, j.WorkDone))],
         NextToolId = _nextToolId,
         Animals =
@@ -169,7 +169,7 @@ public sealed partial class Colony
         colony._events.AddRange(snapshot.Events);
         colony._nextToolId = snapshot.NextToolId;
         colony._tools.AddRange((snapshot.Tools ?? []).Select(
-            t => new Tool(t.Id, t.Kind, t.UsesLeft) { HolderId = t.HolderId }));
+            t => new Tool(t.Id, t.Kind, t.UsesLeft) { HolderId = t.HolderId, IsOnRack = t.IsOnRack, MendWork = t.MendWork }));
         colony._craftJobs.AddRange(snapshot.CraftJobs.Select(j => new CraftJob(j.Id, j.Kind, j.WorkDone)));
         colony._scenario = scenario;
         colony.PendingDilemma = snapshot.PendingDilemma;

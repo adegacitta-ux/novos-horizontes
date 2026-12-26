@@ -349,6 +349,11 @@ public sealed partial class Colony
             person.Choice = null;
         }
 
+        if (PlanOwnMending(person) is { } mending)
+        {
+            person.SetOrder(mending);
+        }
+
         // No tempo livre, termina a entrega que está fazendo antes de cuidar da barraca.
         if (person is { Cargo: null, Order: { Kind: OrderKind.Gather or OrderKind.Hunt, ForHome: false, BusinessId: null } }
             && ChooseFreeTimeWork(person) is { } better && !IsSameWork(person.Order, better))
@@ -358,7 +363,7 @@ public sealed partial class Colony
 
         if (person.Order is null)
         {
-            person.SetOrder(ChooseOrder(person));
+            person.SetOrder(BringingToolBack(person, ChooseOrder(person)));
         }
 
         if (person.Order is { } order && !Execute(person, order))
@@ -648,6 +653,7 @@ public sealed partial class Colony
             ? new Order(OrderKind.Build, TargetId: site.Id)
             : ChooseFireWork(person) is { } fire ? fire
             : _craftJobs.Count > 0 ? new Order(OrderKind.Craft, TargetId: _craftJobs[0].Id)
+            : FindMending(person) is { } mending ? mending
             : FindRepair(person) is { } worn ? new Order(OrderKind.Repair, TargetId: worn.Id) : null;
 
     /// <summary>Próximo passo da própria barraca: juntar a madeira, escolher o lugar e montar.</summary>
@@ -804,13 +810,18 @@ public sealed partial class Colony
             return false;
         }
 
+        if (FetchTool(person, t => t.Node == node.Kind, rule.RequiresTool || (person.Cargo is null && person.GatherProgress == 0)) is { } isFetching)
+        {
+            return isFetching;
+        }
+
         var travel = TravelTo(person, node.Position, 1);
         if (travel != Travel.Arrived)
         {
             return travel == Travel.OnTheWay;
         }
 
-        var tool = TakeTool(person, t => t.Node == node.Kind);
+        var tool = HeldTool(person, t => t.Node == node.Kind);
         if (tool is null && rule.RequiresTool)
         {
             return false;
@@ -922,6 +933,11 @@ public sealed partial class Colony
             return false;
         }
 
+        if (FetchTool(person, t => t.ForBuilding, person.Cargo is null) is { } isFetching)
+        {
+            return isFetching;
+        }
+
         if (Haul(person, site) is { } isGoingOn)
         {
             return isGoingOn;
@@ -940,7 +956,7 @@ public sealed partial class Colony
             return true;
         }
 
-        var tool = TakeTool(person, t => t.ForBuilding);
+        var tool = HeldTool(person, t => t.ForBuilding);
         if (!TryWork(person, EffortWith(tool, Rules.Buildings[site.Kind].Effort)))
         {
             return true;

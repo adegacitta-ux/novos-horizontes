@@ -1302,6 +1302,7 @@ public partial class Main : Node
                     SheetCommand.Store => _colony.DepositWithFounder(),
                     SheetCommand.LightFire => _colony.LightFireWithFounder(),
                     SheetCommand.Craft => _colony.CraftWithFounder(),
+                    SheetCommand.Mend => _colony.MendWithFounder(),
                     SheetCommand.BankDeposit => _colony.BankWithFounder(BankErrand.Deposit),
                     SheetCommand.BankWithdraw => _colony.BankWithFounder(BankErrand.Withdraw),
                     SheetCommand.BankBorrow => _colony.BankWithFounder(BankErrand.Borrow),

@@ -7,13 +7,12 @@ Ferramentas e equipamentos pertencem à comunidade e ficam disponíveis em um es
 Esta é uma regra de design para orientar a evolução da simulação. A documentação não afirma que todos os comportamentos descritos já estejam implementados.
 
 ## O que já existe
-- As ferramentas são do grupo. Quem começa um trabalho reserva a melhor livre daquele tipo e a devolve ao mudar de trabalho (`Colony.Tools.cs`).
-- Cada uma tem os próprios usos. No fim deles, quebra e some, com aviso. No assentamento, o grupo refaz a última de um tipo antes de ela quebrar.
+- As ferramentas são do grupo. Quem começa um trabalho reserva a melhor livre daquele tipo (`Colony.Tools.cs`).
+- As livres ficam em um suporte, junto da fogueira e, com a bancada pronta, atrás dela. A pessoa passa ali para pegar a sua e a devolve ao mudar de trabalho; o que ficou na mão de quem não usa volta ao amanhecer (`Colony.ToolRack.cs`, 0.37).
+- Cada uma tem os próprios usos. No fim deles, quebra e some, com aviso. Com menos de 30%, pode ser consertada na bancada por cerca de 40% do material e do tempo de uma nova; os moradores fazem isso sozinhos, e o fundador, pelo painel da bancada (0.37). Sem material para o conserto, no assentamento o grupo refaz a última de um tipo antes de ela quebrar.
 - Só a pesca e a caça exigem ferramenta. Cortar madeira, pegar água, colher, tirar pedra, construir e consertar também se fazem à mão, mais devagar e com mais cansaço.
 - A roupa de pele fica com a pessoa e não se gasta.
-- O painel de ferramentas mostra quantas o grupo tem e quanto resta de cada uma. Ainda não mostra quantas estão em uso.
-
-O conserto de ferramentas ainda não existe. Entra na bancada, sem esperar a oficina de ferramentas (decisão de 2026-12-26). Até lá, ferramenta gasta é substituída por outra.
+- O painel de ferramentas mostra quantas o grupo tem e quanto resta de cada uma e com quem ela está.
 
 ## Princípios
 
@@ -48,7 +47,7 @@ A reserva deve ser consistente: uma unidade não pode ser atribuída a duas ativ
 
 - A durabilidade é individual por unidade, mesmo quando os itens são armazenados coletivamente.
 - O desgaste deve decorrer do uso e ser previsível o bastante para o jogador compreender a necessidade de manutenção.
-- Para depois, junto da oficina de ferramentas: reparos consomem os materiais e o tempo definidos para o equipamento, e uma unidade em reparo fica indisponível.
+- Reparos consomem os materiais e o tempo definidos para o equipamento, e uma unidade em reparo fica indisponível.
 - O sistema não deve descartar silenciosamente um item nem alterar sua condição sem uma causa registrada.
 
 ## Abrangência

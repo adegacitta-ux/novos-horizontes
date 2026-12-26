@@ -38,7 +38,7 @@ A simulação fica dentro de `Domain`, sem projeto próprio. Os comandos do joga
 
 `Guide.Next` escolhe, a partir do estado da partida, o único passo que o jogo ensina no momento; a apresentação cuida do texto, da seta e do destaque dos botões.
 
-As ferramentas são do grupo. Quem começa um trabalho reserva a melhor livre daquele tipo (`Tool.HolderId`) e a devolve quando muda de trabalho. `ToolRule` define a fonte ou a obra a que ela serve, o rendimento, o esforço, os usos e o custo. `CraftJob` é a fabricação em andamento, feita no acampamento ou na bancada.
+As ferramentas são do grupo. Quem começa um trabalho reserva a melhor livre daquele tipo (`Tool.HolderId`), vai buscá-la em `ToolPlace` (`IsOnRack` vale até ela chegar lá) e a devolve ao passar por ali depois de mudar de trabalho. O conserto é uma ordem `Craft` cujo alvo é a ferramenta, com o andamento em `Tool.MendWork`. Tudo isso está em `Colony.ToolRack.cs`; o suporte e os troncos em volta do fogo são só desenho, em `ColonyView.Rack.cs`, que os dois modos usam. `ToolRule` define a fonte ou a obra a que ela serve, o rendimento, o esforço, os usos e o custo. `CraftJob` é a fabricação em andamento, feita no acampamento ou na bancada.
 
 Animais são dados em `Colony.Animals`, sem Node próprio. Coelhos e javalis passeiam em volta de casa, e os lobos só existem durante a noite em que aparecem. A toca, o caminho e as pegadas deles não são guardados: saem do mapa, do acampamento, das construções e do sorteio do dia (`Colony.Wolves.cs`), e `ColonyView.PawMarks` entrega as mesmas marcas ao 2D e ao 3D. Passos, fugas, nascimentos e o resultado da caça usam o mesmo sorteio estável do clima, a partir da semente e do minuto. A roupa de pele é uma ferramenta que fica com a pessoa.
 
