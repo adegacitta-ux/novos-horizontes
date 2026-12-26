@@ -188,3 +188,39 @@ Especificada em `docs/AUTONOMOUS_BEHAVIOR_SYSTEM.md` e ainda não implementada. 
 
 ## Decisões pendentes
 Desempenho no PC de referência; formato dos dados de recursos e construções.
+
+## Decisão — memória florestal: PR #105 vs. PR #106
+
+**Escolha ativa: PR #105 — "A mata que lembra".** É a base escolhida para a
+primeira hora jogável. O pousio é decidido pelo jogador; os limiares são
+configuráveis em JSON (60/40/20), com janela de observação de três dias.
+
+**PR #106 — "Memória florestal v1": estacionado como referência de Fase 2.**
+Não será mesclado agora. Seu pousio automático e seus parâmetros fixos no
+código não fazem parte da implementação escolhida para a primeira hora.
+
+### Referências do PR #106 a avaliar somente após o playtest do #105
+
+1. Integração da saúde da mata com mercado e assentamento, caso o pousio do
+   #105 não produza impacto econômico suficiente.
+2. Amostragem diária suavizada (sete amostras e biomassa normalizada), para
+   avaliar estabilidade em campanhas longas.
+3. Padrão de cobertura de testes de integração (417 testes), verificando
+   compatibilidade com save/load.
+
+### Gates para entrada do #105 na main
+
+O PR #105 só poderá ser considerado para entrada na `main` após passar pelos
+quatro gates:
+
+1. **Agência/Consequência:** a decisão de pousio pertence ao jogador e produz
+   consequências perceptíveis.
+2. **Ritmo/Microgerenciamento:** a primeira hora evita intervenções obrigatórias
+   excessivas e mantém decisões relevantes mesmo em velocidade acelerada.
+3. **Leitura/Comunicação:** escolhas, alertas, efeitos e progresso são
+   compreensíveis e visíveis durante o jogo.
+4. **Gate Técnico:** build e testes executados em .NET 10, com a contagem de
+   testes 14 vs. 19 consolidada e documentada.
+
+Esta decisão não autoriza merge, não altera código de simulação e não incorpora
+partes das duas implementações em uma solução híbrida.
