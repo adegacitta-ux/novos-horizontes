@@ -91,7 +91,9 @@ Replay, determinismo, seeds, mods e compatibilidade de rede (caso esses recursos
 
 ## Identidade de conteúdo
 
-A especificação para identificar regras, cenário, mapa e demais dados de simulação está em [CONTENT_IDENTITY.md](CONTENT_IDENTITY.md). Ela é documental e ainda não está implementada no runtime ou nos saves.
+A especificação e a implementação do cálculo em memória para regras, cenário e mapa estão em [CONTENT_IDENTITY.md](CONTENT_IDENTITY.md). O carregador disponibiliza a identidade em `GameData.Content`, mas ela **ainda não é gravada no envelope do save**. Portanto, saves existentes não ganham proveniência retroativa e `SaveFile.CurrentVersion = 3` permanece inalterado.
+
+A política de UX para conteúdo divergente ou ausente e a eventual persistência de `contentTag` continuam pendentes. Os testes adicionados ao cálculo ainda precisam ser executados.
 
 ## Auditoria de persistência
 

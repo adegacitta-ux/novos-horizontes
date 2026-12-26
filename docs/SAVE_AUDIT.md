@@ -17,7 +17,7 @@ Auditoria documental do sistema de persistência na branch `chore/versioning`. F
 - `docs/VERSIONING.md`
 - `docs/TECHNICAL_NOTES.md`
 
-Esta revisão é estática: os arquivos foram inspecionados, mas nenhum build, teste automatizado ou ensaio de migração foi executado. As conclusões abaixo descrevem o código e a cobertura encontrada, não certificam seu comportamento em execução.
+A auditoria original foi estática: os arquivos foram inspecionados, mas nenhum build, teste automatizado ou ensaio de migração foi executado. As conclusões abaixo descrevem o código e a cobertura encontrada naquele momento, não certificam seu comportamento em execução. A implementação posterior da identidade de conteúdo está registrada na seção final.
 
 ## Resumo executivo
 
@@ -171,7 +171,7 @@ A versão pública PATCH/MINOR/MAJOR é uma decisão de release separada. Não d
 
 | Prioridade | Lacuna | Consequência | Próxima ação recomendada |
 | --- | --- | --- | --- |
-| Alta | Não há identidade de conteúdo/regras/mapa no save | Não é possível identificar com precisão o conteúdo de origem da campanha | Definir versão/tag de conteúdo e política de comparação antes de adicionar campos |
+| Alta | Não há identidade de conteúdo/regras/mapa no save | Não é possível identificar com precisão o conteúdo de origem da campanha | Persistir a tag somente após definir UX e política de compatibilidade |
 | Alta | Não há fixture histórica v2 nem teste explícito v2→v3 | Migração de idade importante sem evidência automatizada específica encontrada | Criar fixtures v1/v2 e testes de migração com casos vivos e falecidos |
 | Alta | Defaults são usados sem matriz explícita de compatibilidade por campo | Campo ausente pode ser aceito sem avaliação semântica suficiente | Documentar cada campo retrocompatível e seu teste |
 | Média | Não há proveniência de build/commit no save | Diagnóstico de campanha e reprodução ficam limitados | Avaliar metadados opcionais de build, sem acoplar o schema à versão pública |
@@ -181,7 +181,7 @@ A versão pública PATCH/MINOR/MAJOR é uma decisão de release separada. Não d
 ## 8. Decisões recomendadas antes de alterar o código
 
 1. **Manter o schema 3 por enquanto.** A auditoria não encontrou evidência de uma alteração de formato que exija imediatamente schema 4.
-2. **Não adicionar todos os metadados propostos de uma vez.** Primeiro definir qual é a identidade versionada dos dados de regras, mapa e cenário e como ela será produzida.
+2. **Não adicionar todos os metadados propostos de uma vez.** A identidade de conteúdo foi especificada e implementada em memória; a persistência deve aguardar avaliação de UX e compatibilidade.
 3. **Não usar `contentTag` como substituto de `schemaVersion`.** Um identifica conteúdo; o outro identifica estrutura persistida.
 4. **Não chamar `Minute` de `tickCount`.** São conceitos próximos no fluxo atual, mas o campo representa tempo de jogo.
 5. **Criar fixtures históricas e cobertura da migração v2→v3 antes de declarar a política de migração validada.**
@@ -190,12 +190,14 @@ A versão pública PATCH/MINOR/MAJOR é uma decisão de release separada. Não d
 
 ## Decisão posterior: identidade de conteúdo
 
-A definição conceitual que faltava nesta auditoria foi registrada em [CONTENT_IDENTITY.md](CONTENT_IDENTITY.md). A proposta cobre os arquivos de regras, o cenário e o mapa efetivamente referenciado, com hashes SHA-256 individuais e uma identidade composta versionada.
+A especificação está em [CONTENT_IDENTITY.md](CONTENT_IDENTITY.md). Desde o commit `e62a0c5`, o runtime calcula a identidade SHA-256 normalizada dos arquivos de regras, cenário e mapa efetivamente referenciado e a disponibiliza em `GameData.Content`. O carregador usa o mesmo caminho de mapa que foi incluído no cálculo.
 
-Isso resolve a decisão de desenho em nível documental, mas **não fecha a lacuna de implementação**: o carregador ainda não calcula a identidade e o envelope do save ainda não a registra. Saves existentes continuam sem proveniência verificável. Permanecem pendentes a implementação, os testes do algoritmo e a política de interface para conteúdo divergente ou ausente.
+A implementação cobre cálculo em memória e testes automatizados adicionados para estabilidade, mutação de cada arquivo, ordenação canônica, normalização de CRLF/BOM, preservação de quebras finais, UTF-8 inválido, arquivo ausente e caminhos que escapam da raiz. **Esses testes ainda não foram executados neste ambiente.**
+
+O envelope do save e `SaveFile.CurrentVersion = 3` permanecem intocados. Saves existentes continuam sem proveniência de conteúdo; a política de interface para conteúdo divergente ou ausente permanece pendente.
 
 ## Conclusão
 
-A persistência atual tem uma base funcional de versionamento e migração, mas ainda não oferece rastreabilidade suficiente para avaliar integralmente a compatibilidade semântica de uma campanha entre revisões do jogo. O próximo documento especializado pode formalizar a matriz e os contratos, mas deve registrar explicitamente que a identidade de conteúdo e a cobertura histórica de migrações permanecem pendentes.
+A persistência atual tem uma base funcional de versionamento e migração, e a identidade de conteúdo já está disponível no contexto de carregamento em memória. Ainda não há rastreabilidade de conteúdo gravada no save, nem evidência executada dos novos testes ou da migração histórica v2→v3. A próxima decisão de produto é definir a UX de divergência antes de alterar o envelope.
 
-Nenhuma alteração de código de produção foi feita nesta auditoria. Nenhum teste ou build foi executado.
+Nenhuma alteração no formato de produção do save foi feita nesta etapa. O código de identidade foi implementado, mas build e testes ainda não foram executados.
