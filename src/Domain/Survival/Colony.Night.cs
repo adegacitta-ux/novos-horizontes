@@ -17,7 +17,7 @@ public sealed partial class Colony
     public bool AreWolvesKnown => Time.TotalMinutes >= WolfNoticeMinute;
 
     /// <summary>A fogueira só gasta madeira depois do aviso dos lobos; antes disso fica sempre acesa.</summary>
-    public bool IsFireLit => IsFireBuilt && (!NeedsFirewood || FireFuel > 0);
+    public bool IsFireLit => IsFireBuilt && !_isFireAbandoned && (!NeedsFirewood || FireFuel > 0);
 
     /// <summary>Madeira para manter a fogueira acesa por uma noite.</summary>
     public int FirewoodPerNight => FirewoodPerNightIn(Season);

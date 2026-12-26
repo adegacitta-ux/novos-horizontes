@@ -257,6 +257,8 @@ Alertas devem ser priorizados por urgência e permitir abrir diretamente o paine
 
 Uivo, ataque de lobo e bichos assustados soam do lado em que acontecem e ganham uma placa com uma seta para o lugar. **Nada importante existe só no som**, e nenhum aviso depende só da cor. De vários fatos no mesmo instante, aparece o mais grave.
 
+**Como é (0.36), o fim da partida.** Não há janela de derrota. Os painéis de jogo somem, a câmera se afasta até caber a vila, o fogo se apaga e, uns sete segundos depois, a última página da Crônica abre à direita, sem cobrir a vila. Um clique ou uma tecla adianta. A página traz, nesta ordem: começar com outra família, ler a crônica inteira, voltar a um salvamento e menu inicial. O texto não julga o jogador e não inventa nada que a partida não tenha registrado.
+
 A ajuda contextual deve explicar controles e sistemas no momento em que aparecem. O quadro de próximo passo pode orientar o jogador no começo, sem substituir a liberdade de explorar menus.
 
 ## 11. Diretrizes visuais e responsividade

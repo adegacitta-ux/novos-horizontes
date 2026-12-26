@@ -324,54 +324,6 @@ public static partial class Texts
         $"O arquivo desta partida estava danificado. Esta é a cópia anterior, do dia {colony.Time.Day}.\n\n" +
         "O que aconteceu depois dela se perdeu. Em Carregar partida pode haver um salvamento mais novo.";
 
-    /// <summary>O que ficou da partida, para o fim dela.</summary>
-    public static string Summary(Colony colony)
-    {
-        var dead = colony.People.Where(p => !p.IsAlive && p.DeathCause is not null && colony.Terms.All(t => t.PersonId != p.Id)).Select(p => p.Name).ToList();
-        var friends = colony.Bonds.Count(b => b.Kind == BondKind.Friends);
-        var couples = colony.Bonds.Count(b => b.Kind == BondKind.Couple);
-        var living = colony.People.Count(p => p.IsAlive);
-        var lines = new List<string>
-        {
-            colony.Terms.Count > 1 ? "Quem cuidou deste lugar:\n" + string.Join("\n", Leaders(colony))
-                : $"{colony.Founder.Name} liderou o grupo por {colony.Time.Day} {(colony.Time.Day == 1 ? "dia" : "dias")}.",
-            living switch
-            {
-                0 => "Ninguém sobreviveu.",
-                1 => "Uma pessoa sobreviveu.",
-                _ => $"{living} pessoas sobreviveram.",
-            },
-        };
-        if (dead.Count > 0)
-        {
-            lines.Add($"Ficaram pelo caminho: {string.Join(", ", dead)}.");
-        }
-
-        var newcomers = colony.People.Count(p => colony.StoryOf(p) is not null);
-        if (newcomers > 0)
-        {
-            lines.Add(newcomers == 1 ? "Uma pessoa veio de fora e ficou." : $"{newcomers} pessoas vieram de fora e ficaram.");
-        }
-
-        var gone = colony.Departed.Where(p => colony.Events.Any(e => e.Kind == EventKind.ResidentLeft && e.PersonId == p.Id)).Select(p => p.Name).ToList();
-        if (gone.Count > 0)
-        {
-            lines.Add($"Foram embora: {string.Join(", ", gone)}.");
-        }
-
-        if (friends + couples > 0)
-        {
-            lines.Add($"Amizades: {friends}. Casais: {couples}.");
-        }
-
-        if (colony.Decisions.Count > 0)
-        {
-            lines.Add($"Decisões: {string.Join(", ", colony.Decisions.Select(d => Name(d.Choice).ToLowerInvariant()))}.");
-        }
-
-        return string.Join("\n", lines);
-    }
-
     /// <summary>Décimos de dia, como "1,5 dia".</summary>
     private static string Days(int tenths) => tenths < 10 ? "menos de um dia" : $"{tenths / 10},{tenths % 10} dia";
 
@@ -1070,6 +1022,7 @@ public static partial class Texts
             ChronicleKind.Arrival => colony.Wreck is null ? "Quatro sobreviventes chegaram à ilha." : $"O {BoatName} naufragou, e quatro sobreviventes chegaram à ilha.",
             ChronicleKind.SettlementFounded => "O acampamento virou um assentamento.",
             ChronicleKind.Joined => $"{who} passou a morar aqui.",
+            ChronicleKind.Left when Ending.IsRescue(colony, entry) => $"Um barco levou {who} para longe da ilha.",
             ChronicleKind.Left => entry.OtherId is null ? $"{who} foi embora no barco." : $"{who} foi embora com {NameOf(colony, entry.OtherId)}.",
             ChronicleKind.Died => $"{who} morreu" + (entry.Cause is { } cause ? $" de {Name(cause).ToLowerInvariant()}." : $" de velhice, aos {colony.AgeOf(colony.FindPerson(entry.PersonId!.Value)!)} anos."),
             ChronicleKind.Friends => $"{who} e {NameOf(colony, entry.OtherId)} fizeram amizade.",

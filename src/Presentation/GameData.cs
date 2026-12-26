@@ -50,6 +50,27 @@ public sealed class GameData
 
     public void AutoSave(Colony colony) => _saves.AutoSave(colony.ToSnapshot());
 
+    /// <summary>As partidas que chegaram ao fim.</summary>
+    public IReadOnlyList<SaveInfo> Families => _saves.Families();
+
+    public void KeepFamily(Colony colony) => _saves.KeepFamily(colony.ToSnapshot());
+
+    /// <summary>De quem foi a partida, quanta gente passou por ela e quanto durou.</summary>
+    public string DescribeFamily(SaveInfo save)
+    {
+        if (save.Game is not { } game)
+        {
+            return Describe(save);
+        }
+
+        var first = game.Terms.Count > 0 ? game.Terms[0].PersonId : game.People[0].Id;
+        var founder = game.People.Concat(game.Departed).FirstOrDefault(p => p.Id == first)?.Name ?? "Alguém";
+        var day = new GameTime(game.Minute).Day;
+        var others = game.People.Count + game.Departed.Count(p => game.Chronicle?.Any(e => e.Kind == ChronicleKind.Left && e.PersonId == p.Id) == true) - 1;
+        var company = others switch { 0 => "", 1 => " e mais 1 pessoa", _ => $" e mais {others} pessoas" };
+        return $"{founder}{company}: {(day == 1 ? "1 dia" : $"{day} dias")}, até o ano {_rules.YearOf(day)} ({save.SavedAt:dd/MM HH:mm})";
+    }
+
     /// <summary>Dia, estação, pessoas e quando foi salva.</summary>
     public string Describe(SaveInfo save)
     {

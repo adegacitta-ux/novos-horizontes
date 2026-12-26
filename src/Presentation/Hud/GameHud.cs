@@ -212,6 +212,9 @@ public partial class GameHud : Control
 
     public MenuScreen Menu { get; } = new();
 
+    /// <summary>A última página, quando a partida termina.</summary>
+    public EndingPage Ending { get; } = new();
+
     /// <summary>O que o jogador escolheu, no mapa ou na lista. Continua escolhido depois de fechar o painel.</summary>
     public Thing? Selected { get; private set; }
 
@@ -222,6 +225,23 @@ public partial class GameHud : Control
     public void StartArrival() => SetArrivalMode(true);
 
     public void FinishArrival() => SetArrivalMode(false);
+
+    /// <summary>A partida terminou: some tudo o que servia para jogar, e fica a vila.</summary>
+    public void StartEnding()
+    {
+        CloseDialog();
+        ClosePanel();
+        ClearSelection();
+        _toastLeft = 0;
+        SetTitleMode(true);
+    }
+
+    /// <summary>No fim, dos avisos só restam os que falam de arquivos.</summary>
+    public void RefreshEnding(double delta)
+    {
+        _toastLeft -= delta;
+        _toastPanel.Visible = _toastLeft > 0;
+    }
 
     public void ShowCaption(string text) => _caption.Text = text;
 
@@ -253,6 +273,7 @@ public partial class GameHud : Control
         AddToast();
         AddCaption();
         AddDialog();
+        AddChild(Ending);
         AddChild(Menu);
 
         // As falhas ao salvar e abrir aparecem também com o menu aberto.
@@ -310,6 +331,7 @@ public partial class GameHud : Control
             _speedButtons[i].Text = names[i];
         }
 
+        Ending.Fit();
         RefreshKeys();
     }
 
@@ -373,6 +395,7 @@ public partial class GameHud : Control
         _soundButton.ButtonPressed = false;
         _lastEvent = colony.Events.LastOrDefault();
         _toastLeft = 0;
+        Ending.Close();
         CloseDialog();
     }
 
