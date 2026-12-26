@@ -12,6 +12,9 @@ public enum IdleKind
     /// <summary>Há o que fazer, mas a meta está em Parar.</summary>
     Stopped,
 
+    /// <summary>Há árvores, mas todas estão em matas que o jogador deixou em pousio.</summary>
+    ForestFallow,
+
     /// <summary>O grupo não tem a ferramenta que o trabalho exige.</summary>
     NoTool,
 
@@ -167,11 +170,17 @@ public sealed partial class Colony
             return new IdleCause(IdleKind.SourceEmpty, work);
         }
 
-        var free = full.Where(n => HasRoomFor(person, n)).ToList();
+        var open = full.Where(CanGatherAutomatically).ToList();
+        if (open.Count == 0)
+        {
+            return new IdleCause(IdleKind.ForestFallow, work);
+        }
+
+        var free = open.Where(n => HasRoomFor(person, n)).ToList();
         if (free.Count == 0)
         {
             return new IdleCause(IdleKind.EnoughHands, work, Count: _people.Count(
-                p => p != person && p.Order is { Kind: OrderKind.Gather } order && full.Exists(n => n.Id == order.TargetId)));
+                p => p != person && p.Order is { Kind: OrderKind.Gather } order && open.Exists(n => n.Id == order.TargetId)));
         }
 
         return Nearest(person, free, n => n.Position) is null ? new IdleCause(IdleKind.Unreachable, work) : null;
@@ -207,9 +216,11 @@ public sealed partial class Colony
     private IdleCause WhyNoTent(Person person)
     {
         var trees = _nodes.Where(n => n.Kind == NodeKind.Tree && !IsEmpty(n)).ToList();
+        var open = trees.Where(CanGatherAutomatically).ToList();
         return person.Cargo?.Amount >= Rules.Buildings[BuildingKind.Tent].WoodCost && ChooseHomeCell() is null ? new IdleCause(IdleKind.NoPlaceForTent)
             : trees.Count == 0 ? new IdleCause(IdleKind.SourceEmpty, Assignment.Wood)
-            : Nearest(person, trees, n => n.Position) is null ? new IdleCause(IdleKind.Unreachable, Assignment.Wood)
+            : open.Count == 0 ? new IdleCause(IdleKind.ForestFallow, Assignment.Wood)
+            : Nearest(person, open, n => n.Position) is null ? new IdleCause(IdleKind.Unreachable, Assignment.Wood)
             : new IdleCause(IdleKind.Deciding);
     }
 }

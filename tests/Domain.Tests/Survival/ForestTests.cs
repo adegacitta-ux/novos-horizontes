@@ -519,4 +519,97 @@ public class ForestTests
             Assert.Equal(severity, diagnosis.Severity);
         }
     }
+
+    [Fact]
+    public void With_every_forest_in_fallow_the_settlement_does_other_work()
+    {
+        // Falta água e falta madeira: ninguém fica preso à madeira que não pode cortar.
+        var colony = RestEveryForest(SettlementTests.StartSettlement(StockWith(water: 0)));
+        colony.RunMinutes(180);
+
+        Assert.True(colony.WorkersOn(Goal.Water) > 0);
+        Assert.Equal(0, colony.WorkersOn(Goal.Wood));
+        Assert.DoesNotContain(colony.People, person => person.Assignment == Assignment.Wood);
+    }
+
+    [Fact]
+    public void With_every_forest_in_fallow_an_idle_resident_says_so()
+    {
+        var colony = RestEveryForest(SettlementTests.StartSettlement(StockWith(water: 40)));
+        colony.SetPriority(Goal.Hides, PriorityLevel.Stopped);
+        colony.RunMinutes(120);
+
+        Assert.DoesNotContain(colony.People, person => person.Choice?.Goal == Goal.Wood);
+        var causes = colony.People.Select(colony.WhyIdle).OfType<IdleCause>().ToList();
+        Assert.Contains(causes, cause => cause is { Kind: IdleKind.ForestFallow, Work: Assignment.Wood });
+        Assert.DoesNotContain(causes, cause => cause.Kind == IdleKind.Deciding);
+    }
+
+    [Fact]
+    public void A_resident_without_a_tent_says_the_forests_are_in_fallow()
+    {
+        var colony = CommunityTests.Start(40, s => s with
+        {
+            Stock = s.Stock.ToDictionary(r => r.Key, r => r.Key == ResourceKind.Wood ? 0 : 100),
+            Buildings = [.. s.Buildings.Where(b => !(b.Kind == BuildingKind.Tent && b.OwnerId == 2))],
+            People = [.. s.People.Select(p => p.Id == 2 ? p with { Order = null, Cargo = null } : p)],
+        });
+        RestEveryForest(colony);
+        var ana = colony.People.First(p => p.Id == 2);
+
+        colony.RunUntil(() => colony.WhyIdle(ana) is { Kind: IdleKind.ForestFallow }, GameTime.MinutesPerDay);
+    }
+
+    [Fact]
+    public void The_founder_stops_cutting_and_says_why_when_every_forest_enters_fallow()
+    {
+        var colony = TestGame.StartWithWood(wood: 0);
+        var tree = colony.Nodes.Where(n => n.Kind == NodeKind.Tree)
+            .OrderBy(n => n.Position.DistanceTo(colony.Founder.Position)).First();
+        Assert.Equal(CommandResult.Ok, colony.GatherWithFounder(tree.Id));
+        RestEveryForest(colony);
+
+        // A árvore pedida é cortada e entregue; o corte só não segue sozinho para a próxima.
+        colony.RunUntil(() => colony.Founder.CuttingHalt is not null, GameTime.MinutesPerDay);
+        Assert.Equal(IdleKind.ForestFallow, colony.Founder.CuttingHalt!.Kind);
+    }
+
+    [Fact]
+    public void With_every_forest_in_fallow_the_market_sells_something_else()
+    {
+        var camp = TestGame.Scenario.Camp;
+        var colony = RestEveryForest(CommunityTests.Start(40, s => s with
+        {
+            Stock = s.Stock.ToDictionary(r => r.Key, _ => 100),
+            Buildings =
+            [
+                .. s.Buildings,
+                new BuildingSnapshot(95, BuildingKind.Market, new GridPosition(camp.X + 4, camp.Y + 1), 240, true),
+            ],
+            NextBuildingId = 96,
+            Prices = new Dictionary<ResourceKind, int> { [ResourceKind.Food] = 1, [ResourceKind.Wood] = 6 },
+        }));
+
+        colony.RunUntil(
+            () => colony.People.Any(person => person.Order is { ForSale: true, Good: ResourceKind.Food }), GameTime.MinutesPerDay);
+        Assert.DoesNotContain(colony.People, person => person.Order is { ForSale: true, Good: ResourceKind.Wood });
+    }
+
+    private static Dictionary<ResourceKind, int> StockWith(int water) => new()
+    {
+        [ResourceKind.Water] = water,
+        [ResourceKind.Food] = 40,
+        [ResourceKind.Wood] = 0,
+        [ResourceKind.Stone] = 40,
+    };
+
+    private static Colony RestEveryForest(Colony colony)
+    {
+        foreach (var forest in colony.Forests)
+        {
+            Assert.Equal(CommandResult.Ok, colony.SetForestFallow(forest.Anchor, fallow: true));
+        }
+
+        return colony;
+    }
 }
