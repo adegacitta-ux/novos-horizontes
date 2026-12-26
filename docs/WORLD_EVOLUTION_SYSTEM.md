@@ -159,6 +159,15 @@ vegetationCondition =
 
 A normalização deve usar a quantidade efetivamente retirada da região e a capacidade de referência correspondente. Não subtrair unidades físicas diretamente de variáveis normalizadas.
 
+**Invariantes de escala e entradas inválidas**
+
+- `referenceWoodCapacity` deve ser finita e estritamente maior que zero para que extração e ganhos de madeira sejam convertidos para a escala relativa da região.
+- Se `referenceWoodCapacity <= 0`, for NaN ou infinita, a região é inválida para o balanço de madeira: não calcular divisão, não acumular extração/ganho na janela `W` e não emitir tendência baseada nesses dados. Sanitizar o campo conforme a política de migração/configuração e manter o diagnóstico em avaliação até existir capacidade válida. A regeneração da vegetação só pode continuar se seus próprios dados ambientais forem válidos.
+- Se `woodExtracted == 0`, `normalizedExtraction = 0`. Valores negativos ou não finitos de extração são inválidos e devem ser sanitizados/rejeitados antes do cálculo; nunca podem gerar ganho.
+- Extração e ganho de madeira usados em `W` devem ser expressos como frações da mesma `referenceWoodCapacity` e acumulados no mesmo intervalo. Conceitualmente: `normalizedResourceGain = woodRegenerated / referenceWoodCapacity`. A taxa de regeneração deve representar madeira recuperada na mesma unidade; `rawRegenGain` não pode ser somado diretamente à janela se não tiver sido convertido para essa base.
+- Cada janela registra os deltas efetivamente aplicados ao estado, após limites e clamps, não valores teóricos que não alteraram a disponibilidade.
+- A capacidade de referência deve permanecer estável durante uma janela. Se uma definição versionada mudar, invalidar a janela atual e iniciar uma nova medição com a nova referência.
+
 **2. Compactação**
 
 ```
@@ -217,11 +226,16 @@ Acumular `extractedWindow` e `regenWindow` durante uma janela de referência fix
 netDelta = regenWindow - extractedWindow
 ```
 
-Ambos os acumuladores devem usar a mesma unidade normalizada e o mesmo período.
+Ambos os acumuladores devem usar a mesma unidade normalizada: fração de `referenceWoodCapacity` recuperada ou extraída durante exatamente o mesmo intervalo. Só entram no balanço deltas efetivamente aplicados. `epsilon` deve ser uma tolerância numérica configurada e documentada, aplicada na mesma escala; não é um limiar de balanceamento ecológico.
 
-- `netDelta > +epsilon`: `RECOVERING`
-- `abs(netDelta) <= epsilon`: `STABLE`
-- `netDelta < -epsilon`: `DECLINING`
+A tendência tem quatro estados de leitura, sendo `UNKNOWN` um estado de validade da medição, não uma condição ecológica:
+
+- `UNKNOWN`: ainda não existe uma janela `W` completa e válida, a capacidade de referência é inválida, ou os acumuladores não permitem comparar extração e ganho na mesma base. Não inferir recuperação, estabilidade ou declínio.
+- `netDelta > +epsilon` em uma janela completa e válida: `RECOVERING`.
+- `abs(netDelta) <= epsilon` em uma janela completa e válida: `STABLE`.
+- `netDelta < -epsilon` em uma janela completa e válida: `DECLINING`.
+
+Uma janela parcialmente preenchida nunca produz `STABLE` por padrão. `UNKNOWN` não equivale a ausência de problema nem deve ser convertido silenciosamente em `NORMAL`; a gravidade continua sendo calculada a partir dos dados fundamentais válidos, de forma independente.
 
 A gravidade é derivada de `resourceAvailability` e, quando aplicável, de `vegetationCondition`, com os estados `NORMAL`, `ATTENTION`, `SEVERE` e `CRITICAL`. Os limiares serão calibrados; não são definidos nesta especificação.
 
@@ -245,7 +259,7 @@ O diagnóstico usa evidências da mesma janela `W` e responde com causa, estado 
 
 **Causa dominante:** identificar o maior fator de perda entre `EXTRACTION`, `COMPACTION` e `REGEN_LIMIT`. Se os dados não sustentarem uma causa, não inventar uma.
 
-**Estado:** apresentar `severityState` e `ecologicalTrend` juntos, por exemplo: “Crítica, mas em recuperação”.
+**Estado:** apresentar `severityState` e `ecologicalTrend` juntos, por exemplo: “Crítica, mas em recuperação”. Quando a tendência for `UNKNOWN`, a interface deve mostrar uma mensagem neutra como **“Em avaliação — coletando dados do ciclo”**, sem seta de tendência, sem afirmar estabilidade e sem disparar falso alarme de declínio. A gravidade válida pode continuar visível separadamente; se os dados fundamentais também forem inválidos, explicar que a avaliação ainda não está disponível.
 
 **Alternativas:** cada alternativa possui uma pré-condição booleana avaliada contra o estado atual da partida. Só é exibida quando a condição for verdadeira:
 
@@ -272,11 +286,30 @@ Recalcular no load:
 - `ecologicalTrend`;
 - `severityState`.
 
+**Ordem determinística obrigatória no load:**
+
+1. Ler a versão do save e validar/sanitizar todos os campos persistidos, incluindo faixas [0..1], valores finitos, `regionId` e capacidade de referência.
+2. Migrar campos ausentes com defaults explícitos e determinísticos; não inventar histórico ecológico.
+3. Restaurar os acumuladores e a posição temporal da janela `W` somente se existirem, forem válidos e usarem a mesma versão/unidade de referência.
+4. Recalcular `regenerationPotential` a partir dos dados fundamentais já validados e do ambiente atual.
+5. Derivar `ecologicalTrend`: se não houver janela completa e válida, definir `UNKNOWN`; caso contrário, avaliar o balanço com `epsilon`.
+6. Derivar `severityState` dos dados fundamentais válidos.
+7. Sincronizar a apresentação visual e o diagnóstico com o estado final, sem emitir eventos de simulação nem executar um tick de coleta, regeneração ou tráfego.
+
+**Cold start e saves legados:** saves sem acumuladores ou sem histórico suficiente começam com `ecologicalTrend = UNKNOWN`. A janela é iniciada vazia no instante lógico do load e só pode produzir `RECOVERING`, `STABLE` ou `DECLINING` após completar um ciclo `W` válido. Não reconstruir uma janela histórica com suposições nem classificar imediatamente como `STABLE`. Se houver acumuladores incompatíveis, descartá-los e aplicar a mesma política de cold start.
+
 A migração de saves antigos deve atribuir valores padrão explícitos e determinísticos. Carregar um save não pode reaplicar coleta, regeneração ou tráfego já contabilizados.
 
 ### 3.6.8 Testes mínimos de aceitação da v1
 
-- A extração é normalizada pela capacidade de referência e nunca mistura unidades físicas com valores relativos.
+- A extração é normalizada pela capacidade de referência e nunca mistura unidades físicas com valores relativos; `referenceWoodCapacity <= 0`, valores não finitos e `woodExtracted == 0` seguem os invariantes explícitos de entrada inválida/zero.
+- Extração e ganho de madeira acumulados em `W` usam frações da mesma capacidade de referência, o mesmo intervalo e deltas efetivamente aplicados; `epsilon` tem tolerância definida na mesma escala.
+- Um save legado sem janela `W` válida carrega com tendência `UNKNOWN` e só sai desse estado após completar uma janela válida; a interface mostra “Em avaliação — coletando dados do ciclo”, sem falso alarme.
+- A sequência de load é validada por teste: sanitização/migração → potencial → tendência → gravidade → apresentação, sem tick ou efeitos colaterais duplicados.
+- Idempotência de save/load: com a mesma seed e estado inicial, salvar/carregar e avançar `N` ticks deve produzir o mesmo estado que avançar `N` ticks sem interrupção, dentro de tolerância numérica explícita.
+- Sem lock em zero: uma região esgotada, sem nova coleta e com potencial de regeneração positivo, recupera disponibilidade de madeira e condição vegetal de forma mensurável; com potencial zero, não deve recuperar madeira artificialmente.
+- Filtro do diagnóstico: alternativas cujas pré-condições sejam falsas nunca aparecem; testar cada alternativa com pré-condição verdadeira e falsa.
+- Determinismo: repetir o cenário com a mesma seed, estado e comandos produz os mesmos resultados; comparações de ponto flutuante usam tolerância definida, não igualdade binária exata.
 - A coleta altera somente a região de origem.
 - Compactação só aumenta quando há tráfego mensurável; sem esse dado permanece em zero.
 - O potencial de regeneração diminui com compactação e com perda de cobertura conforme a fórmula.
