@@ -52,6 +52,9 @@ public partial class Main : Node
     private DisplaySettings _display = null!;
     private Arrival? _arrival;
     private double _pendingMinutes;
+
+    /// <summary>Minuto da última proposta de obra já avisada.</summary>
+    private long _announcedProposal = -1;
     private int _speed;
     private int _speedBeforePause = 1;
 
@@ -148,6 +151,7 @@ public partial class Main : Node
         };
         _hud.PlaceChosen += place => ShowPlace(_world.ToWorld(place));
         _hud.MarriageChosen += AskMarriage;
+        _hud.ProposalChosen += AskProposal;
         _hud.HeirChosen += id => Report(_colony.NameHeir(id));
         _hud.MenuChosen += () => OpenMenu(_hud.Menu.OpenPause);
         ConnectMenu(_hud.Menu);
@@ -494,9 +498,9 @@ public partial class Main : Node
             $"{action} sem salvar", leave);
     }
 
-    private void StartNewGame(string founderName)
+    private void StartNewGame(FounderChoice founder)
     {
-        Show(_data.NewGame(founderName));
+        Show(_data.NewGame(founder));
         _slot = null;
         _arrival = new Arrival(_data.Map, _data.Arrival, _colony.People.Select(p => p.Position), _world.ToWorld);
         _view.Arrival = _arrival;
@@ -544,6 +548,7 @@ public partial class Main : Node
         _hud.FinishArrival();
         _title.Close();
         _colony = colony;
+        _announcedProposal = -1;
         SetWorldVisible(true);
         _isPlaying = true;
         _pendingMinutes = 0;
@@ -615,6 +620,7 @@ public partial class Main : Node
             }
 
             AnnounceNews(lastEvent);
+            AnnounceProposal();
             if (PresentFarewell(lastEvent))
             {
                 break;
@@ -777,6 +783,46 @@ public partial class Main : Node
     /// <summary>Deixa um aviso no alto da tela; abri-lo é que para o tempo e conta a novidade inteira.</summary>
     private void Announce(string title, string text, string shortcut, Action open) =>
         _hud.ShowNotice(title, "Ler", () => Present(text, shortcut, open));
+
+    /// <summary>Um morador propôs uma obra. O aviso some sozinho quando a conversa acaba de outro jeito.</summary>
+    private void AnnounceProposal()
+    {
+        if (_colony.Proposal is { State: ProposalState.Asked } asked && asked.Minute != _announcedProposal)
+        {
+            _announcedProposal = asked.Minute;
+            _hud.ShowNotice(Texts.ProposalNotice(asked, _colony), "Ouvir", AskProposal, () => _colony.Proposal == asked);
+        }
+    }
+
+    private void AskProposal()
+    {
+        if (_colony.Proposal is not { State: ProposalState.Asked } asked || _hud.IsBlocking)
+        {
+            return;
+        }
+
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        _hud.ShowDialog(
+            Texts.Describe(asked, _colony),
+            ("Concordar", () => Reply(ProposalAnswer.Accept)),
+            ("Quero escolher o lugar", () =>
+            {
+                Reply(ProposalAnswer.ChoosePlace);
+                if (_colony.AreSavingsReady)
+                {
+                    SelectTool(asked.Building, demolish: false);
+                }
+            }
+        ),
+            ("Agora não", () => Reply(ProposalAnswer.NotNow)));
+
+        void Reply(ProposalAnswer answer)
+        {
+            Report(_colony.Answer(answer));
+            SetSpeed(speed);
+        }
+    }
 
     private void AskMarriage(int personId)
     {
@@ -1328,7 +1374,8 @@ public partial class Main : Node
         var lastEvent = _colony.Events[^1];
         var text = $"Fim da partida no dia {_colony.Time.Day}.\n\n{Texts.Describe(lastEvent, _colony)}\n\n" +
             $"Não restou ninguém para continuar.\n\n{Texts.Summary(_colony)}";
-        (string, Action) restart = ("Recomeçar", () => StartNewGame(_colony.FindPerson(_colony.Terms[0].PersonId)!.Name));
+        var first = _colony.FindPerson(_colony.Terms[0].PersonId)!;
+        (string, Action) restart = ("Recomeçar", () => StartNewGame(new FounderChoice(first.Name, first.Look ?? 0, first.Address)));
         _hud.ShowDialog(text, restart, ("Voltar a um salvamento", () => OpenMenu(_hud.Menu.OpenLoad)), ("Menu inicial", ShowTitle));
     }
 

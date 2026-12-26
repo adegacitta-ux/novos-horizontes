@@ -22,7 +22,7 @@ public sealed partial class Colony
     {
         if (building.Kind != BuildingKind.Torch)
         {
-            _records.Add(new BuildingRecord(building.Id, building.Kind, building.Position, Time.TotalMinutes, [.. building.Builders], []));
+            _records.Add(new BuildingRecord(building.Id, building.Kind, building.Position, Time.TotalMinutes, [.. building.Builders], [], ProposedBy: building.ProposedBy));
         }
     }
 

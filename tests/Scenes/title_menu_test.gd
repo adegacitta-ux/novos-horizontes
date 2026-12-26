@@ -25,6 +25,10 @@ func _run() -> void:
 
 	await _choose("Nova Partida")
 	_check(_main.find_child("FounderName", true, false).has_focus(), "a nova partida já espera o nome")
+	await _check_sizes("nova partida")
+	_main.find_child("Look_9", true, false).pressed.emit()
+	_check(_main.find_child("Look_9", true, false).button_pressed and not _main.find_child("Look_0", true, false).button_pressed, "uma só aparência escolhida")
+	_check(_button("A fundadora").button_pressed, "o tratamento acompanha a aparência até a pessoa escolher outro")
 	_main.find_child("FounderName", true, false).text = "Teresa"
 	await _tap(KEY_ENTER)
 	_check(not _main.get_node("UI/Title").visible, "Enter no nome começa a partida")

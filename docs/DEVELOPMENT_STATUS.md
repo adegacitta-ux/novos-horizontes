@@ -5,8 +5,8 @@ validado. Este arquivo responde "o que já terminou, com qual prova?" — não
 substitui o `CHANGELOG`, as decisões em [DECISIONS.md](DECISIONS.md) nem o
 histórico de commits.
 
-**Foto de 26 dez 2026.** `main` em `090b5c4` — versão **0.29**
-("Vida fora do trabalho", PR #141). Nenhuma frente abaixo marcada como em
+**Foto de 26 dez 2026.** `main` em `e344b34` — versão **0.30.1**
+("Proteção das partidas", PR #138). Nenhuma frente abaixo marcada como em
 andamento ou pronta está integrada à `main` além disso.
 
 ## Regra de manutenção
@@ -24,7 +24,8 @@ andamento ou pronta está integrada à `main` além disso.
 
 | Frente | Estado | Prova existente | Próximo passo |
 | --- | --- | --- | --- |
-| Versão 0.30.1 — proteção das partidas de outra versão e danificadas (PR 138) | Pronta, aguardando o Ronan jogar e aprovar | Partidas gravadas por 19 versões, da 0.2 à 0.30, abrem no teste `OldSavesTests`; cena `saves_menu_test.gd`; bateria completa no CI do PR | Aprovação do Ronan |
+| Versão 0.31 — obras propostas pelos moradores e aparência do fundador (issues 111 e 113, `claude/project-thread-kjjdpi`) | Pronta, aguardando o Ronan jogar e aprovar | Suíte de domínio completa, cenas em 2D e 3D com a nova `proposal_test.gd`, quatro partidas simuladas de 60 dias antes e depois; detalhes no corpo do PR | Aprovação do Ronan. Fora do escopo: dias sem marco nos anos 4 e 5 não melhoraram; naufrágio e promessa (2b); primeiro inverno (2c) |
+| Versão 0.30.1 — proteção das partidas de outra versão e danificadas (PR 138) | Mesclada em 26/12, PR 138 | Partidas gravadas por 19 versões, da 0.2 à 0.30, abrem no teste `OldSavesTests`; cena `saves_menu_test.gd`; bateria completa no CI do PR | Nenhum |
 | Versão 0.30 — rumo e história, primeira parte (issues 112, 125, 132 e parte da 133, `claude/project-thread-kjjdpi`) | Mesclada em 26/12, PR 146 | Suíte completa 435/435, cenas em 2D e 3D, três partidas simuladas de 62 dias; detalhes no corpo do PR | Fora do escopo, para a 0.31: obras propostas pelos moradores (111) e aparência do fundador (113) |
 | Versão 0.29 — vida fora do trabalho (issues 121 e 122) | Mesclada em 26/12, PR 141 | Suíte completa 426/426, cenas em 2D e 3D, seis partidas simuladas de 90 dias antes e depois; detalhes no corpo do PR | Fora do escopo: gestos de quem chega depois, expressão do rosto no corpo dos personagens, roda no dia 8 (entrega 3) |
 | Versão 0.28.3 — lobos que chegam andando (issue 123) | Mesclada em 26/12, PR 139 | Suíte completa 415/415, cenas em 2D e 3D sem falhas, seis partidas simuladas de 90 dias antes e depois | Nenhum |

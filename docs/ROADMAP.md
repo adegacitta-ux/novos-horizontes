@@ -49,7 +49,7 @@ Aprovada pelo Ronan em 2026-12-26, a partir das issues que ele abriu ao jogar. E
 
 1. **Vida fora do trabalho** (121, 122): fim da tarde livre desde a primeira semana, cancelado só por falta de água, comida ou lenha; recolhimento em horários diferentes; sem a janela do dia 14; manhã mais clara. Entram aqui os gestos de Ana, Bento e Clara (`docs/FIRST_HOUR.md`, seção 4). Feito na 0.29.
 2. **Rumo e história** (112, 111, 125, 113, 132): uma meta por etapa sempre à vista; moradores propõem a próxima obra; Crônica em capítulos, com nomes e lugares clicáveis; escolha da aparência e do pronome do fundador, sem diferença de habilidade. Sai em duas versões, conforme `docs/FIRST_HOUR.md`:
-   - **2a:** o que está acima, com os capítulos da primeira hora como metas, menos janelas que param o tempo, a página do ano na Crônica e o registro do que hoje se perde. Depois da primeira hora, a meta segue os atos de `docs/NARRATIVE_DIRECTION.md`. Feito na 0.30, menos as obras propostas pelos moradores e a aparência do fundador, que ficam para a 0.31.
+   - **2a:** o que está acima, com os capítulos da primeira hora como metas, menos janelas que param o tempo, a página do ano na Crônica e o registro do que hoje se perde. Depois da primeira hora, a meta segue os atos de `docs/NARRATIVE_DIRECTION.md`. Feito na 0.30, menos as obras propostas pelos moradores e a aparência do fundador, feitas na 0.31.
    - **2b:** naufrágio, casco na praia e a promessa para quem vem depois.
    - **2c:** o primeiro inverno como encontro, conforme `docs/LEGACY_AND_MEMORY.md`, seção 2. Só depois de repetir a medição com a 0.28.
 3. **Casa e ferramentas** (118, 120, 127): troncos para sentar, suporte com as ferramentas livres, barraca que vira cabana e casa por cuidado, material e trabalho, conserto de ferramentas na bancada e roda de conversa a partir do dia 8. Entra aqui a casa do casal: quem se casa troca as duas barracas por uma casa (`docs/LIFE_CYCLE_AND_FAMILIES.md`, seção 3).
@@ -63,9 +63,7 @@ Os avisos na fala dos moradores (134) entram com as novidades por necessidade, d
 
 Depois das sete entregas: a Crônica de uma partida como lenda em outra (`docs/LEGACY_AND_MEMORY.md`, seção 4).
 
-**Da vila à cidade.** Aprovado pelo Ronan em 2026-12-26, em `docs/GROWTH_AND_EXPANSION.md`, e encaixado nesta fila: o clima de cada casa entra com a entrega 3; a primeira lavoura, logo depois da 4; a vila de 40 a 80, depois da 6. Em seguida vêm abrir lugar na ilha e a primeira travessia, que fecha a primeira versão pública.
-
-Conservação de comida e pomares ficam com a primeira lavoura; água segura e doenças, com o Marco 4; cais, com o comércio por barco; outras terras, com o Marco 7.
+Conservação de comida, lavoura e pomares ficam com as primeiras lavouras; água segura e doenças, com o Marco 4; cais, com o comércio por barco; outras terras, com o Marco 7.
 
 ## Marco 3 — Sociedade e economia
 Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias. O entretenimento também pode virar atividade comercial. O fundador e sua família também podem abrir negócios. Relatórios mostram produção, consumo, perdas e gargalos de cada recurso, com estoque reservado para obras importantes. O comércio segue oferta, demanda, encomendas e contratos, sem depender da sorte.
@@ -93,7 +91,7 @@ Relacionamentos completos, a partir da versão simples do Marco 2; casais, desce
 ## Marco 7 — Mundo externo
 Cidades independentes, comércio internacional, rotas, contratos, diplomacia e acordos científicos. O comércio traz navios mais pesados, caminhões maiores e pedidos de estação de trem, e engenheiros especialistas precisam resolver a logística. A segurança entre divisas inclui a criação de um exército.
 
-A cidade se expande para ilhas vizinhas e depois para o continente, conforme o GDD. A primeira travessia e a segunda vila vêm antes deste marco, conforme `docs/GROWTH_AND_EXPANSION.md`.
+A cidade se expande para ilhas vizinhas e depois para o continente, conforme o GDD.
 
 ## Governo e expansão, entre os marcos
 Instituições, orçamento e os primeiros regimes entram no Marco 5; sucessão conforme o regime, no Marco 6; outras sociedades, diplomacia, rotas e exército, no Marco 7. Federações, impérios e vários continentes vêm depois, sem data. Detalhes em `docs/POLITICAL_SYSTEM.md`, `docs/SUCCESSION_AND_LEGACY.md` e `docs/TERRITORIAL_GOVERNANCE.md`.

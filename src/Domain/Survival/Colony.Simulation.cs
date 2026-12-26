@@ -45,6 +45,7 @@ public sealed partial class Colony
         UpdateBusinesses();
         UpdateBank();
         UpdateNewspaper();
+        UpdateProposals();
         UpdateLedger();
         UpdatePromises();
         UpdateMilestones();
@@ -939,6 +940,11 @@ public sealed partial class Colony
 
         site.IsComplete = true;
         RecordBuilt(site);
+        if (site.ProposedBy is { } proposer && FindPerson(proposer) is { } dreamer && IsTrustKnown)
+        {
+            ChangeTrust(dreamer, Rules.Proposals.Trust);
+        }
+
         OpenWorkshop(site);
         OpenBankHouse(site);
         Report(new GameEvent(EventKind.BuildingCompleted, Time.TotalMinutes, site.OwnerId, Building: site.Kind));

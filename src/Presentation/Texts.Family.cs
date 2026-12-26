@@ -179,12 +179,21 @@ public static partial class Texts
     public static IEnumerable<string> Leaders(Colony colony) => colony.Terms.Select(t =>
         $"{NameOf(colony, t.PersonId)}: dia {t.FromDay} ao {t.ToDay ?? colony.Time.Day}" + (t.How == SuccessionKind.Regency ? ", até o herdeiro crescer" : ""));
 
-    /// <summary>Troca "o fundador" pelo nome de quem lidera, depois da primeira sucessão.</summary>
+    /// <summary>O nome de quem não escolheu nenhum.</summary>
+    public static string DefaultName(Address address) => address == Address.Feminine ? "Fundadora" : "Fundador";
+
+    /// <summary>Ajusta "o fundador" a como o jogador quer ser tratado e, depois da primeira sucessão, ao nome de quem lidera.</summary>
     public static string ForLeader(string text, Colony colony)
     {
-        if (colony.Terms.Count < 2)
+        if (colony.Terms.Count < 2 && colony.Founder.Address == Address.Masculine)
         {
             return text;
+        }
+
+        if (colony.Terms.Count < 2 && colony.Founder.Address == Address.Feminine)
+        {
+            return text.Replace("O fundador", "A fundadora").Replace("ao fundador", "à fundadora").Replace("do fundador", "da fundadora")
+                .Replace("no fundador", "na fundadora").Replace("o fundador", "a fundadora");
         }
 
         var name = colony.Founder.Name;
@@ -197,7 +206,13 @@ public static partial class Texts
     {
         // Um líder pode assumir e agir no mesmo dia: vale o último que já tinha começado.
         var changes = colony.Chronicle.Where(e => e.Kind == ChronicleKind.LeaderChanged && e.Minute <= minute).ToList();
-        return changes.Count == 0 ? "O fundador" : NameOf(colony, changes[^1].PersonId);
+        if (changes.Count > 0)
+        {
+            return NameOf(colony, changes[^1].PersonId);
+        }
+
+        var first = colony.FindPerson(colony.Terms[0].PersonId)!;
+        return first.Address switch { Address.Feminine => "A fundadora", Address.ByName => first.Name, _ => "O fundador" };
     }
 
     private static string DescribeChange(Colony colony, int? personId, int? formerId, SuccessionKind? kind)

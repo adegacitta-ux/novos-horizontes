@@ -17,7 +17,7 @@ public partial class GameHud
     private readonly Label _aimTitle = CreateAimLabel(14);
     private readonly Label _aimReason = CreateAimLabel(12);
     private readonly VBoxContainer _aim = new() { Name = "Aim" };
-    private readonly List<(string Title, string Shortcut, Action Open)> _notices = [];
+    private readonly List<(string Title, string Shortcut, Action Open, Func<bool>? IsCurrent)> _notices = [];
     private readonly Label _noticeText = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly Button _noticeOpen = CreateButton("Ler");
     private readonly Button _noticeClose = CreateButton("×");
@@ -34,9 +34,10 @@ public partial class GameHud
     private MissionStage _aimMission;
 
     /// <summary>Deixa um aviso no alto da tela até o jogador abri-lo ou dispensá-lo.</summary>
-    public void ShowNotice(string title, string shortcut, Action open)
+    /// <param name="isCurrent">Quando deixa de valer, o aviso sai sozinho.</param>
+    public void ShowNotice(string title, string shortcut, Action open, Func<bool>? isCurrent = null)
     {
-        _notices.Add((title, shortcut, open));
+        _notices.Add((title, shortcut, open, isCurrent));
         _isAnnounced = true;
     }
 
@@ -131,9 +132,10 @@ public partial class GameHud
     /// <summary>Um aviso por vez, do mais antigo ao mais novo, para a história ser lida em ordem.</summary>
     private void RefreshNotices()
     {
+        _notices.RemoveAll(n => n.IsCurrent?.Invoke() == false);
         if (_notices.Count > 0)
         {
-            var (title, shortcut, _) = _notices[0];
+            var (title, shortcut, _, _) = _notices[0];
             _noticeText.Text = title + (_notices.Count > 1 ? $"  (e mais {_notices.Count - 1})" : "");
             _noticeOpen.Text = shortcut;
             _noticePanel.ResetSize();
