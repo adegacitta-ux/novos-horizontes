@@ -48,8 +48,8 @@ Também em paralelo, em uma só frente e em entregas pequenas: interface, nature
 Aprovada pelo Ronan em 2026-12-26, a partir das issues que ele abriu ao jogar. Entra depois da 0.28 e dos consertos da câmera (issue 116) e dos lobos (issue 123). Nada disso está no jogo, e cada entrega espera ele jogar e aprovar.
 
 1. **Vida fora do trabalho** (121, 122): fim da tarde livre desde a primeira semana, cancelado só por falta de água, comida ou lenha; recolhimento em horários diferentes; sem a janela do dia 14; manhã mais clara. Entram aqui os gestos de Ana, Bento e Clara (`docs/FIRST_HOUR.md`, seção 4).
-2. **Rumo e história** (112, 111, 125, 113): uma meta por etapa sempre à vista; moradores propõem a próxima obra; Crônica em capítulos, com nomes e lugares clicáveis; escolha da aparência e do pronome do fundador, sem diferença de habilidade. Sai em duas versões, conforme `docs/FIRST_HOUR.md`:
-   - **2a:** o que está acima, com os capítulos da primeira hora como metas, menos janelas que param o tempo e o registro do que hoje se perde.
+2. **Rumo e história** (112, 111, 125, 113, 132): uma meta por etapa sempre à vista; moradores propõem a próxima obra; Crônica em capítulos, com nomes e lugares clicáveis; escolha da aparência e do pronome do fundador, sem diferença de habilidade. Sai em duas versões, conforme `docs/FIRST_HOUR.md`:
+   - **2a:** o que está acima, com os capítulos da primeira hora como metas, menos janelas que param o tempo, a página do ano na Crônica e o registro do que hoje se perde. Depois da primeira hora, a meta segue os atos de `docs/NARRATIVE_DIRECTION.md`.
    - **2b:** naufrágio, casco na praia e a promessa para quem vem depois.
    - **2c:** o primeiro inverno como encontro, conforme `docs/LEGACY_AND_MEMORY.md`, seção 2. Só depois de repetir a medição com a 0.28.
 3. **Casa e ferramentas** (118, 120, 127): troncos para sentar, suporte com as ferramentas livres, barraca que vira cabana e casa por cuidado, material e trabalho, conserto de ferramentas na bancada e roda de conversa a partir do dia 8. Entra aqui a casa do casal: quem se casa troca as duas barracas por uma casa (`docs/LIFE_CYCLE_AND_FAMILIES.md`, seção 3).
@@ -57,8 +57,11 @@ Aprovada pelo Ronan em 2026-12-26, a partir das issues que ele abriu ao jogar. E
    - **4b:** os moradores passam a conhecer as matas e os pontos de pesca, ensinam uns aos outros e registram na Crônica (`docs/TERRITORY_KNOWLEDGE.md`).
 5. **Caça e lobos** (119, 109): caça em etapas visíveis, sem mudar as chances; a lança ajuda contra lobos, mas deixa de ser garantia. A trilha dos lobos vira um lugar a conhecer.
 6. **Família e chegadas** (126, 124): casamento visível junto da fogueira, que passa a ser o começo da obra da casa, e morador que recebe quem chega, junto com a gravidez e a adoção. Entram também o nome da criança do inverno duro, a primeira criança chamada Ronan, a rua com o nome do fundador e os pais que levam os filhos aos lugares que conhecem.
+7. **Herança entre gerações** (133, 134): promessa que o herdeiro mantém, adapta ou abandona, valores da família tirados de fatos, herdeiro com opinião, crianças que aprendem um ofício e lugares abandonados. O resto dessas issues se divide entre as entregas anteriores, conforme `docs/NARRATIVE_DIRECTION.md`.
 
-Depois das seis entregas: a Crônica de uma partida como lenda em outra (`docs/LEGACY_AND_MEMORY.md`, seção 4).
+Os avisos na fala dos moradores (134) entram com as novidades por necessidade, depois da aprovação dos gatilhos.
+
+Depois das sete entregas: a Crônica de uma partida como lenda em outra (`docs/LEGACY_AND_MEMORY.md`, seção 4).
 
 Conservação de comida, lavoura e pomares ficam com as primeiras lavouras; água segura e doenças, com o Marco 4; cais, com o comércio por barco; outras terras, com o Marco 7.
 

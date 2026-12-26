@@ -36,7 +36,7 @@ A fogueira não apagou em nenhuma. Repetir com a 0.28 antes de mudar números. A
 - **Criança do inverno duro** (entrega 6): recebe o nome de quem morreu naquele inverno, se os pais gostavam da pessoa; sem morte, o nome vem da estação. Filhos só nascem depois do dia 24, então começa no terceiro inverno.
 - **Primeira criança** (entrega 6): chama-se Ronan em toda partida e prevalece sobre a regra anterior.
 
-## 4. A Crônica como lenda (depois das seis entregas)
+## 4. A Crônica como lenda (depois das sete entregas)
 
 1. Entre partidas do mesmo computador: um visitante conta algo que aconteceu de verdade em outra.
 2. Depois, de pessoa para pessoa, com um arquivo pequeno, sem servidor.
@@ -45,4 +45,4 @@ A lenda pode ser vaga, mas nunca inventa. É copiada para a partida nova no come
 
 ## 5. Ainda sem proposta
 
-O herdeiro que discorda do fundador, a memória da natureza com efeito visível para quem herda e a lembrança que muda o que a pessoa decide pedem proposta própria, depois das seis entregas.
+O herdeiro que discorda do fundador já tem proposta, na entrega 7 (`docs/NARRATIVE_DIRECTION.md`). A lembrança que muda o que a pessoa decide e a memória da natureza com efeito visível para quem herda, além da mata, pedem proposta própria, depois das sete entregas.
