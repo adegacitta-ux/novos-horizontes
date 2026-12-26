@@ -217,7 +217,25 @@ public partial class MenuScreen : ColorRect
         _title.ShowItems(true);
         var saves = Saves();
         var last = saves.Select(save => (save.Name, Summary: Summarize(save))).FirstOrDefault(s => s.Summary is not null);
-        _title.Fill(last.Summary, () => LoadChosen?.Invoke(last.Name),
+        void Resume() => LoadChosen?.Invoke(last.Name);
+
+        // A mais nova é de outra versão: continuar de uma mais antiga só com o jogador sabendo.
+        var isNewestElsewhere = last.Summary is not null && saves[0].State == SaveState.OtherVersion;
+        _title.Fill(last.Summary, () =>
+        {
+            if (isNewestElsewhere)
+            {
+                Confirm(
+                    $"A sua partida mais recente, de {saves[0].SavedAt:dd/MM HH:mm}, está inteira, mas foi feita em outra versão do jogo" +
+                    $"{(saves[0].GameVersion is { } version ? $", a {version}," : "")} e só abre nela.\n\n" +
+                    $"Continuar de um salvamento mais antigo, do dia {last.Summary!.Day}?",
+                    "Continuar mesmo assim", Resume);
+            }
+            else
+            {
+                Resume();
+            }
+        },
         [
             ("Nova Partida", true, () => Go(ShowNewGame)),
             ("Carregar Partida", saves.Count > 0, () => Go(ShowLoad)),
@@ -268,7 +286,7 @@ public partial class MenuScreen : ColorRect
         foreach (var (slot, index) in SaveStore.Slots.Select((slot, index) => (slot, index)))
         {
             var isUsed = saves.TryGetValue(slot, out var save);
-            AddWideButton($"{index + 1}. {(isUsed ? DescribeSave(save!) : "Espaço vazio")}", () =>
+            var button = AddWideButton($"{index + 1}. {(isUsed ? DescribeSave(save!) : "Espaço vazio")}", () =>
             {
                 if (isUsed)
                 {
@@ -281,6 +299,7 @@ public partial class MenuScreen : ColorRect
                     SaveChosen?.Invoke(slot);
                 }
             });
+            button.Disabled = save?.State == SaveState.OtherVersion;
         }
 
         AddBack();
@@ -528,13 +547,14 @@ public partial class MenuScreen : ColorRect
         _page.AddChild(button);
     }
 
-    private void AddWideButton(string text, Action action)
+    private Button AddWideButton(string text, Action action)
     {
         var button = GameHud.CreateButton(text);
         button.Alignment = HorizontalAlignment.Left;
         button.CustomMinimumSize = new Vector2(0, 36);
         button.Pressed += action;
         _page.AddChild(button);
+        return button;
     }
 
     private void AddBack(string text = "Voltar") => AddButton(text, GoBack);

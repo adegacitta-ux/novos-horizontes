@@ -74,6 +74,70 @@ public sealed class SaveStoreTests : IDisposable
         Assert.Null(Assert.Single(_store.List()).Game);
     }
 
+    [Fact]
+    public void Saves_from_another_version_are_listed_and_never_overwritten()
+    {
+        var auto = Auto(Game(5));
+        _store.Write(SaveStore.Slots[0], Game(5));
+        var newer = SaveFile.Serialize(Game(5), "0.99").Replace("\"Arrival\"", "\"FatoDoFuturo\"");
+        foreach (var name in new[] { auto, SaveStore.Slots[0] })
+        {
+            File.WriteAllText(PathOf(name), newer);
+        }
+
+        var store = new SaveStore(_folder, "0.28");
+        Assert.All(store.List(), s => Assert.Equal((SaveState.OtherVersion, "0.99", null), (s.State, s.GameVersion, s.Game)));
+        for (var i = 0; i <= SaveStore.AutoSavesPerGame; i++)
+        {
+            store.AutoSave(Game(5));
+        }
+
+        Assert.Throws<OtherVersionException>(() => store.Write(SaveStore.Slots[0], Game(6)));
+        Assert.Equal(newer, File.ReadAllText(PathOf(auto)));
+        Assert.Equal(newer, File.ReadAllText(PathOf(SaveStore.Slots[0])));
+        Assert.Equal(SaveStore.AutoSavesPerGame, store.List().Count(s => s is { IsAuto: true, State: SaveState.Good }));
+    }
+
+    [Fact]
+    public void Opening_a_game_from_an_older_version_keeps_an_untouched_copy()
+    {
+        new SaveStore(_folder, "0.27").Write(SaveStore.Slots[0], Game(9));
+        var original = File.ReadAllText(PathOf(SaveStore.Slots[0]));
+        var store = new SaveStore(_folder, "0.28");
+
+        store.Open(SaveStore.Slots[0]);
+        store.Open(SaveStore.Slots[0]);
+        for (var i = 1; i <= 3; i++)
+        {
+            store.Write(SaveStore.Slots[0], Game(9) with { Minute = 5000 + i });
+        }
+
+        store.Open(SaveStore.Slots[0]);
+        var kept = Assert.Single(store.List(), s => s.IsKept);
+        Assert.Equal((original, "0.27", false), (File.ReadAllText(PathOf(kept.Name)), kept.GameVersion, kept.IsAuto));
+        store.Open(kept.Name);
+        Assert.Single(store.List(), s => s.IsKept);
+    }
+
+    [Fact]
+    public void Only_the_newest_kept_copies_stay()
+    {
+        var old = new SaveStore(_folder, "0.27");
+        var store = new SaveStore(_folder, "0.28");
+        for (var seed = 1; seed <= SaveStore.KeptCopies + 1; seed++)
+        {
+            old.Write(SaveStore.Slots[0], Game(seed));
+            Stamp(SaveStore.Slots[0]);
+            store.Open(SaveStore.Slots[0]);
+        }
+
+        var kept = store.List().Where(s => s.IsKept).Select(s => s.Game!.Seed).ToList();
+        Assert.Equal(SaveStore.KeptCopies, kept.Count);
+        Assert.DoesNotContain(1, kept);
+    }
+
+    private string PathOf(string name) => Path.Combine(_folder, name + ".json");
+
     private static ColonySnapshot Game(int seed) =>
         Colony.Start(TestGame.Rules, TestGame.Map, TestGame.Scenario, seed).ToSnapshot();
 
