@@ -254,6 +254,7 @@ public sealed partial class Colony
             alerts.Add(new Alert(AlertKind.LeaderHoards, Amount: LeaderSharePercent));
         }
 
+        alerts.AddRange(ShoalWarnings());
         var missing = living.Count(p => TentOf(p) is not { IsComplete: true });
         if (IsNeedKnown(NeedKind.Shelter) && missing > 0)
         {
@@ -326,8 +327,7 @@ public sealed partial class Colony
             return CommandResult.NeedsTool;
         }
 
-        return IsEmpty(node)
-            ? CommandResult.NothingToDo
+        return IsEmpty(node) ? CommandResult.NothingToDo
             : GiveFounderOrder(
                 new Order(OrderKind.Gather, TargetId: nodeId, Cutting: node.Kind == NodeKind.Tree ? CuttingStep.Asked : null), node.Position, p => p.DistanceTo(node.Position) <= 1);
     }

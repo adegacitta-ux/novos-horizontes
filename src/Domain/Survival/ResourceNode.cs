@@ -11,6 +11,8 @@ public sealed class ResourceNode
         Kind = kind;
         Position = position;
         Amount = amount;
+        AmountBefore = amount;
+        AmountAtMidnight = amount;
     }
 
     public int Id { get; }
@@ -24,6 +26,14 @@ public sealed class ResourceNode
 
     /// <summary>Se alguém plantou uma muda aqui; ela cresce mais depressa.</summary>
     public bool IsPlanted { get; internal set; }
+
+    /// <summary>Só nos cardumes: caiu tanto que o jogo avisou, e ainda não se recuperou.</summary>
+    public bool IsThin { get; internal set; }
+
+    /// <summary>Quanto havia na meia-noite retrasada, para saber a tendência.</summary>
+    internal int AmountBefore { get; set; }
+
+    internal int AmountAtMidnight { get; set; }
 
     internal int RegrowProgress { get; set; }
 }

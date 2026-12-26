@@ -54,6 +54,34 @@ public class DilemmaTests
         Assert.False(ration.IsRationing);
     }
 
+    /// <summary>Sem a pergunta, uma vila cheia não tinha como poupar depois do primeiro inverno e morria de fome.</summary>
+    [Theory]
+    [InlineData(10, true)]
+    [InlineData(100, false)]
+    public void The_food_question_returns_only_in_a_short_winter(int percentOfTarget, bool isAsked)
+    {
+        var colony = NextWinter(percentOfTarget);
+        colony.RunUntil(() => colony.PendingDilemma == DilemmaKind.WinterFood || colony.Time.Hour == 13);
+        Assert.Equal(isAsked, colony.PendingDilemma == DilemmaKind.WinterFood);
+    }
+
+    [Fact]
+    public void The_food_question_is_asked_once_per_winter()
+    {
+        var colony = NextWinter(percentOfTarget: 10);
+        colony.RunUntil(() => colony.PendingDilemma == DilemmaKind.WinterFood);
+        Assert.False(colony.IsRationing);
+        Assert.Equal(CommandResult.Ok, colony.Decide(DilemmaChoice.Ration));
+        Assert.True(colony.IsRationing);
+        while (colony.Season == Season.Winter)
+        {
+            colony.Tick();
+            Assert.NotEqual(DilemmaKind.WinterFood, colony.PendingDilemma);
+        }
+
+        Assert.False(colony.IsRationing);
+    }
+
     [Fact]
     public void A_pending_dilemma_survives_saving()
     {
@@ -66,6 +94,20 @@ public class DilemmaTests
         var reloaded = Colony.FromSnapshot(colony.Rules, colony.Map, SaveFile.Parse(again), TestGame.Scenario);
         Assert.Equal(6, reloaded.People.Count);
         Assert.Equal(again, SaveFile.Serialize(reloaded.ToSnapshot()));
+    }
+
+    /// <summary>Manhã do segundo inverno, com a escolha do primeiro já feita.</summary>
+    private static Colony NextWinter(int percentOfTarget)
+    {
+        var first = StartWith(DilemmaKind.WinterFood);
+        first.Decide(DilemmaChoice.EatWell);
+        var saved = first.ToSnapshot();
+        var stock = saved.Stock.ToDictionary(s => s.Key, s => s.Value);
+        stock[ResourceKind.Food] = (first.WinterFoodTarget * percentOfTarget / 100) + 1;
+        return Colony.FromSnapshot(
+            first.Rules, first.Map,
+            saved with { Minute = saved.Minute + (first.Rules.DaysPerYear * GameTime.MinutesPerDay) - 120, Stock = stock },
+            TestGame.Scenario);
     }
 
     /// <summary>Partida parada no momento em que o dilema aparece.</summary>

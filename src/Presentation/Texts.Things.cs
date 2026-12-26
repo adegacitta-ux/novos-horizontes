@@ -204,6 +204,11 @@ public static partial class Texts
 
     private static Sheet DescribeNode(Colony colony, ResourceNode node)
     {
+        if (node.Kind == NodeKind.FishSpot)
+        {
+            return DescribeShoal(colony, node);
+        }
+
         var rule = colony.Rules.Nodes[node.Kind];
         var isEmpty = colony.IsEmpty(node);
         var title = isEmpty && node.Kind == NodeKind.Tree ? node.IsPlanted ? "Muda plantada" : "Toco de árvore" : Name(node.Kind);
