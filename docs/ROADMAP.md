@@ -59,7 +59,7 @@ Aprovada pelo Ronan em 2026-12-26, a partir das issues que ele abriu ao jogar. E
 6. **Família e chegadas** (126, 124): casamento visível junto da fogueira, que passa a ser o começo da obra da casa, e morador que recebe quem chega, junto com a gravidez e a adoção. Entram também o nome da criança do inverno duro, a primeira criança chamada Ronan, a rua com o nome do fundador e os pais que levam os filhos aos lugares que conhecem.
 7. **Herança entre gerações** (133, 134): promessa que o herdeiro mantém, adapta ou abandona, valores da família tirados de fatos, herdeiro com opinião, crianças que aprendem um ofício e lugares abandonados. O resto dessas issues se divide entre as entregas anteriores, conforme `docs/NARRATIVE_DIRECTION.md`.
 
-**Novidades por necessidade:** oito gatilhos aprovados substituem datas (`docs/ORGANIC_PROGRESSION.md`). Encaixe sugerido pelo Claude: o do casamento na entrega 6; os outros sete, em uma versão própria depois das sete entregas, com partidas longas simuladas antes e depois. Os avisos na fala dos moradores (134) entram junto.
+**Novidades por necessidade:** onze gatilhos aprovados substituem datas (`docs/ORGANIC_PROGRESSION.md`). Encaixe sugerido pelo Claude: o do casamento na entrega 6; os outros dez, em uma versão própria depois das sete entregas, com partidas longas simuladas antes e depois. Os avisos na fala dos moradores (134) entram junto.
 
 Depois das sete entregas: a Crônica de uma partida como lenda em outra (`docs/LEGACY_AND_MEMORY.md`, seção 4).
 

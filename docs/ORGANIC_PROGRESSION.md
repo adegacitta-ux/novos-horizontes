@@ -84,20 +84,32 @@ Aprovados pelo Ronan em 2026-12-26. **Ainda não estão no jogo:** até a versã
 
 Cuidados para a implementação:
 
-- **Dependências com data.** Oficina e banco precisam do mercado (dia 31), que precisa dos ofícios (dia 28). Os dilemas precisam da confiança (dia 23). Enquanto essas datas existirem, os gatilhos aprovados não abrem nada antes delas.
 - **Variedade da comida** não apareceu em nenhuma das seis partidas simuladas. Se continuar assim, pode só contar no humor, sem ser anunciada.
-- **Um por vez.** Sem datas, muita coisa coube entre os dias 13 e 20. Sugestão do Claude, ainda sem resposta: uma novidade por vez, com pelo menos dois dias entre elas e a dor mais urgente na frente.
 - As medidas são da versão anterior à 0.28. Repetir em partidas longas antes e depois da troca.
+
+### Três gatilhos que ainda pedem uma medida
+
+Aprovados pelo Ronan em 2026-12-26, no mesmo dia. Entram na mesma versão da oficina, do banco e dos dilemas, que dependem deles. **Ainda não estão no jogo.** Cada um só vale quando a medida que falta existir e passar pelas partidas simuladas.
+
+| Novidade | Dia de hoje | Gatilho que o substitui | Já mede | Falta medir |
+| --- | ---: | --- | --- | --- |
+| Confiança e promessas | 23 | Um morador tem algo real a pedir | `NextRequest` | O pedido antes do dia 23 |
+| Ofícios das casas | 28 | A mesma falta se repete por dias, e alguém já trabalha nisso | `TradeNeedPercent`, `MinutesOn` | A falta antes do dia 28, quando a conta começa |
+| Mercado e moedas | 31 | Uma casa tem ofício, e a vila produz comida acima da meta | `Trade`, `TargetOf` | Há quantos dias sobra comida |
+
+### Uma novidade por vez
+
+Aprovado pelo Ronan em 2026-12-26. Sem datas, quase tudo coube entre os dias 13 e 20 nas partidas simuladas. Por isso abre uma novidade por vez, com pelo menos dois dias entre elas e a necessidade mais urgente na frente. Os números finais saem de partidas longas.
 
 ### Continuam por data
 
-Humor (14), roda de conversa (14, já aprovada para o 8), galinheiro (18), chiqueiro (21), promessas (23), ofícios (28) e mercado (31) têm gatilho medido só em parte. Conserto (15) e jornal (39) ainda não têm medida. Cada um volta ao Ronan quando a simulação medir. A tocha fica no dia 18, por escolha dele.
+Humor (14), roda de conversa (14, já aprovada para o 8), galinheiro (18) e chiqueiro (21) têm gatilho medido só em parte. Conserto (15) e jornal (39) ainda não têm medida. Nenhum deles trava os gatilhos aprovados, e cada um volta ao Ronan quando a simulação medir. A tocha fica no dia 18, por escolha dele.
 
 Lista completa, com as medidas: https://claude.ai/artifact/28rTjFpBjnWTwPZqCGqYQS
 
 ## Como deve funcionar
 
-- Onde ainda há data, o dia configurado é o **primeiro dia possível**, não uma promessa de desbloqueio automático. Os oito gatilhos aprovados acima dispensam a data.
+- Onde ainda há data, o dia configurado é o **primeiro dia possível**, não uma promessa de desbloqueio automático. Os gatilhos aprovados acima dispensam a data.
 - Uma construção pode ser descoberta depois do dia mínimo quando seus requisitos forem satisfeitos.
 - A descoberta deve ser causada por fatos da simulação, não por um contador oculto sem explicação.
 - O jogador deve conseguir entender o que já foi alcançado e o que falta.
