@@ -159,7 +159,6 @@ public sealed partial class Colony
         wolf.IsStalking = false;
         if (FreeWeapon(victim, AnimalKind.Wolf) is { } weapon)
         {
-            weapon.HolderId = victim.Id;
             Wear(weapon, victim);
             Report(new GameEvent(EventKind.WolfScared, Time.TotalMinutes, victim.Id));
             return;

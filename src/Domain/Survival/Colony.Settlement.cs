@@ -149,12 +149,13 @@ public sealed partial class Colony
         }
     }
 
-    /// <summary>Costura as roupas que faltam e refaz a última ferramenta de um tipo antes de ela quebrar.</summary>
+    /// <summary>Costura as roupas que faltam e refaz a última ferramenta de um tipo antes de ela quebrar, se não dá para consertá-la.</summary>
     private void QueueReplacements()
     {
         var kinds = _tools
             .GroupBy(t => t.Kind)
-            .Where(g => !Rules.Tools[g.Key].IsClothing && g.All(IsWorn) && !_craftJobs.Exists(j => j.Kind == g.Key))
+            .Where(g => !Rules.Tools[g.Key].IsClothing && g.All(IsWorn) && !_craftJobs.Exists(j => j.Kind == g.Key)
+                && !(HasWorkbench && g.Any(t => CanPayMending(t) == CommandResult.Ok)))
             .Select(g => g.Key)
             .Append(ToolKind.Coat)
             .ToList();
@@ -269,7 +270,7 @@ public sealed partial class Colony
     private bool HasEnoughHands(Goal goal, int workers) =>
         goal == Goal.Animals ? workers >= LivestockTasks().Count
         : goal != Goal.Works ? !IsShort(goal) && workers * Rules.CarryCapacity * Rules.Settlement.TripsPerWorker >= TargetOf(goal) - ProgressOf(goal)
-        : _craftJobs.Count == 0 && _buildings.TrueForAll(b => b.IsComplete) && workers >= _buildings.Count(NeedsRepair);
+        : _craftJobs.Count == 0 && _buildings.TrueForAll(b => b.IsComplete) && workers >= _buildings.Count(NeedsRepair) + (HasWorkbench ? _tools.Count(t => t.HolderId is null && NeedsMending(t)) : 0);
 
     /// <summary>No tempo livre, a pessoa guarda o que carrega e senta no seu lugar na roda.</summary>
     private Order? ChooseLeisure(Person person)
@@ -329,6 +330,7 @@ public sealed partial class Colony
         if (goal == Goal.Works)
         {
             return _craftJobs.Count > 0 || _buildings.Exists(b => !b.IsComplete) ? 100
+                : HasWorkbench && _tools.Exists(t => t.HolderId is null && NeedsMending(t) && CanPayMending(t) == CommandResult.Ok) ? 60
                 : _stock[ResourceKind.Wood] < Rules.Upkeep.WoodCost ? 0
                 : _buildings.Exists(IsLeaking) ? 90 : _buildings.Exists(NeedsRepair) ? 50 : 0;
         }

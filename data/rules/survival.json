@@ -245,6 +245,8 @@
   // As primeiras ferramentas chegam na tarde do primeiro dia; a estação de estreia ensina o básico, e depois o ritmo desacelera.
   "craftingDay": 1,
   "craftingHour": 14,
+  // Abaixo de belowPercent dos usos, a ferramenta vai para a bancada e volta como nova por parte do material e do tempo.
+  "mending": { "belowPercent": 30, "costPercent": 40, "workPercent": 40 },
   "tools": {
     "Axe": { "node": "Tree", "power": 2, "effortPercent": 75, "uses": 120, "woodCost": 2, "stoneCost": 3, "workMinutes": 60, "effort": 15 },
     "Hammer": { "forBuilding": true, "power": 2, "effortPercent": 75, "uses": 90, "woodCost": 2, "stoneCost": 3, "workMinutes": 60, "effort": 15 },
@@ -260,7 +262,7 @@
     "Tent": { "availableDay": 2, "woodCost": 5, "workMinutes": 140, "effort": 25 },
     "Storehouse": { "availableDay": 2, "woodCost": 15, "workMinutes": 240, "effort": 25, "storageBonus": 80 },
     "Workbench": { "availableDay": 3, "woodCost": 8, "stoneCost": 6, "workMinutes": 150, "effort": 25 },
-    "Benches": { "availableDay": 14, "woodCost": 12, "workMinutes": 120, "effort": 20 },
+    "Benches": { "availableDay": 8, "woodCost": 12, "workMinutes": 120, "effort": 20 },
     "HenHouse": { "availableDay": 18, "woodCost": 24, "workMinutes": 900, "effort": 22, "size": 2 },
     "PigPen": { "availableDay": 21, "woodCost": 36, "stoneCost": 6, "workMinutes": 1400, "effort": 25, "size": 2 },
     "Torch": { "availableDay": 18, "woodCost": 4, "workMinutes": 60, "effort": 15 },

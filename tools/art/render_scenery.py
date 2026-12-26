@@ -4,6 +4,7 @@
 Uso: python3 tools/art/render_scenery.py [nomes...]. Precisa do pacote bpy (Blender).
 """
 from blender_kit import *
+from mathutils import Matrix
 
 
 def cards(points, mat, rng, size, tones):
@@ -396,12 +397,81 @@ def workbench(stage=2):
         for i in range(2):
             box((.03 * i, -.36 - i * .05, .03 + i * .04), (.8, .12, .04), wood[i], .04)
         return
-    box((-.17, -.03, .455), (.2, .022, .02), wood[2], .5)
-    box((-.09, .012, .465), (.045, .09, .04), iron, .5)
+    # Só a pedra de amolar e uma cunha: as ferramentas de verdade ficam no suporte, uma a uma.
     rock((.2, .02, .47), .075, (1.2, .9, .5), 4, "#8a867e")
-    tube([(.02, -.14, .455), (.17, -.17, .455)], .012, dark)
-    box((.2, -.175, .455), (.08, .03, .012), iron, -.2)
-    tube([(.42, -.32, 0), (.36, -.12, .95)], [.014, .009], dark)
+    box((-.16, .02, .46), (.13, .05, .03), wood[2], .5)
+
+
+RACK_BAR = .74
+
+
+def tool_rack():
+    """Suporte das ferramentas: dois esteios em forquilha e duas varas. As que estão livres são postas pelo jogo."""
+    dark, pole = bark("#5a4937"), material("#7a6347", .3, 9, bump=.5)
+    for x in (-.4, .4):
+        tube([(x, 0, 0), (x + .012, .004, .4), (x, 0, RACK_BAR - .02)], [.03, .027, .023], dark, 10)
+        for side in (-1, 1):
+            tube([(x, 0, RACK_BAR - .05), (x, side * .035, RACK_BAR + .05)], [.018, .012], dark, 8)
+    tube([(-.47, 0, RACK_BAR), (0, .004, RACK_BAR - .012), (.47, 0, RACK_BAR)], [.018, .02, .016], pole, 10)
+    tube([(-.43, .012, .3), (.43, .012, .31)], [.015, .017], pole, 10)
+
+
+def racked(kind):
+    """Uma ferramenta no seu lugar do suporte, com a mesma origem dele."""
+    from render_people import tool
+    front = -.035
+    if kind in ("axe", "hammer"):
+        # De cabeça para cima, com o cabo passando pela vara de baixo.
+        x = {"axe": -.29, "hammer": -.14}[kind]
+        tool(kind, Vector((x, front, RACK_BAR - .2)), Vector((0, .06, 1)).normalized())
+    elif kind in ("spear", "rod"):
+        x = {"spear": .3, "rod": .39}[kind]
+        tool(kind, Vector((x, -.09, .43)), Vector((.03, .14, 1)).normalized())
+    elif kind == "knife":
+        wood, iron, cord = material("#6d5338", .3, 10), material("#6d7277", .25, 9, .45), material("#a08a63", .3, 30, bump=.6)
+        tube([(-.005, front, RACK_BAR), (-.005, front, RACK_BAR - .06)], .005, cord, 6)
+        tube([(-.005, front, RACK_BAR - .06), (-.005, front, RACK_BAR - .15)], .014, wood, 8)
+        box((-.005, front, RACK_BAR - .22), (.034, .01, .15), iron, soft=.004)
+    elif kind == "net":
+        cord = material("#9a8a68", .3, 30, bump=.6)
+        for i in range(7):
+            for way in (-1, 1):
+                a = .0 + i * .035
+                b = a + way * .07
+                tube([(.07 + a, front, RACK_BAR + .012), (.07 + (a + b) / 2, front - .015, RACK_BAR - .17), (.07 + min(max(b, -.02), .23), front - .01, RACK_BAR - .34)], .005, cord, 5)
+        for z in (.09, .18, .27, .34):
+            tube([(.06, front - .01, RACK_BAR - z), (.18, front - .024, RACK_BAR - z - .012), (.3, front - .01, RACK_BAR - z)], .005, cord, 5)
+    else:
+        # Balde e cesto ficam no chão, do lado de fora, para a bancada não os esconder.
+        before = set(bpy.context.scene.objects)
+        bucket(False) if kind == "bucket" else basket(False)
+        bpy.context.view_layer.update()
+        for thing in set(bpy.context.scene.objects) - before:
+            if thing.type == "MESH":
+                thing.matrix_world = Matrix.Translation((.57, .02, 0) if kind == "bucket" else (.56, -.27, 0)) @ Matrix.Scale(.8, 4) @ thing.matrix_world
+
+
+RACKED = ("axe", "hammer", "spear", "rod", "knife", "net", "bucket", "basket")
+
+# Ângulo de cada tronco em volta da fogueira, no chão: meia-lua no fundo, para quem se senta mostrar o rosto.
+SEAT_LOGS = (21, 67, 113, 159)
+
+
+def seat_log(turn=0.0):
+    """Tronco deitado, aparado em cima e calçado com pedras, para duas pessoas."""
+    b, ends, top = bark("#5b4836"), material("#a58a63", .3, 16), material("#8c7453", .3, 7, bump=.4, stretch=(.7, 6, 6))
+    before = set(bpy.context.scene.objects)
+    tube([(-.46, 0, .105), (-.15, .008, .11), (.2, -.006, .108), (.46, 0, .1)], [.1, .105, .1, .092], b, 18)
+    for x, r in ((-.462, .088), (.462, .08)):
+        tube([(x - .003, 0, .104), (x + .003, 0, .104)], r, ends, 18)
+    box((0, 0, .203), (.84, .115, .022), top, soft=.01)
+    tube([(.3, .07, .13), (.35, .16, .2)], [.026, .016], b, 8)
+    for x, y in ((-.3, -.1), (.28, -.1), (-.24, .1)):
+        rock((x, y, .025), .05, (1.2, .8, .7), int(x * 100), "#7f7b73")
+    bpy.context.view_layer.update()
+    for thing in set(bpy.context.scene.objects) - before:
+        if thing.type == "MESH":
+            thing.matrix_world = Matrix.Rotation(turn, 4, "Z") @ thing.matrix_world
 
 
 def market(stage=2):
@@ -1405,6 +1475,8 @@ SPRITES = {
     "benches": (60, 46, 30, 30, benches), "bench_a": (62, 46, 31, 27, lambda: bench(True)), "bench_b": (62, 46, 31, 27, lambda: bench(False)),
     **{f"benches_work_{i}": (60, 46, 30, 30, lambda i=i: benches(i)) for i in range(2)},
     **{f"workbench_work_{i}": (76, 60, 38, 40, lambda i=i: workbench(i)) for i in range(2)},
+    "tool_rack": (76, 72, 38, 52, tool_rack), **{f"rack_{kind}": (76, 72, 38, 52, lambda kind=kind: racked(kind)) for kind in RACKED},
+    **{f"seat_log_{i}": (64, 48, 32, 28, lambda a=a: seat_log(math.radians(135 + a))) for i, a in enumerate(SEAT_LOGS)},
     "market": (84, 84, 42, 60, market), **{f"market_work_{i}": (84, 84, 42, 60, lambda i=i: market(i)) for i in range(2)},
     "workshop": (96, 96, 48, 66, workshop), **{f"workshop_work_{i}": (96, 96, 48, 66, lambda i=i: workshop(i)) for i in range(3)},
     "bank": (96, 100, 48, 72, bank), **{f"bank_work_{i}": (96, 100, 48, 72, lambda i=i: bank(i)) for i in range(3)},
@@ -1424,7 +1496,7 @@ SPRITES = {
 
 # No inverno, a neve cobre o que olha para cima, e o carvalho perde as folhas.
 SPRITES |= {f"{name}_winter": SPRITES[name] for name in
-            ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "logs", "stones", "stump", "grave", "boat", "vow", "reef", "wreck_0", "wreck_1", "wreck_2",
+            ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "tool_rack", "seat_log_0", "seat_log_1", "seat_log_2", "seat_log_3", "logs", "stones", "stump", "grave", "boat", "vow", "reef", "wreck_0", "wreck_1", "wreck_2",
              *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1",
              *(f"{name}_{part}" for name in ("hen_house", "pig_pen") for part in ("back", "front", "work_0", "work_1")),
              "market", "market_work_0", "market_work_1", "workshop", "workshop_work_0", "workshop_work_1", "workshop_work_2", "bank", "bank_work_0", "bank_work_1", "bank_work_2", "board", "board_1", "board_2", "board_3", "board_work_0", "board_work_1", "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "home_rug", "home_line", "sapling")}

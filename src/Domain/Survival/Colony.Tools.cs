@@ -34,9 +34,9 @@ public sealed partial class Colony
 
     private long CraftingStartMinute => ((Rules.CraftingDay - 1L) * GameTime.MinutesPerDay) + (Rules.CraftingHour * 60);
 
-    /// <summary>A ferramenta que a pessoa está usando, se houver.</summary>
+    /// <summary>A ferramenta que a pessoa tem na mão, se houver.</summary>
     public Tool? ToolOf(Person person) =>
-        _tools.Find(t => t.HolderId == person.Id && !Rules.Tools[t.Kind].IsClothing);
+        _tools.Find(t => t.HolderId == person.Id && !t.IsOnRack && !Rules.Tools[t.Kind].IsClothing);
 
     public CommandResult CanCraft(ToolKind kind)
     {
@@ -123,7 +123,7 @@ public sealed partial class Colony
     {
         if (_craftJobs.Find(j => j.Id == order.TargetId) is not { } job)
         {
-            return false;
+            return _tools.Find(t => t.Id == order.TargetId) is { } worn && Mend(person, worn);
         }
 
         var travel = TravelTo(person, CraftPosition, 1);
@@ -159,23 +159,6 @@ public sealed partial class Colony
         return false;
     }
 
-    /// <summary>A melhor ferramenta livre para o trabalho, que passa a ser da pessoa enquanto ele durar.</summary>
-    private Tool? TakeTool(Person person, Func<ToolRule, bool> fits)
-    {
-        var tool = _tools
-            .Where(t => (t.HolderId is null || t.HolderId == person.Id) && fits(Rules.Tools[t.Kind]))
-            .OrderByDescending(t => t.HolderId == person.Id)
-            .ThenByDescending(t => Rules.Tools[t.Kind].Power)
-            .ThenBy(t => t.UsesLeft)
-            .FirstOrDefault();
-        if (tool is not null)
-        {
-            tool.HolderId = person.Id;
-        }
-
-        return tool;
-    }
-
     private bool HasFreeTool(Person person, NodeKind node) => _tools.Exists(
         t => (t.HolderId is null || t.HolderId == person.Id) && Rules.Tools[t.Kind].Node == node);
 
@@ -185,32 +168,6 @@ public sealed partial class Colony
         {
             _tools.Remove(tool);
             Report(new GameEvent(EventKind.ToolBroke, Time.TotalMinutes, person.Id, Tool: tool.Kind));
-        }
-    }
-
-    /// <summary>Devolve as ferramentas de quem mudou de trabalho.</summary>
-    private void ReturnTools()
-    {
-        foreach (var tool in _tools.Where(t => t.HolderId is not null && !Rules.Tools[t.Kind].IsClothing))
-        {
-            var holder = _people.Find(p => p.Id == tool.HolderId);
-            var rule = Rules.Tools[tool.Kind];
-            var isInUse = holder is { IsAlive: true, Order: { } order } && order.Kind switch
-            {
-                OrderKind.Build or OrderKind.Repair => rule.ForBuilding,
-                OrderKind.Gather => _nodes.Find(n => n.Id == order.TargetId) is { } node && node.Kind == rule.Node,
-
-                OrderKind.Hunt => rule.Prey.Count > 0,
-                OrderKind.Pastime => order.Pastime == PastimeKind.Home && rule.ForBuilding,
-
-                // Quem vai só entregar a carga continua com a ferramenta na mão.
-                OrderKind.Deposit => true,
-                _ => false,
-            };
-            if (!isInUse)
-            {
-                tool.HolderId = null;
-            }
         }
     }
 }

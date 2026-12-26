@@ -95,13 +95,18 @@ public sealed partial class Colony
             return false;
         }
 
+        if (FetchTool(person, t => t.ForBuilding) is { } isFetching)
+        {
+            return isFetching;
+        }
+
         var travel = TravelTo(person, WorkPlaceOf(building), 1);
         if (travel != Travel.Arrived)
         {
             return travel == Travel.OnTheWay;
         }
 
-        var tool = TakeTool(person, t => t.ForBuilding);
+        var tool = HeldTool(person, t => t.ForBuilding);
         if (!TryWork(person, EffortWith(tool, Rules.Buildings[building.Kind].Effort)))
         {
             return true;

@@ -299,7 +299,7 @@ public sealed record PersonSnapshot
     public GridPosition? PathTarget { get; init; }
 }
 
-public sealed record ToolSnapshot(int Id, ToolKind Kind, int UsesLeft, int? HolderId = null);
+public sealed record ToolSnapshot(int Id, ToolKind Kind, int UsesLeft, int? HolderId = null, bool IsOnRack = false, int MendWork = 0);
 
 public sealed record AnimalSnapshot(
     int Id, AnimalKind Kind, GridPosition Home, GridPosition Position, GridPosition? StepTarget = null,

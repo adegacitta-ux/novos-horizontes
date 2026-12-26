@@ -35,7 +35,13 @@ public partial class ColonyView
             };
         }
 
-        var tool = _colony!.ToolOf(person)?.Kind;
+        // Quem ainda vai buscar a ferramenta anda de mãos vazias.
+        if (_colony!.ToolBeingFetchedBy(person) is not null)
+        {
+            return null;
+        }
+
+        var tool = _colony.ToolOf(person)?.Kind;
         return person.Order?.Kind switch
         {
             OrderKind.Gather => GatheredBy(person) switch
@@ -48,11 +54,15 @@ public partial class ColonyView
                 _ => null,
             },
             OrderKind.Build when Colony.IsPickingUp(person) => "logs",
-            OrderKind.Build or OrderKind.Repair or OrderKind.Craft => "hammer",
+            OrderKind.Build or OrderKind.Repair => "hammer",
+            OrderKind.Craft => _colony.ToolBeingMendedBy(person) is { IsOnRack: false } worn && person.StepTarget is not null ? HeldNameOf(worn.Kind) : "hammer",
             OrderKind.Hunt when tool == ToolKind.Spear => "spear",
             OrderKind.Tend => "basket_empty",
             OrderKind.Bank => HasPouch(person) ? "pouch" : null,
             OrderKind.Pastime => PastimeToolOf(person),
+
+            // Quem mudou de trabalho leva de volta a ferramenta que estava usando.
+            null or OrderKind.Move => tool is { } idle ? HeldNameOf(idle) : null,
             _ => null,
         };
     }
