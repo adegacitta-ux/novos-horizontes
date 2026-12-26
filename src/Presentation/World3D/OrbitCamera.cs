@@ -4,7 +4,7 @@ using Godot;
 namespace NovosHorizontes.Presentation.World3D;
 
 /// <summary>
-/// Câmera que gira em volta de quem o jogador acompanha. A roda aproxima, o botão do meio arrasta, e o direito ou Q e E giram.
+/// Câmera que gira em volta de quem o jogador acompanha. A roda aproxima, e o botão do meio ou as teclas de girar giram.
 /// </summary>
 public partial class OrbitCamera : Camera3D
 {
@@ -55,7 +55,7 @@ public partial class OrbitCamera : Camera3D
         Aim();
     }
 
-    /// <summary>Desliza até um lugar e fica nele até o fundador andar.</summary>
+    /// <summary>Desliza até um lugar e fica nele até o jogador pedir para voltar ao fundador.</summary>
     public void ShowPlace(Vector3 target) => (_isDetached, _place) = (true, WithinLimits(target));
 
     public void Recenter() => _isDetached = false;
@@ -86,19 +86,7 @@ public partial class OrbitCamera : Camera3D
         Aim();
     }
 
-    /// <summary>Direção no chão, em células, do que o jogador pede com as teclas, conforme o giro da câmera.</summary>
-    public (int X, int Y) Steer(int right, int down)
-    {
-        if (right == 0 && down == 0)
-        {
-            return (0, 0);
-        }
-
-        var way = new Vector3(right, 0, down).Rotated(Vector3.Up, Mathf.DegToRad(Turn)).Normalized();
-        return (Mathf.RoundToInt(way.X), Mathf.RoundToInt(way.Z));
-    }
-
-    /// <summary>Anda um tanto, em pontos da tela, e fica ali até o fundador andar.</summary>
+    /// <summary>Anda um tanto, em pontos da tela, e fica ali até o jogador pedir para voltar ao fundador.</summary>
     public void Pan(Vector2 pixels)
     {
         (_isDetached, _place) = (true, null);
@@ -127,11 +115,7 @@ public partial class OrbitCamera : Camera3D
             return;
         }
 
-        if (@event is InputEventMouseMotion motion && Input.IsActionPressed("camera_drag"))
-        {
-            Pan(-motion.Relative);
-        }
-        else if (@event is InputEventMouseMotion turning && Input.IsActionPressed("camera_orbit"))
+        if (@event is InputEventMouseMotion turning && Input.IsActionPressed("camera_orbit"))
         {
             Turn = Mathf.PosMod(Turn - (turning.Relative.X * TurnPerPixel), 360f);
             _tilt = Mathf.Clamp(_tilt + (turning.Relative.Y * TurnPerPixel * 0.7f), 8f, 82f);
@@ -151,7 +135,13 @@ public partial class OrbitCamera : Camera3D
         _wanted = Mathf.Clamp(_wanted * factor, NearLimit, FarLimit);
 
         // O ponto sob o cursor, na altura para a qual a câmera olha; acima do horizonte não há um, e vale o centro.
-        var mouse = wheel is InputEventMouse { Position: var at } ? at : GetViewport().GetMousePosition();
+        // Um botão da tela também vale o centro, porque o cursor está sobre ele, e não sobre o que se quer ver.
+        var mouse = wheel switch
+        {
+            InputEventMouse { Position: var at } => at,
+            InputEventAction => GetViewport().GetVisibleRect().Size / 2,
+            _ => GetViewport().GetMousePosition(),
+        };
         var level = new Plane(Vector3.Up, Position.Y - (Basis.Z.Y * _distance));
         _anchor = level.IntersectsRay(ProjectRayOrigin(mouse), ProjectRayNormal(mouse)) is { } hit && hit.DistanceTo(Focus) < _distance * 2f
             ? hit with { Y = Focus.Y }

@@ -57,6 +57,15 @@ func _check_vow() -> void:
 	_check(_hud.IsDialogOpen and _sees("O que esta vila promete?"), "na noite calma, a vila pergunta o que promete")
 	for option: String in ["Deixar mata de pé", "Guardar o casco", "Receber quem chega", "Ninguém com fome", "Ainda não"]:
 		_check(_button(option) != null, "a escolha %s está à vista" % option)
+	for scale: float in [1.5, 1.0]:
+		_hud.SetScale(scale)
+		await _frames(6)
+		var screen := root.get_visible_rect().grow(1)
+		var outside: Array = []
+		for button: Button in _hud.find_children("*", "Button", true, false):
+			if button.is_visible_in_tree() and button.text in ["Deixar mata de pé", "Ainda não"] and not screen.encloses(button.get_global_rect()):
+				outside.append(button.text)
+		_check(outside.is_empty(), "com o texto %.1f, as respostas cabem na tela %s" % [scale, outside])
 	_press("Guardar o casco")
 	await _frames(5)
 	_check(not _hud.IsDialogOpen, "respondida, a conversa fecha")

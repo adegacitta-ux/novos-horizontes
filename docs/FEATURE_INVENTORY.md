@@ -24,7 +24,9 @@ A versão 0.30 (`8e6bae3`, PR #146) entrou na `main` depois da auditoria. As tab
 - **Objetivos (seção 3):** há sempre uma meta à vista, com o motivo.
 - **Construções (seção 5):** a partida guarda quem ergueu cada uma e quem morou nela, mesmo depois de demolida.
 
-Evidência: `src/Domain/Survival/Story.cs`, `src/Domain/Survival/Remembrance.cs`, `src/Presentation/Hud/ChroniclePanel.cs`, `src/Presentation/Hud/GameHud.Story.cs` e `tests/Domain.Tests/Survival/StoryTests.cs`.
+A versão 0.32 muda as seções 1 e 2: WASD e setas movem a câmera, e o fundador anda só por clique; o botão direito arrasta e o do meio gira no 3D; as teclas se trocam (`src/Presentation/KeyBindings.cs`); há pausa ao trocar de janela, texto a 150%, sinais além da cor (`Signals.cs`) e a página Conhecimento (`KnowledgePanel.cs`).
+
+Evidência da 0.30: `src/Domain/Survival/Story.cs`, `src/Domain/Survival/Remembrance.cs`, `src/Presentation/Hud/ChroniclePanel.cs`, `src/Presentation/Hud/GameHud.Story.cs` e `tests/Domain.Tests/Survival/StoryTests.cs`.
 
 ## 1. Controles, câmera e interação
 
