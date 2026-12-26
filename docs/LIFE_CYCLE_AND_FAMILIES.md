@@ -39,14 +39,16 @@ Direção futura:
 - Ter filhos pede cuidado, tempo, abrigo e comida, com custo real para a família e a comunidade.
 - Cada filho tem identidade própria. Hoje ele já nasce com a média das aptidões dos pais, um desvio e um talento só dele.
 
-**A casa do casal (direção do Ronan, 2026-12-26, ainda não está no jogo).** Quando duas pessoas se casam, as duas barracas dão lugar a uma casa.
+**A casa do casal (direção do Ronan, 2026-12-26; no jogo desde a 0.38).** Quando duas pessoas se casam, as duas barracas dão lugar a uma casa.
 
-- Hoje cada um do casal continua com a própria barraca, e os filhos moram na dos pais. O cuidado melhora a barraca em até três níveis, mas ela não vira casa.
-- O casal escolhe o lugar de uma das duas barracas. A casa é uma obra à parte, com madeira, trabalho e etapas visíveis; as barracas não se fundem.
+- O lugar é o de uma das duas barracas: a mais adiantada ou, empatadas, a mais cuidada. A casa é uma obra à parte, com madeira, trabalho e etapas visíveis; as barracas não se fundem.
 - Enquanto a obra dura, o casal dorme nas barracas. Elas são desmontadas quando a casa fica pronta, e ninguém fica sem teto.
-- A Crônica registra a casa e quem a ergueu.
-- Barracas de quem não se casou seguem o outro caminho, por cuidado e material (`docs/ROADMAP.md`, fila do playtest, entrega 3).
-- A leitura do lugar, da obra e do desmonte é do Claude. Em aberto: custo, tempo, quanta gente cabe, o destino do material e do conforto das barracas, e a casa de quem fica viúvo.
+- A Crônica registra a casa e quem a ergueu. O tapete, o varal e o canteiro continuam, e parte do material da outra barraca volta ao estoque.
+- A casa abriga o casal e os filhos, até eles chegarem à vida adulta. Quem fica viúvo continua nela.
+- Se um dos dois já tem uma casa, o outro só se muda. Cabana ou casa que sobra fica vazia, à espera de quem precisar.
+- Da barraca direto à casa: 30 de madeira e 14 de pedra, em uma obra só, com menos material e trabalho do que subir as duas etapas. Os números estão em `survival.json`, seção `homes`.
+- Quem não se casou segue o outro caminho: a barraca bem cuidada vira cabana e, depois, casa.
+- A leitura do lugar, da obra e do desmonte, e os números, são do Claude.
 
 ## 4. Gerações
 

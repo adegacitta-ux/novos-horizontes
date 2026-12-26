@@ -53,9 +53,6 @@ public partial class ColonyView
     /// <summary>Altura em relação à de um adulto, e a fase da vida.</summary>
     public (float Size, LifeStage Stage) BodyOf(Person person) => (HeightOf(_colony!.AgeOf(person)), _colony.StageOf(person));
 
-    public bool IsSleepingIn(Building tent) =>
-        _colony!.People.FirstOrDefault(p => p.Id == tent.OwnerId) is { } owner && IsInsideTent(owner);
-
     public bool IsBenchSeat(Person person) => IsOnBench(person);
 
     public float StrokeFor(Person person) => StrokeOf(person);

@@ -40,7 +40,7 @@ def material(color, vary=.25, scale=12.0, rough=.9, bump=.2, stretch=(1, 1, 1), 
 def plain_ball(center, radius, mat, squash=(1, 1, 1), rough=0.0, seed=0, detail=3):
     """As bolas pequenas não precisam de tantas faces no jogo."""
     size = radius if radius < 1 else STONE["size"]
-    return BALL(center, radius, mat, squash, rough, seed, min(detail, 1 if size < .025 else 2 if size < .13 else 3 if size < .3 else 4))
+    return BALL(center, radius, mat, squash, rough, seed, min(detail, 1 if size < .025 or STONE["is_wall"] else 2 if size < .13 else 3 if size < .3 else 4))
 
 
 def plain_rock(center, radius, *rest):
@@ -53,7 +53,8 @@ def plain_bevel(thing, width=.008, segments=2):
     return BEVEL(thing, width, 1)
 
 
-STONE = {"size": 1}
+# As pedras de uma parede são muitas, uma encostada na outra: bastam poucas faces em cada uma.
+STONE = {"size": 1, "is_wall": False}
 # Aspereza de uma peça debaixo de um telhado, encolhida para a ponta baixa da escala: o material não põe neve nela.
 SHELTERED = .05
 BALL, BEVEL, ROCK = blender_kit.ball, blender_kit.bevel, scenery.rock
@@ -114,8 +115,8 @@ def grown(across, up):
     return Matrix.Diagonal((across, across, up, 1))
 
 
-# Em 3D ninguém é mais alto que a porta: armazém e barraca crescem.
-STOREHOUSE, TENT = grown(1.24, 1.5), grown(1.18, 1.22)
+# Em 3D ninguém é mais alto que a porta: armazém e moradias crescem.
+STOREHOUSE, TENT, HOME = grown(1.24, 1.5), grown(1.18, 1.22), grown(1.18, 1.5)
 TO_FRONT = Matrix.Rotation(math.radians(-135), 4, "Z")
 HALF_TURN = Matrix.Rotation(math.pi, 4, "Z")
 # As pessoas são montadas de frente para +x, com o lado direito em +y.
@@ -130,6 +131,8 @@ def tool(kind):
 MODELS = {
     **{f"tent_{i}": (lambda i=i: scenery.tent(i), TENT) for i in range(6)},
     **{f"tent_work_{i}": (lambda i=i: scenery.tent(0, i), TENT) for i in range(3)},
+    **{f"{name}_{i}": (lambda build=build, i=i: build(i), HOME) for name, build in (("cabin", scenery.cabin), ("house", scenery.house)) for i in range(6)},
+    **{f"{name}_work_{i}": (lambda build=build, i=i: build(0, i), HOME) for name, build in (("cabin", scenery.cabin), ("house", scenery.house)) for i in range(3)},
     "trade_sign": (scenery.trade_sign, None),
     "storehouse": (scenery.storehouse, STOREHOUSE),
     **{f"storehouse_work_{i}": (lambda i=i: scenery.storehouse(i), STOREHOUSE) for i in range(6)},
@@ -165,5 +168,6 @@ if __name__ == "__main__":
         build, move = MODELS[wanted]
         bpy.ops.wm.read_factory_settings(use_empty=True)
         SURFACES.clear()
+        STONE["is_wall"] = wanted.startswith("house_")
         build()
         save(wanted, move or Matrix.Identity(4))

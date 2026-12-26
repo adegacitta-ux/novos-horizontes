@@ -219,7 +219,7 @@ public partial class Colony3D : Node3D
             {
                 BuildingKind.Storehouse => 3f,
                 BuildingKind.Torch => 2.4f,
-                BuildingKind.Tent => 1.6f,
+                BuildingKind.Tent => HeightOf(building) - 0.6f,
                 BuildingKind.Market => 2.8f,
                 BuildingKind.Workshop or BuildingKind.Bank => 3f,
                 BuildingKind.Board => 3f,
@@ -476,7 +476,7 @@ public partial class Colony3D : Node3D
         foreach (var building in _colony.Buildings)
         {
             var at = _ground.At(building.Position);
-            var progress = (float)building.WorkDone / _colony.Rules.Buildings[building.Kind].WorkMinutes;
+            var progress = (float)building.WorkDone / _colony.WorkRuleOf(building).WorkMinutes;
             if (PenOf(building.Kind) is { } pen)
             {
                 at = PenCenter(building.Position);
@@ -496,7 +496,7 @@ public partial class Colony3D : Node3D
 
             var (name, stages, height) = building.Kind switch
             {
-                BuildingKind.Tent => ("tent", 3, 2.2f),
+                BuildingKind.Tent => ("tent", 3, HeightOf(building)),
                 BuildingKind.Workbench => ("workbench", 2, 1.6f),
                 BuildingKind.Benches => ("benches", 2, 1.4f),
                 BuildingKind.Market => ("market", 2, 3.6f),
@@ -521,19 +521,15 @@ public partial class Colony3D : Node3D
                 continue;
             }
 
-            var look = building.Kind == BuildingKind.Tent && building.OwnerId is { } id && _colony.FindPerson(id) is { } owner ? _view.TentLookOf(owner) : 0;
-            _props.Put(building.Kind == BuildingKind.Tent ? $"tent_{look}" : building.Kind == BuildingKind.Board ? _view.BoardLook : name, PropBatch.Standing(at, 0f), building.Kind == BuildingKind.Tent ? WearOf(building) * Canvas : WearOf(building));
+            if (building.Kind != BuildingKind.Tent)
+            {
+                _props.Put(building.Kind == BuildingKind.Board ? _view.BoardLook : name, PropBatch.Standing(at, 0f), WearOf(building));
+            }
+
             switch (building.Kind)
             {
                 case BuildingKind.Tent:
-                    PutComforts(building, at);
-                    PutTradeSign(building, at);
-                    if (_view.IsSleepingIn(building))
-                    {
-                        // Lanterna acesa lá dentro.
-                        Mote(at + new Vector3(0.62f, 0.45f, 0), 0.9f, new Color(1f, 0.62f, 0.25f, 0.12f + (0.5f * _night)));
-                    }
-
+                    PutHome(building, at);
                     break;
                 case BuildingKind.Market:
                     PutGoodsOnSale(at);
@@ -567,7 +563,7 @@ public partial class Colony3D : Node3D
 
     private void PutWorkSign(Building building, Vector3 at, float progress)
     {
-        if (!building.IsComplete)
+        if (building.IsUnderWork)
         {
             _signs.Add((at, new Sign3D(Sprites.Icon("hammer"), progress)));
         }
@@ -577,13 +573,51 @@ public partial class Colony3D : Node3D
         }
     }
 
+    private static float HeightOf(Building home) => (home.Rebuild ?? home.Stage) switch { HomeStage.House => 3.7f, HomeStage.Cabin => 3.1f, _ => 2.2f };
+
+    /// <summary>Barraca, cabana ou casa. Na obra, as paredes sobem em volta do que já existe.</summary>
+    private void PutHome(Building home, Vector3 at)
+    {
+        _props.Put(_view.HomeLook(home), PropBatch.Standing(at, 0f), home.Stage == HomeStage.Tent ? WearOf(home) * Canvas : WearOf(home));
+        PutComforts(home, at);
+        if (_view.HomeWorkLook(home) is { } work)
+        {
+            _props.Put(work, PropBatch.Standing(at, 0f));
+            if (_view.SiteOf(home).HasPile)
+            {
+                _props.Put("logs", PropBatch.Standing(_ground.OnGround(at.X - 1.2f, at.Z + 0.3f), 0.6f, 0.85f));
+            }
+        }
+        else
+        {
+            PutTradeSign(home, at);
+        }
+
+        if (_view.IsSleepingIn(home))
+        {
+            // Lanterna acesa lá dentro: sai pela abertura da barraca, ou pela janela da cabana e da casa.
+            var light = home.Stage switch { HomeStage.House => new Vector3(-0.04f, 1.18f, 1.0f), HomeStage.Cabin => new Vector3(-0.1f, 0.89f, 1.0f), _ => new Vector3(0.62f, 0.45f, 0) };
+            Mote(at + light, home.Stage == HomeStage.Tent ? 0.9f : 0.62f, new Color(1f, 0.62f, 0.25f, 0.12f + (0.5f * _night)));
+        }
+
+        if (_view.HasChimneySmoke(home))
+        {
+            for (var i = 0; i < 4; i++)
+            {
+                var rise = Mathf.PosMod(((float)_view.Clock * 0.13f) + (i / 4f) + (home.Id * 0.23f), 1f);
+                Mote(at + new Vector3(-0.53f + (rise * 0.5f), 3.6f + (rise * 1.6f), 0.25f), 0.25f + (rise * 0.8f), new Color(0.7f, 0.7f, 0.68f, 0.3f * (1f - rise)));
+            }
+        }
+    }
+
     /// <summary>A placa do ofício, pregada na ponta da cumeeira, por cima de quem entra.</summary>
     private void PutTradeSign(Building tent, Vector3 at)
     {
         if (_view.TradeAt(tent) is { } goal)
         {
-            _props.Put("trade_sign", PropBatch.Standing(at + RidgeEnd, 0f));
-            _air.Put($"{PaintedSign}{ColonyView.TradeIcon(goal)}", PropBatch.Standing(at + RidgeEnd + new Vector3(0.02f, 0, 0), Mathf.Pi / 2f));
+            var hook = RidgeEnd + new Vector3(0, tent.Stage switch { HomeStage.House => 0.88f, HomeStage.Cabin => 0.58f, _ => 0f }, 0);
+            _props.Put("trade_sign", PropBatch.Standing(at + hook, 0f));
+            _air.Put($"{PaintedSign}{ColonyView.TradeIcon(goal)}", PropBatch.Standing(at + hook + new Vector3(0.02f, 0, 0), Mathf.Pi / 2f));
         }
     }
 
@@ -591,7 +625,7 @@ public partial class Colony3D : Node3D
     {
         for (var i = 0; i < tent.Comfort; i++)
         {
-            _props.Put(i switch { 0 => "home_rug", 1 => "home_line", _ => _colony.SnowCover > ClimateRule.FullSnow / 2 ? "home_garden_winter" : "home_garden" }, PropBatch.Standing(at, 0f));
+            _props.Put(i switch { 0 => "home_rug", 1 => "home_line", _ => _colony.SnowCover > ClimateRule.FullSnow / 2 ? "home_garden_winter" : "home_garden" }, PropBatch.Standing(i == 1 && (tent.Stage != HomeStage.Tent || tent.Rebuild is not null) ? at + new Vector3(0, 0, 0.18f) : at, 0f));
         }
 
         if (tent.ComfortWork > 0 || tent.Wood > 0)

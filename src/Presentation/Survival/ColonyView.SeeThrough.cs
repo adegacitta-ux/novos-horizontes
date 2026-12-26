@@ -35,18 +35,18 @@ public partial class ColonyView
     /// <summary>Se há algo alto diante deste ponto, perto o bastante para tapar uma pessoa.</summary>
     private bool IsCovered(Vector2 at)
     {
-        return _colony!.Buildings.Any(b => HeightOf(b.Kind) is > 0f and var height && Covers(_toWorld(b.Position), 52f, height))
+        return _colony!.Buildings.Any(b => HeightOf(b) is > 0f and var height && Covers(_toWorld(b.Position), 52f, height))
             || _colony.Nodes.Any(n => n is { Kind: NodeKind.Tree, Amount: > 0 } && Covers(_toWorld(n.Position), 24f, 66f));
 
         bool Covers(Vector2 foot, float side, float height) =>
             foot.Y > at.Y + 1f && foot.Y - at.Y < height && Mathf.Abs(foot.X - at.X) < side;
     }
 
-    private static float HeightOf(BuildingKind kind) => kind switch
+    private static float HeightOf(Building building) => building.Kind switch
     {
         BuildingKind.Storehouse => 105f,
         BuildingKind.Workshop or BuildingKind.Market or BuildingKind.Bank => 80f,
-        BuildingKind.Tent => 58f,
+        BuildingKind.Tent => TopOf(building) + 6f,
         BuildingKind.Board => 56f,
         _ => 0f,
     };

@@ -31,7 +31,7 @@ public static partial class Texts
     }
 
     private const string TradesLesson =
-        "Quem tem um ofício cuida dele antes do resto e melhora com o tempo. A placa na entrada da barraca mostra do que a casa vive, " +
+        "Quem tem um ofício cuida dele antes do resto e melhora com o tempo. A placa na entrada da moradia mostra do que a casa vive, " +
         "e os filhos podem seguir o mesmo caminho.\n\n" +
         "Você não escolhe por ninguém. Mas o que ficar em prioridade alta no botão Prioridades chama mais gente para esse ofício.";
 

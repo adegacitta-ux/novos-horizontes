@@ -39,6 +39,7 @@ public sealed partial class Colony
         RaiseDilemmas();
         UpdateSettlement();
         UpdateUpkeep();
+        UpdateHomes();
         UpdateLivestock();
         UpdateMood();
         UpdateTrades();
@@ -649,7 +650,7 @@ public sealed partial class Colony
 
     /// <summary>Ajuda na obra mais perto; sem obras, na fabricação de ferramentas e, por fim, nos consertos.</summary>
     private Order? HelpNearestSite(Person person) =>
-        Nearest(person, _buildings.Where(b => !b.IsComplete), WorkPlaceOf) is { } site
+        Nearest(person, _buildings.Where(b => b.IsUnderWork), WorkPlaceOf) is { } site
             ? new Order(OrderKind.Build, TargetId: site.Id)
             : ChooseFireWork(person) is { } fire ? fire
             : _craftJobs.Count > 0 ? new Order(OrderKind.Craft, TargetId: _craftJobs[0].Id)
@@ -928,7 +929,7 @@ public sealed partial class Colony
 
     private bool Build(Person person, Order order)
     {
-        if (_buildings.Find(b => b.Id == order.TargetId) is not { IsComplete: false } site)
+        if (_buildings.Find(b => b.Id == order.TargetId) is not { IsUnderWork: true } site)
         {
             return false;
         }
@@ -957,7 +958,7 @@ public sealed partial class Colony
         }
 
         var tool = HeldTool(person, t => t.ForBuilding);
-        if (!TryWork(person, EffortWith(tool, Rules.Buildings[site.Kind].Effort)))
+        if (!TryWork(person, EffortWith(tool, WorkRuleOf(site).Effort)))
         {
             return true;
         }
@@ -973,9 +974,15 @@ public sealed partial class Colony
         }
 
         site.WorkDone = Math.Min(site.WorkDone + WorkIn(person, SkillKind.Handcraft, PowerOf(tool)), allowed);
-        if (site.WorkDone < Rules.Buildings[site.Kind].WorkMinutes)
+        if (site.WorkDone < WorkRuleOf(site).WorkMinutes)
         {
             return true;
+        }
+
+        if (site.Rebuild is not null)
+        {
+            FinishRaising(site);
+            return false;
         }
 
         site.IsComplete = true;

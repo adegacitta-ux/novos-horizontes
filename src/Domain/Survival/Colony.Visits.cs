@@ -327,10 +327,10 @@ public sealed partial class Colony
     /// <summary>A barraca de quem morreu ou partiu fica para o próximo que precisar.</summary>
     private bool ClaimEmptyTent(Person person)
     {
-        var tent = _buildings.Find(b => b.Kind == BuildingKind.Tent && !_people.Exists(p => p.IsAlive && p.Id == b.OwnerId));
+        var tent = _buildings.Find(b => b.Kind == BuildingKind.Tent && !_people.Exists(p => p.IsAlive && b.Shelters(p.Id)));
         if (tent is not null)
         {
-            tent.OwnerId = person.Id;
+            (tent.OwnerId, tent.PartnerId) = (person.Id, null);
         }
 
         return tent is not null;

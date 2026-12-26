@@ -67,6 +67,8 @@ public sealed partial class Colony
 
     private void Damage(Building building, int amount)
     {
+        // Tábua e pedra aguentam mais do que a lona.
+        amount = building.Kind == BuildingKind.Tent ? Math.Max(1, amount * Rules.Homes.WearPercent[building.Stage] / 100) : amount;
         var wasLeaking = IsLeaking(building);
         building.Condition = Math.Max(0, building.Condition - amount);
         if (IsLeaking(building) && !wasLeaking)
@@ -79,7 +81,7 @@ public sealed partial class Colony
     private Building? FindRepair(Person person) =>
         _buildings
             .Where(b => NeedsRepair(b) && CanPayRepair(b) && !_people.Exists(p => p != person && p.Order is { Kind: OrderKind.Repair } o && o.TargetId == b.Id))
-            .OrderBy(b => b.OwnerId == person.Id ? 0 : 1)
+            .OrderBy(b => b.Shelters(person.Id) ? 0 : 1)
             .ThenBy(b => b.Condition)
             .ThenBy(b => b.Id)
             .FirstOrDefault();

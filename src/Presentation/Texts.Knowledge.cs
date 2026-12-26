@@ -40,7 +40,7 @@ public static partial class Texts
             $"No inverno a fome aperta, e guardar comida no outono é o que faz diferença. Ele começa no dia {(rules.DaysPerSeason * 3) + 1} de cada ano.");
         Add(true, Survival, "Cansaço e sono",
             "O trabalho cansa. Quem fica sem fôlego para um pouco, e à noite todos dormem. Dormir em uma barraca descansa; ao relento, quase nada.\n\n" +
-            "Para o fundador dormir, clique na barraca dele. Enquanto ele dorme, a velocidade normal passa a rápida.");
+            "Para o fundador dormir, clique onde ele mora. Enquanto ele dorme, a velocidade normal passa a rápida.");
         Add(colony.IsNeedActive(NeedKind.Shelter), Survival, "Frio, chuva e neve",
             "Chuva e noite esfriam quem está fora de um abrigo. Uma barraca aquece, e uma fogueira acesa aquece mais.\n\n" +
             "No inverno a barraca sozinha não basta: é preciso lenha para a noite inteira ou roupa de pele.");
@@ -64,6 +64,7 @@ public static partial class Texts
             "Escolha a obra embaixo e clique em um lugar livre. O material vai nas mãos, da pilha até a obra, e quem constrói faz o resto. " +
             "Para desistir antes de marcar o lugar, use o botão Largar, Esc ou o botão direito.\n\n" +
             $"Demolir devolve {rules.DemolitionRefundPercent}% do material.");
+        Add(colony.IsSettlement && colony.IsMoodKnown, Making, "Cabanas e casas", HomesLesson(rules.Homes));
         Add(colony.IsAvailable(BuildingKind.Storehouse), Making, "Armazém",
             "O que é de todos fica no estoque, e o estoque tem limite. O que passa dele não cabe. Cada armazém central aumenta o limite.");
         Add(colony.Wreck is not null, Making, "Casco do barco",
@@ -80,7 +81,7 @@ public static partial class Texts
             "Coelhos e javalis dão carne e peles, e com peles se faz roupa quente. A faca só serve para coelhos; a lança, para todos.\n\n" +
             "Os bichos precisam se reproduzir. Quem caça demais fica sem eles, e o jogo avisa quando restam poucos.");
         Add(colony.IsUpkeepKnown, Making, "Conservação",
-            "O tempo e a chuva gastam telhados e cercas. Os moradores consertam com madeira do estoque. Uma barraca muito gasta deixa a chuva entrar.");
+            "O tempo e a chuva gastam telhados e cercas. Os moradores consertam com madeira do estoque. Uma moradia muito gasta deixa a chuva entrar.");
         Add(colony.IsLivestockKnown, Making, "Criação", LivestockLesson(rules.Livestock[AnimalKind.Hen]));
         Add(colony.IsSettlement, Society, "Prioridades", SettlementLesson);
         Add(colony.IsMoodKnown, Society, "Humor e amizades",

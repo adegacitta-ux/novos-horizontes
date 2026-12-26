@@ -70,7 +70,7 @@ public sealed partial class Colony
         }
 
         var tents = _buildings
-            .Where(b => b is { Kind: BuildingKind.Tent, IsComplete: true } && b.OwnerId != person.Id && IsProtected(b.Position)
+            .Where(b => b is { Kind: BuildingKind.Tent, IsComplete: true } && !b.Shelters(person.Id) && IsProtected(b.Position)
                 && _people.Exists(p => p.Id == b.OwnerId && p.IsAlive))
             .OrderBy(b => b.Position.DistanceTo(Camp)).ThenBy(b => b.Id)
             .Take(Rules.Evening.TentsToCheck).ToList();

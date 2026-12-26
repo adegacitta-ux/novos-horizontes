@@ -270,7 +270,7 @@ public sealed partial class Colony
     private bool HasEnoughHands(Goal goal, int workers) =>
         goal == Goal.Animals ? workers >= LivestockTasks().Count
         : goal != Goal.Works ? !IsShort(goal) && workers * Rules.CarryCapacity * Rules.Settlement.TripsPerWorker >= TargetOf(goal) - ProgressOf(goal)
-        : _craftJobs.Count == 0 && _buildings.TrueForAll(b => b.IsComplete) && workers >= _buildings.Count(NeedsRepair) + (HasWorkbench ? _tools.Count(t => t.HolderId is null && NeedsMending(t)) : 0);
+        : _craftJobs.Count == 0 && _buildings.TrueForAll(b => !b.IsUnderWork) && workers >= _buildings.Count(NeedsRepair) + (HasWorkbench ? _tools.Count(t => t.HolderId is null && NeedsMending(t)) : 0);
 
     /// <summary>No tempo livre, a pessoa guarda o que carrega e senta no seu lugar na roda.</summary>
     private Order? ChooseLeisure(Person person)
@@ -329,7 +329,7 @@ public sealed partial class Colony
 
         if (goal == Goal.Works)
         {
-            return _craftJobs.Count > 0 || _buildings.Exists(b => !b.IsComplete) ? 100
+            return _craftJobs.Count > 0 || _buildings.Exists(b => b.IsUnderWork) ? 100
                 : HasWorkbench && _tools.Exists(t => t.HolderId is null && NeedsMending(t) && CanPayMending(t) == CommandResult.Ok) ? 60
                 : _stock[ResourceKind.Wood] < Rules.Upkeep.WoodCost ? 0
                 : _buildings.Exists(IsLeaking) ? 90 : _buildings.Exists(NeedsRepair) ? 50 : 0;

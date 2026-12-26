@@ -53,7 +53,7 @@ public static partial class Texts
         var canRepair = isRepairDue && colony.Stock[ResourceKind.Wood] >= colony.Rules.Upkeep.WoodCost;
 
         // O conserto vem antes de tudo: é o que o fundador faz primeiro em uma construção gasta.
-        if (isRepairDue)
+        if (isRepairDue && building.Rebuild is null)
         {
             actions.Add(new SheetAction(
                 SheetCommand.Use, $"Consertar ({Cost(colony.Rules.Upkeep.WoodCost, 0)})", canRepair ? null : Describe(CommandResult.NotEnoughWood)));
@@ -68,7 +68,8 @@ public static partial class Texts
                 break;
             case BuildingKind.Tent:
                 state = AddHome(colony, building, lines);
-                if (colony.TentOf(colony.Founder) == building && !canRepair)
+                AddHomeWork(colony, building, lines, actions);
+                if (colony.TentOf(colony.Founder) == building && !canRepair && building.Rebuild is null)
                 {
                     actions.Add(new SheetAction(
                         SheetCommand.Use, colony.IsNight ? "Entrar e dormir" : "Entrar e descansar",
@@ -335,14 +336,20 @@ public static partial class Texts
     private static string AddHome(Colony colony, Building tent, List<SheetLine> lines)
     {
         var residents = colony.People.Where(p => p.IsAlive && colony.TentOf(p) == tent).ToList();
-        lines.Add(new SheetLine("Moradores", residents.Count == 0 ? "ninguém" : $"{residents.Count}"));
+        var isWarmthKnown = colony.IsNeedKnown(NeedKind.Shelter);
+
+        // Casa cheia: uma linha por pessoa, para o painel caber na tela com o texto grande.
+        var isFull = isWarmthKnown && residents.Count > 2;
+        lines.Add(new SheetLine("Moradores", residents.Count == 0 ? "ninguém" : isFull ? $"{residents.Count}, e o calor de cada um" : $"{residents.Count}"));
         foreach (var person in residents)
         {
-            lines.Add(new SheetLine($"   {Called(person)}", colony.IsInTent(person) ? colony.IsNight ? "dentro, dormindo" : "dentro" : "fora agora"));
-            if (colony.IsNeedKnown(NeedKind.Shelter))
+            var place = colony.IsInTent(person) ? colony.IsNight ? "dentro, dormindo" : "dentro" : "fora agora";
+            var warmth = person.GetNeed(NeedKind.Shelter).Value;
+            var (share, isCold) = ((float)warmth / GameRules.Full, warmth < colony.Rules.Rain.WarmUpBelow);
+            lines.Add(isFull ? new SheetLine($"   {Called(person)}", place, share, IsBad: isCold) : new SheetLine($"   {Called(person)}", place));
+            if (isWarmthKnown && !isFull)
             {
-                var warmth = person.GetNeed(NeedKind.Shelter).Value;
-                lines.Add(new SheetLine("   Aquecido", $"{100 * warmth / GameRules.Full}%", (float)warmth / GameRules.Full, IsBad: warmth < colony.Rules.Rain.WarmUpBelow));
+                lines.Add(new SheetLine("   Aquecido", $"{100 * warmth / GameRules.Full}%", share, IsBad: isCold));
             }
         }
 
@@ -511,7 +518,7 @@ public static partial class Texts
         }
 
         var menders = colony.People.Where(p => IsWorkingAt(p, building)).Select(Called).ToList();
-        if (menders.Count > 0)
+        if (menders.Count > 0 && building.Rebuild is null)
         {
             lines.Add(new SheetLine("   Consertando", JoinNames(menders)));
         }

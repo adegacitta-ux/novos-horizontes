@@ -41,7 +41,7 @@ public static partial class Texts
         StockFlow.Construction => "Construções",
         StockFlow.Repairs => "Consertos",
         StockFlow.Tools => resource == ResourceKind.Hide ? "Roupas" : "Ferramentas",
-        StockFlow.Homes => "Melhorias nas barracas",
+        StockFlow.Homes => "Melhorias nas moradias",
         StockFlow.Paving => "Calçamento",
         StockFlow.AnimalFeed => "Trato dos bichos",
         StockFlow.Feast => "Festas",

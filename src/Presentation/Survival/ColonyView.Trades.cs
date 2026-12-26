@@ -10,7 +10,6 @@ namespace NovosHorizontes.Presentation.Survival;
 public partial class ColonyView
 {
     /// <summary>Ponta da vara da entrada, de onde a placa pende, a partir do centro da barraca.</summary>
-    private static readonly Vector2 SignHook = new(11, -40);
     private static readonly Vector2 SignSize = new(12, 11);
     private const float SignCord = 6f;
 
@@ -20,7 +19,7 @@ public partial class ColonyView
     private static readonly Color PaintColor = new(1f, 0.95f, 0.85f, 0.95f);
 
     /// <summary>Do que vive a casa desta barraca; nulo sem ofício. Vale para os dois mundos.</summary>
-    public Goal? TradeAt(Building tent) => _colony!.People.FirstOrDefault(p => p.IsAlive && p.Id == tent.OwnerId)?.Trade?.Goal;
+    public Goal? TradeAt(Building tent) => _colony!.People.Where(p => p.IsAlive && tent.Shelters(p.Id) && p.Trade is not null).OrderByDescending(p => p.Id == tent.OwnerId).FirstOrDefault()?.Trade?.Goal;
 
     /// <summary>O desenho pintado na placa de cada ofício.</summary>
     public static string TradeIcon(Goal goal) => goal switch
@@ -35,10 +34,10 @@ public partial class ColonyView
 
     private void AddTradeSign(Building tent, Vector2 at, List<(float Depth, Action Draw)> items)
     {
-        if (TradeAt(tent) is { } goal)
+        if (tent.Rebuild is null && TradeAt(tent) is { } goal)
         {
             // Logo depois da própria barraca, para quem passa na frente cobrir a placa.
-            items.Add((at.Y + 0.5f, () => DrawSign(at + SignHook, TradeIcon(goal))));
+            items.Add((at.Y + 0.5f, () => DrawSign(at + SignHookOf(tent.Stage), TradeIcon(goal))));
         }
     }
 

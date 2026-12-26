@@ -373,7 +373,8 @@ public sealed partial class Colony
             return CommandResult.InvalidTarget;
         }
 
-        if (!building.IsComplete)
+        // À noite, a casa em obra ainda é onde ele dorme.
+        if (building.IsUnderWork && !(IsNight && building.IsComplete && TentOf(Founder) == building))
         {
             return GiveFounderOrder(
                 new Order(OrderKind.Build, TargetId: buildingId), WorkPlaceOf(building),
@@ -578,6 +579,13 @@ public sealed partial class Colony
             return CommandResult.NotYours;
         }
 
+        TakeDown(building);
+        return CommandResult.Ok;
+    }
+
+    /// <summary>Tira a construção do lugar, devolve o material que se salva e solta quem trabalhava nela.</summary>
+    private void TakeDown(Building building)
+    {
         var rule = Rules.Buildings[building.Kind];
         var refund = building.IsComplete ? Rules.DemolitionRefundPercent : 100;
         foreach (var animal in AnimalsIn(building).ToList())
@@ -585,7 +593,7 @@ public sealed partial class Colony
             (animal.PenId, animal.Home) = (null, animal.Position);
         }
 
-        foreach (var person in _people.Where(p => p.Cargo is { Use: CargoUse.ForSite } cargo && cargo.SiteId == buildingId))
+        foreach (var person in _people.Where(p => p.Cargo is { Use: CargoUse.ForSite } cargo && cargo.SiteId == building.Id))
         {
             person.Cargo = null;
         }
@@ -596,13 +604,31 @@ public sealed partial class Colony
         ClearMarket(building);
         AddToStock(ResourceKind.Wood, rule.WoodCost * refund / 100, StockFlow.Salvaged);
         AddToStock(ResourceKind.Stone, rule.StoneCost * refund / 100, StockFlow.Salvaged);
+        if (building.Stage != HomeStage.Tent)
+        {
+            var raised = Rules.Homes.RuleFor(building.Stage, HomeStage.Tent);
+            AddToStock(ResourceKind.Wood, raised.WoodCost * refund / 100, StockFlow.Salvaged);
+            AddToStock(ResourceKind.Stone, raised.StoneCost * refund / 100, StockFlow.Salvaged);
+        }
+
+        if (building.Rebuild is not null)
+        {
+            var begun = WorkRuleOf(building);
+            AddToStock(ResourceKind.Wood, begun.WoodCost, StockFlow.Salvaged);
+            AddToStock(ResourceKind.Stone, begun.StoneCost, StockFlow.Salvaged);
+        }
+
         foreach (var person in _people.Where(
-            p => p.Order is { Kind: OrderKind.Build or OrderKind.Rest or OrderKind.Repair or OrderKind.Tend or OrderKind.Slaughter or OrderKind.Shop or OrderKind.Write or OrderKind.Bank } order && order.TargetId == buildingId))
+            p => p.Order is { Pastime: PastimeKind.Home } care && care.TargetId == building.Id))
         {
             person.SetOrder(null);
         }
 
-        return CommandResult.Ok;
+        foreach (var person in _people.Where(
+            p => p.Order is { Kind: OrderKind.Build or OrderKind.Rest or OrderKind.Repair or OrderKind.Tend or OrderKind.Slaughter or OrderKind.Shop or OrderKind.Write or OrderKind.Bank } order && order.TargetId == building.Id))
+        {
+            person.SetOrder(null);
+        }
     }
 
     private bool IsFree(GridPosition cell) =>

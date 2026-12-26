@@ -225,7 +225,7 @@ public sealed partial class Colony
     }
 
     private Building? OwnTentOf(Person person) =>
-        _buildings.Find(b => b.Kind == BuildingKind.Tent && b.OwnerId == person.Id);
+        _buildings.Find(b => b.Kind == BuildingKind.Tent && b.Shelters(person.Id));
 
     /// <param name="cause">A necessidade que faltou; nulo na morte por velhice.</param>
     private void Die(Person person, NeedKind? cause)

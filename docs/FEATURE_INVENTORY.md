@@ -102,7 +102,8 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 | Suporte com as ferramentas livres, pegar e devolver, conserto na bancada | Existe (0.37) | `Colony.ToolRack.cs`; `ColonyView.Rack.cs`; ferramenta quebrada não tem conserto |
 | Troncos para sentar em volta da fogueira | Existe (0.37) | `ColonyView.Rack.cs`; oito lugares; só desenho, sem custo |
 | Desgaste e conserto autônomo | Parcial | Só barraca, armazém, galinheiro e chiqueiro desgastam (`Colony.Upkeep.cs:28-29`); condição 0 não vira ruína |
-| Melhoria de moradia | Parcial | Só conforto da barraca, 3 níveis, por passatempo |
+| Melhoria de moradia | Existe (0.38) | Conforto em 3 níveis, por passatempo; barraca, cabana e casa no mesmo lugar (`Colony.Homes.cs`, `HomeRule.cs`); sem ampliar nem voltar atrás |
+| Casa do casal | Existe (0.38) | `Colony.Homes.cs`; no lugar de uma das duas barracas, com a obra visível |
 | Estoque único com capacidade por recurso | Parcial | Base 40 + 80/armazém; sem estoque por prédio (`Colony.cs:63-64`) |
 | Trilhas pelo uso e calçamento autônomo | Parcial | `Colony.Trails.cs`; calçamento do dia 26, não desenhado pelo jogador |
 | Rotação, fila de obras, zoneamento, lotes, distritos | Não definido | Orientação fixa; reserva de material para uma obra |
