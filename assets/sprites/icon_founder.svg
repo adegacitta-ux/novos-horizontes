@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><defs></defs>
+<polyline points="2.00,6.50 2.00,2.00 6.50,2.00" fill="none" stroke="#b49859" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="22.00,6.50 22.00,2.00 17.50,2.00" fill="none" stroke="#b49859" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="2.00,17.50 2.00,22.00 6.50,22.00" fill="none" stroke="#b49859" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<polyline points="22.00,17.50 22.00,22.00 17.50,22.00" fill="none" stroke="#b49859" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<ellipse cx="12.00" cy="17.00" rx="5.60" ry="4.60" fill="#27282a" opacity="1"/>
+<ellipse cx="12.00" cy="17.00" rx="4.50" ry="3.60" fill="#747c64" opacity="1"/>
+<ellipse cx="12.00" cy="9.40" rx="4.00" ry="4.20" fill="#27282a" opacity="1"/>
+<ellipse cx="12.00" cy="9.40" rx="3.00" ry="3.20" fill="#b59b7d" opacity="1"/>
+</svg>

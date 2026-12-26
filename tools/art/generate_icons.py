@@ -277,6 +277,44 @@ def icons():
         s.path("M0 -11 C2 -6 8 -3 6 3 C5 7 -5 7 -6 3 C-7 -1 -3 -2 -3 -5 C-1 -5 0 -8 0 -11 Z", s.grad("#e8a04a", "#c04a2a"), "#2b2f33", 1.2)
         s.path("M0 -3 C2 0 3.4 1.4 2.6 3.6 C2 5.4 -2 5.4 -2.6 3.4 C-3 1.4 -.6 0 0 -3 Z", "#f4dc8a")
 
+    def turn(side):
+        """Seta em volta de um ponto, para girar a câmera."""
+        def draw(s):
+            points = [(side * 7.6 * math.cos(math.radians(a)), 7.6 * math.sin(math.radians(a))) for a in range(-200, 41, 15)]
+            s.line(points, "#2b2f33", 5)
+            s.line(points, "#e0b659", 3)
+            tip = points[0]
+            s.poly([(tip[0] - 5, tip[1] - 1), (tip[0] + 5, tip[1] - 1), (tip[0], tip[1] + 6)], "#e0b659", "#2b2f33", 1.1)
+        return draw
+
+    def zoom(is_in):
+        """Lupa com mais ou menos."""
+        def draw(s):
+            s.line([(4, 4), (9, 9)], "#2b2f33", 5)
+            s.line([(4, 4), (9, 9)], "#c98d4e", 3)
+            s.ellipse(-2, -2, 8, 8, "#2b2f33")
+            s.ellipse(-2, -2, 6.6, 6.6, "#d8dde0")
+            s.line([(-5.4, -2), (1.4, -2)], "#2b2f33", 2.2)
+            if is_in:
+                s.line([(-2, -5.4), (-2, 1.4)], "#2b2f33", 2.2)
+        return draw
+
+    def founder(s):
+        """Uma pessoa no meio da mira: a câmera volta a ela."""
+        for x, y in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+            s.line([(x * 10, y * 5.5), (x * 10, y * 10), (x * 5.5, y * 10)], "#e0b659", 2)
+        s.ellipse(0, 5, 5.6, 4.6, "#2b2f33")
+        s.ellipse(0, 5, 4.5, 3.6, "#8a9a6a")
+        s.ellipse(0, -2.6, 4, 4.2, "#2b2f33")
+        s.ellipse(0, -2.6, 3, 3.2, "#d8b48c")
+
+    def knowledge(s):
+        """Livro aberto."""
+        for side in (-1, 1):
+            s.path(f"M0 -6 C{side * 3} -9 {side * 7} -9 {side * 10.4} -7.4 L{side * 10.4} 6.6 C{side * 7} 5 {side * 3} 5 0 8 Z", s.grad("#efe4c4", "#c9b88c"), "#2b2f33", 1.2)
+            for y in (-3.6, -.6, 2.4):
+                s.line([(side * 2.6, y), (side * 8, y - .8)], "#7a6a4a", 1.1)
+
     def people(s):
         for x, y, color in ((4, -1.2, "#8a9a6a"), (-3, .8, "#c9a24a")):
             s.ellipse(x, y + 8, 6.4, 5.6, "#2b2f33")
@@ -297,7 +335,7 @@ def icons():
     moods = dict(
         mood_content=mood("#8fae6b", (-1, .7, 1.2), (0, 0)), mood_calm=mood("#b9b08a", (0, .3, .4), (0, 0)),
         mood_tense=mood("#d0a04c", (.4, 0, 0), (-.3, .9)), mood_stressed=mood("#b5523c", (1.6, .2, -.4), (-.8, 1.4)))
-    for name, draw in (moods | dict(camp=camp, fire=fire, people=people, chronicle=chronicle, newspaper=newspaper, stock=stock, coins=coins, bank=bank, follow=follow, animals=animals, priorities=priorities, hammer=hammer, sound=sound, mute=mute, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
+    for name, draw in (moods | dict(turn_left=turn(1), turn_right=turn(-1), zoom_in=zoom(True), zoom_out=zoom(False), founder=founder, knowledge=knowledge, camp=camp, fire=fire, people=people, chronicle=chronicle, newspaper=newspaper, stock=stock, coins=coins, bank=bank, follow=follow, animals=animals, priorities=priorities, hammer=hammer, sound=sound, mute=mute, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
                            rod=rod, net=net, knife=knife, spear=spear, coat=coat, hide=hide, hunt=lambda s: meat(s, 0, 0, 1.02),
                             fish=lambda s: fish(s, 0, 0, 1.12))).items():
         icon(name, draw)

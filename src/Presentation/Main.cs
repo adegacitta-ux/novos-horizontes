@@ -50,6 +50,7 @@ public partial class Main : Node
     private Soundscape _sound = null!;
     private AudioSettings _audio = null!;
     private DisplaySettings _display = null!;
+    private KeyBindings _keys = null!;
     private Arrival? _arrival;
     private double _pendingMinutes;
     private int _speed;
@@ -68,7 +69,13 @@ public partial class Main : Node
 
     /// <summary>Se há partida em andamento; no menu inicial, a ilha é só o fundo.</summary>
     private bool _isPlaying;
-    private readonly EdgePan _edge = new() { Name = "EdgePan" };
+    private readonly CameraPan _pan = new() { Name = "CameraPan" };
+
+    /// <summary>Quanto o mouse precisa andar com o botão apertado para ser arraste, e não clique.</summary>
+    private const float DragFrom = 6f;
+
+    /// <summary>Quanto o mouse já andou desde que o jogador apertou o botão de arrastar sobre o mundo; nulo sem botão.</summary>
+    private float? _dragged;
     private bool _isWorldVisible;
 
     /// <summary>Espaço em que o jogador salvou ou de onde carregou esta partida.</summary>
@@ -96,12 +103,14 @@ public partial class Main : Node
         var preferences = new Preferences();
         _audio = new AudioSettings(preferences);
         _display = new DisplaySettings(preferences, GetWindow());
+        _keys = new KeyBindings(preferences);
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--mundo=", StringComparison.Ordinal)) is { } asked && int.TryParse(asked[8..], out var chosen))
         {
             _display.TryWorld(Math.Clamp(chosen, 0, DisplaySettings.WorldNames.Length - 1));
         }
 
-        _hud.SetScale(_display.Scale);
+        SetTextScale();
+        _hud.RefreshKeys();
         _hud.SetColumns(preferences.Read("tela", "moradores", true).AsBool(), preferences.Read("tela", "andamento", true).AsBool());
         _hud.ColumnsChanged += (isPeopleOpen, isReportsOpen) => preferences.Write("tela", ("moradores", isPeopleOpen), ("andamento", isReportsOpen));
         _sound = GetNode<Soundscape>("Sound");
@@ -117,11 +126,13 @@ public partial class Main : Node
         _world.Finder = _view.ThingAt;
         _world.IsPickable = IsPickable;
         _camera.Frame(_world.Bounds);
-        AddChild(_edge);
+        AddChild(_pan);
         GD.Print($"Mapa carregado: {_data.Map.Width}x{_data.Map.Height}");
 
         _hud.SpeedChosen += ChooseSpeed;
         _hud.BuildChosen += kind => SelectTool(_placing == kind ? null : kind, demolish: false);
+        _hud.ToolDropped += () => SelectTool(null, demolish: false);
+        _hud.FounderChosen += Recenter;
         _hud.CampChosen += () => SelectCampTool(!_isChoosingCamp);
         _hud.FireChosen += () => Report(_colony.LightFireWithFounder());
         _hud.CraftChosen += kind => Report(_colony.Craft(kind));
@@ -163,6 +174,11 @@ public partial class Main : Node
         {
             Quit();
         }
+        else if (what == NotificationApplicationFocusOut && _isPlaying && _arrival is null && _speed > 0 && !_hud.IsBlocking && _display.PausesUnfocused)
+        {
+            // Quem foi atender alguém encontra a partida como deixou. O aviso de pausa diz como continuar.
+            SetSpeed(0);
+        }
     }
 
     public override void _Process(double delta)
@@ -180,7 +196,6 @@ public partial class Main : Node
             return;
         }
 
-        SteerFounder();
         AdvanceTime(delta);
 
         AskSuccession();
@@ -189,7 +204,7 @@ public partial class Main : Node
         _view.Refresh((float)_pendingMinutes, _speed == 0 ? 0 : delta);
         _speech.Refresh(_speed == 0 ? 0 : delta);
         _world.ShowTrails(_colony);
-        PanAtEdge(delta);
+        PanCamera(delta);
         Follow(_view.PositionOf(_colony.Founder), delta);
         var night = NightAt(_colony.Time);
         _weather.Refresh(_colony, _world, _speed == 0 ? 0 : delta);
@@ -269,15 +284,16 @@ public partial class Main : Node
             return;
         }
 
-        if (@event is InputEventMouseButton { Pressed: true } button)
+        if (Drag(@event))
         {
-            if (button.ButtonIndex == MouseButton.Left && _world.PickAtScreen(button.Position) is { } pick)
+            return;
+        }
+
+        if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } button)
+        {
+            if (_world.PickAtScreen(button.Position) is { } pick)
             {
                 Click(pick);
-            }
-            else if (button.ButtonIndex == MouseButton.Right)
-            {
-                SelectTool(null, demolish: false);
             }
         }
         else if (@event.IsActionPressed("tool_cancel"))
@@ -291,6 +307,14 @@ public partial class Main : Node
             {
                 OpenMenu(_hud.Menu.OpenPause);
             }
+        }
+        else if (@event.IsActionPressed("camera_home"))
+        {
+            Recenter();
+        }
+        else if (@event.IsActionPressed("camera_camp"))
+        {
+            ShowPlace(_world.ToWorld(_colony.Camp));
         }
         else if (@event.IsActionPressed("columns_toggle"))
         {
@@ -351,16 +375,25 @@ public partial class Main : Node
         menu.QuitChosen += Quit;
         menu.FullscreenChosen += _display.SetFullscreen;
         menu.EdgePanChosen += _display.SetEdgePan;
+        menu.UnfocusedPauseChosen += _display.SetPausesUnfocused;
+        menu.Keys = _keys;
+        menu.KeysChanged += _hud.RefreshKeys;
         menu.TextSizeChosen += size =>
         {
             _display.SetTextSize(size);
-            _hud.SetScale(_display.Scale);
+            SetTextScale();
         };
         menu.WorldChosen += world =>
         {
             _display.SetWorld(world);
             ApplyWorld();
         };
+    }
+
+    private void SetTextScale()
+    {
+        _hud.SetScale(_display.Scale);
+        _speech.TextScale = _display.Scale;
     }
 
     /// <summary>Tela de abertura. Uma partida nova fica parada por trás, sem ser desenhada.</summary>
@@ -411,25 +444,68 @@ public partial class Main : Node
         }
 
         _camera.SetProcessUnhandledInput(!Is3D);
+        _hud.ShowTurning(Is3D);
     }
 
-    /// <summary>Com o mouse encostado na borda da tela, a câmera passeia, também em pausa.</summary>
-    private void PanAtEdge(double delta)
+    /// <summary>Com as teclas, ou com o mouse encostado na borda da tela, a câmera passeia, também em pausa.</summary>
+    private void PanCamera(double delta)
     {
-        var way = _isPlaying && !_hud.Menu.Visible && _display.HasEdgePan ? _edge.Read(delta) : Vector2.Zero;
-        if (way == Vector2.Zero)
+        if (_isPlaying && !_hud.Menu.Visible && _pan.Read(_display.HasEdgePan, delta) is var way && way != Vector2.Zero)
         {
-            return;
+            PanBy(way);
         }
+    }
 
+    /// <summary>Anda com a câmera um tanto, em pontos da tela; ela fica ali até o jogador pedir para voltar ao fundador.</summary>
+    private void PanBy(Vector2 pixels)
+    {
         if (Is3D)
         {
-            _stage!.Camera.Pan(way);
+            _stage!.Camera.Pan(pixels);
         }
         else
         {
-            _camera.Pan(way);
+            _camera.Pan(pixels);
         }
+    }
+
+    /// <summary>
+    /// O botão direito arrasta a câmera e, se o mouse não sair do lugar, larga a ferramenta. No 2D, que não gira, o do meio
+    /// também arrasta. Verdadeiro se o evento era disso.
+    /// </summary>
+    private bool Drag(InputEvent @event)
+    {
+        var isRight = @event.IsAction("camera_drag");
+        if (@event is InputEventMouseButton { Pressed: true } && (isRight || (!Is3D && @event.IsAction("camera_orbit"))))
+        {
+            _dragged = 0f;
+            return true;
+        }
+
+        if (@event is InputEventMouseButton && isRight && _dragged is { } moved)
+        {
+            _dragged = null;
+            if (moved < DragFrom)
+            {
+                SelectTool(null, demolish: false);
+            }
+
+            return true;
+        }
+
+        if (@event is not InputEventMouseMotion motion || _dragged is not { } soFar
+            || !(Input.IsActionPressed("camera_drag") || (!Is3D && Input.IsActionPressed("camera_orbit"))))
+        {
+            return false;
+        }
+
+        _dragged = soFar + motion.Relative.Length();
+        if (_dragged >= DragFrom)
+        {
+            PanBy(-motion.Relative);
+        }
+
+        return true;
     }
 
     /// <summary>Acompanha um lugar. A câmera do 2D vai junto com a do 3D, porque é dela que se ouve.</summary>
@@ -467,7 +543,7 @@ public partial class Main : Node
                 return;
             }
 
-            _hud.ShowToast("Partida carregada em pausa. Pressione Espaço para continuar.");
+            _hud.ShowToast($"Partida carregada em pausa. Pressione {KeyBindings.NameOf("time_pause")} para continuar.");
             if (isBackup && !_colony.IsOver)
             {
                 _hud.ShowDialog(Texts.BackupOpened(_colony), ("Entendi", () => { }));
@@ -579,7 +655,7 @@ public partial class Main : Node
         _stage?.Camera.Recenter();
     }
 
-    /// <summary>Desliza até um lugar que o jogador pediu para ver e fica nele até o fundador andar.</summary>
+    /// <summary>Desliza até um lugar que o jogador pediu para ver e fica nele até ele pedir para voltar ao fundador.</summary>
     private void ShowPlace(Vector2 place)
     {
         _camera.ShowPlace(place);
@@ -840,26 +916,6 @@ public partial class Main : Node
 
             _torches[i].Refresh(i < lit.Count ? night : 0f, _weather.Snow, delta);
         }
-    }
-
-    private void SteerFounder()
-    {
-        if (_hud.IsBlocking)
-        {
-            _colony.SteerFounder(0, 0);
-            return;
-        }
-
-        // Na projeção isométrica, "para cima" na tela é a diagonal (-1, -1) da grade.
-        var right = Mathf.RoundToInt(Input.GetAxis("move_left", "move_right"));
-        var down = Mathf.RoundToInt(Input.GetAxis("move_up", "move_down"));
-        if (right != 0 || down != 0)
-        {
-            Recenter();
-        }
-
-        var (x, y) = Is3D ? _stage!.Camera.Steer(right, down) : (right + down, down - right);
-        _colony.SteerFounder(x, y);
     }
 
     private bool IsUsingTool => _placing is not null || _demolishing || _isChoosingCamp;

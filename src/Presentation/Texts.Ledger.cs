@@ -13,6 +13,9 @@ public static partial class Texts
 
     public static string LedgerIntro =>
         "Com mais bocas e mais obras, já não dá para saber de cabeça o que o grupo gasta. A partir de hoje, tudo o que entra e sai do estoque fica anotado.\n\n" +
+        LedgerLesson;
+
+    private const string LedgerLesson =
         "O botão Estoque mostra de onde veio e para onde foi cada coisa, e em quantos dias ela acaba nesse ritmo.\n\n" +
         "Ali você também pode guardar material para uma obra: o grupo busca mais e deixa de gastar com enfeites e calçamento.";
 

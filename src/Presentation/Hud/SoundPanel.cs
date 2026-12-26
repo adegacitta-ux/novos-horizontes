@@ -8,7 +8,7 @@ public partial class SoundPanel : VBoxContainer
 {
     private readonly HSlider _music;
     private readonly HSlider _effects;
-    private readonly Button _mute = GameHud.CreateButton("Silenciar tudo (M)", toggle: true);
+    private readonly Button _mute = GameHud.CreateButton("", toggle: true);
 
     /// <param name="prefix">Distingue os controles quando há mais de um painel.</param>
     public SoundPanel(string prefix = "")
@@ -26,6 +26,7 @@ public partial class SoundPanel : VBoxContainer
         _music.ValueChanged += _ => Notify();
         _effects.ValueChanged += _ => Notify();
         _mute.Toggled += _ => Notify();
+        VisibilityChanged += () => _mute.Text = $"Silenciar tudo ({KeyBindings.NameOf("sound_mute")})";
     }
 
     /// <summary>Volume da música, volume dos sons e se está tudo silenciado.</summary>

@@ -21,9 +21,9 @@ public partial class Speech : Control
     /// <summary>Beirada da tela ocupada pelos painéis, onde o balão ficaria escondido.</summary>
     private static readonly Vector2 PanelMargin = new(330, 100);
 
-    private const int FontSize = 14;
-    private const int NameSize = 13;
-    private static readonly Vector2 Padding = new(9, 5);
+    private const int BaseFontSize = 14;
+    private const int BaseNameSize = 13;
+    private static readonly Vector2 BasePadding = new(9, 5);
     private static readonly Color Paper = new(0.90f, 0.86f, 0.76f, 0.95f);
     private static readonly Color Ink = new("2a241c");
 
@@ -38,6 +38,15 @@ public partial class Speech : Control
 
     /// <summary>Nome do murmúrio, lugar de quem fala e tom da voz.</summary>
     public event Action<string, Vector2, float>? Murmured;
+
+    /// <summary>Quanto o jogador aumentou o texto; as falas e os nomes crescem com os painéis.</summary>
+    public float TextScale { get; set; } = 1f;
+
+    private int FontSize => Mathf.RoundToInt(BaseFontSize * TextScale);
+
+    private int NameSize => Mathf.RoundToInt(BaseNameSize * TextScale);
+
+    private Vector2 Padding => BasePadding * TextScale;
 
     public override void _Ready()
     {

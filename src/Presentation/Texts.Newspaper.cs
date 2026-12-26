@@ -25,10 +25,13 @@ public static partial class Texts
     {
         var edition = colony.Editions[^1];
         return $"{NameOf(colony, edition.EditorId)} pregou no mural a primeira folha de um jornal: {NewspaperName}.\n\n" +
-            "Ele só conta o que aconteceu de verdade nesta ilha. Uma folha nova sai a cada estação, e as antigas ficam guardadas. " +
-            "Clique em uma notícia para ver de quem ou do que ela fala.\n\n" +
-            "Os moradores leem no tempo livre. O que é bom aumenta a confiança em você; uma promessa quebrada, contada a todos, diminui.";
+            NewspaperLesson;
     }
+
+    private const string NewspaperLesson =
+        "Ele só conta o que aconteceu de verdade nesta ilha. Uma folha nova sai a cada estação, e as antigas ficam guardadas. " +
+        "Clique em uma notícia para ver de quem ou do que ela fala.\n\n" +
+        "Os moradores leem no tempo livre. O que é bom aumenta a confiança em você; uma promessa quebrada, contada a todos, diminui.";
 
     public static string EditionLine(Edition edition, Colony colony) =>
         $"Folha nº {edition.Number}   Dia {edition.Day}, {Name(colony.Rules.SeasonOf(edition.Day)).ToLowerInvariant()}   Somos {edition.People}";

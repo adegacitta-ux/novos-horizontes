@@ -8,11 +8,15 @@ namespace NovosHorizontes.Presentation;
 /// <summary>Textos do banco.</summary>
 public static partial class Texts
 {
-    public static string BankIntro(Colony colony)
+    public static string BankIntro(Colony colony) =>
+        $"{(colony.Bank is { } bank ? NameOf(colony, bank.OwnerId) : "Alguém")} abriu o primeiro banco da ilha, com moedas da própria casa no cofre.\n\n" +
+        BankLesson(colony);
+
+    private static string BankLesson(Colony colony)
     {
         var rule = colony.Rules.Bank;
-        var owner = colony.Bank is { } bank ? NameOf(colony, bank.OwnerId) : "Alguém";
-        return $"{owner} abriu o primeiro banco da ilha, com moedas da própria casa no cofre.\n\n" +
+        var owner = colony.Bank is { } bank ? NameOf(colony, bank.OwnerId) : "a casa dona do banco";
+        return
             "Quem tem de sobra guarda ali. Quem quer abrir um negócio, ou precisa de caixa para pagar o serviço, pede emprestado e devolve um pouco por dia, " +
             $"com {rule.InterestPercent} moedas de juros para cada 100.\n\n" +
             $"Quem decide é {owner}: olha se a pessoa põe algo do próprio bolso, se vai ganhar o bastante para pagar e se já deixou de pagar antes. O motivo de cada resposta fica no painel.\n\n" +

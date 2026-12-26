@@ -75,6 +75,8 @@ Categorias iniciais sugeridas:
 
 Categorias adicionais só aparecem quando seus sistemas forem introduzidos na partida. Cada entrada reúne explicação, finalidade, requisitos conhecidos e relação com outros sistemas. Conteúdo ainda indisponível não deve aparecer como se já pudesse ser usado.
 
+**Como é (0.32).** O botão Conhecimento, na barra de baixo, abre os assuntos por grupo à esquerda e a explicação à direita, sem parar o tempo. Um assunto aparece quando a partida o apresenta. Os números saem das regras, e as teclas são as que o jogador escolheu. As explicações das novidades usam o mesmo texto das janelas que as anunciam. Ainda não existe: registrar o que o jogador já praticou, e requisitos e relações como campos próprios.
+
 ## 4. Aprendizado por descoberta
 
 O conhecimento deve ser registrado por partida e associado ao progresso do jogador. Para cada assunto, considerar estados como:

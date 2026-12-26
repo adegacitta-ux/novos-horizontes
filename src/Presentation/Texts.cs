@@ -27,21 +27,17 @@ public static partial class Texts
 
     public const string SkipArrival = "Clique ou pressione uma tecla para pular";
 
-    public const string Help =
-        "WASD ou setas: andar   |   Clique: ir, coletar, construir   |   Espaço: pausar   |   1, 2, 3: velocidade   |   Esc: menu";
+    /// <summary>A linha de ajuda embaixo da tela, com as teclas que o jogador escolheu.</summary>
+    public static string Help =>
+        $"Clique: andar, coletar, construir   |   {KeyBindings.NameOfMoves()}: câmera   |   {KeyBindings.NameOf("time_pause")}: pausar   |   " +
+        $"{KeyBindings.NameOf("time_normal")}, {KeyBindings.NameOf("time_fast")}, {KeyBindings.NameOf("time_fastest")}: velocidade   |   Esc: menu";
 
-    public const string Controls =
-        "WASD ou setas: andar com o fundador\n" +
-        "Clique esquerdo: ir, coletar, construir, entrar na barraca\n" +
-        "Clique esquerdo em uma pessoa ou construção pronta: ver de perto\n" +
-        "Clique direito: largar a construção escolhida\n" +
-        "Roda do mouse: aproximar e afastar\n" +
-        "Mouse na borda da tela, ou botão do meio arrastado: andar com a câmera\n" +
-        "No mundo em 3D: Q, E ou o botão direito arrastado giram a câmera\n" +
-        "Espaço: pausar. Teclas 1, 2 e 3: velocidade\n" +
-        "F5: salvar. F9: carregar\n" +
-        "Tab: recolher ou abrir as colunas dos lados\n" +
-        "F11: tela cheia. M: silenciar\n" +
+    /// <summary>O que o mouse faz; as teclas têm uma lista própria na mesma página.</summary>
+    public const string MouseControls =
+        "Clique esquerdo: andar com o fundador, coletar, construir, ver uma pessoa ou construção\n" +
+        "Botão direito: arrastar a câmera ou, sem arrastar, largar a construção escolhida\n" +
+        "Botão do meio: girar o mundo em 3D\n" +
+        "Roda: aproximar e afastar. Borda da tela: andar com a câmera\n" +
         "Esc: fechar o painel, tirar o destaque ou abrir o menu";
 
     public static string Name(TerrainType terrain) => terrain switch
@@ -160,12 +156,18 @@ public static partial class Texts
 
     public static string SettlementIntro(Colony colony) =>
         $"O inverno passou, e {colony.People.Count(p => p.IsAlive)} pessoas continuam de pé. O acampamento virou um assentamento.\n\n" +
+        SettlementLesson;
+
+    private const string SettlementLesson =
         "Ninguém mais espera uma ordem sua para cada tarefa. Cada um escolhe o que fazer pelo que está faltando, pelo que " +
         "faz melhor e pela distância, e o painel do grupo mostra o motivo.\n\n" +
         "Você decide o que importa mais, no botão Prioridades, e continua no comando do fundador.";
 
     public static string LivestockIntro(LivestockRule hens) =>
         "Alguém ouviu cacarejos na mata. São galinhas soltas, de algum naufrágio.\n\n" +
+        LivestockLesson(hens);
+
+    private static string LivestockLesson(LivestockRule hens) =>
         "Com um galinheiro, o grupo pega as galinhas vivas e passa a ter ovos, crias e carne sem depender da mata. Em troca, " +
         "elas comem do estoque e precisam de trato todo dia. Se ninguém cuida, elas fogem em " + $"{hens.HungryDays + 1} dias.\n\n" +
         "Faça o cercado perto da fogueira. Os lobos atacam o que fica fora da luz. Se ele ficar longe do fogo, marque uma tocha ao lado: ela acende sozinha à noite, com uma madeira do estoque.";
@@ -175,10 +177,13 @@ public static partial class Texts
         var names = string.Join(" e ", colony.Visitors.Select(v => v.Name));
         var isOne = colony.Visitors.Count == 1;
         return $"A notícia de que há gente vivendo aqui se espalhou. {names} {(isOne ? "desembarcou" : "desembarcaram")} para conhecer o lugar.\n\n" +
-            $"Visitantes ficam {colony.Rules.Visits.StayDays} dias. Comem do estoque, não trabalham e dormem no barco. Reparam na comida guardada, " +
-            "no humor dos moradores, na roda de conversa e em quem os trata bem. Quem gostar vai pedir para ficar, e a decisão é sua.\n\n" +
-            "O barco também leva quem quer ir embora. Um morador infeliz por muito tempo avisa antes: ainda dá tempo de ajudar.";
+            VisitLesson(colony);
     }
+
+    private static string VisitLesson(Colony colony) =>
+        $"Visitantes ficam {colony.Rules.Visits.StayDays} dias. Comem do estoque, não trabalham e dormem no barco. Reparam na comida guardada, " +
+        "no humor dos moradores, na roda de conversa e em quem os trata bem. Quem gostar vai pedir para ficar, e a decisão é sua.\n\n" +
+        "O barco também leva quem quer ir embora. Um morador infeliz por muito tempo avisa antes: ainda dá tempo de ajudar.";
 
     /// <summary>Quem é o visitante e para que lado ele pende.</summary>
     public static string VisitorMind(Colony colony, Person person) =>
@@ -1015,7 +1020,10 @@ public static partial class Texts
 
     public static string TrustIntro(Colony colony) =>
         "Já são mais de vinte dias de escolhas suas, e as pessoas se lembram delas.\n\n" +
-        "Cada morador agora tem uma confiança em você, de 0 a 100. Quem vive bem confia um pouco mais a cada dia. Com " +
+        TrustLesson(colony);
+
+    private static string TrustLesson(Colony colony) =>
+        "Cada morador tem uma confiança em você, de 0 a 100. Quem vive bem confia um pouco mais a cada dia. Com " +
         $"{colony.Rules.Trust.TrustsFrom} ou mais, a pessoa rende melhor. Com {colony.Rules.Trust.DistrustsBelow} ou menos, ela ignora as suas " +
         "prioridades e faz o que acha certo.\n\n" +
         "De tempos em tempos alguém vai pedir a sua palavra. Prometa só o que puder cumprir.\n\n" +
@@ -1161,7 +1169,7 @@ public static partial class Texts
             "Escolha a tarefa Comida para alguém no painel do grupo, ou clique em um arbusto com frutas."),
         ObjectiveKind.LookAround => (
             $"Conheça o entorno: {objective.Progress} de {objective.Target}",
-            "Ande com WASD ou clique no chão. Procure água, árvores, frutas e sinais de perigo antes de escolher onde ficar. " +
+            $"Clique no chão para andar; {KeyBindings.NameOfMoves()} levam a câmera. Procure água, árvores, frutas e sinais de perigo antes de escolher onde ficar. " +
             "Se preferir, escolha o lugar agora mesmo, no botão embaixo."),
         ObjectiveKind.ChooseCamp => (
             "Escolha o lugar do acampamento",
@@ -1185,7 +1193,7 @@ public static partial class Texts
         ObjectiveKind.SpendFirstNight => (
             "Passe a primeira noite",
             "Ao escurecer, clique na sua barraca para o fundador dormir. De manhã, você vê como cada um passou a noite. " +
-            "As teclas 2 e 3 aceleram o tempo."),
+            $"As teclas {KeyBindings.NameOf("time_fast")} e {KeyBindings.NameOf("time_fastest")} aceleram o tempo."),
         ObjectiveKind.PlaceTent => (
             "Escolha onde montar a barraca",
             "Clique no botão Sua barraca, embaixo, e depois em um lugar livre no chão, perto do acampamento."),

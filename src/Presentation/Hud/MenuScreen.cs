@@ -30,6 +30,10 @@ public partial class MenuScreen : ColorRect
     private readonly Stack<Action> _history = new();
     private Action _current = () => { };
     private bool _isEntering;
+
+    /// <summary>A ação que espera uma tecla nova, e o que aconteceu com a última troca.</summary>
+    private string? _waiting;
+    private string? _keyNote;
     private float _titleHeight;
     private (float Music, float Effects, bool IsMuted) _volumes;
 
@@ -54,6 +58,8 @@ public partial class MenuScreen : ColorRect
 
     public DisplaySettings? Display { get; set; }
 
+    public KeyBindings? Keys { get; set; }
+
     /// <summary>Outro item ficou escolhido, pelo mouse ou pelo teclado.</summary>
     public event Action? ItemSelected;
 
@@ -73,6 +79,11 @@ public partial class MenuScreen : ColorRect
     public event Action<bool>? FullscreenChosen;
 
     public event Action<bool>? EdgePanChosen;
+
+    public event Action<bool>? UnfocusedPauseChosen;
+
+    /// <summary>O jogador trocou uma tecla ou voltou às do jogo.</summary>
+    public event Action? KeysChanged;
 
     public event Action<int>? TextSizeChosen;
 
@@ -353,7 +364,7 @@ public partial class MenuScreen : ColorRect
         Start("Opções");
         if (Display is { } display)
         {
-            var fullscreen = GameHud.CreateButton(display.IsFullscreen ? "Tela cheia: sim (F11)" : "Tela cheia: não (F11)", toggle: true);
+            var fullscreen = GameHud.CreateButton(display.IsFullscreen ? $"Tela cheia: sim ({KeyBindings.NameOf("display_fullscreen")})" : $"Tela cheia: não ({KeyBindings.NameOf("display_fullscreen")})", toggle: true);
             fullscreen.Name = "Fullscreen";
             fullscreen.SetPressedNoSignal(display.IsFullscreen);
             fullscreen.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
@@ -377,9 +388,21 @@ public partial class MenuScreen : ColorRect
             };
             _page.AddChild(edge);
 
+            var away = GameHud.CreateButton(display.PausesUnfocused ? "Pausar ao trocar de janela: sim" : "Pausar ao trocar de janela: não", toggle: true);
+            away.Name = "UnfocusedPause";
+            away.SetPressedNoSignal(display.PausesUnfocused);
+            away.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+            away.CustomMinimumSize = new Vector2(ButtonWidth, 34);
+            away.Pressed += () =>
+            {
+                UnfocusedPauseChosen?.Invoke(!display.PausesUnfocused);
+                RefreshOptions();
+            };
+            _page.AddChild(away);
+
             AddText("Tamanho do texto e dos painéis");
             var sizes = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-            string[] names = ["Normal", "Grande", "Muito grande"];
+            string[] names = ["Normal", "Grande", "Muito grande", "Enorme"];
             for (var i = 0; i < names.Length; i++)
             {
                 var size = i;
@@ -422,13 +445,15 @@ public partial class MenuScreen : ColorRect
     }
 
     /// <summary>Refaz a página depois que o botão apertado termina o próprio sinal.</summary>
-    public void RefreshOptions() => Callable.From(() =>
+    public void RefreshOptions() => Rebuild(ShowOptions);
+
+    private void Rebuild(Action page) => Callable.From(() =>
     {
-        if (Visible && _current == ShowOptions)
+        if (Visible && _current == page)
         {
             // O foco continua no botão que o jogador apertou.
             var focused = GetViewport().GuiGetFocusOwner()?.Name;
-            ShowOptions();
+            page();
             _panel.Modulate = Colors.White;
             _isEntering = true;
             (_page.FindChild(focused ?? "", true, false) as Control)?.GrabFocus();
@@ -439,8 +464,74 @@ public partial class MenuScreen : ColorRect
     private void ShowControls()
     {
         Start("Controles");
-        AddText(Texts.Controls, 15, HorizontalAlignment.Left);
+        AddText(Texts.MouseControls, 13, HorizontalAlignment.Left);
+        if (Keys is { } keys)
+        {
+            AddText(_waiting is not null ? "Aperte a nova tecla, ou Esc para desistir." : _keyNote ?? "Teclas: escolha uma para trocar.", 14);
+            var list = new GridContainer { Columns = 6 };
+            list.AddThemeConstantOverride("h_separation", 10);
+            list.AddThemeConstantOverride("v_separation", 3);
+
+            // Três colunas, lidas de cima para baixo.
+            var rows = (KeyBindings.Actions.Length + 2) / 3;
+            foreach (var index in Enumerable.Range(0, rows * 3).OrderBy(i => i % rows).ThenBy(i => i))
+            {
+                if (index >= KeyBindings.Actions.Length)
+                {
+                    list.AddChild(new Control());
+                    list.AddChild(new Control());
+                    continue;
+                }
+
+                var (action, name) = KeyBindings.Actions[index];
+                var label = new Label { Text = name };
+                label.AddThemeFontSizeOverride("font_size", 13);
+                list.AddChild(label);
+                var button = GameHud.CreateButton(_waiting == action ? "..." : KeyBindings.NameOf(action), toggle: true);
+                button.Name = $"Key_{action}";
+                button.CustomMinimumSize = new Vector2(130, 0);
+                button.SetPressedNoSignal(_waiting == action);
+                button.Pressed += () =>
+                {
+                    (_waiting, _keyNote) = (action, null);
+                    Rebuild(ShowControls);
+                };
+                list.AddChild(button);
+            }
+
+            _page.AddChild(list);
+            if (keys.IsChanged)
+            {
+                AddButton("Voltar às teclas do jogo", () =>
+                {
+                    keys.Reset();
+                    (_waiting, _keyNote) = (null, "As teclas do jogo voltaram.");
+                    KeysChanged?.Invoke();
+                    Rebuild(ShowControls);
+                });
+            }
+        }
+
         AddBack();
+    }
+
+    /// <summary>Enquanto uma ação espera a tecla nova, a próxima tecla é dela, e não do menu.</summary>
+    public override void _Input(InputEvent @event)
+    {
+        if (_waiting is not { } action || !Visible || @event is not InputEventKey { Pressed: true, Echo: false } pressed)
+        {
+            return;
+        }
+
+        GetViewport().SetInputAsHandled();
+        _waiting = null;
+        if (pressed.PhysicalKeycode != Key.Escape)
+        {
+            _keyNote = Keys!.Change(action, pressed.PhysicalKeycode);
+            KeysChanged?.Invoke();
+        }
+
+        Rebuild(ShowControls);
     }
 
     /// <summary>Um item ganhou o foco. O primeiro de cada página ganha sozinho, e não soa.</summary>
@@ -515,6 +606,11 @@ public partial class MenuScreen : ColorRect
 
     private void Clear()
     {
+        if (_current != ShowControls)
+        {
+            (_waiting, _keyNote) = (null, null);
+        }
+
         foreach (var child in _page.GetChildren())
         {
             _page.RemoveChild(child);

@@ -6,11 +6,14 @@ namespace NovosHorizontes.Presentation;
 /// <summary>Textos dos negócios.</summary>
 public static partial class Texts
 {
-    public static string BusinessIntro(Colony colony)
+    public static string BusinessIntro(Colony colony) =>
+        "Algumas casas já juntaram moedas e sabem bem o seu ofício. A partir de agora, elas podem abrir um negócio por conta própria.\n\n" +
+        BusinessLesson(colony);
+
+    private static string BusinessLesson(Colony colony)
     {
         var rule = colony.Rules.Businesses;
-        return "Algumas casas já juntaram moedas e sabem bem o seu ofício. A partir de agora, elas podem abrir um negócio por conta própria.\n\n" +
-            $"Um negócio tem uma oficina. Lá, uma carga de {colony.Rules.CarryCapacity} rende {colony.BusinessLoad}, e o que ele faz sai primeiro da banca. " +
+        return $"Um negócio tem uma oficina. Lá, uma carga de {colony.Rules.CarryCapacity} rende {colony.BusinessLoad}, e o que ele faz sai primeiro da banca. " +
             "Quem é dono contrata, paga por carga e guarda o que sobra. Se a venda não paga o serviço, dispensa gente e pode fechar.\n\n" +
             $"A sua casa também pode: construa uma oficina com {Coins(rule.OpenCoins)}. Mas atenção: se quase todo o dinheiro parar na casa de quem lidera, os outros se ressentem.";
     }

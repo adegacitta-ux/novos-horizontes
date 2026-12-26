@@ -2,8 +2,8 @@ using Godot;
 
 namespace NovosHorizontes.Presentation.World;
 
-/// <summary>Anda com a câmera quando o mouse encosta na borda da janela, como nos jogos de estratégia.</summary>
-public partial class EdgePan : Node
+/// <summary>Quanto a câmera anda com as teclas ou com o mouse na borda da janela, como nos jogos de estratégia.</summary>
+public partial class CameraPan : Node
 {
     /// <summary>Faixa junto à borda, em pontos da tela; estreita, para não atrapalhar os botões dos cantos.</summary>
     private const float Margin = 6f;
@@ -38,13 +38,17 @@ public partial class EdgePan : Node
         }
     }
 
-    /// <summary>Quanto andar neste quadro, em pontos da tela; zero longe da borda.</summary>
-    public Vector2 Read(double delta)
+    /// <summary>Quanto andar neste quadro, em pontos da tela; zero sem tecla e longe da borda.</summary>
+    /// <param name="hasEdge">Se a borda da janela também move a câmera.</param>
+    public Vector2 Read(bool hasEdge, double delta)
     {
         var size = GetViewport().GetVisibleRect().Size;
-        var way = _isInside && !Input.IsActionPressed("camera_drag")
-            ? new Vector2(Side(_mouse.X, size.X), Side(_mouse.Y, size.Y))
-            : Vector2.Zero;
+        var way = Input.GetVector("camera_left", "camera_right", "camera_up", "camera_down");
+        if (way == Vector2.Zero && hasEdge && _isInside && !Input.IsActionPressed("camera_drag"))
+        {
+            way = new Vector2(Side(_mouse.X, size.X), Side(_mouse.Y, size.Y));
+        }
+
         if (way == Vector2.Zero)
         {
             _ramp = 0f;

@@ -394,16 +394,17 @@ Os mesmos comandos valem nos dois modos; só girar e inclinar existem apenas no 
 | A / seta para esquerda | Mover a câmera para esquerda |
 | D / seta para direita | Mover a câmera para direita |
 | Mouse nas bordas da tela | Deslocar a câmera, se a opção estiver habilitada |
-| Botão do meio + arrastar | Arrastar o mapa |
+| Botão direito + arrastar | Arrastar o mapa |
 | Scroll para cima | Aproximar |
 | Scroll para baixo | Afastar |
-| Q e E, ou botão direito + arrastar | Girar a câmera (só no 3D; arrastar para cima e para baixo inclina) |
-| Home | Centralizar na comunidade ou área principal |
-| Espaço | Centralizar no fundador selecionado |
+| Q e E, ou botão do meio + arrastar | Girar a câmera (só no 3D; arrastar para cima e para baixo inclina) |
+| H | Centralizar no acampamento |
+| F | Voltar ao fundador |
+| Espaço | Pausar |
 
 No 3D, "cima" é o fundo da tela: as teclas de movimento acompanham o giro da câmera.
 
-**Situação em 2026-12-25:** no jogo, W, A, S, D e as setas ainda andam com o fundador, com a câmera atrás dele, e Espaço pausa. A tabela acima descreve o destino. Antes de trocar essas teclas, é preciso decidir como o fundador anda (hoje, também com um clique no chão) e que tecla pausa.
+**Como é (0.32).** A tabela acima vale no jogo, e o jogador pode trocar as teclas em Controles. O fundador anda só por clique. A barra de baixo tem botões para girar, aproximar, afastar e voltar ao fundador, para quem joga com uma mão só. No 2D, que não gira, o botão do meio também arrasta.
 
 Os controles devem respeitar o contexto da interface: quando o jogador estiver digitando em um campo, por exemplo, as teclas de movimento não devem deslocar a câmera.
 
@@ -456,4 +457,4 @@ Testar, nos dois modos:
 
 A câmera deve favorecer planejamento e leitura da simulação, sem competir com ela. A prioridade é uma experiência previsível, confortável e precisa; efeitos visuais ou opções adicionais não devem comprometer seleção, construção ou navegação.
 
-**Configuração recomendada durante a transição:** nos dois modos, movimento por WASD/setas, arrasto com botão do meio, zoom por scroll, foco no fundador e em construções, limites do mapa e zoom progressivo; no 2D, orientação fixa; no 3D, giro e inclinação. O minimapa fica sujeito à escala do mapa e a validação posterior.
+**Configuração recomendada durante a transição:** nos dois modos, movimento por WASD/setas, arrasto com botão direito, zoom por scroll, foco no fundador e em construções, limites do mapa e zoom progressivo; no 2D, orientação fixa; no 3D, giro e inclinação. O minimapa fica sujeito à escala do mapa e a validação posterior.
