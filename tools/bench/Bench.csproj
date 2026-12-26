@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Medição de escala (docs/PERFORMANCE.md). Não faz parte do jogo: compila o domínio com um cronômetro em cada parte do Tick. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>NovosHorizontes.Bench</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Domain/**/*.cs" Exclude="../../src/Domain/obj/**;../../src/Domain/bin/**;../../src/Domain/Survival/Colony.Simulation.cs;../../src/Domain/Survival/Colony.Mood.cs" />
+    <Compile Include="../../src/Infrastructure/**/*.cs" Exclude="../../src/Infrastructure/obj/**;../../src/Infrastructure/bin/**" />
+    <Compile Include="$(IntermediateOutputPath)Colony.Simulation.g.cs" />
+    <Compile Include="$(IntermediateOutputPath)Colony.Mood.g.cs" />
+  </ItemGroup>
+  <!-- Troca cada "UpdateX();" do Tick por "Clock.Run("UpdateX", UpdateX);", sem tocar no código do jogo. -->
+  <Target Name="TimeEachPart" BeforeTargets="CoreCompile">
+    <Exec Command="sh &quot;$(MSBuildThisFileDirectory)instrument.sh&quot; &quot;$(MSBuildThisFileDirectory)../../src/Domain/Survival/Colony.Simulation.cs&quot; &quot;$(MSBuildThisFileDirectory)$(IntermediateOutputPath)Colony.Simulation.g.cs&quot;" />
+    <Exec Command="sh &quot;$(MSBuildThisFileDirectory)variants.sh&quot; &quot;$(MSBuildThisFileDirectory)../../src/Domain/Survival/Colony.Mood.cs&quot; &quot;$(MSBuildThisFileDirectory)$(IntermediateOutputPath)Colony.Mood.g.cs&quot;" />
+  </Target>
+</Project>

@@ -9,7 +9,7 @@
 
   <!-- O domínio, a infraestrutura e os testes têm projetos próprios; o Godot não deve compilá-los de novo. -->
   <ItemGroup>
-    <Compile Remove="src/Domain/**;src/Infrastructure/**;tests/**;build/**" />
+    <Compile Remove="src/Domain/**;src/Infrastructure/**;tests/**;build/**;tools/**" />
     <ProjectReference Include="src/Domain/NovosHorizontes.Domain.csproj" />
     <ProjectReference Include="src/Infrastructure/NovosHorizontes.Infrastructure.csproj" />
   </ItemGroup>
