@@ -50,6 +50,8 @@ Dada pelo Ronan em 2026-12-26. **Ainda não está no jogo.**
 - Antes dela, as pessoas resolvem como podem: a criança aprende observando, a família cuida do doente na barraca, os mais velhos lembram.
 - Quando a dor aparece, as condições materiais e humanas para resolvê-la precisam estar ao alcance.
 - O jogador nunca espera uma data diante de um botão apagado.
+- A dor é percebida a tempo por dois sinais, antes de a solução aparecer: um morador comenta o problema, e o painel mostra a dor crescendo em números reais, como "dois feridos sem cuidado".
+- Um gatilho só vale se a simulação consegue medi-lo. Sem o dado, ele não entra.
 
 A regra anda junto do critério do legado (`docs/ECOSYSTEM_PRINCIPLES.md`, seção 7).
 
