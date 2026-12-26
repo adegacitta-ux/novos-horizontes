@@ -92,6 +92,8 @@ Javalis não formam casais fixos: um macho pode cruzar com mais de uma fêmea. O
 
 **Etapas:** (1) a árvore cortada até o fim deixa de voltar no mesmo ponto, e a mata nasce por área; (2) muda, jovem e adulta; (3) clima, solo e bichos; (4) taxas e alcances por espécie, só com fontes. As etapas 1 e 2 mudam quanta madeira a ilha dá, então pedem simulação de partidas longas, inclusive do inverno, antes de entrar. O plantio de mudas continua sendo a ajuda dos moradores.
 
+**Memória de cada mata.** Qualquer versão segue estas regras: a madeira sai das próprias árvores, sem outro estoque; sem medição completa, a tendência é "em avaliação", e não "estável"; estado e tendência são coisas diferentes, porque uma mata ruim pode estar melhorando; o jogo só sugere o que dá para fazer naquele momento; abrir a partida não repete corte nem crescimento.
+
 ## 4. Da mata à criação
 
 ### 4.1 Centro de Domesticação

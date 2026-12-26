@@ -93,6 +93,20 @@ O sistema não deve punir um estilo válido de jogo com bloqueios arbitrários, 
 
 Os limites temporais e requisitos de cada construção devem ser calibrados após observar essas partidas. Não reduzir todos os dias de desbloqueio em bloco.
 
+### Como medir
+
+A comunidade não precisa estar sempre em perigo; precisa ter algo que valha a pena desenvolver, proteger ou conquistar.
+
+**Sinais de problema**
+- Dias seguidos sem uma decisão que importe nem mudança visível.
+- Estoque cheio sem uso à vista e gente parada ao mesmo tempo. Estoque cheio sozinho pode ser só preparo.
+- Falta que se repete e só pede a mesma coleta.
+- Obra que muda um número e mais nada que o jogador perceba.
+
+**O que anotar em cada partida:** dia e estação, estoque, produção, consumo e perdas, tempo parado, obras, avisos e as decisões: o que o jogador sabia, que opções tinha, o que escolheu e o que mudou. Boa parte já sai das contas do estoque. Repetir a partida nas mesmas condições e separar simulação de gente jogando.
+
+**Ano mais longo.** O ano tem 12 dias. Anos de 24 ou 48 dias são só hipóteses de comparação. Mudar o calendário mexe também na idade, nos ofícios, na economia e em tudo o que tem dia marcado, então vem depois de corrigir o que as medições mostrarem e pede decisão própria. Mais tempo só é melhor se trouxer decisões e histórias, e não espera.
+
 ## Arquitetura e determinismo
 
 - Requisitos e resultados pertencem ao domínio da simulação, não à interface.
