@@ -6,6 +6,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-26 | O mapa fica todo visível, sem névoa; o que se conquista é o conhecimento dos lugares, que nasce do trabalho dos moradores, é ensinado e fica na Crônica. Versão 4b | Aprovado pelo Ronan; leva o legado à geografia sem deixar o começo mais lento. Ainda não está no jogo; ver `docs/TERRITORY_KNOWLEDGE.md` |
 | 2026-12-26 | Todo sistema novo precisa ajudar a responder "O que a sua família fez com o mundo que herdou?"; correções, conforto de uso e desempenho ficam fora do filtro | Aprovado pelo Ronan; evita sistemas que só somam produção. Ver `docs/ECOSYSTEM_PRINCIPLES.md`, seção 7 |
 | 2026-12-26 | O primeiro inverno vira um encontro sem barra de vida, na versão 2c; até o Marco 4, frio e fraqueza no lugar de doença | Aprovado pelo Ronan. Ainda não está no jogo; ver `docs/LEGACY_AND_MEMORY.md`, seção 2 |
 | 2026-12-26 | Mata, rua e crianças ganham nomes a partir do que aconteceu; a primeira criança de toda partida se chama Ronan | Aprovado pelo Ronan. Ainda não está no jogo; ver `docs/LEGACY_AND_MEMORY.md`, seção 3 |
