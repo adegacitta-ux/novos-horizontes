@@ -253,6 +253,46 @@ Furto, disputa por recursos e quebra de acordo nascem do estado da simulação. 
 - Repetir, reparar o dano e recuperar a confiança dependem do que acontece depois, e não só de um prazo.
 - Regras da comunidade e justiça vêm com o governo, mais adiante.
 
+### 10.7.1 Tensões e conflitos cotidianos
+
+Nem toda divergência vira uma briga, e a comunidade não deve permanecer em conflito constante. Cooperação, amizade, tolerância e períodos de harmonia são resultados legítimos da convivência. O objetivo é que diferenças individuais e circunstâncias possam produzir tensões reconhecíveis quando houver causa, sem sortear discussões para preencher a rotina.
+
+**Possíveis causas, quando sustentadas pelo estado da simulação:**
+- percepção de distribuição injusta de comida, abrigo, roupas, ferramentas ou outros recursos escassos;
+- desequilíbrio persistente na contribuição para tarefas coletivas, considerando aptidão, saúde, idade, disponibilidade e responsabilidades;
+- competição por oportunidades, espaço, propriedade ou trabalho;
+- divergências sobre decisões do fundador ou regras comunitárias, conforme confiança, experiência e interesses;
+- histórico de desrespeito, promessas quebradas, dano não reparado ou rivalidade entre pessoas e famílias;
+- chegada de novos moradores, que pode gerar acolhimento, curiosidade, cautela ou desconfiança diferentes entre os habitantes.
+
+**Escala possível de reação, não uma sequência obrigatória:**
+1. desconforto ou insatisfação;
+2. ressentimento que persiste quando a causa não é resolvida;
+3. mudança de convivência, cooperação ou preferência por companhia;
+4. reclamação ou confronto aberto;
+5. consequência duradoura, como afastamento, ruptura, mudança de grupo ou partida, apenas quando as regras e a gravidade justificarem.
+
+A pessoa não deve ser considerada preguiçosa ou injusta apenas por contribuir menos. A simulação precisa distinguir escolha, incapacidade, doença, cansaço, falta de oportunidade, tarefa bloqueada e responsabilidades diferentes. A percepção de injustiça também pode estar equivocada: mostrar o que cada morador sabe e percebe, sem atribuir conhecimento que não possui.
+
+**Regras de coerência:**
+- a tensão nasce de fatos e percepções individuais; não usar sorteios independentes de briga;
+- relações prévias, personalidade já representada, memória e contexto influenciam a reação;
+- moradores diferentes podem interpretar o mesmo acontecimento de formas distintas;
+- uma causa resolvida pode reduzir a tensão, mas não apaga automaticamente o histórico;
+- conflito não deve interromper necessidades críticas nem produzir sabotagem sem regra e motivação sustentadas;
+- uma discussão não precisa causar dano material, violência ou partida;
+- a interface distingue fato observado, interpretação do morador e causa ainda desconhecida;
+- eventos sociais só são registrados quando tiverem importância para a pessoa ou comunidade, evitando transformar cada reclamação em notícia.
+
+**Exemplos para validar:**
+- Uma pessoa saudável e disponível percebe que sempre assume uma tarefa pesada enquanto outra evita colaborar; pode reclamar, mas a avaliação precisa considerar as tarefas e limitações reais de ambas.
+- Um recurso escasso é distribuído de modo desigual; moradores afetados reagem conforme necessidade, relação com os envolvidos e conhecimento da decisão.
+- Um recém-chegado é acolhido por um amigo e recebido com cautela por um rival; não há reação coletiva uniforme.
+- Uma obra ou crise exige cooperação; rivais podem evitar o mesmo trabalho conforme a regra existente, mas uma necessidade urgente pode justificar exceção.
+- A causa de uma tensão é resolvida; alguns vínculos melhoram, enquanto outros preservam ressentimento por causa de experiências anteriores.
+
+Esses exemplos são cenários de validação, não eventos obrigatórios nem novos gatilhos numéricos. Reaproveitar humor, estresse, relações, memória, confiança, promessas, regras de trabalho e eventos já existentes. Não criar um segundo sistema de relações ou uma personalidade paralela.
+
 ### 10.8 Promessas
 Uma promessa é um compromisso com alguém, e não só uma escolha de diálogo.
 
