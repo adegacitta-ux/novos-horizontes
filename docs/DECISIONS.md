@@ -6,6 +6,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-26 | Oito novidades trocam a data por um gatilho que a simulação já mede: assentamento, contas, variedade da comida, casamento, dilemas, calçamento, oficina e banco. As outras continuam por data até haver medida, e a tocha fica no dia 18 | Escolha do Ronan, entre a lista inteira e só o que já é medido. Ainda não está no jogo; ver `docs/ORGANIC_PROGRESSION.md` |
 | 2026-12-26 | A Crônica se organiza em seis capítulos (Chegada, Sobrevivência, Permanência, Comunidade, Legado, Herança). Quem vira a página é um fato, nunca uma data. O dia a dia fica guardado atrás de um botão, com filtro por pessoa, e cada ano ganha uma página (0.30, issues 112, 125 e 132) | A lista por dia misturava o que muda a história com o que se repete. Nomes, quantidade e o que conta como marco são escolha do Claude |
 | 2026-12-26 | Há sempre uma meta à vista, com o motivo dela, no alto da coluna do andamento; o próximo passo vem logo abaixo (0.30, issue 112) | Depois da primeira semana faltava dizer para onde a vila ia |
 | 2026-12-26 | Só decisão, casamento, sucessão, despedida, último animal da espécie e o começo da partida param o tempo. O resto chega em um aviso discreto com o botão "Ler" (0.30, issue 132). Substitui as janelas que abriam sozinhas em cada novidade | `docs/UI_UX.md`, seções 10 e 15.4: aviso não interrompe nem abre janelas em sequência |

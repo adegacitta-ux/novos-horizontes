@@ -67,13 +67,37 @@ A escola não ensina do zero: organiza o que a comunidade já sabe e pode perder
 
 A escola e a casa de cuidado dependem do Marco 4, que traz educação, saúde e doenças. Os números de cada gatilho saem de simulação.
 
-### O que falta decidir
+### Oito gatilhos aprovados
 
-A seção "Como deve funcionar", abaixo, ainda trata o dia configurado como primeiro dia possível. A troca dos dias atuais por gatilhos, um a um, espera a aprovação do Ronan. Até lá, valem os dias de `survival.json`.
+Aprovados pelo Ronan em 2026-12-26. **Ainda não estão no jogo:** até a versão que os trouxer, valem os dias de `survival.json`. A simulação já mede todos.
+
+| Novidade | Dia de hoje | Gatilho que o substitui | Dado no código |
+| --- | ---: | --- | --- |
+| Assentamento e tempo livre | 13 | O primeiro inverno passou e todos têm barraca | `Season`, `TentOf` |
+| Contas do estoque | 17 | No ritmo atual, algo acaba em dois dias | `DaysUntilEmpty` |
+| Variedade da comida | 20 | Três dias comendo a mesma coisa | `RecentFoods` |
+| Casamento e filhos | 24 | Casal com vínculo, casa e comida | `CoupleOf` |
+| Dilemas da vila | 25 | Furto: alguém em aperto e comida no estoque. Mata: 35% cortada. Ritmo: outono | `FindThief`, `CutForestPercent`, `Season` |
+| Calçamento | 26 | Já é assentamento, há trilha gasta e sobra pedra | `Wear`, `CanPayPaving` |
+| Oficina e negócios | 36 | Três compras que ninguém conseguiu atender, e alguém com ofício e moedas | `MarketDay.Missed`, `IsReadyToOpen` |
+| Banco | 45 | Um negócio aberto, e alguém com moedas paradas e um amigo | `OpenBankByInitiative` |
+
+Cuidados para a implementação:
+
+- **Dependências com data.** Oficina e banco precisam do mercado (dia 31), que precisa dos ofícios (dia 28). Os dilemas precisam da confiança (dia 23). Enquanto essas datas existirem, os gatilhos aprovados não abrem nada antes delas.
+- **Variedade da comida** não apareceu em nenhuma das seis partidas simuladas. Se continuar assim, pode só contar no humor, sem ser anunciada.
+- **Um por vez.** Sem datas, muita coisa coube entre os dias 13 e 20. Sugestão do Claude, ainda sem resposta: uma novidade por vez, com pelo menos dois dias entre elas e a dor mais urgente na frente.
+- As medidas são da versão anterior à 0.28. Repetir em partidas longas antes e depois da troca.
+
+### Continuam por data
+
+Humor (14), roda de conversa (14, já aprovada para o 8), galinheiro (18), chiqueiro (21), promessas (23), ofícios (28) e mercado (31) têm gatilho medido só em parte. Conserto (15) e jornal (39) ainda não têm medida. Cada um volta ao Ronan quando a simulação medir. A tocha fica no dia 18, por escolha dele.
+
+Lista completa, com as medidas: https://claude.ai/artifact/28rTjFpBjnWTwPZqCGqYQS
 
 ## Como deve funcionar
 
-- O dia configurado passa a ser o **primeiro dia possível**, não uma promessa de desbloqueio automático.
+- Onde ainda há data, o dia configurado é o **primeiro dia possível**, não uma promessa de desbloqueio automático. Os oito gatilhos aprovados acima dispensam a data.
 - Uma construção pode ser descoberta depois do dia mínimo quando seus requisitos forem satisfeitos.
 - A descoberta deve ser causada por fatos da simulação, não por um contador oculto sem explicação.
 - O jogador deve conseguir entender o que já foi alcançado e o que falta.
