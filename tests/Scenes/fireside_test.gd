@@ -1,5 +1,6 @@
 extends "map_and_camera_test.gd"
-## Confere que uma história junto do fogo não tira a câmera do lugar, no 2D e no 3D (issue 116).
+## Confere que uma história junto do fogo não tira a câmera do lugar nem para o tempo, no 2D e no 3D (issue 116),
+## e que a Crônica abre em capítulos e leva às pessoas.
 ## Uso: godot --fixed-fps 30 --path . -s tests/Scenes/fireside_test.gd
 
 const CELL := 1.75
@@ -50,15 +51,52 @@ func _check_story() -> void:
 	_main.call("SetSpeed", 1)
 	for i in 900:
 		await _frames(1)
-		if _story_is_open():
+		if _notice_is_shown():
 			break
-	_check(_story_is_open(), "a história de Clara abre")
-	_check(_place().distance_to(resting) < _step() * 0.1, "a história não move a câmera")
+	_check(_notice_is_shown(), "um aviso diz que Clara contou de onde veio")
+	_check(not _story_is_open(), "a história não abre sozinha")
+	_check(_place().distance_to(resting) < _step() * 0.1, "o aviso não move a câmera")
+	var clock: String = _main.find_child("Clock", true, false).text
+	await _frames(120)
+	_check(_main.find_child("Clock", true, false).text != clock, "o tempo segue com o aviso à vista")
+	await _press_button(_main.find_child("NewsNotice", true, false), "Ler")
+	_check(_story_is_open(), "a história abre quando o jogador pede")
 	await _frames(30)
 	await _press_button(_main, "Continuar")
 	await _frames(30)
 	_check(not _story_is_open(), "a história fecha")
+	_check(not _notice_is_shown(), "o aviso lido some")
 	_check(_place().distance_to(resting) < _step() * 0.1, "e a câmera segue onde estava")
+	await _check_book()
+
+
+## A Crônica abre em capítulos, e um nome leva à pessoa.
+func _check_book() -> void:
+	await _press_button(_main, "Crônica")
+	var book := _main.find_child("Chronicle", true, false)
+	_check(book.is_visible_in_tree(), "a Crônica abre na primeira semana")
+	await _press_button(book, "1. Chegada")
+	_check(_page_of(book).contains("Quatro sobreviventes"), "o primeiro capítulo conta a chegada")
+	for line: RichTextLabel in book.find_children("*", "RichTextLabel", true, false):
+		line.meta_clicked.emit("p:2")
+		break
+	await _frames(5)
+	_check(not book.is_visible_in_tree(), "clicar em um nome troca a Crônica pelo painel da pessoa")
+	# Um Esc fecha o painel e o outro tira o destaque.
+	await _tap(KEY_ESCAPE)
+	await _tap(KEY_ESCAPE)
+
+
+func _page_of(book: Node) -> String:
+	var text := ""
+	for line: RichTextLabel in book.find_children("*", "RichTextLabel", true, false):
+		text += line.get_parsed_text() + "\n"
+	return text
+
+
+func _notice_is_shown() -> bool:
+	var notice := _main.find_child("NewsNotice", true, false)
+	return notice != null and notice.is_visible_in_tree()
 
 
 func _is_flat() -> bool:

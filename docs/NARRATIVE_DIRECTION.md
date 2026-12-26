@@ -45,7 +45,7 @@ O ritmo alterna tensão, alívio, crescimento, perda e continuidade, sem ordem f
 - A fala usa o mesmo dado do painel. Sem dado, não há fala: criança sem aprender e idoso sozinho esperam o jogo medir isso.
 - É o primeiro dos dois sinais que o Ronan pediu em `ORGANIC_PROGRESSION.md`. Entra junto com as novidades por necessidade, e a lista de gatilhos ainda espera a revisão dele.
 
-**Página do ano, na 2a.** Na virada do ano, a Crônica ganha uma página com nascimentos, mortes, casais, obras, mata e promessas. Um aviso discreto leva até ela, sem parar o tempo. Ano tranquilo aparece como tranquilo. Uma página por estação seria demais, porque cada estação dura três dias.
+**Página do ano, na 2a.** Na virada do ano, a Crônica ganha uma página com nascimentos, mortes, casais, obras, mata e promessas. Um aviso discreto leva até ela, sem parar o tempo. Existe desde a 0.30. Ano tranquilo aparece como tranquilo. Uma página por estação seria demais, porque cada estação dura três dias.
 
 **Promessas.** A promessa para quem vem depois nasce na 2b, sem prazo. A escolha do herdeiro vem na entrega 7. Os pedidos de moradores, com prazo, continuam como hoje.
 

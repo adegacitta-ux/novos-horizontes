@@ -335,10 +335,14 @@ A lista de moradores destaca necessidade urgente, tarefa travada e acontecimento
 - Uma consequência posterior é um registro novo, ligado ao primeiro; o passado não é reescrito.
 - Não repetir registro sem mudança real.
 
+**Como é (0.30).** À esquerda, os capítulos e as páginas dos anos; à direita, os marcos do capítulo, com a consequência embaixo quando a simulação a conhece. "Mostrar o dia a dia" traz o resto, e o filtro mostra só uma pessoa ou só as acompanhadas. Nomes e lugares levam até eles; quem morreu ou partiu leva à própria história.
+
 ### 15.4 Janelas de explicação
 - Título curto, blocos pequenos e uma ação principal clara. "Abrir a Crônica" não disputa atenção com ela.
 - Uma explicação já entendida não volta sozinha; fica disponível para rever, conforme `docs/TUTORIAL_AND_KNOWLEDGE.md`.
 - Instrução, aviso, previsão e decisão são visualmente diferentes. Quando usar cada um está em `docs/EMERGENT_BEHAVIOR.md`, seção 10.2.
+
+**Como é (0.30).** Novidade chega em uma faixa no alto, com título, "Ler" e "×", e o tempo segue. Várias esperam em fila, com a conta de quantas faltam. "Ler" abre o texto completo, e aí sim o tempo para. Decisão, casamento, sucessão, despedida e o último animal da espécie abrem a janela na hora.
 
 ### 15.5 Pronto quando
 - Todo morador parado durante o dia mostra uma causa verdadeira, conferida por teste para cada caso da tabela.
