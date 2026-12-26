@@ -318,6 +318,11 @@ public static partial class Texts
         _ => "o pior já passou, e o lazer está ajudando",
     };
 
+    /// <summary>Quando o arquivo principal se perdeu e a partida veio da cópia anterior.</summary>
+    public static string BackupOpened(Colony colony) =>
+        $"O arquivo desta partida estava danificado. Esta é a cópia anterior, do dia {colony.Time.Day}.\n\n" +
+        "O que aconteceu depois dela se perdeu. Em Carregar partida pode haver um salvamento mais novo.";
+
     /// <summary>O que ficou da partida, para o fim dela.</summary>
     public static string Summary(Colony colony)
     {

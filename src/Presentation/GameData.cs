@@ -16,7 +16,8 @@ public sealed class GameData
 {
     private readonly GameRules _rules;
     private readonly Scenario _scenario;
-    private readonly SaveStore _saves = new(ProjectSettings.GlobalizePath("user://saves"));
+    private readonly SaveStore _saves = new(
+        ProjectSettings.GlobalizePath("user://saves"), ProjectSettings.GetSetting("application/config/version").AsString());
 
     public GameData(string scenarioPath)
     {
@@ -49,10 +50,14 @@ public sealed class GameData
     /// <summary>Dia, estação, pessoas e quando foi salva.</summary>
     public string Describe(SaveInfo save)
     {
-        var when = $"{(save.IsAuto ? "automático, " : "")}{save.SavedAt:dd/MM HH:mm}";
+        var kind = save.IsKept ? "cópia de antes da atualização, "
+            : (save.IsAuto ? "automático, " : "") + (save.State == SaveState.Backup ? "cópia anterior, " : "");
+        var when = $"{kind}{save.SavedAt:dd/MM HH:mm}";
         if (save.Game is not { } game)
         {
-            return $"Arquivo danificado ({when})";
+            return save.State == SaveState.OtherVersion
+                ? $"Inteira, mas feita em outra versão do jogo{(save.GameVersion is { } version ? $", a {version}" : "")} ({when})"
+                : $"Arquivo danificado ({when})";
         }
 
         var day = new GameTime(game.Minute).Day;
@@ -70,13 +75,14 @@ public sealed class GameData
         }
 
         var day = new GameTime(game.Minute).Day;
-        var place = save.IsAuto ? "Salvamento automático" : $"Espaço {SaveStore.Slots.ToList().IndexOf(save.Name) + 1}";
+        var place = save.IsKept ? "Cópia de antes da atualização" : save.IsAuto ? "Salvamento automático" : $"Espaço {SaveStore.Slots.ToList().IndexOf(save.Name) + 1}";
         return new SaveSummary(_rules.YearOf(day), Texts.Name(_rules.SeasonOf(day)), day, LivingIn(game), place, save.SavedAt);
     }
 
-    public Colony Load(string name)
+    /// <param name="isBackup">Se o arquivo principal se perdeu e a partida veio da cópia anterior.</param>
+    public Colony Load(string name, out bool isBackup)
     {
-        var snapshot = _saves.Read(name);
+        (var snapshot, _, isBackup) = _saves.Open(name);
         if (snapshot.ScenarioId != _scenario.Id)
         {
             throw new System.FormatException($"A partida salva é de outro cenário: {snapshot.ScenarioId}.");

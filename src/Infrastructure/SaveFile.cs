@@ -1,8 +1,21 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using NovosHorizontes.Domain.Survival;
 
 namespace NovosHorizontes.Infrastructure;
+
+/// <summary>Uma partida lida do disco.</summary>
+/// <param name="GameVersion">A versão do jogo que a gravou, se foi anotada.</param>
+/// <param name="IsBackup">Se veio da cópia anterior, porque o arquivo principal faltava ou estava danificado.</param>
+public sealed record OpenedSave(ColonySnapshot Game, string? GameVersion, bool IsBackup);
+
+/// <summary>A partida está inteira no disco, mas foi gravada por uma versão do jogo que esta não entende.</summary>
+public sealed class OtherVersionException(string? gameVersion, Exception cause)
+    : FormatException($"Partida gravada por outra versão do jogo ({gameVersion ?? "não anotada"}): {cause.Message}", cause)
+{
+    public string? GameVersion { get; } = gameVersion;
+}
 
 /// <summary>
 /// Partida salva em um arquivo JSON com versão de formato. Ao mudar o formato, aumente
@@ -21,13 +34,21 @@ public sealed class SaveFile(string path)
 
     public bool Exists => File.Exists(path) || File.Exists(_backupPath);
 
-    /// <summary>Grava em um arquivo temporário e troca no fim, para uma falha não destruir o save anterior.</summary>
-    public void Write(ColonySnapshot snapshot)
+    /// <summary>
+    /// Grava em um arquivo temporário, garante que ele chegou ao disco e só então troca. O save anterior vira a cópia,
+    /// a não ser que esteja danificado: aí a cópia boa continua no lugar.
+    /// </summary>
+    public void Write(ColonySnapshot snapshot, string? gameVersion = null)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         var temporary = path + ".tmp";
-        File.WriteAllText(temporary, Serialize(snapshot));
-        if (File.Exists(path))
+        using (var stream = File.Create(temporary))
+        {
+            stream.Write(Encoding.UTF8.GetBytes(Serialize(snapshot, gameVersion)));
+            stream.Flush(flushToDisk: true);
+        }
+
+        if (File.Exists(path) && IsIntact(File.ReadAllText(path)))
         {
             File.Move(path, _backupPath, overwrite: true);
         }
@@ -35,26 +56,69 @@ public sealed class SaveFile(string path)
         File.Move(temporary, path, overwrite: true);
     }
 
-    /// <summary>Lê o save e, se ele estiver ausente ou danificado, a cópia anterior.</summary>
-    public ColonySnapshot Read()
+    /// <summary>Lê o save como <see cref="Open"/>, só com a partida.</summary>
+    public ColonySnapshot Read() => Open().Game;
+
+    /// <summary>
+    /// Lê o save e, se ele estiver ausente ou danificado, a cópia anterior, dizendo que é ela. Um arquivo inteiro de outra
+    /// versão lança <see cref="OtherVersionException"/>: abrir a cópia faria o jogador perder dias sem saber.
+    /// </summary>
+    public OpenedSave Open()
     {
         try
         {
-            return Parse(File.ReadAllText(path));
+            return OpenFile(path, isBackup: false);
         }
         catch (Exception error) when (
-            error is FormatException or FileNotFoundException && File.Exists(_backupPath))
+            error is (FormatException and not OtherVersionException) or FileNotFoundException && File.Exists(_backupPath))
         {
-            return Parse(File.ReadAllText(_backupPath));
+            return OpenFile(_backupPath, isBackup: true);
         }
     }
 
-    public static string Serialize(ColonySnapshot snapshot) =>
-        new JsonObject
+    public static string Serialize(ColonySnapshot snapshot, string? gameVersion = null)
+    {
+        var envelope = new JsonObject { ["version"] = CurrentVersion };
+        if (gameVersion is not null)
         {
-            ["version"] = CurrentVersion,
-            ["game"] = JsonSerializer.SerializeToNode(snapshot, GameJson.Options),
-        }.ToJsonString();
+            envelope["gameVersion"] = gameVersion;
+        }
+
+        envelope["game"] = JsonSerializer.SerializeToNode(snapshot, GameJson.Options);
+        return envelope.ToJsonString();
+    }
+
+    private static OpenedSave OpenFile(string file, bool isBackup)
+    {
+        var json = File.ReadAllText(file);
+        try
+        {
+            return new OpenedSave(Parse(json), GameVersionOf(json), isBackup);
+        }
+        catch (FormatException error) when (IsIntact(json))
+        {
+            throw new OtherVersionException(GameVersionOf(json), error);
+        }
+    }
+
+    /// <summary>
+    /// Se o arquivo é uma partida gravada até o fim, mesmo que esta versão não a entenda. Um arquivo cortado ou zerado não é.
+    /// </summary>
+    private static bool IsIntact(string json)
+    {
+        try
+        {
+            return JsonNode.Parse(json) is JsonObject save && save["version"] is JsonValue && save["game"] is JsonObject;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>A versão do jogo que gravou; nula nas partidas anteriores a este registro.</summary>
+    private static string? GameVersionOf(string json) =>
+        JsonNode.Parse(json)?["gameVersion"] is JsonValue value && value.TryGetValue<string>(out var version) ? version : null;
 
     public static ColonySnapshot Parse(string json)
     {

@@ -466,9 +466,15 @@ public partial class Main : Node
     {
         void Open()
         {
-            if (Load(name))
+            if (!Load(name, out var isBackup))
             {
-                _hud.ShowToast("Partida carregada em pausa. Pressione Espaço para continuar.");
+                return;
+            }
+
+            _hud.ShowToast("Partida carregada em pausa. Pressione Espaço para continuar.");
+            if (isBackup && !_colony.IsOver)
+            {
+                _hud.ShowDialog(Texts.BackupOpened(_colony), ("Entendi", () => { }));
             }
         }
 
@@ -1416,20 +1422,29 @@ public partial class Main : Node
             _hud.ShowToast("Não foi possível salvar a partida. Veja se há espaço no disco.");
             return false;
         }
+        catch (OtherVersionException error)
+        {
+            GD.PushWarning(error.Message);
+            _hud.ShowToast("Esse espaço guarda uma partida de outra versão do jogo. Escolha outro.");
+            return false;
+        }
     }
 
-    private bool Load(string name)
+    private bool Load(string name, out bool isBackup)
     {
+        isBackup = false;
         try
         {
-            Show(_data.Load(name));
+            Show(_data.Load(name, out isBackup));
             _slot = SaveStore.Slots.Contains(name) ? name : null;
             return true;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException)
         {
             GD.PushWarning(error.Message);
-            _hud.ShowToast("Não foi possível abrir essa partida.");
+            _hud.ShowToast(error is OtherVersionException
+                ? "Essa partida está inteira, mas foi feita em outra versão do jogo. Abra-a na versão em que foi salva."
+                : "Não foi possível abrir essa partida.");
             return false;
         }
     }

@@ -48,6 +48,43 @@ public sealed class SaveFileTests : IDisposable
     }
 
     [Theory]
+    [InlineData("\"kind\":\"Arrival\"", "\"kind\":\"FatoDoFuturo\"")]
+    [InlineData("\"version\":3", "\"version\":99")]
+    public void A_whole_file_from_another_version_never_opens_the_older_copy(string known, string unknown)
+    {
+        var file = new SaveFile(SavePath);
+        var colony = TestGame.Start();
+        file.Write(colony.ToSnapshot(), "0.98");
+        colony.RunMinutes(10);
+        var newer = SaveFile.Serialize(colony.ToSnapshot(), "0.99");
+        Assert.Contains(known, newer);
+        file.Write(colony.ToSnapshot(), "0.99");
+        File.WriteAllText(SavePath, newer.Replace(known, unknown));
+
+        Assert.Equal("0.99", Assert.Throws<OtherVersionException>(() => file.Open()).GameVersion);
+    }
+
+    [Fact]
+    public void Opening_the_older_copy_says_so_and_a_damaged_file_never_replaces_it()
+    {
+        var file = new SaveFile(SavePath);
+        var colony = TestGame.Start();
+        file.Write(colony.ToSnapshot());
+        Assert.False(file.Open().IsBackup);
+        file.Write(colony.ToSnapshot());
+
+        // Queda de energia: o arquivo fica do tamanho certo, só com zeros.
+        File.WriteAllBytes(SavePath, new byte[5000]);
+        Assert.True(file.Open().IsBackup);
+        colony.RunMinutes(10);
+        file.Write(colony.ToSnapshot());
+        Assert.False(file.Open().IsBackup);
+        File.WriteAllText(SavePath, "");
+
+        Assert.Equal(TestGame.Scenario.StartHour * 60, file.Open().Game.Minute);
+    }
+
+    [Theory]
     [InlineData("")]
     [InlineData("null")]
     [InlineData("{}")]
