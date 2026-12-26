@@ -214,6 +214,12 @@ public partial class ColonyView : Node2D
         _cast = cast;
         _familyLooks.Clear();
         _seenSince.Clear();
+        foreach (var person in colony.People)
+        {
+            // Quem já estava na partida aparece de uma vez, mesmo com ela aberta em pausa; só quem chega depois surge aos poucos.
+            _seenSince[person.Id] = -1;
+        }
+
         _facing.Clear();
         _offsets.Clear();
         _standingSpots.Clear();
@@ -327,7 +333,7 @@ public partial class ColonyView : Node2D
             items.Add((position.Y, () => DrawSprite(sprite, position)));
         }
 
-        foreach (var node in _colony.Nodes.Where(n => n.Kind != NodeKind.FreshWater))
+        foreach (var node in _colony.Nodes.Where(n => n.Kind is not (NodeKind.FreshWater or NodeKind.Wreck)))
         {
             var at = _toWorld(node.Position) + Jitter(node.Position, node.Kind switch
             {
@@ -396,8 +402,24 @@ public partial class ColonyView : Node2D
             AddStoredGoods(items);
         }
 
-        var boat = Arrival?.Boat ?? _boat + Swell(0f);
-        items.Add((boat.Y - 20f, DrawAs(BoatPick(0), () => DrawSprite("boat", boat))));
+        var boat = Arrival?.Boat ?? _boat + (_colony.Wreck is null ? Swell(0f) : Vector2.Zero);
+        if (BoatModel is { } model)
+        {
+            items.Add((boat.Y - 20f, DrawAs(BoatPick(0), () => DrawSprite(model, boat))));
+        }
+
+        if (_colony.Wreck is not null)
+        {
+            // As pedras do choque ficam na frente do casco.
+            items.Add((_boat.Y - 19f, () => DrawSprite("reef", _boat)));
+        }
+
+        if (_colony.Vow is { } vow)
+        {
+            var post = _toWorld(vow.Place);
+            items.Add((post.Y, DrawAs(VowPick(vow), () => DrawSprite("vow", post))));
+        }
+
         if (PassingBoat is { } passing)
         {
             items.Add((passing.Y - 20f, DrawAs(BoatPick(1), () => DrawSprite("boat", passing))));
@@ -1348,7 +1370,7 @@ public partial class ColonyView : Node2D
 
         // Sem machado, a madeira é juntada com as mãos.
         var tool = person.Order!.Kind is OrderKind.Build or OrderKind.Craft or OrderKind.Repair
-            || _colony.Nodes.FirstOrDefault(n => n.Id == person.Order.TargetId)?.Kind == NodeKind.Boulder
+            || _colony.Nodes.FirstOrDefault(n => n.Id == person.Order.TargetId)?.Kind is NodeKind.Boulder or NodeKind.Wreck
                 ? HammerFrame
                 : held == ToolKind.Axe ? AxeFrame : ReachFrame;
         return tool == ReachFrame
@@ -1513,7 +1535,7 @@ public partial class ColonyView : Node2D
         }
 
         if (color.A >= 1f && !name.StartsWith("icon", StringComparison.Ordinal) && !name.StartsWith("fire", StringComparison.Ordinal)
-            && name is not ("berry" or "boat" or "fish"))
+            && name is not ("berry" or "boat" or "boat_adrift" or "wreck_0" or "wreck_1" or "wreck_2" or "fish"))
         {
             _casters.Add((sprite.Texture, sprite.At(Vector2.Zero, scale), null, ground, 1f));
         }

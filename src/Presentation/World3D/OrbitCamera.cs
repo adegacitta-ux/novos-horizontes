@@ -38,6 +38,9 @@ public partial class OrbitCamera : Camera3D
 
     public float FollowSpeed { get; set; } = 6f;
 
+    /// <summary>Quanto a câmera pode passar da borda do mapa, em metros; a chegada começa em mar aberto.</summary>
+    public float Margin { get; set; }
+
     public void Frame(Ground3D ground, int width, int height)
     {
         _ground = ground;
@@ -158,7 +161,7 @@ public partial class OrbitCamera : Camera3D
     private void MoveTo(Vector3 place) => Focus = WithinLimits(place);
 
     private Vector3 WithinLimits(Vector3 place) =>
-        new(Math.Clamp(place.X, 0, _limit.X), place.Y, Math.Clamp(place.Z, 0, _limit.Z));
+        new(Math.Clamp(place.X, -Margin, _limit.X + Margin), place.Y, Math.Clamp(place.Z, -Margin, _limit.Z + Margin));
 
     private void Aim()
     {

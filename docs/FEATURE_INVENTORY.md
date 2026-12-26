@@ -65,7 +65,8 @@ Conflitos: WASD nunca move a câmera diretamente e recentraliza no fundador; bot
 
 | Funcionalidade | Estado | Evidência / limite |
 |---|---|---|
-| Chegada de barco com legendas, pulável | Existe | `Texts.cs:21-29`; `Main.cs:261-269` |
+| Chegada em naufrágio, com legendas, pulável | Existe (0.33) | `Arrival.cs`; `Texts.ArrivalCaptions`; o casco pode ser desmontado (`Colony.Vow.cs`) |
+| Promessa para quem vem depois | Existe (0.33) | `Colony.Vow.cs`; o herdeiro diante dela é da entrega 7 |
 | Quadro “Próximo passo” derivado do estado, com seta e botão pulsante | Existe | `src/Domain/Survival/Guide.cs:86-90`; `GameHud.cs:685-727` |
 | Objetivos da primeira missão e da primeira semana | Existe | `GameHud.cs:729-770` |
 | Apresentações contextuais ao desbloquear sistema | Existe | `Main.cs:612-720` |

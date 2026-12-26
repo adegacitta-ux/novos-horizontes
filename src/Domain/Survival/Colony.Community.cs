@@ -104,6 +104,11 @@ public sealed partial class Colony
 
                 break;
             case DilemmaChoice.SpareForest or DilemmaChoice.CutForest:
+                if (choice == DilemmaChoice.CutForest)
+                {
+                    BreakVow(VowKind.Forest);
+                }
+
                 // Quem tem olho para a mata sente mais a escolha.
                 foreach (var person in _people.Where(p => HasMood(p) && TalentOf(p) == SkillKind.Nature))
                 {

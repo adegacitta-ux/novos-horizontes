@@ -76,7 +76,7 @@ func _check_book() -> void:
 	var book := _main.find_child("Chronicle", true, false)
 	_check(book.is_visible_in_tree(), "a Crônica abre na primeira semana")
 	await _press_button(book, "1. Chegada")
-	_check(_page_of(book).contains("Quatro sobreviventes"), "o primeiro capítulo conta a chegada")
+	_check(_page_of(book).to_lower().contains("quatro sobreviventes"), "o primeiro capítulo conta a chegada")
 	for line: RichTextLabel in book.find_children("*", "RichTextLabel", true, false):
 		line.meta_clicked.emit("p:2")
 		break

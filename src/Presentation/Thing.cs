@@ -14,6 +14,9 @@ public enum ThingKind
 
     /// <summary>O barco em que o grupo chegou (0) ou o de quem está de visita (1).</summary>
     Boat,
+
+    /// <summary>A tábua com a promessa da vila; só existe uma.</summary>
+    Vow,
 }
 
 /// <summary>Algo do mundo que o jogador pode apontar e escolher, igual no 2D e no 3D.</summary>

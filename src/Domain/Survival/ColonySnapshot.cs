@@ -127,6 +127,15 @@ public sealed record ColonySnapshot
 
     public Proposal? Proposal { get; init; }
 
+    /// <summary>Nulo antes de alguém mexer no casco e em partidas sem naufrágio.</summary>
+    public WreckRecord? Wreck { get; init; }
+
+    public Vow? Vow { get; init; }
+
+    public bool IsVowDue { get; init; }
+
+    public int VowPostponedUntil { get; init; }
+
     public IReadOnlyList<PostponedWork> PostponedWorks { get; init; } = [];
 
     /// <summary>Moedas da caixa comum.</summary>

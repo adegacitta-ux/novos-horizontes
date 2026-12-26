@@ -136,6 +136,11 @@ public sealed partial class Colony
         {
             PendingDilemma = null;
             AnswerApplicant(visitor, choice == DilemmaChoice.AcceptVisitor);
+            if (choice == DilemmaChoice.DeclineVisitor)
+            {
+                BreakVow(VowKind.OpenDoor);
+            }
+
             return result;
         }
 
@@ -156,6 +161,11 @@ public sealed partial class Colony
         else if (choice == DilemmaChoice.Welcome)
         {
             WelcomeCastaways();
+        }
+        else if (choice == DilemmaChoice.Refuse)
+        {
+            BreakVow(VowKind.OpenDoor);
+            ApplyCommunityChoice(choice);
         }
         else if (choice == DilemmaChoice.ShareProvisions)
         {

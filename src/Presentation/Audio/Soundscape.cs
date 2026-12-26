@@ -96,6 +96,9 @@ public partial class Soundscape : Node
 
     public void PlayArrival() => PlayMusic("day");
 
+    /// <summary>O casco abre nas pedras.</summary>
+    public void PlayCrash() => Notify("break");
+
     public void PlayTitle() => PlayMusic("title");
 
     public void PlayClick() => _click.Play();
@@ -229,7 +232,7 @@ public partial class Soundscape : Node
                 Notify("success");
                 break;
             case EventKind.FireLit or EventKind.BuildingCompleted or EventKind.ToolCrafted or EventKind.VisitorJoined or EventKind.LeavingGivenUp
-                or EventKind.PromiseKept or EventKind.FeastHeld or EventKind.MilestoneReached
+                or EventKind.VowMade or EventKind.WreckGone or EventKind.PromiseKept or EventKind.FeastHeld or EventKind.MilestoneReached
                 or EventKind.AnimalPenned or EventKind.AnimalBorn or EventKind.SkillLearned or EventKind.FirstPaving
                 or EventKind.ChildBorn or EventKind.HeirNamed or EventKind.LeaderChanged
                 or EventKind.TradeStarted or EventKind.TradeLearned or EventKind.TradeImproved or EventKind.SavingsReady
@@ -245,7 +248,7 @@ public partial class Soundscape : Node
                 or EventKind.HuntingLearned or EventKind.WolfTracksFound or EventKind.WolvesAnnounced or EventKind.WinterNear or EventKind.MoodLearned
                 or EventKind.BoatSighted or EventKind.TrailFormed or EventKind.LeavingConsidered or EventKind.LeavingDecided or EventKind.ResidentLeft
                 or EventKind.UpkeepLearned or EventKind.BuildingWorn or EventKind.HensSighted or EventKind.AnimalEscaped
-                or EventKind.FamilyLearned or EventKind.ChildGrew or EventKind.FarewellNear or EventKind.TrustLearned or EventKind.FoodStolen or EventKind.PromiseBroken or EventKind.TorchesOut
+                or EventKind.FamilyLearned or EventKind.ChildGrew or EventKind.FarewellNear or EventKind.TrustLearned or EventKind.FoodStolen or EventKind.VowBroken or EventKind.PromiseBroken or EventKind.TorchesOut
                 or EventKind.BusinessesLearned or EventKind.FounderHelps or EventKind.BusinessClosed or EventKind.NewspaperLearned or EventKind.EditionPublished or EventKind.NewsLeaked
                 or EventKind.LoanRefused or EventKind.LoanLate or EventKind.LoanLost or EventKind.VaultRanShort or EventKind.BankClosing or EventKind.BankClosed
                 or EventKind.TradeLeft or EventKind.LedgerLearned or EventKind.SpeciesScarce or EventKind.ShoalThinned or EventKind.SpeciesDoomed:

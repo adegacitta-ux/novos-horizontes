@@ -72,7 +72,9 @@ public partial class ColonyView
                 case ThingKind.Animal when _colony.Animals.FirstOrDefault(a => a.Id == thing.Id) is { } animal:
                     return (PositionOf(animal), 0.4f);
                 case ThingKind.Node when _colony.Nodes.FirstOrDefault(n => n.Id == thing.Id) is { } node:
-                    return (_toWorld(node.Position), 0.5f);
+                    return (_toWorld(node.Position), node.Kind == NodeKind.Wreck ? 1.2f : 0.5f);
+                case ThingKind.Vow when _colony.Vow is { } vow:
+                    return (_toWorld(vow.Place), 0.5f);
                 case ThingKind.Camp:
                     return (_toWorld(_colony.Camp), 0.55f);
                 case ThingKind.Boat when BoatAt(thing.Id) is { } boat:
@@ -86,13 +88,15 @@ public partial class ColonyView
     /// <summary>O lugar de cada barco à vista: o do grupo (0) e o de quem visita (1).</summary>
     public Vector2? BoatAt(int id) => id == 0 ? _boat : PassingBoat;
 
-    public Pick BoatPick(int id) => new(CellAt(BoatAt(id) ?? _boat), new Thing(ThingKind.Boat, id));
+    public Pick BoatPick(int id) => id == 0 && _colony?.Wreck is { } wreck ? new(wreck.Position, new Thing(ThingKind.Node, wreck.Id)) : new(CellAt(BoatAt(id) ?? _boat), new Thing(ThingKind.Boat, id));
 
     private GridPosition CellAt(Vector2 at)
     {
         var from = at - _toWorld(default);
         return new GridPosition(Mathf.RoundToInt((from.X / 64f) + (from.Y / 32f)), Mathf.RoundToInt((from.Y / 32f) - (from.X / 64f)));
     }
+
+    public static Pick VowPick(Vow vow) => new(vow.Place, new Thing(ThingKind.Vow));
 
     public Pick CampPick => new(_colony!.Camp, new Thing(ThingKind.Camp));
 

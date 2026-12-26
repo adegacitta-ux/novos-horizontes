@@ -21,7 +21,7 @@ public sealed partial class Colony
     /// Se o grupo, por conta própria, tira algo da fonte. Um cardume ralo fica em paz até se recuperar, a não ser que a
     /// comida esteja acabando; o jogador ainda pode mandar o fundador pescar nele.
     /// </summary>
-    private bool WouldGather(ResourceNode node) => !IsEmpty(node) && (!node.IsThin || IsShort(Goal.Food));
+    private bool WouldGather(ResourceNode node) => !IsEmpty(node) && (node.Kind != NodeKind.Wreck || WreckRecord.IsBreaking) && (!node.IsThin || IsShort(Goal.Food));
 
     public ShoalTrend TrendOf(ResourceNode node) => (node.Amount - node.AmountBefore) switch
     {

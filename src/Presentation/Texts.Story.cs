@@ -99,11 +99,14 @@ public static partial class Texts
             StoryNote.FirstFire => $"{NameOf(colony, line.PersonId)} acendeu a fogueira.",
             StoryNote.FirstTent => "Ficou de pé a primeira barraca.",
             StoryNote.Dismantled => $"{Name(record!.Kind)} {(IsFeminine(record.Kind) ? "desmontada" : "desmontado")}.",
+            StoryNote.WreckGone => $"O casco do {BoatName} virou madeira para a vila.",
+            StoryNote.VowMade => $"A vila gravou uma promessa: \"{Words(colony.Vow!.Kind)}\"",
+            StoryNote.VowBroken => "A vila faltou com a promessa que tinha gravado.",
             _ => Describe(entry!, colony),
         };
         var ids = new[] { line.PersonId, entry?.PersonId, entry?.OtherId }.Concat(
             entry?.Kind == ChronicleKind.Born && entry.PersonId is { } child && colony.FindPerson(child) is { } born ? colony.ParentsOf(born).Select(p => (int?)p.Id) : []);
-        var place = line.Note is StoryNote.CampChosen or StoryNote.FirstFire ? colony.Camp : record?.Place;
+        var place = line.Note is StoryNote.CampChosen or StoryNote.FirstFire ? colony.Camp : line.Note is StoryNote.VowMade ? colony.Vow!.Place : line.Note is StoryNote.WreckGone ? colony.Wreck?.Position : record?.Place;
         var linked = Link(text, colony, ids.OfType<int>()) + (place is { } at ? $" {PlaceLinkTo(at)}" : "");
         return Effect(line, colony) is not { } effect ? linked : $"{linked}\n[color={DimColor}]{effect}[/color]";
     }
@@ -111,6 +114,16 @@ public static partial class Texts
     /// <summary>O que veio depois, tirado do estado de agora; nulo quando não há nada a acrescentar.</summary>
     private static string? Effect(StoryLine line, Colony colony)
     {
+        if (line.Note == StoryNote.WreckGone && colony.WreckRecord.Workers.Count > 0)
+        {
+            return $"Trabalho de {Names(colony.WreckRecord.Workers)}.";
+        }
+
+        if (line.Note == StoryNote.VowMade)
+        {
+            return colony.Vow is { State: VowState.Standing } vow ? $"{Standing(vow, colony)}." : null;
+        }
+
         if (line.Building is { } record)
         {
             var parts = new List<string>();
