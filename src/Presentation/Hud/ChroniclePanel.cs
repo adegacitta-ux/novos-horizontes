@@ -17,6 +17,9 @@ public partial class ChroniclePanel : VBoxContainer
     private const int Everyone = -1;
     private const int OnlyFollowed = -2;
 
+    /// <summary>A primeira página, antes do primeiro capítulo: a história do barco.</summary>
+    private const int Prologue = 0;
+
     private static readonly Color Gold = new("d9bd78");
     private static readonly Color Done = new("9fb27a");
     private static readonly Color Dim = new("a89f8c");
@@ -98,6 +101,7 @@ public partial class ChroniclePanel : VBoxContainer
         var isSamePage = _shown != "" && PageKey(shown) == PageKey(_shown);
         _shown = shown;
         Clear(_page);
+        _page.RemoveThemeConstantOverride("separation");
         if (_person != Everyone)
         {
             ShowOnly(colony, chapters, lines);
@@ -105,6 +109,10 @@ public partial class ChroniclePanel : VBoxContainer
         else if (_year is { } year)
         {
             ShowYear(colony, year);
+        }
+        else if (_chapter == Prologue)
+        {
+            ShowPrologue(colony);
         }
         else
         {
@@ -117,7 +125,7 @@ public partial class ChroniclePanel : VBoxContainer
         }
 
         // Filtrar por pessoa mostra a vida dela inteira: não há dia a dia a recolher.
-        _daily.Visible = _person == Everyone && _year is null;
+        _daily.Visible = _person == Everyone && _year is null && _chapter != Prologue;
         ShowIndex(colony, chapters);
 
         static string PageKey(string key) => string.Join(":", key.Split(':')[^4..^1]);
@@ -156,7 +164,8 @@ public partial class ChroniclePanel : VBoxContainer
     {
         Clear(_index);
         var isStory = _person == Everyone;
-        var open = _year is null && isStory ? Math.Min(_chapter ?? chapters.Count, chapters.Count) : 0;
+        var open = _year is null && isStory ? Math.Min(_chapter ?? chapters.Count, chapters.Count) : -1;
+        AddLink(Texts.PrologueTitle, open == Prologue, () => (_chapter, _year, _person) = (Prologue, null, Everyone));
         foreach (var chapter in chapters)
         {
             var isLast = chapter.Number == chapters.Count;
@@ -212,6 +221,16 @@ public partial class ChroniclePanel : VBoxContainer
         if (visible.Count == 0)
         {
             _page.AddChild(Line(hidden == 0 ? "Esta página ainda está em branco." : "Nenhum marco ainda, só o dia a dia.", Dim));
+        }
+    }
+
+    private void ShowPrologue(Colony colony)
+    {
+        AddTitle(Texts.PrologueTitle, Texts.PrologueNote);
+        _page.AddThemeConstantOverride("separation", 8);
+        foreach (var part in Texts.Opening(colony))
+        {
+            _page.AddChild(Rich(part.Replace("[", "[lb]"), 14, Colors.White));
         }
     }
 

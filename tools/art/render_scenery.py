@@ -1307,11 +1307,8 @@ def hull(missing=(), torn=0):
     return strakes, beam, rope, prow
 
 
-def boat():
-    """Barco a remo e vela."""
-    strakes, beam, rope, prow = hull()
-    # Mastro, verga e vela remendada, meio recolhida.
-    mast = .28
+def rigging(beam, rope, prow, mast=.28):
+    """Mastro, verga e vela remendada, meio recolhida, com os cabos."""
     tube([(0, mast, .04), (0, mast, 1.72)], [.034, .02], beam)
     tube([(.02, mast - .5, 1.33), (.03, mast + .62, 1.68)], .017, beam)
     canvas = material("#a99a7c", .2, 5, bump=.35)
@@ -1332,6 +1329,12 @@ def boat():
     cloth(patch, material("#8b7653", .25, 9, bump=.4), .006)
     for y, foot in ((mast + .02, prow), (mast, -.75)):
         tube([(0, y, 1.68), (0, foot, .42)], .006, rope, 5)
+
+
+def boat():
+    """Barco a remo e vela."""
+    strakes, beam, rope, prow = hull()
+    rigging(beam, rope, prow)
     # Carga da viagem: baú, barril, saco e remos.
     box((.05, -.93, .2), (.34, .24, .2), material("#54402d", .3, 7, bump=.5))
     for y in (-1.0, -.86):

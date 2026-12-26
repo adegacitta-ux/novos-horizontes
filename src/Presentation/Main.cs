@@ -46,6 +46,9 @@ public partial class Main : Node
     private Weather _weather = null!;
     private GameHud _hud = null!;
     private TitleScreen _title = null!;
+
+    /// <summary>A história contada antes da chegada; os desenhos dela só ficam na memória enquanto ela passa.</summary>
+    private OpeningStory? _story;
     private Speech _speech = null!;
     private Soundscape _sound = null!;
     private AudioSettings _audio = null!;
@@ -214,7 +217,15 @@ public partial class Main : Node
     {
         if (_arrival is not null)
         {
-            AdvanceArrival(_arrival, delta);
+            if (_story is not null)
+            {
+                AdvanceStory(_story, delta);
+            }
+            else
+            {
+                AdvanceArrival(_arrival, delta);
+            }
+
             return;
         }
 
@@ -339,7 +350,11 @@ public partial class Main : Node
 
         if (_arrival is not null)
         {
-            if (@event is InputEventMouseButton { Pressed: true } or InputEventKey { Pressed: true, Echo: false })
+            if (_story is not null)
+            {
+                AnswerStory(_story, @event);
+            }
+            else if (@event is InputEventMouseButton { Pressed: true } or InputEventKey { Pressed: true, Echo: false })
             {
                 FinishArrival();
                 GetViewport().SetInputAsHandled();
@@ -665,6 +680,58 @@ public partial class Main : Node
         _campfire.Refresh(0f, 0f, 0);
         JumpTo(_arrival.Boat);
         _hud.StartArrival();
+
+        // A história vem antes, com a ilha já pronta por trás, sem ser desenhada.
+        SetWorldVisible(false);
+        _story = new OpeningStory();
+        _story.Sounded += _sound.PlayStory;
+        _title.AddSibling(_story);
+        _story.Open(Texts.Opening(_colony));
+        _sound.StartStory();
+    }
+
+    private void AdvanceStory(OpeningStory story, double delta)
+    {
+        story.Advance(delta);
+        if (!story.IsTelling)
+        {
+            StartLanding();
+            return;
+        }
+
+        _hud.Narration.Tell(story.Text, story.Elapsed, story.Level, story.Scene == 0, Texts.SkipScene);
+        _sound.RefreshStory(story.Mood, delta);
+    }
+
+    /// <summary>Um clique, Espaço ou Enter passa para a cena seguinte; Esc pula a história e a chegada.</summary>
+    private void AnswerStory(OpeningStory story, InputEvent @event)
+    {
+        if (@event.IsActionPressed("tool_cancel"))
+        {
+            StartLanding();
+            FinishArrival();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }
+            or InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Space or Key.Enter or Key.KpEnter })
+        {
+            story.Next();
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    private void CloseStory()
+    {
+        _story?.QueueFree();
+        _story = null;
+    }
+
+    /// <summary>Da última cena para a ilha: o barco à deriva, no mundo que o jogador escolheu.</summary>
+    private void StartLanding()
+    {
+        CloseStory();
+        SetWorldVisible(true);
+        JumpTo(_arrival!.Boat);
         _sound.PlayArrival();
     }
 
@@ -684,7 +751,7 @@ public partial class Main : Node
             _stage!.Refresh(ArrivalHour, 0f, 0f, 0f, 0f, false, null, delta);
         }
 
-        _hud.ShowCaption(Texts.ArrivalCaptions[arrival.IsSailing ? arrival.IsHalfway ? 1 : 0 : 2]);
+        _hud.Narration.Tell(Texts.Opening(_colony)[^1], arrival.Elapsed, 1f, isCentered: false, Texts.SkipArrival);
         _sound.Refresh(0f, 0f, 0f, false, _camera.Position, isArriving: true, delta);
         if (arrival.IsFinished(_colony.People.Count))
         {
@@ -709,6 +776,7 @@ public partial class Main : Node
         _hud.Menu.Close();
         _hud.FinishArrival();
         _title.Close();
+        CloseStory();
         _colony = colony;
         _announcedProposal = -1;
         SetWorldVisible(true);

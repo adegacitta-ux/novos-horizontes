@@ -129,8 +129,7 @@ public partial class GameHud : Control
     private Control _dialog = null!;
     private PanelContainer _buildFrame = null!;
     private readonly List<Control> _panels = [];
-    private readonly Label _caption = new() { HorizontalAlignment = HorizontalAlignment.Center };
-    private Control _captionPanel = null!;
+    private readonly NarrationPanel _narration = new();
     private readonly Label _help = new() { Name = "HelpLine", HorizontalAlignment = HorizontalAlignment.Center };
     private float _scale = 1f;
     private GameEvent? _lastEvent;
@@ -243,7 +242,8 @@ public partial class GameHud : Control
         _toastPanel.Visible = _toastLeft > 0;
     }
 
-    public void ShowCaption(string text) => _caption.Text = text;
+    /// <summary>A voz que conta a história, por cima das cenas e da chegada.</summary>
+    public NarrationPanel Narration => _narration;
 
     public override void _Ready()
     {
@@ -271,7 +271,7 @@ public partial class GameHud : Control
         AddSoundPanel();
         AddNotices();
         AddToast();
-        AddCaption();
+        AddChild(_narration);
         AddColdNight();
         AddDialog();
         AddChild(Ending);
@@ -1352,24 +1352,7 @@ public partial class GameHud : Control
             panel.Visible = !isArriving;
         }
 
-        _captionPanel.Visible = isArriving;
-    }
-
-    private void AddCaption()
-    {
-        var box = new VBoxContainer();
-        _caption.AddThemeFontSizeOverride("font_size", 20);
-        box.AddChild(_caption);
-        var skip = new Label { Text = Texts.SkipArrival, HorizontalAlignment = HorizontalAlignment.Center };
-        skip.AddThemeFontSizeOverride("font_size", 11);
-        skip.Modulate = new Color(1, 1, 1, 0.65f);
-        box.AddChild(skip);
-        _captionPanel = AddPanel(box, LayoutPreset.CenterBottom);
-        _captionPanel.GrowHorizontal = GrowDirection.Both;
-        _captionPanel.GrowVertical = GrowDirection.Begin;
-        _captionPanel.OffsetBottom = -28;
-        _captionPanel.MouseFilter = MouseFilterEnum.Ignore;
-        _captionPanel.Visible = false;
+        _narration.Visible = isArriving;
     }
 
     private void AddDialog()

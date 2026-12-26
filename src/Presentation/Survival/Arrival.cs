@@ -42,8 +42,6 @@ public sealed class Arrival
 
     public bool IsSailing => Elapsed < SailSeconds;
 
-    public bool IsHalfway => Elapsed >= SailSeconds / 2;
-
     /// <summary>O barco à deriva, o choque com as pedras e depois o casco parado.</summary>
     public Vector2 Boat
     {
