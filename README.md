@@ -22,6 +22,12 @@ A identidade do jogo está na simulação de uma **sociedade viva**: pessoas tê
 - Salvamentos locais versionados.
 - Arte: 2D legível, modular e escalável; desenhos feitos a partir de modelos 3D, em tons de terra.
 
+## Versão e histórico
+
+- **Versão atual:** `0.27.0` (desenvolvimento).
+- O histórico de mudanças está em [CHANGELOG.md](CHANGELOG.md).
+- A convenção, os critérios de incremento e a rastreabilidade por commit estão em [docs/VERSIONING.md](docs/VERSIONING.md).
+
 ## Como executar
 Requisitos: [Godot 4.8 .NET](https://godotengine.org/download) e [SDK do .NET 10](https://dotnet.microsoft.com/download).
 
