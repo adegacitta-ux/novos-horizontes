@@ -481,8 +481,15 @@ public static partial class Texts
             return "Recuperando o fôlego" + cargo;
         }
 
+        if (colony.ToolBeingFetchedBy(person) is { } fetched)
+        {
+            return $"Indo buscar: {Name(fetched.Kind).ToLowerInvariant()}" + cargo;
+        }
+
         var activity = person.Order?.Kind switch
         {
+            OrderKind.Move when colony.ToolOf(person) is { } idle && person.Order.Cell is { } end && end.DistanceTo(colony.ToolPlace) <= 1 =>
+                $"Indo guardar: {Name(idle.Kind).ToLowerInvariant()}",
             OrderKind.Move => IsPlaying(colony, person) ? "Correndo por aí" : "Andando",
             OrderKind.Gather => person.Order.ForHome ? "Buscando madeira para a barraca" : Gathering(colony, person),
             OrderKind.Deposit => person.Cargo is { Use: CargoUse.Belongings } ? "Levando os pertences ao acampamento" : "Levando ao estoque",
@@ -505,7 +512,9 @@ public static partial class Texts
                 : "Pegando um bicho",
             OrderKind.Craft => colony.CraftJobs.FirstOrDefault(j => j.Id == person.Order.TargetId) is { } job
                 ? $"Fabricando: {Name(job.Kind).ToLowerInvariant()}"
-                : "Fabricando",
+                : colony.ToolBeingMendedBy(person) is { } broken
+                    ? $"{(person.StepTarget is null ? "Consertando" : "Indo consertar")}: {Name(broken.Kind).ToLowerInvariant()}"
+                    : "Fabricando",
             OrderKind.Pastime => Pastime(colony, person),
             OrderKind.Write => colony.IsWriting(person) ? $"Escrevendo a folha nº {colony.Editions.Count + 1} no mural" : "Indo escrever a folha do mural",
             OrderKind.Bank => Banking(colony, person),
@@ -666,13 +675,16 @@ public static partial class Texts
         AlertKind.LeaderHoards => $"A sua casa guarda {alert.Amount}% das moedas, e os outros se ressentem. Divida algumas em Estoque, Moedas",
         AlertKind.ShoalThin => $"Cardume {PlaceOfShoal(colony, alert.NodeId)} com pouco peixe, e ainda se pesca nele. " + ShoalAdvice(colony),
         AlertKind.PersonCold => $"{NameOf(colony, alert.PersonId)} passa frio: falta lenha ou roupa de pele",
-        AlertKind.ToolWorn => $"Quase quebrando: {Name(alert.Tool!.Value).ToLowerInvariant()}. Faça outra em Ferramentas",
+        AlertKind.ToolWorn => $"Quase quebrando: {Name(alert.Tool!.Value).ToLowerInvariant()}. " +
+            (colony.HasWorkbench ? "Conserte na bancada" : "Faça outra em Ferramentas"),
         AlertKind.StorageFull => $"Estoque cheio: {Name(alert.Resource!.Value).ToLowerInvariant()}" +
             (colony.IsAvailable(BuildingKind.Storehouse) && colony.Buildings.All(b => b.Kind != BuildingKind.Storehouse)
                 ? ". Construa o armazém"
                 : colony.IsSettlement && colony.Buildings.Count(b => b.Kind == BuildingKind.Storehouse) < colony.LimitOf(BuildingKind.Storehouse)
                     ? ". O grupo cresceu: já dá para fazer mais um armazém"
                     : ""),
+        AlertKind.ForestDegrading => $"A mata está com {alert.Amount}% em pé e caindo: a coleta tirou mais do que ela repôs. " +
+            "Clique numa árvore dela e deixe a mata em pousio, ou colete na outra",
         _ => alert.Kind.ToString(),
     };
 
@@ -720,7 +732,7 @@ public static partial class Texts
         EventKind.ToolCrafted => $"Ferramenta pronta: {Name(gameEvent.Tool!.Value).ToLowerInvariant()}. {Use(gameEvent.Tool.Value)}",
         EventKind.ToolBroke =>
             $"Quebrou na mão de {NameOf(colony, gameEvent.PersonId)}: {Name(gameEvent.Tool!.Value).ToLowerInvariant()}. " +
-            (colony.IsCraftingKnown ? "Faça outra no botão Ferramentas." : "Sem ela, o trabalho fica mais lento e cansativo."),
+            (colony.IsCraftingKnown ? "Faça outra no botão Ferramentas." + (colony.HasWorkbench ? " Na bancada, dá para consertar antes de quebrar." : "") : "Sem ela, o trabalho fica mais lento e cansativo."),
         EventKind.HuntingLearned =>
             "O grupo aprendeu a caçar. A carne alimenta, e as peles viram roupa quente para o inverno. Faça uma lança em " +
             "Ferramentas.",
@@ -1058,6 +1070,9 @@ public static partial class Texts
             ChronicleKind.LoanLost => $"{who} não conseguiu pagar o que devia ao banco de {NameOf(colony, entry.OtherId)}.",
             ChronicleKind.BankInherited => $"{who} passou a cuidar do banco que era de {NameOf(colony, entry.OtherId)}.",
             ChronicleKind.BankClosed => $"O banco de {who} fechou.",
+            ChronicleKind.ForestFallow => "Uma mata foi deixada em pousio, para descansar da coleta.",
+            ChronicleKind.ForestDegraded => "Uma mata ficou rala de tanto corte.",
+            ChronicleKind.ForestRecovered => "Uma mata se recuperou do corte.",
             ChronicleKind.FirstSale => DescribeFirstSale(colony, entry.PersonId, entry.OtherId, null),
             ChronicleKind.LeaderChanged => DescribeChange(colony, entry.PersonId, entry.OtherId, entry.Succession),
             ChronicleKind.Milestone => $"Meta alcançada: {Name(entry.Milestone!.Value)}.",

@@ -84,7 +84,11 @@ public sealed record GameRules
 
     public required TrailRule Trails { get; init; }
 
+    public required ForestRule Forest { get; init; }
+
     public required UpkeepRule Upkeep { get; init; }
+
+    public required MendingRule Mending { get; init; }
 
     public required HusbandryRule Husbandry { get; init; }
 
@@ -181,11 +185,21 @@ public sealed record GameRules
                 && Trails.AppearsFrom <= Trails.MaxWear,
             "Uma trilha some com menos uso do que precisa para surgir.");
         Require(
+            Forest is { WindowDays: > 0 }
+                && Forest.CriticalBelowPercent > 0
+                && Forest.CriticalBelowPercent < Forest.SevereBelowPercent
+                && Forest.SevereBelowPercent < Forest.AttentionBelowPercent
+                && Forest.AttentionBelowPercent <= 100,
+            "Os limiares da mata devem crescer de crítico até atenção, dentro de 0 a 100.");
+        Require(
             Settlement is { PeoplePerStorehouse: > 0, TripsPerWorker: > 0 },
             "PeoplePerStorehouse e TripsPerWorker devem ser positivos.");
         Require(
             Upkeep is { WearPerDay: > 0, RepairMinutes: > 0, VarietyDays: > 0 } && Upkeep.LeaksBelow < Upkeep.RepairBelow && Upkeep.RepairBelow <= 100,
             "O conserto precisa começar antes de a construção falhar.");
+        Require(
+            Mending is { BelowPercent: > 0 and < 100, CostPercent: > 0 and < 100, WorkPercent: > 0 and < 100 },
+            "Consertar uma ferramenta deve sair mais barato e mais rápido do que fazer outra.");
         Require(
             Livestock.ContainsKey(AnimalKind.Hen) && Livestock.All(l => l.Value is { Capacity: > 2, HungryDays: > 0, TendMinutes: > 0, CaptureMinutes: > 0 }
                 && Buildings[l.Value.Pen].Size > 1),
@@ -704,6 +718,26 @@ public sealed record ToolRule
     public bool NeedsWorkbench { get; init; }
 }
 
+/// <summary>Conserto de ferramentas na bancada, em partes do que custa fazer uma nova.</summary>
+public sealed record MendingRule
+{
+    /// <summary>Com menos do que isto dos usos, vale consertar.</summary>
+    public required int BelowPercent { get; init; }
+
+    public required int CostPercent { get; init; }
+
+    public required int WorkPercent { get; init; }
+
+    /// <summary>Arredonda para o mais perto, e nunca sai de graça.</summary>
+    public (int Wood, int Stone) CostOf(ToolRule tool)
+    {
+        var (wood, stone) = (Part(tool.WoodCost), Part(tool.StoneCost));
+        return wood + stone > 0 ? (wood, stone) : (1, 0);
+    }
+
+    private int Part(int cost) => ((cost * CostPercent) + 50) / 100;
+}
+
 /// <summary>Como os moradores do assentamento escolhem o próprio trabalho.</summary>
 public sealed record SettlementRule
 {
@@ -896,6 +930,25 @@ public sealed record TrailRule
 
     /// <summary>Células de trilha até o grupo comentar a novidade.</summary>
     public required int NoticedFrom { get; init; }
+}
+
+/// <summary>
+/// A mata que lembra: janela de leitura e limiares de disponibilidade, em porcentagem.
+/// Só a leitura e o pousio usam estes números; a regeneração das árvores não muda.
+/// </summary>
+public sealed record ForestRule
+{
+    /// <summary>Dias de cada janela de tendência. Três dias são uma estação.</summary>
+    public required int WindowDays { get; init; }
+
+    /// <summary>Abaixo disto, a mata pede atenção.</summary>
+    public required int AttentionBelowPercent { get; init; }
+
+    /// <summary>Abaixo disto, a mata está severamente explorada.</summary>
+    public required int SevereBelowPercent { get; init; }
+
+    /// <summary>Abaixo disto, a mata está crítica.</summary>
+    public required int CriticalBelowPercent { get; init; }
 }
 
 /// <summary>Desgaste das construções, de 100 a 0, e variedade da comida.</summary>

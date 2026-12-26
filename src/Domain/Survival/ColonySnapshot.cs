@@ -175,6 +175,9 @@ public sealed record ColonySnapshot
     public IReadOnlyList<MarketDay> MarketDays { get; init; } = [];
 
     public required IReadOnlyList<GameEvent> Events { get; init; }
+
+    /// <summary>Vazio em saves anteriores à mata que lembra: tendência desconhecida e nenhum pousio.</summary>
+    public IReadOnlyList<ForestSnapshot> Forests { get; init; } = [];
 }
 
 public sealed record PersonSnapshot
@@ -299,7 +302,7 @@ public sealed record PersonSnapshot
     public GridPosition? PathTarget { get; init; }
 }
 
-public sealed record ToolSnapshot(int Id, ToolKind Kind, int UsesLeft, int? HolderId = null);
+public sealed record ToolSnapshot(int Id, ToolKind Kind, int UsesLeft, int? HolderId = null, bool IsOnRack = false, int MendWork = 0);
 
 public sealed record AnimalSnapshot(
     int Id, AnimalKind Kind, GridPosition Home, GridPosition Position, GridPosition? StepTarget = null,
@@ -311,6 +314,17 @@ public sealed record CraftJobSnapshot(int Id, ToolKind Kind, int WorkDone);
 public sealed record NodeSnapshot(
     int Id, NodeKind Kind, GridPosition Position, int Amount, int RegrowProgress, bool IsPlanted = false,
     bool IsThin = false, int? AmountBefore = null, int? AmountAtMidnight = null);
+
+/// <summary>Contadores, janela e pousio de uma mata, pela âncora. Nenhum estoque: ele mora nos nós.</summary>
+public sealed record ForestSnapshot(
+    GridPosition Anchor,
+    int ExtractedInWindow,
+    int RegeneratedInWindow,
+    long WindowStartMinute,
+    ForestTrend Trend,
+    bool IsFallow,
+    int FallowStartPercent,
+    bool IsDegraded);
 
 public sealed record BuildingSnapshot(
     int Id, BuildingKind Kind, GridPosition Position, int WorkDone, bool IsComplete, int? OwnerId = null, int Condition = 100,

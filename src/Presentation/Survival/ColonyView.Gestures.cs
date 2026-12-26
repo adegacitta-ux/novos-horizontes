@@ -44,7 +44,7 @@ public partial class ColonyView
     /// <summary>A ferramenta que está sendo guardada agora, com o nome do desenho.</summary>
     private string? ToolInTurn(Person person)
     {
-        var tools = _colony!.Tools.Where(t => t.HolderId is null).Select(t => HeldNameOf(t.Kind)).OfType<string>().Distinct().ToList();
+        var tools = _colony!.ToolsOnRack.Select(t => HeldNameOf(t.Kind)).OfType<string>().Distinct().ToList();
         return tools.Count == 0 ? null : tools[(int)Math.Floor((_clock / SecondsPerTool) + (person.Id * 0.21)) % tools.Count];
     }
 
@@ -58,6 +58,7 @@ public partial class ColonyView
         ToolKind.Bucket => "bucket_empty",
         ToolKind.Spear => "spear",
         ToolKind.FishingRod => "rod",
+        ToolKind.Basket or ToolKind.Net => "basket_empty",
         _ => null,
     };
 }

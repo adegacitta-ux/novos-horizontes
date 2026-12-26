@@ -105,6 +105,7 @@ public sealed partial class Colony
             colony.AddNode(node);
         }
 
+        colony.BuildForests();
         colony.Write(ChronicleKind.Arrival, 0);
         colony._terms.Add(new LeadershipTerm(colony.Founder.Id, null, 1));
         colony.AddTools(scenario);
@@ -247,6 +248,7 @@ public sealed partial class Colony
             alerts.AddRange(PromiseReminders());
         }
 
+        alerts.AddRange(ForestWarnings());
         alerts.AddRange(living.Where(IsFarewell).Select(p => new Alert(AlertKind.PersonDying, p.Id, Amount: DaysLeftOf(p))));
         if (IsFamilyKnown && !IsRegency && Heir is null && StageOf(Founder) == LifeStage.Elder && living.Exists(p => CanNameHeir(p.Id) == CommandResult.Ok))
         {
@@ -272,7 +274,7 @@ public sealed partial class Colony
 
         foreach (var tool in _tools.Where(t => IsCraftingKnown && !Rules.Tools[t.Kind].IsClothing && IsWorn(t)))
         {
-            if (_tools.Count(t => t.Kind == tool.Kind) == 1 && !_craftJobs.Exists(j => j.Kind == tool.Kind))
+            if (_tools.Count(t => t.Kind == tool.Kind) == 1 && !_craftJobs.Exists(j => j.Kind == tool.Kind) && !_people.Exists(p => ToolBeingMendedBy(p) == tool))
             {
                 alerts.Add(new Alert(AlertKind.ToolWorn, Tool: tool.Kind, Amount: tool.UsesLeft));
             }

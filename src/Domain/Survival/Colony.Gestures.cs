@@ -38,12 +38,12 @@ public sealed partial class Colony
     private bool TidyTools(Person person, out Order? way)
     {
         way = null;
-        if (!MayShow(person, GestureKind.Tools) || !_tools.Exists(t => !Rules.Tools[t.Kind].IsClothing))
+        if (!MayShow(person, GestureKind.Tools) || !ToolsOnRack.Any())
         {
             return false;
         }
 
-        var place = _buildings.Find(b => b is { Kind: BuildingKind.Workbench, IsComplete: true })?.Position ?? StoragePosition;
+        var place = ToolPlace;
         if (person.Position.DistanceTo(place) == 1)
         {
             person.GestureDay = Time.Day;

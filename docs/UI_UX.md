@@ -109,7 +109,7 @@ Requisitos:
 
 Selecionar um habitante, uma construção pronta ou um recurso da barra superior deve abrir um painel lateral apropriado, sem trocar de tela.
 
-O clique em árvore, pedra, água, arbusto ou bicho não abre painel: manda o fundador trabalhar ali, como o jogo já faz. Na árvore, ele segue para outras até cumprir a meta de madeira (`docs/FOUNDER_CONTINUOUS_GATHERING.md`). O que se quer saber sobre esses lugares aparece ao passar o mouse. A obra em andamento faz as duas coisas: recebe o fundador e abre o painel dela.
+O clique em árvore, pedra, água, arbusto ou bicho não abre painel: manda o fundador trabalhar ali, como o jogo já faz. Na árvore, ele segue para outras até cumprir a meta de madeira (`docs/FOUNDER_CONTINUOUS_GATHERING.md`). O que se quer saber sobre esses lugares aparece ao passar o mouse. Quando a mata está com menos de 60% em pé, ou em descanso, o clique na árvore também abre o painel dela, com o botão do pousio. A obra em andamento faz as duas coisas: recebe o fundador e abre o painel dela.
 
 O que o clique em uma construção pronta mandava fazer é agora um botão do painel dela: consertar, trabalhar na peça, vender ou comprar na banca, abrir o negócio, preparar a carga, tratar os bichos, guardar a carga, ir até lá. Quando a ação não é possível, o botão aparece apagado e diz por quê. Nada aparece no painel sem existir na simulação.
 

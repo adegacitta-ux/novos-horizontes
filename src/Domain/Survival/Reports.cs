@@ -1,4 +1,5 @@
 using NovosHorizontes.Domain.Succession;
+using NovosHorizontes.Domain.World;
 
 namespace NovosHorizontes.Domain.Survival;
 
@@ -348,6 +349,9 @@ public enum AlertKind
 
     /// <summary>Um cardume em que se pesca está ralo; a quantidade são quantos estão assim.</summary>
     ShoalThin,
+
+    /// <summary>Uma mata está severa ou crítica e em declínio; o lugar é a âncora e a quantidade, a disponibilidade.</summary>
+    ForestDegrading,
 }
 
 /// <summary>Por que um estoque está acabando.</summary>
@@ -380,7 +384,8 @@ public sealed record Alert(
     BuildingKind? Building = null,
     PromiseKind? Promise = null,
     int LastDay = 0,
-    int? NodeId = null)
+    int? NodeId = null,
+    GridPosition? Place = null)
 {
     public bool IsCritical => Kind is AlertKind.PersonInDanger or AlertKind.OutOfStock;
 }

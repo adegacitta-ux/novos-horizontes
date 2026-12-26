@@ -103,7 +103,7 @@ Aprovado pelo Ronan em 2026-12-26. Sem datas, quase tudo coube entre os dias 13 
 
 ### Continuam por data
 
-Humor (14), roda de conversa (14, já aprovada para o 8), galinheiro (18) e chiqueiro (21) têm gatilho medido só em parte. Conserto (15) e jornal (39) ainda não têm medida. Nenhum deles trava os gatilhos aprovados, e cada um volta ao Ronan quando a simulação medir. A tocha fica no dia 18, por escolha dele.
+Humor (14), roda de conversa (8 desde a 0.37; antes, 14), galinheiro (18) e chiqueiro (21) têm gatilho medido só em parte. Conserto (15) e jornal (39) ainda não têm medida. Nenhum deles trava os gatilhos aprovados, e cada um volta ao Ronan quando a simulação medir. A tocha fica no dia 18, por escolha dele.
 
 Lista completa, com as medidas: https://claude.ai/artifact/28rTjFpBjnWTwPZqCGqYQS
 
