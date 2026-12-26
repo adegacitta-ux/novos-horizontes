@@ -61,7 +61,7 @@ public sealed class ContentIdentity
         var manifest = new StringBuilder();
         foreach (var entry in entries)
         {
-            manifest.Append(entry.Path).Append('\\t').Append(entry.Sha256).Append('\\n');
+            manifest.Append(entry.Path).Append('\t').Append(entry.Sha256).Append('\n');
         }
 
         var manifestHash = Convert.ToHexString(
