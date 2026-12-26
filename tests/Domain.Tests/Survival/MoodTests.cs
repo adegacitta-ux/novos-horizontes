@@ -15,7 +15,8 @@ public class MoodTests
         colony.RunUntilTime(3, 7);
 
         Assert.True(colony.IsMoodKnown);
-        Assert.Contains(colony.Events, e => e.Kind == EventKind.MoodLearned);
+        // Sem aviso: o humor aparece nas pessoas.
+        Assert.DoesNotContain(colony.Events, e => e.Kind == EventKind.MoodLearned);
         Assert.False(colony.HasMood(colony.Founder));
         Assert.True(colony.HasMood(colony.People[1]));
     }

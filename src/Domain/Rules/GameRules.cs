@@ -123,6 +123,8 @@ public sealed record GameRules
 
     public required FirstWeekRule FirstWeek { get; init; }
 
+    public required EveningRule Evening { get; init; }
+
     public required HaulingRule Hauling { get; init; }
 
     /// <summary>Falha cedo, com uma mensagem clara, se os dados estiverem incompletos ou incoerentes.</summary>
@@ -197,6 +199,8 @@ public sealed record GameRules
         Bank.Validate();
         Founder.Validate();
         Shoals.Validate();
+        Evening.Validate();
+        Require(Evening.StartHour < NightStartHour, "O fim da tarde vem antes da noite.");
         Succession.Validate();
         RequireAll(Trust.DailyChange, nameof(Trust.DailyChange));
         Require(

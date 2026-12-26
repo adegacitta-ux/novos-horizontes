@@ -597,7 +597,7 @@ public partial class Main : Node
         for (var i = 0; i < MaxMinutesPerFrame && _pendingMinutes >= 1; i++)
         {
             _pendingMinutes--;
-            var (wasSettlement, wasMoodKnown, hadVisitors) = (_colony.IsSettlement, _colony.IsMoodKnown, _colony.Visitors.Count > 0);
+            var (wasSettlement, hadVisitors) = (_colony.IsSettlement, _colony.Visitors.Count > 0);
             var wasLivestockKnown = _colony.IsLivestockKnown;
             var (wasTrustKnown, wasRooted) = (_colony.IsTrustKnown, _colony.IsRooted);
             var lastEvent = _colony.Events.LastOrDefault();
@@ -623,12 +623,6 @@ public partial class Main : Node
             if (_colony.IsSettlement && !wasSettlement)
             {
                 PresentSettlement();
-                break;
-            }
-
-            if (_colony.IsMoodKnown && !wasMoodKnown)
-            {
-                PresentMood();
                 break;
             }
 
@@ -690,27 +684,6 @@ public partial class Main : Node
             ("Ver prioridades", () =>
             {
                 _hud.OpenPriorities();
-                SetSpeed(speed);
-            }
-        ),
-            ("Continuar", () => SetSpeed(speed)));
-    }
-
-    /// <summary>Para o tempo e explica o humor e as relações.</summary>
-    private void PresentMood()
-    {
-        var speed = _speed == 0 ? _speedBeforePause : _speed;
-        SetSpeed(0);
-        var resident = _colony.People.FirstOrDefault(_colony.HasMood);
-        _hud.ShowDialog(
-            Texts.MoodIntro,
-            ("Ver um morador", () =>
-            {
-                if (resident is not null)
-                {
-                    _hud.TogglePerson(resident.Id);
-                }
-
                 SetSpeed(speed);
             }
         ),
@@ -1473,10 +1446,10 @@ public partial class Main : Node
     /// <summary>De 0, dia claro, a 1, noite fechada.</summary>
     private float NightAt(GameTime time)
     {
-        // Uma hora de transição ao anoitecer e ao amanhecer.
+        // Uma hora de transição. O dia clareia antes de o grupo levantar: quando o trabalho começa, já há sol baixo e sombras longas.
         var hour = time.Hour + (time.Minute / 60f);
         return hour < 12
-            ? 1f - Mathf.Clamp(hour - _colony.Rules.NightEndHour + 0.5f, 0f, 1f)
+            ? 1f - Mathf.Clamp(hour - _colony.Rules.NightEndHour + 1f, 0f, 1f)
             : Mathf.Clamp(hour - _colony.Rules.NightStartHour + 0.5f, 0f, 1f);
     }
 }

@@ -152,7 +152,7 @@ public class BankTests
         Assert.Equal(BankEnd.NoHeir, colony.Bank!.End);
         Assert.False(colony.IsBankOpen);
 
-        colony.RunUntil(() => colony.Bank is null, 6 * GameTime.MinutesPerDay);
+        colony.RunUntil(() => colony.Bank is null, 12 * GameTime.MinutesPerDay);
         Assert.NotNull(colony.LastBank!.ClosedDay);
         Assert.Contains(colony.Chronicle, e => e.Kind == ChronicleKind.BankClosed);
         Assert.Equal((LoanState.Paid, chest + 10 + 1), (colony.LastBank.Loans[0].State, colony.Chest));

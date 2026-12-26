@@ -65,6 +65,8 @@ public sealed record ColonySnapshot
 
     public bool IsMoodKnown { get; init; }
 
+    public int EveningDay { get; init; }
+
     public IReadOnlyList<Bond> Bonds { get; init; } = [];
 
     public IReadOnlyList<PersonSnapshot> Visitors { get; init; } = [];
@@ -249,6 +251,15 @@ public sealed record PersonSnapshot
     public int GatherProgress { get; init; }
 
     public Refreshment? Refreshing { get; init; }
+
+    /// <summary>Nulo também em partidas anteriores aos gestos: vale o do cenário.</summary>
+    public GestureKind? Habit { get; init; }
+
+    public Gesture? Gesture { get; init; }
+
+    public int GestureDay { get; init; }
+
+    public int TentsChecked { get; init; }
 
     public int StoringMinutes { get; init; }
 

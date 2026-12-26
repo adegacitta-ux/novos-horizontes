@@ -170,8 +170,8 @@ public sealed partial class Colony
     {
         if (!IsMoodKnown && IsSettlement && Time.Day >= Rules.Mood.StartDay && Time.Hour >= Rules.NightEndHour)
         {
+            // Entra calado: o que as pessoas sentem aparece nelas, e o primeiro fato de verdade vira aviso.
             IsMoodKnown = true;
-            Report(new GameEvent(EventKind.MoodLearned, Time.TotalMinutes));
         }
 
         if (!IsNight && Time.TotalMinutes % MinutesBetweenAffinity == 0)
@@ -247,8 +247,7 @@ public sealed partial class Colony
 
     /// <summary>Se a pessoa está parada na roda, sem trabalho.</summary>
     public bool IsAtLeisure(Person person) => IsByTheFire(person)
-        || (IsSettlement && !IsNight && person is { IsAlive: true, Order: null, StepTarget: null, IsTakingBreak: false }
-        && person.Position.DistanceTo(LeisurePosition) <= LeisureRadius);
+        || ((IsNight ? IsUpLate(person) : IsSettlement || IsEvening) && IsSettledNear(person, LeisurePosition, LeisureRadius));
 
     /// <summary>Quem fica perto se conhece melhor, e mais depressa no lazer. O gênio dos dois decide para que lado.</summary>
     private void UpdateAffinity()

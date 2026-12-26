@@ -226,7 +226,9 @@ public class FirstWeekTests
 
     private static int WorkUntilBreak(Colony colony)
     {
-        var other = Reload(colony, s => s);
+        // Sem a folga do fim da tarde, que daria fôlego de volta aos dois.
+        var rules = colony.Rules with { Evening = colony.Rules.Evening with { FirstDay = 99 } };
+        var other = Colony.FromSnapshot(rules, colony.Map, colony.ToSnapshot(), TestGame.Scenario);
         other.Assign(2, Assignment.Wood);
         var minutes = 0;
         other.RunUntil(() => minutes++ >= 0 && other.People[1].IsTakingBreak, 2000);

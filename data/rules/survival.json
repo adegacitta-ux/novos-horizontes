@@ -163,6 +163,13 @@
     "lastDay": 7, "provisionsDay": 2, "provisionsHour": 9, "provisionsDays": 3, "sparingHungerPercent": 60, "sparingRestPercent": 65,
     "mealPerPerson": 1, "wellFedEffortPercent": 70, "suppliesPerPerson": 4, "storyHour": 19, "grantedWorkPercent": 110
   },
+  // O fim da tarde junto do fogo, cancelado só com água, comida ou lenha no fim. Depois de escurecer, cada um se recolhe na
+  // sua hora. Em tempo normal, 6 minutos passam em 1 segundo: um gesto mais curto do que isto não se vê.
+  "evening": {
+    "firstDay": 2, "startHour": 18, "supperHour": 19, "shortTenths": 6,
+    "stayMinutes": 10, "restedMinutes": 30, "friendMinutes": 15, "friendsThatCount": 2, "spreadMinutes": 20, "chilledBelow": 7000,
+    "gestureMinutes": { "Stumps": 30, "Tents": 18, "Tools": 36 }, "tentsToCheck": 3
+  },
   // Quem lidera, parado de dia e sem ordem, espera isto e passa a ajudar: 120 minutos são 20 segundos na velocidade normal.
   "founder": { "helpAfterMinutes": 120 },
   // Cardumes: com metade dos peixes, a volta é a mais rápida; com quase nenhum, é a mais lenta, mas nunca para.
