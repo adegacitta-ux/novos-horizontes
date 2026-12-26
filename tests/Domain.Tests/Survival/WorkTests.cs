@@ -29,7 +29,7 @@ public class WorkTests
         // Depois dela, o fundador segue para outra: ver CuttingTests.
         colony.RunUntil(() => colony.Founder.Order?.TargetId != tree.Id);
         Assert.Contains(colony.Events, e => e is { Kind: EventKind.NodeDepleted, Node: NodeKind.Tree });
-        Assert.Equal(TestGame.Rules.Nodes[NodeKind.Tree].Capacity, colony.Stock[ResourceKind.Wood]);
+        Assert.Equal(colony.CapacityOf(tree), colony.Stock[ResourceKind.Wood]);
     }
 
     [Fact]

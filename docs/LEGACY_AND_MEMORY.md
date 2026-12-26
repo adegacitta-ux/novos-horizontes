@@ -41,7 +41,7 @@ A fogueira não apagou em nenhuma. A meta é que um preparo mediano passe aperto
 
 ## 3. Nomes que carregam história
 
-- **Mata** (entrega 4, depois do PR 105): ganha nome quando a comunidade a poupa e ela se recupera, ou quando a perde.
+- **Mata** (feita na 0.42, `Colony.Forest.cs`): ganha nome quando a comunidade a poupa e ela se recupera, ou quando a perde.
 - **Rua principal** (entrega 6): a trilha calçada mais usada recebe o nome do fundador quando ele morre.
 - **Criança do inverno duro** (entrega 6): recebe o nome de quem morreu naquele inverno, se os pais gostavam da pessoa; sem morte, o nome vem da estação. Filhos só nascem depois do dia 24, então começa no terceiro inverno.
 - **Primeira criança** (entrega 6): chama-se Ronan em toda partida e prevalece sobre a regra anterior.

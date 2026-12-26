@@ -277,6 +277,12 @@ public enum EventKind
 
     /// <summary>A vila descobriu algo sobre o barco ou a ilha, por um objeto ou por uma conversa.</summary>
     Discovered,
+
+    /// <summary>A primeira muda que nasceu sozinha perto de um toco.</summary>
+    SeedlingSprouted,
+
+    /// <summary>Uma mata ganhou nome pelo que a vila fez com ela.</summary>
+    ForestNamed,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -308,7 +314,8 @@ public sealed record GameEvent(
     HomeStage? Stage = null,
     int? BuildingId = null,
     DiscoveryKind? Discovery = null,
-    Grievance? Grievance = null);
+    Grievance? Grievance = null,
+    ForestName? Forest = null);
 
 public enum AlertKind
 {

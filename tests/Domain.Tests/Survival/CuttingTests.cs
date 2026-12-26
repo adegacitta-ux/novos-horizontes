@@ -8,7 +8,7 @@ namespace NovosHorizontes.Domain.Tests.Survival;
 /// <summary>Um clique basta para o fundador cortar até a meta de madeira, e ele sabe dizer por que parou.</summary>
 public class CuttingTests
 {
-    /// <summary>Um acampamento sem noite de lobos nem árvore que cresce de novo, para a conta da madeira fechar.</summary>
+    /// <summary>Um acampamento sem noite de lobos, árvore que cresce de novo nem mata antiga, para a conta da madeira fechar.</summary>
     private static Colony Start(int wood = 0, int reserve = 4, bool needsAxe = false, int? startDay = null)
     {
         var stock = new Dictionary<ResourceKind, int>(TestGame.Scenario.Stock) { [ResourceKind.Wood] = wood };
@@ -19,6 +19,7 @@ public class CuttingTests
     {
         Nodes = TestGame.Rules.Nodes.ToDictionary(
             n => n.Key, n => n.Key == NodeKind.Tree ? n.Value with { RegrowMinutes = 0, RequiresTool = needsAxe } : n.Value),
+        Forest = TestGame.Rules.Forest with { OldForestWood = 0 },
         Settlement = TestGame.Rules.Settlement with
         {
             StartDay = startDay,

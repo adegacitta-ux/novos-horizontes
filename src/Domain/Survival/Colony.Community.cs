@@ -27,7 +27,7 @@ public sealed partial class Colony
         get
         {
             var trees = _nodes.Where(n => n.Kind == NodeKind.Tree).ToList();
-            var low = trees.Count(n => n.Amount * 100 < Rules.Nodes[NodeKind.Tree].Capacity * TreeLowPercent);
+            var low = trees.Count(n => n.Amount * 100 < CapacityOf(n) * TreeLowPercent);
             return 100 * low / Math.Max(1, trees.Count);
         }
     }

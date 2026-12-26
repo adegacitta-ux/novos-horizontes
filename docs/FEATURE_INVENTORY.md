@@ -159,7 +159,7 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 | Sucessão da liderança com aceitação | Existe | `Colony.Succession.cs`; sem dinastia, disputa ou lei de herança → #115 |
 | Crônica, memória pessoal, jornal | Existe | Memória não muda decisões; Crônica é registro → #125, #132 |
 | Clima e estações | Existe | 4 estações de 3 dias; temperatura exibida não é a que o corpo sente |
-| Ecossistema/mata na `main` | Parcial | Regeneração por temporizador, muda 2×, cardume por densidade; **sem memória da mata nem pousio** (PR #105 fora) → #110 |
+| Ecossistema/mata | Parcial | Pousio e memória da mata (0.37.1); toco, muda, jovem e adulta, mata antiga e nomes (0.42, `Colony.Growth.cs`); cardume por densidade. Faltam clima, solo e espécies |
 | Ofícios, empresas, banco, banca | Existe | Escala de aldeia; sem sócios, indústria ou falência formal |
 | Comércio externo, diplomacia, expansão | Planejado | Barcos trazem só pessoas; mapa único 40×40 |
 | Ciência, tecnologia, educação | Parcial | Saber prático e ensino entre moradores; sem escola, biblioteca ou pesquisa |

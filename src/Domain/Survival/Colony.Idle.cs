@@ -15,6 +15,9 @@ public enum IdleKind
     /// <summary>Há árvores, mas todas estão em matas que o jogador deixou em pousio.</summary>
     ForestFallow,
 
+    /// <summary>As árvores que sobraram são novas, e o grupo as poupa.</summary>
+    TreesGrowing,
+
     /// <summary>O grupo não tem a ferramenta que o trabalho exige.</summary>
     NoTool,
 
@@ -176,7 +179,7 @@ public sealed partial class Colony
         var open = full.Where(CanGatherAutomatically).ToList();
         if (open.Count == 0)
         {
-            return new IdleCause(IdleKind.ForestFallow, work);
+            return new IdleCause(full.Exists(IsInFallow) ? IdleKind.ForestFallow : IdleKind.TreesGrowing, work);
         }
 
         open.RemoveAll(n => !WouldGather(n));
@@ -228,7 +231,7 @@ public sealed partial class Colony
         var open = trees.Where(CanGatherAutomatically).ToList();
         return person.Cargo?.Amount >= Rules.Buildings[BuildingKind.Tent].WoodCost && ChooseHomeCell() is null ? new IdleCause(IdleKind.NoPlaceForTent)
             : trees.Count == 0 ? new IdleCause(IdleKind.SourceEmpty, Assignment.Wood)
-            : open.Count == 0 ? new IdleCause(IdleKind.ForestFallow, Assignment.Wood)
+            : open.Count == 0 ? new IdleCause(trees.Exists(IsInFallow) ? IdleKind.ForestFallow : IdleKind.TreesGrowing, Assignment.Wood)
             : Nearest(person, open, n => n.Position) is null ? new IdleCause(IdleKind.Unreachable, Assignment.Wood)
             : new IdleCause(IdleKind.Deciding);
     }

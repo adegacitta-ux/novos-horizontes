@@ -87,9 +87,9 @@ public class PastimeTests
     {
         var plain = WithStump(isPlanted: false);
         var planted = WithStump(isPlanted: true);
-        plain.RunMinutes(1500);
-        planted.RunMinutes(1500);
-        Assert.Equal((0, 1), (Stump(plain).Amount, Stump(planted).Amount));
+        Assert.True(plain.DaysToGrow(Stump(plain)) > 2 * planted.DaysToGrow(Stump(planted)));
+        planted.RunMinutes(3000);
+        Assert.Equal(TreeStage.Young, Stump(planted).Stage);
 
         static ResourceNode Stump(Colony colony) => colony.Nodes.First(n => n.Kind == NodeKind.Tree);
     }

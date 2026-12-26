@@ -201,8 +201,7 @@ public sealed partial class Colony
         }
 
         var stump = _nodes
-            .Where(n => n is { Kind: NodeKind.Tree, Amount: 0, IsPlanted: false } && n.Position.DistanceTo(Camp) <= Rules.Pastimes.PlantWithin
-                && !_people.Exists(p => p.Order is { Pastime: PastimeKind.Plant } o && o.TargetId == n.Id))
+            .Where(n => n is { Kind: NodeKind.Tree, Stage: TreeStage.Stump } && n.Position.DistanceTo(Camp) <= Rules.Pastimes.PlantWithin && !IsBeingPlanted(n))
             .OrderBy(n => n.Position.DistanceTo(person.Position)).ThenBy(n => n.Id)
             .FirstOrDefault();
         return stump is not null && FreeCellsAround(stump.Position, person).Cast<GridPosition?>().FirstOrDefault() is { } beside
@@ -311,7 +310,7 @@ public sealed partial class Colony
                 return false;
 
             case PastimeKind.Plant:
-                if (_nodes.Find(n => n.Id == order.TargetId) is not { Amount: 0, IsPlanted: false } stump)
+                if (_nodes.Find(n => n.Id == order.TargetId) is not { Stage: TreeStage.Stump } stump)
                 {
                     return false;
                 }
@@ -321,6 +320,8 @@ public sealed partial class Colony
                     return true;
                 }
 
+                stump.Stage = TreeStage.Seedling;
+                stump.RegrowProgress = 0;
                 stump.IsPlanted = true;
                 return false;
 

@@ -214,7 +214,7 @@ public partial class Colony3D : Node3D
         {
             if (node.Kind == NodeKind.Tree && node.Amount > 0)
             {
-                Try(PickOf(node), _ground.At(node.Position), 0.45f, 3.4f);
+                Try(PickOf(node), _ground.At(node.Position), 0.45f, node.Stage == TreeStage.Young ? 1.8f : 3.4f);
             }
             else if (node.Kind is NodeKind.BerryBush or NodeKind.Boulder)
             {
@@ -377,22 +377,30 @@ public partial class Colony3D : Node3D
     {
         var at = Scatter(node.Position, 0.2f);
         var yaw = YawOf(node.Position);
-        if (node.Amount == 0)
+        if (node.Stage == TreeStage.Stump)
         {
             _props.Put("stump", PropBatch.Standing(at, yaw, 1.1f));
+            return;
+        }
+
+        if (node.Stage == TreeStage.Seedling)
+        {
+            // A muda plantada fica ao lado do toco; a que nasce sozinha, em chão limpo.
             if (node.IsPlanted)
             {
-                _props.Put("sapling", PropBatch.Standing(at + new Vector3(0.45f, 0, 0.1f), yaw, 1.2f));
+                _props.Put("stump", PropBatch.Standing(at, yaw, 1.1f));
             }
 
+            _props.Put("sapling", PropBatch.Standing(at + (node.IsPlanted ? new Vector3(0.45f, 0, 0.1f) : Vector3.Zero), yaw, 1.5f));
             return;
         }
 
         var kind = Sprites.Vary(node.Position.X, node.Position.Y, 7, 10) switch { < 4 => "pine_a", < 7 => "pine_b", < 9 => $"oak_a{season}", _ => $"oak_b{season}" };
 
-        // A árvore encolhe conforme a madeira é retirada.
-        var fullness = (float)node.Amount / _colony.Rules.Nodes[node.Kind].Capacity;
-        var size = (0.82f + (Sprites.Vary(node.Position.X, node.Position.Y, 4, 36) / 100f)) * Mathf.Lerp(0.66f, 1f, fullness);
+        // A árvore encolhe conforme a madeira é retirada; a jovem ainda é bem menor.
+        var fullness = (float)node.Amount / _colony.CapacityOf(node);
+        var growth = node.Stage == TreeStage.Young ? ColonyView.YoungSize : Mathf.Lerp(0.66f, 1f, fullness);
+        var size = (0.82f + (Sprites.Vary(node.Position.X, node.Position.Y, 4, 36) / 100f)) * growth;
         var tone = 0.86f + (Sprites.Vary(node.Position.X, node.Position.Y, 8, 28) / 100f);
         _props.Put(kind, PropBatch.Standing(at, yaw, size), new Color(tone, tone, tone * 0.98f));
         if (_view.IsNearEnough && kind.EndsWith("_autumn", StringComparison.Ordinal))

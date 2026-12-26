@@ -207,9 +207,11 @@
   // Trilhas: passos sobre uma célula até o chão virar caminho, e quanto o mato recupera por dia.
   "trails": { "appearsFrom": 30, "fadesBelow": 12, "maxWear": 150, "regrowPercent": 15, "speedPercent": 150, "noticedFrom": 6 },
   // A mata que lembra: limiares provisórios de disponibilidade e janela de leitura de uma estação.
-  // Não mudam a regeneração das árvores; só a leitura, o diagnóstico e o pousio.
   // Convenção: atenção abaixo de 60, severa abaixo de 40, crítica abaixo de 20; nos pontos exatos vale a faixa superior.
-  "forest": { "windowDays": 3, "attentionBelowPercent": 60, "severeBelowPercent": 40, "criticalBelowPercent": 20 },
+  // A mata que cresce: dias de toco, muda e jovem até a adulta (cerca de um ano), madeira da jovem, alcance da semente,
+  // distância do acampamento em que a mata não avança sobre o campo, madeira a mais na mata antiga e pontos para ganhar nome.
+  "forest": { "windowDays": 3, "attentionBelowPercent": 60, "severeBelowPercent": 40, "criticalBelowPercent": 20,
+    "stumpDays": 3, "seedlingDays": 4, "youngDays": 6, "youngWood": 3, "seedReach": 2, "clearOfCamp": 6, "oldForestWood": 2, "namedFromPercent": 10 },
   // Negócios das casas: oficina, contratação e pagamento por carga.
   "businesses": {
     "startDay": 36, "hour": 9, "daysBetween": 4, "peoplePerBusiness": 5, "openCoins": 18, "materialCoins": 8,

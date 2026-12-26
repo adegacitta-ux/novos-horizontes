@@ -106,6 +106,7 @@ public sealed partial class Colony
         }
 
         colony.BuildForests();
+        colony.FillOldForest();
         colony.Write(ChronicleKind.Arrival, 0);
         colony._terms.Add(new LeadershipTerm(colony.Founder.Id, null, 1));
         colony.AddTools(scenario);

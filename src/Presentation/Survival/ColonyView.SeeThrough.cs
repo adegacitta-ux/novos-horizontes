@@ -36,7 +36,7 @@ public partial class ColonyView
     private bool IsCovered(Vector2 at)
     {
         return _colony!.Buildings.Any(b => HeightOf(b) is > 0f and var height && Covers(_toWorld(b.Position), 52f, height))
-            || _colony.Nodes.Any(n => n is { Kind: NodeKind.Tree, Amount: > 0 } && Covers(_toWorld(n.Position), 24f, 66f));
+            || _colony.Nodes.Any(n => n is { Kind: NodeKind.Tree, Stage: TreeStage.Adult } && Covers(_toWorld(n.Position), 24f, 66f));
 
         bool Covers(Vector2 foot, float side, float height) =>
             foot.Y > at.Y + 1f && foot.Y - at.Y < height && Mathf.Abs(foot.X - at.X) < side;

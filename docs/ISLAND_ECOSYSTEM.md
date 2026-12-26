@@ -85,7 +85,7 @@ Javalis não formam casais fixos: um macho pode cruzar com mais de uma fêmea. O
 - Idades, ninhadas e épocas só entram com fontes registradas, conforme a seção 10.
 
 ### 3.6 Mata que volta sozinha, mas não no mesmo lugar
-**Hoje.** Cada árvore da ilha tem lugar fixo e até 8 de madeira. Ela recupera 1 a cada dois dias, no mesmo ponto, mesmo depois de cortada até o fim; com muda plantada, volta duas vezes mais rápido. O acordo de derrubar a mata para isso por uns dias. O corte acaba, a árvore não.
+**Hoje (0.42).** A árvore em pé repõe os galhos tirados, 1 de madeira a cada dois dias. A cortada até o fim deixa um toco e não volta ali. Vencido o prazo do toco, uma muda nasce em outro ponto da mesma mata, se houver árvore adulta ao alcance e chão livre; ela passa por jovem, que dá pouca madeira e que os moradores poupam, e vira adulta em cerca de um ano. As clareiras vêm antes do campo, e perto do acampamento a mata não avança sobre o campo, que é lugar de construir. Onde não sobrou árvore adulta, só plantar traz a mata de volta; a muda plantada cresce no próprio lugar e duas vezes mais rápido. O acordo de derrubar a mata para o crescimento por uns dias. A maior mata é antiga, com árvores mais grossas. Uma mata ganha nome quando descansa e se recupera, quando volta depois de rala ou quando quase acaba. O número de árvores de cada mata não muda: cada toco dá uma muda.
 
 **Direção.** Cortar uma árvore até o fim remove aquela árvore. Outra pode nascer, em outro ponto, se houver de onde vir e condição para crescer.
 - A semente vem de árvores adultas por perto, do vento, da água ou de animais, conforme a espécie. Nem toda muda sobrevive: sombra, seca, pisoteio e bichos contam.
@@ -94,7 +94,7 @@ Javalis não formam casais fixos: um macho pode cruzar com mais de uma fêmea. O
 - Cada área guarda quanto foi cortada e como se recupera. Cortar sempre no mesmo lugar tira as árvores que dariam sementes e atrasa a volta. Não há prazo igual para toda a ilha.
 - O jogador vê brotos, clareiras e árvores adultas. Previsão aparece como estimativa.
 
-**Etapas:** (1) a árvore cortada até o fim deixa de voltar no mesmo ponto, e a mata nasce por área; (2) muda, jovem e adulta; (3) clima, solo e bichos; (4) taxas e alcances por espécie, só com fontes. As etapas 1 e 2 mudam quanta madeira a ilha dá, então pedem simulação de partidas longas, inclusive do inverno, antes de entrar. O plantio de mudas continua sendo a ajuda dos moradores.
+**Etapas** (1 e 2 feitas na 0.42)**:** (1) a árvore cortada até o fim deixa de voltar no mesmo ponto, e a mata nasce por área; (2) muda, jovem e adulta; (3) clima, solo e bichos; (4) taxas e alcances por espécie, só com fontes. As etapas 1 e 2 mudam quanta madeira a ilha dá, e por isso entraram depois de partidas simuladas de até 120 dias. O plantio de mudas continua sendo a ajuda dos moradores.
 
 ## 4. Da mata à criação
 
@@ -189,4 +189,4 @@ Pedido do Ronan em 2026-12-25, ao ver javalis e coelhos na 0.23.
 - O lugar onde ele fica depende de alimento, água, abrigo, risco e gente por perto, conforme cada fator entrar na simulação.
 - Pegadas, trilhas e vegetação comida só aparecem se algo as causou.
 
-**Etapas:** (1) conferir os modelos e movimentos atuais de javalis e coelhos; (2) corrigir proporção, tamanho e movimentos essenciais; (3) comer, descansar e abrigo, com a etapa de alimento da seção 7; (4) as outras espécies.
+**Etapas** (1 e 2 feitas na 0.42)**:** (1) conferir os modelos e movimentos atuais de javalis e coelhos; (2) corrigir proporção, tamanho e movimentos essenciais; (3) comer, descansar e abrigo, com a etapa de alimento da seção 7; (4) as outras espécies.
