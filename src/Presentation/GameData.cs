@@ -20,10 +20,18 @@ public sealed class GameData
 
     public GameData(string scenarioPath)
     {
+        var dataRoot = ProjectSettings.GlobalizePath("res://data");
+        var absoluteScenarioPath = ProjectSettings.GlobalizePath(scenarioPath);
+        var scenarioRelativePath = Path.GetRelativePath(dataRoot, absoluteScenarioPath);
+
         _rules = GameJson.ParseRules(ReadText("res://data/rules/survival.json"));
         _scenario = GameJson.ParseScenario(ReadText(scenarioPath));
-        Map = WorldMapParser.Parse(ReadText($"res://data/maps/{_scenario.Map}.txt"));
+        Content = ContentIdentity.Create(dataRoot, scenarioRelativePath, _scenario.Map);
+        Map = WorldMapParser.Parse(File.ReadAllText(Content.MapPath));
     }
+
+    /// <summary>Identidade dos arquivos de simulação usados para carregar esta partida.</summary>
+    public ContentIdentity Content { get; }
 
     public WorldMap Map { get; }
 

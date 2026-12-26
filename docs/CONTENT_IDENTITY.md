@@ -2,9 +2,9 @@
 
 ## Estado desta especificação
 
-**Status: proposta documental; ainda não implementada no runtime nem gravada nos saves.**
+**Status: implementada no cálculo e no carregamento em memória; ainda não gravada nos saves.**
 
-Esta especificação define como identificar os dados que influenciam a criação e a evolução de uma campanha. Ela não altera `SaveFile.CurrentVersion`, não cria um `contentTag` em saves existentes e não declara compatibilidade retroativa ainda não testada.
+Esta especificação define como identificar os dados que influenciam a criação e a evolução de uma campanha. A identidade fica disponível no contexto de carregamento, mas não altera `SaveFile.CurrentVersion`, não cria um `contentTag` em saves existentes e não declara compatibilidade retroativa ainda não testada.
 
 ## Objetivo
 
@@ -29,7 +29,7 @@ No conteúdo atual auditado, o conjunto mínimo é:
 | Cenário | `data/scenarios/first_landing.json` | Situação inicial, elenco, recursos, ferramentas, animais, posições e referência ao mapa |
 | Mapa | `data/maps/prototype_island.txt` | Terreno e dimensões do mundo |
 
-O caminho do mapa é resolvido pelo campo `map` do cenário. A identidade deve incluir o arquivo efetivamente resolvido, e não somente o nome textual do mapa.
+O mapa é resolvido a partir do diretório do arquivo de cenário, subindo para o diretório irmão `maps` e acrescentando `.txt` ao identificador `map`. O caminho final é canonicalizado e precisa permanecer dentro da raiz `data`. O identificador do mapa não pode ser absoluto nem conter separadores de diretório. Arquivo ausente ou caminho inválido causa falha explícita; não há fallback para outro mapa.
 
 Quando novos dados externos passarem a influenciar a simulação — por exemplo, tabelas de tecnologia, recursos, geração procedural, eventos ou definições de entidades — eles deverão entrar no conjunto de conteúdo. A lista deve acompanhar as dependências reais de carregamento, não ser uma lista arbitrária de todos os assets do jogo.
 
@@ -39,15 +39,17 @@ Não incluir automaticamente texturas, sprites, áudio, modelos, shaders ou elem
 
 ## Algoritmo de identidade
 
-A primeira versão do algoritmo deve ser explícita e reproduzível:
+A versão `content-v1` é explícita e reproduzível:
 
-1. Ler os bytes exatos de cada arquivo de conteúdo incluído.
-2. Calcular SHA-256 individual de cada arquivo.
-3. Normalizar o caminho relativo para separadores `/`, sem prefixo local ou absoluto.
-4. Ordenar as entradas pelo caminho normalizado, em ordem ordinal crescente.
-5. Montar um manifesto UTF-8 com uma linha por entrada, no formato `caminho<TAB>sha256<LF>`. Não incluir timestamp, branch, caminho absoluto ou metadados de máquina.
-6. Calcular SHA-256 dos bytes exatos desse manifesto.
-7. Expor a identidade composta como `content-v1:<64 caracteres hexadecimais minúsculos>`.
+1. Ler cada arquivo incluído como bytes e decodificá-lo como UTF-8 estrito. UTF-8 inválido causa falha explícita.
+2. Remover somente um BOM UTF-8 inicial (`EF BB BF`), se presente.
+3. Converter somente pares `CRLF` (`\\r\\n`) em `LF` (`\\n`). Preservar `LF` existentes, `CR` isolados, espaços, linhas em branco finais e todas as quebras de linha finais. Não aparar nem reformatar o conteúdo.
+4. Codificar o texto normalizado em UTF-8 sem BOM e calcular SHA-256 individual.
+5. Normalizar o caminho relativo para separadores `/`, sem prefixo local ou absoluto.
+6. Ordenar as entradas pelo caminho normalizado, em ordem ordinal crescente.
+7. Montar um manifesto UTF-8 sem BOM com uma linha por entrada, no formato `caminho<TAB>sha256<LF>`. Não incluir timestamp, branch, caminho absoluto ou metadados de máquina.
+8. Calcular SHA-256 dos bytes do manifesto.
+9. Expor a identidade composta como `content-v1:<64 caracteres hexadecimais minúsculos>`.
 
 Exemplo ilustrativo (não é um valor real do repositório):
 
@@ -58,7 +60,7 @@ content-v1:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 O prefixo `content-v1` identifica a versão do algoritmo/manifesto, não a versão pública do jogo nem a versão do schema de save.
 
 A identidade composta muda quando:
-- o conteúdo de um arquivo incluído muda;
+- o conteúdo normalizado de um arquivo incluído muda;
 - um arquivo é adicionado ou removido do conjunto;
 - o caminho relativo de um arquivo muda;
 - o algoritmo de composição muda e sua versão é incrementada.
@@ -67,17 +69,14 @@ A identidade não muda apenas porque o código C# mudou, desde que os arquivos d
 
 ## Manifesto e fonte de verdade
 
-Quando implementado, o manifesto deve ser produzido a partir dos arquivos que a aplicação realmente carrega, ou de uma lista central compartilhada com o carregador. Evitar manter uma lista duplicada e independente que possa esquecer um novo arquivo de conteúdo.
+O cálculo atual recebe a raiz de conteúdo, o caminho relativo do cenário e o identificador de mapa já desserializado pelo carregador. A regra é fixa em `rules/survival.json`; o cenário é o arquivo efetivamente carregado; o mapa é resolvido a partir do diretório desse cenário. O carregador usa o mesmo caminho resolvido para ler o mapa, evitando que o hash e a simulação apontem para arquivos diferentes.
 
-O manifesto gerado deve conter, no mínimo:
-- versão do algoritmo de identidade;
-- caminho relativo de cada arquivo;
-- hash SHA-256 individual;
-- hash composto.
+Todos os caminhos são canonicalizados com `Path.GetFullPath` e validados por `Path.GetRelativePath` para permanecerem dentro da raiz de conteúdo. Caminhos absolutos indevidos, traversal para fora da raiz, identificadores de mapa com separadores, arquivos ausentes e arquivos que não sejam UTF-8 válido causam erro. Não é gerada identidade parcial.
 
-A geração deve falhar claramente se um arquivo obrigatório não existir ou não puder ser lido. Não substituir falhas por hash vazio, valor padrão ou identidade parcial.
-
-O manifesto pode ser gerado durante o build/export ou no empacotamento, desde que a origem e o resultado sejam determinísticos e o runtime consiga identificar o conjunto efetivamente usado. Não inventar número de build para esse propósito.
+A identidade em memória expõe:
+- `Tag`: tag composta;
+- `Files`: caminhos relativos canônicos e hashes individuais;
+- `MapPath`: caminho resolvido que o carregador usa para ler o mapa.
 
 ## O que o save deve registrar futuramente
 
@@ -126,26 +125,18 @@ Exemplos:
 - Corrigir código de simulação pode mudar o comportamento sem mudar o `contentTag`; o SHA/build permite rastrear essa diferença.
 - Alterar o mapa muda a identidade mesmo se as regras e o cenário mantiverem os mesmos bytes.
 
-## Critérios mínimos para implementação
+## Critérios mínimos para persistência futura
 
-Antes de adicionar o campo ao save:
-
-1. Centralizar ou derivar a lista de arquivos de conteúdo do carregamento real.
-2. Implementar hashes SHA-256 individuais e manifesto composto versionado.
-3. Testar que o mesmo conjunto de bytes produz sempre a mesma identidade.
-4. Testar que mudar, adicionar, remover ou renomear um arquivo muda a identidade.
-5. Testar ordenação independente da ordem de enumeração dos arquivos.
-6. Testar ausência, leitura inválida e arquivo obrigatório ausente.
-7. Confirmar que o manifesto cobre todos os dados externos que influenciam a simulação.
-8. Definir a experiência de carregamento para tag igual, diferente, ausente e desconhecida.
-9. Só então decidir se a inclusão dos metadados exige alteração do schema do save.
-10. Adicionar testes de compatibilidade e fixtures históricas antes de afirmar suporte.
+1. Confirmar que o cálculo cobre todos os dados externos que influenciam a simulação.
+2. Definir a experiência de carregamento para tag igual, diferente, ausente e desconhecida.
+3. Só então decidir se a inclusão dos metadados exige alteração do schema do save.
+4. Adicionar testes de compatibilidade e fixtures históricas antes de afirmar suporte.
 
 ## Decisões desta especificação
 
-- A identidade será composta, não apenas o hash do arquivo de regras.
+- A identidade é composta, não apenas o hash do arquivo de regras.
 - O conteúdo inicial inclui regras, cenário e mapa efetivamente referenciado.
-- O hash cobre bytes exatos dos arquivos, incluindo comentários e finais de linha. Uma alteração puramente editorial nesses arquivos muda a identidade; isso é deliberado para que a identidade represente exatamente os artefatos carregados.
+- O hash é calculado sobre UTF-8 normalizado: remove BOM inicial e converte CRLF para LF, preservando todos os demais caracteres e quebras finais.
 - A identidade de conteúdo não será usada como número de versão pública nem como versão de schema.
 - Saves sem tag serão não verificados, não retroativamente classificados como equivalentes.
 - Nenhuma migração estrutural será criada apenas porque o conteúdo mudou.
@@ -153,4 +144,4 @@ Antes de adicionar o campo ao save:
 
 ## Relação com a auditoria
 
-A fotografia do sistema de persistência atual está em [SAVE_AUDIT.md](SAVE_AUDIT.md). Esta especificação resolve a decisão conceitual sobre identidade de conteúdo, mas não elimina as lacunas de fixtures históricas e testes de migração registradas na auditoria.
+A fotografia do sistema de persistência atual está em [SAVE_AUDIT.md](SAVE_AUDIT.md). A identidade já é calculada e anexada ao contexto de carregamento em memória; a gravação no envelope e a política de UX continuam pendentes.
