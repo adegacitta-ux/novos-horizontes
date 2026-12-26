@@ -110,7 +110,8 @@ public class HuntingTests
     public void The_fire_keeps_wolves_away_and_burns_wood()
     {
         var colony = StartHunting(wood: 20);
-        colony.RunUntilTime(1, 21);
+        colony.RunUntilTime(1, 20);
+        colony.Tick();
         Assert.Equal(2, colony.CountOf(AnimalKind.Wolf));
         while (colony.IsNight)
         {

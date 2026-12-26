@@ -7,8 +7,11 @@ A ilha deve funcionar como um ecossistema, e não como um cenário com bichos so
 ## 1. Como é hoje
 
 ### 1.1 Lobos
-- Só existem nas noites em que aparecem. Chegam às 21h, sempre em dupla, saindo da mata, e voltam para ela ao amanhecer.
-- A primeira visita é certa, na noite do dia 6, com aviso ao meio-dia. Depois, a chance depende da estação: maior no inverno, menor no verão.
+- Só existem nas noites em que aparecem. Saem da toca às 20h, sempre em dupla, com um uivo, e vêm andando: levam perto de uma hora até a beira da luz. Ao amanhecer voltam a pé pelo mesmo caminho e somem na toca.
+- A toca é o canto de terra firme mais longe do acampamento, com mata ou serra ao lado. O caminho é sempre o mesmo naquela partida.
+- Deixam pegadas nesse caminho. As frescas, desde a manhã, querem dizer que eles vêm naquela noite, sem falha. As velhas, mais apagadas, são da noite anterior.
+- Andam juntos: quem vai atrás segue quem vai na frente, e com a fogueira acesa os dois rondam a beira da luz, param e observam. Não pisam na luz da fogueira nem das tochas.
+- A primeira visita é certa, na noite do dia 6. Alguém acha as primeiras pegadas na véspera, e no dia o grupo ouve os uivos ao meio-dia. Depois, a chance depende da estação: maior no inverno, menor no verão.
 - Procuram quem está fora da barraca e da luz. Se não há ninguém exposto, vão aos cercados fora da luz. Com a fogueira apagada, também levam comida do estoque.
 - A fogueira acesa os mantém longe e, a partir desse aviso, gasta madeira à noite. Até quatro tochas protegem outros lugares, com uma madeira por noite cada; o dia em que são liberadas está em `survival.json`.
 - Quem tem lança os espanta. Uma mordida fere, mas nunca mata sozinha.

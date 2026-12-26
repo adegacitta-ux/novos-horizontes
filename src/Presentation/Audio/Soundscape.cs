@@ -242,7 +242,7 @@ public partial class Soundscape : Node
                 PlayMusic(SeasonMusic);
                 break;
             case EventKind.SightFound or EventKind.FirstNightOver or EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
-                or EventKind.HuntingLearned or EventKind.WolvesAnnounced or EventKind.WinterNear or EventKind.MoodLearned
+                or EventKind.HuntingLearned or EventKind.WolfTracksFound or EventKind.WolvesAnnounced or EventKind.WinterNear or EventKind.MoodLearned
                 or EventKind.BoatSighted or EventKind.TrailFormed or EventKind.LeavingConsidered or EventKind.LeavingDecided or EventKind.ResidentLeft
                 or EventKind.UpkeepLearned or EventKind.BuildingWorn or EventKind.HensSighted or EventKind.AnimalEscaped
                 or EventKind.FamilyLearned or EventKind.ChildGrew or EventKind.FarewellNear or EventKind.TrustLearned or EventKind.FoodStolen or EventKind.PromiseBroken or EventKind.TorchesOut

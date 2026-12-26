@@ -40,7 +40,7 @@ A simulação fica dentro de `Domain`, sem projeto próprio. Os comandos do joga
 
 As ferramentas são do grupo. Quem começa um trabalho reserva a melhor livre daquele tipo (`Tool.HolderId`) e a devolve quando muda de trabalho. `ToolRule` define a fonte ou a obra a que ela serve, o rendimento, o esforço, os usos e o custo. `CraftJob` é a fabricação em andamento, feita no acampamento ou na bancada.
 
-Animais são dados em `Colony.Animals`, sem Node próprio. Coelhos e javalis passeiam em volta de casa, e os lobos só existem durante a noite em que aparecem. Passos, fugas, nascimentos e o resultado da caça usam o mesmo sorteio estável do clima, a partir da semente e do minuto. A roupa de pele é uma ferramenta que fica com a pessoa.
+Animais são dados em `Colony.Animals`, sem Node próprio. Coelhos e javalis passeiam em volta de casa, e os lobos só existem durante a noite em que aparecem. A toca, o caminho e as pegadas deles não são guardados: saem do mapa, do acampamento, das construções e do sorteio do dia (`Colony.Wolves.cs`), e `ColonyView.PawMarks` entrega as mesmas marcas ao 2D e ao 3D. Passos, fugas, nascimentos e o resultado da caça usam o mesmo sorteio estável do clima, a partir da semente e do minuto. A roupa de pele é uma ferramenta que fica com a pessoa.
 
 Um dilema fica em `Colony.PendingDilemma` até o jogador responder com `Decide`. As respostas são guardadas em `Colony.Decisions`, para as pessoas se lembrarem delas quando houver humor e relações. A interface para o tempo enquanto pergunta.
 

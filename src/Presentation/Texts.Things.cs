@@ -221,6 +221,18 @@ public static partial class Texts
             [new SheetLine(Name(rule.Resource), $"{node.Amount} de {rule.Capacity}", (float)node.Amount / rule.Capacity, rule.Resource)], []);
     }
 
+    /// <summary>De onde os lobos vêm, pelo que há em volta da toca.</summary>
+    private static string WolfOrigin(Colony colony)
+    {
+        if (colony.WolfTrail is not [var den, ..])
+        {
+            return "de longe";
+        }
+
+        var isByRocks = colony.Map.Positions().Any(p => p.DistanceTo(den) <= 1 && colony.Map.GetTerrain(p) == TerrainType.Rock);
+        return isByRocks ? "do outro lado da serra" : "do fundo da mata";
+    }
+
     private static Sheet DescribeAnimal(Colony colony, Animal animal)
     {
         if (animal.Kind != AnimalKind.Wolf)
@@ -228,7 +240,9 @@ public static partial class Texts
             return new Sheet(Name(animal.Kind), "", [new SheetLine("Soltos na ilha", $"{colony.WildCountOf(animal.Kind)}")], []);
         }
 
-        return new Sheet(Name(animal.Kind), animal.IsLeaving ? "Está voltando para a mata." : "Ronda o acampamento.",
+        return new Sheet(Name(animal.Kind), animal.IsLeaving ? "Está voltando para a toca."
+            : animal.Position.DistanceTo(colony.Camp) > colony.Rules.Wolves.FireRadius + 3 ? $"Veio {WolfOrigin(colony)} e se aproxima do acampamento."
+            : colony.IsFireLit ? "Ronda o acampamento, na beira da luz." : "Ronda o acampamento, sem fogo que o segure.",
             [new SheetLine("Teme a luz da fogueira e das tochas"), new SheetLine("Quem tem uma lança o espanta")], []);
     }
 
