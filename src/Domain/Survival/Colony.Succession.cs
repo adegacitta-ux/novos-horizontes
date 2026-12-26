@@ -123,6 +123,10 @@ public sealed partial class Colony
         var residents = _people.Where(p => p is { IsAlive: true, IsFounder: false }).ToList();
         var plan = SuccessionPlan.For(Rules.Succession, [.. residents.Select(AsSuccessor)], _heirId);
         PendingSuccession = plan.Kind == SuccessionKind.Nobody ? null : plan;
+        if (IsOver)
+        {
+            CloseStory();
+        }
     }
 
     private Successor AsSuccessor(Person person) => new(

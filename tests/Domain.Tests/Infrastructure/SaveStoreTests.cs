@@ -138,6 +138,30 @@ public sealed class SaveStoreTests : IDisposable
 
     private string PathOf(string name) => Path.Combine(_folder, name + ".json");
 
+    [Fact]
+    public void An_ended_family_is_kept_apart_until_it_lives_again()
+    {
+        _store.Write(SaveStore.Slots[0], Game(5));
+        Stamp(SaveStore.Slots[0]);
+        var family = _store.KeepFamily(Game(5) with { Minute = 900 });
+        Stamp(family);
+
+        Assert.Equal(900, Assert.Single(_store.Families()).Game!.Minute);
+        Assert.Equal(SaveStore.Slots[0], Assert.Single(_store.List()).Name);
+
+        // Reler a história em outra versão não faz cópias, e outra partida não a esconde.
+        new SaveStore(_folder, "0.99").Open(family);
+        Auto(Game(6));
+        Assert.Single(_store.Families());
+        Assert.DoesNotContain(_store.List(), s => s.IsKept);
+
+        Auto(Game(5));
+        Assert.Empty(_store.Families());
+
+        Stamp(_store.KeepFamily(Game(5) with { Minute = 1200 }));
+        Assert.Equal(1200, Assert.Single(_store.Families()).Game!.Minute);
+    }
+
     private static ColonySnapshot Game(int seed) =>
         Colony.Start(TestGame.Rules, TestGame.Map, TestGame.Scenario, seed).ToSnapshot();
 

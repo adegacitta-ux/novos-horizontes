@@ -80,7 +80,7 @@ public partial class Colony3D : Node3D
     }
 
     /// <summary>Barras e avisos deste quadro, para quem desenha a tela por cima.</summary>
-    public IReadOnlyList<(Vector3 At, Sign3D Sign)> Signs => _signs;
+    public IReadOnlyList<(Vector3 At, Sign3D Sign)> Signs => _colony.IsOver ? [] : _signs;
 
     public override void _Ready()
     {

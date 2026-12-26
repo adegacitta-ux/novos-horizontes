@@ -51,6 +51,14 @@ public partial class MenuScreen : ColorRect
 
     public Func<IReadOnlyList<SaveInfo>> Saves { get; set; } = () => [];
 
+    /// <summary>As partidas que chegaram ao fim.</summary>
+    public Func<IReadOnlyList<SaveInfo>> Families { get; set; } = () => [];
+
+    public Func<SaveInfo, string> DescribeFamily { get; set; } = save => save.Name;
+
+    /// <summary>Se a partida aberta já terminou: não há o que salvar nem o que perder.</summary>
+    public Func<bool> IsStoryOver { get; set; } = () => false;
+
     public Func<SaveInfo, string> DescribeSave { get; set; } = save => save.Name;
 
     /// <summary>O resumo de uma partida que abre; nulo se ela está danificada ou é de outro cenário.</summary>
@@ -71,6 +79,9 @@ public partial class MenuScreen : ColorRect
     public event Action<string>? SaveChosen;
 
     public event Action<string>? LoadChosen;
+
+    /// <summary>O jogador quer rever uma família que já passou.</summary>
+    public event Action<string>? FamilyChosen;
 
     public event Action? TitleChosen;
 
@@ -170,6 +181,8 @@ public partial class MenuScreen : ColorRect
 
     public void OpenSave() => Open(isTitle: false, ShowSave);
 
+    public void OpenNewGame() => Open(isTitle: false, ShowNewGame);
+
     public void OpenLoad() => Open(isTitle: false, ShowLoad);
 
     public void Close()
@@ -250,6 +263,7 @@ public partial class MenuScreen : ColorRect
         [
             ("Nova Partida", true, () => Go(ShowNewGame)),
             ("Carregar Partida", saves.Count > 0, () => Go(ShowLoad)),
+            .. Families().Count > 0 ? [(Texts.FamiliesTitle, true, () => Go(ShowFamilies))] : Array.Empty<(string, bool, Action)>(),
             ("Opções", true, () => Go(ShowOptions)),
             ("Controles", true, () => Go(ShowControls)),
             ("Sair", true, () => QuitChosen?.Invoke()),
@@ -272,14 +286,22 @@ public partial class MenuScreen : ColorRect
     private void ShowPause()
     {
         Start("Jogo em pausa");
-        AddButton("Voltar ao jogo", GoBack);
-        AddButton("Salvar partida", () => Go(ShowSave));
+        var isOver = IsStoryOver();
+        AddButton(isOver ? "Voltar à última página" : "Voltar ao jogo", GoBack);
+        if (!isOver)
+        {
+            AddButton("Salvar partida", () => Go(ShowSave));
+        }
+
         AddButton("Carregar partida", () => Go(ShowLoad));
         AddButton("Opções", () => Go(ShowOptions));
         AddButton("Controles", () => Go(ShowControls));
         AddButton("Menu inicial", () => TitleChosen?.Invoke());
         AddButton("Sair do jogo", () => QuitChosen?.Invoke());
-        AddText("Ao sair, a partida é salva sozinha.", 12);
+        if (!isOver)
+        {
+            AddText("Ao sair, a partida é salva sozinha.", 12);
+        }
     }
 
     private void ShowSave()
@@ -311,21 +333,36 @@ public partial class MenuScreen : ColorRect
     private void ShowLoad()
     {
         Start("Carregar partida");
-        var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         var saves = Saves();
-        foreach (var save in saves)
-        {
-            var button = GameHud.CreateButton(DescribeSave(save));
-            button.Name = $"Load_{save.Name}";
-            button.Alignment = HorizontalAlignment.Left;
-            button.Disabled = save.Game is null;
-            button.Pressed += () => ChooseLoad(save);
-            list.AddChild(button);
-        }
-
         if (saves.Count == 0)
         {
             AddText("Ainda não há partida salva.");
+        }
+
+        AddList(saves, "Load", DescribeSave, ChooseLoad);
+        AddBack();
+    }
+
+    private void ShowFamilies()
+    {
+        Start(Texts.FamiliesTitle);
+        AddText("Cada uma deixou uma vila e uma crônica. Escolha uma para rever.");
+        AddList(Families(), "Family", DescribeFamily, family => FamilyChosen?.Invoke(family.Name));
+        AddBack();
+    }
+
+    /// <summary>Uma linha por arquivo; os que esta versão não abre aparecem sem poder ser escolhidos.</summary>
+    private void AddList(IReadOnlyList<SaveInfo> saves, string prefix, Func<SaveInfo, string> describe, Action<SaveInfo> choose)
+    {
+        var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        foreach (var save in saves)
+        {
+            var button = GameHud.CreateButton(describe(save));
+            button.Name = $"{prefix}_{save.Name}";
+            button.Alignment = HorizontalAlignment.Left;
+            button.Disabled = save.Game is null;
+            button.Pressed += () => choose(save);
+            list.AddChild(button);
         }
 
         var scroll = new ScrollContainer
@@ -335,12 +372,11 @@ public partial class MenuScreen : ColorRect
         };
         scroll.AddChild(list);
         _page.AddChild(scroll);
-        AddBack();
     }
 
     private void ChooseLoad(SaveInfo save)
     {
-        if (IsTitle)
+        if (IsTitle || IsStoryOver())
         {
             LoadChosen?.Invoke(save.Name);
             return;

@@ -27,6 +27,7 @@ public partial class ChroniclePanel : VBoxContainer
     {
         HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
         CustomMinimumSize = new Vector2(500, 270),
+        SizeFlagsHorizontal = SizeFlags.ExpandFill,
     };
 
     private readonly OptionButton _who = new() { FocusMode = FocusModeEnum.None };
@@ -54,7 +55,7 @@ public partial class ChroniclePanel : VBoxContainer
         header.AddChild(_who);
         AddChild(header);
         AddChild(new HSeparator());
-        var columns = new HBoxContainer();
+        var columns = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         columns.AddThemeConstantOverride("separation", 18);
         var indexScroll = new ScrollContainer
         {

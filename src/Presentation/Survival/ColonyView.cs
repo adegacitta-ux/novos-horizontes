@@ -730,8 +730,7 @@ public partial class ColonyView : Node2D
         items.Add((at.Y + 8f, DrawAs(PickOf(pen), () =>
         {
             DrawSprite($"{sprite}_work_{(progress < 0.5f ? 0 : 1)}", center);
-            DrawSprite("icon_hammer", center + new Vector2(-27, -68), 0.7f);
-            DrawBar(center + new Vector2(-16, -70), 36f, progress, new Color("f2d15c"));
+            DrawWorkBadge(center + new Vector2(-27, -68), center + new Vector2(-16, -70), progress);
         }
         )));
     }
@@ -791,6 +790,9 @@ public partial class ColonyView : Node2D
     /// <summary>Cor da barraca, que acompanha o dono; a de quem fundou o lugar é sempre a mesma.</summary>
     public int TentLookOf(Person owner) => (owner.Id == FounderId ? 0 : LookOf(owner)) % TentLooks;
 
+    /// <summary>Minutos que o barco navega depois do fim da partida, quando o relógio já parou.</summary>
+    public float SailedMinutes { get; set; }
+
     /// <summary>Lugar do barco de passagem; nulo quando não há nenhum. Ele desacelera ao chegar e acelera ao partir.</summary>
     public Vector2? PassingBoat
     {
@@ -801,7 +803,12 @@ public partial class ColonyView : Node2D
                 return null;
             }
 
-            var now = _colony.Time.TotalMinutes + _minuteFraction;
+            var now = _colony.Time.TotalMinutes + _minuteFraction + SailedMinutes;
+            if (_colony.IsOver && boat.LeftAt + _colony.Rules.Visits.SailMinutes <= now)
+            {
+                return null;
+            }
+
             var away = Mathf.Clamp((boat.LeftAt is { } left ? now - left : boat.LandsAt - now) / _colony.Rules.Visits.SailMinutes, 0f, 1f);
             var swell = new Vector2(0, Mathf.Sin((float)_clock * 1.7f) * 1.2f);
             return _passing.Mooring.Lerp(_passing.Sea, away * away) + swell;
@@ -1171,8 +1178,7 @@ public partial class ColonyView : Node2D
         if (building.Kind == BuildingKind.Torch)
         {
             DrawSprite("torch_work", at);
-            DrawSprite("icon_hammer", at + new Vector2(-27, -58), 0.7f);
-            DrawBar(at + new Vector2(-16, -60), 36f, (float)building.WorkDone / _colony!.Rules.Buildings[building.Kind].WorkMinutes, new Color("f2d15c"));
+            DrawWorkBadge(at + new Vector2(-27, -58), at + new Vector2(-16, -60), (float)building.WorkDone / _colony!.Rules.Buildings[building.Kind].WorkMinutes);
             return;
         }
 
@@ -1204,14 +1210,13 @@ public partial class ColonyView : Node2D
             DrawSprite("logs", at + new Vector2(top > 90f ? 46f : 34f, -4f), 0.8f);
         }
 
-        DrawSprite("icon_hammer", at + new Vector2(-27, 2 - top), 0.7f);
-        DrawBar(at + new Vector2(-16, -top), 36f, progress, new Color("f2d15c"));
+        DrawWorkBadge(at + new Vector2(-27, 2 - top), at + new Vector2(-16, -top), progress);
     }
 
     /// <summary>Ferramenta que está sendo feita ou consertada, com o quanto falta.</summary>
     private void DrawCraft(Vector2 at)
     {
-        if (OnTheBench is not { } job)
+        if (_colony!.IsOver || OnTheBench is not { } job)
         {
             return;
         }
@@ -1505,6 +1510,16 @@ public partial class ColonyView : Node2D
         {
             var spread = new Vector2((i - 1.5f) * 9f, -9f - (i % 2 * 5f)) * flight;
             DrawCircle(at + spread + new Vector2(0, 16f * flight * flight), 1.5f * (1f - (flight * 0.6f)), new Color("e8c48a"));
+        }
+    }
+
+    /// <summary>Martelo e quanto falta da obra. No fim da partida ninguém mais vai terminá-la.</summary>
+    private void DrawWorkBadge(Vector2 hammer, Vector2 bar, float progress)
+    {
+        if (_colony is { IsOver: false })
+        {
+            DrawSprite("icon_hammer", hammer, 0.7f);
+            DrawBar(bar, 36f, progress, new Color("f2d15c"));
         }
     }
 
