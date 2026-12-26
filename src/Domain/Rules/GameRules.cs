@@ -115,6 +115,8 @@ public sealed record GameRules
 
     public required FounderRule Founder { get; init; }
 
+    public required ShoalRule Shoals { get; init; }
+
     public required TorchRule Torches { get; init; }
 
     public required FirstMissionRule FirstMission { get; init; }
@@ -194,6 +196,7 @@ public sealed record GameRules
         Newspaper.Validate();
         Bank.Validate();
         Founder.Validate();
+        Shoals.Validate();
         Succession.Validate();
         RequireAll(Trust.DailyChange, nameof(Trust.DailyChange));
         Require(

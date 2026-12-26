@@ -430,7 +430,7 @@ public partial class Colony3D : Node3D
 
         var center = _ground.At(node.Position) with { Y = 0f };
         var time = (float)_view.Clock;
-        var count = Math.Min(5, (node.Amount + 1) / 2);
+        var count = ColonyView.FishSeenIn(node, _colony);
         for (var i = 0; i < count; i++)
         {
             var angle = (time * 0.7f) + (i * Mathf.Tau / count) + node.Id;

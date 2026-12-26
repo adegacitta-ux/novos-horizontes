@@ -117,8 +117,13 @@ public sealed partial class Colony
         var percent = Time.TotalMinutes % 100;
         foreach (var node in _nodes)
         {
-            if (!IsRegrowing(node.Kind) || (node.Kind == NodeKind.BerryBush && percent >= SeasonRule.BerryGrowthPercent)
-                || (node.Kind == NodeKind.FishSpot && percent >= SeasonRule.FishGrowthPercent))
+            if (node.Kind == NodeKind.FishSpot)
+            {
+                RegrowShoal(node);
+                continue;
+            }
+
+            if (!IsRegrowing(node.Kind) || (node.Kind == NodeKind.BerryBush && percent >= SeasonRule.BerryGrowthPercent))
             {
                 continue;
             }
@@ -528,8 +533,8 @@ public sealed partial class Colony
         }
 
         var canGather = !Rules.Nodes[kind].RequiresTool || HasFreeTool(person, kind);
-        var sources = _nodes.Where(n => n.Kind == kind && canGather && !IsEmpty(n) && HasRoomFor(person, n));
-        if (Nearest(person, sources, n => n.Position) is { } node)
+        var sources = _nodes.Where(n => n.Kind == kind && canGather && WouldGather(n) && HasRoomFor(person, n));
+        if ((kind == NodeKind.FishSpot ? BestShoal(person, sources) : Nearest(person, sources, n => n.Position)) is { } node)
         {
             return new Order(OrderKind.Gather, TargetId: node.Id);
         }
@@ -737,6 +742,8 @@ public sealed partial class Colony
             return false;
         }
 
+        // Só a palavra do jogador, com o fundador, insiste em um cardume ralo.
+        var isOver = person.IsFounder && !order.IsOwnIdea ? IsEmpty(node) : !WouldGather(node);
         var rule = Rules.Nodes[node.Kind];
         if (order.ForHome && person.Cargo is { Resource: ResourceKind.Wood } wood
             && wood.Amount >= Rules.Buildings[BuildingKind.Tent].WoodCost)
@@ -746,7 +753,7 @@ public sealed partial class Colony
 
         DropCargoWithoutRoom(person, rule.Resource);
         if (person.Cargo is { } cargo
-            && (cargo.Resource != rule.Resource || cargo.Amount >= Rules.CarryCapacity || (IsEmpty(node) && !order.ForHome)
+            && (cargo.Resource != rule.Resource || cargo.Amount >= Rules.CarryCapacity || (isOver && !order.ForHome)
                 || cargo.Use != UseOf(order)))
         {
             // Com o estoque cheio, a carga fica com a pessoa e a ordem termina.
@@ -754,7 +761,7 @@ public sealed partial class Colony
             return delivery == Travel.OnTheWay || (delivery == Travel.Arrived && person.Cargo is null && !order.ForSale);
         }
 
-        if (IsEmpty(node))
+        if (isOver)
         {
             return false;
         }
@@ -777,7 +784,7 @@ public sealed partial class Colony
         }
 
         person.GatherProgress += WorkIn(person, SkillOf(node.Kind), PowerOf(tool), node.Kind);
-        if (person.GatherProgress >= rule.MinutesPerUnit)
+        if (person.GatherProgress >= MinutesPerUnitAt(node))
         {
             person.GatherProgress = 0;
             Wear(tool, person);
