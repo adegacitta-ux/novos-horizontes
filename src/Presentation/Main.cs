@@ -1206,7 +1206,7 @@ public partial class Main : Node
 
     /// <summary>
     /// Pessoas e construções prontas abrem o painel, sem ordem. Lugares de trabalho dão a ordem ao fundador; obras, a
-    /// fogueira, a roda, os cardumes e a barraca dele fazem as duas coisas. O que não tem trabalho a oferecer mostra o que se sabe.
+    /// fogueira, a roda, os cardumes, a mata gasta ou em descanso e a barraca dele fazem as duas coisas. O que não tem trabalho a oferecer mostra o que se sabe.
     /// </summary>
     private void ClickThing(Thing thing, GridPosition cell)
     {
@@ -1219,9 +1219,9 @@ public partial class Main : Node
             case ThingKind.Node when _colony.Nodes.FirstOrDefault(n => n.Id == thing.Id) is { } node && !_colony.IsEmpty(node) && (node.Kind != NodeKind.Wreck || _colony.WreckRecord.IsBreaking):
                 _hud.ClearSelection();
                 Report(_colony.GatherWithFounder(node.Id));
-                if (node.Kind is NodeKind.FishSpot or NodeKind.Wreck)
+                if (node.Kind is NodeKind.FishSpot or NodeKind.Wreck || _colony.ForestOf(node) is { IsFallow: true } or { Severity: not ForestSeverity.Normal })
                 {
-                    // O cardume muda com a pesca: quem manda pescar também vê como ele está.
+                    // O cardume muda com a pesca, e a mata, com o corte: quem manda trabalhar ali também vê como está.
                     break;
                 }
 
