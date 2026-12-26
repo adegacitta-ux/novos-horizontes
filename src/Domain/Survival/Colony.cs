@@ -667,15 +667,27 @@ public sealed partial class Colony
             return CommandResult.GameOver;
         }
 
+        if (Founder.Order is { } current && IsSameOrder(current, order))
+        {
+            // Insistir no mesmo alvo não desfaz o que ele já fez ali, nem encurta o descanso.
+            Founder.Order = order;
+            TakeOrders();
+            Founder.Refreshing = null;
+            return CommandResult.Ok;
+        }
+
         var start = Founder.StepTarget ?? Founder.Position;
         if (Pathfinder.Find(Map, start, isGoal, IsTrail, IsAvoided) is not { } path)
         {
             return CommandResult.Unreachable;
         }
 
+        // Uma ordem nova é atendida na hora: quem estava parado por cansaço vai até lá e, se o fôlego não der, descansa lá.
         Founder.SetOrder(order);
         TakeOrders();
         Founder.Refreshing = null;
+        Founder.Gesture = null;
+        Founder.IsTakingBreak = false;
         if (order.Kind is not (OrderKind.Gather or OrderKind.Hunt or OrderKind.Capture))
         {
             Founder.Path = path;
@@ -684,6 +696,10 @@ public sealed partial class Colony
 
         return CommandResult.Ok;
     }
+
+    /// <summary>Se as duas pedem a mesma coisa no mesmo lugar, seja de quem for a ideia.</summary>
+    private static bool IsSameOrder(Order current, Order other) =>
+        current with { Cutting = null, IsOwnIdea = false, IsSure = false } == other with { Cutting = null, IsOwnIdea = false, IsSure = false };
 
     private void Report(GameEvent gameEvent)
     {

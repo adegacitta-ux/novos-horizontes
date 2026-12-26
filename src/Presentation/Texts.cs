@@ -1322,6 +1322,9 @@ public static partial class Texts
         _ => (objective.Kind.ToString(), ""),
     };
 
+    /// <summary>A ordem foi ouvida, mas o trabalho espera o fôlego.</summary>
+    public static string Winded(Person person) => $"{person.Name} está sem fôlego: descansa um pouco e começa em seguida.";
+
     /// <summary>Explica por que um comando foi recusado; nulo quando deu certo.</summary>
     public static string? Describe(CommandResult result) => result switch
     {

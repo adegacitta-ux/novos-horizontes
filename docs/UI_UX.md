@@ -185,7 +185,7 @@ Adaptabilidade não significa esconder funções essenciais arbitrariamente. O j
 ## 9. Comportamento, navegação e atalhos
 
 - Clique em uma categoria abre ou alterna seu painel.
-- **Clique fora do painel lateral, em uma área livre do mapa, fecha o painel automaticamente**, desde que não exista uma ferramenta/modal que precise receber o clique.
+- **Clique fora do painel lateral, em uma área livre do mapa, fecha o painel automaticamente** e já manda o fundador andar até ali, desde que não exista uma ferramenta/modal que precise receber o clique.
 - Clique dentro do painel não o fecha; controles, campos de texto, listas e rolagem continuam funcionando normalmente.
 - Clique em outro habitante ou construção pronta no mapa substitui o painel contextual anterior e abre o painel do novo objeto.
 - Clique em árvore, pedra, água, arbusto ou bicho dá a ordem de trabalho ao fundador, com ou sem painel aberto. Obra, roda, fogueira com serviço a fazer (carga a guardar, peça a fabricar, fogo a acender) e a barraca do fundador recebem a ordem e abrem o painel.
@@ -202,7 +202,10 @@ Adaptabilidade não significa esconder funções essenciais arbitrariamente. O j
 ### 9.1 Regras complementares de interação
 
 **Clique fora e propagação de entrada**
-- Um clique em área vazia do mapa fecha o painel lateral, mas não executa uma ordem de movimento, coleta ou interação no mundo no mesmo clique. O jogador precisa clicar novamente para emitir a ordem.
+- Um clique em área vazia do mapa fecha o painel lateral e, no mesmo clique, manda o fundador andar até ali. Até a 0.39 ele só fechava, e parecia que o jogo não tinha respondido. Para fechar sem dar ordem, há o botão Fechar e o Esc.
+- Todo clique que dá uma ordem responde na hora, mesmo em pausa: um anel dourado se fecha no lugar, com um som curto. Se a ordem não pode ser cumprida, o anel é vermelho e um aviso diz por quê.
+- A ordem nova é atendida mesmo se o fundador estava descansando: ele vai até lá e, sem fôlego, descansa lá antes de começar, com um aviso. Clicar de novo no mesmo alvo não desfaz o trabalho nem encurta o descanso.
+- Um clique que erra um bicho, uma árvore, uma pedra ou uma construção por poucos pixels ainda vale para eles.
 - Um clique em um habitante ou construção pronta substitui o painel contextual e abre o painel do objeto clicado; não deve também emitir uma ordem ao fundador. Os lugares de trabalho seguem a regra da seção 9: árvore, pedra, água, arbusto e bicho só recebem a ordem; obra, roda, fogueira com serviço e a barraca do fundador recebem a ordem e abrem o painel.
 - A entrada é roteada para uma única finalidade por interação: controle da interface, ferramenta ativa ou mundo. Não propagar o mesmo clique para duas camadas.
 - Ferramentas ativas, como posicionamento de construção, têm prioridade sobre o fechamento por clique externo e recebem o clique conforme seu fluxo. A interface deve indicar claramente qual ferramenta está ativa.
@@ -290,7 +293,7 @@ Usar os recursos de interface do Godot adequados a layouts adaptáveis e temas c
 ## 13. Testes e critérios de aceite
 
 - Abrir qualquer painel da partida não pausa nem altera a velocidade da simulação. O menu do Esc pausa e, ao fechar, devolve a velocidade anterior.
-- Clicar em área livre do mapa fora de um painel lateral fecha esse painel sem executar uma ordem no mundo no mesmo clique.
+- Clicar em área livre do mapa fora de um painel lateral fecha esse painel e manda o fundador andar até ali.
 - Clicar em um habitante ou construção pronta substitui o painel contextual e não emite simultaneamente uma ordem.
 - Clicar em árvore, pedra, água, arbusto, bicho ou obra em andamento continua mandando o fundador trabalhar ali.
 - Existe no máximo um painel principal; pop-ups e confirmações transitórias seguem hierarquia própria.

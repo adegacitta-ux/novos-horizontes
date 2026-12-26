@@ -474,6 +474,12 @@ public partial class ColonyView : Node2D
             DrawGulls();
         }
 
+        // Por cima do que foi desenhado, para a copa não esconder a resposta ao clique.
+        if (OrderMark is var (place, reach, color))
+        {
+            DrawRing(place, reach, color);
+        }
+
         if (_marker is { } marker && Arrival is null)
         {
             var tip = marker + new Vector2(0, -(Mathf.Abs(Mathf.Sin((float)_markerClock * 3f)) * 10f));

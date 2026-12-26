@@ -19,6 +19,9 @@ public partial class Colony3D : Node3D
     /// <summary>Metros por pixel de altura do plano do jogo.</summary>
     public const float PixelHeight = Ground3D.Cell / 39.2f;
 
+    /// <summary>Folga do clique, em metros, a mesma ideia do 2D.</summary>
+    private const float ClickSlack = 0.3f;
+
     /// <summary>Quanto o banco da roda levanta quem se senta nele.</summary>
     private const float BenchSeat = 0.3f;
 
@@ -174,7 +177,13 @@ public partial class Colony3D : Node3D
     public void PutMarker(Vector3 tip) => _air.Put("marker", new Transform3D(Basis.Identity, tip + new Vector3(0, 0.12f + (0.28f * Mathf.Abs(Mathf.Sin((float)Time.GetTicksMsec() * 0.003f))), 0)), Gold);
 
     /// <summary>O que o raio toca antes do chão: pessoas, copas, paredes, pilhas e bichos também respondem ao clique.</summary>
-    public (Pick Pick, float Far)? Hit(Vector3 from, Vector3 way, Predicate<Thing> isWanted)
+    public (Pick Pick, float Far)? Hit(Vector3 from, Vector3 way, Predicate<Thing> isWanted) => Hit(from, way, isWanted, 0f);
+
+    /// <summary>O mesmo com a folga, para o clique que passou perto.</summary>
+    public (Pick Pick, float Far)? NearHit(Vector3 from, Vector3 way, Predicate<Thing> isWanted) =>
+        Hit(from, way, t => ColonyView.HasSlack(t) && isWanted(t), ClickSlack);
+
+    private (Pick Pick, float Far)? Hit(Vector3 from, Vector3 way, Predicate<Thing> isWanted, float slack)
     {
         (Pick Pick, float Far)? best = null;
 
@@ -195,7 +204,7 @@ public partial class Colony3D : Node3D
 
             var far = gap.Dot(flat) / flat.LengthSquared();
             var at = from + (way * far);
-            if (far > 0f && new Vector2(at.X - foot.X, at.Z - foot.Z).Length() < radius && at.Y > foot.Y - 0.1f && at.Y < foot.Y + height && far < (best?.Far ?? float.MaxValue))
+            if (far > 0f && new Vector2(at.X - foot.X, at.Z - foot.Z).Length() < radius + slack && at.Y > foot.Y - 0.1f && at.Y < foot.Y + height + slack && far < (best?.Far ?? float.MaxValue))
             {
                 best = (pick, far);
             }
