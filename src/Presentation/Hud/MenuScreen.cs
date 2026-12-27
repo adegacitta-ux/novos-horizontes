@@ -265,7 +265,7 @@ public partial class MenuScreen : ColorRect
         },
         [
             ("Nova Partida", true, () => Go(ShowNewGame)),
-            ("Carregar Partida", saves.Count > 0, () => Go(ShowLoad)),
+            .. saves.Count > 0 ? [("Carregar Partida", true, () => Go(ShowLoad))] : Array.Empty<(string, bool, Action)>(),
             .. Families().Count > 0 ? [(Texts.FamiliesTitle, true, () => Go(ShowFamilies))] : Array.Empty<(string, bool, Action)>(),
             ("Opções", true, () => Go(ShowOptions)),
             ("Controles", true, () => Go(ShowControls)),
