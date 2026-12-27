@@ -212,6 +212,11 @@
   // distância do acampamento em que a mata não avança sobre o campo, madeira a mais na mata antiga e pontos para ganhar nome.
   "forest": { "windowDays": 3, "attentionBelowPercent": 60, "severeBelowPercent": 40, "criticalBelowPercent": 20,
     "stumpDays": 3, "seedlingDays": 4, "youngDays": 6, "youngWood": 3, "seedReach": 2, "clearOfCamp": 6, "oldForestWood": 2, "namedFromPercent": 10 },
+  // Lugares conhecidos: minutos de trabalho para já ter estado e para conhecer bem, o que rende quem conhece,
+  // quanto se aprende ao lado de quem conhece, levado no tempo livre ou com o lugar já na Crônica, e quando se repara que está acabando.
+  "places": { "visitedMinutes": 30, "forestMinutes": 900, "shoalMinutes": 280, "knownWorkPercent": 110,
+    "companyPercent": 150, "companyWithin": 4, "lessonPercent": 150, "lessonWithin": 16, "lessonKeepers": 3, "writtenPercent": 120,
+    "fadingBelowPercent": 65, "daysBetweenNotices": 6, "noticeHour": 8 },
   // Negócios das casas: oficina, contratação e pagamento por carga.
   "businesses": {
     "startDay": 36, "hour": 9, "daysBetween": 4, "peoplePerBusiness": 5, "openCoins": 18, "materialCoins": 8,

@@ -35,6 +35,7 @@ public sealed partial class Colony
         ReturnTools();
         RegrowNodes();
         UpdateForest();
+        WatchPlaces();
         UpdateAnimals();
         RaiseDilemmas();
         UpdateSettlement();
@@ -842,8 +843,9 @@ public sealed partial class Colony
             return true;
         }
 
+        LearnPlaceByWork(person, node);
         person.GatherProgress += WorkIn(person, SkillOf(node.Kind), PowerOf(tool), node.Kind);
-        if (person.GatherProgress >= MinutesPerUnitAt(node))
+        if (person.GatherProgress >= MinutesPerUnitAt(node, person))
         {
             person.GatherProgress = 0;
             Wear(tool, person);

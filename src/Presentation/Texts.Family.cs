@@ -34,7 +34,7 @@ public static partial class Texts
     }
 
     public static string FarewellText(Colony colony) =>
-        $"Você tem {colony.AgeOf(colony.Founder)} anos, e o corpo avisa que o fim está perto: {DaysLeft(colony.DaysLeftOf(colony.Founder))}.\n\n" +
+        $"Você tem {colony.AgeOf(colony.Founder)} anos, e o corpo avisa que o fim está perto: {DaysLeft(colony.DaysLeftOf(colony.Founder))}.{LastToKnow(colony, colony.Founder.Id)}\n\n" +
         (colony.Heir is { } heir ? $"{heir.Name} já sabe que vai continuar o que você começou."
             : colony.People.Any(p => colony.CanNameHeir(p.Id) == CommandResult.Ok)
                 ? "Ninguém sabe ainda quem vai continuar. Anunciar agora ajuda o grupo a aceitar a troca."

@@ -179,11 +179,12 @@ public enum CuttingStep
 /// <paramref name="ForGroup"/> diz que quem paga é a caixa comum. <paramref name="BusinessId"/> é o negócio para o qual se busca.
 /// <paramref name="IsSure"/> diz que o jogador confirmou caçar ou pegar um dos últimos de uma espécie.
 /// <paramref name="Cutting"/> marca o corte que continua até a meta; <paramref name="Errand"/>, o que se vai fazer no banco;
-/// <paramref name="IsOwnIdea"/>, o que quem lidera começou sem ordem do jogador.</summary>
+/// <paramref name="IsOwnIdea"/>, o que quem lidera começou sem ordem do jogador;
+/// <paramref name="Place"/>, o lugar da ilha que se ensina ou se aprende.</summary>
 public sealed record Order(
     OrderKind Kind, World.GridPosition? Cell = null, int? TargetId = null, bool ForHome = false,
     PastimeKind? Pastime = null, SkillKind? Skill = null, bool ForSale = false, ResourceKind? Good = null, bool ForGroup = false, int? BusinessId = null, bool IsSure = false,
-    CuttingStep? Cutting = null, BankErrand? Errand = null, bool IsOwnIdea = false);
+    CuttingStep? Cutting = null, BankErrand? Errand = null, bool IsOwnIdea = false, World.GridPosition? Place = null);
 
 /// <summary>As etapas de uma moradia, da lona à pedra.</summary>
 public enum HomeStage

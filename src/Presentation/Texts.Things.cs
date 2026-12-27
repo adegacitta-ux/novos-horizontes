@@ -254,6 +254,7 @@ public static partial class Texts
                 lines.Add(new SheetLine("Árvores", $"grossas: até {colony.Rules.Nodes[NodeKind.Tree].Capacity + colony.Rules.Forest.OldForestWood} de madeira cada"));
             }
 
+            lines.AddRange(WhoKnows(colony, colony.PlaceOf(node)!));
             lines.Add(new SheetLine("Pousio", forest.IsFallow
                 ? "em descanso: a coleta automática vai para a outra mata"
                 : "a coleta automática pode vir para cá"));

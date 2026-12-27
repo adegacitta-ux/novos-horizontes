@@ -15,11 +15,16 @@ public static partial class Texts
         var advice = shoal.IsThin
             ? "Os moradores o deixam em paz até se recuperar, a não ser que a comida esteja acabando."
             : colony.TrendOf(shoal) == ShoalTrend.Falling ? "Sai mais peixe do que nasce. Pescar em outro ponto ajuda." : "";
-        return new Sheet(Name(shoal.Kind), string.Join(" ", new[] { ShoalState(shoal, colony) + ".", advice }.Where(t => t.Length > 0)), [
+        return new Sheet(NameOfShoal(colony, shoal), string.Join(" ", new[] { ShoalState(shoal, colony) + ".", advice }.Where(t => t.Length > 0)), [
             new SheetLine("Peixes", $"{shoal.Amount} de {capacity}", (float)shoal.Amount / capacity, IsBad: shoal.IsThin),
             new SheetLine("Rendimento", shoal.Amount == 0 ? "nenhum" : catchPercent == 100 ? "normal" : $"{catchPercent}% do normal", IsBad: catchPercent < 100),
+            .. WhoKnows(colony, colony.PlaceOf(shoal)!),
         ], []);
     }
+
+    /// <summary>"Cardume" até alguém conhecer bem o ponto e dar nome a ele.</summary>
+    private static string NameOfShoal(Colony colony, ResourceNode shoal) =>
+        colony.PlaceOf(shoal) is { } place && colony.FirstToKnow(place) is not null ? NameOfPlace(colony, place) : Name(shoal.Kind);
 
     /// <summary>Quanto há e para onde vai: "Cheio", "Pouco peixe, se recuperando".</summary>
     private static string ShoalState(ResourceNode shoal, Colony colony)

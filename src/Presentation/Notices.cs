@@ -34,11 +34,13 @@ public static class Notices
             or EventKind.WolfStole or EventKind.WolfTookAnimal or EventKind.FireWentOut => NoticeFamily.Danger,
 
         EventKind.ToolBroke or EventKind.WinterNear or EventKind.ColdNightNear or EventKind.SpeciesScarce or EventKind.SpeciesDoomed or EventKind.ShoalThinned
-            or EventKind.PersonBrokeDown or EventKind.LeavingConsidered or EventKind.LeavingDecided or EventKind.ResidentLeft
+            or EventKind.PlaceFading or EventKind.PlaceForgotten or EventKind.PersonBrokeDown or EventKind.LeavingConsidered or EventKind.LeavingDecided or EventKind.ResidentLeft
             or EventKind.BuildingWorn or EventKind.AnimalEscaped or EventKind.FoodStolen or EventKind.PromiseBroken or EventKind.VowBroken or EventKind.TorchesOut
             or EventKind.TradeLeft or EventKind.WorkerLeft or EventKind.BusinessClosed or EventKind.NewsLeaked or EventKind.LoanRefused or EventKind.LoanLate or EventKind.LoanLost
             or EventKind.VaultRanShort or EventKind.BankClosing or EventKind.BankClosed => NoticeFamily.Problem,
         EventKind.BondFormed when happened.Bond == BondKind.Rivals => NoticeFamily.Problem,
+
+        EventKind.PlaceLearned => happened.Amount > 0 ? NoticeFamily.Achievement : NoticeFamily.None,
 
         EventKind.ForestNamed => happened.Forest is ForestName.Lost or ForestName.LostToo ? NoticeFamily.Problem : NoticeFamily.Achievement,
 

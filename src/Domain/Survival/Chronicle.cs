@@ -75,6 +75,8 @@ public enum ChronicleKind
 
     FirstSeedling,
     ForestNamed,
+    PlaceKnown,
+    PlaceForgotten,
 
     /// <summary>A casa de um casal, ou a primeira cabana e a primeira casa da vila.</summary>
     HomeRaised,

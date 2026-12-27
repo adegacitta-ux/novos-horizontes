@@ -244,6 +244,9 @@ func _click_at(cell: Vector2i, height: float) -> void:
 ## Sem ordem, quem lidera ajuda sozinho, e o painel dele diz de quem foi a ideia.
 func _check_helping() -> void:
 	await _click(_center(_hud.find_child("Mood1", true, false)))
+
+	# O painel acerta a altura um quadro depois de abrir, e o botão sobe com ele.
+	await _frames(3)
 	await _press_button(_main, "Ajudar o grupo")
 	_main.call("SetSpeed", 1)
 	var helped := false

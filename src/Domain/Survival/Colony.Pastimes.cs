@@ -52,6 +52,11 @@ public sealed partial class Colony
         }
 
         var turn = (int)((Time.TotalMinutes + (person.Id * 23)) / rule.TurnMinutes);
+        if (DaysLeftOf(person) <= Rules.Succession.FarewellDays && OnlyKnownBy(person).Count > 0 && PlanPlaceLesson(person, isUrgent: true) is { } lastLesson)
+        {
+            return lastLesson;
+        }
+
         if ((turn + person.Id) % rule.TurnsPerRest == 0)
         {
             return null;
@@ -73,7 +78,8 @@ public sealed partial class Colony
             var order = Pastimes[(first + i) % Pastimes.Length] switch
             {
                 PastimeKind.Home => PlanHomeCare(person),
-                PastimeKind.Teach => PlanLesson(person),
+                PastimeKind.Teach => Roll(turn, LessonTurnRoll + person.Id, 2) == 0 || OnlyKnownBy(person).Count > 0
+                    ? PlanPlaceLesson(person) ?? PlanLesson(person) : PlanLesson(person) ?? PlanPlaceLesson(person),
                 PastimeKind.Pave => PlanPaving(),
                 PastimeKind.Plant => PlanPlanting(person),
                 PastimeKind.Animals => PlanAnimalCare(person),
@@ -332,7 +338,11 @@ public sealed partial class Colony
                     return true;
                 }
 
-                if (order is { Pastime: PastimeKind.Learn, Skill: { } skill })
+                if (order is { Pastime: PastimeKind.Learn, Place: { } at } && Places.FirstOrDefault(p => p.Position == at) is { } place)
+                {
+                    LearnPlace(person, place, Rules.Places.LessonPercent, companion);
+                }
+                else if (order is { Pastime: PastimeKind.Learn, Skill: { } skill })
                 {
                     Learn(person, companion!, skill);
                 }

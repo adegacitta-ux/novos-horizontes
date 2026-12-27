@@ -242,5 +242,6 @@ public sealed partial class Colony
         person.Assignment = Assignment.None;
         DressPeople();
         Report(new GameEvent(EventKind.PersonDied, Time.TotalMinutes, person.Id, cause));
+        ForgetPlacesOf(person);
     }
 }

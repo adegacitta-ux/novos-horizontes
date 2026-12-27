@@ -157,6 +157,9 @@ public sealed class Person
     /// <summary>Minutos já trabalhados com cada aptidão.</summary>
     internal Dictionary<SkillKind, int> Practice { get; init; } = [];
 
+    /// <summary>O que já trabalhou em cada lugar da ilha, em centésimos de minuto.</summary>
+    internal Dictionary<GridPosition, int> Lore { get; init; } = [];
+
     /// <summary>O ofício a que se dedica; nulo para quem faz de tudo.</summary>
     public Trade? Trade { get; internal set; }
 

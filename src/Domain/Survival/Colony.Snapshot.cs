@@ -82,6 +82,7 @@ public sealed partial class Colony
         IsColdNightDue = IsColdNightDue,
         VowPostponedUntil = _vowPostponedUntil,
         PostponedWorks = [.. _postponed],
+        PlaceNotices = [.. _placeNotices.Select(n => new PlaceNotice(n.Key, n.Value))],
         Chest = Chest,
         CoinsIssued = CoinsIssued,
         IsFirstSaleDone = _isFirstSaleDone,
@@ -201,6 +202,11 @@ public sealed partial class Colony
         colony.IsColdNightDue = snapshot.IsColdNightDue;
         colony._vowPostponedUntil = snapshot.VowPostponedUntil;
         colony._postponed.AddRange(snapshot.PostponedWorks);
+        foreach (var notice in snapshot.PlaceNotices)
+        {
+            colony._placeNotices[notice.Kind] = notice.Day;
+        }
+
         foreach (var entry in snapshot.Ledger)
         {
             colony._ledger[(entry.Day, entry.Resource, entry.Flow)] = entry.Amount;
@@ -316,6 +322,7 @@ public sealed partial class Colony
         Choice = p.Choice,
         Aptitudes = p.Aptitudes,
         Practice = new Dictionary<SkillKind, int>(p.Practice),
+        Lore = [.. p.Lore.Select(l => new PlaceLore(l.Key, l.Value))],
         Trade = p.Trade,
         GoalMinutes = new Dictionary<Goal, int>(p.GoalMinutes),
         TradeMinutesToday = p.TradeMinutesToday,
@@ -373,6 +380,7 @@ public sealed partial class Colony
             Choice = saved.Choice,
             Aptitudes = saved.Aptitudes ?? AptitudesOf(scenario, saved.Name),
             Practice = new Dictionary<SkillKind, int>(saved.Practice),
+            Lore = saved.Lore.ToDictionary(l => l.Place, l => l.Lore),
             Trade = saved.Trade,
             GoalMinutes = new Dictionary<Goal, int>(saved.GoalMinutes),
             TradeMinutesToday = saved.TradeMinutesToday,

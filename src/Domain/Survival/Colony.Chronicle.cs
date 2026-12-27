@@ -102,6 +102,8 @@ public sealed partial class Colony
             ChronicleKind.PromiseKept => isMine ? 72 : 35,
             ChronicleKind.PromiseRefused => isMine ? 40 : 0,
             ChronicleKind.Friends or ChronicleKind.Rivals => isMine ? 50 : 0,
+            ChronicleKind.PlaceKnown => isMine ? 76 : 0,
+            ChronicleKind.PlaceForgotten => isMine ? 70 : 40,
             ChronicleKind.WishGranted => isMine ? 82 : 20,
             ChronicleKind.StoryTold => isMine ? 60 : 30,
             ChronicleKind.Arrival => 75,
@@ -154,6 +156,8 @@ public sealed partial class Colony
             EventKind.LoanLost => ChronicleKind.LoanLost,
             EventKind.BankInherited => ChronicleKind.BankInherited,
             EventKind.BankClosed => ChronicleKind.BankClosed,
+            EventKind.PlaceLearned when happened.Amount > 0 => ChronicleKind.PlaceKnown,
+            EventKind.PlaceForgotten => ChronicleKind.PlaceForgotten,
             EventKind.TradeStarted => ChronicleKind.TradeStarted,
             EventKind.TradeLearned => ChronicleKind.TradeLearned,
             EventKind.TradeImproved when happened.Amount == (int)TradeLevel.Master => ChronicleKind.TradeMastered,
@@ -167,7 +171,7 @@ public sealed partial class Colony
 
     private void Write(ChronicleKind kind, long minute, GameEvent? source = null) => _chronicle.Add(new ChronicleEntry(
         _chronicle.Count + 1, kind, minute, source?.PersonId, source?.OtherId,
-        source?.PersonId is { } id ? FindPerson(id)?.Position : Camp,
+        source?.Place ?? (source?.PersonId is { } id ? FindPerson(id)?.Position : Camp),
         source?.Building, source?.Animal, source?.Need, source?.Choice, source?.Promise, source?.Milestone, source?.Succession, source?.Goal, source?.BusinessId, source?.Stage, source?.BuildingId, source?.Grievance));
 
     private void UpdateMilestones()

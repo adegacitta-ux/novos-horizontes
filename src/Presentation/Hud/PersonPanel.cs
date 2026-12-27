@@ -37,6 +37,8 @@ public partial class PersonPanel : VBoxContainer
     private readonly Label _past = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(250, 0) };
     private readonly VBoxContainer _bonds = new();
     private readonly Label _skills = new();
+    private readonly Label _places = new();
+    private readonly Control _placesColumn;
     private readonly Label _trust = new();
     private readonly VBoxContainer _memories = new();
     private readonly Button _follow = GameHud.CreateButton("Acompanhar", toggle: true);
@@ -117,6 +119,8 @@ public partial class PersonPanel : VBoxContainer
         middle.AddChild(Column("Relações", _bonds, 0));
         middle.AddChild(Column("Família", _family, 0));
         middle.AddChild(Column("Aptidões", Small(_skills), 0));
+        _placesColumn = Column("Lugares que conhece", Small(_places), 0);
+        middle.AddChild(_placesColumn);
         columns.AddChild(middle);
         columns.AddChild(Column("O que não esquece", _memories, 270));
         _scroll.AddChild(columns);
@@ -183,6 +187,8 @@ public partial class PersonPanel : VBoxContainer
             : colony.HasMood(person) ? Texts.Describe(mood, colony.Rules.Mood.WorkPercent[mood]) : "";
         _effect.Visible = _effect.Text != "";
         _skills.Text = Texts.Skills(colony, person);
+        _places.Text = Texts.PlacesOf(colony, person);
+        _placesColumn.Visible = !person.IsVisitor;
 
         // Antes de o grupo se conhecer, só se sabe quem é a pessoa e o que ela faz agora.
         var isKnown = colony.IsMoodKnown || colony.IsStoryKnown(person);

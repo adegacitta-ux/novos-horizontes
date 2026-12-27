@@ -145,6 +145,8 @@ public sealed record ColonySnapshot
 
     public IReadOnlyList<PostponedWork> PostponedWorks { get; init; } = [];
 
+    public IReadOnlyList<PlaceNotice> PlaceNotices { get; init; } = [];
+
     /// <summary>Moedas da caixa comum.</summary>
     public int Chest { get; init; }
 
@@ -243,6 +245,8 @@ public sealed record PersonSnapshot
     public long? DepartedAt { get; init; }
 
     public int Trust { get; init; } = Person.DefaultTrust;
+
+    public IReadOnlyList<PlaceLore> Lore { get; init; } = [];
 
     public long? PunishedAt { get; init; }
 

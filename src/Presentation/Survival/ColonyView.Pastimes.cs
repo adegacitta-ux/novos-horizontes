@@ -39,6 +39,12 @@ public partial class ColonyView
             return null;
         }
 
+        if (person.Order.Place is { } place)
+        {
+            // Diante da água, os dois só conversam e olham; na mata, param junto da árvore.
+            return _colony.NodeAt(place)?.Kind == NodeKind.FishSpot ? null : TreeBetween(mine, theirs);
+        }
+
         if (person.Order.Skill == SkillKind.Handcraft)
         {
             return _colony.CraftPosition;
@@ -48,12 +54,20 @@ public partial class ColonyView
         return _colony.Nodes.FirstOrDefault(n => n.Kind == kind && n.Position.DistanceTo(mine) <= 1 && n.Position.DistanceTo(theirs) <= 1)?.Position;
     }
 
+    private GridPosition? TreeBetween(GridPosition mine, GridPosition theirs) => _colony!.Nodes
+        .FirstOrDefault(n => n.Kind == NodeKind.Tree && n.Position.DistanceTo(mine) <= 1 && n.Position.DistanceTo(theirs) <= 1)?.Position;
+
     /// <summary>Na lição, um mostra ou tenta enquanto o outro acompanha, e depois trocam.</summary>
     private bool IsWatchingLesson(Person person)
     {
         if (!IsAt(person, PastimeKind.Teach) && !IsAt(person, PastimeKind.Learn))
         {
             return false;
+        }
+
+        if (person.Order!.Place is { } place && _colony!.NodeAt(place)?.Kind == NodeKind.FishSpot)
+        {
+            return true;
         }
 
         var pair = Math.Min(person.Id, person.Order!.TargetId ?? person.Id);

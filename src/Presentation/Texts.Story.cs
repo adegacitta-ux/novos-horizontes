@@ -113,7 +113,7 @@ public static partial class Texts
             ids = ids.Concat(colony.ColdNight!.WithoutCoat.Concat(colony.ColdNight.FedFirst).Append(colony.ColdNight.ReceiverId ?? line.PersonId ?? 0).Where(i => colony.FindPerson(i) is not null).Select(i => (int?)i)).Distinct();
         }
 
-        var place = line.Note is StoryNote.CampChosen or StoryNote.FirstFire ? colony.Camp : line.Note is StoryNote.VowMade ? colony.Vow!.Place : line.Note is StoryNote.WreckGone ? colony.Wreck?.Position : line.Discovery is { IsTold: false } found ? found.Place : record?.Place;
+        var place = line.Note is StoryNote.CampChosen or StoryNote.FirstFire ? colony.Camp : line.Note is StoryNote.VowMade ? colony.Vow!.Place : line.Note is StoryNote.WreckGone ? colony.Wreck?.Position : line.Discovery is { IsTold: false } found ? found.Place : entry?.Kind is ChronicleKind.PlaceKnown or ChronicleKind.PlaceForgotten ? entry.Place : record?.Place;
         var linked = Link(text, colony, ids.OfType<int>()) + (place is { } at ? $" {PlaceLinkTo(at)}" : "");
         return Effect(line, colony) is not { } effect ? linked : $"{linked}\n[color={DimColor}]{effect}[/color]";
     }

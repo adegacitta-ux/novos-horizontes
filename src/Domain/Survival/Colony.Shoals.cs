@@ -38,7 +38,8 @@ public sealed partial class Colony
             : Rules.Shoals.LeastCatchPercent + ((100 - Rules.Shoals.LeastCatchPercent) * node.Amount * 100 / enough);
     }
 
-    private int MinutesPerUnitAt(ResourceNode node) => Rules.Nodes[node.Kind].MinutesPerUnit * 100 / CatchPercentOf(node);
+    private int MinutesPerUnitAt(ResourceNode node, Person person) =>
+        Rules.Nodes[node.Kind].MinutesPerUnit * 100 / CatchPercentOf(node) * 100 / PlaceWorkPercent(person, node);
 
     /// <summary>
     /// Peixes nascem de peixes: com poucos, nascem poucos; com o lugar cheio, falta espaço e comida. O melhor ritmo fica no
@@ -101,7 +102,7 @@ public sealed partial class Colony
         shoals.OrderBy(n => MinutesAt(person, n, 1)).FirstOrDefault(n => Nearest(person, [n], s => s.Position) is not null);
 
     private double MinutesAt(Person person, ResourceNode node, int power) =>
-        ((double)MinutesPerUnitAt(node) / power) + ((double)WalkTo(person, node) * Rules.MinutesPerStraightStep / Rules.CarryCapacity);
+        ((double)MinutesPerUnitAt(node, person) / power) + ((double)WalkTo(person, node) * Rules.MinutesPerStraightStep / Rules.CarryCapacity);
 
     /// <summary>Células até a fonte e dela até o depósito.</summary>
     private int WalkTo(Person person, ResourceNode node) =>

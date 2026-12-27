@@ -283,6 +283,15 @@ public enum EventKind
 
     /// <summary>Uma mata ganhou nome pelo que a vila fez com ela.</summary>
     ForestNamed,
+
+    /// <summary>Alguém passou a conhecer bem um lugar; <c>Amount</c> 1 se foi quem abriu ou recuperou o conhecimento.</summary>
+    PlaceLearned,
+
+    /// <summary>Quem conhece bem um lugar percebeu que ele está acabando.</summary>
+    PlaceFading,
+
+    /// <summary>Morreu ou partiu a última pessoa que conhecia bem um lugar.</summary>
+    PlaceForgotten,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -315,7 +324,8 @@ public sealed record GameEvent(
     int? BuildingId = null,
     DiscoveryKind? Discovery = null,
     Grievance? Grievance = null,
-    ForestName? Forest = null);
+    ForestName? Forest = null,
+    GridPosition? Place = null);
 
 public enum AlertKind
 {

@@ -1,6 +1,6 @@
 # Conhecimento do território
 
-Direção aprovada pelo Ronan em 2026-12-26. **Nada deste documento está implementado.** Cada versão de código espera a aprovação dele. Proposta original: https://claude.ai/artifact/RNAVUyWR1vVXg1MZLLBgyG
+Direção aprovada pelo Ronan em 2026-12-26. A menor versão (4b, seção 3) está na 0.43; o resto não está implementado. Cada versão de código espera a aprovação dele. Proposta original: https://claude.ai/artifact/RNAVUyWR1vVXg1MZLLBgyG
 
 ## 1. Princípio
 
@@ -8,9 +8,11 @@ O mapa existe, e o conhecimento é que se conquista. A ilha aparece inteira, com
 
 ## 2. O que existe hoje
 
-Na primeira missão, o fundador reconhece água, árvores, frutas e bichos. A ilha tem duas matas e cinco pontos de pesca. Desde a 0.42, as árvores da mata maior, a antiga, rendem mais, e os lobos vêm sempre pelo mesmo caminho, de uma toca distante. As lições do tempo livre ensinam ofícios, não lugares.
+Na primeira missão, o fundador reconhece água, árvores, frutas e bichos. A ilha tem duas matas e cinco pontos de pesca. Desde a 0.42, as árvores da mata maior, a antiga, rendem mais, e os lobos vêm sempre pelo mesmo caminho, de uma toca distante. As lições do tempo livre ensinam ofícios e, desde a 0.43, também lugares.
 
 ## 3. A menor versão (4b)
+
+Feita na 0.43, salvo o que depende da trilha dos lobos (entrega 5). Os números estão em `places`, em `data/rules/survival.json`: 15 horas de corte para conhecer uma mata, quase 5 de pesca para um ponto, e 10% a mais de rendimento. A primeira pessoa a conhecer um ponto de pesca dá nome a ele.
 
 1. Lugares a conhecer: as duas matas e os cinco pontos de pesca; na entrega 5, a trilha dos lobos.
 2. Três graus por morador: nunca foi, já esteve, conhece bem. O grau sobe com o trabalho feito ali, nunca com um clique no mapa.
@@ -35,7 +37,7 @@ O painel do morador diz o que ele conhece. O clique no lugar mostra quem o conhe
 | Parte | Entrega |
 | --- | --- |
 | Matas de riqueza diferente | 4, feito na 0.42 |
-| Conhecer matas e pontos de pesca, com aviso, ensino e Crônica | 4b, depois do PR 105 e da 0.28 |
+| Conhecer matas e pontos de pesca, com aviso, ensino e Crônica | 4b, feito na 0.43 |
 | Trilha dos lobos | 5 |
 | Pais que levam os filhos aos lugares | 6 |
 
