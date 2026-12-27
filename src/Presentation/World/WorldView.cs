@@ -198,7 +198,7 @@ public partial class WorldView : Node2D
     private static ImageTexture PaintTrails(Colony colony)
     {
         var (width, height) = (colony.Map.Width * TrailDetail, colony.Map.Height * TrailDetail);
-        var image = Image.CreateEmpty(width, height, false, Image.Format.Rg8);
+        using var image = Image.CreateEmpty(width, height, false, Image.Format.Rg8);
         foreach (var cell in colony.Trails)
         {
             var links = new List<Vector2> { Vector2.Zero };
@@ -284,7 +284,7 @@ public partial class WorldView : Node2D
 
     private void PaintGround(WorldMap map)
     {
-        var cover = Image.CreateEmpty(map.Width, map.Height, false, Image.Format.Rgba8);
+        using var cover = Image.CreateEmpty(map.Width, map.Height, false, Image.Format.Rgba8);
         foreach (var position in map.Positions())
         {
             var terrain = map.GetTerrain(position);
@@ -322,7 +322,7 @@ public partial class WorldView : Node2D
     /// </summary>
     private static ImageTexture PaintShore(WorldMap map)
     {
-        var image = Image.CreateEmpty(map.Width * ShoreDetail, map.Height * ShoreDetail, false, Image.Format.R8);
+        using var image = Image.CreateEmpty(map.Width * ShoreDetail, map.Height * ShoreDetail, false, Image.Format.R8);
         for (var y = 0; y < image.GetHeight(); y++)
         {
             for (var x = 0; x < image.GetWidth(); x++)

@@ -38,7 +38,8 @@ public sealed class Veil
         _pixels = new byte[_seen.Length * 2];
         Beyond = colony.HasUnseenLand ? 0f : 1f;
         Move(1f);
-        Texture = ImageTexture.CreateFromImage(Draw());
+        using var image = Draw();
+        Texture = ImageTexture.CreateFromImage(image);
     }
 
     public void Advance(double delta)
@@ -49,7 +50,9 @@ public sealed class Veil
         }
 
         Move((float)delta / Seconds);
-        Texture.Update(Draw());
+        // Uma imagem por quadro enquanto a neblina recua: sem soltá-la aqui, elas se juntam até o coletor de memória passar.
+        using var image = Draw();
+        Texture.Update(image);
     }
 
     public float SeenAt(GridPosition cell) => _seen.Length == 0 ? 1f
