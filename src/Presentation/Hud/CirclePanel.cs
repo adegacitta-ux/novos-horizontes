@@ -76,8 +76,8 @@ public partial class CirclePanel : VBoxContainer
         row.AddChild(new TextureRect
         {
             // Quem lidera, as crianças e as visitas não têm humor; o espaço fica, para os nomes se alinharem.
-            Texture = colony.HasMood(person) ? Sprites.Icon(colony.MoodOf(person)) : null,
-            TooltipText = colony.HasMood(person) ? Texts.Name(colony.MoodOf(person)) : "",
+            Texture = colony.ShowsMood(person) ? Sprites.Icon(colony.MoodOf(person)) : null,
+            TooltipText = colony.ShowsMood(person) ? Texts.Name(colony.MoodOf(person)) : "",
             CustomMinimumSize = new Vector2(24, 24),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,

@@ -281,7 +281,7 @@ public partial class ColonyView
         }
 
         // O humor aparece no corpo: quem está mal se curva e fala menos, e quem está bem ri mais.
-        var mood = _colony!.HasMood(person) ? _colony.MoodOf(person) : MoodLevel.Calm;
+        var mood = _colony!.ShowsMood(person) ? _colony.MoodOf(person) : MoodLevel.Calm;
         if (mood == MoodLevel.Stressed)
         {
             return roll < 9 ? "sit_tired" : "sit";
@@ -307,7 +307,7 @@ public partial class ColonyView
             return Talk[(int)(_clock * 1.7) % 2];
         }
 
-        if (IsChild(person) && GestureRoll(person, 0.9) < 3)
+        if (IsChild(person) && GestureRoll(person, 0.9) < 3 && BearingOf(person) is Bearing.Calm or Bearing.Glad)
         {
             return "jump";
         }
@@ -319,7 +319,7 @@ public partial class ColonyView
             return roll < 9 ? "warm" : "stand";
         }
 
-        if (_colony.HasMood(person) && _colony.MoodOf(person) == MoodLevel.Stressed)
+        if (_colony.ShowsMood(person) && _colony.MoodOf(person) == MoodLevel.Stressed)
         {
             return roll switch { < 5 => "hips", < 8 => "wipe", _ => "stand" };
         }

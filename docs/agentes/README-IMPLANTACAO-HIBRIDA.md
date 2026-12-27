@@ -1,7 +1,7 @@
 # Manual de Implantação Híbrida — Estúdio de IA Novos Horizontes
 
 **Documento:** GOV-002  
-**Versão:** 2.1  
+**Versão:** 2.2  
 **Relacionado:** GOV-001 — Estrutura Oficial do Estúdio de IA  
 **Estado:** Plano de implantação e prompts individuais registrados; agentes persistentes ainda não criados automaticamente.
 
@@ -18,6 +18,41 @@ O modelo híbrido não significa que 19 agentes executem simultaneamente ou conv
 3. **Especialistas:** AG-04 a AG-13 e AG-16 a AG-19 produzem análises e entregas por disciplina.
 4. **Qualidade independente:** AG-14 e AG-15 testam e auditam.
 5. **Fonte de verdade:** documentos oficiais versionados no repositório GitHub, com GOV-001 e os prompts individuais dos 19 agentes.
+
+## 2.1 Acionamento operacional das células transversais
+
+As células técnicas descritas no GOV-001 são agrupamentos de trabalho entre agentes existentes, sem criação de novos agentes ou autoridade hierárquica. O acionamento deve ser explícito no enquadramento da tarefa e registrado no relatório.
+
+| Célula | Coordenação | Participantes-base | Gatilho principal |
+|---|---|---|---|
+| Segurança e integridade de saves | AG-11 | AG-11, AG-12, AG-14; AG-15 em auditoria | Schema, serialização, versão, migração, carregamento, autosave ou recuperação |
+| Dados, telemetria e observabilidade | AG-02 | AG-02, AG-03, AG-13, AG-16 | Decisão quantitativa, simulação, economia, progressão, comportamento ou desempenho |
+| Acessibilidade e experiência do jogador | AG-06 | AG-06, AG-09, AG-14; AG-07, AG-08, AG-10 e AG-18 conforme escopo | HUD, menus, controles, câmera, onboarding, feedback, texto ou áudio informativo |
+
+### Roteiro de acionamento
+
+1. AG-01/AG-02 identificam o gatilho e registram a célula necessária no escopo da tarefa.
+2. O coordenador da célula define perguntas, participantes efetivamente convocados, evidências e entregáveis.
+3. Especialistas emitem pareceres identificados por disciplina; divergências não devem ser apagadas na consolidação.
+4. A direção encaminha para aprovação humana qualquer decisão estratégica, mudança de escopo ou quebra de compatibilidade.
+5. Implementação segue em branch/PR conforme permissões do GOV-002.
+6. AG-14 testa quando aplicável; AG-15 audita independentemente quando o risco, a criticidade ou a governança exigirem.
+7. AG-02 registra estado, pendências e dependências. A célula só pode ser marcada como concluída quando os entregáveis e critérios de aceitação estiverem verificados.
+
+### Registro mínimo
+
+O relatório da célula deve conter: ID da tarefa; gatilho de acionamento; coordenador; participantes que efetivamente contribuíram; documentos e commits consultados; evidências; riscos; recomendações; decisão humana necessária (se houver); testes realizados; limitações; pendências; responsável pelo próximo passo.
+
+### Integração obrigatória entre pull requests
+
+Antes de recomendar merge, AG-11 e AG-02 devem verificar dependências e impactos cruzados entre PRs, especialmente quando houver alteração de versão de save, schema persistido, sistemas compartilhados, migrações ou contratos entre módulos. A revisão deve registrar:
+- PRs dependentes e ordem de integração;
+- branch/base e commits considerados;
+- conflitos ou incompatibilidades de schema/versão;
+- testes necessários após integração;
+- validações ainda pendentes em ambiente/plataforma real.
+
+Um PR isoladamente aprovado não deve ser tratado como seguro para merge quando depende de outro PR não integrado ou quando a base considerada está desatualizada. A aprovação de merge permanece sujeita às regras e permissões do repositório.
 
 ## 3. Como convocar
 

@@ -238,9 +238,14 @@ public static partial class Texts
     };
 
     /// <summary>O humor e o efeito dele no trabalho.</summary>
-    public static string Describe(MoodLevel mood, int workPercent) =>
-        $"{Name(mood)}. " + (workPercent == 100 ? "Trabalha no ritmo de sempre."
+    public static string Describe(MoodLevel mood, bool isMourning, int workPercent) =>
+        $"{(isMourning ? "De luto" : Name(mood))}. " + (workPercent == 100 ? "Trabalha no ritmo de sempre."
             : $"Rende {Math.Abs(workPercent - 100)}% {(workPercent > 100 ? "a mais" : "a menos")} no trabalho.");
+
+    /// <summary>Quem lidera e as crianças: o humor se vê, e não muda o que fazem.</summary>
+    public static string SilentMood(MoodLevel mood, bool isMourning, bool isLeader) => $"{(isMourning ? "De luto" : Name(mood))}. " + (isLeader
+        ? "Quem dá as ordens é você: o humor aparece no corpo e no rosto, sem mudar o trabalho."
+        : "Criança sente a casa em que vive: o humor aparece nas brincadeiras e no jeito de andar.");
 
     public static string Describe(MoodFactor factor, Colony colony) => factor.Cause switch
     {

@@ -97,6 +97,18 @@ public static class SpeechLines
                 return [.. Texts.ChildTaleLines(heard).Select(l => new Line(l))];
             }
 
+            // A criança diz do que sente falta, e não que está mal.
+            if (colony.ShowsMood(person) && colony.MoodOf(person) is MoodLevel.Tense or MoodLevel.Stressed)
+            {
+                return person.Feeling?.Cause switch
+                {
+                    MoodCause.Grief or MoodCause.Missing => ["Quando é que volta?", "Guardei um lugar na roda.", "Posso ficar aqui com você?"],
+                    MoodCause.Hunger or MoodCause.Thirst or MoodCause.Rationing => ["Tem mais?", "Minha barriga está fazendo barulho.", "Hoje a gente come?"],
+                    MoodCause.Cold or MoodCause.Winter or MoodCause.LeakyTent or MoodCause.Homeless => ["Estou com frio.", "Posso ficar perto do fogo?", "Amanhã esquenta?"],
+                    _ => ["Não quero brincar agora.", "Você está bravo comigo?", "Fica aqui um pouco?"],
+                };
+            }
+
             return ["Olha o que eu achei!", new("Ha ha! Você não me pega!", Tone.Laugh), "Conta aquela história de novo?", "Quando eu crescer, vou ter um barco."];
         }
 
@@ -136,6 +148,11 @@ public static class SpeechLines
         if (colony.IsFarewell(person))
         {
             return ["Vi este lugar nascer.", "Cuidem bem disto aqui.", "Já posso descansar."];
+        }
+
+        if (person.IsFounder && colony.ShowsMood(person) && colony.MoodOf(person) is MoodLevel.Tense or MoodLevel.Stressed)
+        {
+            return ["Preciso respirar um pouco.", "Todos esperam que eu saiba o que fazer.", "Já passamos por pior."];
         }
 
         if (colony.HasMood(person) && colony.MoodOf(person) == MoodLevel.Stressed)

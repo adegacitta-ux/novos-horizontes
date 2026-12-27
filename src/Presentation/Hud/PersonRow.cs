@@ -91,10 +91,10 @@ public partial class PersonRow : VBoxContainer
         _title.Text = $"{person.Name}{(_isWide && role != "" ? $" ({role})" : "")}, {Texts.Age(colony, person)}";
         _face.Disabled = !person.IsAlive;
         _face.TooltipText = !person.IsAlive ? "" : colony.IsMoodKnown ? "Ver humor e relações" : "Ver a história e as aptidões";
-        _mood.Visible = colony.HasMood(person);
+        _mood.Visible = colony.ShowsMood(person);
         if (_mood.Visible)
         {
-            _mood.Texture = Sprites.Icon(colony.MoodOf(person));
+            _mood.Texture = Sprites.Icon(colony.MoodOf(person), person.Feeling);
         }
 
         _follow.Visible = colony.IsFollowed(person);

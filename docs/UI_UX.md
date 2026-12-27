@@ -452,7 +452,7 @@ Direção aprovada pelo Ronan em 2026-12-27, depois de ver um protótipo clicáv
 - **Cantos:** à esquerda, o que está sob o mouse; à direita, a câmera. A antiga linha de ajuda das teclas está no botão do menu e no Conhecimento.
 
 ### 19.2 Quanto a tela cobre
-Medido em 1280 por 720, na vila de 41 pessoas: 16% sem painel aberto (eram 40%), até 44% com um grupo aberto e 40% com a ficha de uma pessoa (eram 84%). Com o texto em 150%, a galeria ou a ficha cobre 63%.
+Medido em 1280 por 720, na vila de 41 pessoas: 16% sem painel aberto (eram 40%), até 44% com um grupo aberto e 43% com a ficha de uma pessoa (eram 84%). Com o texto em 150%, a galeria cobre 63% e a ficha, 66%.
 
 ### 19.3 Regras para quem mexer
 - Página ou botão novo entra em um dos cinco grupos (`GameHud.Dock.cs`). Não há botão solto na barra.
