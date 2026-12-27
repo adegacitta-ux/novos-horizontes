@@ -20,6 +20,9 @@ public partial class ChroniclePanel : VBoxContainer
     /// <summary>A primeira página, antes do primeiro capítulo: a história do barco.</summary>
     private const int Prologue = 0;
 
+    /// <summary>A página do que fica para quem vem depois.</summary>
+    private const int Legacy = -2;
+
     private static readonly Color Gold = new("d9bd78");
     private static readonly Color Done = new("9fb27a");
     private static readonly Color Dim = new("a89f8c");
@@ -114,6 +117,15 @@ public partial class ChroniclePanel : VBoxContainer
         {
             ShowPrologue(colony);
         }
+        else if (_chapter == Legacy)
+        {
+            AddTitle(Texts.LegacyTitle, Texts.LegacyNote);
+            _page.AddThemeConstantOverride("separation", 10);
+            foreach (var part in Texts.LegacyPage(colony))
+            {
+                _page.AddChild(Rich(part, 13, Colors.White));
+            }
+        }
         else
         {
             ShowChapter(colony, chapters[Math.Min(_chapter ?? chapters.Count, chapters.Count) - 1], lines);
@@ -125,7 +137,7 @@ public partial class ChroniclePanel : VBoxContainer
         }
 
         // Filtrar por pessoa mostra a vida dela inteira: não há dia a dia a recolher.
-        _daily.Visible = _person == Everyone && _year is null && _chapter != Prologue;
+        _daily.Visible = _person == Everyone && _year is null && _chapter is not (Prologue or Legacy);
         ShowIndex(colony, chapters);
 
         static string PageKey(string key) => string.Join(":", key.Split(':')[^4..^1]);
@@ -170,6 +182,11 @@ public partial class ChroniclePanel : VBoxContainer
         {
             var isLast = chapter.Number == chapters.Count;
             AddLink(Texts.TitleOf(chapter, colony), chapter.Number == open, () => (_chapter, _year, _person) = (isLast ? null : chapter.Number, null, Everyone));
+        }
+
+        if (colony.FamilyValues.Count > 0 || colony.Vow is not null || colony.Tale is not null)
+        {
+            AddLink(Texts.LegacyTitle, open == Legacy, () => (_chapter, _year, _person) = (Legacy, null, Everyone));
         }
 
         for (var year = 1; year <= Story.WholeYears(colony); year++)

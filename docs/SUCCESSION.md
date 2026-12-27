@@ -36,6 +36,8 @@ O tempo para até o jogador escolher. `Colony.Founder` é sempre quem ele contro
 
 **Memória.** Nascimentos, uniões, mortes, herdeiro anunciado e trocas de líder ficam na Crônica para sempre. O parentesco vem dos pais de cada pessoa, que continuam registrados depois da morte ou da partida. Herança de bens fica fora deste marco.
 
+**Promessa e opinião (0.49).** No primeiro fim de dia calmo depois da troca, quem assumiu decide o que fazer com a promessa do fundador: manter, adaptar ou deixar de lado. A tela mostra a opinião dele e o fato que a explica. A página "O que passa adiante", na Crônica, reúne a promessa, os valores da família e o que foi contado às crianças. Ver `docs/NARRATIVE_DIRECTION.md`, seção 5.
+
 **Gente nova.** Depois que todos os visitantes conhecidos passaram pela ilha, os barcos trazem viajantes de 18 a 32 anos, para as gerações seguintes terem com quem casar.
 
 ## Na tela

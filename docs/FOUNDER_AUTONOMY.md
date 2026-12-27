@@ -4,10 +4,11 @@ Direção do Ronan, de 2026-12-25. No jogo desde a 0.27 (`Colony.Helping.cs`, te
 
 **Decidido.** O fundador ou herdeiro continua sob controle direto, como em 2026-12-24, e a ordem do jogador vale acima de tudo. A novidade é que, depois de um tempo parado sem ordem, ele passa a ajudar por conta própria.
 
-## 1. Como é hoje (0.27)
+## 1. Como é hoje (0.27, com a manhã da 0.49)
 
 - **Espera:** parado de dia e sem ordem, ele conta 120 minutos de jogo, 1 minuto na velocidade normal, e passa a ajudar. O tempo não corre na pausa nem à noite. A lista mostra quanto falta.
-- **Ajuda:** de dez em dez minutos, enquanto está livre, escolhe pelas mesmas contas dos moradores: água, comida, madeira, pedra, peles, obras, consertos, fabricação e bichos. De hora em hora confere se outra coisa ficou mais útil. À noite dorme e, de manhã, continua.
+- **Ajuda:** de dez em dez minutos, enquanto está livre, escolhe pelas mesmas contas dos moradores: água, comida, madeira, pedra, peles, obras, consertos, fabricação e bichos. De hora em hora confere se outra coisa ficou mais útil. À noite dorme.
+- **Manhã (0.49):** sem ordem, levanta junto com os outros e ajuda na hora, sem a espera de 120 minutos. Quem está em "Ficar aqui" continua parado.
 - **Ordem do jogador:** vale na hora, com a carga ainda nas mãos, e a espera recomeça quando ela termina.
 - **Botões no painel dele:** "Ficar aqui" o deixa parado até a próxima ordem, também nos dias seguintes; à noite ele dorme na barraca. "Ajudar o grupo" começa sem esperar.
 - **Motivo:** "Por conta própria: madeira abaixo da meta", ou "Esperando: não há trabalho útil agora", com a causa.

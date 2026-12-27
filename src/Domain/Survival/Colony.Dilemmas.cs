@@ -144,7 +144,7 @@ public sealed partial class Colony
             AnswerApplicant(visitor, choice == DilemmaChoice.AcceptVisitor);
             if (choice == DilemmaChoice.DeclineVisitor)
             {
-                BreakVow(VowKind.OpenDoor);
+                TurnSomeoneAway();
             }
 
             return result;
@@ -178,7 +178,7 @@ public sealed partial class Colony
         }
         else if (choice == DilemmaChoice.Refuse)
         {
-            BreakVow(VowKind.OpenDoor);
+            TurnSomeoneAway();
             LeavePaper(choice);
             ApplyCommunityChoice(choice);
         }

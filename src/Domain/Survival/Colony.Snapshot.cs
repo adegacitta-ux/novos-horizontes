@@ -83,6 +83,11 @@ public sealed partial class Colony
         Proposal = Proposal,
         Wreck = Wreck is null ? null : WreckRecord,
         Vow = Vow,
+        IsVowTurnDue = IsVowTurnDue,
+        Tale = Tale,
+        TurnedAway = [.. _turnedAway],
+        IsTaleDue = IsTaleDue,
+        TalePostponedUntil = _talePostponedUntil,
         Discoveries = [.. _discoveries],
         Weddings = [.. _weddings],
         AdoptionId = _adoptionId,
@@ -218,6 +223,11 @@ public sealed partial class Colony
         colony.Proposal = snapshot.Proposal;
         colony.WreckRecord = snapshot.Wreck ?? new WreckRecord();
         colony.Vow = snapshot.Vow;
+        colony.IsVowTurnDue = snapshot.IsVowTurnDue;
+        colony.Tale = snapshot.Tale;
+        colony._turnedAway.AddRange(snapshot.TurnedAway);
+        colony.IsTaleDue = snapshot.IsTaleDue;
+        colony._talePostponedUntil = snapshot.TalePostponedUntil;
         colony._discoveries.AddRange(snapshot.Discoveries);
         colony._weddings.AddRange(snapshot.Weddings);
         colony._adoptionId = snapshot.AdoptionId;
