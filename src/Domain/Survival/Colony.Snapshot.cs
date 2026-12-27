@@ -26,6 +26,8 @@ public sealed partial class Colony
         WinterFoodLow = _winterLow,
         YearFoodLow = _yearLow,
         FieldsToOpen = _fieldsToOpen,
+        HearthsDay = _hearthsDay,
+        ClothesDay = _clothesDay,
         FoodDays = new Dictionary<FoodSource, int>(_foodDays),
         Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress, n.IsPlanted,
             n.IsThin, n.Kind == NodeKind.FishSpot ? n.AmountBefore : null, n.Kind == NodeKind.FishSpot ? n.AmountAtMidnight : null, n.Kind == NodeKind.Tree ? n.Stage : null))],
@@ -35,7 +37,7 @@ public sealed partial class Colony
                 b.Id, b.Kind, b.Position, b.WorkDone, b.IsComplete, b.OwnerId, b.Condition, b.TendedDay, b.Eggs,
                 b.CaredDay, b.Comfort, b.ComfortWork, b.Wood, b.WoodToCarry, b.StoneToCarry,
                 !b.IsUnderWork || b.Builders.Count == 0 ? null : [.. b.Builders], b.IsComplete ? null : b.ProposedBy,
-                b.PartnerId, b.Stage == HomeStage.Tent ? null : b.Stage, b.Rebuild, b.Crop?.ToSnapshot())),
+                b.PartnerId, b.Stage == HomeStage.Tent ? null : b.Stage, b.Rebuild, b.Crop?.ToSnapshot(), b.DarkDay)),
         ],
         Tools = [.. _tools.Select(t => new ToolSnapshot(t.Id, t.Kind, t.UsesLeft, t.HolderId, t.IsOnRack, t.MendWork))],
         CraftJobs = [.. _craftJobs.Select(j => new CraftJobSnapshot(j.Id, j.Kind, j.WorkDone))],
@@ -141,6 +143,8 @@ public sealed partial class Colony
             _winterLow = snapshot.WinterFoodLow,
             _yearLow = snapshot.YearFoodLow,
             _fieldsToOpen = snapshot.FieldsToOpen,
+            _hearthsDay = snapshot.HearthsDay,
+            _clothesDay = snapshot.ClothesDay,
         };
         foreach (var (food, day) in snapshot.FoodDays)
         {
@@ -200,6 +204,7 @@ public sealed partial class Colony
                 PartnerId = b.PartnerId,
                 Stage = b.Stage ?? HomeStage.Tent,
                 Rebuild = b.Rebuild,
+                DarkDay = b.DarkDay,
                 Crop = b.Crop is { } crop ? Crop.From(crop) : b.Kind == BuildingKind.Field ? new Crop() : null,
             }));
         foreach (var bond in snapshot.Bonds)

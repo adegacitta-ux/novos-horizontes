@@ -38,6 +38,12 @@ public enum MoodCause
     /// <summary>A própria barraca tem goteira.</summary>
     LeakyTent,
 
+    /// <summary>A casa passou a noite sem fogo.</summary>
+    ColdHearth,
+
+    /// <summary>A própria roupa está puída.</summary>
+    WornClothes,
+
     /// <summary>Sempre a mesma comida.</summary>
     SameFood,
     VariedFood,

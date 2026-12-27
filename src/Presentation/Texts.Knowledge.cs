@@ -52,6 +52,13 @@ public static partial class Texts
         Add(colony.IsFireBuilt, Survival, "Fogueira",
             "Dá luz e calor durante a noite e queima madeira do estoque; no inverno, o dobro." +
             (colony.AreWolvesKnown ? " Os lobos não chegam perto dela." : "") + " Clique nela para ver quanta lenha uma noite inteira gasta.");
+        Add(colony.AreHearthsKnown, Survival, "O fogo de cada casa",
+            "Quando a vila já não cabe em volta da fogueira, cada casa acende o próprio fogo à noite, com madeira do estoque. A fogueira tem a parte dela garantida.\n\n" +
+            $"No inverno, uma barraca gasta {rules.Consumption.Hearths.WoodPerNight[Season.Winter]} por noite, e uma casa de madeira e pedra, {(rules.Consumption.Hearths.WoodPerNight[Season.Winter] * rules.Consumption.Hearths.WoodPercent[HomeStage.House] + 99) / 100}: parede boa segura o calor. No verão, nenhuma.\n\n" +
+            "Se faltar, acendem primeiro as casas de quem menos aguenta o frio. Quem dorme sem fogo descansa mal, sente mais frio e acorda aborrecido. A lenha ao lado da porta e a fumaça mostram quem tem fogo.");
+        Add(colony.AreClothesWearing, Making, "Roupa que se gasta",
+            "O trabalho, a chuva e a neve gastam a roupa de pele. Puída, ela incomoda quem veste; se ninguém remendar, um dia se desfaz.\n\n" +
+            $"O remendo é feito na bancada, com {Hides(rules.Consumption.Clothes.MendHides)}, e entra em Obras. As peles vêm da caça, em Peles.");
         Add(colony.AreWolvesKnown, Survival, "Lobos",
             "Vêm de longe, à noite, e evitam a luz. Quem está em uma barraca ou junto da fogueira acesa fica a salvo; quem passa a noite ao relento, longe da luz, não. Sem fogo, eles também levam comida.\n\n" +
             "Uma lança ajuda, mas não é garantia: às vezes o lobo passa e morde, só que menos. Gente por perto e conhecer a trilha deles aumentam a chance; a fome do inverno diminui.\n\n" +
@@ -92,7 +99,8 @@ public static partial class Texts
             "A maior mata da ilha é antiga e tem árvores mais grossas. O que a vila faz com uma mata pode dar nome a ela.");
         Add(colony.Places.Any(p => colony.PeopleWho(PlaceGrade.Never, p).Count < colony.People.Count(h => h.IsAlive)), Survival, "Lugares da ilha", PlacesLesson(colony));
         Add(colony.IsUpkeepKnown, Making, "Conservação",
-            "O tempo e a chuva gastam telhados e cercas. Os moradores consertam com madeira do estoque. Uma moradia muito gasta deixa a chuva entrar.");
+            "O tempo e a chuva gastam telhados e cercas. Os moradores consertam com madeira do estoque. Uma moradia muito gasta deixa a chuva entrar.\n\n" +
+            "Cabana e casa se gastam mais devagar do que a barraca, mas o conserto demora mais e pede mais material; o da casa também usa pedra.");
         Add(colony.IsLivestockKnown, Making, "Criação", LivestockLesson(rules.Livestock[AnimalKind.Hen]));
         Add(colony.IsFieldKnown, Survival, "A lavoura", FieldLesson(rules));
         Add(colony.Chronicle.Any(e => e.Kind == ChronicleKind.FirstHarvest), Society, "Uma vila maior", VillageLesson(colony));

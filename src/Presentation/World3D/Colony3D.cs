@@ -548,6 +548,11 @@ public partial class Colony3D : Node3D
                         }
                     }
 
+                    foreach (var moth in _view.MothsOf(building))
+                    {
+                        Mote(_ground.At(building.Position) + new Vector3(moth.X, moth.Y, moth.Z) * Ground3D.Cell, 0.13f, ColonyView.MothColor with { A = 0.9f - (0.55f * _night) });
+                    }
+
                     _props.Put($"{pen}_back", PropBatch.Standing(at, 0f), WearOf(building));
                     _props.Put($"{pen}_front", PropBatch.Standing(at, 0f), WearOf(building));
                 }
@@ -663,7 +668,12 @@ public partial class Colony3D : Node3D
         {
             // Lanterna acesa lá dentro: sai pela abertura da barraca, ou pela janela da cabana e da casa.
             var light = home.Stage switch { HomeStage.House => new Vector3(-0.04f, 1.18f, 1.0f), HomeStage.Cabin => new Vector3(-0.1f, 0.89f, 1.0f), _ => new Vector3(0.62f, 0.45f, 0) };
-            Mote(at + light, home.Stage == HomeStage.Tent ? 0.9f : 0.62f, new Color(1f, 0.62f, 0.25f, 0.12f + (0.5f * _night)));
+            Mote(at + light, home.Stage == HomeStage.Tent ? 0.9f : 0.62f, new Color(1f, 0.62f, 0.25f, (0.12f + (0.5f * _night)) * _view.IndoorLight(home)));
+        }
+
+        if (_view.HasFirewoodPile(home))
+        {
+            _props.Put("logs", PropBatch.Standing(_ground.OnGround(at.X - 0.3f, at.Z + (home.Stage == HomeStage.Tent ? 1.15f : 1.02f)), 0f, 0.55f));
         }
 
         if (_view.HasChimneySmoke(home))
@@ -671,7 +681,8 @@ public partial class Colony3D : Node3D
             for (var i = 0; i < 4; i++)
             {
                 var rise = Mathf.PosMod(((float)_view.Clock * 0.13f) + (i / 4f) + (home.Id * 0.23f), 1f);
-                Mote(at + new Vector3(-0.53f + (rise * 0.5f), 3.6f + (rise * 1.6f), 0.25f), 0.25f + (rise * 0.8f), new Color(0.7f, 0.7f, 0.68f, 0.3f * (1f - rise)));
+                var (chimney, strength) = home.Stage switch { HomeStage.House => (new Vector3(-0.53f, 3.6f, 0.25f), 0.3f), HomeStage.Cabin => (new Vector3(0, 2.7f, 0), 0.2f), _ => (new Vector3(0, 1.95f, 0), 0.16f) };
+                Mote(at + chimney + new Vector3(rise * 0.5f, rise * 1.6f, 0), 0.25f + (rise * 0.8f), new Color(0.7f, 0.7f, 0.68f, strength * (1f - rise)));
             }
         }
     }

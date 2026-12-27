@@ -224,7 +224,7 @@ public sealed partial class Colony
     private void StartProposedWork()
     {
         if (Proposal is not { State: ProposalState.Underway } underway || !AreSavingsReady
-            || (Season == Season.Winter && _stock[ResourceKind.Wood] - ReservedOf(ResourceKind.Wood) < FirewoodPerNight * DaysLeftInSeason))
+            || (Season == Season.Winter && _stock[ResourceKind.Wood] - ReservedOf(ResourceKind.Wood) < WoodPerNight * DaysLeftInSeason))
         {
             return;
         }

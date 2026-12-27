@@ -20,6 +20,9 @@ public partial class ColonyView
     private const float GreenVigor = 70f;
     private const float DryVigor = 25f;
 
+    public static readonly Color MothColor = new(0.93f, 0.9f, 0.78f, 0.95f);
+    private static readonly Color EatenLeaf = new(0.8f, 0.66f, 0.4f);
+
     /// <summary>Quem trabalha fica entre uma fileira e outra, com o milho à frente.</summary>
     private static readonly Vector2 FarmerSpot = new(-13, 3);
 
@@ -37,6 +40,7 @@ public partial class ColonyView
         var growth = _colony.GrowthOf(field);
         var size = growth switch { < 8 => -1, < 34 => 0, < 64 => 1, < 100 => 2, _ => 3 };
         var tint = new Color(1f, 0.83f, 0.5f).Lerp(Colors.White, Mathf.Clamp((crop.Vigor - DryVigor) / (GreenVigor - DryVigor), 0f, 1f));
+        tint = tint.Lerp(EatenLeaf, 0.6f * crop.Pest / 100f);
         for (var i = 0; i < 4; i++)
         {
             var cell = new GridPosition(field.Position.X + (i % 2), field.Position.Y + (i / 2));
@@ -50,6 +54,27 @@ public partial class ColonyView
             var hasCorn = size >= 0 && (crop.Stage == CropStage.Growing || (crop.Stage == CropStage.Ripe && !isDone));
             yield return new FieldCell(
                 cell, $"field_soil_{soil}", hasCorn ? $"corn_{size}{((i % 2) == (i / 2) ? "" : "b")}" : null, tint);
+        }
+    }
+
+    /// <summary>
+    /// As mariposas em cima do canteiro com lagartas, mais quanto pior a praga. Em células, a partir do primeiro quadrado: a
+    /// altura é Y. Vale para os dois mundos.
+    /// </summary>
+    public IEnumerable<Vector3> MothsOf(Building field)
+    {
+        if (field.Crop is not { Pest: var pest } || pest <= _colony!.Rules.Consumption.Pest.Eggs)
+        {
+            yield break;
+        }
+
+        for (var i = 0; i < 3 + (pest / 12); i++)
+        {
+            var (time, turn) = ((float)_clock + (i * 7.3f), i * 2.4f);
+            yield return new Vector3(
+                0.5f + (0.75f * Mathf.Sin((time * 0.5f) + turn)) + (0.09f * Mathf.Sin(time * 5.1f)),
+                0.62f + (0.16f * Mathf.Sin((time * 1.3f) + turn)) + (0.04f * Mathf.Sin(time * 9f)),
+                0.5f + (0.75f * Mathf.Cos((time * 0.37f) + (turn * 1.7f))));
         }
     }
 
@@ -114,7 +139,19 @@ public partial class ColonyView
             items.Add((ground.Y, DrawAs(PickOf(field), () => DrawSprite(cell.Corn!, ground, 1f, cell.Tint))));
         }
 
-        items.Add((at.Y + PenFrontDepth + 16f, DrawAs(PickOf(field), () => DrawSprite("field_front", center))));
+        items.Add((at.Y + PenFrontDepth + 16f, DrawAs(PickOf(field), () =>
+        {
+            DrawSprite("field_front", center);
+            var (origin, east, south) = (_toWorld(field.Position), _toWorld(new(field.Position.X + 1, field.Position.Y)), _toWorld(new(field.Position.X, field.Position.Y + 1)));
+            foreach (var moth in MothsOf(field))
+            {
+                var place = origin + ((east - origin) * moth.X) + ((south - origin) * moth.Z) - new Vector2(0, moth.Y * 46f);
+                var wing = 1.1f + (0.7f * Mathf.Abs(Mathf.Sin((float)(_clock * 11) + (moth.X * 9f))));
+                DrawLine(place - new Vector2(wing, wing * 0.5f), place, MothColor, 1.3f, true);
+                DrawLine(place + new Vector2(wing, -wing * 0.5f), place, MothColor, 1.3f, true);
+            }
+        }
+        )));
     }
 
     private void DrawFieldGhost(GridPosition cell, Color tint)

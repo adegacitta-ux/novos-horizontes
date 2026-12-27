@@ -234,7 +234,7 @@ public sealed partial class Colony
         {
             // O material do grupo só é vendido quando sobra.
             var cost = Rules.Buildings[BuildingKind.Workshop];
-            if (!IsMet(Goal.Wood) || _stock[ResourceKind.Wood] - ReservedOf(ResourceKind.Wood) < cost.WoodCost + FirewoodPerNight
+            if (!IsMet(Goal.Wood) || _stock[ResourceKind.Wood] - ReservedOf(ResourceKind.Wood) < cost.WoodCost + WoodPerNight
                 || _stock[ResourceKind.Stone] - ReservedOf(ResourceKind.Stone) < cost.StoneCost || ChooseWorkshopCell() is not { } cell)
             {
                 return;

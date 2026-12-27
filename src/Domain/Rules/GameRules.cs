@@ -98,6 +98,8 @@ public sealed record GameRules
 
     public required HomeRule Homes { get; init; }
 
+    public required ConsumptionRule Consumption { get; init; }
+
     public required HusbandryRule Husbandry { get; init; }
 
     /// <summary>Bichos de criação; a chave é a espécie já no cercado.</summary>
@@ -223,6 +225,7 @@ public sealed record GameRules
         Require(
             Upkeep is { WearPerDay: > 0, RepairMinutes: > 0, VarietyDays: > 0 } && Upkeep.LeaksBelow < Upkeep.RepairBelow && Upkeep.RepairBelow <= 100,
             "O conserto precisa começar antes de a construção falhar.");
+        Require(Consumption.IsValid, "O que a vila grande gasta precisa avisar antes, e o cuidado sempre vale a pena.");
         Require(
             Mending is { BelowPercent: > 0 and < 100, CostPercent: > 0 and < 100, WorkPercent: > 0 and < 100 },
             "Consertar uma ferramenta deve sair mais barato e mais rápido do que fazer outra.");
@@ -795,6 +798,11 @@ public sealed record MendingRule
     /// <summary>Arredonda para o mais perto, e nunca sai de graça.</summary>
     public (int Wood, int Stone) CostOf(ToolRule tool)
     {
+        if (tool.IsClothing)
+        {
+            return (0, 0);
+        }
+
         var (wood, stone) = (Part(tool.WoodCost), Part(tool.StoneCost));
         return wood + stone > 0 ? (wood, stone) : (1, 0);
     }

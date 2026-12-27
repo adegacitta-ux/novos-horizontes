@@ -69,11 +69,12 @@ public sealed partial class Colony
         if (goal == Goal.Hides)
         {
             var missing = _people.Count(p => p.IsAlive && !HasCoat(p)) - _craftJobs.Count(j => j.Kind == ToolKind.Coat);
-            return Math.Max(0, missing) * Rules.Tools[ToolKind.Coat].HideCost;
+            return (Math.Max(0, missing) * Rules.Tools[ToolKind.Coat].HideCost) + (WornCoats.Count() * Rules.Consumption.Clothes.MendHides);
         }
 
         var reserve = Rules.Settlement.ReservePerPerson[ResourceOf(goal)]
-            * (goal is Goal.Water or Goal.Food ? MouthsToFeed : LivingCount);
+            * (goal is Goal.Water or Goal.Food ? MouthsToFeed : LivingCount)
+            + (goal == Goal.Wood ? HearthWoodPerNight : 0);
         var target = (goal, Season) switch
         {
             (Goal.Food, Season.Autumn) => Math.Max(reserve, WinterFoodTarget),
@@ -276,7 +277,7 @@ public sealed partial class Colony
         goal == Goal.Animals ? workers >= LivestockTasks().Count
         : goal == Goal.Fields ? workers >= FieldRoom
         : goal != Goal.Works ? !IsShort(goal) && workers * Rules.CarryCapacity * Rules.Settlement.TripsPerWorker >= TargetOf(goal) - ProgressOf(goal)
-        : _craftJobs.Count == 0 && _buildings.TrueForAll(b => !b.IsUnderWork) && workers >= _buildings.Count(NeedsRepair) + (HasWorkbench ? _tools.Count(t => t.HolderId is null && NeedsMending(t)) : 0);
+        : _craftJobs.Count == 0 && _buildings.TrueForAll(b => !b.IsUnderWork) && workers >= _buildings.Count(NeedsRepair) + (HasWorkbench ? _tools.Count(t => IsAtHand(t) && NeedsMending(t)) : 0);
 
     /// <summary>No tempo livre, a pessoa guarda o que carrega e senta no seu lugar na roda.</summary>
     private Order? ChooseLeisure(Person person)
@@ -346,9 +347,8 @@ public sealed partial class Colony
         if (goal == Goal.Works)
         {
             return _craftJobs.Count > 0 || _buildings.Exists(b => b.IsUnderWork) ? 100
-                : HasWorkbench && _tools.Exists(t => t.HolderId is null && NeedsMending(t) && CanPayMending(t) == CommandResult.Ok) ? 60
-                : _stock[ResourceKind.Wood] < Rules.Upkeep.WoodCost ? 0
-                : _buildings.Exists(IsLeaking) ? 90 : _buildings.Exists(NeedsRepair) ? 50 : 0;
+                : HasWorkbench && _tools.Exists(t => IsAtHand(t) && NeedsMending(t) && CanPayMending(t) == CommandResult.Ok) ? 60
+                : _buildings.Exists(b => IsLeaking(b) && CanPayRepair(b)) ? 90 : _buildings.Exists(b => NeedsRepair(b) && CanPayRepair(b)) ? 50 : 0;
         }
 
         if (goal == Goal.Animals)
@@ -375,7 +375,7 @@ public sealed partial class Colony
     {
         Goal.Water => TenthsOfDaysLeft(NeedKind.Water) < 10,
         Goal.Food => TenthsOfDaysLeft(NeedKind.Food) < 10,
-        Goal.Wood => AreWolvesKnown && _stock[ResourceKind.Wood] < FirewoodPerNight,
+        Goal.Wood => AreWolvesKnown && _stock[ResourceKind.Wood] < WoodForTonight,
         _ => false,
     };
 
