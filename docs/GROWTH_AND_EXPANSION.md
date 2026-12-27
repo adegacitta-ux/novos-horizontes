@@ -74,3 +74,19 @@ Quatro partidas simuladas desde o primeiro dia, com todos os pedidos aceitos. Ni
 4. A primeira versão pública termina com a travessia. É o fim da versão, e não do arco das gerações: a cena final do descendente que encontra a Crônica continua valendo.
 
 Os números de cada etapa saem de simulações, e não estão decididos.
+
+
+## 5. Da sobrevivência à civilização
+
+Direção aprovada pelo Ronan em 2026-12-27. A passagem da sobrevivência para a construção e gestão da comunidade terá uma cena cinematográfica dentro da mesma partida, sem uma segunda abertura, reinício ou troca para uma campanha separada. A especificação completa está em `docs/SURVIVAL_TO_BUILDER_TRANSITION.md`.
+
+- A abertura do Constância permanece a única abertura principal.
+- A transição celebra a comunidade que o jogador construiu e comunica a mudança de escala: de resolver necessidades imediatas para planejar o futuro coletivo.
+- O gatilho não depende apenas de dia ou quantidade de moradores. Deve considerar estabilidade real de necessidades, produção sustentável, moradias permanentes, organização do trabalho, vida comunitária e uma necessidade ou oportunidade de planejamento.
+- Os sinais são intenção de design; limiares e duração ainda precisam ser definidos com dados da simulação e partidas de teste. Não fixar números arbitrários.
+- Crise grave adia a apresentação. O jogador pode adiar, pular ou acelerar a cena sem perder conteúdo.
+- A cena usa apenas pessoas, construções, recursos e acontecimentos reais da partida e não altera a simulação.
+- A sobrevivência continua existindo depois da transição; muda o foco da experiência, não as regras fundamentais.
+- A primeira travessia continua sendo um momento posterior e distinto, conforme as etapas territoriais deste documento.
+
+A decisão registra a direção narrativa e de UX; não declara que gatilhos ou cena já estejam implementados.
