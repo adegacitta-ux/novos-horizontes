@@ -4,6 +4,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 ## Decididas
 
+| 2026-12-27 | O desafio de Novos Horizontes será aprofundado em cinco camadas — natureza/clima, sobrevivência em cadeia, pressão sobre trabalho, dilemas sociais/econômicos e território/recursos — com três modos (Tranquilo, Equilibrado e Difícil). A causa deve ser legível, com aviso, consequência e prevenção/recuperação; riscos entram gradualmente, um por vez. Números só após simulação comparativa | Concordância do Ronan à proposta. Especificação em `docs/CHALLENGE_AND_DIFFICULTY.md`; ordem de riscos preservada em `docs/ISLAND_SURVIVAL_RISKS_AND_FAILURE_CHAINS.md` |
 | Data | Decisão | Motivo |
 | --- | --- | --- |
 | 2026-12-27 | A galeria de moradores e a ficha de cada um dividem a mesma gaveta, à esquerda, no lugar da gaveta à direita do protótipo (0.53, `docs/UI_UX.md`, seção 19.5) | Escolha do Claude: o cartão do objetivo continua à vista, e a ficha deixa de cobrir 84% da tela |
