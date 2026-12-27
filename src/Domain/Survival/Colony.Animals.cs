@@ -389,7 +389,8 @@ public sealed partial class Colony
             return person.StepTarget is null && person.Position.DistanceTo(carcass.Position) <= 1 ? HuntStage.Dressing : HuntStage.Searching;
         }
 
-        if (_animals.Find(a => a.Id == order.TargetId) is not { } prey)
+        // Quem mirava um bicho que outra pessoa acaba de pegar vivo não tem mais o que caçar.
+        if (_animals.Find(a => a.Id == order.TargetId) is not { } prey || Rules.Animals[prey.Kind].CatchMinutes == 0)
         {
             return null;
         }

@@ -131,7 +131,7 @@ public static partial class Texts
     private static string PlacesLesson(Colony colony) =>
         "A ilha está toda à vista, mas conhecer um lugar é outra coisa. Quem corta madeira em uma mata ou pesca em um ponto vai conhecendo aquele lugar; clicar nele não ensina.\n\n" +
         $"Quem conhece bem rende {colony.Rules.Places.KnownWorkPercent - 100}% a mais ali e percebe antes quando algo está acabando. Quem não conhece trabalha como sempre.\n\n" +
-        "Ao lado de quem conhece se aprende mais depressa, e no tempo livre os moradores levam uns aos outros. Quando morre ou parte a última pessoa que conhecia um lugar, " +
+        "Ao lado de quem conhece se aprende mais depressa, e no tempo livre os moradores levam uns aos outros. Pais e mães também levam os filhos para ver um lugar que conhecem. Quando morre ou parte a última pessoa que conhecia um lugar, " +
         "resta o que ficou na Crônica: ajuda a reaprender, mas não substitui ir lá.\n\n" +
         (colony.WolfTrailPlace is null ? "" : "A trilha dos lobos se aprende lendo as pegadas. Quem a conhece bem avisa na véspera que eles vêm.\n\n") +
         "O painel de cada pessoa mostra o que ela conhece. Clique em uma árvore ou em um ponto de pesca para ver quem o conhece.";

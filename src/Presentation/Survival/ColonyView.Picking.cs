@@ -144,6 +144,8 @@ public partial class ColonyView
                     return (_toWorld(node.Position), node.Kind == NodeKind.Wreck ? 1.2f : 0.5f);
                 case ThingKind.Vow when _colony.Vow is { } vow:
                     return (_toWorld(vow.Place), 0.5f);
+                case ThingKind.StreetSign when StreetSign is { } sign:
+                    return (sign, 0.4f);
                 case ThingKind.Discovery when _colony.Discoveries.FirstOrDefault(d => d.HasObject && (int)d.Kind == thing.Id) is { } relic:
                     return (_toWorld(relic.Place), relic.Kind == DiscoveryKind.OldBoard ? 0.7f : 0.45f);
                 case ThingKind.Camp:
@@ -166,6 +168,12 @@ public partial class ColonyView
         var from = at - _toWorld(default);
         return new GridPosition(Mathf.RoundToInt((from.X / 64f) + (from.Y / 32f)), Mathf.RoundToInt((from.Y / 32f) - (from.X / 64f)));
     }
+
+    /// <summary>A placa da rua, na beira do trecho mais pisado, fora do caminho de quem passa; nula sem rua.</summary>
+    public Vector2? StreetSign => _colony?.Street is not { } street ? null
+        : _toWorld(street.Place).Lerp(_toWorld(new(street.Place.X - 1, street.Place.Y - 1)), 0.4f);
+
+    public Pick StreetPick => new(_colony!.Street!.Place, new Thing(ThingKind.StreetSign));
 
     public static Pick VowPick(Vow vow) => new(vow.Place, new Thing(ThingKind.Vow));
 

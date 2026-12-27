@@ -93,7 +93,7 @@ public sealed partial class Colony
     private bool IsAdult(Person person) => AgeOf(person) >= Rules.Succession.AdultFrom;
 
     /// <summary>Se já tem idade para ajudar.</summary>
-    private bool CanWork(Person person) => StageOf(person) != LifeStage.Child;
+    public bool CanWork(Person person) => StageOf(person) != LifeStage.Child;
 
     /// <summary>Se ainda é de colo: fica em casa o dia todo.</summary>
     public bool IsBaby(Person person) => AgeOf(person) < Rules.Succession.PlaysFrom;

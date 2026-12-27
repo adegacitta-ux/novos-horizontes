@@ -317,6 +317,13 @@ public enum EventKind
     /// <summary>Duas pessoas se casaram; <see cref="GameEvent.Amount"/> diz quantas foram à festa, zero se não houve.</summary>
     WeddingHeld,
 
+    /// <summary>Um morador recebeu na praia quem chegou de barco.</summary>
+    GuestsGreeted,
+
+    /// <summary>Um pai ou uma mãe mostrou ao filho um lugar que conhece.</summary>
+    ChildShownPlace,
+    StreetNamed,
+
     /// <summary>A semente está na terra; a quantidade é o dia em que amadurece.</summary>
     FieldSown,
 
@@ -365,6 +372,7 @@ public sealed record GameEvent(
     Grievance? Grievance = null,
     ForestName? Forest = null,
     GridPosition? Place = null,
+    GreetingCause? Greeting = null,
     CropCause? Crop = null);
 
 public enum AlertKind

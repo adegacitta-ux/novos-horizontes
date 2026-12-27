@@ -269,6 +269,11 @@ public partial class Colony3D : Node3D
             Try(ColonyView.VowPick(vow), _ground.At(vow.Place), 0.4f, 1.1f);
         }
 
+        if (_view.StreetSign is { } sign)
+        {
+            Try(_view.StreetPick, _ground.At(sign), 0.4f, 1.2f);
+        }
+
         foreach (var (relic, _) in _view.Relics)
         {
             Try(ColonyView.RelicPick(relic), _ground.At(relic.Place), 0.5f, relic.Kind == DiscoveryKind.OldBoard ? 1.2f : 0.7f);
@@ -862,6 +867,11 @@ public partial class Colony3D : Node3D
         if (_colony.Vow is { } vow)
         {
             _props.Put("vow", PropBatch.Standing(_ground.At(vow.Place), 0f, 1.35f));
+        }
+
+        if (_view.StreetSign is { } sign)
+        {
+            _props.Put("street_sign", PropBatch.Standing(_ground.At(sign), 0f, 1.5f));
         }
 
         foreach (var (relic, name) in _view.Relics)

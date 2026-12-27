@@ -63,4 +63,7 @@ public enum GestureKind
 
     /// <summary>Para diante de algo que acabou de achar. Não é um hábito: acontece com qualquer um.</summary>
     Found,
+
+    /// <summary>Cumprimenta quem acabou de descer do barco. Também não é um hábito.</summary>
+    Greet,
 }

@@ -91,8 +91,14 @@ public sealed partial class Colony
             return;
         }
 
+        var isFirstTime = GradeOf(person, place) == PlaceGrade.Never;
         var written = FirstToKnow(place) is null ? 100 : Rules.Places.WrittenPercent;
         person.Lore[place.Position] = person.Lore.GetValueOrDefault(place.Position) + (LorePerMinute * percent / 100 * written / 100);
+        if (isFirstTime && GradeOf(person, place) != PlaceGrade.Never && guide is not null && !CanWork(person) && GuardiansOf(person).Contains(guide))
+        {
+            Report(new GameEvent(EventKind.ChildShownPlace, Time.TotalMinutes, guide.Id, OtherId: person.Id, Place: place.Position));
+        }
+
         if (GradeOf(person, place) != PlaceGrade.Known)
         {
             return;
@@ -180,6 +186,37 @@ public sealed partial class Colony
 
             learner.SetOrder(new Order(OrderKind.Pastime, second, teacher.Id, Pastime: PastimeKind.Learn, Place: place.Position));
             return new Order(OrderKind.Pastime, first, learner.Id, Pastime: PastimeKind.Teach, Place: place.Position);
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Quem conhece bem um lugar leva o próprio filho para ver, um por dia. Criança de colo fica em casa, e à toca dos lobos
+    /// ninguém leva criança.
+    /// </summary>
+    private Order? PlanFamilyOuting(Person parent)
+    {
+        if (!IsFamilyKnown || IsRaining || Season == Season.Winter || Time.Hour >= Rules.NightStartHour - Rules.Pastimes.StrollHoursBeforeNight)
+        {
+            return null;
+        }
+
+        foreach (var child in ChildrenOf(parent).Where(c => c is { IsAlive: true, IsVisitor: false, StepTarget: null, Cargo: null, Order: null or { Kind: OrderKind.Move } }
+            && !CanWork(c) && !IsBaby(c) && c.StrolledDay < Time.Day).OrderBy(c => c.BirthDay).ThenBy(c => c.Id))
+        {
+            var place = Places
+                .Where(p => p.Kind != PlaceKind.WolfTrail && p.Position.DistanceTo(Camp) <= Rules.Places.LessonWithin
+                    && GradeOf(parent, p) == PlaceGrade.Known && GradeOf(child, p) != PlaceGrade.Known)
+                .OrderByDescending(p => LorePercent(child, p)).ThenBy(p => p.Position.DistanceTo(Camp)).FirstOrDefault();
+            if (place is null || SightOf(place) is not { } sight || FreeCellsAround(sight, parent).Where(c => CanReach(child, c)).Take(2).ToList() is not [var first, var second])
+            {
+                continue;
+            }
+
+            child.StrolledDay = Time.Day;
+            child.SetOrder(new Order(OrderKind.Pastime, second, parent.Id, Pastime: PastimeKind.Learn, Place: place.Position));
+            return new Order(OrderKind.Pastime, first, child.Id, Pastime: PastimeKind.Teach, Place: place.Position);
         }
 
         return null;

@@ -23,6 +23,9 @@ public enum ThingKind
 
     /// <summary>O caminho dos lobos e a toca deles; só existe um.</summary>
     WolfTrail,
+
+    /// <summary>A placa da rua com o nome de quem fundou a vila; só existe uma.</summary>
+    StreetSign,
 }
 
 /// <summary>Algo do mundo que o jogador pode apontar e escolher, igual no 2D e no 3D.</summary>

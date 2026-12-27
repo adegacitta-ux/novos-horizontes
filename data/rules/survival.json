@@ -98,7 +98,7 @@
     // Depois que todos os visitantes do cenário já vieram, os barcos trazem desconhecidos destas idades.
     "travelerMinAge": 18, "travelerMaxAge": 32,
     "maxParty": 2, "maxPeople": 12, "fewPeopleUpTo": 3, "stayFrom": 5, "plentyOfFoodFrom": 20, "littleFoodBelow": 10, "happyBelow": 3500,
-    "noticesAffinity": 800, "warnAfterMinutes": 720, "leaveAfterMinutes": 1500,
+    "noticesAffinity": 800, "greetingAffinity": 600, "greetWithinMinutes": 150, "warnAfterMinutes": 720, "leaveAfterMinutes": 1500,
     "weights": {
       "PlentyOfFood": 2, "LittleFood": -3, "HappyPeople": 2, "UnhappyPeople": -3, "GoodCompany": 2, "BadCompany": -2,
       "Circle": 1, "Homeless": -1, "RecentDeath": -2, "CastawaysHelped": 1, "CastawaysRefused": -2, "Crowded": -20,
@@ -173,7 +173,7 @@
   "evening": {
     "firstDay": 2, "startHour": 18, "supperHour": 19, "shortTenths": 6,
     "stayMinutes": 10, "restedMinutes": 30, "friendMinutes": 15, "friendsThatCount": 2, "spreadMinutes": 20, "chilledBelow": 7000,
-    "gestureMinutes": { "Stumps": 30, "Tents": 18, "Tools": 36, "Found": 30 }, "tentsToCheck": 3
+    "gestureMinutes": { "Stumps": 30, "Tents": 18, "Tools": 36, "Found": 30, "Greet": 24 }, "tentsToCheck": 3
   },
   // O casamento junto da fogueira, no fim da tarde. Tempos em minutos; guestAffinity aproxima quem foi de cada um dos dois.
   "weddings": { "hour": 18, "gatherMinutes": 60, "vowMinutes": 40, "feastMinutes": 60, "triesDays": 3, "guestAffinity": 300, "leisure": 1500 },
@@ -223,7 +223,7 @@
   // quanto se aprende ao lado de quem conhece, levado no tempo livre ou com o lugar já na Crônica, e quando se repara que está acabando.
   "places": { "visitedMinutes": 30, "forestMinutes": 900, "shoalMinutes": 280, "trailMinutes": 150, "knownWorkPercent": 110,
     "companyPercent": 150, "companyWithin": 4, "lessonPercent": 150, "lessonWithin": 16, "lessonKeepers": 3, "writtenPercent": 120,
-    "fadingBelowPercent": 65, "daysBetweenNotices": 6, "noticeHour": 8 },
+    "fadingBelowPercent": 65, "daysBetweenNotices": 6, "noticeHour": 8, "streetFrom": 6 },
   // Lavoura: a ideia vem de um inverno em que a comida durou menos de leanDays. Um canteiro, uma colheita por ano: revirar e
   // semear na primavera, regar ou capinar no verão, colher no outono. O vigor, de 0 a 100, é a parte da colheita que vem.
   "fields": { "leanDays": 4, "tillMinutes": 720, "sowMinutes": 240, "careMinutes": 60, "harvestMinutes": 8, "waterPerDay": 5,

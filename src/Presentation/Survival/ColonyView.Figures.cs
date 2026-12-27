@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using NovosHorizontes.Domain.Rules;
 using NovosHorizontes.Domain.Succession;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
@@ -143,11 +144,15 @@ public partial class ColonyView
         }
         else if (direction is null && GestureShownBy(person) is { } gesture)
         {
-            facing = _toWorld(gesture.Cell) - at;
+            facing = gesture.Kind == GestureKind.Greet && GreetedBy(person) is { } met ? PositionOf(met) + _offsets.GetValueOrDefault(met.Id) - at : _toWorld(gesture.Cell) - at;
         }
         else if (work is null && direction is null && !isSitting && WeddingFacingOf(person, at) is { } couple)
         {
             facing = _facing[person.Id] = couple;
+        }
+        else if (work is null && direction is null && !isSitting && BoatFrom(person, at) is { } boat)
+        {
+            facing = _facing[person.Id] = boat;
         }
         else if (work is null && direction is null && !isSitting && person.Refreshing is null && Arrival is null && ChatPartnerOf(person) is { } partner)
         {

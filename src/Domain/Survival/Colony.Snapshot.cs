@@ -86,6 +86,8 @@ public sealed partial class Colony
         AdoptionId = _adoptionId,
         DeclinedAdoptions = [.. _declinedAdoptions.Order()],
         LastOrphanDay = _lastOrphanDay,
+        Greeting = Greeting,
+        Street = Street,
         IsVowDue = IsVowDue,
         ColdNight = ColdNight,
         IsColdNightDue = IsColdNightDue,
@@ -213,6 +215,8 @@ public sealed partial class Colony
         colony._adoptionId = snapshot.AdoptionId;
         colony._declinedAdoptions.UnionWith(snapshot.DeclinedAdoptions);
         colony._lastOrphanDay = snapshot.LastOrphanDay;
+        colony.Greeting = snapshot.Greeting;
+        colony.Street = snapshot.Street;
         colony.IsVowDue = snapshot.IsVowDue;
         colony.ColdNight = snapshot.ColdNight;
         colony.IsColdNightDue = snapshot.IsColdNightDue;

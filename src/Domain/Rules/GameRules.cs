@@ -190,7 +190,7 @@ public sealed record GameRules
         RequireAll(Visits.Weights, nameof(Visits.Weights));
         Require(
             Visits is { SailMinutes: > 0, StayDays: > 0, MaxParty: > 0, MinDaysBetween: > 0 }
-                && Visits.MinDaysBetween <= Visits.MaxDaysBetween && Visits.TravelerMinAge <= Visits.TravelerMaxAge
+                && Visits.GreetingAffinity >= 0 && Visits.GreetWithinMinutes > 0 && Visits.MinDaysBetween <= Visits.MaxDaysBetween && Visits.TravelerMinAge <= Visits.TravelerMaxAge
                 && Visits.WarnAfterMinutes > 0 && Visits.WarnAfterMinutes < Visits.LeaveAfterMinutes
                 && (Visits.ArrivalHour * 60) - Visits.SailMinutes >= NightEndHour * 60 && Visits.ArrivalHour < NightStartHour,
             "Os barcos chegam de dia, e quem vai embora avisa antes.");
@@ -964,6 +964,12 @@ public sealed record VisitRule
 
     /// <summary>Afinidade, boa ou ruim, que o visitante já percebe.</summary>
     public required int NoticesAffinity { get; init; }
+
+    /// <summary>Simpatia com que começam quem recebe na praia e quem chega.</summary>
+    public required int GreetingAffinity { get; init; }
+
+    /// <summary>Até quantos minutos depois de o barco encostar ainda é hora de receber alguém.</summary>
+    public required int GreetWithinMinutes { get; init; }
 
     /// <summary>Peso de cada causa; os negativos afastam.</summary>
     public required IReadOnlyDictionary<VisitCause, int> Weights { get; init; }

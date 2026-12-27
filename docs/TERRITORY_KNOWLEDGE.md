@@ -39,7 +39,7 @@ O painel do morador diz o que ele conhece. O clique no lugar mostra quem o conhe
 | Matas de riqueza diferente | 4, feito na 0.42 |
 | Conhecer matas e pontos de pesca, com aviso, ensino e Crônica | 4b, feito na 0.43 |
 | Trilha dos lobos | 5, feita na 0.45 |
-| Pais que levam os filhos aos lugares | 6 |
+| Pais que levam os filhos aos lugares | 6, feito na 0.47 |
 
 O outro lado da ilha, os vestígios antigos e outros grupos esperam o mapa crescer. A exploração de outras terras está em `docs/TERRITORIAL_GOVERNANCE.md`.
 

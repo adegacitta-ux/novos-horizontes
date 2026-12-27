@@ -92,6 +92,10 @@ public enum ChronicleKind
     FirstSowing,
     FirstHarvest,
     CropLost,
+
+    /// <summary>O pai ou a mãe levou o filho a um lugar que conhece.</summary>
+    ChildShownPlace,
+    StreetNamed,
 }
 
 /// <summary>

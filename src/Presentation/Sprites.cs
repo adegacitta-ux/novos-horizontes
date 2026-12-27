@@ -220,6 +220,7 @@ public static class Sprites
         ["boar_dressed"] = new(38, 27),
         ["stretched_hide"] = new(36, 27),
         ["wolf_den"] = new(44, 46),
+        ["street_sign"] = new(22, 40),
         ["grave"] = new(17, 29),
         ["icon_hammer"] = new(12, 12),
         ["icon_priorities"] = new(12, 12),

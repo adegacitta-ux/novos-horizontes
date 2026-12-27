@@ -67,6 +67,18 @@ public static class SpeechLines
                 : isOver ? [new("Viva os dois!", Tone.Laugh), new("Ha ha! Até que enfim!", Tone.Laugh), "Que durem muito."] : ["Olha a cara dos dois.", "Quieto, vão começar.", "Lembrei dos meus."];
         }
 
+        if (colony.Greeting is { } greeting && (person.Gesture is { Kind: GestureKind.Greet } || colony.IsWaitingForBoat(person)))
+        {
+            return person.Id != greeting.PersonId ? ["Terra firme, enfim.", "Vimos a fumaça de longe.", "Não esperava ninguém na praia."]
+                : colony.Boat is { } boat && colony.Time.TotalMinutes < boat.LandsAt ? ["Estão perto. Já dá para contar as cabeças.", "Que o vento ajude."]
+                : greeting.Cause switch
+                {
+                    GreetingCause.OldFriend => [new("Você voltou!", Tone.Laugh), "Guardei uma história para contar."],
+                    GreetingCause.CameLikeThis => ["Eu também cheguei assim.", "O chão para de balançar logo.", "Vem, tem fogo aceso."],
+                    _ => ["Bem-vindos. Eu mostro o caminho.", "Cuidado com as pedras.", "Vem, tem fogo aceso."],
+                };
+        }
+
         if (colony.IsWaitingForHome(person))
         {
             return ["Tem lugar perto do fogo?", "Eu sei carregar lenha.", "Vocês moram aqui para sempre?"];
@@ -208,6 +220,8 @@ public static class SpeechLines
             OrderKind.Pastime => person.Order!.Pastime switch
             {
                 PastimeKind.Home => ["Agora sim, parece uma casa.", "Falta só um capricho."],
+                PastimeKind.Teach when colony.CompanionOf(person) is { } pupil && !colony.CanWork(pupil) => ["Foi aqui que eu aprendi.", "Fica perto de mim.", "Um dia você mostra a alguém."],
+                PastimeKind.Learn when person.Order.Place is not null && !colony.CanWork(person) => ["Tudo isso é nosso?", "Olha o tamanho!", "A gente volta amanhã?"],
                 PastimeKind.Teach when person.Order.Place is not null => ["Repara no silêncio daqui.", "Volta comigo amanhã.", "Isso não se aprende de longe."],
                 PastimeKind.Learn when person.Order.Place is not null => ["Nunca tinha reparado.", "E no inverno, como fica?"],
                 PastimeKind.Teach => ["Olha como eu faço.", "Sem pressa. De novo."],

@@ -454,6 +454,7 @@ public static partial class Texts
                 GestureKind.Stumps => "Parou diante de um toco",
                 GestureKind.Found => "Olhando de perto o que achou",
                 GestureKind.Tents => "Olhando se os outros estão cobertos",
+                GestureKind.Greet => GreetingText(colony, person),
                 _ => "Guardando as ferramentas de todos",
             };
         }
@@ -495,6 +496,7 @@ public static partial class Texts
             OrderKind.Move when colony.ToolOf(person) is { } idle && person.Order.Cell is { } end && end.DistanceTo(colony.ToolPlace) <= 1 =>
                 $"Indo guardar: {Name(idle.Kind).ToLowerInvariant()}",
             OrderKind.Move when colony.IsGoingToWedding(person) => "Indo ao casamento",
+            OrderKind.Move when colony.IsGoingToGreet(person) => "Indo à praia receber o barco" + GreetingReason(colony),
             OrderKind.Move => IsPlaying(colony, person) ? "Correndo por aí" : "Andando",
             OrderKind.Gather => person.Order.ForHome ? "Buscando madeira para a barraca" : Gathering(colony, person),
             OrderKind.Deposit => person.Cargo is { Use: CargoUse.Belongings } ? "Levando os pertences ao acampamento" : "Levando ao estoque",
@@ -542,6 +544,8 @@ public static partial class Texts
         {
             PastimeKind.Home => (isThere ? "Ajeitando: " : "Indo ajeitar: ")
                 + (BuildingIn(colony, order.TargetId) is { } home ? $"{LowerFirst(BuildingName(colony, home))}, {NextComfort(home)}" : "barraca"),
+            PastimeKind.Teach when IsShowingToChild(colony, person) => $"{(isThere ? "Mostrando" : "Levando")} {companion}{(isThere ? "" : " para conhecer")}: {PlaceIn(colony, order.Place)}",
+            PastimeKind.Learn when IsShownByParent(colony, person) => $"{(isThere ? "Conhecendo" : "Indo conhecer")} com {companion}: {PlaceIn(colony, order.Place)}",
             PastimeKind.Teach => $"{(isThere ? "Ensinando" : "Vai ensinar")} {companion}: {(order.Place is null ? Subject(order.Skill) : PlaceIn(colony, order.Place))}",
             PastimeKind.Learn => $"{(isThere ? "Aprendendo" : "Vai aprender")} com {companion}: {(order.Place is null ? Subject(order.Skill) : PlaceIn(colony, order.Place))}",
             PastimeKind.Animals => isThere ? "Mimando os bichos" : "Indo ver os bichos",
@@ -817,6 +821,9 @@ public static partial class Texts
         EventKind.FirstPaving =>
             $"{NameOf(colony, gameEvent.PersonId)} calçou o primeiro trecho de trilha. Sobre as pedras se anda ainda mais depressa.",
         EventKind.BoatSighted => "Um barco apareceu no horizonte e vem para cá.",
+        EventKind.GuestsGreeted => DescribeGreeting(gameEvent, colony),
+        EventKind.ChildShownPlace => DescribeOuting(gameEvent.PersonId, gameEvent.OtherId, gameEvent.Place, colony),
+        EventKind.StreetNamed => DescribeStreet(gameEvent.PersonId, colony),
         EventKind.BoatLanded when gameEvent.OtherId is not null =>
             $"{NameOf(colony, gameEvent.PersonId)} e {NameOf(colony, gameEvent.OtherId)} desembarcaram para uma visita.",
         EventKind.BoatLanded when gameEvent.PersonId is not null => $"{NameOf(colony, gameEvent.PersonId)} desembarcou para uma visita.",
@@ -1092,6 +1099,8 @@ public static partial class Texts
             ChronicleKind.Feast => "Houve festa na roda de conversa.",
             ChronicleKind.Born when colony.FindPerson(entry.PersonId!.Value) is { } child => DescribeBirth(child, colony),
             ChronicleKind.Adopted when colony.FindPerson(entry.PersonId!.Value) is { } child => DescribeAdoption(child, child.ParentIds.Count == 0, colony),
+            ChronicleKind.ChildShownPlace => DescribeOuting(entry.PersonId, entry.OtherId, entry.Place, colony),
+            ChronicleKind.StreetNamed => DescribeStreet(entry.PersonId, colony),
             ChronicleKind.Wedding => $"{who} e {NameOf(colony, entry.OtherId)} se casaram.",
             ChronicleKind.HeirNamed => $"{who} foi anunciado para continuar a gestão.",
             ChronicleKind.TradeStarted => DescribeTradeStart(colony, entry.PersonId, entry.OtherId, entry.Goal!.Value),
@@ -1519,7 +1528,7 @@ public static partial class Texts
                 : colony.IsNight ? "Pegadas de lobo: é por aqui que eles passam" : "Pegadas frescas de lobo: eles vêm à noite. Clique para segui-las";
         }
 
-        return colony.IsPaved(cell) ? "Trilha calçada: anda-se mais depressa" : Name(colony.Map.GetTerrain(cell));
+        return colony.IsOnStreet(cell) ? $"{StreetName(colony)}: anda-se mais depressa" : colony.IsPaved(cell) ? "Trilha calçada: anda-se mais depressa" : Name(colony.Map.GetTerrain(cell));
     }
 
     private static string AnimalText(Colony colony, Animal animal) =>
@@ -1606,6 +1615,11 @@ public static partial class Texts
         if (WeddingNote(colony, person) is { } wedding)
         {
             return wedding;
+        }
+
+        if (colony.IsWaitingForBoat(person))
+        {
+            return "Esperando o barco na praia" + GreetingReason(colony);
         }
 
         if (person.IsFounder)

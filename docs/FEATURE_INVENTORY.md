@@ -159,6 +159,9 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 | Caça em etapas, lança sem garantia e trilha dos lobos a conhecer | Existe (0.45) | `Colony.Animals.cs`; `Colony.Wolves.cs`; `ColonyView.Hunting.cs`; os lobos ainda não caçam |
 | Relações (amigos, rivais, casal) | Parcial | Só 3 vínculos; sem grupos/facções; casal do líder exige comando → #115 |
 | Famílias, nascimento, envelhecimento, morte natural | Existe | 1 ano = 12 dias; gravidez visível e adoção na 0.46 (`Colony.Births.cs`, `Colony.Adoptions.cs`; `docs/LIFE_CYCLE_AND_FAMILIES.md`, seção 4) |
+| Morador que recebe quem chega de barco | Existe (0.47) | `Colony.Greetings.cs`; `ColonyView.Greetings.cs`; só com motivo tirado da simulação |
+| Pais que levam os filhos aos lugares | Existe (0.47) | `PlanFamilyOuting`, em `Colony.Places.cs` |
+| Rua com o nome de quem fundou a vila | Existe (0.47) | `Colony.Streets.cs`; uma só rua |
 | Casamento junto da fogueira | Existe (0.46) | `Colony.Weddings.cs`; `ColonyView.Family.cs`; sem separação nem nova união → #115 |
 | Sucessão da liderança com aceitação | Existe | `Colony.Succession.cs`; sem dinastia, disputa ou lei de herança → #115 |
 | Crônica, memória pessoal, jornal | Existe | Memória não muda decisões; Crônica é registro → #125, #132 |

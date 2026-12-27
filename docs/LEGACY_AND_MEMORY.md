@@ -42,7 +42,7 @@ A fogueira não apagou em nenhuma. A meta é que um preparo mediano passe aperto
 ## 3. Nomes que carregam história
 
 - **Mata** (feita na 0.42, `Colony.Forest.cs`): ganha nome quando a comunidade a poupa e ela se recupera, ou quando a perde.
-- **Rua principal** (entrega 6, na 0.47): a trilha calçada mais usada recebe o nome do fundador quando ele morre.
+- **Rua principal** (feita na 0.47, `Colony.Streets.cs`): a trilha calçada mais usada recebe o nome de quem fundou a vila, logo depois da morte, com uma placa na beira. Se ainda não há seis quadrados calçados juntos, o nome espera por eles.
 - **Criança do inverno duro** (feita na 0.46, `Colony.Births.cs`): a gravidez passou por um inverno que levou alguém de quem os pais gostavam, e a criança recebe esse nome. Se ninguém morreu e ela nasceu no inverno, o nome lembra a neve. Filhos só nascem depois do dia 24, então começa no terceiro inverno.
 - **Primeira criança** (feita na 0.46): chama-se Ronan em toda partida e prevalece sobre a regra anterior.
 
