@@ -165,7 +165,7 @@ MODELS = {
         ("hen", scenery.hen, ()), ("hen_pale", scenery.hen, ("#b9a98c", "#6b5f50")))},
     **{f"{name}_down": (lambda animal=animal, lift=lift: scenery.fallen(animal, lift), TO_FRONT) for name, animal, lift in (("rabbit", scenery.rabbit, .09), ("boar", scenery.boar, .24))},
     **{f"{name}_dressed": (lambda big=big: scenery.dressed(big), None) for name, big in (("rabbit", False), ("boar", True))},
-    "stretched_hide": (scenery.stretched_hide, None), "wolf_den": (scenery.wolf_den, None),
+    "stretched_hide": (scenery.stretched_hide, None), "wolf_den": (scenery.wolf_den, None), "street_sign": (scenery.street_sign, None),
     **{f"held_{kind}": (tool(kind), PERSON_TO_FRONT) for kind in ("hammer", "axe", "spear", "rod", "hoe", "cup", "food", "charcoal", "knife", "scraper", "needle")},
     **{f"held_{name}": (build, PERSON_TO_FRONT) for name, (build, _) in people.HELD.items() if name not in ("axe", "hammer", "spear", "rod", "hoe")},
 }

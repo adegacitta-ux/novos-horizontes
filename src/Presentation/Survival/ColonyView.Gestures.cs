@@ -19,6 +19,11 @@ public partial class ColonyView
     private Vector2 GestureSpotOf(Person person, Gesture gesture)
     {
         var fromTarget = _toWorld(gesture.Cell) - _toWorld(person.Position);
+        if (gesture.Kind == GestureKind.Greet)
+        {
+            return GreetingSpotOf(person, gesture);
+        }
+
         return gesture.Kind switch
         {
             GestureKind.Stumps => fromTarget + new Vector2(fromTarget.X > 0 ? -24f : 24f, 7f),
@@ -36,6 +41,11 @@ public partial class ColonyView
         {
             // Olha a ferramenta, abaixa e a deixa no lugar.
             return ToolTurnOf(person) switch { < 0.45f => ToolInTurn(person) is null ? "reach_2" : "haul_stand", < 0.6f => "dip_1", < 0.85f => "dip_0", _ => "reach_1" };
+        }
+
+        if (gesture.Kind == GestureKind.Greet)
+        {
+            return GreetingPoseOf(person, gesture);
         }
 
         if (gesture.Kind == GestureKind.Found)

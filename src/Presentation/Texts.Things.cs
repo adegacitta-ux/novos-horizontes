@@ -23,6 +23,7 @@ public static partial class Texts
         ThingKind.Vow => DescribeVow(colony),
         ThingKind.Discovery => DescribeDiscovery(colony, (DiscoveryKind)thing.Id),
         ThingKind.WolfTrail => DescribeWolfTrail(colony),
+        ThingKind.StreetSign => DescribeStreetSign(colony),
         _ => null,
     };
 
@@ -45,6 +46,8 @@ public static partial class Texts
                 return AnimalText(colony, animal);
             case { Kind: ThingKind.Animal } thing when colony.Carcasses.FirstOrDefault(c => c.Id == thing.Id) is { } carcass:
                 return $"{Name(carcass.Kind)} abatido: clique para separar a carne e a pele";
+            case { Kind: ThingKind.StreetSign }:
+                return $"{StreetName(colony)}. Clique para ler a placa";
             case { Kind: ThingKind.WolfTrail }:
                 return "Toca dos lobos. Clique para ver a trilha";
             default:

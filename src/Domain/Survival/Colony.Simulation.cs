@@ -36,6 +36,7 @@ public sealed partial class Colony
         RegrowNodes();
         UpdateForest();
         WatchPlaces();
+        NameStreet();
         UpdateAnimals();
         RaiseDilemmas();
         UpdateSettlement();
@@ -60,6 +61,7 @@ public sealed partial class Colony
         UpdateRemembrance();
         RegrowGround();
         UpdateVisits();
+        UpdateGreeting();
         foreach (var person in _people)
         {
             if (person.IsAlive)
@@ -367,6 +369,12 @@ public sealed partial class Colony
             person.Choice = null;
         }
 
+        if (IsCalledToGreet(person) && person.Order is { Kind: not (OrderKind.Move or OrderKind.Deposit) })
+        {
+            person.SetOrder(null);
+            person.Choice = null;
+        }
+
         if (IsOnOwn(person) && IsGathering
             && person.Order is { Kind: not (OrderKind.Rest or OrderKind.Move or OrderKind.Deposit or OrderKind.Shop or OrderKind.Bank) } && !(person.Order.ForHome && NeedsTentTonight(person)))
         {
@@ -427,6 +435,11 @@ public sealed partial class Colony
         if (IsCalledToWedding(person))
         {
             return ChooseWeddingPlace(person);
+        }
+
+        if (IsCalledToGreet(person))
+        {
+            return ChooseGreetingPlace(person);
         }
 
         if (IsNight)

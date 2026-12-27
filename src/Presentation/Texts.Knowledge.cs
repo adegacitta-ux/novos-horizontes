@@ -104,6 +104,8 @@ public static partial class Texts
             "Em Moradores, escolha Casas para ver uma linha por casa: como ela está, por quê e desde quando. As que precisam de você vêm primeiro.\n\n" +
             "Vale o clima de quem está pior, e não a média: fome, frio e luto não ficam escondidos atrás de uma vila contente. Clique na casa para ver a pessoa.");
         Add(colony.Visitors.Count + colony.Departed.Count > 0 || colony.Chronicle.Any(e => e.Kind == ChronicleKind.Joined), Society, "Visitantes", VisitLesson(colony));
+        Add(colony.Greeting is not null || colony.Events.Any(e => e.Kind == EventKind.GuestsGreeted), Society, "Quem recebe o barco", NewcomersLesson);
+        Add(colony.Street is not null, Society, "A rua da vila", StreetLesson(colony));
         Add(colony.IsTrustKnown, Society, "Confiança", TrustLesson(colony));
         Add(colony.Vow is not null, Society, "A promessa da vila",
             "A vila gravou em uma tábua o que promete a quem vem depois. Clique na tábua para ler as palavras e ver se elas ainda valem.\n\n" +

@@ -57,8 +57,8 @@ Aprovada pelo Ronan em 2026-12-26, a partir das issues que ele abriu ao jogar. E
    - **4b** (feita na 0.43): os moradores passam a conhecer as matas e os pontos de pesca, ensinam uns aos outros e registram na Crônica (`docs/TERRITORY_KNOWLEDGE.md`).
 5. **Caça e lobos** (119, 109), feita na 0.45: caça em etapas visíveis, sem mudar as chances; a lança ajuda contra lobos, mas deixa de ser garantia. A trilha dos lobos vira um lugar a conhecer.
 6. **Família e chegadas** (126, 124), em duas versões:
-   - **Família**, na 0.46: casamento visível junto da fogueira, que passa a ser o começo da obra da casa, gravidez, adoção, o nome da criança do inverno duro e a primeira criança chamada Ronan.
-   - **Chegadas**, na 0.47: morador que recebe quem chega, a rua com o nome do fundador e os pais que levam os filhos aos lugares que conhecem.
+   - **Família**, feita na 0.46: casamento visível junto da fogueira, que passa a ser o começo da obra da casa, gravidez, adoção, o nome da criança do inverno duro e a primeira criança chamada Ronan.
+   - **Chegadas**, feita na 0.47: morador que recebe quem chega, a rua com o nome do fundador e os pais que levam os filhos aos lugares que conhecem.
 7. **Herança entre gerações** (133, 134): promessa que o herdeiro mantém, adapta ou abandona, valores da família tirados de fatos, herdeiro com opinião, crianças que aprendem um ofício e lugares abandonados. O resto dessas issues se divide entre as entregas anteriores, conforme `docs/NARRATIVE_DIRECTION.md`.
 
 **A história do Constância** (`docs/CONSTANCIA_STORY.md`), aprovada em 2026-12-26: a abertura narrada antes do naufrágio, feita na 0.39; as descobertas do primeiro ano, feitas na 0.40; as escolhas e o fim, com a entrega 7, a primeira viagem e a partida do barco.

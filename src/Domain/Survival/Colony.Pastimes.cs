@@ -67,6 +67,11 @@ public sealed partial class Colony
             return supply;
         }
 
+        if (PlanFamilyOuting(person) is { } outing)
+        {
+            return outing;
+        }
+
         if (PlanReading(person) is { } reading)
         {
             return reading;

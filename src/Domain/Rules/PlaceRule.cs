@@ -45,6 +45,9 @@ public sealed record PlaceRule
     /// <summary>Hora do dia em que se repara nisso.</summary>
     public required int NoticeHour { get; init; }
 
-    internal bool IsValid => VisitedMinutes > 0 && ForestMinutes > VisitedMinutes && ShoalMinutes > VisitedMinutes && TrailMinutes > VisitedMinutes && KnownWorkPercent >= 100
+    /// <summary>Quantos quadrados calçados que se tocam já fazem uma rua.</summary>
+    public required int StreetFrom { get; init; }
+
+    internal bool IsValid => StreetFrom > 0 && VisitedMinutes > 0 && ForestMinutes > VisitedMinutes && ShoalMinutes > VisitedMinutes && TrailMinutes > VisitedMinutes && KnownWorkPercent >= 100
         && CompanyPercent >= 100 && LessonPercent > 0 && LessonKeepers > 1 && WrittenPercent >= 100 && FadingBelowPercent is > 0 and <= 100 && DaysBetweenNotices > 0 && NoticeHour is >= 0 and < 24;
 }

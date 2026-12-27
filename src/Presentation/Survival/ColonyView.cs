@@ -433,6 +433,11 @@ public partial class ColonyView : Node2D
             items.Add((post.Y, DrawAs(VowPick(vow), () => DrawSprite("vow", post))));
         }
 
+        if (StreetSign is { } sign)
+        {
+            items.Add((sign.Y, DrawAs(StreetPick, () => DrawSprite("street_sign", sign, 1.3f))));
+        }
+
         foreach (var (relic, name) in Relics)
         {
             var at = _toWorld(relic.Place);

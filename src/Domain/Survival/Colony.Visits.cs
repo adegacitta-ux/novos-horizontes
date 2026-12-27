@@ -34,7 +34,7 @@ public sealed partial class Colony
     public Person? Applicant => PendingDilemma == DilemmaKind.NewResident ? _visitors.Find(v => v.IsAskingToStay) : null;
 
     /// <summary>Onde o barco para e os visitantes dormem.</summary>
-    private GridPosition Shore => _scenario?.Arrival.VisitorShore ?? Camp;
+    public GridPosition Shore => _scenario?.Arrival.VisitorShore ?? Camp;
 
     private int LivingCount => _people.Count(p => p.IsAlive);
 
@@ -146,6 +146,7 @@ public sealed partial class Colony
         if (isTheHour && Time.Day >= Math.Max(_nextBoatDay, Rules.Visits.FirstDay) && Season != Season.Winter && hasReason)
         {
             Boat = new PassingBoat(landing);
+            ChooseGreeter();
             Report(new GameEvent(EventKind.BoatSighted, Time.TotalMinutes));
         }
     }
@@ -199,6 +200,7 @@ public sealed partial class Colony
             Report(new GameEvent(EventKind.OrphanLanded, Time.TotalMinutes, orphan.Id));
         }
 
+        Greeting = ids.Count > 0 && Greeting is { } greeting ? greeting with { ToMeet = ids } : null;
         Report(new GameEvent(
             EventKind.BoatLanded, Time.TotalMinutes, ids.Count > 0 ? ids[0] : null, OtherId: ids.Count > 1 ? ids[1] : null));
 
@@ -208,6 +210,9 @@ public sealed partial class Colony
             person.IsVisitor = true;
             person.DepartedAt = null;
             person.Position = Shore;
+
+            // O que a pessoa fazia ao partir, como beber água, ficou para trás.
+            (person.Refreshing, person.Gesture, person.IsTakingBreak) = (null, null, false);
             person.Health = person.Energy = GameRules.Full;
             foreach (var need in Enum.GetValues<NeedKind>())
             {
@@ -414,6 +419,11 @@ public sealed partial class Colony
         if (person.Gesture is { } gesture)
         {
             person.Gesture = gesture.MinutesLeft > 1 ? gesture with { MinutesLeft = gesture.MinutesLeft - 1 } : null;
+            return;
+        }
+
+        if (IsBeingGreeted(person))
+        {
             return;
         }
 

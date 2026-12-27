@@ -1102,6 +1102,15 @@ public partial class Main : Node
                 case EventKind.WeddingNear when _colony.FindPerson(news.OtherId!.Value) is { } spouse && person is not null:
                     _hud.ShowNotice(Texts.WeddingNotice(person, spouse), "Ir ver", () => ShowPlace(_world.ToWorld(_colony.Camp)), () => _colony.CurrentWedding is not null);
                     break;
+                case EventKind.BoatSighted:
+                    // A chegada acontece com ou sem o jogador olhando: ver é escolha dele.
+                    _hud.ShowNotice(
+                        Texts.BoatNotice(_colony), "Ir ver", () => ShowPlace(_world.ToWorld(_colony.Shore)),
+                        () => _colony.Boat is { LeftAt: null } boat && (_colony.Time.TotalMinutes < boat.LandsAt || _colony.Greeting is { HasMet: false }));
+                    break;
+                case EventKind.StreetNamed when _colony.Street is { } street:
+                    _hud.ShowNotice(Texts.StreetNotice(_colony), "Ver o lugar", () => ShowPlace(_world.ToWorld(street.Place)));
+                    break;
                 case EventKind.ChildExpected when person is not null && (person.IsFounder || news.OtherId == _colony.Founder.Id):
                     Announce("Vem uma criança para a sua família", Texts.ExpectingText(_colony, person), $"Ver {person.Name}", () => _hud.OpenPerson(person.Id));
                     break;

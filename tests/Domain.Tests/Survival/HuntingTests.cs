@@ -92,6 +92,22 @@ public class HuntingTests
     }
 
     [Fact]
+    public void Nobody_strikes_a_catch_that_someone_just_took_alive()
+    {
+        var start = StartHunting(spears: 5, wolfDay: 30);
+        var snapshot = start.ToSnapshot();
+        var boar = snapshot.Animals!.First(a => a.Kind == AnimalKind.Boar);
+        var colony = Colony.FromSnapshot(start.Rules, start.Map, snapshot with
+        {
+            Animals = [.. snapshot.Animals!.Select(a => a.Id == boar.Id ? a with { Kind = AnimalKind.Pig } : a)],
+            People = [.. snapshot.People.Select(p => p.Id == 2 ? p with { Position = boar.Position, Order = new Order(OrderKind.Hunt, TargetId: boar.Id) } : p)],
+        }, TestGame.Scenario);
+        var hunter = colony.People.First(p => p.Id == 2);
+        Assert.Null(colony.HuntStageOf(hunter));
+        Assert.Equal(0, colony.HuntPercentOf(hunter));
+    }
+
+    [Fact]
     public void A_spear_helps_against_wolves_without_being_a_guarantee()
     {
         var (scared, bitten, worst) = (0, 0, 0);

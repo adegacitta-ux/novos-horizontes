@@ -1523,6 +1523,24 @@ def relic_paper(on_sand=False):
             rock((x, y, .01), .035, (1, 1, .6), 92 + i, "#8b8374", None)
 
 
+def street_sign():
+    """Placa da rua: um esteio com pedras no pé e uma tábua de ponta cortada, com o nome gravado em traços."""
+    post, plank, carved = material("#5c4833", .35, 9, bump=.5), material("#96764f", .35, 8, bump=.45, stretch=(6, .8, 6)), material("#2c2119", .1, 6)
+    tube([(0, 0, -.02), (.004, 0, .3), (0, .004, .64)], [.03, .027, .023], post, 8)
+    box((.03, .02, .53), (.024, .42, .12), plank)
+    tip = [(x, y, z) for x in (.018, .042) for y, z in ((.23, .47), (.23, .59), (.31, .53))]
+    mesh(tip, [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], plank)
+    at = -.15
+    for tall, wide in ((.06, .035), (.04, .03), (.04, .026), (0, .03), (.06, .036), (.04, .03), (.04, .024), (.04, .034), (.04, .028)):
+        if tall:
+            box((.044, at + wide / 2, .505 + tall / 2), (.006, wide * .72, tall), carved)
+        at += wide + .008
+    for y in (-.012, .03):
+        ball((.046, y - .16, .53), .008, material("#3a3632", .2, 20), detail=1)
+    for i, (x, y) in enumerate(((.05, -.05), (-.05, .03), (.03, .07))):
+        rock((x, y, .015), .045, (1, 1, .7), 60 + i, "#77726a", None)
+
+
 def crate_box(tall, inside):
     """Caixote de tábuas, com a boca para cima; inside é o que se vê dentro, e nulo quando ele está virado."""
     wood, dark = material("#8a6f4f", .4, 6, bump=.5, stretch=(6, .8, 6)), material("#5f4a35", .4, 6, bump=.5)
@@ -2012,13 +2030,13 @@ SPRITES = {
     "eggs": (24, 20, 12, 15, eggs), "torch": (28, 64, 14, 56, torch), "torch_work": (28, 64, 14, 56, lambda: torch(0)),
     "rabbit_down": (40, 30, 19, 20, lambda: fallen(rabbit, .09)), "boar_down": (70, 48, 32, 30, lambda: fallen(boar, .24)),
     "rabbit_dressed": (44, 30, 22, 17, lambda: dressed(False)), "boar_dressed": (76, 48, 38, 27, lambda: dressed(True)),
-    "stretched_hide": (72, 48, 36, 27, stretched_hide), "wolf_den": (92, 74, 44, 46, wolf_den),
+    "stretched_hide": (72, 48, 36, 27, stretched_hide), "wolf_den": (92, 74, 44, 46, wolf_den), "street_sign": (44, 50, 22, 40, street_sign),
     **{f"rabbit_{i}": (36, 30, 17, 25, lambda i=i: rabbit(i)) for i in range(2)},
 }
 
 # No inverno, a neve cobre o que olha para cima, e o carvalho perde as folhas.
 SPRITES |= {f"{name}_winter": SPRITES[name] for name in
-            ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "tool_rack", "seat_log_0", "seat_log_1", "seat_log_2", "seat_log_3", "logs", "stones", "stump", "grave", "boat", "vow", "relic_paper", "relic_paper_sand", "relic_crate", "relic_prow", "relic_board", "wreck_1_bare", "wreck_2_bare", "reef", "wreck_0", "wreck_1", "wreck_2",
+            ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "tool_rack", "seat_log_0", "seat_log_1", "seat_log_2", "seat_log_3", "logs", "stones", "stump", "grave", "boat", "vow", "street_sign", "relic_paper", "relic_paper_sand", "relic_crate", "relic_prow", "relic_board", "wreck_1_bare", "wreck_2_bare", "reef", "wreck_0", "wreck_1", "wreck_2",
              *(f"{name}_{i}" for name in ("cabin", "house") for i in range(6)), *(f"{name}_work_{i}_{part}" for name in ("cabin", "house") for i in range(3) for part in SIDES),
              *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1",
              *(f"{name}_{part}" for name in ("hen_house", "pig_pen") for part in ("back", "front", "work_0", "work_1")),

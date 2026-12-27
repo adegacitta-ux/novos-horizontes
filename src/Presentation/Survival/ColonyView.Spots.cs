@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using NovosHorizontes.Domain.Rules;
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
 
@@ -82,6 +83,19 @@ public partial class ColonyView
         {
             _standingSpots.Remove(person.Id);
             return vowing;
+        }
+
+        // Quem se cumprimenta chega perto do outro, mesmo com gente em volta.
+        if (person.Gesture is { Kind: GestureKind.Greet } gesture)
+        {
+            _standingSpots.Remove(person.Id);
+            return GreetingSpotOf(person, gesture);
+        }
+
+        if (QueueSpotOf(person) is { } waiting)
+        {
+            _standingSpots.Remove(person.Id);
+            return waiting;
         }
 
         // Quem já se ajeitou não troca de lugar quando outro chega.

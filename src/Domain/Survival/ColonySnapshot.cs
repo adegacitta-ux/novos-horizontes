@@ -158,6 +158,11 @@ public sealed record ColonySnapshot
     /// <summary>Dia em que chegou a última criança sem família.</summary>
     public int? LastOrphanDay { get; init; }
 
+    /// <summary>Só existem a partir da 0.47.</summary>
+    public Greeting? Greeting { get; init; }
+
+    public Street? Street { get; init; }
+
     public bool IsVowDue { get; init; }
 
     public int VowPostponedUntil { get; init; }

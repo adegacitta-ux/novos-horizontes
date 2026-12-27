@@ -79,6 +79,7 @@ public static partial class Texts
             ChronicleKind.Born => ("Nascimento", Describe(fact, colony)),
             ChronicleKind.Adopted => ("Família", Describe(fact, colony)),
             ChronicleKind.Wedding => ("Casamento", Describe(fact, colony)),
+            ChronicleKind.StreetNamed => ("Memória", Describe(fact, colony)),
             ChronicleKind.Couple => ("Casal", Describe(fact, colony)),
             ChronicleKind.Friends => ("Amizade", Describe(fact, colony)),
             ChronicleKind.Rivals => ("Briga", Describe(fact, colony)),
