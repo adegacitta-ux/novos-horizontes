@@ -231,6 +231,9 @@ novos-horizontes/
 ## História de abertura
 `OpeningStory` conta as cinco primeiras cenas antes da chegada; a sexta é a própria `Arrival`, no 2D ou no 3D. A partida já existe por trás, parada no minuto zero e sem ser desenhada. A cena só mostra: `Main` avança o tempo dela, passa os textos de `Texts.Opening` ao `NarrationPanel` e toca os sons que ela pede. O céu usa `sunset.gdshader`, o mesmo do menu, com outras cores; a água da frente é `swell.gdshader`, e a conta da onda se repete em `WaveAt`, para o barco subir com ela. Os lugares da porta, da lanterna, da linha d'água e do mastro foram medidos nos desenhos: `tools/art/render_opening.py` os escreve ao gerar cada um. Os desenhos saem da memória quando a história acaba.
 
+## Paisagem viva
+Plantas e bichos de enfeite, iguais no 2D e no 3D, sem nada no domínio além de `Lagoons`, que separa a lagoa do mar. `Landscape` os espalha a partir do mapa da partida, de qualquer tamanho, e só refaz a conta quando muda uma construção ou uma trilha. Ele não olha o que já foi descoberto: na parte coberta, quem esconde é o desenho (`SeenAt` no 2D, a textura `seen` no 3D), para abrir a neblina não custar uma conta nova. `Lagoons.StillPartsOf` separa a água parada do riacho: marrecas e peixes só vivem na parada. `Wildlife` move os bichos à vista; o passeio sai do relógio, e o susto é a única memória. As plantas rentes ao chão são desenhadas por `GroundDetails`; as altas e os bichos, por `ColonyView.Landscape.cs`. No 3D, `Plants3D` e `Colony3D`. Os modelos dos dois mundos nascem de `tools/art/landscape.py`.
+
 ## Mundo em 3D
 Fica em `src/Presentation/World3D` e só é montado quando o jogador o liga.
 
@@ -240,6 +243,7 @@ Os mesmos modelos de pessoas são a fonte das folhas do 2D: `tools/art/render_sh
 - `Ground3D` cria o relevo a partir do mapa e converte entre o plano do 2D, em pixels, e o espaço, em metros (célula de 1,75 m).
 - Em `worn.gdshader`, a aspereza abaixo de 0,06 marca a peça que fica debaixo de um telhado e não recebe neve; `things.py` a grava em peças com `sheltered`.
 - `Island3D` desenha chão, mar e capim; `Sky3D`, sol, lua e névoa; `Rain3D`, chuva e neve em volta do que a câmera olha; `Gulls3D`, as gaivotas.
+- `Plants3D` desenha as plantas de enfeite, em pedaços que somem com a distância.
 - `Colony3D` escolhe a forma de cada coisa da partida; `Figure3D` e `PoseBook` movem as pessoas; `Signs3D` desenha barras e avisos.
 - `ColonyView.Figures.cs` entrega lugar, direção, postura e objeto de cada pessoa aos dois mundos. Um gesto novo entra em `tools/art/render_people.py` e passa por `tools/art3d/people.py` e `tools/art/render_sheets.py`.
 - Modelos e texturas: `python3 tools/art3d/{textures,plants,things,people}.py`; os dois últimos pedem `bpy` e `imagequant`. `people.py` pede também a pasta do pacote `anny` 0.6.2 do PyPI, extraída, na variável `HUMAN_BASE`; dela `human_base.py` lê só a malha humana do MakeHuman, de licença CC0.

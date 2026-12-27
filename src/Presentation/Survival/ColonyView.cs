@@ -242,6 +242,7 @@ public partial class ColonyView : Node2D
         ForgetWolves();
         ForgetSounds();
         PlaceLandmarks(hills);
+        ShowLandscape(colony, route);
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         _rocks =
         [
@@ -271,6 +272,7 @@ public partial class ColonyView : Node2D
         _minuteFraction = minuteFraction;
         _clock += delta;
         MoveToSpots(delta);
+        RefreshLandscape(delta);
         if (delta > 0)
         {
             AdvanceStrides(delta);
@@ -480,6 +482,7 @@ public partial class ColonyView : Node2D
         }
 
         AddGame(items);
+        AddLandscape(items);
         foreach (var person in Present.Where(p => !IsInside(p)))
         {
             var at = PositionOf(person) + (Arrival is null ? _offsets.GetValueOrDefault(person.Id) : Vector2.Zero);
@@ -1631,7 +1634,7 @@ public partial class ColonyView : Node2D
         }
 
         if (color.A >= 1f && !name.StartsWith("icon", StringComparison.Ordinal) && !name.StartsWith("fire", StringComparison.Ordinal)
-            && name is not ("berry" or "boat" or "boat_adrift" or "fish") && !name.StartsWith("wreck", StringComparison.Ordinal)
+            && name is not ("berry" or "boat" or "boat_adrift" or "fish" or "fallen_log") && !name.StartsWith("wreck", StringComparison.Ordinal)
 
             // Baixa e larga, a lavoura daria uma sombra longe das estacas.
             && !name.StartsWith("field", StringComparison.Ordinal))

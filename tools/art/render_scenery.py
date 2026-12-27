@@ -6,6 +6,8 @@ Uso: python3 tools/art/render_scenery.py [nomes...]. Precisa do pacote bpy (Blen
 from blender_kit import *
 from mathutils import Matrix
 
+import landscape
+
 
 def cards(points, mat, rng, size, tones):
     """Folhas: um losango por ponto, com direção própria."""
@@ -109,6 +111,20 @@ def bare_oak():
 
 def bush(color="#66783f"):
     oak(4, color, 3600, [((-.17, -.1, .13), .15), ((.17, .1, .13), .15), ((0, 0, .2), .19), ((-.08, .12, .14), .14), ((.1, -.12, .15), .14)], False, .026)
+
+
+def wind_tree(seed):
+    """Árvore baixa da praia, deitada para o lado contrário ao do mar, com a copa penteada pelo vento."""
+    rng = random.Random(seed)
+    wood = bark("#75675a")
+    lean = lambda t: Vector((.30, .30, 0)) * t ** 1.4 + Vector((.03 * math.sin(t * 6), -.03 * math.sin(t * 6), .62 * t ** .8))
+    tube([lean(t) for t in (0, .2, .45, .7, 1)], [.05, .036, .03, .024, .014], wood)
+    blobs = []
+    for along, reach, side, rise, size in ((.6, -.06, .04, .02, .13), (.8, .06, -.12, .06, .16), (.85, .1, .12, .1, .17), (1, .2, 0, .1, .17), (1, .38, -.07, .05, .13), (1, .4, .09, .02, .12), (1, .55, 0, 0, .08)):
+        c = lean(along) + Vector((.7071, .7071, 0)) * reach + Vector((.7071, -.7071, 0)) * (side + rng.uniform(-.04, .04)) + Vector((0, 0, rise))
+        blobs.append((tuple(c), size))
+        tube([lean(along * .8), c], [.014, .005], wood, 6)
+    oak(seed, "#6a7444", 4600, blobs, False, .024)
 
 
 def stump():
@@ -2034,13 +2050,16 @@ SPRITES = {
     **{f"rabbit_{i}": (36, 30, 17, 25, lambda i=i: rabbit(i)) for i in range(2)},
 }
 
+SPRITES |= landscape.PLANTS | landscape.CREATURES
+SPRITES |= {f"wind_tree_{name}": (84, 68, 30, 56, lambda seed=seed: wind_tree(seed)) for seed, name in ((7, "a"), (8, "b"))}
+
 # No inverno, a neve cobre o que olha para cima, e o carvalho perde as folhas.
 SPRITES |= {f"{name}_winter": SPRITES[name] for name in
             ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "tool_rack", "seat_log_0", "seat_log_1", "seat_log_2", "seat_log_3", "logs", "stones", "stump", "grave", "boat", "vow", "street_sign", "relic_paper", "relic_paper_sand", "relic_crate", "relic_prow", "relic_board", "wreck_1_bare", "wreck_2_bare", "reef", "wreck_0", "wreck_1", "wreck_2",
              *(f"{name}_{i}" for name in ("cabin", "house") for i in range(6)), *(f"{name}_work_{i}_{part}" for name in ("cabin", "house") for i in range(3) for part in SIDES),
              *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1",
              *(f"{name}_{part}" for name in ("hen_house", "pig_pen") for part in ("back", "front", "work_0", "work_1")),
-             "market", "market_work_0", "market_work_1", "workshop", "workshop_work_0", "workshop_work_1", "workshop_work_2", "bank", "bank_work_0", "bank_work_1", "bank_work_2", "board", "board_1", "board_2", "board_3", "board_work_0", "board_work_1", "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "field_soil_0", "field_soil_2", "field_back", "field_front", "field_work_0", "field_work_1", "corn_3", "corn_3b", "home_rug", "home_line", "sapling")}
+             "market", "market_work_0", "market_work_1", "workshop", "workshop_work_0", "workshop_work_1", "workshop_work_2", "bank", "bank_work_0", "bank_work_1", "bank_work_2", "board", "board_1", "board_2", "board_3", "board_work_0", "board_work_1", "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "field_soil_0", "field_soil_2", "field_back", "field_front", "field_work_0", "field_work_1", "corn_3", "corn_3b", "home_rug", "home_line", "sapling", "fallen_log", "reeds_a", "reeds_b", "wind_tree_a", "wind_tree_b")}
 SPRITES["oak_winter"] = (76, 84, 36, 74, bare_oak)
 SPRITES["oak_bare"] = (76, 84, 36, 74, bare_oak)
 SPRITES["home_garden_winter"] = (112, 92, 48, 52, lambda: home_garden(True))
