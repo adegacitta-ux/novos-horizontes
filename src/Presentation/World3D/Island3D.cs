@@ -26,7 +26,7 @@ public partial class Island3D : Node3D
     private readonly ImmediateMesh _outline = new();
     private readonly ImmediateMesh _selection = new();
     private readonly ImmediateMesh _order = new();
-    private readonly Mist3D _mist = new();
+    private readonly Mist3D _mist = new() { Name = "Mist" };
     private readonly MeshInstance3D _cursor;
     private WorldMap _map = null!;
     private WorldView _world = null!;

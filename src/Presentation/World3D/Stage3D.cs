@@ -47,8 +47,12 @@ public partial class Stage3D : Node3D
     public void TearDown()
     {
         SetOn(false);
-        _signs.QueueFree();
-        QueueFree();
+        foreach (var node in new Node[] { _signs, this })
+        {
+            // Sai já da cena, para o nome ficar livre para o próximo.
+            node.GetParent().RemoveChild(node);
+            node.QueueFree();
+        }
     }
 
     /// <summary>Liga ou desliga; desligado, não gasta nada.</summary>
