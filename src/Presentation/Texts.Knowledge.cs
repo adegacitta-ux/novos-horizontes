@@ -25,8 +25,8 @@ public static partial class Texts
         var lessons = new List<Lesson>();
         Add(true, Survival, "Andar e trabalhar",
             "Clique no chão para o fundador andar até lá. Clique em uma árvore, no lago, em um arbusto ou em uma obra para ele trabalhar ali.\n\n" +
-            "Antes de clicar, passe o mouse: a linha embaixo dos botões diz o que é cada coisa.\n\n" +
-            "Para construir, clique em um botão com o martelo e depois em um lugar do chão. Verde pode, vermelho não pode. Esc desiste.");
+            "Antes de clicar, passe o mouse: uma linha no canto de baixo, à esquerda, diz o que é cada coisa.\n\n" +
+            "Para construir, abra Construir, embaixo, escolha a obra e clique em um lugar do chão. Verde pode, vermelho não pode. Esc desiste.");
         Add(true, Survival, "Câmera e zoom", CameraLesson);
         Add(true, Survival, "Onde fica cada informação", ScreenLesson);
         Add(true, Survival, "O tempo e a pausa",
@@ -70,7 +70,7 @@ public static partial class Texts
             (colony.IsLivestockKnown ? ", e galinhas e porcos se agitam quando sentem um lobo" : "") + ".\n\n" +
             "Mata cheia tem mais pássaros do que mata gasta. Nada importante existe só no som: tudo também aparece na tela.");
         Add(colony.IsAvailable(BuildingKind.Tent), Making, "Construir",
-            "Escolha a obra embaixo e clique em um lugar livre. O material vai nas mãos, da pilha até a obra, e quem constrói faz o resto. " +
+            "Escolha a obra em Construir, embaixo, e clique em um lugar livre. O material vai nas mãos, da pilha até a obra, e quem constrói faz o resto. " +
             "Para desistir antes de marcar o lugar, use o botão Largar, Esc ou o botão direito.\n\n" +
             $"Demolir devolve {rules.DemolitionRefundPercent}% do material.");
         Add(colony.IsSettlement && colony.IsMoodKnown, Making, "Cabanas e casas", HomesLesson(rules.Homes));
@@ -80,7 +80,7 @@ public static partial class Texts
             "O casco que ficou na praia pode virar madeira, uma vez só. Clique nele e escolha Desmontar o casco. As tábuas saem mais depressa do que a madeira de uma árvore, " +
             $"com até {rules.Vow.WreckHands} pessoas por vez, e dá para parar no meio.\n\nSem essa ordem, ninguém mexe nele.");
         Add(colony.IsCraftingKnown, Making, "Ferramentas",
-            "Com a ferramenta certa o trabalho rende mais e cansa menos. Elas se gastam e quebram: o botão Ferramentas mostra quanto falta, com quem cada uma está e faz outra.\n\n" +
+            "Com a ferramenta certa o trabalho rende mais e cansa menos. Elas se gastam e quebram: a página Ferramentas, em Trabalho, mostra quanto falta, com quem cada uma está e faz outra.\n\n" +
             "As livres ficam penduradas no suporte, junto da fogueira e depois atrás da bancada. Quem vai trabalhar passa ali, pega a sua e a devolve no fim.\n\n" +
             "Sem ferramenta livre, trabalha-se à mão, mais devagar. Vara, rede e outras peças pedem a bancada.");
         Add(colony.HasWorkbench, Making, "Conserto de ferramentas",

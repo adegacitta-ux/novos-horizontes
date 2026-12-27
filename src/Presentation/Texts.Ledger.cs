@@ -16,7 +16,7 @@ public static partial class Texts
         LedgerLesson;
 
     private const string LedgerLesson =
-        "O botão Estoque mostra de onde veio e para onde foi cada coisa, e em quantos dias ela acaba nesse ritmo.\n\n" +
+        "Armazém, embaixo, mostra de onde veio e para onde foi cada coisa, e em quantos dias ela acaba nesse ritmo.\n\n" +
         "Ali você também pode guardar material para uma obra: o grupo busca mais e deixa de gastar com enfeites e calçamento.";
 
     public static string Name(StockFlow flow, ResourceKind resource) => flow switch

@@ -3,7 +3,11 @@ extends "map_and_camera_test.gd"
 ## Uso: godot --fixed-fps 30 --path . -s tests/Scenes/comfort_test.gd
 
 const SAVE := "teste-conforto"
-const PANELS := ["Prioridades", "Estoque", "Crônica", "Jornal", "Conhecimento", "Ferramentas"]
+## Cada página da barra de baixo, com o grupo em que ela mora.
+const PANELS := {
+	"Prioridades": "Trabalho", "Ferramentas": "Trabalho", "Entrou": "Armazém",
+	"Crônica": "História", "Jornal": "História", "Conhecimento": "História",
+}
 
 var _main: Node
 var _hud: Control
@@ -36,6 +40,7 @@ func _run() -> void:
 func _check_tool_dropping() -> void:
 	var drop: Button = _main.find_child("Drop", true, false)
 	_check(not drop.visible, "sem ferramenta, não há o que largar")
+	await _press_button(_main, "Construir")
 	await _press_button(_main, "Demolir")
 	_check(drop.is_visible_in_tree(), "com a ferramenta na mão, aparece o botão Largar")
 	var before := _camera.position
@@ -47,6 +52,8 @@ func _check_tool_dropping() -> void:
 	await _press_button(_main, "Demolir")
 	await _press_button(_main, "Largar")
 	_check(not drop.visible, "o botão Largar larga a ferramenta")
+	await _tap(KEY_ESCAPE)
+	_check(not _button(_main, "Construir").button_pressed and not _hud.Menu.visible, "Esc fecha a bandeja de obras")
 
 
 func _check_camera_buttons() -> void:
@@ -92,6 +99,7 @@ func _check_focus() -> void:
 
 
 func _check_knowledge() -> void:
+	await _press_button(_main, "História")
 	await _press_button(_main, "Conhecimento")
 	var panel: Control = _main.find_child("Knowledge", true, false)
 	_check(panel.is_visible_in_tree(), "a página Conhecimento abre")
@@ -110,21 +118,31 @@ func _check_knowledge() -> void:
 	_check(not panel.is_visible_in_tree(), "Esc fecha a página")
 
 
-## Com qualquer tamanho de texto, nada sai da tela, a ajuda continua e as colunas não passam por cima da barra.
+## Com qualquer tamanho de texto, nada sai da tela, com cada grupo e cada página abertos.
 func _check_large_text() -> void:
-	var help: Label = _main.find_child("HelpLine", true, false)
 	for scale: float in [1.0, 1.15, 1.3, 1.5]:
 		_hud.SetScale(scale)
-		for panel: String in [""] + PANELS:
-			if panel != "":
-				_button(_main, panel).button_pressed = true
-			await _frames(6)
-			var problems := _outside()
-			_check(problems.is_empty(), "texto %.2f, %s: tudo dentro da tela %s" % [scale, panel if panel else "sem painel", problems])
-			if panel != "":
-				_button(_main, panel).button_pressed = false
-		_check(help.is_visible_in_tree(), "a linha de ajuda continua com o texto %.2f" % scale)
+		await _check_inside(scale, "sem painel")
+		for group: String in ["Construir", "Moradores"]:
+			_button(_main, group).pressed.emit()
+			await _check_inside(scale, group)
+			_button(_main, group).pressed.emit()
+		for panel: String in PANELS:
+			_button(_main, PANELS[panel]).pressed.emit()
+			await _frames(2)
+			var page := _button(_main, panel)
+			if page != null:
+				page.button_pressed = true
+			await _check_inside(scale, panel)
+			_button(_main, PANELS[panel]).pressed.emit()
+			await _frames(2)
 	_hud.SetScale(1.0)
+
+
+func _check_inside(scale: float, what: String) -> void:
+	await _frames(6)
+	var problems := _outside()
+	_check(problems.is_empty(), "texto %.2f, %s: tudo dentro da tela %s" % [scale, what, problems])
 
 
 func _outside() -> Array:

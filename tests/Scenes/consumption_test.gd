@@ -51,11 +51,16 @@ func _check_field() -> void:
 	await _frames(3)
 	var button := _button("Catar as lagartas")
 	_check(button != null and button.disabled and button.text.contains("Você já está nisso."), "o fundador cata as lagartas pelo painel")
+	_hud.SetColumns(false, true)
+	_press("Fechar")
+	await _frames(6)
 	_check(_sees("Há lagartas no milho, e elas passam de um canteiro para outro."), "e o aviso fica à vista enquanto elas estão lá")
 
 
 func _check_guide() -> void:
 	await _open()
+	_press("História")
+	await _frames(4)
 	_press("Conhecimento")
 	await _frames(6)
 	for lesson: Array in [["O fogo de cada casa", "uma barraca gasta 8 por noite, e uma casa de madeira e pedra, 5"], ["Roupa que se gasta", "O remendo é feito na bancada, com 1 pele"]]:

@@ -58,7 +58,9 @@ Conflitos: WASD nunca move a câmera diretamente e recentraliza no fundador; bot
 | Um painel principal por vez, sem pausar a simulação | Existe | `GameHud.cs:359-367`; regra em `docs/UI_UX.md` |
 | Painéis contextuais (pessoa, coisa, estoque, ferramentas, prioridades, banco, negócios, moedas, roda) | Existe | `src/Presentation/Hud/*Panel.cs` |
 | Hover com informação e ajuda de teclas | Existe | `Main.cs:1262`; `Texts.cs:31` |
-| Categorias Sociedade/Produção/Economia/Governo/Ciência/Mundo | Planejado | `docs/UI_UX.md:47-86` descreve o desejado, sem implementação |
+| Cinco grupos embaixo: Construir, Moradores, Trabalho, Armazém e História | Existe (0.52) | `GameHud.Dock.cs`; os painéis de dentro ainda têm a forma antiga |
+| Faixa do alto com estoque e velocidades em desenho; cartão do objetivo que recolhe | Existe (0.52) | `GameHud.TopBar.cs`, `GameHud.Story.cs`, `GameHud.Columns.cs` |
+| Categorias Governo, Ciência e Mundo | Planejado | `docs/UI_UX.md`, seção 3.3, sem implementação |
 | Alerta clicável até o problema | Planejado | `docs/UI_UX.md:240-249`; hoje alerta é só texto |
 | Busca e seleção de várias construções, minimapa | Planejado | `docs/ROADMAP.md:85`; `docs/OPENING_EXPERIENCE.md:427`; sem código |
 | Acessibilidade além de escala de texto | Não definido | Daltonismo, reduzir movimento e foco no HUD sem implementação |

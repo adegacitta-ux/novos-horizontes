@@ -17,12 +17,12 @@ public static partial class Texts
         "Vocês são quatro, com o pouco que deu para salvar do naufrágio do Constância. " +
         "A história de como chegaram aqui fica na Crônica, que abre depois da primeira noite.\n\n" +
         "Antes de escurecer, o grupo precisa de um lugar para ficar, de uma barraca e de uma fogueira.\n\n" +
-        "Siga o quadro Próximo passo, à direita, e a seta amarela no mapa: eles mostram o que fazer. Dicas curtas, embaixo, ensinam os controles um por vez.";
+        "Siga o cartão do objetivo, à direita, e a seta amarela no mapa: eles mostram o que fazer. Dicas curtas, embaixo, ensinam os controles um por vez.";
 
     public const string SkipScene = "Clique: próxima cena   |   Esc: pular a história";
     public const string SkipArrival = "Clique ou pressione uma tecla para começar";
 
-    /// <summary>A linha de ajuda embaixo da tela, com as teclas que o jogador escolheu.</summary>
+    /// <summary>O resumo dos controles, na explicação do botão Menu, com as teclas que o jogador escolheu.</summary>
     public static string Help =>
         $"Clique: andar, agir   |   {KeyBindings.NameOfMoves()}: câmera   |   Roda: zoom   |   {KeyBindings.NameOf("time_pause")}: pausar   |   " +
         $"{KeyBindings.NameOf("time_normal")}, {KeyBindings.NameOf("time_fast")}, {KeyBindings.NameOf("time_fastest")}: tempo   |   Esc: menu";
@@ -162,7 +162,7 @@ public static partial class Texts
         "Ninguém mais espera uma ordem sua para cada tarefa. Cada um escolhe o que fazer pelo que está faltando, pelo que " +
         "faz melhor e pela distância, e o painel do grupo mostra o motivo.\n\n" +
         "Quando alguém sentir falta de uma obra, vem propor. Com o seu sim, o grupo cuida dela do começo ao fim.\n\n" +
-        "Você decide o que importa mais, no botão Prioridades, e continua escolhendo os seus próprios passos.";
+        "Você decide o que importa mais, em Trabalho, na página Prioridades, e continua escolhendo os seus próprios passos.";
 
     public static string LivestockIntro(LivestockRule hens) =>
         "Alguém ouviu cacarejos na mata. São galinhas soltas: as que fugiram do nosso barco, no dia do naufrágio.\n\n" +
@@ -427,6 +427,8 @@ public static partial class Texts
     /// <summary>A data como o jogo a mostra; o dia conta desde a chegada.</summary>
     public static string Date(GameRules rules, int day) =>
         $"Ano {rules.YearOf(day)}, {Name(rules.SeasonOf(day)).ToLowerInvariant()}, dia {day}";
+
+    public static string SeasonAndYear(GameRules rules, int day) => $"{Name(rules.SeasonOf(day))}, ano {rules.YearOf(day)}";
 
     /// <summary>Como o ano passa e quando vêm os aniversários.</summary>
     public static string CalendarHint(GameRules rules)
@@ -760,13 +762,13 @@ public static partial class Texts
             "Uma pausa recupera um pouco, e uma noite de sono recupera tudo.",
         EventKind.CraftingLearned =>
             "O grupo começou a fazer ferramentas de madeira e pedra. Com elas o trabalho rende o dobro e cansa menos: " +
-            "junte madeira e abra o botão Ferramentas.",
+            "junte madeira e abra Ferramentas, em Trabalho.",
         EventKind.ToolCrafted => $"Ferramenta pronta: {Name(gameEvent.Tool!.Value).ToLowerInvariant()}. {Use(gameEvent.Tool.Value)}",
         EventKind.ToolBroke when gameEvent.Tool == ToolKind.Coat =>
             $"A roupa de pele de {NameOf(colony, gameEvent.PersonId)} se desfez de tão gasta. Com duas peles, alguém costura outra.",
         EventKind.ToolBroke =>
             $"Quebrou na mão de {NameOf(colony, gameEvent.PersonId)}: {Name(gameEvent.Tool!.Value).ToLowerInvariant()}. " +
-            (colony.IsCraftingKnown ? "Faça outra no botão Ferramentas." + (colony.HasWorkbench ? " Na bancada, dá para consertar antes de quebrar." : "") : "Sem ela, o trabalho fica mais lento e cansativo."),
+            (colony.IsCraftingKnown ? "Faça outra em Ferramentas, no grupo Trabalho." + (colony.HasWorkbench ? " Na bancada, dá para consertar antes de quebrar." : "") : "Sem ela, o trabalho fica mais lento e cansativo."),
         EventKind.HuntingLearned =>
             "O grupo aprendeu a caçar. A carne alimenta, e as peles viram roupa quente para o inverno. Faça uma lança em " +
             "Ferramentas.",
@@ -960,7 +962,7 @@ public static partial class Texts
         EventKind.CoinsShared => $"{(gameEvent.PersonId is null ? "A caixa comum" : "A sua casa")} dividiu moedas: {gameEvent.Amount} para cada adulto das outras casas.",
         EventKind.FirstSale => DescribeFirstSale(colony, gameEvent.PersonId, gameEvent.OtherId, gameEvent.Good),
         EventKind.ChestSpent => $"{NameOf(colony, gameEvent.PersonId)} usou {Coins(gameEvent.Amount)} da caixa comum para comprar {Name(gameEvent.Good!.Value).ToLowerInvariant()} para o grupo.",
-        EventKind.LedgerLearned => "O grupo passou a anotar tudo o que entra e sai do estoque. Veja no botão Estoque.",
+        EventKind.LedgerLearned => "O grupo passou a anotar tudo o que entra e sai do estoque. Veja em Armazém, embaixo.",
         EventKind.SavingsReady => $"O material guardado já paga a obra: {Name(gameEvent.Building!.Value).ToLowerInvariant()}. Escolha o lugar.",
         EventKind.LeaderChanged => DescribeChange(colony, gameEvent.PersonId, gameEvent.OtherId, gameEvent.Succession),
         EventKind.WreckGone => $"Saiu a última tábua do {BoatName}. Na praia ficaram só as pedras.",
@@ -1059,7 +1061,7 @@ public static partial class Texts
         PromiseKind.FoodStore => "Para cumprir: aumente Comida em Prioridades.",
         PromiseKind.Repairs => $"Para cumprir: aumente Obras em Prioridades e guarde madeira. O conserto de uma barraca usa {colony.Rules.Upkeep.WoodCost}; o de uma casa pede mais, e pedra.",
         PromiseKind.Coats => "Para cumprir: aumente Peles e Obras em Prioridades. A roupa é costurada quando há duas peles.",
-        PromiseKind.Circle => "Para cumprir: marque a roda de conversa na barra de baixo.",
+        PromiseKind.Circle => "Para cumprir: marque a roda de conversa em Construir.",
         PromiseKind.Torches => "Para cumprir: marque uma tocha perto do cercado.",
         _ => $"Para cumprir: use o botão Fazer uma festa, em Prioridades. Custa {colony.FeastCost} de comida.",
     };
@@ -1219,7 +1221,7 @@ public static partial class Texts
                 "Pescar" or "Caçar" => "Comida",
                 var task => task,
             };
-            return $"{(match.Groups["verb"].Value == "E" ? "A" : "a")}umente {goal} no botão Prioridades";
+            return $"{(match.Groups["verb"].Value == "E" ? "A" : "a")}umente {goal} em Trabalho, na página Prioridades";
         });
 
     private static (string Title, string HowTo) Describe(Objective objective) => objective.Kind switch
@@ -1234,10 +1236,10 @@ public static partial class Texts
         ObjectiveKind.LookAround => (
             $"Conheça o entorno: {objective.Progress} de {objective.Target}",
             $"Clique no chão para andar; {KeyBindings.NameOfMoves()} levam a câmera. Procure água, árvores, frutas e sinais de perigo antes de escolher onde ficar. " +
-            "A ilha está coberta de neblina e aparece por onde alguém passa. Se já gostou de um lugar, escolha no botão embaixo."),
+            "A ilha está coberta de neblina e aparece por onde alguém passa. Se já gostou de um lugar, escolha agora mesmo, em Construir, embaixo."),
         ObjectiveKind.ChooseCamp => (
             "Escolha o lugar do acampamento",
-            "Clique no botão Escolher o lugar do acampamento e passe o mouse pelo chão: o jogo diz a que distância ficam a água, " +
+            "Em Construir, clique em Escolher o lugar do acampamento e passe o mouse pelo chão: o jogo diz a que distância ficam a água, " +
             "a mata e os perigos. A seta mostra um bom lugar, mas a escolha é sua, e só se faz uma vez."),
         ObjectiveKind.Unload => (
             $"Levem os pertences: {objective.Progress} de {objective.Target}",
@@ -1250,7 +1252,7 @@ public static partial class Texts
             "Clique em uma árvore, ou espere quem está sem tarefa trazer."),
         ObjectiveKind.LightFire => (
             objective.Progress > 0 ? $"Acenda a fogueira: {Percent(objective)}%" : "Acenda a fogueira",
-            "Clique no botão Acender a fogueira, ou na marca do acampamento. Ela dá luz e calor a quem ficar sem teto."),
+            "Em Construir, clique em Acender a fogueira, ou na marca do acampamento. Ela dá luz e calor a quem ficar sem teto."),
         ObjectiveKind.ShelterAll => (
             $"Um teto para cada um: {objective.Progress} de {objective.Target}",
             "Quem está sem tarefa monta a própria barraca antes de escurecer. Quem recebe uma tarefa agora só cuida da barraca depois das 15h."),
@@ -1260,7 +1262,7 @@ public static partial class Texts
             $"As teclas {KeyBindings.NameOf("time_fast")} e {KeyBindings.NameOf("time_fastest")} aceleram o tempo."),
         ObjectiveKind.PlaceTent => (
             "Escolha onde montar a barraca",
-            "Clique no botão Sua barraca, embaixo, e depois em um lugar livre no chão, perto do acampamento."),
+            "Embaixo, em Construir, escolha Sua barraca e clique em um lugar livre no chão, perto do acampamento."),
         ObjectiveKind.FinishTent => (
             $"Montem a barraca: {Percent(objective)}%",
             "O material vai nas mãos, da pilha até a obra, enquanto alguém prepara o chão. Clique na obra para o fundador ajudar."),
@@ -1270,7 +1272,7 @@ public static partial class Texts
             "para alguém."),
         ObjectiveKind.PlaceWarehouse => (
             "Construa o armazém central",
-            "Clique no botão Armazém central, embaixo, e depois em um lugar livre no chão."),
+            "Embaixo, em Construir, escolha Armazém central e clique em um lugar livre no chão."),
         ObjectiveKind.FinishWarehouse => (
             $"Termine o armazém: {Percent(objective)}%",
             "Clique na obra, ou escolha a tarefa Construir para alguém. No fim do dia, o grupo ajuda."),
@@ -1279,7 +1281,7 @@ public static partial class Texts
             "O frio pegou. Clique na sua barraca para ele entrar e se aquecer."),
         ObjectiveKind.SetPriorities => (
             "Diga o que vem primeiro",
-            "Agora cada morador escolhe o próprio trabalho. No botão Prioridades, embaixo, aumente o que você quer adiantar: " +
+            "Agora cada morador escolhe o próprio trabalho. Embaixo, em Trabalho, abra Prioridades e aumente o que você quer adiantar: " +
             "comida para o próximo inverno, madeira para obras ou pedra para ferramentas."),
         ObjectiveKind.ReachMilestone => (
             $"Próxima conquista: {Name(objective.Milestone!.Value)}" + (objective.Target > 0 ? $" ({objective.Progress} de {objective.Target})" : ""),
@@ -1300,10 +1302,10 @@ public static partial class Texts
             "Clique em uma árvore, ou escolha a tarefa Madeira para alguém."),
         ObjectiveKind.CraftBucket => (
             "Faça a primeira ferramenta: um balde",
-            "Abra o botão Ferramentas, embaixo, e escolha Balde. Com ele a água rende o dobro."),
+            "Embaixo, em Trabalho, abra Ferramentas e escolha Balde. Com ele a água rende o dobro."),
         ObjectiveKind.CraftAxe => (
             "Faça um machado novo",
-            "Abra o botão Ferramentas, embaixo, e escolha Machado. Com ele a madeira rende o dobro."),
+            "Embaixo, em Trabalho, abra Ferramentas e escolha Machado. Com ele a madeira rende o dobro."),
         ObjectiveKind.FinishCraft => (
             $"Termine a ferramenta: {Percent(objective)}%",
             "Clique no lugar da fabricação e, na bancada, em Trabalhar na peça. No fim do dia, o grupo ajuda."),
@@ -1316,7 +1318,7 @@ public static partial class Texts
             "Clique em uma árvore, ou escolha a tarefa Madeira para alguém."),
         ObjectiveKind.PlaceWorkbench => (
             "Construa a bancada",
-            "Clique no botão Bancada, embaixo, e depois em um lugar livre no chão."),
+            "Embaixo, em Construir, escolha Bancada e clique em um lugar livre no chão."),
         ObjectiveKind.FinishWorkbench => (
             $"Termine a bancada: {Percent(objective)}%",
             "Clique na obra, ou escolha a tarefa Construir para alguém."),
@@ -1325,7 +1327,7 @@ public static partial class Texts
             "Com bancos e uma mesa, o tempo livre descansa mais. Clique em uma árvore, ou escolha a tarefa Madeira para alguém."),
         ObjectiveKind.PlaceBenches => (
             "Faça uma roda de conversa",
-            "Clique no botão Roda de conversa, embaixo, e depois em um lugar livre no chão, com espaço em volta."),
+            "Embaixo, em Construir, escolha Roda de conversa e clique em um lugar livre no chão, com espaço em volta."),
         ObjectiveKind.FinishBenches => (
             $"Termine a roda de conversa: {Percent(objective)}%",
             "Clique na obra, ou escolha a tarefa Construir para alguém."),
@@ -1334,7 +1336,7 @@ public static partial class Texts
             "Galinhas dão ovos todo dia. Clique em uma árvore, ou escolha a tarefa Madeira para alguém."),
         ObjectiveKind.PlaceHenHouse => (
             "Construa o galinheiro",
-            "Clique no botão Galinheiro, embaixo, e depois em um lugar livre perto da fogueira. Ele ocupa quatro quadrados."),
+            "Embaixo, em Construir, escolha Galinheiro e clique em um lugar livre perto da fogueira. Ele ocupa quatro quadrados."),
         ObjectiveKind.FinishHenHouse => (
             $"Termine o galinheiro: {Percent(objective)}%",
             "Clique na obra, ou escolha a tarefa Construir para alguém. Depois o grupo vai atrás das galinhas."),
@@ -1344,7 +1346,7 @@ public static partial class Texts
             "árvore, ou escolha a tarefa Madeira para alguém."),
         ObjectiveKind.PlacePigPen => (
             "Construa o chiqueiro",
-            "Clique no botão Chiqueiro, embaixo, e depois em um lugar livre perto da fogueira. Ele ocupa quatro quadrados."),
+            "Embaixo, em Construir, escolha Chiqueiro e clique em um lugar livre perto da fogueira. Ele ocupa quatro quadrados."),
         ObjectiveKind.FinishPigPen => (
             $"Termine o chiqueiro: {Percent(objective)}%",
             "Clique na obra, ou escolha a tarefa Construir para alguém. Depois o grupo pega um casal de javalis."),
@@ -1353,7 +1355,7 @@ public static partial class Texts
             "Semeado na primavera, o milho é colhido no outono e reforça o inverno. Clique em uma árvore, ou escolha a tarefa Madeira para alguém."),
         ObjectiveKind.PlaceField => (
             "Marque o lugar da lavoura",
-            "Clique no botão Lavoura, embaixo, e depois em um lugar livre no chão. Ela ocupa quatro quadrados e precisa ser semeada na primavera."),
+            "Embaixo, em Construir, escolha Lavoura e clique em um lugar livre no chão. Ela ocupa quatro quadrados e precisa ser semeada na primavera."),
         ObjectiveKind.FinishField => (
             $"Termine a cerca da lavoura: {Percent(objective)}%",
             "Clique na obra, ou escolha a tarefa Construir para alguém. Depois o grupo revira a terra e semeia."),
@@ -1362,7 +1364,7 @@ public static partial class Texts
             "Há bichos fora da luz, e os lobos chegam até eles. Clique em uma árvore, ou escolha a tarefa Madeira para alguém."),
         ObjectiveKind.PlaceTorch => (
             "Ilumine o cercado",
-            "Os lobos temem a luz. Clique no botão Tocha, embaixo, e depois em um lugar livre junto do cercado."),
+            "Os lobos temem a luz. Embaixo, em Construir, escolha Tocha e clique em um lugar livre junto do cercado."),
         ObjectiveKind.FinishTorch => (
             $"Termine a tocha: {Percent(objective)}%",
             "Clique na obra. A tocha acende ao anoitecer e queima uma madeira por noite."),
@@ -1371,7 +1373,7 @@ public static partial class Texts
             "As casas já vivem de coisas diferentes. Em uma banca, elas podem trocar o que sobra pelo que falta. O grupo busca a madeira."),
         ObjectiveKind.PlaceMarket => (
             "Construa a banca de trocas",
-            "Clique no botão Banca de trocas, embaixo, e depois em um lugar livre perto das barracas."),
+            "Embaixo, em Construir, escolha Banca de trocas e clique em um lugar livre perto das barracas."),
         ObjectiveKind.FinishMarket => (
             $"Termine a banca: {Percent(objective)}%",
             "Clique na obra ou aumente Obras em Prioridades. Quando ela abrir, as moedas do barco serão divididas."),
@@ -1380,7 +1382,7 @@ public static partial class Texts
             "Muita coisa acontece sem que todos saibam. Em um mural, alguém do grupo pode escrever as notícias. O grupo busca a madeira."),
         ObjectiveKind.PlaceBoard => (
             "Construa o mural",
-            "Clique no botão Mural, embaixo, e depois em um lugar por onde as pessoas passam, com chão livre na frente."),
+            "Embaixo, em Construir, escolha Mural e clique em um lugar por onde as pessoas passam, com chão livre na frente."),
         ObjectiveKind.FinishBoard => (
             $"Termine o mural: {Percent(objective)}%",
             "Clique na obra ou aumente Obras em Prioridades. A primeira folha sai em uma das manhãs seguintes."),
@@ -1392,28 +1394,28 @@ public static partial class Texts
             $"{Name(objective.Building!.Value)}. Não é preciso mandar ninguém. Você pode ajudar com madeira ou pedra."),
         ObjectiveKind.PlaceProposed => (
             $"Escolha o lugar: {LowerFirst(Name(objective.Building!.Value))}",
-            "O material está junto. Com o botão da obra aceso, embaixo, clique no lugar que preferir."),
+            "O material está junto. Embaixo, em Construir, clique na obra acesa e depois no lugar que preferir."),
         ObjectiveKind.GroupBuilds => (
             $"O grupo ergue a obra: {Percent(objective)}%",
             $"{Name(objective.Building!.Value)}. Não é preciso mandar ninguém. Para ajudar, clique na obra."),
         ObjectiveKind.ChangeTask => (
             objective.Target == 1 ? "Mude a tarefa de alguém" : $"Mude a tarefa de {objective.Target} pessoas",
-            "O que elas buscam já enche o estoque. No painel do grupo, à esquerda, escolha outra tarefa, como Madeira ou Pedra."),
+            "O que elas buscam já enche o estoque. Embaixo, em Moradores, escolha outra tarefa, como Madeira ou Pedra."),
         ObjectiveKind.CraftRod => (
             "Faça uma vara de pesca",
-            "Abra o botão Ferramentas e escolha Vara de pesca. O peixe ajuda quando faltam frutas."),
+            "Embaixo, em Trabalho, abra Ferramentas e escolha Vara de pesca. O peixe ajuda quando faltam frutas."),
         ObjectiveKind.GetFirewood => (
             $"Guarde lenha para a noite: {objective.Progress} de {objective.Target}",
             "A fogueira acesa afasta os lobos. Escolha a tarefa Madeira para alguém, ou clique em uma árvore."),
         ObjectiveKind.CraftSpear => (
             "Faça uma lança",
-            "Abra o botão Ferramentas e escolha Lança. Ela serve para caçar e ajuda contra os lobos."),
+            "Embaixo, em Trabalho, abra Ferramentas e escolha Lança. Ela serve para caçar e ajuda contra os lobos."),
         ObjectiveKind.GoHunting => (
             "Cace para ter carne e peles",
             "Escolha a tarefa Caçar para alguém, ou clique em um animal. Não cace todos: eles precisam se reproduzir."),
         ObjectiveKind.CraftCoat => (
             $"Vista o grupo: {objective.Progress} de {objective.Target}",
-            "Abra o botão Ferramentas e escolha Roupa de pele. Quem a veste sente bem menos frio."),
+            "Embaixo, em Trabalho, abra Ferramentas e escolha Roupa de pele. Quem a veste sente bem menos frio."),
         ObjectiveKind.GoFishing => (
             "Pesque na praia",
             "Escolha a tarefa Pescar para alguém, ou clique em um cardume perto da praia."),
@@ -1434,7 +1436,7 @@ public static partial class Texts
         CommandResult.NeedsCounter => "O balcão da banca precisa de chão livre na frente, longe das pilhas do armazém.",
         CommandResult.NeedsCampRoom => "Aqui não há espaço em volta para as barracas de todos.",
         CommandResult.NotExplored => "Ninguém daqui viu este lugar ainda. Mande alguém até perto dele primeiro.",
-        CommandResult.ChooseCampFirst => "Antes, escolha o lugar do acampamento, no botão embaixo.",
+        CommandResult.ChooseCampFirst => "Antes, escolha o lugar do acampamento, em Construir, embaixo.",
         CommandResult.NeedsYard => "A oficina precisa de chão livre na frente e do lado, onde o serviço é feito.",
         CommandResult.NoSeat => "Os bancos da roda estão todos ocupados.",
         CommandResult.NeedsMarket => "Antes é preciso ter a banca, onde o negócio vende.",
@@ -1470,7 +1472,7 @@ public static partial class Texts
         CommandResult.NothingToDo => "Não há nada para coletar aqui agora.",
         CommandResult.AlreadyBuilt => "O grupo já tem essa construção.",
         CommandResult.NotYours => "Isto é de outra casa.",
-        CommandResult.ChoosesAlone => "Agora cada um escolhe o próprio trabalho. Use o botão Prioridades.",
+        CommandResult.ChoosesAlone => "Agora cada um escolhe o próprio trabalho. Use Prioridades, em Trabalho.",
         CommandResult.InvalidTarget => "Alvo inválido.",
         CommandResult.NeedsFriendship => "Falta amizade entre vocês. Passe mais tempo por perto, na roda de conversa.",
         CommandResult.SameFamily => "Vocês são da mesma família.",
