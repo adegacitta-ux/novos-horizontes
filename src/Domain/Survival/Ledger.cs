@@ -25,6 +25,9 @@ public enum StockFlow
     /// <summary>Comida ou bebida do dia a dia.</summary>
     Consumed,
     Campfire,
+
+    /// <summary>Lenha do fogo de cada casa.</summary>
+    Hearths,
     Torches,
     Construction,
     Repairs,

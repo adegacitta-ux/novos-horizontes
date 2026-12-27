@@ -86,8 +86,14 @@ public sealed partial class Colony
             .ThenBy(b => b.Id)
             .FirstOrDefault();
 
-    /// <summary>A madeira da própria casa vem antes da do grupo.</summary>
-    private bool CanPayRepair(Building building) => Math.Max(building.Wood, _stock[ResourceKind.Wood]) >= Rules.Upkeep.WoodCost;
+    /// <summary>O que custa consertar: a moradia pede mais conforme a etapa, e a casa, também pedra.</summary>
+    public RepairRule RepairOf(Building building) => building.Kind == BuildingKind.Tent
+        ? Rules.Consumption.HomeRepairs[building.Stage]
+        : new RepairRule { WoodCost = Rules.Upkeep.WoodCost, Minutes = Rules.Upkeep.RepairMinutes };
+
+    /// <summary>Se há material para o conserto. A madeira da própria casa vem antes da do grupo.</summary>
+    public bool CanPayRepair(Building building) => RepairOf(building) is var cost
+        && Math.Max(building.Wood, _stock[ResourceKind.Wood]) >= cost.WoodCost && _stock[ResourceKind.Stone] >= cost.StoneCost;
 
     private bool Repair(Person person, Order order)
     {
@@ -120,20 +126,23 @@ public sealed partial class Colony
         }
 
         person.GatherProgress += WorkIn(person, SkillKind.Handcraft, PowerOf(tool));
-        if (person.GatherProgress < Rules.Upkeep.RepairMinutes)
+        var cost = RepairOf(building);
+        if (person.GatherProgress < cost.Minutes)
         {
             return true;
         }
 
         person.GatherProgress = 0;
-        if (building.Wood >= Rules.Upkeep.WoodCost)
+        if (building.Wood >= cost.WoodCost)
         {
-            building.Wood -= Rules.Upkeep.WoodCost;
+            building.Wood -= cost.WoodCost;
         }
         else
         {
-            TakeFromStock(ResourceKind.Wood, Rules.Upkeep.WoodCost, StockFlow.Repairs);
+            TakeFromStock(ResourceKind.Wood, cost.WoodCost, StockFlow.Repairs);
         }
+
+        TakeFromStock(ResourceKind.Stone, cost.StoneCost, StockFlow.Repairs);
 
         building.Condition = 100;
         return false;
@@ -169,7 +178,7 @@ public sealed partial class Colony
         .Select(g => new Alert(
             AlertKind.BuildingsWorn, Building: g.Key, Amount: g.Count(),
             Cause: _priorities[Goal.Works] == PriorityLevel.Stopped ? ShortageCause.Stopped
-                : _stock[ResourceKind.Wood] < Rules.Upkeep.WoodCost ? ShortageCause.NoSource
+                : !g.Any(CanPayRepair) ? ShortageCause.NoSource
                 : WorkersOn(Goal.Works) > 0 ? ShortageCause.BeingSolved
                 : ShortageCause.NoWorkers));
 }

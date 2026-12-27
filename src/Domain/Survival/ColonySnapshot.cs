@@ -105,6 +105,12 @@ public sealed record ColonySnapshot
     /// <summary>Canteiros combinados e ainda não abertos.</summary>
     public int FieldsToOpen { get; init; }
 
+    /// <summary>O dia em que a vila soube do fogo em cada casa; nulo antes disso e em saves anteriores à 0.51.</summary>
+    public int? HearthsDay { get; init; }
+
+    /// <summary>O dia em que as roupas passaram a gastar; nulo antes disso e em saves anteriores à 0.51.</summary>
+    public int? ClothesDay { get; init; }
+
     public IReadOnlyDictionary<FoodSource, int> FoodDays { get; init; } = new Dictionary<FoodSource, int>();
 
     /// <summary>Nulo em saves anteriores à crônica: ela é recontada pelo que ficou registrado.</summary>
@@ -402,4 +408,4 @@ public sealed record BuildingSnapshot(
     int Id, BuildingKind Kind, GridPosition Position, int WorkDone, bool IsComplete, int? OwnerId = null, int Condition = 100,
     int TendedDay = 0, int Eggs = 0, int CaredDay = 0, int Comfort = 0, int ComfortWork = 0, int Wood = 0,
     int WoodToCarry = 0, int StoneToCarry = 0, IReadOnlyList<int>? Builders = null, int? ProposedBy = null,
-    int? PartnerId = null, HomeStage? Stage = null, HomeStage? Rebuild = null, CropSnapshot? Crop = null);
+    int? PartnerId = null, HomeStage? Stage = null, HomeStage? Rebuild = null, CropSnapshot? Crop = null, int DarkDay = 0);

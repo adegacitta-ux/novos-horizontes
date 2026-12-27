@@ -51,7 +51,12 @@ public sealed partial class Colony
 
         BringPaper();
         KeepProwBoard();
-        ClearTheWay();
+
+        // Uma obra já muda as coisas de lugar na hora; aqui é só a muda que nasce em cima. A cada minuto, a busca por um lugar livre pesava.
+        if (Time.Minute == 0)
+        {
+            ClearTheWay();
+        }
 
         // Uma por dia: cada uma merece ser lida e comentada antes da próxima.
         if (!_discoveries.Exists(d => new GameTime(d.Minute).Day == Time.Day || (d.FoundAt is { } at && new GameTime(at).Day == Time.Day)))

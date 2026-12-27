@@ -25,6 +25,9 @@ public enum FarmTask
 
     /// <summary>Arrancar o mato em dia de chuva.</summary>
     Weed,
+
+    /// <summary>Catar as lagartas, antes de regar ou limpar.</summary>
+    Pick,
     Harvest,
 }
 
@@ -37,6 +40,9 @@ public enum CropCause
     Flood,
     Rabbits,
     Frost,
+
+    /// <summary>As lagartas comeram a folha.</summary>
+    Pest,
 }
 
 /// <summary>Por que a lavoura não pede trabalho agora.</summary>
@@ -78,6 +84,12 @@ public sealed class Crop
     /// <summary>De 0 a 100: a parte da colheita inteira que vem, se nada mudar.</summary>
     public int Vigor { get; internal set; }
 
+    /// <summary>De 0 a 100, quanto a praga já tomou do canteiro; zero sem praga.</summary>
+    public int Pest { get; internal set; }
+
+    /// <summary>O último dia em que alguém catou as lagartas.</summary>
+    public int PickedDay { get; internal set; }
+
     /// <summary>O que ainda está no pé, depois de maduro.</summary>
     public int Food { get; internal set; }
 
@@ -92,7 +104,7 @@ public sealed class Crop
 
     internal List<CropNote> NoteList { get; init; } = [];
 
-    internal CropSnapshot ToSnapshot() => new(Stage, Work, SownDay, Vigor, Food, Yield, Harvested, [.. NoteList]);
+    internal CropSnapshot ToSnapshot() => new(Stage, Work, SownDay, Vigor, Food, Yield, Harvested, [.. NoteList], Pest, PickedDay);
 
     internal static Crop From(CropSnapshot saved) => new()
     {
@@ -104,8 +116,11 @@ public sealed class Crop
         Yield = saved.Yield,
         Harvested = saved.Harvested,
         NoteList = [.. saved.Notes ?? []],
+        Pest = saved.Pest,
+        PickedDay = saved.PickedDay,
     };
 }
 
 public sealed record CropSnapshot(
-    CropStage Stage, int Work = 0, int SownDay = 0, int Vigor = 0, int Food = 0, int Yield = 0, int Harvested = 0, IReadOnlyList<CropNote>? Notes = null);
+    CropStage Stage, int Work = 0, int SownDay = 0, int Vigor = 0, int Food = 0, int Yield = 0, int Harvested = 0, IReadOnlyList<CropNote>? Notes = null,
+    int Pest = 0, int PickedDay = 0);
