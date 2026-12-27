@@ -471,3 +471,64 @@ Uma versão por etapa, cada uma com o sim do Ronan:
 6. Acabamento e acessibilidade: decisões, narração, texto grande, teclado e menos movimento.
 
 Os painéis de dentro dos grupos ainda têm a forma antiga, até a etapa de cada um.
+
+
+## 20. A interface evolui com a sociedade
+
+Direção aprovada pelo Ronan em 2026-12-27. A interface acompanha a passagem da sobrevivência para a vila, a cidade e a civilização. A escala de gestão se amplia, mas a identidade e a história das pessoas não desaparecem. A especificação detalhada está em `docs/PROGRESSIVE_INTERFACE_EVOLUTION.md`.
+
+### 20.1 Princípio central
+
+**A interface evolui de uma experiência centrada na sobrevivência individual para uma experiência de gestão social e territorial, sem abandonar as pessoas que construíram aquela civilização.**
+
+A complexidade visual acompanha sistemas que realmente existem na partida. Não antecipar telas funcionais, indicadores, políticas ou instituições ainda indisponíveis. Não transformar crescimento populacional, por si só, em autorização para esconder detalhes ou automatizar decisões.
+
+### 20.2 Três escalas que coexistem
+
+- **Individual:** pessoa identificável, com nome, idade, família, relações, aptidões, lembranças e condição conhecida. A ficha individual continua acessível em qualquer fase.
+- **Comunitária:** famílias, casas, bairros e instituições locais. Explica padrões e problemas coletivos e permite chegar às pessoas e aos fatos que os originaram.
+- **Cidade e território:** panorama da sociedade, economia, infraestrutura, serviços, instituições e relações externas, conforme os sistemas forem implementados.
+
+As escalas são níveis de leitura da mesma simulação, não cópias independentes dos dados. Uma visão coletiva deve permitir aprofundar até a comunidade, pessoa ou fato de origem quando esses dados existirem.
+
+### 20.3 Progressão da experiência
+
+| Fase | Foco da interface | Conteúdo que ganha importância |
+|---|---|---|
+| Sobrevivência | Pessoas e necessidades imediatas | Condição, trabalho, abrigo, alimentação, água e riscos |
+| Formação da vila | Famílias e comunidade | Casas, relações, ofícios, produção e necessidades coletivas |
+| Cidade | Sistemas sociais e infraestrutura | Bairros, serviços, instituições, economia e políticas disponíveis |
+| Civilização | Território e relações entre comunidades | Rotas, comércio externo, diplomacia e expansão territorial implementados |
+
+A passagem entre fases é gradual e guiada pela disponibilidade real dos sistemas e pelos marcos de progressão do jogo. Não fixar limites universais de população ou datas para trocar a interface sem dados e testes que justifiquem esses limites.
+
+### 20.4 Gestão sem apagar pessoas
+
+- A gestão coletiva deve reduzir ordens repetitivas, não remover personalidade, autonomia, relações ou consequências individuais.
+- Prioridades, regras e instituições podem orientar o comportamento coletivo somente quando houver sistemas de simulação que sustentem essas decisões.
+- Problemas coletivos devem mostrar causa, duração, grupos e casas afetadas e, quando conhecido, as pessoas atingidas; permitir chegar à origem.
+- Um indicador agregado não substitui o relato de quem sofre. Preservar o princípio: o morador comunica a dor; a visão coletiva ajuda a entender a dimensão e a causa.
+- Não criar automação que esconda escassez, trabalho travado, desigualdade ou consequências. Mostrar o que a comunidade está fazendo e o que ainda exige decisão.
+- Ações individuais continuam disponíveis quando são válidas; não obrigar o jogador a administrar pessoa por pessoa para a comunidade funcionar.
+
+### 20.5 Navegação e apresentação
+
+- Preservar a estrutura aprovada em `docs/UI_UX.md`, seção 19: mundo primeiro, cinco grupos na barra inferior, painéis recolhíveis e no máximo um painel principal.
+- Categorias novas aparecem progressivamente, quando o sistema correspondente existir; não adicionar botões soltos nem categorias futuras funcionais de fachada.
+- A navegação deve permitir alternar entre panorama, comunidade e pessoa sem perder seleção, câmera, contexto ou estado da ferramenta.
+- Usar resumo, tendência e alertas no panorama; detalhes e causas ficam no painel apropriado. Evitar repetir o mesmo dado em várias telas sem necessidade.
+- O painel individual continua sendo uma ficha viva, atualizada pela simulação, e não é substituído por um cartão agregado.
+- A interface mantém legibilidade em 2D e 3D, em diferentes resoluções e escalas de texto, sem cobrir desnecessariamente o mundo.
+
+### 20.6 Critérios de aceite
+
+1. Em qualquer fase, é possível localizar e abrir a ficha de uma pessoa conhecida sem perder sua identidade ou história.
+2. Resumos comunitários e urbanos usam os mesmos dados da simulação e permitem aprofundar até a origem conhecida.
+3. Nenhuma categoria ou indicador afirma oferecer uma função que ainda não existe.
+4. A ampliação da escala reduz microgerenciamento repetitivo sem esconder problemas nem retirar decisões relevantes.
+5. A interface continua obedecendo às regras de tempo, seleção, ferramentas, navegação e painéis das seções anteriores.
+6. As mudanças são entregues por etapas, com aprovação própria, testes direcionados e conferência visual no 2D e no 3D quando houver alteração de apresentação.
+
+### 20.7 Fora do escopo desta decisão
+
+Esta direção não cria por si só sistemas de bairros, serviços públicos, impostos, leis, orçamento, instituições, simulação por casa, delegação, múltiplas cidades ou diplomacia. Esses sistemas continuam sujeitos aos documentos de domínio, ao roadmap, à aprovação e à validação próprios. Este documento define como a interface deve evoluir quando eles existirem; não declara que já estão implementados.
