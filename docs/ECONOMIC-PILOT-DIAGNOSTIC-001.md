@@ -228,3 +228,116 @@ Não alterar código, parâmetros, saves ou regras econômicas sem uma proposta 
 
 **Fonte de verdade:** documentos oficiais do repositório Novos Horizontes.  
 **Autoridade para mudanças estratégicas e econômicas estruturais:** responsável humano pelo projeto.
+
+
+## 11. Rastreamento técnico da madeira — leitura do código
+
+Arquivos centrais inspecionados:
+- `src/Domain/Survival/Colony.Ledger.cs`
+- `src/Domain/Survival/Colony.Market.cs`
+- `src/Domain/Survival/Colony.Trades.cs`
+- `src/Domain/Survival/Colony.Business.cs`
+- `src/Domain/Survival/Colony.Forest.cs`
+- `src/Domain/Survival/Colony.Cutting.cs`
+- `src/Domain/Survival/Colony.Upkeep.cs`
+- `src/Domain/Survival/Colony.Homes.cs`
+- `src/Domain/Survival/Colony.Simulation.cs`
+- regras em `src/Domain/Rules/MarketRule.cs`, `TradeRule.cs`, `BusinessRule.cs` e `BankRule.cs`.
+
+### 11.1 Da árvore à carga
+
+A madeira começa como quantidade em cada `ResourceNode` de árvore. A coleta retira uma unidade do nó quando o trabalho completa a unidade; a mata incrementa seu contador de extração. A pessoa carrega a madeira em `Cargo`.
+
+Há caminhos diferentes:
+- **Para o estoque comum:** a carga é levada ao armazém e adicionada por `AddToStock`, anotada como `StockFlow.Gathered`.
+- **Para venda individual:** a carga é marcada `ForSale` e vai diretamente à banca; não passa pelo estoque comum.
+- **Para negócio:** a carga recebe `BusinessId`, passa pela oficina, é preparada e ganha unidades adicionais antes de entrar na banca.
+- **Para uma casa:** madeira comprada é levada até a moradia e adicionada ao campo `Building.Wood`; esse saldo não é o estoque comunitário.
+
+### 11.2 Do estoque comunitário aos usos
+
+O livro-caixa registra as operações que efetivamente alteram o estoque comum. Entre os usos encontrados:
+- construção de edifícios e ampliação de casas;
+- fogueira e consumo noturno;
+- reparos de construções;
+- ferramentas e fabricação/manutenção, conforme os caminhos de produção;
+- alimentação do estoque por compra de mercadoria na banca;
+- salvamento de mercadoria quando a banca é desmontada.
+
+A reserva de obra é uma proteção lógica sobre o estoque, calculada por `ReservedOf`; não é um segundo depósito físico. Ela eleva a meta de madeira e impede que certos usos discricionários consumam a parte reservada. Necessidades urgentes continuam com precedência, conforme a regra documentada.
+
+### 11.3 Da floresta à venda
+
+A venda direta parte de uma fonte natural elegível. A seleção automática considera distância, capacidade restante da banca, quantidade disponível no nó, estado da mata e requisitos de ferramenta. O sistema só planeja coleta para venda quando as metas essenciais de comida e madeira estão atendidas.
+
+Uma casa só mantém uma carga própria em trânsito ou na banca por vez. O sistema também desconta as cargas que já estão a caminho ao calcular espaço, para não exceder a capacidade da banca.
+
+Ao chegar à banca, a carga vira um `MarketLot`. A venda não retira madeira do estoque comum: retira uma mercadoria da lista de lotes e transfere moedas entre comprador e vendedor/negócio. O preço muda no fechamento diário conforme procura não atendida e sobra.
+
+### 11.4 Madeira de negócio
+
+O negócio pode operar com madeira ou comida. A carga de madeira é coletada com o identificador do negócio, preparada na oficina e colocada à venda com o vínculo do negócio. A venda credita o caixa do negócio. No fechamento do dia, o negócio paga trabalhadores por carga entregue; se o caixa não basta, o proprietário cobre a diferença. O salário é revisto em intervalos, usando preço e volume da carga como referência. O caixa retém uma reserva para despesas e dívidas, e o excedente pode ir para a casa do proprietário.
+
+A oficina aumenta o rendimento da carga, mas não cria madeira sem coleta: a matéria-prima continua vindo do nó natural. O negócio também cede prioridade ao abastecimento essencial do grupo e pode interromper a operação em condições de escassez.
+
+### 11.5 Madeira comprada pela casa
+
+A casa compra madeira para reparos e melhoria da moradia, respeitando a prioridade das refeições dos adultos e o saldo de moedas. A mercadoria vai para `Building.Wood`; o reparo consome primeiro a madeira local da casa e só recorre ao estoque comunitário quando a reserva local não cobre o custo.
+
+Isso explica um comportamento que poderia parecer discrepância: uma reparação paga com madeira que a casa comprou não aparece como saída `StockFlow.Repairs` do estoque comum, porque o material não veio desse estoque.
+
+## 12. Achado principal: rastreabilidade distribuída, não consolidada
+
+A inspeção confirma que há rastreabilidade em várias partes do domínio, mas ela está distribuída entre estados e registros diferentes:
+
+| Camada | Registro observado | O que responde |
+|---|---|---|
+| Floresta | Quantidade nos nós e extração/regeneração por mata | Quanto foi retirado e como a mata reage |
+| Estoque comunitário | Livro-caixa por recurso, dia e motivo | O que entrou e saiu do armazém |
+| Banca | Lotes à venda e movimento diário (trazido, vendido, sobra, procura perdida) | O que chegou ao mercado e o que foi comprado |
+| Moradia | Madeira local em cada construção | Quanto a casa guarda para reparos/melhorias |
+| Negócio | Cargas, caixa, renda e salários por dia | Quanto a oficina vendeu e como pagou |
+| Dinheiro | Bolsos, caixa comum, caixa de negócios e cofre do banco | Onde as moedas estão |
+
+**Conclusão técnica:** não encontrei evidência de um razão único que una a madeira ainda na floresta, em trânsito, no estoque comum, em lotes de mercado, em casas e em negócios. Isso não é necessariamente defeito: são estoques de naturezas distintas e o desenho atual é incremental. Mas significa que a pergunta “para onde foi toda a madeira da ilha?” ainda não é respondida por uma única consulta. O livro-caixa atual responde especificamente pelo estoque comunitário.
+
+**ECO-R09 — Rastreabilidade transversal:** antes de ampliar cadeias produtivas, avaliar se o jogador consegue seguir a origem e o destino da madeira entre essas camadas sem duplicar contagens nem prometer uma precisão que o domínio não calcula.
+
+## 13. Cobertura de testes encontrada — inspeção, não execução
+
+Foram localizados testes direcionados relevantes:
+- `LedgerTests.Every_change_in_the_stock_is_explained`: compara a variação do estoque com o saldo líquido das entradas e saídas registradas, por recurso, durante ticks.
+- `LedgerTests.Building_and_demolishing_are_noted`: verifica saída por construção e retorno por demolição.
+- `LedgerTests.Saving_for_a_work_makes_the_group_gather_more_and_tells_when_it_is_enough`: verifica aumento de meta, prontidão e evento de reserva concluída.
+- `LedgerTests.What_is_saved_does_not_go_into_the_tents`: compara o efeito da reserva sobre a madeira destinada às casas.
+- `MarketTests.Nobody_gathers_to_sell_while_the_group_lacks_something`: verifica que não há coleta para venda quando o grupo está em falta.
+- `MarketTests.Houses_with_little_money_bring_goods_one_load_at_a_time`: verifica limite por casa e capacidade da banca.
+- `MarketTests.Bought_wood_goes_home_and_pays_for_the_repair`: verifica a transferência de madeira comprada para a casa, persistência após reload e reparo.
+- `MarketTests.The_common_chest_buys_when_the_stock_will_not_last_the_day`: verifica compra para o estoque comum e registro de `StockFlow.Bought`.
+- `MarketTests.Goods_coins_and_orders_survive_a_save_and_false_coins_are_refused`: verifica continuidade após reload e rejeição de moedas inconsistentes.
+- `ForestTests`: cobre extração por mata, pousio, redirecionamento automático, exceção de ordem direta do fundador, tendência e recuperação.
+- `BusinessTests.The_same_load_yields_more_after_the_workshop`: verifica rendimento adicional após preparação na oficina.
+- `BusinessTests.Sales_go_to_the_business_which_pays_for_each_load`: verifica vínculo entre carga, negócio e pagamento.
+- `BusinessTests.Coins_never_appear_and_a_save_goes_on_the_same_way`: verifica conservação de moedas e continuidade após reload.
+- `BankTests`: cobre depósitos, reserva de poupadores, empréstimo, pagamento, atraso, perda, sucessão e conservação monetária.
+
+Esses nomes e asserções foram lidos no código-fonte dos testes. **Nenhum teste foi executado nesta sessão**, portanto não há resultado de aprovação/falha novo a reportar.
+
+## 14. Parecer atualizado e recomendações
+
+1. **Não criar um segundo inventário de madeira.** O projeto já distingue floresta, estoque comum, carga, banca e madeira local da casa. Qualquer melhoria de observabilidade deve refletir essas camadas, não duplicar estado.
+2. **Manter separadas as duas perguntas:** “o que entrou/saiu do estoque comunitário?” e “qual o destino da madeira produzida na ilha?”. A primeira já tem livro-caixa e testes; a segunda exige correlação entre os registros existentes.
+3. **Adicionar, se aprovado futuramente, uma visão explicativa transversal**, derivada de eventos/estados existentes: origem, destino, quantidade, agente e motivo. Avaliar custo de persistência e compatibilidade de saves antes de propor um histórico detalhado.
+4. **Não mexer agora nos preços ou salários.** As regras são deliberadamente simples e já possuem testes focados. É necessário primeiro observar cenários reais de escassez e excedente.
+5. **Preservar a prioridade comunitária.** A regra de não coletar para venda enquanto comida ou madeira essenciais estão abaixo das metas é uma proteção importante do estágio atual.
+6. **Próximo teste de mesa/simulação:** acompanhar uma partida determinística por um ciclo com estoque inicial, uma obra reservada, uma casa precisando de reparo, banca ativa e negócio de madeira. Comparar os saldos de cada camada e confirmar que não há dupla contagem ou desaparecimento de material.
+
+### Estado da atividade
+
+- Leitura dos módulos de madeira/mercado/negócio/banco: **concluída documentalmente**.
+- Localização e inspeção dos testes pertinentes: **concluída documentalmente**.
+- Execução de testes/build: **não realizada**.
+- Simulação controlada de cenário: **pendente**.
+- Alterações de código ou balanceamento: **nenhuma**.
+
+A próxima etapa deve ser uma validação executável do cenário integrado, quando houver ambiente de build/teste disponível. Até lá, o achado ECO-R09 permanece uma questão de observabilidade transversal, não um bug confirmado.
