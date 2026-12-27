@@ -1,7 +1,7 @@
 # Manual de Implantação Híbrida — Estúdio de IA Novos Horizontes
 
 **Documento:** GOV-002  
-**Versão:** 1.0  
+**Versão:** 2.0  
 **Relacionado:** GOV-001 — Estrutura Oficial do Estúdio de IA  
 **Estado:** Plano de implantação e prompts individuais registrados; agentes persistentes ainda não criados automaticamente.
 
@@ -9,15 +9,15 @@
 
 Manter uma direção central neste Projeto ChatGPT, com especialistas convocados por função e GPTs personalizados separados quando isso trouxer benefício real. O GitHub é a referência versionada dos prompts e da governança.
 
-O modelo híbrido não significa que 15 agentes executem simultaneamente ou conversem autonomamente. Cada agente é uma configuração de papel que pode ser usada em turnos ou instâncias separadas. A coordenação central deve consolidar as entregas.
+O modelo híbrido não significa que 19 agentes executem simultaneamente ou conversem autonomamente. Cada agente é uma configuração de papel que pode ser usada em turnos ou instâncias separadas. A coordenação central deve consolidar as entregas.
 
 ## 2. Camadas
 
 1. **Sede do projeto:** conversa e arquivos do Projeto Novos Horizontes; mantém contexto e decisões compartilhadas disponíveis no projeto.
 2. **Direção central:** AG-01 coordena; AG-02 organiza; AG-03 integra o design.
-3. **Especialistas:** AG-04 a AG-13 produzem análises e entregas por disciplina.
+3. **Especialistas:** AG-04 a AG-13 e AG-16 a AG-19 produzem análises e entregas por disciplina.
 4. **Qualidade independente:** AG-14 e AG-15 testam e auditam.
-5. **Fonte de verdade:** documentos oficiais versionados no repositório GitHub, com GOV-001 e os prompts individuais.
+5. **Fonte de verdade:** documentos oficiais versionados no repositório GitHub, com GOV-001 e os prompts individuais dos 19 agentes.
 
 ## 3. Como convocar
 
@@ -64,12 +64,13 @@ A criação de um GPT personalizado é uma ação feita pelo usuário no editor 
 |---|---|---|---|
 | AG-01 | Ampla | Sim, com aprovação | Não por padrão |
 | AG-02 | Ampla | Planejamento | Não |
-| AG-03 a AG-10 | Documentos pertinentes | Sim | Apenas assets/artefatos autorizados |
+| AG-03 a AG-10, AG-16 a AG-18 | Documentos pertinentes | Sim | Apenas assets/artefatos autorizados |
 | AG-11 | Ampla técnica | ADRs e padrões | Revisão; escrita excepcional |
 | AG-12 | Técnica | Relatórios e implementação | Branch de trabalho |
-| AG-13 | Sistemas pertinentes | Modelos e parâmetros | Branch de trabalho |
+| AG-13, AG-16 | Sistemas pertinentes | Modelos e parâmetros | Branch de trabalho |
 | AG-14 | Leitura ampla | Bugs e resultados | Não |
 | AG-15 | Leitura ampla | Auditoria | Não |
+| AG-19 | Técnica ampla | Relatórios de performance | Branch de trabalho, quando autorizado |
 
 ## 7. Critérios de ativação
 
@@ -95,11 +96,12 @@ Cada agente deve passar por:
 
 **Onda 1 — Governança e base:** AG-01, AG-02, AG-11, AG-15.  
 **Onda 2 — Design e experiência:** AG-03, AG-04, AG-05, AG-06, AG-07.  
-**Onda 3 — Arte e apresentação:** AG-08, AG-09, AG-10.  
-**Onda 4 — Execução e validação:** AG-12, AG-13, AG-14.
+**Onda 3 — Arte e apresentação:** AG-08, AG-09, AG-10, AG-17, AG-18.  
+**Onda 4 — Execução e validação:** AG-12, AG-13, AG-14, AG-19.  
+**Onda 5 — Economia e integração sistêmica:** AG-16, em conjunto com AG-03, AG-04 e AG-13.
 
 A ordem é de configuração e validação, não implica que os agentes anteriores tenham autoridade superior aos demais.
 
 ## 10. Regra de verdade
 
-Nunca declarar que os 15 agentes estão ativos, conectados, executando em segundo plano ou sincronizados automaticamente apenas porque os prompts foram documentados. Relatar com precisão o estado de configuração, acesso e execução.
+Nunca declarar que os 19 agentes estão ativos, conectados, executando em segundo plano ou sincronizados automaticamente apenas porque os prompts foram documentados. Relatar com precisão o estado de configuração, acesso e execução.
