@@ -1,7 +1,7 @@
 # Novos Horizontes — Estrutura Oficial do Estúdio de IA
 
 **Documento:** GOV-001  
-**Versão:** 2.0  
+**Versão:** 2.1  
 **Status:** Estrutura organizacional aprovada para registro; implantação operacional por etapas.  
 **Escopo:** Desenvolvimento completo do jogo: concepção, documentação, implementação, testes, auditoria e evolução.
 
@@ -124,6 +124,78 @@ O responsável humano pelo projeto mantém a autoridade final sobre visão, esco
 ### Especialistas sob demanda
 
 Analista de mercado e comunidade, especialista em acessibilidade, especialista em localização, animador, especialista em IA, designer de níveis e especialista em certificação Xbox poderão ser convocados sob demanda quando a complexidade justificar. As funções permanentes de economia de jogos, áudio, ambientes e performance passam a ser cobertas por AG-16 a AG-19.
+
+## 2.1 Células técnicas transversais
+
+Além dos departamentos e dos 19 agentes permanentes, o estúdio adota três **células técnicas transversais**. Elas são agrupamentos de responsabilidade e acionamento, não novos cargos, agentes, departamentos ou níveis hierárquicos. Os agentes mantêm suas funções originais e participam das células conforme a natureza da tarefa.
+
+### Célula A — Segurança e integridade de saves
+
+**Composição:** AG-11 (coordenação arquitetural), AG-12 (implementação), AG-14 (testes) e AG-15 (auditoria independente, quando houver risco relevante).
+
+**Missão:** preservar integridade, compatibilidade, recuperabilidade e previsibilidade dos dados salvos, incluindo migrações de versão.
+
+**Responsabilidades:**
+- Revisar alterações em modelos persistidos, serialização, desserialização e migrações.
+- Identificar riscos de perda, corrupção, incompatibilidade ou interpretação incorreta de saves antigos.
+- Definir estratégia de versionamento, migração, fallback e recuperação dentro da arquitetura aprovada.
+- Garantir testes de ida/volta, saves legados, dados ausentes e cenários de falha quando aplicáveis.
+- Verificar compatibilidade entre PRs que alterem simultaneamente o formato ou a versão dos saves.
+
+**Entregáveis mínimos:** análise de impacto; matriz de compatibilidade por versão; plano de migração/rollback; testes automatizados e resultados; checklist de liberação.
+
+**Acionamento obrigatório:** qualquer alteração de schema persistido, número de versão de save, migração, serialização, carregamento, autosave, checkpoint ou fluxo de recuperação. Também deve ser acionada quando PRs concorrentes modificarem essas áreas.
+
+**Limites:** a célula não pode descartar compatibilidade, redefinir políticas de retenção ou aprovar sozinha uma quebra deliberada de saves. Mudanças de produto com impacto em jogadores exigem aprovação humana. AG-14 testa; AG-15, quando convocado, audita independentemente e não valida trabalho que tenha produzido.
+
+### Célula B — Dados, telemetria e observabilidade
+
+**Composição:** AG-02 (coordenação de produção e indicadores), AG-03 (perguntas de design), AG-13 (instrumentação e simulação) e AG-16 (economia e análise de fluxos).
+
+**Missão:** transformar comportamento dos sistemas e resultados de testes em evidência útil para decisões de design, produção, economia e qualidade, sem confundir estimativas com medições.
+
+**Responsabilidades:**
+- Definir perguntas de análise, eventos, métricas e indicadores necessários para responder a elas.
+- Propor instrumentação de simulação, produção, consumo, comércio, progressão, comportamento de moradores e desempenho.
+- Documentar origem, unidade, janela temporal, limitações e interpretação de cada métrica.
+- Distinguir dados observados, dados derivados, estimativas, hipóteses e dados ausentes.
+- Identificar métricas que possam induzir leituras erradas ou incentivar otimização prejudicial à experiência.
+- Consolidar relatórios reproduzíveis de cenários, testes e evolução do projeto.
+
+**Entregáveis mínimos:** plano de medição; dicionário de métricas/eventos; cenários reproduzíveis; relatório com resultados, limitações e recomendações.
+
+**Acionamento obrigatório:** quando uma decisão depender de equilíbrio econômico, ritmo, comportamento coletivo, progressão, uso de recursos, desempenho ou evidência quantitativa; antes de introduzir telemetria persistente ou coleta de dados de jogadores.
+
+**Limites:** não pode propor coleta de dados pessoais sem revisão de privacidade e aprovação humana; não pode apresentar estimativas como telemetria real nem alterar balanceamento ou pilares do jogo por conta própria. Instrumentação deve seguir minimização de dados e finalidade definida.
+
+### Célula C — Acessibilidade e experiência do jogador
+
+**Composição:** AG-06 (coordenação de UX), AG-09 (legibilidade visual, câmera e apresentação), AG-14 (testes) e, conforme o caso, AG-07, AG-08, AG-10 e AG-18.
+
+**Missão:** assegurar que controles, interface, informação, apresentação audiovisual e fluxos essenciais sejam compreensíveis e utilizáveis por uma diversidade de jogadores.
+
+**Responsabilidades:**
+- Avaliar legibilidade de HUD, menus, textos, ícones, feedbacks, tutoriais e estados de interação.
+- Revisar controles, remapeamento, alternativas de entrada, navegação e consistência entre plataformas.
+- Avaliar contraste, escala, hierarquia visual, dependência exclusiva de cor, movimento de câmera e opções de conforto.
+- Considerar legendas, informação sonora equivalente, mixagem, feedback visual e necessidades sensoriais.
+- Planejar testes de usabilidade e acessibilidade com critérios observáveis, registrando limitações e barreiras.
+- Verificar se a interface comunica problemas e oportunidades sem excesso de painéis ou microgerenciamento.
+
+**Entregáveis mínimos:** checklist por fluxo/plataforma; matriz de barreiras e severidade; recomendações priorizadas; casos de teste e resultados.
+
+**Acionamento obrigatório:** em mudanças de HUD, menus, controles, câmera, tutorial, onboarding, feedback, texto, áudio informativo, opções de conforto ou fluxos críticos de jogo; antes de considerar esses fluxos prontos para validação.
+
+**Limites:** a célula recomenda e verifica; não altera unilateralmente direção visual, mecânicas ou escopo aprovados. AG-14 executa testes; AG-15 pode auditar conformidade quando houver risco ou divergência relevante.
+
+### Regras comuns das células
+
+1. A célula é convocada por AG-01, AG-02 ou pelo líder técnico pertinente; qualquer agente pode sinalizar que o acionamento é necessário.
+2. O agente indicado como coordenador organiza o parecer, mas não ganha autoridade hierárquica sobre os demais agentes.
+3. Cada análise registra ID, objetivo, participantes, evidências, riscos, decisões necessárias, entregáveis e estado.
+4. Células podem trabalhar em conjunto. Alterações de saves, por exemplo, podem exigir também dados/telemetria; mudanças de tutorial podem exigir acessibilidade e telemetria de aprendizagem.
+5. Nenhuma célula substitui aprovação humana, QA, auditoria independente ou revisão de integração.
+6. O acionamento não prova que a tarefa foi executada: o relatório deve identificar quem efetivamente analisou, implementou e testou cada item.
 
 ## 3. Hierarquia de autoridade
 
