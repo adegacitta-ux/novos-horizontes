@@ -35,7 +35,7 @@ public class GenerationTests
             var couple = new CoupleStatus(
                 1, 2, life.AgeOn(day, founder), life.AgeOn(day, partner), weddingDay, births.Count,
                 births.Count > 0 ? births[^1] : null, HasHome: true, HasFood: true);
-            if (offspring.IsBornOn(couple, day))
+            if (offspring.IsConceivedOn(couple, day))
             {
                 births.Add(day);
             }

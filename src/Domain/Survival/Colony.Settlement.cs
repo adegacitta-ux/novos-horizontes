@@ -179,7 +179,7 @@ public sealed partial class Colony
 
         return Whole((long)power * spirit / 100 * SkillPercent(person, skill) * MoodWorkPercent(person) / 100
             * PracticeTrade(person) / 100 * PolicyPercent(source) / 100 * (Trusts(person) ? Rules.Trust.TrustedWorkPercent : 100) / 100
-            * Life.WorkPercentOf(AgeOf(person)) / 100);
+            * Life.WorkPercentOf(AgeOf(person)) / 100 * (IsNearBirth(person) ? Rules.Succession.Births.LightWorkPercent : 100) / 100);
 
         int Whole(long percent) => (int)((Time.TotalMinutes * percent / 100) - ((Time.TotalMinutes - 1) * percent / 100));
     }
@@ -380,7 +380,7 @@ public sealed partial class Colony
     {
         (Assignment Assignment, int Distance)? best = null;
         var fastest = double.MaxValue;
-        foreach (var assignment in WaysTo(goal).Where(IsAvailable))
+        foreach (var assignment in WaysTo(goal).Where(a => IsAvailable(a) && !IsSparedFrom(person, a)))
         {
             var way = assignment switch
             {

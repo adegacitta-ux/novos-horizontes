@@ -67,12 +67,12 @@ public sealed partial class Colony
         var head = person;
         if (!IsAdult(person) && !person.IsFounder)
         {
-            head = ParentsOf(person).FirstOrDefault(p => p.IsAlive && _people.Contains(p)) ?? person;
+            head = GuardiansOf(person).FirstOrDefault(p => p.IsAlive && _people.Contains(p)) ?? person;
         }
 
         var partner = PartnerOf(head) is { IsVisitor: false } other && _people.Contains(other) ? other : null;
         var elders = partner is null ? [head] : partner.IsFounder || (partner.Id < head.Id && !head.IsFounder) ? new[] { partner, head } : [head, partner];
-        var children = _people.Where(p => p.IsAlive && !p.IsFounder && !elders.Contains(p) && !IsAdult(p) && elders.Any(e => p.ParentIds.Contains(e.Id)))
+        var children = _people.Where(p => p.IsAlive && !p.IsFounder && !elders.Contains(p) && !IsAdult(p) && elders.Any(GuardiansOf(p).Contains))
             .OrderBy(p => p.AgeFromDay).ThenBy(p => p.Id);
         var members = elders.Concat(children).ToList();
         return new House(members, members.Sum(m => m.Coins));

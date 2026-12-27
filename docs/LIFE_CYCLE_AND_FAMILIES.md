@@ -52,11 +52,13 @@ Direção futura:
 
 ## 4. Gerações
 
-**Como uma criança chega à família (decidido em 2026-12-26, ainda não está no jogo).** Hoje o filho aparece de um dia para o outro, e só um aviso conta que nasceu.
-- **Nascimento, primeiro:** de um casal com vínculo, abrigo e comida, com a gravidez visível antes de a criança chegar.
-- **Adoção, depois:** para órfãos e recém-chegados.
-- O aviso e a Crônica dizem de onde a criança veio. As famílias das partidas salvas continuam como estão.
-- Em aberto: a duração da gravidez, o efeito dela no trabalho, o que a criança adotada herda e quais casais podem ter filhos. Hoje qualquer casal pode, porque o jogo não registra o sexo das pessoas.
+**Como uma criança chega à família (feito na 0.46).** O aviso e a Crônica dizem de onde ela veio. As famílias das partidas salvas continuam como estão.
+- **Nascimento:** de um homem e uma mulher que formam um casal, com abrigo e comida guardada, até os 45 anos. A gravidez dura nove dias, três estações, e aparece no corpo. Quem espera um filho não caça e, nos últimos três dias, deixa a madeira, a pedra, a obra e a lavoura para os outros e rende 75%. Se o pai morre antes, a criança nasce do mesmo jeito.
+- **Adoção:** qualquer casal com casa e comida pode acolher uma criança da vila que perdeu os pais, depois de dois dias de luto, ou uma que chega de barco, sem família, a partir do dia 45. Parentes vêm primeiro, depois quem tem menos filhos e quem não pode gerar. A família de quem lidera é perguntada; os outros casais decidem sozinhos. Sem casal, a vila cuida da criança como antes, e a do barco segue viagem.
+- Quem é adotado herda e sucede como qualquer filho, e a pessoa guarda também de quem nasceu. Cada casal cria até três filhos, somando os dois jeitos.
+- Os números estão em `survival.json`, em `succession.births` e `adoptions`.
+
+**O casamento (feito na 0.46).** Quando dois viram um casal, a cerimônia fica marcada para o fim da tarde, junto da fogueira. Os dois ficam de frente, dão as mãos e se abraçam; vai ver quem não tem rixa com nenhum deles, e a convivência aproxima. O tempo não para, e o aviso leva a câmera até lá se o jogador quiser. Chuva, fogo apagado ou uma ordem do jogador adiam; depois de três dias, eles se casam sem festa. A obra da casa só começa depois.
 
 **Uniões (decidido em 2026-12-26).** Um par por vez, como hoje. Separação e nova união vêm mais adiante, e ainda não estão no jogo. Uniões múltiplas ficam para quando houver costumes e leis.
 

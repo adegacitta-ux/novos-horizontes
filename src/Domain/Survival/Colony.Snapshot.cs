@@ -82,6 +82,10 @@ public sealed partial class Colony
         Wreck = Wreck is null ? null : WreckRecord,
         Vow = Vow,
         Discoveries = [.. _discoveries],
+        Weddings = [.. _weddings],
+        AdoptionId = _adoptionId,
+        DeclinedAdoptions = [.. _declinedAdoptions.Order()],
+        LastOrphanDay = _lastOrphanDay,
         IsVowDue = IsVowDue,
         ColdNight = ColdNight,
         IsColdNightDue = IsColdNightDue,
@@ -205,6 +209,10 @@ public sealed partial class Colony
         colony.WreckRecord = snapshot.Wreck ?? new WreckRecord();
         colony.Vow = snapshot.Vow;
         colony._discoveries.AddRange(snapshot.Discoveries);
+        colony._weddings.AddRange(snapshot.Weddings);
+        colony._adoptionId = snapshot.AdoptionId;
+        colony._declinedAdoptions.UnionWith(snapshot.DeclinedAdoptions);
+        colony._lastOrphanDay = snapshot.LastOrphanDay;
         colony.IsVowDue = snapshot.IsVowDue;
         colony.ColdNight = snapshot.ColdNight;
         colony.IsColdNightDue = snapshot.IsColdNightDue;
@@ -296,6 +304,10 @@ public sealed partial class Colony
         return colony;
     }
 
+    /// <summary>O de quem fundou o lugar segue a aparência escolhida; o dos outros, o nome.</summary>
+    private static bool IsWomanByDefault(Scenario? scenario, int id, string name, int? look) =>
+        id == 1 ? look % 2 == 1 : scenario?.IsWomanNamed(name) ?? id % 2 == 0;
+
     private static PersonSnapshot Save(Person p) => new()
     {
         Id = p.Id,
@@ -303,6 +315,10 @@ public sealed partial class Colony
         BirthDay = p.BirthDay,
         AgeFromDay = p.AgeFromDay == p.BirthDay ? null : p.AgeFromDay,
         ParentIds = [.. p.ParentIds],
+        IsWoman = p.IsWoman,
+        AdopterIds = [.. p.AdopterIds],
+        NamesakeId = p.NamesakeId,
+        Expecting = p.Expecting,
         LeaderView = p.LeaderView,
         IsFounder = p.IsFounder,
         Position = p.Position,
@@ -372,6 +388,10 @@ public sealed partial class Colony
             DeathCause = saved.DeathCause,
             DiedAt = saved.DiedAt ?? (saved.DeathCause is null ? null : 0),
             ParentIds = [.. saved.ParentIds],
+            IsWoman = saved.IsWoman ?? IsWomanByDefault(scenario, saved.Id, saved.Name, saved.Look),
+            AdopterIds = [.. saved.AdopterIds],
+            NamesakeId = saved.NamesakeId,
+            Expecting = saved.Expecting,
             LeaderView = saved.LeaderView,
             Stress = saved.Stress,
             Leisure = saved.Leisure,
@@ -406,7 +426,7 @@ public sealed partial class Colony
             Refreshing = saved.Refreshing,
             Look = saved.Look,
             Address = saved.Address,
-            Habit = saved.Habit ?? scenario?.People.FirstOrDefault(p => p.Name == saved.Name)?.Gesture,
+            Habit = saved.Habit ?? (saved.ParentIds.Count > 0 ? null : scenario)?.People.FirstOrDefault(p => p.Name == saved.Name)?.Gesture,
             Feeling = saved.Feeling,
             Gesture = saved.Gesture,
             GestureDay = saved.GestureDay,

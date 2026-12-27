@@ -31,6 +31,9 @@ public enum DilemmaKind
 
     /// <summary>O jornal vai sair com uma notícia ruim sobre quem lidera.</summary>
     BadNews,
+
+    /// <summary>Uma criança sem família precisa de um lar, e a família de quem lidera pode acolhê-la.</summary>
+    Adoption,
 }
 
 public enum DilemmaChoice
@@ -55,6 +58,8 @@ public enum DilemmaChoice
     SaveProvisions,
     LetItOut,
     HoldItBack,
+    Adopt,
+    DeclineAdoption,
 }
 
 /// <summary>Uma escolha do jogador. Fica guardada para as pessoas se lembrarem dela.</summary>
@@ -95,6 +100,7 @@ public sealed partial class Colony
         DilemmaKind.Rhythm => [DilemmaChoice.PushHarder, DilemmaChoice.KeepRest],
         DilemmaKind.Provisions => [DilemmaChoice.ShareProvisions, DilemmaChoice.SaveProvisions],
         DilemmaKind.BadNews => [DilemmaChoice.LetItOut, DilemmaChoice.HoldItBack],
+        DilemmaKind.Adoption => [DilemmaChoice.Adopt, DilemmaChoice.DeclineAdoption],
         DilemmaKind.Request => [DilemmaChoice.MakePromise, DilemmaChoice.DeclinePromise],
         _ => [DilemmaChoice.Welcome, DilemmaChoice.GiveFood, DilemmaChoice.Refuse],
     };
@@ -141,6 +147,13 @@ public sealed partial class Colony
                 BreakVow(VowKind.OpenDoor);
             }
 
+            return result;
+        }
+
+        if (ChildToAdopt is { } child)
+        {
+            PendingDilemma = null;
+            AnswerAdoption(child, choice == DilemmaChoice.Adopt);
             return result;
         }
 

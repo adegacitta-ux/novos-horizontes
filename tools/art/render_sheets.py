@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monta as folhas das pessoas, assets/sprites/{people,elder,kid,child}_N.webp, a partir dos modelos em 3D.
+"""Monta as folhas das pessoas, assets/sprites/{people,elder,kid,child,expecting}_N.webp, a partir dos modelos em 3D.
 
 O Godot posa e fotografa os modelos de assets/world3d (render_sheets.gd), na vista e na luz dos outros desenhos; aqui cada
 quadro é aparado e arrumado do mesmo jeito em todas as folhas do grupo. data/sprites/GRUPO.json diz onde está cada um. Quem anda tem
@@ -24,7 +24,7 @@ SCALE, SHARP = 4, 2  # pontos da folha por pixel do jogo, e da foto por ponto da
 SIDE, ANCHOR, GRID = 96, (44, 74), 5
 STEPS, SHEET_WIDTH, GAP = 12, 2048, 6
 WALKS = {"walk": "", "carry": "arms", "haul": "side", "shoulder": "shoulder"}
-GROUPS = ("people", "elder", "kid", "child")
+GROUPS = ("people", "elder", "kid", "child", "expecting")
 HOLDS = {"side": 0, "arms": 1, "shoulder": 2}
 
 
@@ -37,6 +37,11 @@ def frames(group):
     else:
         # Criança não trabalha a terra, não caça nem costura.
         names = {n: load for n, load in names.items() if not n.startswith(("hoe_", "stalk_", "creep_", "knife_", "dress_", "scrape_", "sew_"))}
+    if group != "expecting":
+        names.pop("cradle")
+    else:
+        # Quem espera um filho não caça.
+        names = {n: load for n, load in names.items() if not n.startswith(("stalk_", "creep_", "knife_", "spear_", "dress_"))}
     for walk, load in (WALKS | ({"run": ""} if young else {})).items():
         names |= {f"{walk}_{i}": load for i in range(STEPS)}
     return [dict(name=f"{'coat_' if coat else ''}{'back_' if back else ''}{n}", pose=n, coat=coat, back=back, load=load)
@@ -45,6 +50,8 @@ def frames(group):
 
 def looks(group):
     colors = json.loads((DATA / "looks.json").read_text())
+    if group == "expecting":
+        return list(range(1, len(colors), 2))
     return [n for n, look in enumerate(colors) if group in ("people", "elder") or not look["isGray"]]
 
 

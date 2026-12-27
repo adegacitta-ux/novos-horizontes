@@ -10,7 +10,7 @@ namespace NovosHorizontes.Presentation.World3D;
 /// </summary>
 public partial class Figure3D
 {
-    /// <summary>Uma pessoa para a folha de um grupo: people, elder, kid ou child.</summary>
+    /// <summary>Uma pessoa para a folha de um grupo: people, elder, kid, child ou expecting.</summary>
     public static Figure3D ForSheet(int look, string group)
     {
         var figure = Create(look);
@@ -22,6 +22,7 @@ public partial class Figure3D
             _ => (1f, LifeStage.Adult),
         };
         figure.SetAge(size, stage);
+        figure.SetExpecting(group == "expecting" ? 1f : 0f);
         return figure;
     }
 

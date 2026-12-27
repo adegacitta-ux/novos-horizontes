@@ -64,7 +64,8 @@ public sealed record SuccessionRule
             "O aviso do fim da vida deve caber na velhice.");
         Require(
             Births.MaxParentAge >= AdultFrom && Births is { MaxChildren: > 0, CoupleDays: >= 0, DaysBetween: > 0 }
-                && Births.ChancePercent is > 0 and <= 100,
+                && Births.ChancePercent is > 0 and <= 100 && Births.LightWorkPercent is > 0 and <= 100
+                && Births.LightWorkDays >= 0 && Births.ExpectingDays > Births.LightWorkDays,
             "As regras de nascimento não permitem filhos.");
         Require(
             Heredity.MaxDeviation >= 0 && Heredity.MinAptitude < Heredity.MaxAptitude,
@@ -99,13 +100,23 @@ public sealed record BirthRule
     /// <summary>Com esta população, só a família de quem lidera continua a crescer.</summary>
     public required int MaxPeople { get; init; }
 
-    /// <summary>Dias juntos antes do primeiro filho.</summary>
+    /// <summary>Dias juntos antes de a primeira gravidez poder começar.</summary>
     public required int CoupleDays { get; init; }
 
+    /// <summary>Dias entre um nascimento e a gravidez seguinte.</summary>
     public required int DaysBetween { get; init; }
 
     /// <summary>Chance em cada dia em que nada impede.</summary>
     public required int ChancePercent { get; init; }
+
+    /// <summary>Quanto dura a gravidez.</summary>
+    public required int ExpectingDays { get; init; }
+
+    /// <summary>Últimos dias, de trabalho leve.</summary>
+    public required int LightWorkDays { get; init; }
+
+    /// <summary>Rendimento nesses últimos dias.</summary>
+    public required int LightWorkPercent { get; init; }
 }
 
 /// <summary>Aptidões dos filhos, em pontos percentuais.</summary>

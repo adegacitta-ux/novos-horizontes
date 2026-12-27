@@ -77,6 +77,8 @@ public sealed class Person
 
     public string Name { get; }
 
+    public bool IsWoman { get; internal init; }
+
     /// <summary>Dia da partida em que nasceu; negativo para quem chegou já crescido.</summary>
     public int BirthDay { get; }
 
@@ -88,6 +90,15 @@ public sealed class Person
 
     /// <summary>Os pais, para quem nasceu aqui; vazio para quem veio de fora.</summary>
     public IReadOnlyList<int> ParentIds { get; internal init; } = [];
+
+    /// <summary>Quem adotou a pessoa; vazio para quem foi criado pelos pais ou chegou adulto.</summary>
+    public IReadOnlyList<int> AdopterIds { get; internal set; } = [];
+
+    /// <summary>De quem recebeu o nome, em memória; nulo para quase todos.</summary>
+    public int? NamesakeId { get; internal init; }
+
+    /// <summary>A gravidez; nula para quem não espera um filho.</summary>
+    public Pregnancy? Expecting { get; internal set; }
 
     /// <summary>Se é quem o jogador controla: o fundador e, depois dele, quem o sucedeu.</summary>
     public bool IsFounder { get; internal set; }

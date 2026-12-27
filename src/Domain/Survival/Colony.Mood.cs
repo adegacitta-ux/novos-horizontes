@@ -316,6 +316,10 @@ public sealed partial class Colony
             {
                 Report(new GameEvent(
                     EventKind.BondFormed, Time.TotalMinutes, bond.FirstId, Bond: kind, OtherId: bond.SecondId, Grievance: _bonds[i].Grievance));
+                if (kind == BondKind.Couple)
+                {
+                    PlanWedding(bond.FirstId, bond.SecondId);
+                }
                 return;
             }
         }

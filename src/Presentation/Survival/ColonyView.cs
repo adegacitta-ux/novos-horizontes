@@ -815,7 +815,9 @@ public partial class ColonyView : Node2D
             }
         }
 
-        return (person.Id - 1) % PersonLooks;
+        // As aparências alternam homem e mulher.
+        var look = (person.Id - 1) % PersonLooks;
+        return look % 2 == 1 == person.IsWoman ? look : (look + 1) % PersonLooks;
     }
 
     /// <summary>Quem viria com a aparência que o jogador escolheu recebe outra, para não haver dois iguais desde o começo.</summary>
@@ -906,7 +908,7 @@ public partial class ColonyView : Node2D
     /// <summary>Quem lidera só se senta nos bancos ou quando já largou o dia com os outros: à espera do jogador, fica de pé.</summary>
     private bool IsSitting(Person person) => Arrival is null && (person.IsFounder
         ? _colony!.IsFounderOnBench || (_colony.IsFounderHelping && (_colony.IsEvening || _colony.IsUpLate(person)) && _colony.IsAtLeisure(person))
-        : _colony!.IsAtLeisure(person));
+        : _colony!.IsAtLeisure(person)) && !_colony!.IsAtWedding(person);
 
     /// <summary>Senta para descansar, para comer, na roda e, sem barraca, para dormir.</summary>
     private bool IsSeated(Person person) =>
@@ -914,7 +916,7 @@ public partial class ColonyView : Node2D
 
     /// <summary>Quem passa a noite ao relento cochila sentado.</summary>
     private bool IsDozing(Person person) => Arrival is null && _colony!.IsNight && person is { IsAlive: true, StepTarget: null, Refreshing: null, Gesture: null }
-        && !_colony.IsUpLate(person) && (person.Order?.Kind == OrderKind.Rest || (person.Order is null && !person.IsFounder));
+        && !_colony.IsUpLate(person) && !_colony.IsAtWedding(person) && (person.Order?.Kind == OrderKind.Rest || (person.Order is null && !person.IsFounder));
 
     private void AddStoredGoods(List<(float Depth, Action Draw)> items)
     {
@@ -1307,6 +1309,9 @@ public partial class ColonyView : Node2D
         var looksLeft = facing.X < 0;
         var (group, scale) = SheetOf(person);
         var tall = TallnessOf(person);
+
+        // Nem todo gesto tem o desenho da barriga: quem espera um filho não caça.
+        group = Sprites.HasPersonFrame(group, pose) ? group : "people";
         var frame = Sprites.PersonFrame(group, pose, WearsCoat(person), isBack);
 
         // Quem está parado respira.

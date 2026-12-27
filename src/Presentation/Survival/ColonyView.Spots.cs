@@ -78,6 +78,12 @@ public partial class ColonyView
             return !isEntering && Arrival is null && IsInWall(PositionOf(person) + wanted - center) ? Vector2.Zero : wanted - center;
         }
 
+        if (WeddingSpotOf(person) is { } vowing)
+        {
+            _standingSpots.Remove(person.Id);
+            return vowing;
+        }
+
         // Quem já se ajeitou não troca de lugar quando outro chega.
         if (!_standingSpots.TryGetValue(person.Id, out var spot) || !spot.Wanted.IsEqualApprox(wanted))
         {

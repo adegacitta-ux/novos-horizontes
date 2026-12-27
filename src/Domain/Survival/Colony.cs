@@ -90,6 +90,7 @@ public sealed partial class Colony
             {
                 Aptitudes = person.Aptitudes,
                 Habit = person.Gesture,
+                IsWoman = id == 1 ? founderLook % 2 == 1 : person.IsWoman,
                 Look = id == 1 ? founderLook : null,
                 Address = id == 1 ? founderAddress : Address.Masculine,
             });

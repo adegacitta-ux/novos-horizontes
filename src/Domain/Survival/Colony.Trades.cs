@@ -123,7 +123,7 @@ public sealed partial class Colony
     /// <summary>Quem cresceu vendo o ofício em casa e leva jeito para ele começa ajudando os pais.</summary>
     private void LearnFromParents(Person youth)
     {
-        var teacher = ParentsOf(youth).FirstOrDefault(p => p is { IsAlive: true, Trade: not null } && _people.Contains(p)
+        var teacher = GuardiansOf(youth).FirstOrDefault(p => p is { IsAlive: true, Trade: not null } && _people.Contains(p)
             && SkillPercent(youth, SkillFor(p.Trade.Goal)) >= 100);
         if (teacher is not null)
         {

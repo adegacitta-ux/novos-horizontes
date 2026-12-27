@@ -132,7 +132,9 @@ public sealed partial class FounderPicker : VBoxContainer
         var button = GameHud.CreateButton("", toggle: true);
         button.Name = $"Look_{look}";
         button.CustomMinimumSize = new Vector2(66, FigureHeight + 16);
-        button.TooltipText = "Só muda a aparência";
+        button.TooltipText = IsWoman(look)
+            ? "A aparência não muda nenhuma habilidade. Com um homem, ela pode ter filhos; com qualquer par, pode adotar"
+            : "A aparência não muda nenhuma habilidade. Com uma mulher, ele pode ter filhos; com qualquer par, pode adotar";
         var figure = new TextureRect
         {
             Texture = new AtlasTexture { Atlas = Sprites.Get($"people_{look}").Texture, Region = region },

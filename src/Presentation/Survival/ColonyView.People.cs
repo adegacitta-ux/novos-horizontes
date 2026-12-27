@@ -156,6 +156,11 @@ public partial class ColonyView
             return $"{((Arrival is null || person.Cargo is not null) && CarriedBy(person) is { } load ? GripOf(load) : "walk")}_{frame}";
         }
 
+        if (!isSitting && WeddingPoseOf(person) is { } wedding)
+        {
+            return wedding;
+        }
+
         if (GestureShownBy(person) is { } gesture)
         {
             return GesturePoseOf(person, gesture);
@@ -311,6 +316,11 @@ public partial class ColonyView
         if (_colony.HasMood(person) && _colony.MoodOf(person) == MoodLevel.Stressed)
         {
             return roll switch { < 5 => "hips", < 8 => "wipe", _ => "stand" };
+        }
+
+        if (ShowsBelly(person) && roll >= 6)
+        {
+            return "cradle";
         }
 
         return roll switch { 0 => "stretch", 1 when !isCold => "wipe", 2 or 3 => "hips", < 7 => "look", _ => "stand" };

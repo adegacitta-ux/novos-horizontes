@@ -34,44 +34,54 @@
   "looseHens": [ { "x": 26, "y": 27 }, { "x": 27, "y": 26 }, { "x": 15, "y": 30 }, { "x": 28, "y": 27 } ],
   "people": [
     { "name": "Fundador", "age": 32, "aptitudes": { "Strength": 5, "Handcraft": 5, "Nature": 0 } },
-    { "name": "Ana", "age": 27, "aptitudes": { "Strength": -5, "Handcraft": 0, "Nature": 15 },
+    { "name": "Ana", "age": 27, "isWoman": true, "aptitudes": { "Strength": -5, "Handcraft": 0, "Nature": 15 },
       "story": "Meu pai tinha um pomar. Numa seca, vendemos as árvores para lenha, uma por uma. No último inverno contávamos os grãos na mesa, e eu fingia que não estava com fome. Foi por isso que entrei no barco.",
       "storyDay": 4, "gesture": "Stumps", "wish": { "kind": "FoodStock", "amount": 40 } },
     { "name": "Bento", "age": 41, "aptitudes": { "Strength": 15, "Handcraft": 5, "Nature": -10 },
       "story": "Carreguei pedra no porto por vinte anos. Meu irmão também. Uma noite de geada, o alojamento não tinha cobertor para todos, e ele disse que não precisava do dele. De manhã, não acordou. Ainda acordo no meio da noite para ver se os outros estão cobertos.",
       "storyDay": 5, "gesture": "Tents", "wish": { "kind": "Coats" } },
-    { "name": "Clara", "age": 35, "aptitudes": { "Strength": -10, "Handcraft": 15, "Nature": 0 },
+    { "name": "Clara", "age": 35, "isWoman": true, "aptitudes": { "Strength": -10, "Handcraft": 15, "Nature": 0 },
       "story": "Fui aprendiz de marceneiro, a melhor da oficina. Quando o mestre morreu, os filhos dele venderam tudo, até as ferramentas que eu tinha feito. Saí de lá com as mãos vazias. Nunca tive uma bancada que fosse minha.",
       "storyDay": 3, "gesture": "Tools", "wish": { "kind": "Workbench" } }
   ],
   "castaways": [
     { "name": "Davi", "age": 24, "aptitudes": { "Strength": 15, "Handcraft": -10, "Nature": 5 } },
-    { "name": "Elisa", "age": 29, "aptitudes": { "Strength": 0, "Handcraft": 10, "Nature": 10 } }
+    { "name": "Elisa", "age": 29, "isWoman": true, "aptitudes": { "Strength": 0, "Handcraft": 10, "Nature": 10 } }
   ],
   // Quem viveu na ilha antes e quem está ligado a isso; ver docs/CONSTANCIA_STORY.md.
   "past": { "loader": "Bento", "seeker": "Miguel", "names": [ "Amaro", "Benvinda", "Cosme", "Ilda", "Lourdes", "Tomé" ], "sought": "Cosme" },
   "visitors": [
     { "name": "Fábio", "age": 38, "aptitudes": { "Strength": 5, "Handcraft": 20, "Nature": -10 }, "story": "Carpinteiro de navio. Cansou de consertar barcos dos outros." },
-    { "name": "Glória", "age": 45, "aptitudes": { "Strength": -10, "Handcraft": 5, "Nature": 20 }, "story": "Conhece ervas e plantio. Perdeu a terra em uma cheia." },
+    { "name": "Glória", "age": 45, "isWoman": true, "aptitudes": { "Strength": -10, "Handcraft": 5, "Nature": 20 }, "story": "Conhece ervas e plantio. Perdeu a terra em uma cheia." },
     { "name": "Heitor", "age": 22, "aptitudes": { "Strength": 20, "Handcraft": -5, "Nature": 0 }, "story": "Remador. Saiu de casa cedo e ainda não parou em lugar nenhum." },
-    { "name": "Iara", "age": 31, "aptitudes": { "Strength": 0, "Handcraft": 0, "Nature": 18 }, "story": "Pescadora. Diz que lê o tempo pela cor do mar." },
+    { "name": "Iara", "age": 31, "isWoman": true, "aptitudes": { "Strength": 0, "Handcraft": 0, "Nature": 18 }, "story": "Pescadora. Diz que lê o tempo pela cor do mar." },
     { "name": "Jorge", "age": 52, "aptitudes": { "Strength": -5, "Handcraft": 18, "Nature": 5 }, "story": "Ferreiro sem oficina. Fala pouco e observa muito." },
-    { "name": "Laura", "age": 26, "aptitudes": { "Strength": 10, "Handcraft": 10, "Nature": -5 }, "story": "Fugiu de uma cidade em guerra e não gosta de contar como." },
+    { "name": "Laura", "age": 26, "isWoman": true, "aptitudes": { "Strength": 10, "Handcraft": 10, "Nature": -5 }, "story": "Fugiu de uma cidade em guerra e não gosta de contar como." },
     { "name": "Miguel", "age": 34, "aptitudes": { "Strength": 15, "Handcraft": 0, "Nature": 5 }, "story": "Lenhador. Procura o irmão, que embarcou anos antes." },
-    { "name": "Nair", "age": 48, "aptitudes": { "Strength": -10, "Handcraft": 15, "Nature": 10 }, "story": "Costureira. Criou quatro filhos e quer recomeçar." }
+    { "name": "Nair", "age": 48, "isWoman": true, "aptitudes": { "Strength": -10, "Handcraft": 15, "Nature": 10 }, "story": "Costureira. Criou quatro filhos e quer recomeçar." }
   ],
-  "travelerNames": [
-    "Abel", "Adélia", "Álvaro", "Áurea", "Baltazar", "Berta", "Breno", "Carmem", "Cícero", "Corina", "Diogo", "Dora", "Edgar",
-    "Edite", "Elias", "Eva", "Firmino", "Frida", "Gaspar", "Greta", "Hugo", "Ivone", "Jonas", "Judite", "Leandro", "Lídia",
-    "Marcelo", "Marta", "Nestor", "Nora", "Osvaldo", "Olga", "Plínio", "Rute", "Saulo", "Selma", "Teodoro", "Teresa", "Ubirajara", "Zuleica"
-  ],
-  "childNames": [
-    "Alice", "Amélia", "Antônio", "Artur", "Aurora", "Augusto", "Beatriz", "Benedito", "Caio", "Cecília", "Celina", "Damião",
-    "Dalva", "Eduardo", "Emília", "Ernesto", "Estela", "Félix", "Flora", "Francisco", "Gil", "Helena", "Hilda", "Inácio",
-    "Irene", "Isaura", "Joaquim", "Júlia", "Lázaro", "Leonor", "Lina", "Lourenço", "Lúcia", "Manuel", "Marina", "Matias",
-    "Mercedes", "Noé", "Olívia", "Otávio", "Pedro", "Quitéria", "Raimundo", "Regina", "Rosa", "Rui", "Sabina", "Samuel",
-    "Severino", "Sílvia", "Tadeu", "Tereza", "Tomás", "Úrsula", "Valentim", "Vera", "Vicente", "Violeta", "Zélia", "Zeferino"
-  ],
+  "travelerNames": {
+    "women": [
+      "Adélia", "Áurea", "Berta", "Carmem", "Corina", "Dora", "Edite", "Eva", "Frida", "Greta", "Ivone", "Judite",
+      "Lídia", "Marta", "Nora", "Olga", "Rute", "Selma", "Teresa", "Zuleica"
+    ],
+    "men": [
+      "Abel", "Álvaro", "Baltazar", "Breno", "Cícero", "Diogo", "Edgar", "Elias", "Firmino", "Gaspar", "Hugo", "Jonas",
+      "Leandro", "Marcelo", "Nestor", "Osvaldo", "Plínio", "Saulo", "Teodoro", "Ubirajara"
+    ]
+  },
+  "childNames": {
+    "women": [
+      "Alice", "Amélia", "Aurora", "Beatriz", "Cecília", "Celina", "Dalva", "Emília", "Estela", "Flora", "Helena",
+      "Hilda", "Irene", "Isaura", "Júlia", "Leonor", "Lina", "Lúcia", "Marina", "Mercedes", "Olívia", "Quitéria",
+      "Regina", "Rosa", "Sabina", "Sílvia", "Tereza", "Úrsula", "Vera", "Violeta", "Zélia"
+    ],
+    "men": [
+      "Antônio", "Artur", "Augusto", "Benedito", "Caio", "Damião", "Eduardo", "Ernesto", "Félix", "Francisco", "Gil",
+      "Inácio", "Joaquim", "Lázaro", "Lourenço", "Manuel", "Matias", "Noé", "Otávio", "Pedro", "Raimundo", "Rui",
+      "Samuel", "Severino", "Tadeu", "Tomás", "Valentim", "Vicente", "Zeferino"
+    ]
+  },
   "nodes": [
     { "kind": "FreshWater", "position": { "x": 22, "y": 23 } },
     { "kind": "FreshWater", "position": { "x": 23, "y": 23 } },

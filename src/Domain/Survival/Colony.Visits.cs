@@ -28,7 +28,7 @@ public sealed partial class Colony
 
     /// <summary>Se esta é a primeira vez que alguém de fora desembarca aqui.</summary>
     public bool IsFirstVisit => _visitors.Count > 0 && _departed.Count == 0 && _visitors.TrueForAll(v => !v.IsBoarding)
-        && !_people.Exists(p => _scenario!.Visitors.Any(v => v.Name == p.Name));
+        && !_people.Exists(p => IsFromOutside(p) && _scenario!.Visitors.Any(v => v.Name == p.Name));
 
     /// <summary>O visitante que espera a resposta do jogador ao pedido para ficar.</summary>
     public Person? Applicant => PendingDilemma == DilemmaKind.NewResident ? _visitors.Find(v => v.IsAskingToStay) : null;
@@ -47,7 +47,7 @@ public sealed partial class Colony
     public Person? FindPerson(int id) => Everyone.FirstOrDefault(p => p.Id == id);
 
     /// <summary>Apresentação do visitante, escrita no cenário; nula para quem não tem.</summary>
-    public string? StoryOf(Person person) => _scenario?.Visitors.FirstOrDefault(v => v.Name == person.Name)?.Story;
+    public string? StoryOf(Person person) => (IsFromOutside(person) ? _scenario : null)?.Visitors.FirstOrDefault(v => v.Name == person.Name)?.Story;
 
     /// <summary>Se o visitante está recolhido no barco, à noite ou na chuva.</summary>
     public bool IsAboard(Person person) =>
@@ -163,8 +163,10 @@ public sealed partial class Colony
             var age = Rules.Visits.TravelerMinAge
                 + Roll(id, VisitRoll + 3, Rules.Visits.TravelerMaxAge - Rules.Visits.TravelerMinAge + 1);
             var none = new Dictionary<SkillKind, int>();
-            guests.Add(new ScenarioPerson(NameFor(id, _scenario.TravelerNames, "Viajante"), age)
+            var isWoman = Roll(id, VisitRoll + 4, 2) == 0;
+            guests.Add(new ScenarioPerson(NameFor(id, _scenario.TravelerNames.For(isWoman), "Viajante"), age)
             {
+                IsWoman = isWoman,
                 Aptitudes = Offspring.AptitudesFor(id, none, none),
             });
         }
@@ -175,7 +177,7 @@ public sealed partial class Colony
     private List<ScenarioPerson> KnownGuests() =>
     [
         .. _scenario!.Visitors
-            .Select(v => (Guest: v, LastSeen: Everyone.FirstOrDefault(p => p.Name == v.Name)))
+            .Select(v => (Guest: v, LastSeen: Everyone.FirstOrDefault(p => p.Name == v.Name && IsFromOutside(p))))
             .Where(v => v.LastSeen is null || (v.LastSeen.DepartedAt is { } at && StageOf(v.LastSeen) != LifeStage.Elder
                 && Time.TotalMinutes - at >= Rules.Visits.ReturnDays * (long)GameTime.MinutesPerDay))
             .OrderBy(v => v.LastSeen?.DepartedAt ?? 0)
@@ -188,7 +190,20 @@ public sealed partial class Colony
         var ids = new List<int>();
         foreach (var guest in party)
         {
-            var person = _departed.Find(p => p.Name == guest.Name) ?? CreatePerson(guest, Shore);
+            Land(_departed.Find(p => p.Name == guest.Name && IsFromOutside(p)) ?? CreatePerson(guest, Shore));
+        }
+
+        if (BringOrphan() is { } orphan)
+        {
+            Land(orphan);
+            Report(new GameEvent(EventKind.OrphanLanded, Time.TotalMinutes, orphan.Id));
+        }
+
+        Report(new GameEvent(
+            EventKind.BoatLanded, Time.TotalMinutes, ids.Count > 0 ? ids[0] : null, OtherId: ids.Count > 1 ? ids[1] : null));
+
+        void Land(Person person)
+        {
             _departed.Remove(person);
             person.IsVisitor = true;
             person.DepartedAt = null;
@@ -203,15 +218,13 @@ public sealed partial class Colony
             _visitors.Add(person);
             ids.Add(person.Id);
         }
-
-        Report(new GameEvent(
-            EventKind.BoatLanded, Time.TotalMinutes, ids.Count > 0 ? ids[0] : null, OtherId: ids.Count > 1 ? ids[1] : null));
     }
 
     private Person CreatePerson(ScenarioPerson person, GridPosition position) => new(
         Everyone.Max(p => p.Id) + 1, person.Name, Life.BirthDayFor(person.Age, Time.Day), false, position)
     {
         Aptitudes = person.Aptitudes,
+        IsWoman = person.IsWoman,
         Habit = person.Gesture,
     };
 
@@ -225,7 +238,15 @@ public sealed partial class Colony
 
         if (_visitors.Find(v => !v.IsBoarding) is { } visitor)
         {
-            if (WouldStay(visitor))
+            if (!IsAdult(visitor))
+            {
+                if (!OfferChild(visitor))
+                {
+                    Report(new GameEvent(EventKind.OrphanLeft, Time.TotalMinutes, visitor.Id));
+                    SendAboard(visitor);
+                }
+            }
+            else if (WouldStay(visitor))
             {
                 visitor.IsAskingToStay = true;
                 PendingDilemma = DilemmaKind.NewResident;
@@ -258,7 +279,7 @@ public sealed partial class Colony
 
             // Os filhos menores só ficam se alguém da casa ficar.
             foreach (var child in ChildrenOf(person).Where(c => c.IsAlive && _people.Contains(c) && !c.IsFounder && !IsAdult(c)
-                && !ParentsOf(c).Any(p => p.IsAlive && _people.Contains(p))).ToList())
+                && !GuardiansOf(c).Any(p => p.IsAlive && _people.Contains(p))).ToList())
             {
                 LeaveForGood(child, person.Id);
             }
@@ -295,6 +316,7 @@ public sealed partial class Colony
         person.Assignment = Assignment.None;
         person.IsTakingBreak = person.IsTakingTimeOff = person.WantsToLeave = false;
         person.UnhappyMinutes = 0;
+        person.Expecting = null;
         person.IsVisitor = true;
         SendAboard(person);
         _people.Remove(person);
@@ -313,17 +335,26 @@ public sealed partial class Colony
             return;
         }
 
+        Settle(visitor);
+        BringCoins(visitor);
+        ClaimEmptyTent(visitor);
+        DressPeople();
+        Report(new GameEvent(EventKind.VisitorJoined, Time.TotalMinutes, visitor.Id));
+    }
+
+    /// <summary>Quem estava de passagem passa a morar aqui.</summary>
+    private void Settle(Person visitor)
+    {
         visitor.IsVisitor = false;
         visitor.SetOrder(null);
         visitor.Stress = Person.DefaultStress;
         visitor.Leisure = Person.DefaultLeisure;
         _visitors.Remove(visitor);
         _people.Add(visitor);
-        BringCoins(visitor);
-        ClaimEmptyTent(visitor);
-        DressPeople();
-        Report(new GameEvent(EventKind.VisitorJoined, Time.TotalMinutes, visitor.Id));
     }
+
+    /// <summary>Se veio de fora: quem nasceu aqui pode ter o nome de alguém do cenário, mas não a história dele.</summary>
+    private static bool IsFromOutside(Person person) => person.ParentIds.Count == 0;
 
     /// <summary>A barraca de quem morreu ou partiu fica para o próximo que precisar.</summary>
     private bool ClaimEmptyTent(Person person)

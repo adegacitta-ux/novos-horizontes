@@ -147,6 +147,12 @@ POSES = {
     "wipe": pose(hands=((.1, .03, .94), (.03, -.15, .47)), nod=.15),
     "talk_0": pose(hands=((.23, .13, .63), (.05, -.14, .48)), look=.15),
     "talk_1": pose(hands=((.2, .19, .72), (.2, -.17, .62)), look=-.15, lean=.03),
+    # O casamento: de frente um para o outro, de mãos dadas e depois abraçados, e quem assiste batendo palmas. Quem espera um filho pousa as mãos na barriga.
+    "vow": pose(hands=((.27, .075, .6), (.27, -.075, .6)), nod=.06),
+    "hug": pose(hands=((.2, .1, .72), (.22, -.09, .62)), lean=.07, nod=.12),
+    "clap_0": pose(hands=((.2, .075, .7), (.2, -.075, .68))),
+    "clap_1": pose(hands=((.21, .02, .7), (.21, -.02, .69)), nod=.03),
+    "cradle": pose(hands=((.215, .05, .53), (.22, -.04, .62)), nod=.14),
     "warm": pose(hands=((.27, .09, .56), (.27, -.09, .55)), lean=.08, nod=.15),
     "sit": pose(**SIT),
     "sit_listen": pose(**SIT | dict(look=.55, lean=.05)),

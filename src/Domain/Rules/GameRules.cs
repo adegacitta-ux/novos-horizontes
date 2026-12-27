@@ -135,6 +135,10 @@ public sealed record GameRules
 
     public required EveningRule Evening { get; init; }
 
+    public required WeddingRule Weddings { get; init; }
+
+    public required AdoptionRule Adoptions { get; init; }
+
     public required ProposalRule Proposals { get; init; }
 
     public required VowRule Vow { get; init; }
@@ -233,6 +237,8 @@ public sealed record GameRules
         Founder.Validate();
         Shoals.Validate();
         Evening.Validate();
+        Require(Weddings.IsValid, "Os números do casamento são inválidos.");
+        Require(Adoptions.IsValid, "Os números da adoção são inválidos.");
         Proposals.Validate();
         Vow.Validate();
         Discoveries.Validate();

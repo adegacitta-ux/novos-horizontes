@@ -120,8 +120,10 @@ public class ProposalTests
 
         var founder = Reload(chosen).Founder;
         Assert.Equal((9, Address.Feminine), (founder.Look, founder.Address));
+        // A aparência diz se é homem ou mulher, que só importa para ter filhos.
+        Assert.Equal((false, true), (plain.Founder.IsWoman, founder.IsWoman));
         var same = chosen.ToSnapshot();
-        same = same with { People = [same.People[0] with { Look = null, Address = Address.Masculine }, .. same.People.Skip(1)] };
+        same = same with { People = [same.People[0] with { Look = null, Address = Address.Masculine, IsWoman = false }, .. same.People.Skip(1)] };
         Assert.Equal(SaveFile.Serialize(plain.ToSnapshot()), SaveFile.Serialize(same));
     }
 

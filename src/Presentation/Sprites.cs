@@ -34,7 +34,7 @@ public static class Sprites
     private const string HeldLayout = "res://data/sprites/held.json";
 
     /// <summary>Grupos de folhas de pessoas: adultos, crianças de até 6 anos, crianças maiores e idosos.</summary>
-    private static readonly string[] Groups = ["people", "child", "kid", "elder"];
+    private static readonly string[] Groups = ["people", "child", "kid", "elder", "expecting"];
 
     /// <summary>Ponto de cada desenho que fica no chão. As folhas, com vários quadros, não têm um só.</summary>
     private static readonly Dictionary<string, Vector2> Anchors = new()
@@ -304,6 +304,8 @@ public static class Sprites
 
     /// <summary>Pedaço das folhas de um grupo, como people_N.webp, com a pose, e onde desenhá-lo em relação ao chão, em pixels do jogo.</summary>
     public static Frame PersonFrame(string group, string pose, bool hasCoat, bool isBack) => PersonFrames[(group, pose, hasCoat, isBack)];
+
+    public static bool HasPersonFrame(string group, string pose) => PersonFrames.ContainsKey((group, pose, false, false));
 
     /// <summary>Pedaço da folha held.png com o que alguém leva nas mãos, em relação à mão.</summary>
     public static Frame HeldFrame(string name, bool isBack) => HeldFrames[isBack ? $"back_{name}" : name];

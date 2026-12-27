@@ -112,6 +112,7 @@ public static partial class Texts
             "O barco e a ilha têm uma história que ninguém contou a vocês. Ela aparece em objetos e em conversas, conforme o que acontece aqui.\n\n" +
             "Clique em um objeto para ler de novo. O que ninguém viu de perto ainda também pode ser clicado, para você ir ver. Tudo fica na Crônica, e nada disso tem prazo.");
         Add(colony.IsFamilyKnown, Society, "Família e sucessão", FamilyIntro(colony));
+        Add(colony.IsFamilyKnown, Society, "Filhos e adoção", ChildrenLesson(colony));
         Add(colony.Chronicle.Any(e => e.Kind == ChronicleKind.TradeStarted), Society, "Ofícios", TradesLesson);
         Add(colony.IsLedgerKnown, Trade, "Contas do estoque", LedgerLesson);
         Add(colony.AreCoinsKnown, Trade, "Banca e moedas", MarketLesson);

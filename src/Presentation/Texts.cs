@@ -187,7 +187,8 @@ public static partial class Texts
 
     /// <summary>Quem é o visitante e para que lado ele pende.</summary>
     public static string VisitorMind(Colony colony, Person person) =>
-        $"{colony.StoryOf(person)}\n" + (person.IsBoarding ? "Vai partir no barco."
+        colony.IsWaitingForHome(person) ? "Perdeu a família e viaja com a tripulação. Se um casal daqui tiver casa, comida e vontade, pode ficar."
+        : $"{colony.StoryOf(person)}\n" + (person.IsBoarding ? "Vai partir no barco."
             : colony.WouldStay(person) ? "Pelo que viu até agora, gostaria de ficar."
             : "Pelo que viu até agora, seguiria viagem.");
 
@@ -493,6 +494,7 @@ public static partial class Texts
         {
             OrderKind.Move when colony.ToolOf(person) is { } idle && person.Order.Cell is { } end && end.DistanceTo(colony.ToolPlace) <= 1 =>
                 $"Indo guardar: {Name(idle.Kind).ToLowerInvariant()}",
+            OrderKind.Move when colony.IsGoingToWedding(person) => "Indo ao casamento",
             OrderKind.Move => IsPlaying(colony, person) ? "Correndo por aí" : "Andando",
             OrderKind.Gather => person.Order.ForHome ? "Buscando madeira para a barraca" : Gathering(colony, person),
             OrderKind.Deposit => person.Cargo is { Use: CargoUse.Belongings } ? "Levando os pertences ao acampamento" : "Levando ao estoque",
@@ -886,8 +888,13 @@ public static partial class Texts
         EventKind.MilestoneReached => $"Meta alcançada: {Name(gameEvent.Milestone!.Value)}.",
         EventKind.TorchesOut => "Falta madeira para as tochas: parte delas ficou apagada nesta noite.",
         EventKind.FamilyLearned => "Agora você pode formar uma família. Clique no rosto de alguém com quem você fez amizade.",
-        EventKind.ChildBorn when colony.FindPerson(gameEvent.PersonId!.Value) is { } child =>
-            $"Nasceu {child.Name}, de {string.Join(" e ", colony.ParentsOf(child).Select(p => p.Name))}.",
+        EventKind.ChildBorn when colony.FindPerson(gameEvent.PersonId!.Value) is { } child => DescribeBirth(child, colony),
+        EventKind.ChildExpected => $"{NameOf(colony, gameEvent.PersonId)} espera um filho de {NameOf(colony, gameEvent.OtherId)}. Nasce em {gameEvent.Amount} dias.",
+        EventKind.ChildAdopted when colony.FindPerson(gameEvent.PersonId!.Value) is { } child => DescribeAdoption(child, gameEvent.Amount > 0, colony),
+        EventKind.OrphanLanded => $"{NameOf(colony, gameEvent.PersonId)} veio no barco sem a família. Um casal daqui pode querer dar um lar a essa criança.",
+        EventKind.OrphanLeft => $"Ninguém aqui pôde acolher {NameOf(colony, gameEvent.PersonId)}, que segue viagem no barco.",
+        EventKind.WeddingNear => $"{NameOf(colony, gameEvent.PersonId)} e {NameOf(colony, gameEvent.OtherId)} vão se casar junto da fogueira. A vila está se juntando.",
+        EventKind.WeddingHeld => DescribeWedding(gameEvent.PersonId, gameEvent.OtherId, gameEvent.Amount, colony),
         EventKind.ChildGrew when gameEvent.Amount >= colony.Rules.Succession.AdultFrom =>
             $"{NameOf(colony, gameEvent.PersonId)} fez {gameEvent.Amount} anos, chegou à vida adulta e vai cuidar de ter a própria barraca.",
         EventKind.ChildGrew => $"{NameOf(colony, gameEvent.PersonId)} fez {gameEvent.Amount} anos e começa a ajudar no trabalho.",
@@ -956,6 +963,7 @@ public static partial class Texts
             "Manter as folgas: o trabalho segue como está, e o grupo ganha confiança em você.\n\nO que você decide?",
         DilemmaKind.Request when colony.Request is { } request => DescribeRequest(request, colony),
         DilemmaKind.BadNews => DescribeBadNews(colony),
+        DilemmaKind.Adoption when colony.ChildToAdopt is { } child => DescribeAdoptionChoice(child, colony),
         _ =>
             $"Dois náufragos chegaram à praia, famintos e feridos. Há {colony.Stock[ResourceKind.Food]} de comida no estoque.\n\n" +
             "Acolher: são mais dois para trabalhar, e mais duas bocas no inverno.\n" +
@@ -1082,8 +1090,9 @@ public static partial class Texts
             ChronicleKind.FirstTamed => entry.Animal == AnimalKind.Hen ? "A primeira galinha entrou no cercado." : "O primeiro porco entrou no cercado.",
             ChronicleKind.Theft => $"{who} pegou comida escondido.",
             ChronicleKind.Feast => "Houve festa na roda de conversa.",
-            ChronicleKind.Born when colony.FindPerson(entry.PersonId!.Value) is { } child =>
-                $"Nasceu {child.Name}, de {string.Join(" e ", colony.ParentsOf(child).Select(p => p.Name))}.",
+            ChronicleKind.Born when colony.FindPerson(entry.PersonId!.Value) is { } child => DescribeBirth(child, colony),
+            ChronicleKind.Adopted when colony.FindPerson(entry.PersonId!.Value) is { } child => DescribeAdoption(child, child.ParentIds.Count == 0, colony),
+            ChronicleKind.Wedding => $"{who} e {NameOf(colony, entry.OtherId)} se casaram.",
             ChronicleKind.HeirNamed => $"{who} foi anunciado para continuar a gestão.",
             ChronicleKind.TradeStarted => DescribeTradeStart(colony, entry.PersonId, entry.OtherId, entry.Goal!.Value),
             ChronicleKind.TradeLearned => DescribeTradeLesson(colony, entry.PersonId, entry.OtherId, entry.Goal!.Value),
@@ -1143,6 +1152,8 @@ public static partial class Texts
         DilemmaChoice.MakePromise => "Prometer",
         DilemmaChoice.LetItOut => "Deixar sair",
         DilemmaChoice.HoldItBack => "Pedir para tirar",
+        DilemmaChoice.Adopt => "Adotar",
+        DilemmaChoice.DeclineAdoption => "Agora não",
         DilemmaChoice.DeclinePromise => "Dizer que não dá",
         _ => choice.ToString(),
     };
@@ -1592,6 +1603,11 @@ public static partial class Texts
 
     private static string Idle(Colony colony, Person person)
     {
+        if (WeddingNote(colony, person) is { } wedding)
+        {
+            return wedding;
+        }
+
         if (person.IsFounder)
         {
             return colony.IsFounderHelping && colony.IsAtLeisure(person) && (colony.IsEvening || colony.IsUpLate(person)) ? "Junto dos outros, no fim do dia"

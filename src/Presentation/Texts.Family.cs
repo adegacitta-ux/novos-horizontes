@@ -15,8 +15,64 @@ public static partial class Texts
         return $"O tempo passa para todos: a cada ano do calendário, de {colony.Rules.DaysPerYear} dias, cada pessoa fica um ano mais velha. Você tem {colony.AgeOf(colony.Founder)} anos.\n\n" +
             "Um dia outra pessoa vai cuidar deste lugar. Se você formar uma família, pode ser um filho ou uma filha, com aptidões e " +
             "amizades próprias. Sem família, assume alguém do grupo, e a confiança recomeça baixa.\n\n" +
-            $"Para casar, clique no rosto de alguém com quem você fez amizade. Um casal com barraca e comida guardada pode ter até " +
-            $"{left.Births.MaxChildren} filhos, até os {left.Births.MaxParentAge} anos.";
+            "Para casar, clique no rosto de alguém com quem você fez amizade. O casamento é junto da fogueira, no fim da tarde, e a casa do casal começa a ser erguida depois dele.";
+    }
+
+    /// <summary>De onde vem uma criança e o que muda para quem a espera.</summary>
+    public static string ChildrenLesson(Colony colony)
+    {
+        var births = colony.Rules.Succession.Births;
+        return $"Um homem e uma mulher que formam um casal podem ter filhos até os {births.MaxParentAge} anos, se tiverem barraca ou casa e se houver comida guardada. " +
+            $"A gravidez dura {births.ExpectingDays} dias. Quem espera um filho não sai para caçar e, nos últimos {births.LightWorkDays} dias, deixa o trabalho pesado para os outros.\n\n" +
+            "Qualquer casal pode adotar: uma criança da vila que perdeu os pais ou uma que chega de barco, sem família. Se for a sua família, você decide. " +
+            $"Cada casal cria até {births.MaxChildren} filhos, e não há diferença entre eles: todos herdam e todos podem suceder os pais.";
+    }
+
+    /// <summary>De quem nasceu e, quando há, a razão do nome.</summary>
+    private static string DescribeBirth(Person child, Colony colony) =>
+        $"Nasceu {child.Name}, de {string.Join(" e ", colony.ParentsOf(child).Select(p => p.Name))}.{NameNote(child, colony)}";
+
+    private static string NameNote(Person child, Colony colony) =>
+        colony.FindPerson(child.NamesakeId ?? 0) is { } lost ? $" Leva o nome de {lost.Name}, que o inverno levou."
+        : child.Name is "Nívea" or "Névio" ? " O nome lembra a neve do inverno em que nasceu."
+        : colony.Chronicle.FirstOrDefault(e => e.Kind == ChronicleKind.Born)?.PersonId == child.Id ? " É a primeira criança a nascer na vila." : "";
+
+    private static string DescribeAdoption(Person child, bool isFromSea, Colony colony) =>
+        $"{string.Join(" e ", colony.GuardiansOf(child).Select(p => p.Name))} adotaram {child.Name}, " +
+        (isFromSea ? "que chegou de barco, sem família." : "que tinha perdido os pais.");
+
+    private static string DescribeAdoptionChoice(Person child, Colony colony)
+    {
+        var parents = colony.ParentsOf(child);
+        var spouse = colony.PartnerOf(colony.Founder)?.Name;
+        return $"{child.Name}, {Age(colony, child)}, " + (parents.Count == 0
+                ? "veio no barco com a tripulação. Perdeu a família e não tem para onde ir."
+                : $"perdeu os pais, {string.Join(" e ", parents.Select(p => p.Name))}. Hoje a vila cuida como pode.") + "\n\n" +
+            $"Adotar: vai morar com você{(spouse is null ? "" : $" e {spouse}")}, como {(child.IsWoman ? "filha" : "filho")} da casa. É mais uma boca, que come metade até crescer, e um dia pode continuar o que você começou.\n" +
+            $"Agora não: outro casal pode acolher. Se ninguém puder, {(parents.Count == 0 ? "a criança segue viagem no barco" : "a vila continua cuidando")}.\n\nO que você decide?";
+    }
+
+    private static string DescribeWedding(int? firstId, int? secondId, int guests, Colony colony) =>
+        $"{NameOf(colony, firstId)} e {NameOf(colony, secondId)} se casaram" + guests switch
+        {
+            0 => ", sem festa. A casa dos dois começa quando houver material.",
+            1 => " junto da fogueira, com uma pessoa de testemunha.",
+            _ => $" junto da fogueira, e {guests} pessoas foram ver.",
+        };
+
+    public static string WeddingNotice(Person one, Person other) => one.IsFounder || other.IsFounder ? "O seu casamento é agora, junto da fogueira" : $"Casamento de {one.Name} e {other.Name}";
+
+    /// <summary>O que a pessoa faz no casamento; nulo se não está em um.</summary>
+    private static string? WeddingNote(Colony colony, Person person) =>
+        colony.CurrentWedding is not { } wedding || !colony.IsAtWedding(person) ? null
+        : wedding.Has(person.Id) ? wedding.VowsAt is null ? "Esperando para se casar" : "No próprio casamento"
+        : $"No casamento de {NameOf(colony, wedding.FirstId)} e {NameOf(colony, wedding.SecondId)}";
+
+    public static string ExpectingText(Colony colony, Person mother)
+    {
+        var births = colony.Rules.Succession.Births;
+        return $"{(mother.IsFounder ? "Você espera" : $"{mother.Name} espera")} um filho seu{(mother.IsFounder && colony.PartnerOf(mother) is { } partner ? $" e de {partner.Name}" : "")}. Nasce em {colony.DaysToBirthOf(mother)} dias.\n\n" +
+            $"Até lá, {(mother.IsFounder ? "evite a caça" : "ela não sai para caçar")}. Nos últimos {births.LightWorkDays} dias, o trabalho pesado fica para os outros, e o que ela faz rende menos.";
     }
 
     public static string MarriageQuestion(Colony colony, Person person) =>
@@ -28,7 +84,7 @@ public static partial class Texts
     {
         var other = colony.ParentsOf(child).FirstOrDefault(p => !p.IsFounder);
         var talent = colony.TalentOf(child) is { } skill ? $"Dizem que vai se destacar por {Talent(skill)}.\n\n" : "\n";
-        return $"Nasceu {child.Name}, de você{(other is null ? "" : $" e {other.Name}")}.\n{talent}" +
+        return $"Nasceu {child.Name}, de você{(other is null ? "" : $" e {other.Name}")}.{NameNote(child, colony)}\n{talent}" +
             $"Criança come metade e não trabalha. Aos {colony.Rules.Succession.YouthFrom} anos começa a ajudar, e aos " +
             $"{colony.Rules.Succession.AdultFrom} já pode assumir este lugar. Falta {LifeDays(colony, colony.Rules.Succession.AdultFrom)}.";
     }
@@ -93,7 +149,7 @@ public static partial class Texts
     /// <summary>A idade em palavras; quem nasceu há pouco ainda não tem um ano.</summary>
     public static string Age(Colony colony, Person person) => colony.AgeOf(person) switch
     {
-        0 => "recém-nascido",
+        0 => person.IsWoman ? "recém-nascida" : "recém-nascido",
         1 => "1 ano",
         var age => $"{age} anos",
     };
@@ -125,6 +181,25 @@ public static partial class Texts
             lines.Add($"Pais: {string.Join(" e ", parents.Select(p => p.Name))}");
         }
 
+        if (person.AdopterIds.Count > 0)
+        {
+            lines.Add($"Adoção: {string.Join(" e ", colony.GuardiansOf(person).Select(p => p.Name))}");
+        }
+
+        if (colony.FindPerson(person.NamesakeId ?? 0) is { } namesake)
+        {
+            lines.Add($"Leva o nome de {namesake.Name}, em memória");
+        }
+
+        if (colony.DaysToBirthOf(person) is { } days)
+        {
+            lines.Add($"Espera um filho: {(days <= 1 ? "falta um dia" : $"faltam {days} dias")}");
+        }
+        else if (colony.WeddingOf(person) is { GathersAt: null } wedding)
+        {
+            lines.Add($"Vai se casar com {NameOf(colony, wedding.FirstId == person.Id ? wedding.SecondId : wedding.FirstId)} no fim da tarde");
+        }
+
         if (colony.ChildrenOf(person) is { Count: > 0 } children)
         {
             lines.Add("Filhos: " + string.Join(", ", children.Select(c =>
@@ -147,6 +222,8 @@ public static partial class Texts
     private static string? Describe(BirthObstacle obstacle, Colony colony) => obstacle switch
     {
         BirthObstacle.None => "Podem ter um filho a qualquer momento",
+        BirthObstacle.OnlyAdoption => "Podem adotar uma criança sem família",
+        BirthObstacle.TooOld => "Passaram da idade de ter filhos, mas podem adotar",
         BirthObstacle.TooSoon => "Ainda é cedo para outro filho",
         BirthObstacle.NoHome => "Para ter um filho, falta uma barraca pronta",
         BirthObstacle.LittleFood => "Para ter um filho, falta comida guardada",

@@ -1099,6 +1099,12 @@ public partial class Main : Node
                         "Já se pode pensar em família", Texts.FamilyIntro(_colony), friend.IsFounder ? "Ver as minhas amizades" : $"Ver {friend.Name}",
                         () => _hud.OpenPerson(friend.Id));
                     break;
+                case EventKind.WeddingNear when _colony.FindPerson(news.OtherId!.Value) is { } spouse && person is not null:
+                    _hud.ShowNotice(Texts.WeddingNotice(person, spouse), "Ir ver", () => ShowPlace(_world.ToWorld(_colony.Camp)), () => _colony.CurrentWedding is not null);
+                    break;
+                case EventKind.ChildExpected when person is not null && (person.IsFounder || news.OtherId == _colony.Founder.Id):
+                    Announce("Vem uma criança para a sua família", Texts.ExpectingText(_colony, person), $"Ver {person.Name}", () => _hud.OpenPerson(person.Id));
+                    break;
                 case EventKind.ChildBorn when person is not null && person.ParentIds.Contains(_colony.Founder.Id):
                     Announce($"Nasceu {person.Name}, da sua família", Texts.BirthText(_colony, person), $"Ver {person.Name}", () => _hud.OpenPerson(person.Id));
                     break;

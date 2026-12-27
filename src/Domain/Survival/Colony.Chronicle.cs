@@ -54,7 +54,7 @@ public sealed partial class Colony
     {
         var rule = Rules.Memory;
         var isOriginal = _scenario is null || person.Id <= _scenario.People.Count;
-        var since = _chronicle.FindLast(e => e.Kind == ChronicleKind.Joined && e.PersonId == person.Id)?.Minute
+        var since = _chronicle.FindLast(e => e.Kind is ChronicleKind.Joined or ChronicleKind.Adopted && e.PersonId == person.Id)?.Minute
             ?? (isOriginal ? 0 : person.ParentIds.Count > 0 ? DawnOf(person.BirthDay) : long.MaxValue);
         return
         [
@@ -85,6 +85,8 @@ public sealed partial class Colony
                     _ => entry.Kind == ChronicleKind.Died ? 45 : 20,
                 },
             ChronicleKind.Couple => isMine ? 95 : 0,
+            ChronicleKind.Wedding => isMine ? 96 : 30,
+            ChronicleKind.Adopted => isMine || (entry.PersonId is { } adopted && FindPerson(adopted)?.AdopterIds.Contains(person.Id) == true) ? 95 : 15,
             ChronicleKind.Born => entry.PersonId is { } child && FindPerson(child)?.ParentIds.Contains(person.Id) == true ? 95 : isMine ? 0 : 15,
             ChronicleKind.LeaderChanged => isMine ? 90 : 55,
             ChronicleKind.HeirNamed => isMine ? 85 : 25,
@@ -149,6 +151,8 @@ public sealed partial class Colony
             EventKind.PromiseRefused => ChronicleKind.PromiseRefused,
             EventKind.MilestoneReached => ChronicleKind.Milestone,
             EventKind.ChildBorn => ChronicleKind.Born,
+            EventKind.ChildAdopted => ChronicleKind.Adopted,
+            EventKind.WeddingHeld => ChronicleKind.Wedding,
             EventKind.HeirNamed => ChronicleKind.HeirNamed,
             EventKind.LeaderChanged => ChronicleKind.LeaderChanged,
             EventKind.FirstSale => ChronicleKind.FirstSale,

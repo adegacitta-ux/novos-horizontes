@@ -21,7 +21,7 @@ public sealed partial class Colony
 
     private Offspring Offspring => _offspring ??= new Offspring(Rules.Succession, Seed);
 
-    private Lineage Lineage => _lineage ??= new Lineage(id => FindPerson(id)?.ParentIds ?? []);
+    private Lineage Lineage => _lineage ??= new Lineage(id => FindPerson(id) is { } p ? [.. p.ParentIds, .. p.AdopterIds] : []);
 
     /// <summary>Se casar e ter filhos já faz parte da partida.</summary>
     public bool IsFamilyKnown => IsMoodKnown && Time.TotalMinutes >= DawnOf(Rules.Succession.StartDay);
@@ -39,9 +39,9 @@ public sealed partial class Colony
 
     public IReadOnlyList<Person> ParentsOf(Person person) => [.. person.ParentIds.Select(FindPerson).OfType<Person>()];
 
-    /// <summary>Os filhos, do mais velho ao mais novo, inclusive os que morreram ou partiram.</summary>
+    /// <summary>Os filhos, de nascimento e de adoção, do mais velho ao mais novo, inclusive os que morreram ou partiram.</summary>
     public IReadOnlyList<Person> ChildrenOf(Person person) =>
-        [.. Everyone.Where(p => p.ParentIds.Contains(person.Id)).OrderBy(p => p.AgeFromDay).ThenBy(p => p.Id)];
+        [.. Everyone.Where(p => IsChildOf(p, person.Id)).OrderBy(p => p.AgeFromDay).ThenBy(p => p.Id)];
 
     /// <summary>Se quem lidera pode se casar com a pessoa e, se não, por quê.</summary>
     public CommandResult CanMarry(int personId)
@@ -76,6 +76,7 @@ public sealed partial class Colony
             var index = _bonds.FindIndex(b => b.Has(Founder.Id) && b.Has(personId));
             _bonds[index] = _bonds[index] with { Kind = BondKind.Couple };
             Report(new GameEvent(EventKind.BondFormed, Time.TotalMinutes, Founder.Id, Bond: BondKind.Couple, OtherId: personId));
+            PlanWedding(Founder.Id, personId);
         }
 
         return result;
@@ -129,7 +130,7 @@ public sealed partial class Colony
 
     private CoupleStatus CoupleOf(Person one, Person other)
     {
-        var children = Everyone.Where(p => p.ParentIds.Contains(one.Id) && p.ParentIds.Contains(other.Id)).ToList();
+        var children = Everyone.Where(p => IsChildOf(p, one.Id) && IsChildOf(p, other.Id)).ToList();
         var wedding = _chronicle.FindLast(e => e.Kind == ChronicleKind.Couple && e.Involves(one.Id) && e.Involves(other.Id));
 
         // A família de quem lidera sempre tem lugar para crescer.
@@ -138,7 +139,8 @@ public sealed partial class Colony
             one.Id, other.Id, AgeOf(one), AgeOf(other), wedding is null ? 0 : new GameTime(wedding.Minute).Day,
             children.Count, children.Count > 0 ? children.Max(c => c.BirthDay) : null,
             HasHome: TentOf(one) is { IsComplete: true } || TentOf(other) is { IsComplete: true },
-            HasFood: !IsShort(Goal.Food), HasRoom: LivingCount < limit);
+            HasFood: !IsShort(Goal.Food), HasRoom: LivingCount + _people.Count(p => p.IsAlive && p.Expecting is not null) < limit,
+            CanConceive: one.IsWoman != other.IsWoman, IsExpecting: one.Expecting is not null || other.Expecting is not null);
     }
 
     /// <summary>Uma vez por dia, ao amanhecer: aniversários, nascimentos e despedidas.</summary>
@@ -177,28 +179,8 @@ public sealed partial class Colony
             return;
         }
 
-        foreach (var bond in _bonds.Where(b => b.Kind == BondKind.Couple).ToList())
-        {
-            if (_people.Find(p => p.Id == bond.FirstId) is { IsAlive: true } one
-                && _people.Find(p => p.Id == bond.SecondId) is { IsAlive: true } other
-                && Offspring.IsBornOn(CoupleOf(one, other), Time.Day))
-            {
-                GiveBirth(one, other);
-            }
-        }
-    }
-
-    private void GiveBirth(Person one, Person other)
-    {
-        var id = Everyone.Max(p => p.Id) + 1;
-        var home = TentOf(one) is { IsComplete: true } own ? own : TentOf(other)!;
-        var child = new Person(id, NameFor(id, _scenario?.ChildNames, "Criança"), Time.Day, false, home.Position)
-        {
-            Aptitudes = Offspring.AptitudesFor(id, one.Aptitudes, other.Aptitudes),
-            ParentIds = [one.Id, other.Id],
-        };
-        _people.Add(child);
-        Report(new GameEvent(EventKind.ChildBorn, Time.TotalMinutes, id, OtherId: one.Id));
+        UpdateBirths();
+        UpdateAdoptions();
     }
 
     /// <summary>Um nome que ninguém daqui usa; quando todos já passaram por aqui, volta o de quem morreu.</summary>
@@ -217,7 +199,7 @@ public sealed partial class Colony
     /// </summary>
     private Building? HomeWithOthers(Person person)
     {
-        var elders = ParentsOf(person).Where(p => p.IsAlive && _people.Contains(p));
+        var elders = GuardiansOf(person).Where(p => p.IsAlive && _people.Contains(p));
         elders = person.IsFounder || IsAdult(person) ? elders : elders.Append(Founder);
         var home = elders.Select(OwnTentOf).FirstOrDefault(t => t is { IsComplete: true });
         return home is not null || IsAdult(person) ? home
@@ -240,6 +222,7 @@ public sealed partial class Colony
         person.IsTakingBreak = person.IsTakingTimeOff = false;
         person.Choice = null;
         person.Assignment = Assignment.None;
+        person.Expecting = null;
         DressPeople();
         Report(new GameEvent(EventKind.PersonDied, Time.TotalMinutes, person.Id, cause));
         ForgetPlacesOf(person);
