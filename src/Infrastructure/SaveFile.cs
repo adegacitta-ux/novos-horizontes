@@ -23,7 +23,7 @@ public sealed class OtherVersionException(string? gameVersion, Exception cause)
 /// </summary>
 public sealed class SaveFile(string path)
 {
-    public const int CurrentVersion = 16;
+    public const int CurrentVersion = 17;
 
     /// <summary>As versões 4 (rastros dos lobos), 5 (casco e promessa), 6 (noite mais fria), 7 (mata em descanso), 8 (etapas da moradia), 9 (descobertas), 10 (idade das árvores), 11 (lugares conhecidos), 12 (lavoura), 13 (trilha dos lobos), 14 (família) e 15 (chegadas) só acrescentaram; o que a 3 gravou continua valendo.</summary>
     private const int OldestVersionReadAsIs = 3;

@@ -51,6 +51,8 @@ O ritmo alterna tensão, alívio, crescimento, perda e continuidade, sem ordem f
 
 ## 5. Entrega 7: herança entre gerações
 
+Os itens 1 a 3 estão no jogo desde a 0.49 (`Colony.Vow.cs`, `Colony.Heritage.cs`, `Colony.Tale.cs`). Os itens 4 e 5 vêm em outra versão, depois da 0.51.
+
 1. **Promessa herdada.** Na sucessão, o jogador escolhe manter, adaptar ou abandonar. Se o lugar ou a árvore não existe mais, o jogo diz que ela ficou impossível, sem castigo.
 2. **Valores da família.** Saem de escolhas que a partida guarda, como acolher quem chega, cumprir promessas e poupar a mata. Aparecem como fatos, por exemplo "acolheu três grupos", e não como pontos.
 3. **Herdeiro com opinião.** Concorda ou discorda conforme o que viveu. Isso muda o que ele propõe e como as pessoas reagem, e nunca impede uma ordem do jogador.

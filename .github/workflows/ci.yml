@@ -14,7 +14,7 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -85,6 +85,10 @@ jobs:
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/newcomers_test.gd
           timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/village_test.gd
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
+            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/heritage_test.gd
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
+            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/walls_test.gd
           timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/cold_night_test.gd
           timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \

@@ -150,6 +150,18 @@ public sealed record ColonySnapshot
 
     public Vow? Vow { get; init; }
 
+    /// <summary>Se quem herdou ainda precisa responder à promessa. Só existe a partir da 0.49, como o que vem abaixo.</summary>
+    public bool IsVowTurnDue { get; init; }
+
+    /// <summary>O que a vila contou às crianças sobre a origem dela.</summary>
+    public Tale? Tale { get; init; }
+
+    public bool IsTaleDue { get; init; }
+
+    public int TalePostponedUntil { get; init; }
+
+    public IReadOnlyList<long> TurnedAway { get; init; } = [];
+
     /// <summary>Vazio em partidas de antes da versão 0.40.</summary>
     public IReadOnlyList<Discovery> Discoveries { get; init; } = [];
 

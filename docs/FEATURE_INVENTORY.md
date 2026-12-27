@@ -70,10 +70,12 @@ Conflitos: WASD nunca move a câmera diretamente e recentraliza no fundador; bot
 | História do Constância, em seis cenas, pulável e guardada na Crônica | Existe (0.39) | `OpeningStory.cs`; `Texts.Opening.cs`; `NarrationPanel.cs`; sem voz gravada |
 | Descobertas do primeiro ano, cada uma nascida de um fato | Existe (0.40) | `Colony.Discoveries.cs`; `Texts.Discoveries.cs`; os sinais em outra ilha ficam para a primeira viagem |
 | Chegada em naufrágio, narrada, pulável | Existe (0.33) | `Arrival.cs`; o casco pode ser desmontado (`Colony.Vow.cs`) |
-| Promessa para quem vem depois | Existe (0.33) | `Colony.Vow.cs`; o herdeiro diante dela é da entrega 7 |
+| Promessa para quem vem depois | Existe (0.33) | `Colony.Vow.cs`; na 0.49, quem herda mantém, adapta ou deixa de lado |
+| Valores da família e herdeiro com opinião | Existe (0.49) | `Colony.Heritage.cs`; faltam ofício das crianças e lugares abandonados |
+| O que contar às crianças sobre o Constância | Existe (0.49) | `Colony.Tale.cs`; o nome do barco que parte espera a travessia |
 | A noite mais fria do primeiro inverno, com escolha só se faltar algo | Existe (0.35) | `Colony.ColdNight.cs`; `ColdNightPanel.cs`; doenças ficam para o Marco 4 |
 | Quadro “Próximo passo” derivado do estado, com seta e botão pulsante | Existe | `src/Domain/Survival/Guide.cs:86-90`; `GameHud.cs:685-727` |
-| Dicas dos controles e de onde fica cada informação, uma por vez | Existe (0.48.1) | `Hints.cs`, `Texts.Hints.cs`, `GameHud.Hints.cs` |
+| Dicas dos controles e de onde fica cada informação, uma por vez | Existe (0.49.3) | `Hints.cs`, `Texts.Hints.cs`, `GameHud.Hints.cs` |
 | Objetivos da primeira missão e da primeira semana | Existe | `GameHud.cs:729-770` |
 | Apresentações contextuais ao desbloquear sistema | Existe | `Main.cs:612-720` |
 | Área “Conhecimento” e registro do apresentado/praticado | Planejado | Declarado inexistente em `docs/TUTORIAL_AND_KNOWLEDGE.md:11,65-76` |

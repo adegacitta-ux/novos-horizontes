@@ -51,7 +51,7 @@ Uma dica deve ser curta e responder, conforme o caso:
 
 Não é necessário responder tudo em toda dica. Mostrar apenas o que ajuda naquela situação. A dica pode ser fechada e consultada depois no Conhecimento.
 
-**Como é (0.48.1), os controles e a tela.** Dezesseis dicas, uma por vez, em um cartão acima da barra de baixo, com um respiro entre elas. Não param o tempo nem travam o jogo.
+**Como é (0.49.3), os controles e a tela.** Dezesseis dicas, uma por vez, em um cartão acima da barra de baixo, com um respiro entre elas. Não param o tempo nem travam o jogo.
 
 - Ana, Bento ou Clara dão o motivo em uma fala curta; o texto neutro diz a tecla ou o botão, com um desenho. Ninguém da ilha fala de mouse. Se a pessoa não está mais viva, a dica fica sem a fala.
 - Uma moldura dourada marca a parte da tela de que a dica fala.

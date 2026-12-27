@@ -262,7 +262,7 @@ Uivo, ataque de lobo e bichos assustados soam do lado em que acontecem e ganham 
 
 **Como é (0.36), o fim da partida.** Não há janela de derrota. Os painéis de jogo somem, a câmera se afasta até caber a vila, o fogo se apaga e, uns sete segundos depois, a última página da Crônica abre à direita, sem cobrir a vila. Um clique ou uma tecla adianta. A página traz, nesta ordem: começar com outra família, ler a crônica inteira, voltar a um salvamento e menu inicial. O texto não julga o jogador e não inventa nada que a partida não tenha registrado.
 
-A ajuda contextual deve explicar controles e sistemas no momento em que aparecem. Desde a 0.48.1, as dicas dos controles fazem isso, uma por vez (`docs/TUTORIAL_AND_KNOWLEDGE.md`, seção 3.2). O quadro de próximo passo pode orientar o jogador no começo, sem substituir a liberdade de explorar menus.
+A ajuda contextual deve explicar controles e sistemas no momento em que aparecem. Desde a 0.49.3, as dicas dos controles fazem isso, uma por vez (`docs/TUTORIAL_AND_KNOWLEDGE.md`, seção 3.2). O quadro de próximo passo pode orientar o jogador no começo, sem substituir a liberdade de explorar menus.
 
 ## 11. Diretrizes visuais e responsividade
 

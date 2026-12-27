@@ -62,7 +62,10 @@ public sealed partial class Colony
         if (result == CommandResult.Ok)
         {
             WreckRecord = WreckRecord with { IsBreaking = true };
-            BreakVow(VowKind.Wreck);
+            if (Vow is not { IsAdapted: true })
+            {
+                BreakVow(VowKind.Wreck);
+            }
         }
 
         return result;
@@ -117,9 +120,14 @@ public sealed partial class Colony
 
     private void UpdateVow()
     {
-        if (Vow is { State: VowState.Standing, Kind: VowKind.Table } && _people.Exists(p => p.DeathCause == NeedKind.Food && p.DiedAt >= Vow.Minute))
+        if (Vow is { State: VowState.Standing, Kind: VowKind.Table } && _people.Exists(p => p.DeathCause == NeedKind.Food && p.DiedAt >= Vow.Minute && DoesHungerBreakVow(p)))
         {
             BreakVow(VowKind.Table);
+        }
+
+        if (Vow is { State: VowState.Standing, Kind: VowKind.Forest, IsAdapted: true } && StandingTrees < VowTreeFloor)
+        {
+            BreakVow(VowKind.Forest);
         }
 
         if (IsVowDue && VowOptions.Count == 0)
@@ -133,6 +141,8 @@ public sealed partial class Colony
         {
             IsVowDue = true;
         }
+
+        UpdateHeirloom();
     }
 
     /// <summary>A palavra deixou de valer, por uma escolha ou pelo que aconteceu.</summary>

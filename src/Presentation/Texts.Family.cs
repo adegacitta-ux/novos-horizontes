@@ -132,7 +132,8 @@ public static partial class Texts
         Add(reception.Accepting, "aceita", "aceitam");
         Add(reception.Doubters, "desconfia", "desconfiam");
         return $"{person.Name}, {candidate.Age} anos{(colony.Heir == person ? ", com o nome já anunciado" : "")}. {skill}\n" +
-            (views.Count == 0 ? "Não há mais ninguém para opinar." : $"No grupo, {string.Join(", ", views)}.");
+            (views.Count == 0 ? "Não há mais ninguém para opinar." : $"No grupo, {string.Join(", ", views)}.") +
+            (colony.Vow is { State: VowState.Standing } && colony.OpinionOf(person) is { } opinion ? $" {OpinionLine(opinion, colony)}" : "");
 
         void Add(int count, string one, string many)
         {
@@ -209,6 +210,12 @@ public static partial class Texts
         if (colony.Heir == person)
         {
             lines.Add(colony.IsRegency ? "Vai assumir quando crescer" : "Todos já sabem que vai suceder você");
+        }
+
+        // O que quem pode suceder pensa aparece antes da escolha, com a causa.
+        if (colony.Vow is { State: VowState.Standing } && (colony.Heir == person || colony.CanNameHeir(person.Id) == CommandResult.Ok) && colony.OpinionOf(person) is { } opinion)
+        {
+            lines.Add(OpinionLine(opinion, colony));
         }
 
         if (colony.PartnerOf(person) is not null && colony.BirthObstacleOf(person) is { } obstacle && Describe(obstacle, colony) is { } next)

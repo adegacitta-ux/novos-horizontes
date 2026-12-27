@@ -82,7 +82,7 @@ public partial class GameHud : Control
         CustomMinimumSize = new Vector2(MessageWidth, 0),
     };
 
-    private readonly HBoxContainer _dialogButtons = new() { Alignment = BoxContainer.AlignmentMode.Center };
+    private readonly HBoxContainer _dialogButtons = new() { Name = "Answers", Alignment = BoxContainer.AlignmentMode.Center };
     private readonly Button _tools = CreateButton("Ferramentas", toggle: true);
     private readonly ToolPanel _toolPanel = new();
     private PanelContainer _toolFrame = null!;

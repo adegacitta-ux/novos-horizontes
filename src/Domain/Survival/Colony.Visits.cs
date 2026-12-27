@@ -336,6 +336,7 @@ public sealed partial class Colony
         visitor.IsAskingToStay = false;
         if (!isAccepted)
         {
+            _turnedAway.Add(Time.TotalMinutes);
             Report(new GameEvent(EventKind.VisitorDeclined, Time.TotalMinutes, visitor.Id));
             SendAboard(visitor);
             return;

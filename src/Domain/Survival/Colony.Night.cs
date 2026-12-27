@@ -10,6 +10,9 @@ public sealed partial class Colony
 {
     private const int WolfRoll = 900;
 
+    /// <summary>A quantas células um lobo já é um perigo para quem está na rua.</summary>
+    private const int NearWolf = 6;
+
     /// <summary>A que distância outra pessoa, ou outro lobo, pesa no confronto, e quantas pessoas contam.</summary>
     private const int CompanyDistance = 3;
     private const int MostCompany = 2;
@@ -36,6 +39,10 @@ public sealed partial class Colony
 
     private int FirewoodPerNightIn(Season season) =>
         (int)Math.Ceiling((24 - Rules.NightStartHour + Rules.NightEndHour) * 60.0 / MinutesPerWoodIn(season));
+
+    /// <summary>Se há um lobo rondando perto de alguém que está fora de casa.</summary>
+    public bool IsWolfNearSomeone => _animals.Exists(a => a is { Kind: AnimalKind.Wolf, IsLeaving: false }
+        && _people.Exists(p => p.IsAlive && !IsSheltered(p) && p.Position.DistanceTo(a.Position) <= NearWolf));
 
     private void UpdateNight()
     {

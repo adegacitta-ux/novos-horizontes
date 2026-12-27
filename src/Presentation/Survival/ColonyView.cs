@@ -225,6 +225,7 @@ public partial class ColonyView : Node2D
 
         _facing.Clear();
         _offsets.Clear();
+        _ways.Clear();
         _standingSpots.Clear();
         _shuffles.Clear();
         _shoreSpots.Clear();
@@ -293,12 +294,12 @@ public partial class ColonyView : Node2D
         }
 
         var from = _toWorld(person.Position);
-        if (_colony is null || person.StepTarget is not { } target)
+        if (_colony is null || _colony.StepAt(person, _minuteFraction) is not { To: { } target } step)
         {
             return from;
         }
 
-        return from.Lerp(_toWorld(target), _colony.StepProgress(person, _minuteFraction));
+        return _toWorld(step.From).Lerp(_toWorld(target), step.Progress) + BendOf(person, step);
     }
 
     public Vector2 PositionOf(Animal animal)
@@ -588,10 +589,13 @@ public partial class ColonyView : Node2D
             _standingSpots.Remove(id);
         }
 
+        var things = ThingsOnTheGround().Select(t => t.Grow(BodyRoom)).ToList();
         foreach (var person in Present)
         {
             _seenSince.TryAdd(person.Id, _clock);
+            FollowWay(person);
             ApproachSpot(person, FreeSpotOf(person), delta);
+            StayOutside(person, things, (float)delta);
         }
     }
 
@@ -822,7 +826,10 @@ public partial class ColonyView : Node2D
 
         // As aparências alternam homem e mulher.
         var look = (person.Id - 1) % PersonLooks;
-        return look % 2 == 1 == person.IsWoman ? look : (look + 1) % PersonLooks;
+        look = look % 2 == 1 == person.IsWoman ? look : (look + 1) % PersonLooks;
+
+        // Duas aparências só existem em gente grande: quem chegou criança fica com outra, e não troca de rosto ao crescer.
+        return look is 7 or 10 && (person.AdopterIds.Count > 0 || _colony!.StageOf(person) < Domain.Succession.LifeStage.Adult) ? look + 2 : look;
     }
 
     /// <summary>Quem viria com a aparência que o jogador escolheu recebe outra, para não haver dois iguais desde o começo.</summary>
@@ -1382,7 +1389,7 @@ public partial class ColonyView : Node2D
     /// <summary>Para onde a pessoa anda; nulo quando ela está parada.</summary>
     private Vector2? DirectionOf(Person person) => Arrival is not null
         ? Arrival.PersonAt(person.Id - 1).Direction
-        : person.StepTarget is { } target ? _toWorld(target) - _toWorld(person.Position)
+        : _colony!.StepAt(person, _minuteFraction) is { To: { } target } step ? _toWorld(target) - _toWorld(step.From)
         : _shuffles.TryGetValue(person.Id, out var way) ? way : null;
 
     private int WorkFrameOf(Person person)

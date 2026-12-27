@@ -231,6 +231,11 @@ public sealed partial class Colony
             return GoBeside(person, board.Place, () => RecogniseName(person, board.Place));
         }
 
+        if (WantsToSeeProof(person) is { } proof)
+        {
+            return GoBeside(person, proof.Place, () => UncoverTale(person, proof.Place));
+        }
+
         foreach (var thing in _discoveries.Where(d => d.FoundAt is null))
         {
             var isNear = person.Position.DistanceTo(thing.Place) <= Rules.Discoveries.SeesWithin;
