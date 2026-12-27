@@ -28,6 +28,7 @@ public sealed partial class Colony
         ReportChallenges();
         UpdateMission();
         UpdateFirstWeek();
+        WakeFounder();
         UpdateEvening();
         UpdateHeadStart();
         AnnounceCrafting();
@@ -54,6 +55,7 @@ public sealed partial class Colony
         UpdateProposals();
         UpdateDiscoveries();
         UpdateVow();
+        UpdateTale();
         UpdateColdNight();
         UpdateLedger();
         UpdatePromises();

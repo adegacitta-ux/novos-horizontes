@@ -40,7 +40,7 @@ public static partial class Texts
             $"No inverno a fome aperta, e guardar comida no outono é o que faz diferença. Ele começa no dia {(rules.DaysPerSeason * 3) + 1} de cada ano.");
         Add(true, Survival, "Cansaço e sono",
             "O trabalho cansa. Quem fica sem fôlego para um pouco, e à noite todos dormem. Dormir em uma barraca descansa; ao relento, quase nada.\n\n" +
-            "Para o fundador dormir, clique onde ele mora. Enquanto ele dorme, a velocidade normal passa a rápida.");
+            "Para o fundador dormir, clique onde ele mora. Enquanto ele dorme, a noite passa na velocidade mais rápida. Se algo importante acontece, o tempo volta ao normal, e de manhã também. A velocidade que você escolher vale mais.");
         Add(colony.IsNeedActive(NeedKind.Shelter), Survival, "Frio, chuva e neve",
             "Chuva e noite esfriam quem está fora de um abrigo. Uma barraca aquece, e uma fogueira acesa aquece mais.\n\n" +
             "No inverno a barraca sozinha não basta: é preciso lenha para a noite inteira ou roupa de pele.");
@@ -111,7 +111,14 @@ public static partial class Texts
         Add(colony.IsTrustKnown, Society, "Confiança", TrustLesson(colony));
         Add(colony.Vow is not null, Society, "A promessa da vila",
             "A vila gravou em uma tábua o que promete a quem vem depois. Clique na tábua para ler as palavras e ver se elas ainda valem.\n\n" +
-            "A promessa não tem prazo. Quebrá-la custa confiança, mais de quem foi tocado por ela, e o jogo avisa antes de uma escolha que a quebra.");
+            "A promessa não tem prazo. Quebrá-la custa confiança, mais de quem foi tocado por ela, e o jogo avisa antes de uma escolha que a quebra.\n\n" +
+            "Quem herda a vila responde por ela: mantém, adapta para o que dá para cumprir, ou a abandona. A resposta vem em uma noite calma, depois de assumir.");
+        Add(colony.IsFamilyKnown && (colony.Terms.Count > 1 || colony.Vow is not null || colony.Tale is not null), Society, LegacyTitle,
+            "O que cada pessoa viveu muda o que ela pensa: quem perdeu alguém para a fome, quem chegou pelo mar, quem cresceu com uma história. " +
+            "No painel de quem pode suceder você, há o que essa pessoa faria com a promessa, e por quê. Isso nunca impede uma ordem sua. " +
+            "Agir como a pessoa pensa pesa menos; agir contra convence menos.\n\n" +
+            "O herdeiro anunciado também passa a propor as obras que a vida dele ensinou a pedir.\n\n" +
+            $"Na Crônica, a página {LegacyTitle} junta a promessa, o que foi contado às crianças e os fatos pelos quais a vila é lembrada.");
         Add(colony.Discoveries.Any(d => d.FoundAt is not null), Society, "O que a ilha guarda",
             "O barco e a ilha têm uma história que ninguém contou a vocês. Ela aparece em objetos e em conversas, conforme o que acontece aqui.\n\n" +
             "Clique em um objeto para ler de novo. O que ninguém viu de perto ainda também pode ser clicado, para você ir ver. Tudo fica na Crônica, e nada disso tem prazo.");

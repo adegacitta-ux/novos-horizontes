@@ -91,6 +91,12 @@ public static class SpeechLines
 
         if (colony.StageOf(person) == LifeStage.Child)
         {
+            // Quem já fala repete a história que ouviu.
+            if (colony.Tale is { } heard && colony.GrewUpWith(person, heard) && colony.AgeOf(person) >= colony.Rules.Heritage.AsksFrom && (person.Id + colony.Time.Hour) % 3 == 0)
+            {
+                return [.. Texts.ChildTaleLines(heard).Select(l => new Line(l))];
+            }
+
             return ["Olha o que eu achei!", new("Ha ha! Você não me pega!", Tone.Laugh), "Conta aquela história de novo?", "Quando eu crescer, vou ter um barco."];
         }
 
@@ -113,8 +119,15 @@ public static class SpeechLines
             return [.. Texts.ColdNightLines(night, person).Select(l => new Line(l))];
         }
 
+        // A história contada às crianças também, e mais ainda no dia em que alguém a desfaz.
+        if (colony.Tale is { } tale && !person.IsFounder && colony.Time.TotalMinutes - (tale.UncoveredAt ?? tale.Minute) < GameTime.MinutesPerDay
+            && (person.Id + colony.Time.Hour) % 2 == 0)
+        {
+            return [.. Texts.TaleLines(tale, person, colony.GrewUpWith(person, tale)).Select(l => new Line(l))];
+        }
+
         // A promessa é assunto na noite em que é feita e no dia seguinte; quebrada, também.
-        if (colony.Vow is { } vow && !person.IsFounder && colony.Time.TotalMinutes - (vow.BrokenAt ?? vow.Minute) < GameTime.MinutesPerDay
+        if (colony.Vow is { } vow && !person.IsFounder && colony.Time.TotalMinutes - vow.LastMinute < GameTime.MinutesPerDay
             && (person.Id + colony.Time.Hour) % 2 == 0)
         {
             return [.. Texts.VowLines(vow, colony.IsTouchedBy(person, vow.Kind)).Select(l => new Line(l))];

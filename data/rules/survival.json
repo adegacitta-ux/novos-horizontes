@@ -183,6 +183,17 @@
   "proposals": { "hour": 9, "daysAfterNo": 4, "fullPercent": 90, "trust": 4, "reach": 9 },
   // A promessa para quem vem depois, na fogueira, com a vila já assentada; e quantas mãos trabalham de cada vez no casco.
   "vow": { "hour": 19, "daysSettled": 4, "daysAfterNo": 4, "trust": 3, "trustOfTouched": 8, "brokenTrust": 5, "brokenTrustOfTouched": 12, "wreckHands": 2 },
+  // Quem herda responde à promessa em uma noite calma. Os ganhos e as perdas de confiança contam mais para quem ela toca.
+  // Agir como pensa corta a perda dessas pessoas para sincerePercent; agir contra o que pensa corta o ganho do mesmo tanto.
+  "heritage": {
+    "keptTrust": 2, "keptTrustOfTouched": 5, "adaptedTrustOfTouched": 3, "abandonedTrust": 3, "abandonedTrustOfTouched": 8, "sincerePercent": 50,
+    "doorFoodDays": 3, "treesKeptPercent": 50,
+    // A primeira criança nascida aqui pergunta de onde a família veio. A verdade pesa na hora; a versão bonita, no dia em que alguém a desfaz.
+    "asksFrom": 5, "uncoversFrom": 14, "daysAfterNo": 4, "truthTrust": 2, "truthTrustOfWitness": 5, "prettyTrust": 1, "prettyTrustOfParents": 5,
+    "uncoveredTrust": 2, "uncoveredTrustOfDeceived": 8,
+    // Uma casa é conhecida por um valor quando ele tem ao menos estes fatos, e duas vezes mais a favor do que contra.
+    "knownFor": 3
+  },
   // O que a vila descobre sobre o barco e a ilha. O objeto que ninguém viu de passagem é procurado depois de daysUntilSought.
   "discoveries": { "seesWithin": 3, "daysUntilSought": 1, "boardFromCamp": 5, "vowWaitsDays": 3, "prowLoosePercent": 50 },
   // A noite mais fria de cada inverno. Sem roupa de pele, o frio na barraca vale coldPercent; o fogo alto custa highFireWood
