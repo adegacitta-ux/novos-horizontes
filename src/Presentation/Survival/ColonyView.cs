@@ -839,7 +839,10 @@ public partial class ColonyView : Node2D
 
         // As aparências alternam homem e mulher.
         var look = (person.Id - 1) % PersonLooks;
-        return look % 2 == 1 == person.IsWoman ? look : (look + 1) % PersonLooks;
+        look = look % 2 == 1 == person.IsWoman ? look : (look + 1) % PersonLooks;
+
+        // Duas aparências só existem em gente grande: quem chegou criança fica com outra, e não troca de rosto ao crescer.
+        return look is 7 or 10 && (person.AdopterIds.Count > 0 || _colony!.StageOf(person) < Domain.Succession.LifeStage.Adult) ? look + 2 : look;
     }
 
     /// <summary>Quem viria com a aparência que o jogador escolheu recebe outra, para não haver dois iguais desde o começo.</summary>
@@ -1460,7 +1463,7 @@ public partial class ColonyView : Node2D
     }
 
     /// <summary>Andamento do golpe, de 0 a 1; cada pessoa bate no seu ritmo.</summary>
-    private float StrokeOf(Person person) => (float)Mathf.PosMod((_clock * StrokesPerSecond(person)) + (person.Id * 0.37), 1.0);
+    private float StrokeOf(Person person) => BeatOf(person).Stroke;
 
     /// <summary>Encher o balde e colher com as mãos são gestos mais lentos que os golpes.</summary>
     private double StrokesPerSecond(Person person) => person.Order switch
@@ -1471,8 +1474,8 @@ public partial class ColonyView : Node2D
         { Kind: OrderKind.Track } => 0.35,
         { Kind: OrderKind.Craft } when IsScraping(person) is { } isScraping => isScraping ? 1.2 : 0.7,
         { Kind: OrderKind.Farm } => FarmTaskOf(person) switch { FarmTask.Till or FarmTask.Weed => 1.1, FarmTask.Water => 0.45, _ => 0.8 },
-        { Kind: OrderKind.Gather } => GatheredBy(person) switch { NodeKind.FreshWater => 0.45, NodeKind.BerryBush => 0.8, _ => 1.9 },
-        _ => 1.9,
+        { Kind: OrderKind.Gather } => GatheredBy(person) switch { NodeKind.FreshWater => 0.45, NodeKind.BerryBush => 0.8, _ => 1.3 },
+        _ => 1.35,
     };
 
     private void DrawSmoke(Vector2 fire)

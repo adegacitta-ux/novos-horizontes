@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using NovosHorizontes.Presentation.Survival;
 using NovosHorizontes.Domain.Succession;
 
 namespace NovosHorizontes.Presentation.World3D;
@@ -203,12 +204,17 @@ public partial class Figure3D : Node3D
         var step = (float)delta;
         var yaw = Mathf.Atan2(facing.X, facing.Z);
         var isNew = !_hasPose || place.DistanceSquaredTo(_last) > 25f;
+        var turned = _yaw;
         _yaw = isNew ? yaw : Mathf.LerpAngle(_yaw, yaw, 1f - Mathf.Exp(-11f * step));
+        turned = isNew ? 0f : Mathf.AngleDifference(turned, _yaw);
         var moved = isNew ? 0f : new Vector2(place.X - _last.X, place.Z - _last.Z).Length();
         _last = place;
         _breath += delta;
 
         var target = WalkGripOf(pose) is { } grip ? Walk(grip, moved, step) : PoseBook.Get(pose);
+        Vary(ref target, WalkGripOf(pose) is not null);
+        Work(ref target, pose);
+        TurnFeet(ref target, pose, turned, step);
         _pose = isNew ? target : Pose3D.Mix(_pose, target, 1f - Mathf.Exp(-(WalkGripOf(pose) is null ? 13f : 20f) * step));
         _hasPose = true;
         _still = Mathf.MoveToward(_still, WalkGripOf(pose) is null ? 1f : 0f, step * 3f);
@@ -222,6 +228,135 @@ public partial class Figure3D : Node3D
         TuckCoat();
         ShowThings(pose, held);
         Grip(held, step);
+    }
+
+    /// <summary>O golpe de agora; nulo para quem não bate com uma ferramenta.</summary>
+    public Swing? Swing { get; set; }
+
+    /// <summary>O jeito de cada um, de -1 a 1: comprimento do passo, balanço dos braços, postura e ritmo de quem está parado.</summary>
+    private readonly float[] _manner = new float[4];
+    private int _mannerOf = -1;
+    private BodyTone _tone = BodyTone.Of(Bearing.Calm);
+
+    /// <summary>Quanto o quadril vai para a frente ou para trás, sobre uma perna ou outra.</summary>
+    private float _shift;
+    private float _pivot;
+    private float _pivotStep;
+
+    /// <summary>Cada pessoa anda do seu jeito, sempre o mesmo, e o humor e o cansaço mudam esse jeito aos poucos.</summary>
+    public void SetManner(int person, Bearing bearing)
+    {
+        _tone = BodyTone.Mix(_tone, BodyTone.Of(bearing), 0.04f);
+        if (person == _mannerOf)
+        {
+            return;
+        }
+
+        (_mannerOf, _tone) = (person, BodyTone.Of(bearing));
+        for (var i = 0; i < _manner.Length; i++)
+        {
+            _manner[i] = (Mathf.PosMod((person * 0.61803f) + (i * 0.37f) + (person * i * 0.271f), 1f) * 2f) - 1f;
+        }
+    }
+
+    /// <summary>O jeito de andar da pessoa. Nunca há dois passos iguais: o braço balança mais ou menos, e a carga se ajeita de vez em quando.</summary>
+    private void AddManner(ref Pose3D pose, bool hasFreeHands)
+    {
+        pose.Lean += 0.016f * _manner[2];
+        pose.Nod += 0.05f * _manner[2];
+        pose.Sway *= 1f + (0.45f * _manner[1]);
+        if (hasFreeHands)
+        {
+            var swing = (1f + (0.35f * _manner[1]) + (0.18f * Wander(0, 0.9f))) * _tone.Arms * (_stage == LifeStage.Child ? 1.25f : 1f);
+            pose.RightHand.X = 0.02f + ((pose.RightHand.X - 0.02f) * swing);
+            pose.LeftHand.X = 0.02f + ((pose.LeftHand.X - 0.02f) * swing);
+            pose.RightHand.Z += _tone.Hands;
+            pose.LeftHand.Z += _tone.Hands;
+        }
+        else
+        {
+            // Um tranco para cima, e a carga assenta de novo.
+            var hitch = Mathf.Pow(Mathf.Max(0f, Wander(4, 0.5f)), 6f) * 0.045f;
+            pose.RightHand.Z += hitch;
+            pose.LeftHand.Z += hitch;
+            pose.Lean -= hitch * 0.8f;
+        }
+    }
+
+    /// <summary>
+    /// O que muda de uma vez para a outra em qualquer gesto: as mãos não voltam ao mesmo ponto, e a cabeça se mexe um pouco.
+    /// </summary>
+    private void Vary(ref Pose3D pose, bool isWalking)
+    {
+        var share = isWalking ? 0.35f : 1f;
+        pose.RightHand += new Vector3(Wander(0, 0.8f), Wander(1, 0.7f), Wander(2, 0.9f)) * 0.012f * share * (1f - pose.Sip);
+        pose.LeftHand += new Vector3(Wander(3, 0.7f), Wander(4, 0.8f), Wander(5, 0.6f)) * 0.012f * share;
+        pose.Look += 0.07f * Wander(6, 0.5f) * _tone.Glances;
+        if (pose.Sit == 0f)
+        {
+            pose.Lean += _tone.Lean;
+            pose.Crouch += Mathf.Max(0f, _tone.Lean) * 0.1f;
+        }
+
+        pose.Nod = Mathf.Min(pose.Nod + (_tone.Nod * (1f - pose.Sip)) + (0.025f * Wander(7, 0.6f)), Mathf.Max(pose.Nod, 0.6f));
+        if (Swing is { IsPause: false } swing && !isWalking)
+        {
+            // Quem colhe, enche ou serve se abaixa ora mais, ora menos.
+            pose.Lean += 0.03f * swing.Power;
+            pose.RightHand.Y += 0.02f * swing.Side;
+        }
+    }
+
+    /// <summary>Um número entre -1 e 1 que passeia sem se repetir; cada pessoa tem o seu.</summary>
+    private float Wander(int kind, float pace)
+    {
+        var time = ((float)Mathf.PosMod(_breath, 4096.0) * pace) + (_manner[3] * 40f) + (kind * 17.3f);
+        return (0.6f * Mathf.Sin(time * 1.31f)) + (0.4f * Mathf.Sin((time * 2.17f) + 1.7f));
+    }
+
+    private static bool IsStrikePose(string pose) => pose.StartsWith("hammer_", StringComparison.Ordinal) || pose.StartsWith("axe_", StringComparison.Ordinal)
+        || pose.StartsWith("hoe_", StringComparison.Ordinal) || pose.StartsWith("pause_", StringComparison.Ordinal);
+
+    /// <summary>
+    /// O golpe no corpo todo: ao erguer, o peso vai para a perna de trás e o corpo cresce; ao bater, passa para a da frente e os joelhos cedem.
+    /// </summary>
+    private void Work(ref Pose3D target, string pose)
+    {
+        if (Swing is not { IsPause: false } swing || !IsStrikePose(pose))
+        {
+            _shift = Mathf.Lerp(_shift, 0f, 0.12f);
+            return;
+        }
+
+        var raise = Mathf.SmoothStep(0f, 0.28f, swing.Stroke) * (1f - Mathf.SmoothStep(0.46f, 0.56f, swing.Stroke));
+        var hit = Mathf.SmoothStep(0.46f, 0.60f, swing.Stroke) * (1f - Mathf.SmoothStep(0.72f, 1f, swing.Stroke));
+        var wide = 1f + (0.35f * swing.Power);
+        target.RightHand += new Vector3(-0.02f * raise, 0.022f * swing.Side * (raise + hit), 0.045f * raise * swing.Power);
+        if (pose.StartsWith("hammer_", StringComparison.Ordinal))
+        {
+            // O braço livre faz contrapeso: sobe quando o martelo sobe e recua na batida.
+            target.LeftHand += new Vector3((0.02f * raise) - (0.07f * hit), -0.03f * hit, (0.06f * raise) + (0.015f * hit)) * wide;
+        }
+
+        target.Lean += (0.045f * hit * wide) - (0.030f * raise * wide);
+        target.Crouch += 0.024f * hit * wide;
+        target.Sway = (0.010f * raise) - (0.012f * hit);
+        target.Nod += 0.05f * raise;
+        target.RightFoot += new Vector3(0, 0, 0.012f * hit);
+        target.RightPitch += 0.22f * hit;
+        _shift = Mathf.Lerp(_shift, ((0.032f * hit) - (0.026f * raise)) * wide, 0.35f);
+    }
+
+    /// <summary>Quem gira parado levanta um pé e depois o outro, em vez de rodar como um boneco em um pino.</summary>
+    private void TurnFeet(ref Pose3D target, string pose, float turned, float step)
+    {
+        var speed = step > 0f && WalkGripOf(pose) is null && target.Sit == 0f ? Mathf.Abs(turned) / step : 0f;
+        _pivot = Mathf.Lerp(_pivot, Mathf.Clamp(speed / 1.2f, 0f, 1f), 1f - Mathf.Exp(-(speed > 0.15f ? 14f : 5f) * step));
+        _pivotStep = _pivot < 0.02f ? 0f : _pivotStep + (step * Mathf.Lerp(7f, 12f, _pivot));
+        var lift = Mathf.Sin(_pivotStep) * 0.034f * _pivot;
+        target.RightFoot.Z += Mathf.Max(lift, 0f);
+        target.LeftFoot.Z += Mathf.Max(-lift, 0f);
+        target.Sway -= lift * 0.35f;
     }
 
     /// <summary>Sentada ou agachada, a pessoa recolhe a barra do casaco.</summary>
@@ -245,8 +380,8 @@ public partial class Figure3D : Node3D
     {
         var isHandle = _toolName is not null || held is "bucket_full" or "bucket_empty" or "waterskin" or "pouch";
         var isBoth = _loadName is not null && !isHandle && held != "logs";
-        var right = isHandle ? 1f : _loadName is not null ? 0.55f : 0.3f;
-        var left = _cane.Visible ? 1f : isBoth ? 0.55f : 0.3f;
+        var right = isHandle ? 1f : _loadName is not null ? 0.55f : _tone.Fist;
+        var left = _cane.Visible ? 1f : isBoth ? 0.55f : _tone.Fist;
         var ease = 1f - Mathf.Exp(-12f * step);
         _curl[0] = Mathf.Lerp(_curl[0], right, ease);
         _curl[1] = Mathf.Lerp(_curl[1], left, ease);
@@ -286,9 +421,11 @@ public partial class Figure3D : Node3D
         var speed = delta > 0f ? moved / delta : 0f;
 
         // Primeiro a passada se alonga; só depois as pernas aceleram.
-        var reach = Mathf.Clamp(speed / (stride * CalmPace), 0.8f, 1.5f);
+        var reach = Mathf.Clamp(speed / (stride * CalmPace), 0.8f, 1.5f) * (1f + (0.08f * _manner[0])) * _tone.Stride;
         _phase += Mathf.Min(moved / (stride * reach), FastestPace * delta);
-        return PoseBook.Step(_phase, grip == "walk" ? "" : grip, reach);
+        var pose = PoseBook.Step(_phase, grip == "walk" ? "" : grip, reach);
+        AddManner(ref pose, grip == "walk");
+        return pose;
     }
 
     /// <summary>Do corpo, em relação à altura, para o espaço do modelo, em metros.</summary>
@@ -299,13 +436,13 @@ public partial class Figure3D : Node3D
     private void Bend(float seat)
     {
         // Ninguém fica imóvel: respira, muda o peso de perna e olha em volta.
-        var time = (float)_breath + (_look * 3.1f);
+        var time = (float)_breath + (_manner[3] * 9f);
         var rest = _still * (1f - _pose.Sit);
         var breath = Mathf.Sin(time * 1.9f) * 0.004f;
         var lean = _pose.Lean + (_stage == LifeStage.Elder ? 0.055f : 0f);
 
         // Quem se abaixa ou se senta dobra também a bacia, e o quadril desce um pouco mais.
-        var hip = new Vector3((-lean * 0.35f) - (0.04f * _pose.Sit), _pose.Sway + (rest * 0.007f * Mathf.Sin(time * 0.55f)), Hip - _pose.Crouch - (0.025f * Mathf.Clamp(_pose.Crouch * 12f, 0f, 1f)));
+        var hip = new Vector3((-lean * 0.35f) + _shift - (0.04f * _pose.Sit), _pose.Sway + (rest * 0.007f * Mathf.Sin(time * 0.55f)), Hip - _pose.Crouch - (0.025f * Mathf.Clamp(_pose.Crouch * 12f, 0f, 1f)));
         var up = new Vector3(lean * 1.6f, 0, 1f).Normalized();
         var ahead = new Vector3(up.Z, 0, -up.X);
         Vector3 Spine(float front, float side, float height) => hip + (up * (height - Hip)) + (ahead * front) + new Vector3(0, side, 0);

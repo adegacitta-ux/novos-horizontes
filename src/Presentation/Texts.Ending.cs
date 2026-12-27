@@ -50,9 +50,20 @@ public static partial class Texts
 
         if (colony.Vow is { } vow)
         {
-            page.Add(vow.BrokenAt is null
-                ? $"Gravaram uma promessa e a guardaram até o fim: \"{Words(vow.Kind)}\""
-                : $"Gravaram uma promessa que não conseguiram guardar: \"{Words(vow.Kind)}\"");
+            var heirs = vow.Turns.Count(t => t.Kind == VowTurnKind.Kept);
+            page.Add(vow.State switch
+            {
+                VowState.Broken => $"Gravaram uma promessa que não conseguiram guardar: \"{Words(vow)}\"",
+                VowState.Abandoned => $"Gravaram uma promessa, e {NameOf(colony, vow.Turns[^1].PersonId)} a deixou para trás: \"{Words(vow)}\"",
+                VowState.Impossible => $"Gravaram uma promessa que o tempo tornou impossível: \"{Words(vow)}\"",
+                _ when vow.IsAdapted => $"Gravaram uma promessa, encurtaram-na para o que dava para cumprir e a guardaram até o fim: \"{Words(vow)}\"",
+                _ => $"Gravaram uma promessa e a guardaram até o fim{(heirs > 0 ? $", passando por {Counted(heirs, "herdeiro", "herdeiros")}" : "")}: \"{Words(vow)}\"",
+            });
+        }
+
+        if (EndingTale(colony) is { } tale)
+        {
+            page.Add(tale);
         }
 
         if (colony.Terms.Count > 1)

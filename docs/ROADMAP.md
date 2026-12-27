@@ -59,15 +59,17 @@ Aprovada pelo Ronan em 2026-12-26, a partir das issues que ele abriu ao jogar. E
 6. **Família e chegadas** (126, 124), em duas versões:
    - **Família**, feita na 0.46: casamento visível junto da fogueira, que passa a ser o começo da obra da casa, gravidez, adoção, o nome da criança do inverno duro e a primeira criança chamada Ronan.
    - **Chegadas**, feita na 0.47: morador que recebe quem chega, a rua com o nome do fundador e os pais que levam os filhos aos lugares que conhecem.
-7. **Herança entre gerações** (133, 134): promessa que o herdeiro mantém, adapta ou abandona, valores da família tirados de fatos, herdeiro com opinião, crianças que aprendem um ofício e lugares abandonados. O resto dessas issues se divide entre as entregas anteriores, conforme `docs/NARRATIVE_DIRECTION.md`.
+7. **Herança entre gerações** (133, 134): promessa que o herdeiro mantém, adapta ou abandona, valores da família tirados de fatos, herdeiro com opinião, crianças que aprendem um ofício e lugares abandonados. O resto dessas issues se divide entre as entregas anteriores, conforme `docs/NARRATIVE_DIRECTION.md`. A primeira parte, promessa, valores e opinião, é a 0.49; ofício das crianças e lugares abandonados vêm depois da 0.51.
 
-**A história do Constância** (`docs/CONSTANCIA_STORY.md`), aprovada em 2026-12-26: a abertura narrada antes do naufrágio, feita na 0.39; as descobertas do primeiro ano, feitas na 0.40; as escolhas e o fim, com a entrega 7, a primeira viagem e a partida do barco.
+**A história do Constância** (`docs/CONSTANCIA_STORY.md`), aprovada em 2026-12-26: a abertura narrada antes do naufrágio, feita na 0.39; as descobertas do primeiro ano, feitas na 0.40; o que contar às crianças, feito na 0.49; o nome do barco e o fim, com a primeira viagem.
 
 **Novidades por necessidade:** onze gatilhos aprovados substituem datas (`docs/ORGANIC_PROGRESSION.md`). Encaixe sugerido pelo Claude: o do casamento na entrega 6; os outros dez, em uma versão própria depois das sete entregas, com partidas longas simuladas antes e depois. Os avisos na fala dos moradores (134) entram junto.
 
 Depois das sete entregas: a Crônica de uma partida como lenda em outra (`docs/LEGACY_AND_MEMORY.md`, seção 4).
 
 **Da vila à cidade.** Aprovado pelo Ronan em 2026-12-26, em `docs/GROWTH_AND_EXPANSION.md`, e encaixado nesta fila: o clima de cada casa, feito na 0.41; a primeira lavoura, feita na 0.44; a vila que passa de 16 e chega a 40, feita na 0.48. Em seguida vêm abrir lugar na ilha e a primeira travessia, que fecha a primeira versão pública.
+
+**A dificuldade da vila grande.** Aprovado pelo Ronan em 2026-12-27, um problema por vez, com aviso antes e solução, sem mudar o começo: consumo e trabalho que crescem com a gente (0.51); o desafio da ilha, com invernos diferentes a cada ano, perigos da própria ilha e a escolha entre tranquilo, equilibrado e difícil; água e sujeira, com doenças; convivência; fogo entre casas juntas.
 
 Conservação de comida e pomares vêm depois da primeira lavoura, em versão própria; água segura e doenças, com o Marco 4; cais, com o comércio por barco; outras terras, com o Marco 7.
 

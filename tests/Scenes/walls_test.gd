@@ -36,7 +36,7 @@ func _run() -> void:
 	var shown := 0
 	for i in FRAMES:
 		if i % 300 == 0:
-			main.call("SetSpeed", 1)
+			main.call("SetSpeed", 2)
 		await process_frame
 		inside += view.InsideWalls().size()
 		on_goods += view.OnGoods().size()

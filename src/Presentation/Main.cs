@@ -58,14 +58,30 @@ public partial class Main : Node
     private Arrival? _arrival;
     private double _pendingMinutes;
 
+    /// <summary>O giro da câmera do 3D no quadro anterior.</summary>
+    private float? _turnSeen;
+
     /// <summary>Minuto da última proposta de obra já avisada.</summary>
     private long _announcedProposal = -1;
     private int _speed;
     private int _speedBeforePause = 1;
 
+    /// <summary>O lugar da velocidade mais rápida em <see cref="Speeds"/>.</summary>
+    private const int Fastest = 3;
+
+    /// <summary>Minutos calmos, depois de um susto, até a noite voltar a correr.</summary>
+    private const int CalmMinutes = 60;
+
     /// <summary>Se foi o sono do fundador que acelerou o tempo.</summary>
     private bool _isSleepFast;
     private bool _wasAsleep;
+
+    /// <summary>A velocidade de antes do sono, que volta quando o fundador levanta.</summary>
+    private int _speedAwake = 1;
+
+    /// <summary>O minuto a partir do qual a noite pode voltar a correr, e quantos estavam em perigo na última conferida.</summary>
+    private long _calmFrom;
+    private int _endangered;
     private BuildingKind? _placing;
     private bool _isChoosingCamp;
     private (GridPosition Cell, (int Sights, int Reveal) Known, string Text, bool IsAllowed)? _judgedCamp;
@@ -113,7 +129,7 @@ public partial class Main : Node
 
     /// <summary>Minutos de jogo por segundo real em cada velocidade; a primeira é a pausa.</summary>
     [Export]
-    public float[] Speeds { get; set; } = [0f, 6f, 18f, 60f];
+    public float[] Speeds { get; set; } = [0f, 2f, 6f, 60f];
 
     public override void _Ready()
     {
@@ -131,6 +147,7 @@ public partial class Main : Node
         _audio = new AudioSettings(preferences);
         _display = new DisplaySettings(preferences, GetWindow());
         _keys = new KeyBindings(preferences);
+        _hud.Hints = new Hints(preferences);
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--mundo=", StringComparison.Ordinal)) is { } asked && int.TryParse(asked[8..], out var chosen))
         {
             _display.TryWorld(Math.Clamp(chosen, 0, DisplaySettings.WorldNames.Length - 1));
@@ -163,7 +180,7 @@ public partial class Main : Node
         _hud.SpeedChosen += ChooseSpeed;
         _hud.BuildChosen += kind => SelectTool(_placing == kind ? null : kind, demolish: false);
         _hud.ToolDropped += () => SelectTool(null, demolish: false);
-        _hud.FounderChosen += Recenter;
+        _hud.FounderChosen += ReturnToFounder;
         _hud.CampChosen += () => SelectCampTool(!_isChoosingCamp);
         _hud.FireChosen += () => Report(_colony.LightFireWithFounder());
         _hud.CraftChosen += kind => Report(_colony.Craft(kind));
@@ -198,6 +215,16 @@ public partial class Main : Node
         // Fechar a janela também salva antes.
         GetTree().AutoAcceptQuit = false;
         ShowTitle();
+    }
+
+    /// <summary>
+    /// O coletor de memória solta imagens e texturas em outra linha de execução. Se ainda estiver nisso quando o Godot
+    /// encerra, o jogo cai ao fechar; por isso, espera-se por ele aqui.
+    /// </summary>
+    public override void _ExitTree()
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
     }
 
     public override void _Notification(int what)
@@ -241,6 +268,8 @@ public partial class Main : Node
         AskSuccession();
         AskDilemma();
         AskVow();
+        AskVowTurn();
+        AskTale();
         AskColdNight();
         FrameColdNight();
         _world.IsCursorEnabled = !_hud.IsDialogOpen;
@@ -279,6 +308,14 @@ public partial class Main : Node
         if (Is3D)
         {
             _stage!.Refresh(day, night, _weather.Strength, _weather.Autumn, _weather.Snow, _weather.IsSnow, marker, flow);
+
+            // Só o jogador gira a câmera, com as teclas, os botões ou o mouse.
+            if (_turnSeen is { } seen && !Mathf.IsEqualApprox(seen, _stage.Camera.Turn))
+            {
+                _hud.Hints.Learn(HintKind.Turn);
+            }
+
+            _turnSeen = _stage.Camera.Turn;
         }
 
         if (_colony.IsOver)
@@ -371,7 +408,12 @@ public partial class Main : Node
             return;
         }
 
-        if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } button)
+        if (@event.IsActionPressed("camera_zoom_in") || @event.IsActionPressed("camera_zoom_out"))
+        {
+            // Quem aproxima é a câmera; aqui só se anota que o jogador já sabe.
+            _hud.Hints.Learn(HintKind.Zoom);
+        }
+        else if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } button)
         {
             if (_world.PickAtScreen(button.Position) is { } pick)
             {
@@ -392,7 +434,7 @@ public partial class Main : Node
         }
         else if (@event.IsActionPressed("camera_home"))
         {
-            Recenter();
+            ReturnToFounder();
         }
         else if (@event.IsActionPressed("camera_camp"))
         {
@@ -405,6 +447,7 @@ public partial class Main : Node
         else if (@event.IsActionPressed("time_pause"))
         {
             SetSpeed(_speed == 0 ? _speedBeforePause : 0);
+            _hud.Hints.Learn(HintKind.Time);
         }
         else if (@event.IsActionPressed("time_normal"))
         {
@@ -464,6 +507,7 @@ public partial class Main : Node
         menu.UnfocusedPauseChosen += _display.SetPausesUnfocused;
         menu.Keys = _keys;
         menu.KeysChanged += _hud.RefreshKeys;
+        menu.HintsRestarted += _hud.Hints.Restart;
         menu.TextSizeChosen += size =>
         {
             _display.SetTextSize(size);
@@ -556,6 +600,12 @@ public partial class Main : Node
         if (_isPlaying && !_hud.Menu.Visible && _pan.Read(_display.HasEdgePan, delta) is var way && way != Vector2.Zero)
         {
             PanBy(way);
+
+            // A borda da tela também leva a câmera, mas às vezes sem querer.
+            if (Input.GetVector("camera_left", "camera_right", "camera_up", "camera_down") != Vector2.Zero)
+            {
+                _hud.Hints.Learn(HintKind.Pan);
+            }
         }
     }
 
@@ -606,6 +656,7 @@ public partial class Main : Node
         if (_dragged >= DragFrom)
         {
             PanBy(-motion.Relative);
+            _hud.Hints.Learn(HintKind.Pan);
         }
 
         return true;
@@ -837,6 +888,13 @@ public partial class Main : Node
         _stage?.Camera.Recenter();
     }
 
+    /// <summary>O jogador pediu a câmera de volta ao fundador.</summary>
+    private void ReturnToFounder()
+    {
+        Recenter();
+        _hud.Hints.Learn(HintKind.Home);
+    }
+
     /// <summary>Desliza até um lugar que o jogador pediu para ver e fica nele até ele pedir para voltar ao fundador.</summary>
     private void ShowPlace(Vector2 place)
     {
@@ -860,7 +918,7 @@ public partial class Main : Node
             var (wasTrustKnown, wasRooted) = (_colony.IsTrustKnown, _colony.IsRooted);
             var lastEvent = _colony.Events.LastOrDefault();
             _colony.Tick();
-            FollowSleep();
+            var isWorthSeeing = FollowSleep(lastEvent);
             if (_colony.PendingSuccession is not null)
             {
                 break;
@@ -877,6 +935,12 @@ public partial class Main : Node
             if (PresentFarewell(lastEvent))
             {
                 break;
+            }
+
+            // A dez vezes, o que resta deste quadro passaria por cima do que acabou de acontecer.
+            if (isWorthSeeing)
+            {
+                _pendingMinutes = 0;
             }
 
             if (_colony.IsSettlement && !wasSettlement)
@@ -985,6 +1049,47 @@ public partial class Main : Node
             Report(_colony.MakeVow(vow));
             SetSpeed(speed);
         };
+    }
+
+    /// <summary>Junto do fogo, quem herdou diz o que faz com a promessa que recebeu.</summary>
+    private void AskVowTurn()
+    {
+        if (_colony.IsVowTurnDue)
+        {
+            AskByTheFire(() => Texts.VowTurnQuestion(_colony), [.. _colony.VowTurnOptions.Select(t => (Texts.Name(t), (Func<CommandResult>)(() => _colony.AnswerVow(t))))]);
+        }
+    }
+
+    /// <summary>Uma criança pergunta de onde a família veio, e todos param para ouvir a resposta.</summary>
+    private void AskTale()
+    {
+        if (_colony is { IsTaleDue: true, ChildWhoAsks: not null })
+        {
+            AskByTheFire(
+                () => Texts.TaleQuestion(_colony),
+                [
+                    (Texts.Name(TaleKind.Truth), () => _colony.TellTale(TaleKind.Truth)),
+                    (Texts.Name(TaleKind.Pretty), () => _colony.TellTale(TaleKind.Pretty)),
+                    ("Ainda não", () => _colony.TellTale(null)),
+                ]);
+        }
+    }
+
+    /// <summary>Para o tempo e faz uma pergunta da noite, se nada mais espera resposta.</summary>
+    private void AskByTheFire(Func<string> question, IReadOnlyList<(string Text, Func<CommandResult> Answer)> answers)
+    {
+        if (_colony.PendingDilemma is not null || _hud.IsBlocking || _colony.IsOver)
+        {
+            return;
+        }
+
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        _hud.ShowDialog(question(), [.. answers.Select(a => (a.Text, (Action)(() =>
+        {
+            Report(a.Answer());
+            SetSpeed(speed);
+        })))]);
     }
 
     /// <summary>Na noite mais fria a câmera chega perto do fogo, e a vila mostra o que tem. Só há escolha se faltar algo.</summary>
@@ -1106,6 +1211,9 @@ public partial class Main : Node
                                 ShowPlace(_world.ToWorld(found.Place));
                             }
                         });
+                    break;
+                case EventKind.TaleUncovered when _colony.Tale is { } tale && person is not null:
+                    Announce(Texts.UncoveredNotice(tale, _colony), Texts.UncoveredText(tale, _colony), $"Ver {person.Name}", () => _hud.OpenPerson(person.Id));
                     break;
                 case EventKind.ColdNightOver when _colony.ColdNight is { } night && (Texts.ColdNightCost(_colony, night) is not null || night.Choice is not null):
                     Announce("A noite mais fria passou", Texts.ColdNightMorning(_colony, night), "Ver a crônica", _hud.OpenChronicle);
@@ -1293,6 +1401,7 @@ public partial class Main : Node
                 // O fundador já vai trabalhar na obra que acabou de marcar.
                 Obey(_colony.UseBuildingWithFounder(_colony.BuildingAt(cell)!.Id), cell);
                 SelectTool(null, demolish: false);
+                _hud.Hints.Learn(HintKind.Build);
             }
         }
         else if (_demolishing)
@@ -1348,7 +1457,11 @@ public partial class Main : Node
                 break;
             case ThingKind.Node when _colony.Nodes.FirstOrDefault(n => n.Id == thing.Id) is { } node && !_colony.IsEmpty(node) && (node.Kind != NodeKind.Wreck || _colony.WreckRecord.IsBreaking):
                 _hud.ClearSelection();
-                Obey(_colony.GatherWithFounder(node.Id), node.Position);
+                if (Obey(_colony.GatherWithFounder(node.Id), node.Position))
+                {
+                    _hud.Hints.Learn(HintKind.Work);
+                }
+
                 if (node.Kind is NodeKind.FishSpot or NodeKind.Wreck || _colony.ForestOf(node) is { IsFallow: true } or { Severity: not ForestSeverity.Normal } || node.Stage == TreeStage.Young)
                 {
                     // O cardume muda com a pesca, e a mata, com o corte: quem manda trabalhar ali também vê como está.
@@ -1389,21 +1502,25 @@ public partial class Main : Node
     /// Responde a um clique no mundo: um sinal no chão e um som na hora, mesmo em pausa, e o motivo quando a ordem não
     /// pode ser cumprida ou quando falta fôlego para começar.
     /// </summary>
-    private void Obey(CommandResult result, GridPosition place)
+    /// <returns>Se a ordem foi aceita.</returns>
+    private bool Obey(CommandResult result, GridPosition place)
     {
         var isAccepted = result == CommandResult.Ok;
         _view.ShowOrder(place, isAccepted);
         Report(result);
         if (!isAccepted)
         {
-            return;
+            return false;
         }
 
+        _hud.Hints.Learn(HintKind.Walk);
         _sound.PlayClick();
         if (_colony.IsFounderWinded)
         {
             _hud.ShowToast(Texts.Winded(_colony.Founder));
         }
+
+        return true;
     }
 
     /// <summary>Um botão do painel aberto.</summary>
@@ -1411,7 +1528,7 @@ public partial class Main : Node
     {
         switch (command)
         {
-            case SheetCommand.BreakWreck when _colony.Vow is { Kind: VowKind.Wreck, State: VowState.Standing }:
+            case SheetCommand.BreakWreck when _colony.Vow is { Kind: VowKind.Wreck, State: VowState.Standing, IsAdapted: false }:
                 var speed = _speed;
                 SetSpeed(0);
                 _hud.ShowDialog(Texts.WreckVowWarning(), ("Deixar o casco", () => SetSpeed(speed)), ("Desmontar", BreakVowed));
@@ -1557,35 +1674,54 @@ public partial class Main : Node
     {
         _isSleepFast = _isSleepFast && speed == 0;
         SetSpeed(speed);
+        _hud.Hints.Learn(HintKind.Time);
     }
 
     /// <summary>
-    /// Quando o fundador adormece no tempo normal, o tempo corre; ao amanhecer, volta ao normal. Acordá-lo com uma ordem
-    /// não mexe na velocidade.
+    /// Quando o fundador adormece, a noite passa depressa. Um perigo ou uma novidade grande traz o tempo ao normal, no
+    /// minuto em que acontece, e a pressa só volta depois de uma hora calma e sem lobo perto de quem está na rua. Ao levantar, volta a
+    /// velocidade de antes. Quem já jogava na mais rápida, ou escolhe outra durante a noite, fica com a sua.
     /// </summary>
-    private void FollowSleep()
+    /// <returns>Se algo acabou de acontecer e este minuto merece ser visto.</returns>
+    private bool FollowSleep(GameEvent? lastEvent)
     {
         var isAsleep = _colony.IsFounderAsleep;
         if (isAsleep && !_wasAsleep)
         {
-            _isSleepFast = _speed == 1;
-            if (_isSleepFast)
-            {
-                SetSpeed(2);
-            }
+            (_isSleepFast, _speedAwake, _calmFrom, _endangered) = (_speed is 1 or 2, _speed, 0, CountEndangered());
         }
-        else if (!isAsleep && _wasAsleep)
+        else if (!isAsleep && _isSleepFast)
         {
-            if (_isSleepFast && !_colony.IsNight)
-            {
-                SetSpeed(1);
-            }
-
             _isSleepFast = false;
+            SetSpeed(_speedAwake);
         }
 
         _wasAsleep = isAsleep;
+        if (!_isSleepFast)
+        {
+            return false;
+        }
+
+        var isUrgent = EventsSince(lastEvent).Any(e => Notices.WakesTime(e.Kind));
+        if (_colony.Time.Minute % 10 == 0)
+        {
+            var endangered = CountEndangered();
+            isUrgent |= endangered > _endangered;
+            _endangered = endangered;
+        }
+
+        if (isUrgent)
+        {
+            _calmFrom = _colony.Time.TotalMinutes + CalmMinutes;
+        }
+
+        var isCalm = _colony.Time.TotalMinutes >= _calmFrom && !_colony.IsWolfNearSomeone;
+        var wasFastest = _speed == Fastest;
+        SetSpeed(isCalm ? Fastest : 1);
+        return wasFastest && !isCalm;
     }
+
+    private int CountEndangered() => _colony.GetAlerts().Count(a => a.Kind == AlertKind.PersonInDanger);
 
     private void SetSpeed(int speed)
     {

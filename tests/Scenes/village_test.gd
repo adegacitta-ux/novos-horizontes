@@ -83,7 +83,7 @@ func _check_bar() -> void:
 
 func _check_fields() -> void:
 	_main.call("SetSpeed", 1)
-	await _frames(10)
+	await _frames(30)
 	_check(_sees("tem uma ideia: mais "), "alguém propõe os canteiros que faltam")
 	_press("Ouvir ")
 	await _frames(6)

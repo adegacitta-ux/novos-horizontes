@@ -287,6 +287,15 @@ public enum EventKind
     VowMade,
     VowBroken,
 
+    /// <summary>Quem herdou a promessa disse o que faz com ela.</summary>
+    VowInherited,
+
+    /// <summary>A vila contou às crianças de onde veio.</summary>
+    TaleTold,
+
+    /// <summary>Quem cresceu com a versão bonita achou a verdade sozinho.</summary>
+    TaleUncovered,
+
     /// <summary>O vento mudou: a noite seguinte é a mais fria do inverno.</summary>
     ColdNightNear,
 

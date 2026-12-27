@@ -34,6 +34,11 @@ public partial class ColonyView
     /// <summary>Quanto se desvia do estoque e dos troncos da fogueira, e o espaço de cada volume, em células.</summary>
     private const float GoodsRoom = 0.55f;
     private const float LogRoom = 0.3f;
+
+    /// <summary>Quanto cada um se afasta do meio do caminho, e quanto a volta corta a esquina, em células.</summary>
+    private const float LaneWidth = 0.2f;
+    private const float CornerCut = 0.22f;
+
     private const float ThingSize = 0.24f;
 
     /// <summary>Quanto se sai de cima de algo por segundo, em células.</summary>
@@ -86,13 +91,48 @@ public partial class ColonyView
         var isBlocked = _colony!.NodeAt(to) is { Amount: > 0, Kind: NodeKind.Tree or NodeKind.Boulder } node && node.Stage is not (TreeStage.Stump or TreeStage.Seedling);
         if (!isBlocked && !Landscape.IsWindTree(to))
         {
-            return OutOfTheGoods(to);
+            return OutOfTheGoods(to) is var aside && aside != Vector2.Zero ? aside : LaneOf(person, from, to, afterwards);
         }
 
         var ahead = new Vector2(to.X - from.X, to.Y - from.Y).Normalized();
         var next = afterwards is { } after ? new Vector2(after.X - to.X, after.Y - to.Y).Normalized() : ahead;
         var inner = next - ahead;
         return (inner.Length() > 0.1f ? inner.Normalized() : ahead.Orthogonal() * (person.Id % 2 == 0 ? 1 : -1)) * TrunkRoom;
+    }
+
+    /// <summary>
+    /// Em campo aberto ninguém anda em cima de um trilho: cada um segue um pouco para o seu lado, e a volta se faz por dentro da curva.
+    /// Junto de paredes, troncos e coisas do chão, vale o meio da célula.
+    /// </summary>
+    private Vector2 LaneOf(Person person, GridPosition from, GridPosition to, GridPosition? afterwards)
+    {
+        if (afterwards is not { } after || !IsOpenGround(to))
+        {
+            return Vector2.Zero;
+        }
+
+        var ahead = new Vector2(to.X - from.X, to.Y - from.Y).Normalized();
+        var next = new Vector2(after.X - to.X, after.Y - to.Y).Normalized();
+        var way = (ahead + next).Normalized();
+        return ((next - ahead) * CornerCut) + (way.Orthogonal() * (Chance(person.Id, 0, 5) - 0.5f) * 2f * LaneWidth);
+    }
+
+    private bool IsOpenGround(GridPosition cell)
+    {
+        for (var y = -1; y <= 1; y++)
+        {
+            for (var x = -1; x <= 1; x++)
+            {
+                var near = new GridPosition(cell.X + x, cell.Y + y);
+                if (near == _colony!.Camp || _colony.BuildingAt(near) is not null || !Pathfinder.IsWalkable(_colony.Map, near)
+                    || ((x == 0 || y == 0) && _colony.NodeAt(near) is { Amount: > 0 }))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     /// <summary>De onde se guardam as coisas: os armazéns prontos ou, antes deles, a fogueira.</summary>

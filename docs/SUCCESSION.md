@@ -36,6 +36,8 @@ O tempo para até o jogador escolher. `Colony.Founder` é sempre quem ele contro
 
 **Memória.** Nascimentos, uniões, mortes, herdeiro anunciado e trocas de líder ficam na Crônica para sempre. O parentesco vem dos pais de cada pessoa, que continuam registrados depois da morte ou da partida. Herança de bens fica fora deste marco.
 
+**Promessa e opinião (0.49).** No primeiro fim de dia calmo depois da troca, quem assumiu decide o que fazer com a promessa do fundador: manter, adaptar ou deixar de lado. A tela mostra a opinião dele e o fato que a explica. A página "O que passa adiante", na Crônica, reúne a promessa, os valores da família e o que foi contado às crianças. Ver `docs/NARRATIVE_DIRECTION.md`, seção 5.
+
 **Gente nova.** Depois que todos os visitantes conhecidos passaram pela ilha, os barcos trazem viajantes de 18 a 32 anos, para as gerações seguintes terem com quem casar.
 
 ## Na tela
@@ -43,7 +45,7 @@ O tempo para até o jogador escolher. `Colony.Founder` é sempre quem ele contro
 
 ## Medido
 Com um ano de idade por ano do calendário (0.23.1). Quatro partidas simuladas de 520 dias, com um jogador automático que se casa e cuida do estoque:
-- O fundador morre de velhice entre os dias 373 e 481, com 63 a 72 anos: de 25 a 32 horas na velocidade normal. Em duas partidas deixa um filho de 30 a 35 anos; nas outras duas, sem filho vivo, assume alguém do grupo.
+- O fundador morre de velhice entre os dias 373 e 481, com 63 a 72 anos: de 25 a 32 horas na velocidade rápida, ou o triplo na normal, desde a 0.48.3. Em duas partidas deixa um filho de 30 a 35 anos; nas outras duas, sem filho vivo, assume alguém do grupo.
 - Quem nasce no dia 31 começa a trabalhar, aos 12 anos, perto do dia 175. Até lá, o assentamento passa anos com crianças que comem e não produzem.
 - **Fome:** nas quatro partidas morreram de fome 8 pessoas, duas em cada uma, entre os dias 134 e 289, quase sempre nos dois primeiros dias da primavera, e outras foram embora. O grupo terminou com 12 a 16 pessoas.
 - Com a regra antiga, as mesmas partidas não tiveram fome até o dia 180, porque a velhice reduzia o grupo de 12 ou 13 pessoas para 5 a 12 perto do dia 150. Com a regra nova, a vila fica cheia, com 16 pessoas, e a comida guardada não atravessa todos os invernos. Nada foi ajustado: isso é uma decisão de balanceamento à parte.

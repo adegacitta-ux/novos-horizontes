@@ -1090,6 +1090,8 @@ public partial class Colony3D : Node3D
                 (place, facing) = Landing(arrival, person.Id - 1);
             }
 
+            body.Swing = _view.SwingOf(figure);
+            body.SetManner(person.Id, _view.BearingOf(person));
             var isOnBench = figure.IsSitting && _view.IsBenchSeat(person);
             body.Show(place, facing, figure.Pose, figure.Held, isOnBench ? BenchSeat : figure.IsSitting && _view.IsOnLog(person) ? LogSeat : 0f, delta);
             if (figure.Beside is { } item)

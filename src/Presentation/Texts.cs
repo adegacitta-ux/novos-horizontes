@@ -17,15 +17,15 @@ public static partial class Texts
         "Vocês são quatro, com o pouco que deu para salvar do naufrágio do Constância. " +
         "A história de como chegaram aqui fica na Crônica, que abre depois da primeira noite.\n\n" +
         "Antes de escurecer, o grupo precisa de um lugar para ficar, de uma barraca e de uma fogueira.\n\n" +
-        "Siga o quadro Próximo passo, à direita, e a seta amarela no mapa: eles mostram o que fazer.";
+        "Siga o quadro Próximo passo, à direita, e a seta amarela no mapa: eles mostram o que fazer. Dicas curtas, embaixo, ensinam os controles um por vez.";
 
     public const string SkipScene = "Clique: próxima cena   |   Esc: pular a história";
     public const string SkipArrival = "Clique ou pressione uma tecla para começar";
 
     /// <summary>A linha de ajuda embaixo da tela, com as teclas que o jogador escolheu.</summary>
     public static string Help =>
-        $"Clique: andar, coletar, construir   |   {KeyBindings.NameOfMoves()}: câmera   |   {KeyBindings.NameOf("time_pause")}: pausar   |   " +
-        $"{KeyBindings.NameOf("time_normal")}, {KeyBindings.NameOf("time_fast")}, {KeyBindings.NameOf("time_fastest")}: velocidade   |   Esc: menu";
+        $"Clique: andar, agir   |   {KeyBindings.NameOfMoves()}: câmera   |   Roda: zoom   |   {KeyBindings.NameOf("time_pause")}: pausar   |   " +
+        $"{KeyBindings.NameOf("time_normal")}, {KeyBindings.NameOf("time_fast")}, {KeyBindings.NameOf("time_fastest")}: tempo   |   Esc: menu";
 
     /// <summary>O que o mouse faz; as teclas têm uma lista própria na mesma página.</summary>
     public const string MouseControls =
@@ -926,7 +926,7 @@ public static partial class Texts
         EventKind.BankPlanned or EventKind.BankOpened or EventKind.CoinsSaved or EventKind.CoinsWithdrawn or EventKind.VaultRanShort or EventKind.LoanGranted
             or EventKind.LoanRefused or EventKind.LoanLate or EventKind.LoanRepaid or EventKind.LoanLost or EventKind.BankInherited or EventKind.BankClosing
             or EventKind.BankClosed => DescribeBank(colony, gameEvent),
-        EventKind.FounderHelps => "Sem ordem há um tempo, você foi ajudar o grupo. Qualquer ordem sua vale na hora. " +
+        EventKind.FounderHelps => "Sem outra ordem, você foi ajudar o grupo, e de manhã levanta junto com todos. Qualquer ordem sua vale na hora. " +
             "Para ficar parado, clique em você e escolha Ficar aqui.",
         EventKind.NewspaperLearned => "Já há muito o que contar por aqui. Com um mural, alguém pode escrever as notícias.",
         EventKind.EditionPublished => $"{NameOf(colony, gameEvent.PersonId)} pregou no mural a folha nº {gameEvent.Amount}.",
@@ -939,6 +939,9 @@ public static partial class Texts
         EventKind.LeaderChanged => DescribeChange(colony, gameEvent.PersonId, gameEvent.OtherId, gameEvent.Succession),
         EventKind.WreckGone => $"Saiu a última tábua do {BoatName}. Na praia ficaram só as pedras.",
         EventKind.VowMade => colony.Vow is { } vow ? $"A vila gravou uma promessa: {LowerFirst(Words(vow.Kind))}" : "",
+        EventKind.VowInherited => colony.Vow is { Turns: [.., var turn] } inherited ? TellTurn(turn, inherited, colony) : "",
+        EventKind.TaleTold => colony.Tale is { } tale ? TellTale(tale, colony) : "",
+        EventKind.TaleUncovered => colony.Tale is { UncoveredAt: not null } undone ? TellUncovered(undone, colony) : "",
         EventKind.Discovered => colony.Known(gameEvent.Discovery!.Value) is { } found ? Tell(found, colony) : "",
         EventKind.ColdNightNear => ColdNightWarning(colony),
         EventKind.ColdNightOver => colony.ColdNight is { } night && ColdNightCost(colony, night) is { } cost ? $"A noite mais fria passou. {cost}" : "A noite mais fria passou.",

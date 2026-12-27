@@ -83,6 +83,9 @@ public sealed class KeyBindings
     /// <summary>As teclas de uma ação, por extenso, como "Espaço" ou "W ou Seta para cima".</summary>
     public static string NameOf(string action) => string.Join(" ou ", KeysOf(action).Select(NameOf));
 
+    /// <summary>Só a primeira tecla de uma ação, para caber no desenho de uma tecla.</summary>
+    public static string FirstNameOf(string action) => KeysOf(action).Select(NameOf).First();
+
     /// <summary>As quatro teclas que movem a câmera, no menor texto que as diz.</summary>
     public static string NameOfMoves()
     {

@@ -25,7 +25,7 @@ public sealed class SaveFile(string path)
 {
     public const int CurrentVersion = 18;
 
-    /// <summary>As versões 4 (rastros dos lobos), 5 (casco e promessa), 6 (noite mais fria), 7 (mata em descanso), 8 (etapas da moradia), 9 (descobertas), 10 (idade das árvores), 11 (lugares conhecidos), 12 (lavoura), 13 (trilha dos lobos), 14 (família), 15 (chegadas), 16 (vila que cresce) e 18 (ilha coberta; a 17 ficou com a herança) só acrescentaram; o que a 3 gravou continua valendo.</summary>
+    /// <summary>As versões 4 (rastros dos lobos), 5 (casco e promessa), 6 (noite mais fria), 7 (mata em descanso), 8 (etapas da moradia), 9 (descobertas), 10 (idade das árvores), 11 (lugares conhecidos), 12 (lavoura), 13 (trilha dos lobos), 14 (família), 15 (chegadas), 16 (vila que cresce), 17 (herança) e 18 (ilha coberta) só acrescentaram; o que a 3 gravou continua valendo.</summary>
     private const int OldestVersionReadAsIs = 3;
 
     /// <summary>Até a versão 2, um ano de vida durava uma estação.</summary>

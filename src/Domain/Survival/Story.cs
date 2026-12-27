@@ -47,6 +47,13 @@ public enum StoryNote
     VowMade,
     VowBroken,
 
+    /// <summary>O que um herdeiro fez com a promessa.</summary>
+    VowInherited,
+
+    /// <summary>O que a vila contou às crianças, e o dia em que uma delas achou a verdade.</summary>
+    TaleTold,
+    TaleUncovered,
+
     /// <summary>A noite mais fria do primeiro inverno, com a causa e o que ela custou.</summary>
     ColdNight,
 
@@ -58,10 +65,10 @@ public enum StoryNote
 /// <param name="IsLandmark">Se é um marco da vila, e não o dia a dia.</param>
 public sealed record StoryLine(
     StoryNote Note, long Minute, bool IsLandmark, ChronicleEntry? Entry = null, BuildingRecord? Building = null, int? PersonId = null,
-    Discovery? Discovery = null)
+    Discovery? Discovery = null, VowTurn? Turn = null, int? OtherId = null)
 {
     public bool Involves(int personId) =>
-        PersonId == personId || Discovery?.OtherId == personId || Entry?.Involves(personId) == true
+        PersonId == personId || OtherId == personId || Discovery?.OtherId == personId || Entry?.Involves(personId) == true
         || (Building is { } home && (home.Builders.Contains(personId) || home.Dwellers.Contains(personId)));
 }
 
@@ -170,6 +177,17 @@ public static class Story
             if (vow.BrokenAt is { } broken)
             {
                 lines.Add(new StoryLine(StoryNote.VowBroken, broken, true));
+            }
+
+            lines.AddRange(vow.Turns.Select(t => new StoryLine(StoryNote.VowInherited, t.Minute, true, PersonId: t.PersonId, Turn: t)));
+        }
+
+        if (colony.Tale is { } tale)
+        {
+            lines.Add(new StoryLine(StoryNote.TaleTold, tale.Minute, true, PersonId: tale.TellerId, OtherId: tale.ChildId));
+            if (tale.UncoveredAt is { } uncovered)
+            {
+                lines.Add(new StoryLine(StoryNote.TaleUncovered, uncovered, true, PersonId: tale.UncoveredById, OtherId: tale.TellerId));
             }
         }
 
