@@ -18,12 +18,18 @@ public enum BirthObstacle
 
     /// <summary>Já mora gente demais para o tamanho do lugar.</summary>
     Crowded,
+
+    /// <summary>Os dois não podem gerar um filho juntos, mas podem adotar.</summary>
+    OnlyAdoption,
+
+    /// <summary>Já esperam um filho.</summary>
+    Expecting,
 }
 
 /// <summary>Situação de um casal em um dia.</summary>
 public sealed record CoupleStatus(
     int FirstId, int SecondId, int FirstAge, int SecondAge, int CoupleSinceDay, int Children, int? LastBirthDay,
-    bool HasHome, bool HasFood, bool HasRoom = true);
+    bool HasHome, bool HasFood, bool HasRoom = true, bool CanConceive = true, bool IsExpecting = false);
 
 /// <summary>Nascimentos e o que os filhos herdam.</summary>
 public sealed class Offspring(SuccessionRule rule, int seed)
@@ -35,6 +41,11 @@ public sealed class Offspring(SuccessionRule rule, int seed)
     /// <summary>O primeiro impedimento, dos que não têm mais jeito aos que o jogador pode resolver.</summary>
     public BirthObstacle ObstacleFor(CoupleStatus couple, int day)
     {
+        if (couple.IsExpecting)
+        {
+            return BirthObstacle.Expecting;
+        }
+
         if (Math.Max(couple.FirstAge, couple.SecondAge) > rule.Births.MaxParentAge)
         {
             return BirthObstacle.TooOld;
@@ -48,6 +59,11 @@ public sealed class Offspring(SuccessionRule rule, int seed)
         if (Math.Min(couple.FirstAge, couple.SecondAge) < rule.AdultFrom)
         {
             return BirthObstacle.TooYoung;
+        }
+
+        if (!couple.CanConceive)
+        {
+            return BirthObstacle.OnlyAdoption;
         }
 
         if (!couple.HasHome)
@@ -71,8 +87,8 @@ public sealed class Offspring(SuccessionRule rule, int seed)
             : BirthObstacle.None;
     }
 
-    /// <summary>Se nasce um filho do casal neste dia; deve ser perguntado uma vez por dia.</summary>
-    public bool IsBornOn(CoupleStatus couple, int day) =>
+    /// <summary>Se uma gravidez do casal começa neste dia; deve ser perguntado uma vez por dia.</summary>
+    public bool IsConceivedOn(CoupleStatus couple, int day) =>
         ObstacleFor(couple, day) == BirthObstacle.None
         && SeededRoll.Next(
             seed, day, BirthRoll + (Math.Min(couple.FirstId, couple.SecondId) * 1009) + Math.Max(couple.FirstId, couple.SecondId), 100)

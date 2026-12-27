@@ -35,12 +35,12 @@ public class OffspringTests
     [Fact]
     public void Births_follow_the_daily_chance_and_repeat_with_the_same_seed()
     {
-        var born = Enumerable.Range(0, 2000).Count(seed => new Offspring(SuccessionData.Rule, seed).IsBornOn(Ready, 20));
+        var born = Enumerable.Range(0, 2000).Count(seed => new Offspring(SuccessionData.Rule, seed).IsConceivedOn(Ready, 20));
 
         Assert.InRange(born, 2000 * (SuccessionData.Rule.Births.ChancePercent - 4) / 100, 2000 * (SuccessionData.Rule.Births.ChancePercent + 4) / 100);
         Assert.Equal(
-            Enumerable.Range(14, 60).Where(day => new Offspring(SuccessionData.Rule, 5).IsBornOn(Ready, day)),
-            Enumerable.Range(14, 60).Where(day => new Offspring(SuccessionData.Rule, 5).IsBornOn(Ready with { FirstId = 2, SecondId = 1 }, day)));
+            Enumerable.Range(14, 60).Where(day => new Offspring(SuccessionData.Rule, 5).IsConceivedOn(Ready, day)),
+            Enumerable.Range(14, 60).Where(day => new Offspring(SuccessionData.Rule, 5).IsConceivedOn(Ready with { FirstId = 2, SecondId = 1 }, day)));
     }
 
     [Fact]

@@ -49,7 +49,7 @@ public class FamilyTests
         Assert.Equal(0, colony.AgeOf(child));
         Assert.Equal([Founder, Ana], colony.ParentsOf(child).Select(p => p.Id).Order());
         Assert.Equal([child], colony.ChildrenOf(colony.Founder));
-        Assert.Contains(child.Name, TestGame.Scenario.ChildNames);
+        Assert.Equal("Ronan", child.Name);
         Assert.True(colony.TentOf(child) is { IsComplete: true });
         Assert.False(colony.HasMood(child));
         Assert.Contains(colony.MemoriesOf(colony.Founder), m => m.Entry.Kind == ChronicleKind.Born && m.IsLasting);
@@ -339,7 +339,7 @@ public class FamilyTests
         colony.RunUntil(() => colony.Visitors.Count > 0, 20 * GameTime.MinutesPerDay);
 
         var traveler = colony.Visitors[0];
-        Assert.Contains(traveler.Name, TestGame.Scenario.TravelerNames);
+        Assert.Contains(traveler.Name, TestGame.Scenario.TravelerNames.For(traveler.IsWoman));
         Assert.InRange(colony.AgeOf(traveler), TestGame.Rules.Visits.TravelerMinAge, TestGame.Rules.Visits.TravelerMaxAge);
     }
 

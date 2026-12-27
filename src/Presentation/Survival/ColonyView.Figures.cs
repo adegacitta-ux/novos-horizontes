@@ -48,6 +48,9 @@ public partial class ColonyView
         : Present.Where(p => !IsInside(p))
             .Select(p => FigureOf(p, PositionOf(p) + (Arrival is null ? _offsets.GetValueOrDefault(p.Id) : Vector2.Zero)));
 
+    /// <summary>As posturas que estão à vista agora; os testes de cena perguntam por aqui.</summary>
+    public string[] ShownPoses() => [.. Figures.Select(f => f.Pose)];
+
     public int LookFor(Person person) => LookOf(person);
 
     /// <summary>Altura em relação à de um adulto, e a fase da vida.</summary>
@@ -141,6 +144,10 @@ public partial class ColonyView
         else if (direction is null && GestureShownBy(person) is { } gesture)
         {
             facing = _toWorld(gesture.Cell) - at;
+        }
+        else if (work is null && direction is null && !isSitting && WeddingFacingOf(person, at) is { } couple)
+        {
+            facing = _facing[person.Id] = couple;
         }
         else if (work is null && direction is null && !isSitting && person.Refreshing is null && Arrival is null && ChatPartnerOf(person) is { } partner)
         {

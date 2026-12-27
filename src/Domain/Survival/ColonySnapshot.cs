@@ -147,6 +147,17 @@ public sealed record ColonySnapshot
     /// <summary>Vazio em partidas de antes da versão 0.40.</summary>
     public IReadOnlyList<Discovery> Discoveries { get; init; } = [];
 
+    /// <summary>Casamentos combinados; só existem a partir da 0.46. Casais de antes já estão casados.</summary>
+    public IReadOnlyList<Wedding> Weddings { get; init; } = [];
+
+    /// <summary>A criança que espera a resposta de quem lidera, e as que ele não quis acolher.</summary>
+    public int? AdoptionId { get; init; }
+
+    public IReadOnlyList<int> DeclinedAdoptions { get; init; } = [];
+
+    /// <summary>Dia em que chegou a última criança sem família.</summary>
+    public int? LastOrphanDay { get; init; }
+
     public bool IsVowDue { get; init; }
 
     public int VowPostponedUntil { get; init; }
@@ -213,6 +224,15 @@ public sealed record PersonSnapshot
     public int? AgeFromDay { get; init; }
 
     public IReadOnlyList<int> ParentIds { get; init; } = [];
+
+    /// <summary>Nulo antes da 0.46: vem do nome, no cenário.</summary>
+    public bool? IsWoman { get; init; }
+
+    public IReadOnlyList<int> AdopterIds { get; init; } = [];
+
+    public int? NamesakeId { get; init; }
+
+    public Pregnancy? Expecting { get; init; }
 
     public LeaderView? LeaderView { get; init; }
 

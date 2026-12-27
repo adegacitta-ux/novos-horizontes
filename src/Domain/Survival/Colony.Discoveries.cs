@@ -75,7 +75,7 @@ public sealed partial class Colony
     {
         if (DiscoveryOf(DiscoveryKind.Paper) is null
             && _decisions.Find(d => d.Choice == DilemmaChoice.Welcome) is { } welcome && Time.TotalMinutes - welcome.Minute <= GameTime.MinutesPerDay
-            && _people.Find(p => p is { IsAlive: true, StepTarget: null } && p.Position.DistanceTo(Camp) <= 2 && _scenario!.Castaways.Any(c => c.Name == p.Name)) is { } bearer)
+            && _people.Find(p => p is { IsAlive: true, StepTarget: null } && IsFromOutside(p) && p.Position.DistanceTo(Camp) <= 2 && _scenario!.Castaways.Any(c => c.Name == p.Name)) is { } bearer)
         {
             Reveal(new Discovery(DiscoveryKind.Paper, Time.TotalMinutes, FreePlaceNear(Camp), PersonId: bearer.Id));
         }
@@ -140,7 +140,7 @@ public sealed partial class Colony
             return;
         }
 
-        if (_people.Find(p => p.IsAlive && p.Name == past.Loader) is not { } loader)
+        if (_people.Find(p => p.IsAlive && IsFromOutside(p) && p.Name == past.Loader) is not { } loader)
         {
             if (!IsNight)
             {
@@ -263,7 +263,7 @@ public sealed partial class Colony
 
     /// <summary>Quem procura alguém que embarcou anos antes, de visita ou já morando aqui, vai ler os nomes da tábua.</summary>
     private Discovery? WantsToSeeBoard(Person person) =>
-        Past is { } past && person.Name == past.Seeker && DiscoveryOf(DiscoveryKind.Brother) is null ? Known(DiscoveryKind.OldBoard) : null;
+        Past is { } past && person.Name == past.Seeker && IsFromOutside(person) && DiscoveryOf(DiscoveryKind.Brother) is null ? Known(DiscoveryKind.OldBoard) : null;
 
     private void RecogniseName(Person person, GridPosition place) =>
         Reveal(new Discovery(DiscoveryKind.Brother, Time.TotalMinutes, place, PersonId: person.Id));

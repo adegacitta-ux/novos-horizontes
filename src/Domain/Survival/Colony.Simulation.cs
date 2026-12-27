@@ -40,6 +40,7 @@ public sealed partial class Colony
         RaiseDilemmas();
         UpdateSettlement();
         UpdateUpkeep();
+        UpdateWeddings();
         UpdateHomes();
         UpdateLivestock();
         UpdateFields();
@@ -176,7 +177,8 @@ public sealed partial class Colony
             var need = person.GetNeed(kind);
             var value = Math.Clamp(need.Value + change, 0, GameRules.Full);
             var eatsBelow = kind == NeedKind.Food && IsAtSupper(person) ? Math.Max(rule.ConsumeBelow, GameRules.Full - rule.RestoredPerUnit) : rule.ConsumeBelow;
-            if (value < eatsBelow && kind != NeedKind.Shelter && !(kind == NeedKind.Food && WaitsToEat(person)) && TryConsume(person, ResourceFor(kind)))
+            if (value < eatsBelow && kind != NeedKind.Shelter && !(kind == NeedKind.Food && WaitsToEat(person))
+                && !(value > rule.ConsumeBelow / 2 && IsAttentiveToVows(person)) && TryConsume(person, ResourceFor(kind)))
             {
                 value = Math.Min(value + rule.RestoredPerUnit, GameRules.Full);
                 if (rule.ConsumeMinutes > 0 && !IsSheltered(person))
@@ -359,6 +361,12 @@ public sealed partial class Colony
         ReconsiderWork(person);
         ReconsiderHelp(person);
 
+        if (IsCalledToWedding(person) && person.Order is { Kind: not (OrderKind.Move or OrderKind.Deposit) })
+        {
+            person.SetOrder(null);
+            person.Choice = null;
+        }
+
         if (IsOnOwn(person) && IsGathering
             && person.Order is { Kind: not (OrderKind.Rest or OrderKind.Move or OrderKind.Deposit or OrderKind.Shop or OrderKind.Bank) } && !(person.Order.ForHome && NeedsTentTonight(person)))
         {
@@ -416,6 +424,11 @@ public sealed partial class Colony
 
     private Order? ChooseOrder(Person person)
     {
+        if (IsCalledToWedding(person))
+        {
+            return ChooseWeddingPlace(person);
+        }
+
         if (IsNight)
         {
             if (TentOf(person) is { IsComplete: true } tent)

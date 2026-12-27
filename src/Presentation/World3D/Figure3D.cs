@@ -41,6 +41,7 @@ public partial class Figure3D : Node3D
     private Skeleton3D _skeleton = null!;
     private Node3D? _coat;
     private float _tuck = -1f;
+    private float _belly = -1f;
     private bool _isWoman;
     private float _size = 1f;
     private LifeStage _stage = LifeStage.Adult;
@@ -131,6 +132,25 @@ public partial class Figure3D : Node3D
         }
     }
 
+    /// <summary>A barriga da gravidez, de 0 a 1. Só os modelos de mulher têm a forma.</summary>
+    public void SetExpecting(float progress)
+    {
+        var belly = Mathf.Snapped(progress, 0.02f);
+        if (belly == _belly)
+        {
+            return;
+        }
+
+        _belly = belly;
+        foreach (var part in _parts)
+        {
+            if (part.FindBlendShapeByName("expecting") is >= 0 and var index)
+            {
+                part.SetBlendShapeValue(index, belly);
+            }
+        }
+    }
+
     public void SetCoat(bool hasCoat)
     {
         var isNew = _coat is null;
@@ -150,6 +170,14 @@ public partial class Figure3D : Node3D
 
             scene.Free();
             Dress();
+        }
+
+        // A roupa que acabou de vestir ainda não tem a forma da barriga.
+        if (isNew && _coat is not null)
+        {
+            var belly = Mathf.Max(_belly, 0f);
+            _belly = -1f;
+            SetExpecting(belly);
         }
 
         if (_coat is not null && (isNew || _coat.Visible != hasCoat))

@@ -36,10 +36,16 @@ public sealed record Scenario
     public IReadOnlyList<ScenarioPerson> Visitors { get; init; } = [];
 
     /// <summary>Nomes para os desconhecidos que chegam depois que todos os visitantes já vieram.</summary>
-    public IReadOnlyList<string> TravelerNames { get; init; } = [];
+    public NamePool TravelerNames { get; init; } = new([], []);
 
     /// <summary>Nomes para quem nasce aqui.</summary>
-    public IReadOnlyList<string> ChildNames { get; init; } = [];
+    public NamePool ChildNames { get; init; } = new([], []);
+
+    /// <summary>Se é nome de mulher, para quem está no cenário ou nas listas; nulo para um nome desconhecido.</summary>
+    public bool? IsWomanNamed(string name) =>
+        People.Concat(Castaways).Concat(Visitors).FirstOrDefault(p => p.Name == name)?.IsWoman
+        ?? (TravelerNames.Women.Contains(name) || ChildNames.Women.Contains(name) ? true
+            : TravelerNames.Men.Contains(name) || ChildNames.Men.Contains(name) ? false : null);
 
     /// <summary>Ferramentas que vieram no barco, já gastas.</summary>
     public required IReadOnlyList<ScenarioTool> Tools { get; init; }
@@ -63,8 +69,19 @@ public sealed record ScenarioArrival(
     GridPosition Sea, GridPosition Mooring, GridPosition Shore, GridPosition VisitorMooring, GridPosition VisitorShore,
     bool IsWreck = false);
 
+/// <summary>Nomes de mulher e de homem, para quem ainda não tem um.</summary>
+public sealed record NamePool(IReadOnlyList<string> Women, IReadOnlyList<string> Men)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int Count => Women.Count + Men.Count;
+
+    public IReadOnlyList<string> For(bool isWoman) => isWoman ? Women : Men;
+}
+
 public sealed record ScenarioPerson(string Name, int Age)
 {
+    public bool IsWoman { get; init; }
+
     /// <summary>Pontos percentuais acima ou abaixo do comum.</summary>
     public IReadOnlyDictionary<SkillKind, int> Aptitudes { get; init; } = new Dictionary<SkillKind, int>();
 

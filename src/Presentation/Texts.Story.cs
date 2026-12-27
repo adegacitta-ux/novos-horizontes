@@ -107,7 +107,8 @@ public static partial class Texts
             _ => Describe(entry!, colony),
         };
         var ids = new[] { line.PersonId, line.Discovery?.OtherId, entry?.PersonId, entry?.OtherId }.Concat(
-            entry?.Kind == ChronicleKind.Born && entry.PersonId is { } child && colony.FindPerson(child) is { } born ? colony.ParentsOf(born).Select(p => (int?)p.Id) : []);
+            entry?.Kind == ChronicleKind.Born && entry.PersonId is { } child && colony.FindPerson(child) is { } born ? colony.ParentsOf(born).Append(colony.FindPerson(born.NamesakeId ?? 0)).Select(p => p?.Id)
+            : entry?.Kind == ChronicleKind.Adopted && entry.PersonId is { } taken && colony.FindPerson(taken) is { } adopted ? colony.GuardiansOf(adopted).Select(p => (int?)p.Id) : []);
         if (line.Note == StoryNote.ColdNight)
         {
             ids = ids.Concat(colony.ColdNight!.WithoutCoat.Concat(colony.ColdNight.FedFirst).Append(colony.ColdNight.ReceiverId ?? line.PersonId ?? 0).Where(i => colony.FindPerson(i) is not null).Select(i => (int?)i)).Distinct();

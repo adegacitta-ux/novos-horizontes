@@ -59,6 +59,19 @@ public static class SpeechLines
 
     private static IEnumerable<Line> Everyday(Colony colony, Person person)
     {
+        if (colony.CurrentWedding is { } wedding && colony.IsAtWedding(person))
+        {
+            var isOver = colony.StageOf(wedding) == WeddingStage.Feast;
+            return wedding.Has(person.Id)
+                ? isOver ? ["Agora é nós dois.", new("Todo mundo veio!", Tone.Laugh)] : ["Com você, até o fim.", "Eu prometo.", "Minha casa é onde você estiver."]
+                : isOver ? [new("Viva os dois!", Tone.Laugh), new("Ha ha! Até que enfim!", Tone.Laugh), "Que durem muito."] : ["Olha a cara dos dois.", "Quieto, vão começar.", "Lembrei dos meus."];
+        }
+
+        if (colony.IsWaitingForHome(person))
+        {
+            return ["Tem lugar perto do fogo?", "Eu sei carregar lenha.", "Vocês moram aqui para sempre?"];
+        }
+
         if (person.IsVisitor)
         {
             return ["Então é aqui que vocês vivem.", "Fizeram tudo isso sozinhos?", "Faz tempo que não piso em terra."];
@@ -67,6 +80,11 @@ public static class SpeechLines
         if (colony.StageOf(person) == LifeStage.Child)
         {
             return ["Olha o que eu achei!", new("Ha ha! Você não me pega!", Tone.Laugh), "Conta aquela história de novo?", "Quando eu crescer, vou ter um barco."];
+        }
+
+        if (colony.ExpectingProgressOf(person) > 0.4f && (person.Id + colony.Time.Hour) % 2 == 0)
+        {
+            return ["Chutou. Sente aqui.", "Já pensei em três nomes.", new("Come por dois, trabalha por meio. Ha ha!", Tone.Laugh)];
         }
 
         // Uma descoberta é assunto até o dia seguinte.

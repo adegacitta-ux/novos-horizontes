@@ -197,7 +197,7 @@ public partial class PersonPanel : VBoxContainer
         _pastColumn.Visible = _past.Text != "";
 
         // No humor, peso positivo piora; na visita, atrai. As barras mostram sempre o ruim em vermelho.
-        List<(string Text, int Harm)> factors = person.IsVisitor
+        List<(string Text, int Harm)> factors = colony.IsWaitingForHome(person) ? [] : person.IsVisitor
             ? [.. colony.VisitFactorsOf(person).Select(f => (Texts.Describe(f, colony), -f.Amount * VisitWeight))]
             : colony.HasMood(person)
                 ? [.. colony.MoodFactorsOf(person).Where(f => Math.Abs(f.Amount) >= 100).Select(f => (Texts.Describe(f, colony), f.Amount))]

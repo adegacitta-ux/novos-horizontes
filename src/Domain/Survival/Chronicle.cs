@@ -57,6 +57,12 @@ public enum ChronicleKind
     /// <summary>O que a pessoa contou querer passou a existir.</summary>
     WishGranted,
 
+    /// <summary>Um casal acolheu uma criança sem família.</summary>
+    Adopted,
+
+    /// <summary>O casamento, junto da fogueira; a quantidade é a de convidados.</summary>
+    Wedding,
+
     BankOpened,
 
     /// <summary>O banco desistiu de receber de alguém.</summary>

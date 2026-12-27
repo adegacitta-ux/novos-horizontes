@@ -34,7 +34,7 @@ public sealed partial class Colony
         : (from known in _scenario?.People ?? []
            where known.Story is not null && known.StoryDay <= Time.Day
            orderby known.StoryDay
-           let person = _people.Find(p => p.Name == known.Name && p.IsAlive && !p.IsFounder)
+           let person = _people.Find(p => p.Name == known.Name && IsFromOutside(p) && p.IsAlive && !p.IsFounder)
            where person is not null && !IsStoryKnown(person)
            select person).FirstOrDefault();
 
@@ -45,10 +45,10 @@ public sealed partial class Colony
     public bool IsStoryKnown(Person person) => _chronicle.Exists(e => e.Kind == ChronicleKind.StoryTold && e.PersonId == person.Id);
 
     /// <summary>De onde a pessoa veio, escrito no cenário; nulo antes de ela contar.</summary>
-    public string? PastOf(Person person) => IsStoryKnown(person) ? _scenario?.People.FirstOrDefault(p => p.Name == person.Name)?.Story : null;
+    public string? PastOf(Person person) => IsStoryKnown(person) && IsFromOutside(person) ? _scenario?.People.FirstOrDefault(p => p.Name == person.Name)?.Story : null;
 
     /// <summary>O que a pessoa confessou querer ao contar a história; nulo antes disso.</summary>
-    public Wish? WishOf(Person person) => IsStoryKnown(person) ? _scenario?.People.FirstOrDefault(p => p.Name == person.Name)?.Wish : null;
+    public Wish? WishOf(Person person) => IsStoryKnown(person) && IsFromOutside(person) ? _scenario?.People.FirstOrDefault(p => p.Name == person.Name)?.Wish : null;
 
     public bool IsWishGranted(Person person) => _chronicle.Exists(e => e.Kind == ChronicleKind.WishGranted && e.PersonId == person.Id);
 

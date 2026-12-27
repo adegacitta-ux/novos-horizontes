@@ -41,6 +41,7 @@ public partial class ColonyView
             LifeStage.Child when age < KidFrom => ("child", HeightOf(age) / SmallFigure),
             LifeStage.Child => ("kid", HeightOf(age) / KidFigure),
             LifeStage.Elder => ("elder", 1f),
+            _ when ShowsBelly(person) => ("expecting", 1f),
             _ => ("people", HeightOf(age)),
         };
     }
@@ -71,7 +72,7 @@ public partial class ColonyView
         var hairs = parents.Where(l => !l.IsGray).DefaultIfEmpty(parents[0]).ToList();
         var hair = hairs[Sprites.Vary(person.Id, 0, 53, hairs.Count)].Hair;
         var look = Enumerable.Range(0, PersonLooks)
-            .Where(i => !Sprites.Looks[i].IsGray)
+            .Where(i => !Sprites.Looks[i].IsGray && i % 2 == 1 == person.IsWoman)
             .OrderBy(i => (Difference(new Color(Sprites.Looks[i].Skin), skin) * 3f)
                 + Difference(new Color(Sprites.Looks[i].Hair), new Color(hair)) + (family.Contains(i) ? 1f : taken.Contains(i) ? 0.35f : 0f))
             .First();

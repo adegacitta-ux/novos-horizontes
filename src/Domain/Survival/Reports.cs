@@ -132,6 +132,18 @@ public enum EventKind
     FamilyLearned,
     ChildBorn,
 
+    /// <summary>Uma gravidez começou; a pessoa é a mãe, e a outra, o pai.</summary>
+    ChildExpected,
+
+    /// <summary>Um casal acolheu uma criança; <see cref="GameEvent.Amount"/> é 1 se ela veio do mar.</summary>
+    ChildAdopted,
+
+    /// <summary>Uma criança sem família desceu do barco de passagem.</summary>
+    OrphanLanded,
+
+    /// <summary>Ninguém pôde acolher a criança, e ela segue viagem.</summary>
+    OrphanLeft,
+
     /// <summary>Alguém que nasceu aqui virou jovem ou adulto; a quantidade é a idade.</summary>
     ChildGrew,
 
@@ -298,6 +310,12 @@ public enum EventKind
 
     /// <summary>Quem conhece a trilha avisa, na véspera, que os lobos vêm.</summary>
     WolvesForeseen,
+
+    /// <summary>Todos começam a se juntar para um casamento.</summary>
+    WeddingNear,
+
+    /// <summary>Duas pessoas se casaram; <see cref="GameEvent.Amount"/> diz quantas foram à festa, zero se não houve.</summary>
+    WeddingHeld,
 
     /// <summary>A semente está na terra; a quantidade é o dia em que amadurece.</summary>
     FieldSown,

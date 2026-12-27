@@ -51,7 +51,7 @@ public sealed partial class Colony
 
     /// <summary>O casal que ainda dorme em duas barracas, ou em uma que não é dos dois.</summary>
     private IEnumerable<(Person One, Person Other)> CouplesWithoutHome() => _bonds
-        .Where(b => b.Kind == BondKind.Couple)
+        .Where(b => b.Kind == BondKind.Couple && !_weddings.Exists(w => w.Has(b.FirstId) && w.Has(b.SecondId)))
         .Select(b => (One: _people.Find(p => p.Id == b.FirstId && p.IsAlive), Other: _people.Find(p => p.Id == b.SecondId && p.IsAlive)))
         .Where(c => c is { One: not null, Other: not null } && !SharesHome(c.One!, c.Other!))
         .Select(c => (c.One!, c.Other!));
