@@ -64,6 +64,6 @@ A disputa entre memória e eficiência fica para a segunda geração. O descende
 
 ## 7. Medidas e validação
 
-Em 12 partidas simuladas em 2026-12-26, sobre o código do PR 105, com um jogador automático atento e na velocidade normal: uma hora sem pausas chega perto do dia 20; uma das quatro pessoas dorme sob um teto na primeira noite; o armazém enche de comida perto do dia 5 e de madeira perto do dia 6; nenhum acontecimento novo surge entre as manhãs dos dias 8 e 10; a mata nunca fica abaixo de 65%. São números de referência, não de jogadores.
+Em 12 partidas simuladas em 2026-12-26, sobre o código do PR 105, com um jogador automático atento e na velocidade normal da época (a rápida, desde a 0.48.3): uma hora sem pausas chega perto do dia 20; uma das quatro pessoas dorme sob um teto na primeira noite; o armazém enche de comida perto do dia 5 e de madeira perto do dia 6; nenhum acontecimento novo surge entre as manhãs dos dias 8 e 10; a mata nunca fica abaixo de 65%. São números de referência, não de jogadores.
 
 Depois da entrega do barco e da promessa, observar duas ou três pessoas jogando uma hora sem ajuda. Elas devem saber dizer o que aconteceu com aquela gente, por que aconteceu e o que querem ver depois.

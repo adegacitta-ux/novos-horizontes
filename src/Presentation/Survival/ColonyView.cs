@@ -1460,7 +1460,7 @@ public partial class ColonyView : Node2D
     }
 
     /// <summary>Andamento do golpe, de 0 a 1; cada pessoa bate no seu ritmo.</summary>
-    private float StrokeOf(Person person) => (float)Mathf.PosMod((_clock * StrokesPerSecond(person)) + (person.Id * 0.37), 1.0);
+    private float StrokeOf(Person person) => BeatOf(person).Stroke;
 
     /// <summary>Encher o balde e colher com as mãos são gestos mais lentos que os golpes.</summary>
     private double StrokesPerSecond(Person person) => person.Order switch
@@ -1471,8 +1471,8 @@ public partial class ColonyView : Node2D
         { Kind: OrderKind.Track } => 0.35,
         { Kind: OrderKind.Craft } when IsScraping(person) is { } isScraping => isScraping ? 1.2 : 0.7,
         { Kind: OrderKind.Farm } => FarmTaskOf(person) switch { FarmTask.Till or FarmTask.Weed => 1.1, FarmTask.Water => 0.45, _ => 0.8 },
-        { Kind: OrderKind.Gather } => GatheredBy(person) switch { NodeKind.FreshWater => 0.45, NodeKind.BerryBush => 0.8, _ => 1.9 },
-        _ => 1.9,
+        { Kind: OrderKind.Gather } => GatheredBy(person) switch { NodeKind.FreshWater => 0.45, NodeKind.BerryBush => 0.8, _ => 1.3 },
+        _ => 1.35,
     };
 
     private void DrawSmoke(Vector2 fire)

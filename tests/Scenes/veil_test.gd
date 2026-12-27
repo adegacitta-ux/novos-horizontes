@@ -29,7 +29,7 @@ func _run() -> void:
 	_check((await _read(Vector2i(38, 63))).begins_with(UNSEEN), "nem a pedra que há ali se conta antes da hora")
 	_check(not (await _read(Vector2i(36, 69))).begins_with(UNSEEN), "a praia já está à vista")
 
-	await _tap(KEY_1)
+	await _tap(KEY_2)
 	for step: Vector2i in [Vector2i(35, 67), Vector2i(37, 64), camp, camp]:
 		await _click(_place(step))
 		await _frames(100)
