@@ -87,7 +87,8 @@ func _check_fire() -> void:
 	await _frames(60)
 	_press("Fogo alto a noite toda")
 	await _frames(20)
-	_check(not _hud.IsDialogOpen and _sees("23/120"), "o fogo alto gasta a lenha na hora")
+	var wood: String = _hud.find_child("Stock_Wood", true, false).find_children("*", "Label", true, false)[0].text
+	_check(not _hud.IsDialogOpen and wood == "23", "o fogo alto gasta a lenha na hora")
 
 
 ## Quanto a câmera está perto: cresce ao se aproximar, no 2D e no 3D.

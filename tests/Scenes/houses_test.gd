@@ -52,6 +52,10 @@ func _run() -> void:
 
 func _check_list() -> void:
 	await _open()
+	_hud.SetColumns(false, false)
+	await _frames(2)
+	_press("Moradores")
+	await _frames(4)
 	_press("Casas")
 	await _frames(4)
 	var rows := _rows()

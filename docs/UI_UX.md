@@ -29,6 +29,8 @@ Estas decisões definem o padrão de produto. A implementação deve respeitar o
 
 A interface deve ser organizada em quatro regiões funcionais:
 
+A tela que existe hoje, com as cinco categorias escolhidas pelo Ronan, está na seção 19.
+
 ### 3.1 Barra superior — estado geral
 
 Apresenta informações importantes e frequentemente consultadas:
@@ -370,7 +372,9 @@ A lista de moradores destaca necessidade urgente, tarefa travada e acontecimento
 ## 16. Menos coisa aberta ao mesmo tempo
 O mundo é o foco. Informação disponível não precisa ficar sempre aberta. Vale igual no 2D e no 3D.
 
-**Como é (0.25.1).** A lista de moradores e a coluna do andamento têm um cabeçalho que as recolhe, e a tecla Tab recolhe ou abre as duas. Recolhida, a da direita ainda mostra o objetivo e o que é urgente. A escolha fica guardada, e no primeiro dia o andamento vem aberto. Um painel largo, com texto grande, recolhe a lista enquanto está aberto, e os avisos esperam. Durante uma decisão, todos os painéis somem, menos a barra de cima. O código está em `GameHud.Columns.cs`, e os testes em `things_test.gd`. Conferido também na menor janela, 960 por 540, em que tudo encolhe junto.
+**Como é (0.52).** Vale a seção 19: a lista e o cartão do objetivo começam recolhidos. O parágrafo abaixo conta como era antes.
+
+**Como era (0.25.1).** A lista de moradores e a coluna do andamento têm um cabeçalho que as recolhe, e a tecla Tab recolhe ou abre as duas. Recolhida, a da direita ainda mostra o objetivo e o que é urgente. A escolha fica guardada, e no primeiro dia o andamento vem aberto. Um painel largo, com texto grande, recolhe a lista enquanto está aberto, e os avisos esperam. Durante uma decisão, todos os painéis somem, menos a barra de cima. O código está em `GameHud.Columns.cs`, e os testes em `things_test.gd`. Conferido também na menor janela, 960 por 540, em que tudo encolhe junto.
 
 ### 16.1 Camadas
 1. **Sempre à vista, e compacto:** data, hora, clima, recursos essenciais, velocidade e menu.
@@ -407,6 +411,8 @@ Aprovado pelo Ronan em 2026-12-25, ao comparar o menu com a primeira tela da par
 O menu principal em preparo já segue essa direção. Quando entrar, as cores, a letra e as molduras dele devem ser reaproveitadas, sem um segundo estilo.
 
 ### 17.2 Ordem
+Desde 2026-12-27, a ordem do redesenho é a da seção 19.4. A lista abaixo é a anterior.
+
 Uma parte por entrega, em uma única frente visual:
 1. Topo da tela: data, hora, clima, recursos, velocidade e menu.
 2. Moradores: menos ruído, sem esconder necessidade, ofício e motivo de estar parado.
@@ -433,3 +439,35 @@ Aprovado pelo Ronan em 2026-12-25, ao ver imagens da 0.23. Quem olha a ilha deve
 **Ordem:** (1) interface, seção 17; (2) natureza da ilha; (3) sinais de uso no assentamento; (4) pessoas e movimentos; (5) câmera e luz. Uma melhoria pequena por vez. Correções da versão atual vêm antes de qualquer expansão grande.
 
 **Pronto quando** o jogador nota a evolução do assentamento, tudo continua legível em qualquer zoom e a mudança não piora controles nem desempenho, no 2D e no 3D.
+
+## 19. O mundo primeiro
+Direção aprovada pelo Ronan em 2026-12-27, depois de ver um protótipo clicável: o mundo sempre à vista, painéis que abrem e fecham, cada menu com a própria cara e nenhuma função removida. Substitui a lista de categorias da seção 3.3 enquanto não houver governo, ciência e mundo para mostrar.
+
+### 19.1 A tela principal (0.52)
+- **Faixa do alto:** dia, estação e hora, com um mostrador do ano; céu e temperatura; estoque com desenho, quantidade e, quando falta pouco, os dias que restam; quatro velocidades em desenho; som e menu. Tudo tem explicação ao passar o mouse.
+- **Cinco grupos embaixo:** Construir; Moradores; Trabalho (Prioridades e Ferramentas); Armazém (estoque, moedas, negócios e banco); História (Crônica, Jornal e Conhecimento). Um clique abre na última página usada, outro clique ou Esc fecha, e abrir um fecha o outro.
+- **Construir** abre sozinho na chegada e no acampamento, enquanto o jogo ensina, e fecha uma vez depois. Com uma obra na mão, a bandeja fica, para dar como desistir.
+- **Cartão do objetivo:** recolhido, diz a meta, quanto falta, o próximo passo e o que é urgente. Nos três primeiros dias também diz como fazer. Aberto, mostra o motivo, a situação e os acontecimentos. Com um painel aberto, vira só o anel.
+- **Moradores:** a lista começa fechada e volta como o jogador a deixou. Espera enquanto um painel está aberto.
+- **Cantos:** à esquerda, o que está sob o mouse; à direita, a câmera. A antiga linha de ajuda das teclas está no botão do menu e no Conhecimento.
+
+### 19.2 Quanto a tela cobre
+Medido em 1280 por 720, na vila de 41 pessoas: 16% sem painel aberto (eram 40%) e até 41% com um grupo aberto. A ficha da pessoa ainda cobre 84% e muda na etapa 2. Com o texto em 150% e a lista aberta, 56%.
+
+### 19.3 Regras para quem mexer
+- Página ou botão novo entra em um dos cinco grupos (`GameHud.Dock.cs`). Não há botão solto na barra.
+- O grupo aberto é deduzido da página aberta, e não guardado à parte.
+- Mudou um botão de lugar? Mude junto o alvo da dica (`GameHud.Hints.cs`) e os textos que ensinam o caminho.
+- Uma marca ou cor nunca é o único sinal: há sempre desenho, texto ou explicação.
+- O teste é `dock_test.gd`, no 2D e no 3D, com limite de quanto da tela a interface pode cobrir.
+
+### 19.4 Etapas
+Uma versão por etapa, cada uma com o sim do Ronan:
+1. Base e tela principal (0.52).
+2. Moradores: retratos, galeria com filtros, ficha da pessoa e casas.
+3. Construir e Trabalho.
+4. Armazém.
+5. História: a Crônica como livro ilustrado, o jornal e o caderno.
+6. Acabamento e acessibilidade: decisões, narração, texto grande, teclado e menos movimento.
+
+Os painéis de dentro dos grupos ainda têm a forma antiga, até a etapa de cada um.
