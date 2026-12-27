@@ -34,7 +34,7 @@ public class UpkeepTests
         {
             Minute = (40L - 1) * GameTime.MinutesPerDay + (9 * 60),
             Stock = new Dictionary<ResourceKind, int>(s.Stock) { [ResourceKind.Wood] = reserve },
-            Buildings = [.. s.Buildings.Select((b, i) => i == 0 ? b with { Condition = 40 } : b)],
+            Buildings = [.. s.Buildings.Select((b, i) => i == 0 ? b with { Condition = 40, Wood = 0 } : b with { Condition = 100 })],
         });
         var target = colony.Buildings.Single(b => b.Condition == 40);
 
