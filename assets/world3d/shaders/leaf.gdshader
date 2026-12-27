@@ -17,10 +17,17 @@ uniform float wet = 0.0;
 // Quem o jogador acompanha: as copas entre a câmera e essa pessoa ficam vazadas. w é o raio da abertura, 0 desliga.
 uniform vec4 focus = vec4(0.0);
 
+// O que está em uma célula que ninguém viu não aparece, e surge pontilhado quando a neblina recua. Vermelho: quanto ela aparece.
+uniform sampler2D seen : filter_nearest, repeat_disable, hint_default_white;
+uniform float cell_size = 1.75;
+
+varying flat float known;
 varying vec3 place;
 varying float up;
 
 void vertex() {
+	ivec2 last = textureSize(seen, 0) - 1;
+	known = texelFetch(seen, clamp(ivec2(round(MODEL_MATRIX[3].xz / cell_size)), ivec2(0), last), 0).r;
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float gust = sin(TIME * 1.3 + world.x * 0.35 + world.z * 0.22) + 0.5 * sin(TIME * 3.1 + world.x * 1.9 + world.y);
 	float free = mix(clamp(VERTEX.y * 0.12, 0.0, 1.0), 1.0 - UV.y, rooted);
@@ -34,6 +41,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (known < 0.99 && known <= fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))))) {
+		discard;
+	}
 	vec4 c = texture(albedo, UV);
 	vec3 color = c.rgb * COLOR.rgb * 1.6 * tint * mix(vec3(1.0), vec3(1.15, 0.93, 0.68), autumn * rooted) * mix(1.0, 0.72, wet * rooted);
 	ALBEDO = mix(color, vec3(0.52, 0.56, 0.62), snow * 0.85 * smoothstep(0.4, 0.85, up + (c.g - 0.3) * 1.6));

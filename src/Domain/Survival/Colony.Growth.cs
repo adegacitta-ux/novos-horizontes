@@ -91,7 +91,9 @@ public sealed partial class Colony
                 // Vencido o prazo, tenta uma vez por hora; sem árvore adulta ou sem chão livre por perto, o toco fica.
                 if (tree.RegrowProgress >= rule.StumpDays * GameTime.MinutesPerDay && Time.Minute == 0 && !IsBeingPlanted(tree) && SproutCell(tree) is { } cell)
                 {
+                    _nodeByCell.Remove(tree.Position);
                     tree.Position = cell;
+                    _nodeByCell[cell] = tree;
                     tree.Stage = TreeStage.Seedling;
                     tree.RegrowProgress = 0;
                     if (!_chronicle.Exists(e => e.Kind == ChronicleKind.FirstSeedling))

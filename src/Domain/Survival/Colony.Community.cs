@@ -21,12 +21,12 @@ public sealed partial class Colony
     /// <summary>O ritmo combinado para o outono, enquanto vale.</summary>
     public DilemmaChoice? WorkRhythm => InForce(DilemmaKind.Rhythm, Rules.Community.RhythmDays);
 
-    /// <summary>Árvores da ilha com menos da metade da madeira, em porcentagem.</summary>
+    /// <summary>Árvores ao alcance do acampamento com menos da metade da madeira, em porcentagem.</summary>
     public int CutForestPercent
     {
         get
         {
-            var trees = _nodes.Where(n => n.Kind == NodeKind.Tree).ToList();
+            var trees = _nodes.Where(n => n.Kind == NodeKind.Tree && n.Position.DistanceTo(Camp) <= Rules.Exploration.ForestWithin).ToList();
             var low = trees.Count(n => n.Amount * 100 < CapacityOf(n) * TreeLowPercent);
             return 100 * low / Math.Max(1, trees.Count);
         }

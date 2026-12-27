@@ -437,6 +437,9 @@ public sealed partial class Colony
         _ => [Assignment.Build],
     };
 
+    /// <summary>Quanto se supõe andar até achar uma fonte que ninguém viu.</summary>
+    private const int UnseenDistance = 20;
+
     /// <summary>Distância total, em células, e minutos por unidade, com a ferramenta que está livre.</summary>
     private (int Distance, double Minutes)? GatheringCost(Person person, NodeKind kind)
     {
@@ -447,6 +450,11 @@ public sealed partial class Colony
             .DefaultIfEmpty(rule.RequiresTool ? 0 : 1)
             .Max();
         var sources = _nodes.Where(n => n.Kind == kind && WouldGather(n) && HasRoomFor(person, n));
+        if (power > 0 && CanScout(person, SearchFor(kind)))
+        {
+            return (UnseenDistance, UnseenDistance * 2 * Rules.MinutesPerStraightStep);
+        }
+
         return power == 0 || sources.MinBy(n => MinutesAt(person, n, power)) is not { } best ? null
             : (WalkTo(person, best), MinutesAt(person, best, power));
     }
@@ -455,7 +463,8 @@ public sealed partial class Colony
     {
         if (FindPrey(person) is not { } animal)
         {
-            return null;
+            return CanScout(person, Assignment.Hunt) && _animals.Exists(a => FreeWeapon(person, a.Kind) is not null)
+                ? (UnseenDistance, UnseenDistance * 2 * Rules.MinutesPerStraightStep) : null;
         }
 
         var rule = Rules.Animals[animal.Kind];

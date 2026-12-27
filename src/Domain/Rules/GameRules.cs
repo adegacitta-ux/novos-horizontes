@@ -133,6 +133,8 @@ public sealed record GameRules
 
     public required FirstMissionRule FirstMission { get; init; }
 
+    public required ExplorationRule Exploration { get; init; }
+
     public required FirstWeekRule FirstWeek { get; init; }
 
     public required EveningRule Evening { get; init; }
@@ -695,6 +697,9 @@ public sealed record WolfRule
 {
     /// <summary>Dia da primeira visita, que é certa. O aviso chega ao meio-dia.</summary>
     public required int FirstDay { get; init; }
+
+    /// <summary>A toca fica no canto mais longe, até esta quantidade de passos do acampamento.</summary>
+    public required int DenWithin { get; init; }
 
     /// <summary>Quando saem da toca e uivam. Chegam à beira da luz perto de uma hora depois.</summary>
     public required int DepartHour { get; init; }

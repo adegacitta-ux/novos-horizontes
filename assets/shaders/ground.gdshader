@@ -14,6 +14,8 @@ uniform vec2 origin;
 // De 0 a 1: folhas secas do outono e neve do inverno.
 uniform float autumn = 0.0;
 uniform float snow = 0.0;
+// Um lugar alto. xy: célula do alto; z: raio da encosta em células, 0 sem ele.
+uniform vec3 hill = vec3(0.0);
 
 const vec3 DEEP = vec3(0.045, 0.135, 0.18);
 const vec3 MIDDLE = vec3(0.075, 0.215, 0.26);
@@ -104,6 +106,17 @@ void fragment() {
 	land = mix(land * mix(1.0, 0.86, smoothstep(0.25, 0.45, c.g)), grass, green);
 	vec3 rock = ROCK * (0.55 + 0.45 * fine + 0.45 * grain) * (0.9 + 0.2 * medium);
 	land = mix(land, rock, smoothstep(0.4, 0.62, c.b + (fine - 0.5) * 0.5));
+
+	// Morro: a pedra aflora no alto, e a encosta clareia do lado do sol e escurece do outro.
+	if (hill.z > 0.0) {
+		vec2 away = cell - hill.xy;
+		float r = length(away) / hill.z + (medium - 0.5) * 0.12;
+		if (r < 1.0) {
+			land = mix(land, rock * 1.12, smoothstep(0.62, 0.2, r + (fine - 0.5) * 0.5) * 0.75);
+			float slope = 2.6 * r * (1.0 - r * r);
+			land *= 1.0 + slope * dot(normalize(away + vec2(0.0001)), vec2(-0.97, -0.24)) * 0.5 + (1.0 - r) * 0.1;
+		}
+	}
 
 	// Trilha: terra batida, com a beira irregular do mato pisado.
 	vec2 trail = texture(trails, (cell + bend * 0.25 + 0.5) / map_size).rg;

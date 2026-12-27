@@ -18,10 +18,17 @@ uniform float lift = 1.75;
 // Quem o jogador acompanha: o que fica entre a câmera e essa pessoa fica vazado. w é o raio da abertura, 0 desliga.
 uniform vec4 focus = vec4(0.0);
 
+// O que está em uma célula que ninguém viu não aparece, e surge pontilhado quando a neblina recua. Vermelho: quanto ela aparece.
+uniform sampler2D seen : filter_nearest, repeat_disable, hint_default_white;
+uniform float cell_size = 1.75;
+
+varying flat float known;
 varying float up;
 varying vec3 place;
 
 void vertex() {
+	ivec2 last = textureSize(seen, 0) - 1;
+	known = texelFetch(seen, clamp(ivec2(round(MODEL_MATRIX[3].xz / cell_size)), ivec2(0), last), 0).r;
 	if (hip > 0.0 && VERTEX.y < hip) {
 		// Patas em diagonal andam juntas.
 		float side = sign(VERTEX.x) * sign(VERTEX.z);
@@ -32,6 +39,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (known < 0.99 && known <= fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))))) {
+		discard;
+	}
 	if (fade > 0.0 && fade > fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))))) {
 		discard;
 	}

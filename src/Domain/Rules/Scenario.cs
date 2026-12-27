@@ -53,6 +53,12 @@ public sealed record Scenario
     /// <summary>Animais soltos no começo; cada um vive em volta da sua posição.</summary>
     public required IReadOnlyList<ScenarioAnimal> Animals { get; init; }
 
+    /// <summary>Quantos bichos de cada espécie cabem nesta ilha, quando não vale o número comum das regras.</summary>
+    public IReadOnlyDictionary<AnimalKind, int> AnimalRoom { get; init; } = new Dictionary<AnimalKind, int>();
+
+    /// <summary>Lugares altos, de onde se vê longe.</summary>
+    public IReadOnlyList<GridPosition> Overlooks { get; init; } = [];
+
     /// <summary>Onde aparecem, mais tarde, as galinhas soltas.</summary>
     public IReadOnlyList<GridPosition> LooseHens { get; init; } = [];
 

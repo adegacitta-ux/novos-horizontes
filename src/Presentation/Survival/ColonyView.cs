@@ -74,7 +74,7 @@ public partial class ColonyView : Node2D
     private IReadOnlyList<string> _cast = [];
     private readonly Dictionary<int, double> _seenSince = [];
     private Func<GridPosition, Vector2> _toWorld = _ => Vector2.Zero;
-    private List<(Vector2 Position, string Sprite)> _rocks = [];
+    private List<(GridPosition Cell, Vector2 Position, string Sprite)> _rocks = [];
     private float _minuteFraction;
     private double _clock;
     private double _markerClock;
@@ -207,11 +207,17 @@ public partial class ColonyView : Node2D
     /// <summary>Quanta terra há em um ponto do mundo, de 0 (água) a 1.</summary>
     public Func<Vector2, float> LandAt { get; set; } = _ => 1f;
 
+    /// <summary>Quanto uma célula já aparece, de 0, ainda coberta, a 1.</summary>
+    public Func<GridPosition, float> SeenAt { get; set; } = _ => 1f;
+
     /// <summary><paramref name="cast"/> traz os nomes do cenário na ordem das folhas de desenho.</summary>
-    public void Show(Colony colony, ScenarioArrival route, IReadOnlyList<string> cast, Func<GridPosition, Vector2> toWorld)
+    public void Show(Colony colony, ScenarioArrival route, IReadOnlyList<string> cast, IReadOnlyList<GridPosition> hills, Func<GridPosition, Vector2> toWorld)
     {
         _colony = colony;
-        _toWorld = toWorld;
+
+        // O lugar de cada célula é perguntado muitas vezes por quadro; aqui se guarda a resposta.
+        var (wide, places) = (colony.Map.Width, colony.Map.Positions().Select(toWorld).ToArray());
+        _toWorld = cell => colony.Map.Contains(cell) ? places[(cell.Y * wide) + cell.X] : toWorld(cell);
         _boat = toWorld(route.Mooring);
         _passing = (toWorld(route.VisitorMooring), toWorld(route.Sea) + toWorld(route.VisitorMooring) - _boat);
         _cast = cast;
@@ -235,6 +241,7 @@ public partial class ColonyView : Node2D
         ForgetMotion();
         ForgetWolves();
         ForgetSounds();
+        PlaceLandmarks(hills);
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         _rocks =
         [
@@ -243,6 +250,7 @@ public partial class ColonyView : Node2D
                 .Select(p => (Cell: p, Roll: Sprites.Vary(p.X, p.Y, 1, 10)))
                 .Where(r => r.Roll < 8)
                 .Select(r => (
+                    r.Cell,
                     toWorld(r.Cell) + Jitter(r.Cell, 8),
                     r.Roll < 4 ? "rock_large" : "rock_small")),
         ];
@@ -334,12 +342,14 @@ public partial class ColonyView : Node2D
         DrawFootprints();
         DrawSelection();
         var items = new List<(float Depth, Action Draw)>();
-        foreach (var (position, sprite) in _rocks.Where(r => _screen.HasPoint(r.Position)))
+        foreach (var (cell, position, sprite) in _rocks.Where(r => _screen.HasPoint(r.Position) && SeenAt(r.Cell) > 0f))
         {
-            items.Add((position.Y, () => DrawSprite(sprite, position)));
+            items.Add((position.Y, Veiled(cell, () => DrawSprite(sprite, position))));
         }
 
-        foreach (var node in _colony.Nodes.Where(n => n.Kind is not (NodeKind.FreshWater or NodeKind.Wreck)))
+        AddLandmarks(items);
+
+        foreach (var node in _colony.Nodes.Where(n => n.Kind is not (NodeKind.FreshWater or NodeKind.Wreck) && SeenAt(n.Position) > 0f))
         {
             var at = _toWorld(node.Position) + Jitter(node.Position, node.Kind switch
             {
@@ -349,7 +359,7 @@ public partial class ColonyView : Node2D
             });
             if (_screen.HasPoint(at))
             {
-                items.Add((at.Y, DrawAs(new Pick(node.Position, new Thing(ThingKind.Node, node.Id)), () => DrawNode(node, at))));
+                items.Add((at.Y, Veiled(node.Position, DrawAs(new Pick(node.Position, new Thing(ThingKind.Node, node.Id)), () => DrawNode(node, at)))));
             }
         }
 
@@ -439,10 +449,10 @@ public partial class ColonyView : Node2D
             items.Add((sign.Y, DrawAs(StreetPick, () => DrawSprite("street_sign", sign, 1.3f))));
         }
 
-        foreach (var (relic, name) in Relics)
+        foreach (var (relic, name) in Relics.Where(r => SeenAt(r.Relic.Place) > 0f))
         {
             var at = _toWorld(relic.Place);
-            items.Add((at.Y, DrawAs(RelicPick(relic), () => DrawSprite(name, at))));
+            items.Add((at.Y, Veiled(relic.Place, DrawAs(RelicPick(relic), () => DrawSprite(name, at)))));
         }
 
         if (PassingBoat is { } passing)
@@ -450,7 +460,7 @@ public partial class ColonyView : Node2D
             items.Add((passing.Y - 20f, DrawAs(BoatPick(1), () => DrawSprite("boat", passing))));
         }
 
-        foreach (var animal in _colony.Animals)
+        foreach (var animal in _colony.Animals.Where(a => PresenceOf(a) > 0f))
         {
             var at = PositionOf(animal);
             if (_colony.Buildings.FirstOrDefault(b => b.Id == animal.PenId) is { } pen)
@@ -1130,7 +1140,7 @@ public partial class ColonyView : Node2D
         {
             var spread = (float)Mathf.PosMod((_clock * 0.3) + (i * 0.5) + (node.Id * 0.3), 1.0);
             DrawSetTransform(at, 0f, new Vector2(1f, 0.5f));
-            DrawArc(Vector2.Zero, 6f + (spread * 20f), 0, Mathf.Tau, 28, new Color(1, 1, 1, 0.45f * (1f - spread)), 1.6f, true);
+            DrawArc(Vector2.Zero, 6f + (spread * 20f), 0, Mathf.Tau, 28, new Color(1, 1, 1, 0.45f * (1f - spread) * _veil), 1.6f, true);
         }
 
         DrawSetTransform(Vector2.Zero);
@@ -1148,7 +1158,7 @@ public partial class ColonyView : Node2D
             var side = new Vector2(-ahead.Y, ahead.X);
             DrawColoredPolygon(
                 [fish + (ahead * 6f), fish + (side * 2.2f), fish - (ahead * 5f), fish - (side * 2.2f)],
-                new Color(0.04f, 0.2f, 0.3f, 0.6f));
+                new Color(0.04f, 0.2f, 0.3f, 0.6f * _veil));
         }
 
         var jump = (float)Mathf.PosMod((_clock * 0.22) + (node.Id * 0.37), 1.0) * 5f;
@@ -1600,6 +1610,7 @@ public partial class ColonyView : Node2D
     private void DrawSprite(string name, Vector2 ground, float scale, Color color, float rotation = 0f)
     {
         var sprite = Sprites.Get(name);
+        color.A *= _veil;
         DrawSetTransform(ground, rotation);
         var snowy = _snow > 0f ? Sprites.Snowy(name) : null;
         if (snowy is null || _snow < 1f)

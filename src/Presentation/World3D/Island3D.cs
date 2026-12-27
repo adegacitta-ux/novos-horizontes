@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NovosHorizontes.Domain.World;
 using NovosHorizontes.Presentation.World;
@@ -20,14 +21,19 @@ public partial class Island3D : Node3D
 
     private readonly ShaderMaterial _soil = new();
     private readonly ShaderMaterial _water = new();
-    private readonly List<MultiMeshInstance3D> _grass = [];
+    private readonly Dictionary<(int X, int Y), List<MultiMeshInstance3D>> _grass = [];
+    private readonly HashSet<GridPosition> _bare = [];
     private readonly ImmediateMesh _outline = new();
     private readonly ImmediateMesh _selection = new();
     private readonly ImmediateMesh _order = new();
+    private readonly Mist3D _mist = new() { Name = "Mist" };
+    private readonly MeshInstance3D _cursor;
     private WorldMap _map = null!;
     private WorldView _world = null!;
     private int _quality = 1;
     private Func<GridPosition, bool> _isTrail = _ => false;
+
+    public Island3D() => _cursor = CreateOutline(_outline);
 
     public Ground3D Ground { get; private set; } = null!;
 
@@ -38,7 +44,9 @@ public partial class Island3D : Node3D
         MakeSoil();
         MakeSea();
         MakeGrass();
-        AddChild(CreateOutline(_outline));
+        _mist.Build(Ground, world, map.Width, map.Height);
+        AddChild(_mist);
+        AddChild(_cursor);
         AddChild(CreateOutline(_selection));
         // Por cima de tudo: na mata fechada, o chão da árvore clicada fica atrás das copas.
         AddChild(CreateOutline(_order, isOnTop: true));
@@ -67,7 +75,7 @@ public partial class Island3D : Node3D
             Models3D.Material(name).SetShaderParameter("fade", GrassReach[quality]);
         }
 
-        foreach (var chunk in _grass)
+        foreach (var chunk in _grass.Values.SelectMany(c => c))
         {
             chunk.Visible = quality > 0;
             chunk.VisibilityRangeEnd = GrassReach[quality] + 14f;
@@ -80,7 +88,7 @@ public partial class Island3D : Node3D
         _soil.SetShaderParameter("snow", snow);
         _soil.SetShaderParameter("wet", rain);
         _water.SetShaderParameter("storm", rain);
-        foreach (var chunk in _grass)
+        foreach (var chunk in _grass.Values.SelectMany(c => c))
         {
             // Sob a neve o capim some.
             chunk.Visible = _quality > 0 && snow < 0.6f;
@@ -94,7 +102,34 @@ public partial class Island3D : Node3D
     {
         _soil.SetShaderParameter("trails", _world.GroundParameter("trails"));
         _isTrail = isTrail;
-        MakeGrass();
+
+        // Só os pedaços em que uma trilha surgiu ou sumiu são refeitos.
+        var stale = new HashSet<(int X, int Y)>();
+        foreach (var cell in _map.Positions().Where(c => isTrail(c) != _bare.Contains(c)))
+        {
+            stale.Add((cell.X / ChunkSize * ChunkSize, cell.Y / ChunkSize * ChunkSize));
+            if (!_bare.Remove(cell))
+            {
+                _bare.Add(cell);
+            }
+        }
+
+        foreach (var (x, y) in stale)
+        {
+            MakeGrass(x, y);
+        }
+
+        if (stale.Count > 0)
+        {
+            SetQuality(_quality);
+        }
+    }
+
+    /// <summary>A neblina e tudo o que está parado nas células acompanham o que já se conhece.</summary>
+    public void RefreshMist(Vector2? boat)
+    {
+        Models3D.SetVeil(_world.Veil.Texture);
+        _mist.Refresh(_world, boat);
     }
 
     /// <summary>Contorno da célula, acompanhando o relevo; nulo esconde.</summary>
@@ -103,6 +138,8 @@ public partial class Island3D : Node3D
         _outline.ClearSurfaces();
         if (cell is { } position)
         {
+            // Na parte coberta o contorno fica por cima da neblina.
+            ((StandardMaterial3D)_cursor.MaterialOverride).NoDepthTest = _world.Veil.SeenAt(position) < 0.9f;
             DrawOutline(_outline, Ground.At(position), Ground3D.Cell / 2f, 0.07f, color with { A = 0.85f });
         }
     }
@@ -218,6 +255,7 @@ public partial class Island3D : Node3D
 
         var step = Ground3D.Cell / Ground3D.Detail;
         _water.Shader = Models3D.Shader("sea");
+        _water.RenderPriority = -2;
         _water.SetShaderParameter("waves", Models3D.Texture("water_n"));
         _water.SetShaderParameter("noise", Models3D.Texture("noise"));
         _water.SetShaderParameter("depth", ImageTexture.CreateFromImage(depth));
@@ -235,12 +273,6 @@ public partial class Island3D : Node3D
     /// <summary>Tufos espalhados sobre o verde, em pedaços que somem com a distância.</summary>
     private void MakeGrass()
     {
-        foreach (var old in _grass)
-        {
-            old.QueueFree();
-        }
-
-        _grass.Clear();
         for (var y = 0; y < _map.Height; y += ChunkSize)
         {
             for (var x = 0; x < _map.Width; x += ChunkSize)
@@ -254,6 +286,12 @@ public partial class Island3D : Node3D
 
     private void MakeGrass(int left, int top)
     {
+        foreach (var old in _grass.GetValueOrDefault((left, top)) ?? [])
+        {
+            old.QueueFree();
+        }
+
+        var made = _grass[(left, top)] = [];
         var middle = Ground.OnGround((left + (ChunkSize / 2f)) * Ground3D.Cell, (top + (ChunkSize / 2f)) * Ground3D.Cell);
         var places = new List<(Transform3D Place, Color Tone)>[Tufts.Length];
         for (var kind = 0; kind < places.Length; kind++)
@@ -301,7 +339,7 @@ public partial class Island3D : Node3D
 
             var node = new MultiMeshInstance3D { Multimesh = multi, Position = middle, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             AddChild(node);
-            _grass.Add(node);
+            made.Add(node);
         }
     }
 }

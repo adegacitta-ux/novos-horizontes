@@ -50,6 +50,10 @@ public static partial class Texts
                 return $"{StreetName(colony)}. Clique para ler a placa";
             case { Kind: ThingKind.WolfTrail }:
                 return "Toca dos lobos. Clique para ver a trilha";
+            case null when !colony.IsRevealed(pick.Cell):
+                return "Ninguém daqui viu este lugar ainda. Clique para ir até lá";
+            case null when colony.Overlooks.Contains(pick.Cell):
+                return colony.HasUnseenLand ? "Alto do morro: de lá se vê longe. Clique para subir" : "Alto do morro";
             default:
                 return DescribeCell(colony, pick.Cell);
         }
@@ -267,7 +271,7 @@ public static partial class Texts
 
             lines.AddRange(WhoKnows(colony, colony.PlaceOf(node)!));
             lines.Add(new SheetLine("Pousio", forest.IsFallow
-                ? "em descanso: a coleta automática vai para a outra mata"
+                ? $"em descanso: a coleta automática vai para {(colony.Forests.Count > 2 ? "as outras matas" : "a outra mata")}"
                 : "a coleta automática pode vir para cá"));
             actions.Add(new SheetAction(SheetCommand.ToggleForestFallow,
                 forest.IsFallow ? "Voltar a coletar nesta mata" : "Deixar esta mata em pousio"));
@@ -339,7 +343,10 @@ public static partial class Texts
         _ => $"De tanto corte, quase não sobrou árvore em uma mata. Agora todos a chamam de {Name(name)}",
     };
 
-    /// <summary>O nome que a mata ganhou; sem ele, o tamanho dela diante da outra, sem inventar ponto cardeal.</summary>
+    /// <summary>
+    /// O nome que a mata ganhou; sem ele, o tamanho dela diante da outra ou, com várias, o lado em que ela fica, sem inventar
+    /// ponto cardeal.
+    /// </summary>
     internal static string NameOfForest(Colony colony, ForestDiagnosis forest)
     {
         if (forest.Name is { } name)
@@ -347,7 +354,18 @@ public static partial class Texts
             return Name(name);
         }
 
-        return colony.Forests.Count < 2 ? "A mata" : forest.IsOld ? "Mata antiga" : "Mata menor";
+        return colony.Forests.Count < 2 ? "A mata" : forest.IsOld ? "Mata antiga" : colony.Forests.Count == 2 ? "Mata menor" : SideOfForest(colony, forest);
+    }
+
+    /// <summary>De que lado do acampamento a mata fica na tela. Entre duas do mesmo lado, a de trás é a que fica mais longe.</summary>
+    private static string SideOfForest(Colony colony, ForestDiagnosis forest)
+    {
+        var side = SideOf(forest);
+        var isBehind = colony.Forests.Any(f => !f.IsOld && f.Anchor != forest.Anchor && SideOf(f) == side
+            && f.Anchor.DistanceTo(colony.Camp) < forest.Anchor.DistanceTo(colony.Camp));
+        return $"Mata {(isBehind ? "mais longe, " : "")}{side}";
+
+        string SideOf(ForestDiagnosis wood) => SideOfCamp(colony, wood.Anchor);
     }
 
     internal static string ForestTrendText(ForestTrend trend) => trend switch
