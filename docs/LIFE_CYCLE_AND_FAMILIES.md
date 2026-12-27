@@ -17,7 +17,7 @@ Direção de design para idade, fases da vida, relações e gerações. O que o 
 | De recém-nascido a adulto, 18 anos | 54 dias, cerca de 3,5 horas | 216 dias, cerca de 14 horas |
 | Vida do fundador, na partida | até os dias 94 a 121, perto de 7 horas | até os dias 373 a 481, de 25 a 32 horas |
 
-As horas são na velocidade normal. A vida do fundador foi medida em quatro partidas simuladas de 520 dias; veja `docs/SUCCESSION.md`, "Medido".
+As horas são na velocidade rápida, que era a normal até a 0.48.2; na normal de hoje, são o triplo. A vida do fundador foi medida em quatro partidas simuladas de 520 dias; veja `docs/SUCCESSION.md`, "Medido".
 
 **Ritmo é outra decisão.** Se a vida do fundador ou a troca de gerações ficar longa demais, o ajuste é de balanceamento, decidido à parte, por exemplo na idade com que o fundador chega ou na duração da vida. A proporção entre idade e calendário não muda para isso.
 

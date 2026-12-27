@@ -108,8 +108,8 @@ public partial class ColonyView
     /// <summary>Na praia, quem espera a escolha do lugar pousa o que trouxe ao lado.</summary>
     private bool IsWaitingOnBeach(Person person) => Arrival is null && _colony!.Mission == MissionStage.Landing && person.StepTarget is null;
 
-    /// <summary>Leva à boca (1), abaixa (0) e repete.</summary>
-    private int BiteOf(Person person) => Mathf.PosMod((_clock * 0.75) + (person.Id * 0.37), 1.0) < 0.55 ? 1 : 0;
+    /// <summary>Leva à boca (1), abaixa (0) e repete, sem compasso certo; às vezes para e mastiga.</summary>
+    private int BiteOf(Person person) => BeatOf(person, 0.65) is { IsPause: false, Stroke: < 0.55f } ? 1 : 0;
 
     /// <summary>O que aparece preso à mão, ao ombro ou aos braços na pose escolhida.</summary>
     private string? HeldBy(Person person, bool isWorking, bool isStill, bool isSitting)

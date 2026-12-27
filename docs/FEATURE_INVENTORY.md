@@ -139,7 +139,7 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 | Versão de save e compatibilidade | Existe | `SaveFile.CurrentVersion = 3` (`src/Infrastructure/SaveFile.cs:13`); lê v1/v2 com conversão; outra versão é recusada |
 | Slots manuais (5) e autosaves (3 por partida) | Existe | `SaveStore.cs:15-69`; autosave ao amanhecer e ao sair |
 | Integridade com `.tmp`/`.bak` | Parcial | Sem checksum/fsync; save danificado aparece desabilitado |
-| Velocidade e pausa | Existe | 0/6/18/60 min de jogo por segundo real (`Main.cs:80-82`) |
+| Velocidade e pausa | Existe | 0/2/6/60 min de jogo por segundo real (`Main.Speeds`) |
 | Áudio (volumes, silenciar) | Existe | `AudioSettings.cs`; persistido fora do save |
 | Vídeo (tela cheia, edge-pan, 2D/3D) | Parcial | Sem seletor de resolução/vsync; viewport 1280×720 com stretch |
 | Tamanho de texto (3 escalas) | Existe | `DisplaySettings.cs:31-46` |

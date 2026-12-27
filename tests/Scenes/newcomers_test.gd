@@ -52,7 +52,7 @@ func _run() -> void:
 ## O aviso do barco diz quem vai receber e só leva a câmera quando se pede; na praia, os dois se cumprimentam.
 func _check_greeting() -> void:
 	await _open()
-	_main.call("SetSpeed", 1)
+	_main.call("SetSpeed", 2)
 	_check(await _until(func() -> bool: return _sees("Um barco vem para cá, e Bento vai receber"), 300), "o aviso do barco diz quem vai receber")
 	_check(_button("Ir ver") != null and not _hud.IsBlocking, "dá para ir ver, e o jogo não para")
 	_hud.OpenPerson(3)
@@ -78,7 +78,7 @@ func _check_greeting() -> void:
 ## No mesmo dia, Ana leva Ronan a um lugar que ele não conhecia.
 func _check_outing() -> void:
 	await _open()
-	_main.call("SetSpeed", 1)
+	_main.call("SetSpeed", 2)
 	_check(await _until(func() -> bool: return _sees("Levando Ronan para conhecer") or _sees("Mostrando Ronan"), 2400), "a lista diz que Ana leva o filho e aonde")
 	_check(await _until(func() -> bool: return _sees("Dia 69: Ana levou Ronan para ver"), 900), "e o aviso conta a primeira vez dele")
 	_main.call("SetSpeed", 0)
@@ -112,7 +112,7 @@ func _answer() -> void:
 	for text: String in ["Manter as folgas", "Agora não"]:
 		if _button(text) != null:
 			_button(text).pressed.emit()
-			_main.call("SetSpeed", 1)
+			_main.call("SetSpeed", 2)
 
 
 func _open() -> void:

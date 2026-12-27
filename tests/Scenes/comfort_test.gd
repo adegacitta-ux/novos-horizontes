@@ -70,7 +70,7 @@ func _check_focus() -> void:
 	_main.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	await _frames(3)
 	var stopped := clock.text
-	await _frames(90)
+	await _frames(270)
 	_check(clock.text == stopped, "trocar de janela pausa a partida")
 	_main.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	await _tap(KEY_ESCAPE)
@@ -81,7 +81,7 @@ func _check_focus() -> void:
 	await _tap(KEY_1)
 	stopped = clock.text
 	_main.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
-	await _frames(90)
+	await _frames(270)
 	_check(clock.text != stopped, "quem desliga a opção deixa a partida correr")
 	await _tap(KEY_SPACE)
 	await _tap(KEY_ESCAPE)
