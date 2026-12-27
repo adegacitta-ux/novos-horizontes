@@ -32,13 +32,13 @@ func _run() -> void:
 
 	await _frames(60)
 	var founder: Node3D = _people(stage)[0]
-	for cell: Vector2 in [Vector2(18, 29), Vector2(19, 26), Vector2(20, 24)]:
+	for cell: Vector2 in [Vector2(35, 67), Vector2(37, 64), Vector2(38, 62)]:
 		await _walk_to(camera, founder, cell, 100)
 	await _press_button(main, "Escolher o lugar do acampamento")
-	await _click(camera.unproject_position(Vector3(20 * CELL, founder.position.y, 21 * CELL)))
+	await _click(camera.unproject_position(Vector3(38 * CELL, founder.position.y, 59 * CELL)))
 	await _frames(5)
 	_check(_button(main, "Escolher o lugar do acampamento") == null, "clicar no chão escolhe o lugar do acampamento")
-	_check(await _walk_to(camera, founder, Vector2(18, 27), 150), "clicar no chão leva o fundador até a célula")
+	_check(await _walk_to(camera, founder, Vector2(36, 65), 150), "clicar no chão leva o fundador até a célula")
 
 	await _tap(KEY_SPACE)
 	for turn: int in [0, 1]:

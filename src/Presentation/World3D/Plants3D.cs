@@ -15,7 +15,7 @@ public partial class Plants3D : Node3D
     private static readonly float[] LowReach = [24f, 38f, 60f];
     private static readonly float[] TallReach = [60f, 95f, 150f];
 
-    private readonly List<(MultiMeshInstance3D Node, bool IsLow)> _pieces = [];
+    private readonly Dictionary<(string Model, bool IsLow, int X, int Y), (List<Plant> Plants, MultiMeshInstance3D Node)> _pieces = [];
     private Landscape? _shown;
     private int _version;
     private int _quality = 1;
@@ -46,48 +46,56 @@ public partial class Plants3D : Node3D
 
     private void ApplyReach()
     {
-        foreach (var (node, isLow) in _pieces)
+        foreach (var ((_, isLow, _, _), (_, node)) in _pieces)
         {
             node.VisibilityRangeEnd = (isLow ? LowReach : TallReach)[_quality];
             node.Visible = !isLow || !_isSnowy;
         }
     }
 
+    /// <summary>Refaz só os pedaços em que alguma planta mudou.</summary>
     private void Rebuild(Landscape landscape, Ground3D ground)
     {
-        foreach (var (node, _) in _pieces)
+        var groups = landscape.Plants.GroupBy(p => (p.Model, p.IsLow, X: p.Cell.X / ChunkSize, Y: p.Cell.Y / ChunkSize)).ToDictionary(g => g.Key, g => g.ToList());
+        foreach (var (key, piece) in _pieces.ToList())
         {
-            node.QueueFree();
-        }
-
-        _pieces.Clear();
-        foreach (var group in landscape.Plants.GroupBy(p => (p.Model, p.IsLow, X: p.Cell.X / ChunkSize, Y: p.Cell.Y / ChunkSize)))
-        {
-            var plants = group.ToList();
-            var middle = ground.OnGround((group.Key.X + 0.5f) * ChunkSize * Ground3D.Cell, (group.Key.Y + 0.5f) * ChunkSize * Ground3D.Cell);
-            var multi = new MultiMesh
+            if (!groups.TryGetValue(key, out var plants) || !plants.SequenceEqual(piece.Plants))
             {
-                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-                UseColors = true,
-                Mesh = Models3D.Get(group.Key.Model),
-                InstanceCount = plants.Count,
-            };
-            for (var i = 0; i < plants.Count; i++)
-            {
-                var at = ground.OnGround(plants[i].At.X * Ground3D.Cell, plants[i].At.Y * Ground3D.Cell, -0.02f);
-                var tone = 0.88f + (Sprites.Vary(plants[i].Cell.X, plants[i].Cell.Y, 290 + (i % 7), 25) / 100f);
-                multi.SetInstanceTransform(i, PropBatch.Standing(at - middle, plants[i].Yaw, plants[i].Size));
-                multi.SetInstanceColor(i, new Color(tone, tone, tone));
+                piece.Node.QueueFree();
+                _pieces.Remove(key);
             }
-
-            var node = new MultiMeshInstance3D
-            {
-                Multimesh = multi,
-                Position = middle,
-                CastShadow = group.Key.IsLow ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On,
-            };
-            AddChild(node);
-            _pieces.Add((node, group.Key.IsLow));
         }
+
+        foreach (var (key, plants) in groups.Where(g => !_pieces.ContainsKey(g.Key)))
+        {
+            var node = Build(key.Model, key.IsLow, plants, ground.OnGround((key.X + 0.5f) * ChunkSize * Ground3D.Cell, (key.Y + 0.5f) * ChunkSize * Ground3D.Cell), ground);
+            AddChild(node);
+            _pieces[key] = (plants, node);
+        }
+    }
+
+    private static MultiMeshInstance3D Build(string model, bool isLow, List<Plant> plants, Vector3 middle, Ground3D ground)
+    {
+        var multi = new MultiMesh
+        {
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+            UseColors = true,
+            Mesh = Models3D.Get(model),
+            InstanceCount = plants.Count,
+        };
+        for (var i = 0; i < plants.Count; i++)
+        {
+            var at = ground.OnGround(plants[i].At.X * Ground3D.Cell, plants[i].At.Y * Ground3D.Cell, -0.02f);
+            var tone = 0.88f + (Sprites.Vary(plants[i].Cell.X, plants[i].Cell.Y, 290 + (i % 7), 25) / 100f);
+            multi.SetInstanceTransform(i, PropBatch.Standing(at - middle, plants[i].Yaw, plants[i].Size));
+            multi.SetInstanceColor(i, new Color(tone, tone, tone));
+        }
+
+        return new MultiMeshInstance3D
+        {
+            Multimesh = multi,
+            Position = middle,
+            CastShadow = isLow ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On,
+        };
     }
 }

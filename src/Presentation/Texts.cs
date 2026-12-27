@@ -42,6 +42,7 @@ public static partial class Texts
         TerrainType.Grass => "Grama",
         TerrainType.Forest => "Floresta",
         TerrainType.Rock => "Rocha",
+        TerrainType.Ford => "Vau: água rasa, dá para atravessar",
         _ => terrain.ToString(),
     };
 
@@ -511,6 +512,7 @@ public static partial class Texts
             OrderKind.Build => person.Order.ForHome ? "Montando a própria barraca" : "Construindo",
             OrderKind.Hunt when person.Cargo is not null => "Trazendo a caça",
             OrderKind.Hunt => Hunting(colony, person),
+            OrderKind.Explore => $"Explorando a ilha: procura {PlaceOf(person.Order.Sought ?? Assignment.Water)}",
             OrderKind.Track => person.StepTarget is null && colony.WolfTrail.Contains(person.Position) ? "Lendo as pegadas dos lobos" : "Seguindo a trilha dos lobos",
             OrderKind.Repair => "Consertando: " + (BuildingIn(colony, person.Order.TargetId) is { } worn ? LowerFirst(BuildingName(colony, worn)) : "obra"),
             OrderKind.Farm => FarmingText(colony, person),
@@ -850,6 +852,8 @@ public static partial class Texts
             BuildingKind.Storehouse => "com a goteira, a comida estraga na chuva.",
             _ => "a cerca caiu, e os bichos podem fugir.",
         },
+        EventKind.OverlookSighted => $"{NameOf(colony, gameEvent.PersonId)} viu um morro. De lá de cima deve aparecer um bom pedaço da ilha.",
+        EventKind.IslandOverlooked => $"Do alto do morro, {NameOf(colony, gameEvent.PersonId)} viu longe em toda a volta. A vila já conhece {gameEvent.Amount}% da ilha.",
         EventKind.HensSighted => "As galinhas que fugiram do naufrágio estão vivas, soltas na mata. Com um galinheiro dá para criá-las.",
         EventKind.AnimalPenned =>
             $"{NameOf(colony, gameEvent.PersonId)} trouxe {(gameEvent.Animal == AnimalKind.Hen ? "uma galinha" : "um porco")} " +
@@ -1201,7 +1205,7 @@ public static partial class Texts
         ObjectiveKind.LookAround => (
             $"Conheça o entorno: {objective.Progress} de {objective.Target}",
             $"Clique no chão para andar; {KeyBindings.NameOfMoves()} levam a câmera. Procure água, árvores, frutas e sinais de perigo antes de escolher onde ficar. " +
-            "Se preferir, escolha o lugar agora mesmo, no botão embaixo."),
+            "A ilha está coberta de neblina e aparece por onde alguém passa. Se já gostou de um lugar, escolha no botão embaixo."),
         ObjectiveKind.ChooseCamp => (
             "Escolha o lugar do acampamento",
             "Clique no botão Escolher o lugar do acampamento e passe o mouse pelo chão: o jogo diz a que distância ficam a água, " +
@@ -1400,6 +1404,7 @@ public static partial class Texts
         CommandResult.NeedsRoom => "A roda de conversa precisa de chão livre em toda a volta, sem encostar no armazém nem nas pilhas dele.",
         CommandResult.NeedsCounter => "O balcão da banca precisa de chão livre na frente, longe das pilhas do armazém.",
         CommandResult.NeedsCampRoom => "Aqui não há espaço em volta para as barracas de todos.",
+        CommandResult.NotExplored => "Ninguém daqui viu este lugar ainda. Mande alguém até perto dele primeiro.",
         CommandResult.ChooseCampFirst => "Antes, escolha o lugar do acampamento, no botão embaixo.",
         CommandResult.NeedsYard => "A oficina precisa de chão livre na frente e do lado, onde o serviço é feito.",
         CommandResult.NoSeat => "Os bancos da roda estão todos ocupados.",

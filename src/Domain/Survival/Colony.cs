@@ -14,6 +14,9 @@ public sealed partial class Colony
 
     private readonly List<Person> _people = [];
     private readonly List<ResourceNode> _nodes = [];
+
+    /// <summary>A fonte de cada célula: quem escolhe um lugar pergunta isso para a ilha inteira.</summary>
+    private readonly Dictionary<GridPosition, ResourceNode> _nodeByCell = [];
     private readonly List<Building> _buildings = [];
     private readonly Dictionary<ResourceKind, int> _stock =
         Enum.GetValues<ResourceKind>().ToDictionary(kind => kind, _ => 0);
@@ -140,8 +143,14 @@ public sealed partial class Colony
         Pathfinder.IsWalkable(map, cell with { X = cell.X - 1 }) || Pathfinder.IsWalkable(map, cell with { X = cell.X + 1 })
         || Pathfinder.IsWalkable(map, cell with { Y = cell.Y - 1 }) || Pathfinder.IsWalkable(map, cell with { Y = cell.Y + 1 });
 
-    private void AddNode(ScenarioNode node) => _nodes.Add(new ResourceNode(
+    private void AddNode(ScenarioNode node) => AddNode(new ResourceNode(
         _nodes.Select(n => n.Id).DefaultIfEmpty(0).Max() + 1, node.Kind, node.Position, Rules.Nodes[node.Kind].Capacity));
+
+    private void AddNode(ResourceNode node)
+    {
+        _nodes.Add(node);
+        _nodeByCell.TryAdd(node.Position, node);
+    }
 
     private void AddTools(Scenario scenario)
     {
@@ -151,7 +160,7 @@ public sealed partial class Colony
         }
     }
 
-    public ResourceNode? NodeAt(GridPosition position) => _nodes.Find(n => n.Position == position);
+    public ResourceNode? NodeAt(GridPosition position) => _nodeByCell.GetValueOrDefault(position);
 
     public Building? BuildingAt(GridPosition position) => _buildings.Find(b => DistanceTo(b, position) == 0);
 
@@ -316,8 +325,8 @@ public sealed partial class Colony
     }
 
     public CommandResult MoveFounder(GridPosition cell) =>
-        !Pathfinder.IsWalkable(Map, cell)
-            ? CommandResult.Unreachable
+        !IsRevealed(cell) && NearestReachable(cell) is var closest ? GiveFounderOrder(new Order(OrderKind.Move, closest), closest, p => p == closest)
+            : !Pathfinder.IsWalkable(Map, cell) ? CommandResult.Unreachable
             : IsCircleAt(cell) ? SitWithFounder(cell)
             : GiveFounderOrder(new Order(OrderKind.Move, cell), cell, p => p == cell);
 
@@ -331,6 +340,11 @@ public sealed partial class Colony
         if (Mission == MissionStage.Landing)
         {
             return CommandResult.ChooseCampFirst;
+        }
+
+        if (!IsRevealed(node.Position))
+        {
+            return CommandResult.NotExplored;
         }
 
         if (Rules.Nodes[node.Kind].RequiresTool && !HasFreeTool(Founder, node.Kind))
@@ -500,6 +514,11 @@ public sealed partial class Colony
     {
         var size = Rules.Buildings[kind].Size;
         var ground = Enumerable.Range(0, size * size).Select(i => new GridPosition(cell.X + (i % size), cell.Y + (i / size)));
+        if (!ground.All(IsRevealed))
+        {
+            return CommandResult.NotExplored;
+        }
+
         if (!ground.All(IsFree) || Pathfinder.Find(Map, Camp, p => p == cell) is null)
         {
             return CommandResult.InvalidPlace;
@@ -643,7 +662,7 @@ public sealed partial class Colony
     }
 
     private bool IsFree(GridPosition cell) =>
-        Map.Contains(cell)
+        Map.Contains(cell) && IsRevealed(cell)
         && Map.GetTerrain(cell) is TerrainType.Grass or TerrainType.Sand
         && cell != Camp && cell != Vow?.Place && !IsBoardAt(cell) && NodeAt(cell) is null && BuildingAt(cell) is null
         && !_buildings.Exists(b => (Rules.Buildings[b.Kind].Size > 1 && GateOf(b) == cell)

@@ -38,9 +38,9 @@ public partial class ColonyView
         _wildlife.Clear();
     }
 
-    /// <summary>Onde o barco para e onde há algo da história não nasce nada.</summary>
+    /// <summary>Onde o barco para, onde há algo da história e entre as pedras do morro e dos vaus não nasce nada.</summary>
     private bool IsKept(GridPosition cell) =>
-        cell.DistanceTo(_route.Shore) <= 1 || cell.DistanceTo(_route.VisitorShore) <= 1 || cell == _colony!.Vow?.Place || Relics.Any(r => r.Relic.Place == cell);
+        cell.DistanceTo(_route.Shore) <= 1 || cell.DistanceTo(_route.VisitorShore) <= 1 || cell == _colony!.Vow?.Place || _landmarks.Exists(l => l.Cell == cell) || Relics.Any(r => r.Relic.Place == cell);
 
     private void RefreshLandscape(double delta)
     {
@@ -51,7 +51,7 @@ public partial class ColonyView
             return;
         }
 
-        _wildlife.Refresh(Landscape, _colony!, Arrival is null ? Present : [], IsSeen, (float)_clock, (float)delta);
+        _wildlife.Refresh(Landscape, _colony!, Arrival is null ? Present : [], IsSeen, at => SeenAt(new GridPosition(Mathf.RoundToInt(at.X), Mathf.RoundToInt(at.Y))), (float)_clock, (float)delta);
     }
 
     private bool IsSeen(Vector2 cell) => Is3D ? cell.DistanceSquaredTo(Gaze.Center) < Gaze.Reach * Gaze.Reach : _screen.HasPoint(PlaneOf(cell));
@@ -63,10 +63,10 @@ public partial class ColonyView
     {
         foreach (var plant in Landscape.Plants)
         {
-            if (!plant.IsLow && PlaneOf(plant.At) is var at && _screen.HasPoint(at))
+            if (!plant.IsLow && PlaneOf(plant.At) is var at && _screen.HasPoint(at) && SeenAt(plant.Cell) > 0f)
             {
                 var sway = plant.Model == "fallen_log" ? 0f : WindAt(at) * 1.6f;
-                items.Add((at.Y, () =>
+                items.Add((at.Y, Veiled(plant.Cell, () =>
                 {
                     if (plant.Model == "fallen_log")
                     {
@@ -74,7 +74,7 @@ public partial class ColonyView
                     }
 
                     DrawSprite(plant.Model, at, plant.Size, Colors.White, sway);
-                }));
+                })));
             }
         }
 
@@ -92,7 +92,7 @@ public partial class ColonyView
         var strength = 0.3f * (1f - (0.5f * _night));
         for (var i = 1; i <= 3; i++)
         {
-            DrawTextureRect(sprite.Texture, sprite.At(ground + new Vector2(0.5f * i, 0.8f * i), size), false, new Color(0, 0, 0, strength));
+            DrawTextureRect(sprite.Texture, sprite.At(ground + new Vector2(0.5f * i, 0.8f * i), size), false, new Color(0, 0, 0, strength * _veil));
         }
     }
 

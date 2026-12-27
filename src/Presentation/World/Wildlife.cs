@@ -52,7 +52,8 @@ public sealed class Wildlife
         _fears.Clear();
     }
 
-    public void Refresh(Landscape landscape, Colony colony, IEnumerable<Person> people, Func<Vector2, bool> isSeen, float time, float delta)
+    /// <param name="knownAt">Quanto aquele ponto da ilha já aparece: na parte coberta não se vê bicho nenhum.</param>
+    public void Refresh(Landscape landscape, Colony colony, IEnumerable<Person> people, Func<Vector2, bool> isSeen, Func<Vector2, float> knownAt, float time, float delta)
     {
         _shown.Clear();
         _people.Clear();
@@ -87,9 +88,9 @@ public sealed class Wildlife
                 var target = isOut && time >= fear.CalmAt ? 0f : 1f;
                 fear.Away = Mathf.MoveToward(fear.Away, target, delta / (target > 0f ? 1.5f : 2.6f));
                 _fears[key] = fear;
-                if (fear.Away < 1f && Show(dweller, time, fear.Away) is { } creature)
+                if (fear.Away < 1f && Show(dweller, time, fear.Away) is { } creature && knownAt(creature.At) is > 0f and var known)
                 {
-                    _shown.Add(creature);
+                    _shown.Add(creature with { Presence = creature.Presence * known });
                 }
             }
         }

@@ -29,6 +29,7 @@ public static partial class Texts
                 Assignment.Food or Assignment.Fish => "Volta com os dias",
                 _ => "",
             }),
+            IdleKind.NotFoundYet => ($"Parado: ninguém achou {PlaceOf(cause.Work)} ainda", "De dia alguém sai para procurar. Andar pela parte coberta também descobre"),
             IdleKind.ShoalsThin => ("Parado: os cardumes estão ralos", "O grupo espera que se recuperem. Busque outra comida"),
             IdleKind.TooFewAnimals => ("Parado: só restam os últimos animais", "Espera que tenham filhotes"),
             IdleKind.EnoughHands => ($"Tempo livre: {Others(cause)}", "Por ora, quem está lá dá conta"),
@@ -61,6 +62,7 @@ public static partial class Texts
         IdleKind.StockFull => "o estoque de madeira está cheio",
         IdleKind.NoTool or IdleKind.ToolInUse => "falta machado livre",
         IdleKind.SourceEmpty => "não há árvore para cortar",
+        IdleKind.NotFoundYet => "ninguém achou outra mata ainda",
         IdleKind.ForestFallow => "as matas com madeira estão em pousio",
         IdleKind.TreesGrowing => "as árvores que restam são jovens",
         IdleKind.EnoughHands => "já há gente nas árvores que restam",
@@ -98,6 +100,7 @@ public static partial class Texts
         Assignment.Wood => "as árvores",
         Assignment.Stone => "a pedra",
         Assignment.Farm => "a lavoura",
+        Assignment.Hunt => "caça",
         _ => "a obra",
     };
 

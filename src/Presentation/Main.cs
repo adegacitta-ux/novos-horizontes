@@ -40,6 +40,7 @@ public partial class Main : Node
 
     /// <summary>O mundo em 3D; só existe depois que o jogador o escolhe.</summary>
     private Stage3D? _stage;
+    private WorldMap? _island;
     private CanvasModulate _light = null!;
     private Campfire _campfire = null!;
     private readonly List<Campfire> _torches = [];
@@ -67,7 +68,7 @@ public partial class Main : Node
     private bool _wasAsleep;
     private BuildingKind? _placing;
     private bool _isChoosingCamp;
-    private (GridPosition Cell, int Sights, string Text, bool IsAllowed)? _judgedCamp;
+    private (GridPosition Cell, (int Sights, int Reveal) Known, string Text, bool IsAllowed)? _judgedCamp;
     private bool _demolishing;
 
     /// <summary>Velocidade a retomar quando o menu fechar.</summary>
@@ -106,8 +107,9 @@ public partial class Main : Node
     /// <summary>Espaço em que o jogador salvou ou de onde carregou esta partida.</summary>
     private string? _slot;
 
-    [Export(PropertyHint.File, "*.json")]
-    public string ScenarioPath { get; set; } = "res://data/scenarios/first_landing.json";
+    /// <summary>O cenário das partidas novas, em <c>data/scenarios</c>. As gravadas voltam para o delas.</summary>
+    [Export]
+    public string NewGameScenario { get; set; } = "wide_island";
 
     /// <summary>Minutos de jogo por segundo real em cada velocidade; a primeira é a pausa.</summary>
     [Export]
@@ -151,14 +153,12 @@ public partial class Main : Node
         _hud.SoundChanged += ChangeSound;
         _hud.ShowSound(_audio.Music, _audio.Effects, _audio.IsMuted);
 
-        _data = new GameData(ScenarioPath);
-        _world.Render(_data.Map);
+        _data = new GameData(NewGameScenario);
         _world.HoverChanged += _ => RefreshCell();
         _world.Finder = _view.ThingAt;
         _world.IsPickable = IsPickable;
-        _camera.Frame(_world.Bounds);
+        _view.SeenAt = _world.Veil.SeenAt;
         AddChild(_pan);
-        GD.Print($"Mapa carregado: {_data.Map.Width}x{_data.Map.Height}");
 
         _hud.SpeedChosen += ChooseSpeed;
         _hud.BuildChosen += kind => SelectTool(_placing == kind ? null : kind, demolish: false);
@@ -252,6 +252,7 @@ public partial class Main : Node
             AdvanceEnding(delta);
         }
 
+        _world.AdvanceVeil(delta);
         _view.Refresh((float)_pendingMinutes, flow);
         _speech.Refresh(_speed == 0 ? 0 : delta);
         _cues.Refresh(_speed == 0 ? 0 : delta);
@@ -501,6 +502,22 @@ public partial class Main : Node
         ApplyWorld();
     }
 
+    /// <summary>Desenha a ilha desta partida, se ainda não é a que está na tela.</summary>
+    private void ShowIsland(Colony colony)
+    {
+        if (_data.MapOf(colony) is var map && map != _island)
+        {
+            _island = map;
+            _world.Render(map, _data.HillsOf(colony));
+            _camera.Frame(_world.Bounds);
+            _stage?.TearDown();
+            _stage = null;
+            GD.Print($"Mapa carregado: {map.Width}x{map.Height}");
+        }
+
+        _world.ShowVeil(colony);
+    }
+
     /// <summary>Se quem aparece é o mundo em 3D.</summary>
     private bool Is3D => _isWorldVisible && _display.World > 0;
 
@@ -511,7 +528,7 @@ public partial class Main : Node
         {
             _stage = new Stage3D { Name = "Stage" };
             AddChild(_stage);
-            _stage.Build(_data.Map, _world, _view, GetNode("UI"));
+            _stage.Build(_island!, _world, _view, GetNode("UI"));
             _stage.Show(_colony);
             _stage.JumpTo(_camera.Position);
         }
@@ -675,7 +692,7 @@ public partial class Main : Node
     {
         Show(_data.NewGame(founder));
         _slot = null;
-        _arrival = new Arrival(_data.Map, _data.Arrival, _colony.People.Select(p => p.Position), _world.ToWorld);
+        _arrival = new Arrival(_data.MapOf(_colony), _data.ArrivalOf(_colony), _colony.People.Select(p => p.Position), _world.ToWorld);
         _view.Arrival = _arrival;
         _world.IsCursorEnabled = false;
         _light.Color = DayLight;
@@ -746,6 +763,7 @@ public partial class Main : Node
             _sound.PlayCrash();
         }
 
+        _world.AdvanceVeil(delta, arrival.Boat);
         _view.Refresh(0f, delta);
         Follow(arrival.IsSailing ? arrival.Boat : _view.PositionOf(_colony.Founder), delta);
         if (Is3D)
@@ -781,6 +799,7 @@ public partial class Main : Node
         CloseStory();
         _colony = colony;
         _announcedProposal = -1;
+        ShowIsland(colony);
         SetWorldVisible(true);
         _isPlaying = true;
         _pendingMinutes = 0;
@@ -789,7 +808,7 @@ public partial class Main : Node
         (_isSleepFast, _wasAsleep) = (false, colony.IsFounderAsleep);
         SelectTool(null, demolish: false);
         _view.LandAt = _world.LandAt;
-        _view.Show(colony, _data.Arrival, _data.Cast, _world.ToWorld);
+        _view.Show(colony, _data.ArrivalOf(colony), _data.CastOf(colony), _data.HillsOf(colony), _world.ToWorld);
         _speech.Show(colony, _view);
         _world.ShowTrails(colony);
         _weather.Show(colony, _world);
@@ -1298,7 +1317,8 @@ public partial class Main : Node
 
     /// <summary>O que ocupa a célula, para o clique que acerta o chão dela e não o desenho.</summary>
     private Thing? ThingOn(GridPosition cell) =>
-        _colony.AnimalAt(cell) is { } animal ? new Thing(ThingKind.Animal, animal.Id)
+        !_colony.IsRevealed(cell) ? null
+        : _colony.AnimalAt(cell) is { } animal ? new Thing(ThingKind.Animal, animal.Id)
         : cell == _colony.Camp && _colony.Mission != MissionStage.Landing ? new Thing(ThingKind.Camp)
         : _colony.Discoveries.FirstOrDefault(d => d.HasObject && d.Place == cell && d.Place != _colony.Wreck?.Position) is { } found ? new Thing(ThingKind.Discovery, (int)found.Kind)
         : _colony.BuildingAt(cell) is { } building ? new Thing(ThingKind.Building, building.Id)
@@ -1522,10 +1542,10 @@ public partial class Main : Node
     /// <summary>O que se diria deste lugar; só se calcula de novo quando a célula ou o que se conhece muda.</summary>
     private (string Text, bool IsAllowed) JudgeCamp(GridPosition cell)
     {
-        if (_judgedCamp is not { } judged || judged.Cell != cell || judged.Sights != _colony.Sights.Count)
+        if (_judgedCamp is not { } judged || judged.Cell != cell || judged.Known != (_colony.Sights.Count, _colony.RevealVersion))
         {
             var problem = Texts.Describe(_colony.CanCamp(cell));
-            judged = (cell, _colony.Sights.Count, problem ?? Texts.Describe(_colony.SurveyFrom(cell), _colony), problem is null);
+            judged = (cell, (_colony.Sights.Count, _colony.RevealVersion), problem ?? Texts.Describe(_colony.SurveyFrom(cell), _colony), problem is null);
             _judgedCamp = judged;
         }
 
@@ -1630,8 +1650,8 @@ public partial class Main : Node
     /// <summary>Lugar do mundo onde clicar para cumprir o passo, e a altura, em pixels, do que deve ser clicado.</summary>
     private (Vector2 Ground, float Height)? MarkerFor(Objective? objective) => objective?.Kind switch
     {
-        ObjectiveKind.LookAround => _colony.Sights.Contains(Sight.Water) ? Above(NearestNode(NodeKind.Tree), 66) : Above(NearestLakeCenter(), 4),
-        ObjectiveKind.ChooseCamp => Above(_data.SuggestedCamp, 34),
+        ObjectiveKind.LookAround => _colony.Sights.Contains(Sight.Water) ? PointToward(NodeKind.Tree, NearestNode(NodeKind.Tree), 66) : PointToward(NodeKind.FreshWater, NearestLakeCenter(), 4),
+        ObjectiveKind.ChooseCamp => _data.SuggestedCampOf(_colony) is var camp && _colony.IsRevealed(camp) ? Above(camp, 34) : Above(EdgeToward(camp), 4),
         ObjectiveKind.Unload => Above(_colony.Camp, 44),
         ObjectiveKind.LightFire => Above(_colony.Camp, 44),
         ObjectiveKind.SpendFirstNight when _colony.IsNight && _colony.Founder.Order?.Kind != OrderKind.Rest => Above(_colony.TentOf(_colony.Founder)?.Position, 68),
@@ -1663,7 +1683,7 @@ public partial class Main : Node
             _colony.Buildings.FirstOrDefault(b => b is { Kind: BuildingKind.Torch, IsComplete: false })?.Position, 62),
         ObjectiveKind.FinishCraft => Above(_colony.CraftPosition, 58),
         ObjectiveKind.GoHunting => _colony.Animals
-            .Where(a => a.Kind != AnimalKind.Wolf && _colony.IsPlentiful(a.Kind))
+            .Where(a => a.Kind != AnimalKind.Wolf && _colony.IsPlentiful(a.Kind) && _colony.IsRevealed(a.Position))
             .MinBy(a => a.Position.DistanceTo(_colony.Founder.Position)) is { } prey
                 ? (_view.PositionOf(prey), 34)
                 : null,
@@ -1674,6 +1694,36 @@ public partial class Main : Node
     private (Vector2 Ground, float Height)? Above(GridPosition? cell, float height) =>
         cell is { } position ? (_world.ToWorld(position), height) : null;
 
+    /// <summary>
+    /// A fonte mais perto já vista ou, antes disso, a beira da neblina no lado em que ela está: a seta mostra para onde andar,
+    /// sem contar o que há lá.
+    /// </summary>
+    private (Vector2 Ground, float Height)? PointToward(NodeKind kind, GridPosition? seen, float height) =>
+        seen is not null ? Above(seen, height)
+        : _colony.Nodes.Where(n => n.Kind == kind).MinBy(n => n.Position.DistanceTo(_colony.Founder.Position)) is { } hidden
+            ? Above(EdgeToward(hidden.Position), 4) : null;
+
+    /// <summary>O último ponto já visto na linha reta até um lugar.</summary>
+    private GridPosition EdgeToward(GridPosition place)
+    {
+        var from = _colony.Founder.Position;
+        var steps = Math.Max(1, from.DistanceTo(place));
+        var edge = from;
+        for (var i = 1; i <= steps; i++)
+        {
+            var next = new GridPosition(
+                Mathf.RoundToInt(Mathf.Lerp(from.X, place.X, (float)i / steps)), Mathf.RoundToInt(Mathf.Lerp(from.Y, place.Y, (float)i / steps)));
+            if (!_colony.IsRevealed(next))
+            {
+                break;
+            }
+
+            edge = next;
+        }
+
+        return edge;
+    }
+
     private GridPosition? NearestLakeCenter()
     {
         if (NearestNode(NodeKind.FreshWater) is not { } shore)
@@ -1682,7 +1732,7 @@ public partial class Main : Node
         }
 
         var lake = _colony.Nodes
-            .Where(n => n.Kind == NodeKind.FreshWater && n.Position.DistanceTo(shore) <= 3)
+            .Where(n => n.Kind == NodeKind.FreshWater && n.Position.DistanceTo(shore) <= 3 && _colony.IsRevealed(n.Position))
             .Select(n => n.Position)
             .ToList();
         return new GridPosition(
@@ -1690,7 +1740,7 @@ public partial class Main : Node
     }
 
     private GridPosition? NearestNode(NodeKind kind) => _colony.Nodes
-        .Where(n => n.Kind == kind && !_colony.IsEmpty(n))
+        .Where(n => n.Kind == kind && !_colony.IsEmpty(n) && _colony.IsRevealed(n.Position))
         .MinBy(n => n.Position.DistanceTo(_colony.Founder.Position))?.Position;
 
     private void Report(CommandResult result)

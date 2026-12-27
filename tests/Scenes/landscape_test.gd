@@ -3,8 +3,7 @@ extends SceneTree
 ## Uso: godot --fixed-fps 30 --path . -s tests/Scenes/landscape_test.gd -- --mundo=1
 
 const SAVE := "teste-paisagem"
-const SAMPLE := "res://tests/Domain.Tests/Infrastructure/OldSaves/0.48-dia-86.json"
-const MAP := "res://data/maps/prototype_island.txt"
+const SAVES := "res://tests/Domain.Tests/Infrastructure/OldSaves/"
 const CELL := 1.75
 
 var _failures := 0
@@ -17,19 +16,31 @@ func _initialize() -> void:
 
 func _run() -> void:
 	RenderingServer.render_loop_enabled = false
-	_rows = FileAccess.get_file_as_string(MAP).strip_edges().split("\n")
 	var folder := ProjectSettings.globalize_path("user://saves")
 	DirAccess.make_dir_recursive_absolute(folder)
-	DirAccess.copy_absolute(ProjectSettings.globalize_path(SAMPLE), folder.path_join(SAVE + ".json"))
 	var main: Node = load("res://scenes/main/main.tscn").instantiate()
 	root.add_child(main)
 	await _frames(3)
+	var file := folder.path_join(SAVE + ".json")
+	await _visit(main, file, "0.48-dia-86", "prototype_island", [["duck", Vector2(23, 24)], ["fish", Vector2(23, 24)], ["crab", Vector2(9, 20)]])
+
+	# Na ilha maior, com riacho, vaus e uma parte ainda coberta.
+	await _visit(main, file, "0.50-dia-16", "wide_island", [["duck", Vector2(44, 63)], ["fish", Vector2(44, 63)]])
+	DirAccess.remove_absolute(file)
+	print("TUDO CERTO" if _failures == 0 else "%d FALHAS" % _failures)
+	quit(_failures)
+
+
+func _visit(main: Node, file: String, sample: String, map: String, stops: Array) -> void:
+	print("Partida %s" % sample)
+	_rows = FileAccess.get_file_as_string("res://data/maps/%s.txt" % map).strip_edges().split("\n")
+	DirAccess.copy_absolute(ProjectSettings.globalize_path(SAVES + sample + ".json"), file)
 	main.call("LoadFromMenu", SAVE)
 	await _frames(5)
 
 	var plants := _places(main.get_node("Stage/Plants"))
 	var taken := {}
-	var game: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAMPLE))["game"]
+	var game: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVES + sample + ".json"))["game"]
 	for building: Dictionary in game["buildings"]:
 		taken[Vector2i(building["position"]["x"], building["position"]["y"])] = true
 	for name: String in ["dune_grass", "wind_tree", "fern", "mushrooms", "fallen_log", "reeds"]:
@@ -44,7 +55,7 @@ func _run() -> void:
 		_check(places.all(func(p: Vector2) -> bool: return _is_near(p, ground)), "%s: só na sua zona" % name)
 
 	var camera: Camera3D = root.get_camera_3d()
-	for stop: Array in [["duck", Vector2(23, 24)], ["fish", Vector2(23, 24)], ["crab", Vector2(9, 20)]]:
+	for stop: Array in stops:
 		var at := Vector3(stop[1].x, 0, stop[1].y) * CELL
 		camera.JumpTo(at)
 		camera.ShowPlace(at)
@@ -52,10 +63,6 @@ func _run() -> void:
 		await _frames(30)
 		var shown := _places(main.get_node("Stage"))
 		_check(shown.keys().any(func(model: String) -> bool: return model.begins_with(stop[0])), "%s: à vista" % stop[0])
-
-	DirAccess.remove_absolute(folder.path_join(SAVE + ".json"))
-	print("TUDO CERTO" if _failures == 0 else "%d FALHAS" % _failures)
-	quit(_failures)
 
 
 ## Lugares, em células, de cada modelo desenhado em várias cópias.

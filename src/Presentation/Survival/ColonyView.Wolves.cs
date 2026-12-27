@@ -31,6 +31,11 @@ public partial class ColonyView
     ];
 
     private readonly Dictionary<int, float> _presence = [];
+
+    /// <summary>Quanto cada bicho sai da neblina: surge ao entrar onde já se viu e some ao voltar para a parte coberta.</summary>
+    private readonly Dictionary<int, float> _sighted = [];
+    private const float SightSeconds = 0.8f;
+
     private readonly List<PawMark> _pawMarks = [];
     private IReadOnlyList<GridPosition>? _pawTrail;
     private float _pawsShown;
@@ -47,7 +52,8 @@ public partial class ColonyView
     public bool IsPrintInSnow => _colony!.SnowCover > ClimateRule.FullSnow / 3;
 
     /// <summary>Quanto o bicho já aparece, de 0 a 1. O lobo sai da sombra da toca e some nela.</summary>
-    public float PresenceOf(Animal animal) => animal.Kind == AnimalKind.Wolf ? _presence.GetValueOrDefault(animal.Id, 1f) : 1f;
+    public float PresenceOf(Animal animal) =>
+        (animal.Kind == AnimalKind.Wolf ? _presence.GetValueOrDefault(animal.Id, 1f) : 1f) * _sighted.GetValueOrDefault(animal.Id, SeenAt(animal.Position));
 
     /// <summary>Se o lobo está parado de olho no acampamento.</summary>
     public bool IsWatching(Animal animal) => animal is { Kind: AnimalKind.Wolf, StepTarget: null, IsLeaving: false };
@@ -55,6 +61,7 @@ public partial class ColonyView
     private void ForgetWolves()
     {
         _presence.Clear();
+        _sighted.Clear();
         _pawMarks.Clear();
         _pawTrail = null;
         _pawsShown = 0f;
@@ -67,6 +74,7 @@ public partial class ColonyView
             _presence.Remove(gone);
         }
 
+        SightAnimals((float)delta / SightSeconds);
         foreach (var wolf in _colony!.Animals.Where(a => a.Kind == AnimalKind.Wolf))
         {
             var away = PositionOf(wolf).DistanceTo(_toWorld(wolf.Home)) / _toWorld(new(1, 0)).DistanceTo(_toWorld(new(0, 0)));
@@ -85,6 +93,23 @@ public partial class ColonyView
 
         var strength = age switch { TrackAge.Fresh => 1f, TrackAge.Old => 0.4f, _ => 0f };
         _pawsShown = Mathf.MoveToward(_pawsShown, strength, (float)delta / PrintsSeconds);
+    }
+
+    private void SightAnimals(float step)
+    {
+        if (_sighted.Count > 0)
+        {
+            foreach (var gone in _sighted.Keys.Except(_colony!.Animals.Select(a => a.Id)).ToList())
+            {
+                _sighted.Remove(gone);
+            }
+        }
+
+        foreach (var animal in _colony!.Animals)
+        {
+            var goal = _colony.IsRevealed(animal.Position) ? 1f : 0f;
+            _sighted[animal.Id] = Mathf.MoveToward(_sighted.GetValueOrDefault(animal.Id, goal), goal, step);
+        }
     }
 
     /// <summary>Dois rastros lado a lado, um de cada lobo, que ondulam um pouco em volta do caminho.</summary>
@@ -136,7 +161,7 @@ public partial class ColonyView
         for (var i = 0; i < marks.Count; i++)
         {
             var mark = marks[i];
-            if (!_screen.HasPoint(mark.At))
+            if (!_screen.HasPoint(mark.At) || !IsSeenAt(mark.At))
             {
                 continue;
             }

@@ -44,22 +44,29 @@ public sealed class Landscape
     private const int CampClearing = 2;
 
     private readonly WorldMap _map;
-    private readonly IReadOnlyList<IReadOnlyList<GridPosition>> _lagoons;
+    private readonly IReadOnlyList<IReadOnlyList<GridPosition>> _ponds;
+    private readonly HashSet<GridPosition> _pondCells;
     private readonly HashSet<GridPosition> _lagoonCells;
     private readonly List<GridPosition> _sand = [];
     private readonly List<GridPosition> _forest = [];
     private readonly List<GridPosition> _forestEdge = [];
     private HashSet<GridPosition> _windTrees = [];
     private HashSet<GridPosition> _logs = [];
+    private bool _isUnsettled;
+    private readonly bool?[] _bare;
+    private readonly bool?[] _open;
     private Colony _colony = null!;
     private Func<GridPosition, bool> _isKept = _ => false;
-    private (int, int, int, GridPosition) _seen = (-1, -1, -1, default);
+    private (int, int, GridPosition) _seen = (-1, -1, default);
 
     public Landscape(WorldMap map)
     {
         _map = map;
-        _lagoons = Lagoons.Of(map);
-        _lagoonCells = [.. _lagoons.SelectMany(l => l)];
+        (_bare, _open) = (new bool?[map.Width * map.Height], new bool?[map.Width * map.Height]);
+        var lagoons = Lagoons.Of(map);
+        _lagoonCells = [.. lagoons.SelectMany(l => l)];
+        _ponds = [.. lagoons.SelectMany(Lagoons.StillPartsOf)];
+        _pondCells = [.. _ponds.SelectMany(p => p)];
         foreach (var cell in map.Positions())
         {
             switch (map.GetTerrain(cell))
@@ -86,25 +93,35 @@ public sealed class Landscape
     /// <summary>Sobe a cada vez que as plantas mudam, para quem as desenha saber que precisa refazer.</summary>
     public int Version { get; private set; }
 
-    /// <summary>
-    /// Células já conhecidas pelo grupo: na parte coberta do mapa nada aparece. O número diz quando o conjunto mudou.
-    /// </summary>
-    public (Func<GridPosition, bool> IsKnown, int Version) Known { get; set; } = (_ => true, 0);
-
     /// <summary>Refaz tudo se surgiu construção ou trilha. <paramref name="isKept"/> diz onde nada pode nascer.</summary>
     public void Update(Colony colony, Func<GridPosition, bool> isKept)
     {
-        var now = (colony.Buildings.Count, colony.TrailVersion, Known.Version, colony.Camp);
+        var now = (colony.Buildings.Count, colony.TrailVersion, colony.Camp);
         if (ReferenceEquals(colony, _colony) && now == _seen)
         {
+            if (_isUnsettled)
+            {
+                Dwellers = [.. Settle()];
+                _isUnsettled = false;
+            }
+
             return;
         }
 
+        // Com a partida andando, os bichos ficam para o quadro seguinte: tudo em um só daria um tranco na ilha maior.
+        _isUnsettled = ReferenceEquals(colony, _colony);
+
         (_colony, _seen, _isKept) = (colony, now, isKept);
+        Array.Clear(_bare);
+        Array.Clear(_open);
         Plants = [.. Scatter()];
         _windTrees = [.. Plants.Where(p => p.Model.StartsWith("wind_tree", StringComparison.Ordinal)).Select(p => p.Cell)];
         _logs = [.. Plants.Where(p => p.Model == "fallen_log").Select(p => p.Cell)];
-        Dwellers = [.. Settle()];
+        if (!_isUnsettled)
+        {
+            Dwellers = [.. Settle()];
+        }
+
         Version++;
     }
 
@@ -135,12 +152,15 @@ public sealed class Landscape
 
     private bool IsBySea(GridPosition cell) => Touches(cell, c => !_map.Contains(c) || (Is(c, TerrainType.Water) && !_lagoonCells.Contains(c)));
 
-    private bool IsBare(GridPosition cell) =>
-        _map.Contains(cell) && Known.IsKnown(cell) && !_isKept(cell) && !_colony.IsTrail(cell) && _colony.BuildingAt(cell) is null
-        && cell.DistanceTo(_colony.Camp) > CampClearing;
+    /// <summary>Chão sem construção, trilha, nada da história nem o acampamento.</summary>
+    private bool IsBare(GridPosition cell) => _map.Contains(cell) && Remember(_bare, cell, c =>
+        !_isKept(c) && !_colony.IsTrail(c) && _colony.BuildingAt(c) is null && c.DistanceTo(_colony.Camp) > CampClearing);
 
     /// <summary>Chão livre também de árvore, arbusto e pedra.</summary>
-    private bool IsOpen(GridPosition cell) => IsBare(cell) && _colony.NodeAt(cell) is null;
+    private bool IsOpen(GridPosition cell) => IsBare(cell) && Remember(_open, cell, c => _colony.NodeAt(c) is null);
+
+    /// <summary>A mesma célula é perguntada muitas vezes em cada conta: a resposta vale até a próxima.</summary>
+    private bool Remember(bool?[] answers, GridPosition cell, Func<GridPosition, bool> ask) => answers[(cell.Y * _map.Width) + cell.X] ??= ask(cell);
 
     private IEnumerable<Plant> Scatter()
     {
@@ -190,15 +210,16 @@ public sealed class Landscape
             yield return Put(Roll(cell, 219) < 0.5f ? "fern_a" : "fern_b", cell, 8, 0.42f, 0.6f, 0.95f, true);
         }
 
-        foreach (var water in _lagoons.SelectMany(l => l))
+        foreach (var water in _lagoonCells)
         {
             var side = 0;
+            var share = _pondCells.Contains(water) ? 0.45f : 0.14f;
             foreach (var land in Lagoons.NeighborsOf(water))
             {
                 side++;
 
-                // Sobram vãos para quem vem buscar água.
-                if (_lagoonCells.Contains(land) || !Known.IsKnown(land) || _colony.BuildingAt(land) is not null || Roll(water, 220 + side) > (_colony.IsTrail(land) ? 0.25f : 0.45f))
+                // Sobram vãos para quem vem buscar água, e no riacho as moitas são raras.
+                if (_lagoonCells.Contains(land) || Is(land, TerrainType.Ford) || _colony.BuildingAt(land) is not null || Roll(water, 220 + side) > (_colony.IsTrail(land) ? share * 0.55f : share))
                 {
                     continue;
                 }
@@ -263,32 +284,28 @@ public sealed class Landscape
             yield return new Dweller(CreatureKind.Butterfly, SeedOf(cell, 4), 0, [cell]);
         }
 
-        foreach (var lagoon in _lagoons)
+        foreach (var pond in _ponds)
         {
-            var pond = lagoon.Where(Known.IsKnown).ToList();
-            if (pond.Count == 0)
-            {
-                continue;
-            }
-
-            for (var i = 0; i < (lagoon.Count < 3 ? 0 : Math.Min(5, 1 + (lagoon.Count / 3))); i++)
+            for (var i = 0; i < (pond.Count < 3 ? 0 : Math.Min(5, 1 + (pond.Count / 3))); i++)
             {
                 yield return new Dweller(CreatureKind.Duck, SeedOf(pond[0], 5), i, RangeFrom(pond[0], Roam, pond.Contains));
             }
 
-            for (var i = 0; i < Math.Min(18, lagoon.Count * 2); i++)
+            for (var i = 0; i < Math.Min(18, pond.Count * 2); i++)
             {
                 yield return new Dweller(CreatureKind.Fish, SeedOf(pond[0], 6) + i, i, [pond[i % pond.Count]]);
             }
+        }
 
-            bool IsBank(GridPosition cell) => !Is(cell, TerrainType.Water) && Pathfinder.IsWalkable(_map, cell) && IsOpen(cell);
-            foreach (var water in pond)
+        bool IsBank(GridPosition cell) =>
+            _map.Contains(cell) && _map.GetTerrain(cell) is not (TerrainType.Water or TerrainType.Ford) && Pathfinder.IsWalkable(_map, cell) && IsOpen(cell);
+        foreach (var water in _lagoonCells)
+        {
+            var share = _pondCells.Contains(water) ? 0.45f : 0.1f;
+            foreach (var land in Lagoons.NeighborsOf(water).Where(c => Roll(c, 245) < share && !_lagoonCells.Contains(c) && IsBank(c)))
             {
-                foreach (var land in Lagoons.NeighborsOf(water).Where(c => Roll(c, 245) < 0.45f && !_lagoonCells.Contains(c) && IsBank(c)))
-                {
-                    // A rã fica do lado da água, com o pulo pronto.
-                    yield return new Dweller(CreatureKind.Frog, SeedOf(land, 7), 0, RangeFrom(land, 1, c => IsBank(c) && Touches(c, _lagoonCells.Contains)), Center(water));
-                }
+                // A rã fica do lado da água, com o pulo pronto.
+                yield return new Dweller(CreatureKind.Frog, SeedOf(land, 7), 0, RangeFrom(land, 1, c => IsBank(c) && Touches(c, _lagoonCells.Contains)), Center(water));
             }
         }
     }

@@ -87,6 +87,12 @@ public enum EventKind
 
     /// <summary>Galinhas soltas apareceram na ilha.</summary>
     HensSighted,
+
+    /// <summary>Alguém viu ao longe um lugar alto da ilha.</summary>
+    OverlookSighted,
+
+    /// <summary>Alguém subiu a um lugar alto e viu dali um bom pedaço da ilha; a quantidade é o quanto dela já se conhece, em cem.</summary>
+    IslandOverlooked,
     AnimalPenned,
     AnimalBorn,
 
@@ -483,6 +489,9 @@ public enum CommandResult
     EndangersSpecies,
     NotAvailableYet,
     InvalidPlace,
+
+    /// <summary>Ninguém daqui viu esse lugar ainda.</summary>
+    NotExplored,
 
     /// <summary>Os bancos precisam de chão livre nos quatro lados da mesa.</summary>
     NeedsRoom,

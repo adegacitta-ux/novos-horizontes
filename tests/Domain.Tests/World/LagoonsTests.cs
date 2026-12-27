@@ -30,4 +30,17 @@ public class LagoonsTests
         Assert.Empty(Lagoons.Of(WorldMapParser.Parse("~~~\n~~~\n")));
         Assert.Empty(Lagoons.Of(WorldMapParser.Parse("...\n.T.\n")));
     }
+
+    [Fact]
+    public void Still_water_is_split_from_the_brook_that_feeds_it()
+    {
+        // Um riacho de uma célula liga duas lagoas.
+        var map = WorldMapParser.Parse("..........\n.~~....~~.\n.~~~~~~~~.\n....~.....\n..........\n");
+
+        var parts = Lagoons.StillPartsOf(Assert.Single(Lagoons.Of(map)));
+
+        Assert.Equal(2, parts.Count);
+        Assert.Equal([new(1, 1), new(2, 1), new(1, 2), new(2, 2)], parts[0].OrderBy(c => (c.Y, c.X)));
+        Assert.Equal([new(7, 1), new(8, 1), new(7, 2), new(8, 2)], parts[1].OrderBy(c => (c.Y, c.X)));
+    }
 }

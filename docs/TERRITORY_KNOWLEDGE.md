@@ -4,7 +4,16 @@ Direção aprovada pelo Ronan em 2026-12-26. A menor versão (4b, seção 3) est
 
 ## 1. Princípio
 
-O mapa existe, e o conhecimento é que se conquista. A ilha aparece inteira, como paisagem, sem névoa. O jogador não revela o mapa: ele aprende a morar nele.
+São duas coisas, e uma não substitui a outra. **Ver** a ilha é de todos: desde a 0.50, ela começa coberta por neblina e se abre por onde alguém passa. **Conhecer** um lugar é de cada morador, e vem do trabalho feito ali.
+
+Até a 0.48, a ilha aparecia inteira. O Ronan mudou isso em 2026-12-27.
+
+### A parte coberta (0.50)
+
+- Só a praia da chegada está à vista. Quem anda abre o que está a até 6 quadrados; do alto do morro, até 16. O que se viu fica visto, para todos e para sempre.
+- O que está coberto não aparece, nem em aviso, nem em proposta, nem no texto do cursor, que só diz que ninguém viu aquele lugar. Clicar ali leva o fundador até lá.
+- Moradores sem nada mais urgente saem para olhar quando falta algo que o grupo ainda não achou.
+- Partidas de antes da 0.50 abrem com a ilha delas toda à vista.
 
 ## 2. O que existe hoje
 
@@ -26,7 +35,7 @@ O painel do morador diz o que ele conhece. O clique no lugar mostra quem o conhe
 
 ## 4. Cuidados
 
-- **O básico fica visível e utilizável desde o primeiro dia:** água, frutas, árvores e peixe.
+- **O básico fica perto da praia e se acha no primeiro dia:** água, frutas, árvores e peixe.
 - **O desconhecido avisa:** "Ninguém daqui conhece esta mata." Se só uma pessoa idosa conhece um lugar, o aviso chega a tempo de ela ensinar.
 - **A ilha é pequena:** água boa e solo para plantio esperam a água segura e as lavouras.
 - **Naufrágio:** o fundador viu a terra, mas não a escolheu. Escolhe só onde montar o acampamento.

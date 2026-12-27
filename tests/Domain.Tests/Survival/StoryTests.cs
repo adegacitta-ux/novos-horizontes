@@ -14,7 +14,7 @@ public class StoryTests
     {
         var colony = TestGame.Land();
         colony.RunUntilTime(1, 8);
-        Assert.Equal(CommandResult.Ok, colony.ChooseCamp(TestGame.Landing.Camp));
+        Assert.Equal(CommandResult.Ok, colony.WalkAndCamp(TestGame.Landing.Camp));
         var chosen = colony.Time.TotalMinutes;
         Assert.Equal((chosen, true), (colony.Beginnings.CampAt, colony.Beginnings.WasChosen));
 

@@ -17,7 +17,7 @@ public class PlaceKnowledgeTests
     [Fact]
     public void Everyone_starts_without_knowing_any_place()
     {
-        var colony = TestGame.Land();
+        var colony = TestGame.Start();
         Assert.Equal(7, colony.Places.Count);
         Assert.All(colony.Places, p => Assert.Equal(4, colony.PeopleWho(PlaceGrade.Never, p).Count));
     }
