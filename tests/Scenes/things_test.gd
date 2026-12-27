@@ -188,11 +188,11 @@ func _check_orders() -> void:
 func _check_tools() -> void:
 	await _tap(KEY_ESCAPE)
 	await _press_button(_main, "Construir")
-	await _click(_center(_button_starting(_main, "Tocha (")))
+	await _click(_center(_button_starting(_main, "Tocha")))
 	await _click_at(Vector2i(18, 20), 2)
 	_check(_open_panels() == 0, "com uma construção na mão, o clique é dela")
 	await _tap(KEY_ESCAPE)
-	_check(not _hud.Menu.visible and not _button_starting(_main, "Tocha (").button_pressed, "Esc larga a ferramenta")
+	_check(not _hud.Menu.visible and not _button_starting(_main, "Tocha").button_pressed, "Esc larga a ferramenta")
 	await _press_button(_main, "Demolir")
 	await _click_at(Vector2i(18, 20), 20)
 	await _click_at(Vector2i(18, 20), 20)

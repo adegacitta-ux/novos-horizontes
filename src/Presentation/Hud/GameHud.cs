@@ -45,12 +45,15 @@ public partial class GameHud : Control
 
     /// <summary>Largura máxima da barra de baixo; o que passa dela vai para a segunda linha.</summary>
     private const float BuildBarWidth = 1000f;
+    private const int BuildCardWidth = 124;
+    private const int BuildNoteWidth = 500;
+    private const int BuildPictureSide = 64;
     private const float MinReportsHeight = 70f;
 
     private const float MessageWidth = 420f;
     private const float NarrowMessage = 200f;
     private readonly HFlowContainer _buildBar = new() { Alignment = FlowContainer.AlignmentMode.Center };
-    private readonly Dictionary<BuildingKind, Button> _buildButtons = [];
+    private readonly Dictionary<BuildingKind, PictureCard> _buildButtons = [];
     private readonly Label _dialogText = new()
     {
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
@@ -71,10 +74,10 @@ public partial class GameHud : Control
     private readonly HBoxContainer _dialogButtons = new() { Name = "Answers", Alignment = BoxContainer.AlignmentMode.Center };
     private readonly Button _tools = CreateButton("Ferramentas", toggle: true);
     private readonly ToolPanel _toolPanel = new();
-    private PanelContainer _toolFrame = null!;
+    private Drawer _toolFrame = null!;
     private readonly Button _priorities = CreateButton("Prioridades", toggle: true);
     private readonly PriorityPanel _priorityPanel = new();
-    private PanelContainer _priorityFrame = null!;
+    private Drawer _priorityFrame = null!;
     private readonly Button _accounts = CreateButton("Estoque", toggle: true);
     private readonly StockPanel _stockPanel = new();
     private PanelContainer _stockFrame = null!;
@@ -112,7 +115,7 @@ public partial class GameHud : Control
     private readonly Button _drop = CreateButton("Largar");
     private readonly HBoxContainer _cameraButtons = new() { Name = "CameraButtons" };
     private readonly List<Button> _turnButtons = [];
-    private readonly Button _demolish = CreateButton("Demolir", toggle: true);
+    private readonly PictureCard _demolish = new(Picture.Of(Sprites.Icon("demolish"), new Vector2(BuildPictureSide, BuildPictureSide)), BuildCardWidth) { Text = "Demolir", ToggleMode = true };
     private PanelContainer _toastPanel = null!;
     private float _messageCenter;
     private Control _dialog = null!;
@@ -612,8 +615,16 @@ public partial class GameHud : Control
             var coins = kind == BuildingKind.Workshop ? colony.Rules.Businesses.OpenCoins : 0;
             var isPoor = coins > 0 && colony.PurseOf(colony.Founder) < coins;
             missing = !isPoor ? missing : missing == "" ? "moedas" : $"{missing} e moedas";
-            button.Text = $"{name} ({Texts.Cost(rule.WoodCost, rule.StoneCost)}{(coins > 0 ? $" e {Texts.Coins(coins)}" : "")}{(colony.SavingFor == kind ? "; guardando" : "")}{(missing != "" ? $"; faltam {missing}" : "")})";
-            button.Disabled = missing != "" && placing != kind;
+            button.Text = name;
+            button.Tag = colony.SavingFor == kind ? "guardando" : "";
+            button.ShowCost([.. new[]
+            {
+                ("wood", rule.WoodCost, colony.Stock[ResourceKind.Wood] < rule.WoodCost), ("stone", rule.StoneCost, colony.Stock[ResourceKind.Stone] < rule.StoneCost),
+                ("coins", coins, isPoor),
+            }.Where(c => c.Item2 > 0)]);
+            button.SetReady(missing == "" || placing == kind);
+            button.TooltipText = $"{Texts.WhatFor(kind, colony.Rules)}\nCusto: {Texts.Cost(rule.WoodCost, rule.StoneCost)}{(coins > 0 ? $" e {Texts.Coins(coins)}" : "")}."
+                + (missing == "" ? "" : $" Faltam {missing}.") + (colony.SavingFor == kind ? "\nO grupo está guardando para esta obra." : "");
             button.SetPressedNoSignal(placing == kind);
         }
 
@@ -630,6 +641,7 @@ public partial class GameHud : Control
         if (_toolFrame.Visible)
         {
             _toolPanel.Refresh(colony);
+            _toolFrame.Fit(DrawerRoom);
         }
 
         _priorities.Visible = colony.IsSettlement;
@@ -637,6 +649,7 @@ public partial class GameHud : Control
         if (_priorityFrame.Visible)
         {
             _priorityPanel.Refresh(colony);
+            _priorityFrame.Fit(DrawerRoom);
         }
 
         _accounts.Visible = colony.IsLedgerKnown;
@@ -975,9 +988,10 @@ public partial class GameHud : Control
         _fire.Pressed += () => FireChosen?.Invoke();
         foreach (var kind in Enum.GetValues<BuildingKind>())
         {
-            var button = CreateButton("", toggle: true);
-            SetIcon(button, "hammer");
+            var button = new PictureCard(Picture.Of(kind, new Vector2(BuildPictureSide, BuildPictureSide)), BuildCardWidth) { Name = $"Build_{kind}", ToggleMode = true };
             button.Pressed += () => BuildChosen?.Invoke(kind);
+            button.MouseEntered += () => _pointedBuild = kind;
+            button.MouseExited += () => _pointedBuild = _pointedBuild == kind ? null : _pointedBuild;
             _buildButtons[kind] = button;
             _buildBar.AddChild(button);
         }
@@ -1038,7 +1052,7 @@ public partial class GameHud : Control
         _knowledge.TooltipText = "O que o jogo já explicou, para reler quando quiser";
         SetIcon(_tools, "axe");
         _toolPanel.CraftChosen += kind => CraftChosen?.Invoke(kind);
-        SetIcon(_demolish, "demolish");
+        _demolish.TooltipText = "Escolha o que tirar do lugar";
         _demolish.Pressed += () => DemolishChosen?.Invoke();
         _buildBar.AddChild(_demolish);
         _drop.Name = "Drop";
@@ -1058,13 +1072,13 @@ public partial class GameHud : Control
 
         // Os painéis abrem à direita, para não cobrir a lista de moradores.
         (column.OffsetLeft, column.OffsetRight) = (12, -12);
-        _toolFrame = CreatePanel();
-        _toolFrame.AddChild(_toolPanel);
+        _toolFrame = new Drawer("Trabalho", _toolPanel);
+        _toolFrame.Closed += () => _tools.ButtonPressed = false;
         _toolFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         _toolFrame.Visible = false;
         column.AddChild(_toolFrame);
-        _priorityFrame = CreatePanel();
-        _priorityFrame.AddChild(_priorityPanel);
+        _priorityFrame = new Drawer("Trabalho", _priorityPanel);
+        _priorityFrame.Closed += () => _priorities.ButtonPressed = false;
         _priorityFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         _priorityFrame.Visible = false;
         column.AddChild(_priorityFrame);

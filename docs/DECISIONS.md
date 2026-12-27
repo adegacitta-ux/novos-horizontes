@@ -6,6 +6,8 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-27 | Construir não tem categorias, e as obras que a vila já tem viram uma linha de texto, em vez dos cartões apagados do protótipo (0.56, `docs/UI_UX.md`, seção 19.6) | Escolha do Claude: são poucas obras por vez, e assim a bandeja cobre menos do mundo |
+| 2026-12-27 | Os desenhos das obras e das ferramentas são fotos dos modelos do mundo em 3D (0.56, `tools/art/render_pictures.gd`) | Escolha do Claude: o cartão mostra a mesma coisa que aparece na ilha. Mudou o modelo, basta gerar de novo |
 | 2026-12-27 | A galeria de moradores e a ficha de cada um dividem a mesma gaveta, à esquerda, no lugar da gaveta à direita do protótipo (0.53, `docs/UI_UX.md`, seção 19.5) | Escolha do Claude: o cartão do objetivo continua à vista, e a ficha deixa de cobrir 84% da tela |
 | 2026-12-27 | Os retratos são fotos dos modelos do mundo em 3D, e não desenhos à parte (0.53) | Escolha do Claude: a pessoa da ficha é a mesma que anda na ilha. Quando os modelos mudarem, basta gerar de novo |
 | 2026-12-27 | A versão da vila grande sai em partes, para dar para testar uma de cada vez: a 0.51 traz o consumo; disposição de cada dia, aprender, risco no trabalho e trabalho ruim vêm em seguida | Aprovado pelo Ronan ("começando pelo consumo", se ficasse grande demais). A divisão é do Claude |
