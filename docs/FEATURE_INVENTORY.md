@@ -75,6 +75,7 @@ Conflitos: WASD nunca move a câmera diretamente e recentraliza no fundador; bot
 | O que contar às crianças sobre o Constância | Existe (0.49) | `Colony.Tale.cs`; o nome do barco que parte espera a travessia |
 | A noite mais fria do primeiro inverno, com escolha só se faltar algo | Existe (0.35) | `Colony.ColdNight.cs`; `ColdNightPanel.cs`; doenças ficam para o Marco 4 |
 | Quadro “Próximo passo” derivado do estado, com seta e botão pulsante | Existe | `src/Domain/Survival/Guide.cs:86-90`; `GameHud.cs:685-727` |
+| Dicas dos controles e de onde fica cada informação, uma por vez | Existe (0.49.3) | `Hints.cs`, `Texts.Hints.cs`, `GameHud.Hints.cs` |
 | Objetivos da primeira missão e da primeira semana | Existe | `GameHud.cs:729-770` |
 | Apresentações contextuais ao desbloquear sistema | Existe | `Main.cs:612-720` |
 | Área “Conhecimento” e registro do apresentado/praticado | Planejado | Declarado inexistente em `docs/TUTORIAL_AND_KNOWLEDGE.md:11,65-76` |
