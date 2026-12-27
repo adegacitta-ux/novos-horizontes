@@ -465,7 +465,7 @@ public sealed partial class Colony
     private Order? ChooseWalk(Person person)
     {
         var sights = _buildings.Where(b => b.Kind != BuildingKind.Benches).Select(b => b.Position)
-            .Concat(_nodes.Where(n => n.Kind == NodeKind.FreshWater).Take(1).Select(n => n.Position)).ToList();
+            .Concat(_nodes.Where(n => n.Kind == NodeKind.FreshWater && IsRevealed(n.Position)).Take(1).Select(n => n.Position)).ToList();
         var roll = Roll((int)(Time.TotalMinutes / MinutesPerLook), VisitRoll + 10 + person.Id, sights.Count * 2);
         if (roll >= sights.Count)
         {

@@ -484,6 +484,9 @@ public enum CommandResult
     NotAvailableYet,
     InvalidPlace,
 
+    /// <summary>Ninguém daqui viu esse lugar ainda.</summary>
+    NotExplored,
+
     /// <summary>Os bancos precisam de chão livre nos quatro lados da mesa.</summary>
     NeedsRoom,
 

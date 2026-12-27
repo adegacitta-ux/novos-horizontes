@@ -172,10 +172,10 @@ public sealed partial class Colony
 
     private GridPosition FreePlaceNear(GridPosition near) =>
         Map.Positions()
-            .Where(c => IsFree(c) && !HasDiscoveryAt(c) && c.DistanceTo(Camp) >= 2 && Pathfinder.Find(Map, Camp, p => p == c) is not null)
+            .Where(c => IsFree(c) && !HasDiscoveryAt(c) && c.DistanceTo(Camp) >= 2)
             // Encostada em uma construção, a tábua some atrás dela.
             .OrderBy(c => c.DistanceTo(near) + (IsBesideBuilding(c) ? 3 : 0)).ThenBy(c => IsTrail(c)).ThenBy(c => c.DistanceTo(Camp)).ThenBy(c => c.Y).ThenBy(c => c.X)
-            .First();
+            .First(c => Pathfinder.Find(Map, Camp, p => p == c) is not null);
 
     private bool IsBesideBuilding(GridPosition cell) => _buildings.Exists(b => b.Position.DistanceTo(cell) <= 1);
 

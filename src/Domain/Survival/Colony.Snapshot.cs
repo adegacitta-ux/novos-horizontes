@@ -53,6 +53,7 @@ public sealed partial class Colony
         FireFuel = FireFuel,
         Mission = Mission,
         Sights = [.. _sights],
+        Revealed = SaveRevealed(),
         IsFireBuilt = IsFireBuilt,
         HasFireWood = _hasFireWood,
         FireWork = FireWork,
@@ -159,7 +160,7 @@ public sealed partial class Colony
             colony._ground[cell.Position] = cell;
         }
 
-        colony._nodes.AddRange(snapshot.Nodes.Select(
+        foreach (var node in snapshot.Nodes.Select(
             n => new ResourceNode(n.Id, n.Kind, n.Position, n.Amount)
             {
                 RegrowProgress = n.RegrowProgress,
@@ -170,7 +171,11 @@ public sealed partial class Colony
                 IsThin = n.IsThin,
                 AmountBefore = n.AmountBefore ?? n.Amount,
                 AmountAtMidnight = n.AmountAtMidnight ?? n.Amount,
-            }));
+            }))
+        {
+            colony.AddNode(node);
+        }
+
         colony._buildings.AddRange(snapshot.Buildings.Select(
             b => new Building(b.Id, b.Kind, b.Position, b.OwnerId)
             {
@@ -276,6 +281,7 @@ public sealed partial class Colony
         (colony.Mission, colony.FirstNight) = (snapshot.Mission, snapshot.FirstNight);
         (colony.IsFireBuilt, colony._hasFireWood, colony.FireWork) = (snapshot.IsFireBuilt, snapshot.HasFireWood, snapshot.FireWork);
         colony._sights.UnionWith(snapshot.Sights);
+        colony.LoadRevealed(snapshot.Revealed);
         colony._nextAnimalId = snapshot.NextAnimalId;
         colony._carcasses.AddRange(snapshot.Carcasses);
         colony.IsWolfDenFound = snapshot.IsWolfDenFound;

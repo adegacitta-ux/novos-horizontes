@@ -52,6 +52,9 @@ public sealed record ColonySnapshot
 
     public IReadOnlyList<Sight> Sights { get; init; } = [];
 
+    /// <summary>A parte da ilha já vista, um bit por célula; nulo com ela inteira à vista, como em saves anteriores à cobertura.</summary>
+    public string? Revealed { get; init; }
+
     public bool IsFireBuilt { get; init; } = true;
 
     public bool HasFireWood { get; init; }

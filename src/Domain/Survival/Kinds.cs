@@ -152,6 +152,9 @@ public enum OrderKind
 
     /// <summary>Seguir as pegadas dos lobos até a toca; o alvo é o próximo ponto da trilha.</summary>
     Track,
+
+    /// <summary>Procurar, na parte da ilha que ninguém viu, algo que ainda falta achar.</summary>
+    Explore,
 }
 
 public enum PastimeKind
@@ -195,11 +198,12 @@ public enum CuttingStep
 /// <paramref name="IsSure"/> diz que o jogador confirmou caçar ou pegar um dos últimos de uma espécie.
 /// <paramref name="Cutting"/> marca o corte que continua até a meta; <paramref name="Errand"/>, o que se vai fazer no banco;
 /// <paramref name="IsOwnIdea"/>, o que quem lidera começou sem ordem do jogador;
-/// <paramref name="Place"/>, o lugar da ilha que se ensina ou se aprende.</summary>
+/// <paramref name="Place"/>, o lugar da ilha que se ensina ou se aprende;
+/// <paramref name="Sought"/>, o trabalho para o qual quem explora procura uma fonte.</summary>
 public sealed record Order(
     OrderKind Kind, World.GridPosition? Cell = null, int? TargetId = null, bool ForHome = false,
     PastimeKind? Pastime = null, SkillKind? Skill = null, bool ForSale = false, ResourceKind? Good = null, bool ForGroup = false, int? BusinessId = null, bool IsSure = false,
-    CuttingStep? Cutting = null, BankErrand? Errand = null, bool IsOwnIdea = false, World.GridPosition? Place = null);
+    CuttingStep? Cutting = null, BankErrand? Errand = null, bool IsOwnIdea = false, World.GridPosition? Place = null, Assignment? Sought = null);
 
 /// <summary>As etapas de uma moradia, da lona à pedra.</summary>
 public enum HomeStage

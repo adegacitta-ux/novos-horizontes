@@ -89,7 +89,7 @@ public sealed partial class Colony
     {
         var steps = StepsFrom(Camp);
         return Map.Positions()
-            .Where(p => steps.ContainsKey(p) && IsHidingPlace(p)
+            .Where(p => steps.TryGetValue(p, out var far) && far <= Rules.Wolves.DenWithin && IsHidingPlace(p)
                 && NodeAt(p) is null && !_buildings.Exists(b => DistanceTo(b, p) <= PackReach))
             .OrderByDescending(p => steps[p])
             .Select(p => (GridPosition?)p)
@@ -112,7 +112,7 @@ public sealed partial class Colony
             if (_haunt?.Camp != Camp)
             {
                 var steps = StepsFrom(Camp);
-                _haunt = (Camp, Map.Positions().Where(p => steps.ContainsKey(p) && IsHidingPlace(p)).MaxBy(p => steps[p]));
+                _haunt = (Camp, Map.Positions().Where(p => steps.TryGetValue(p, out var far) && far <= Rules.Wolves.DenWithin && IsHidingPlace(p)).MaxBy(p => steps[p]));
             }
 
             return new IslandPlace(PlaceKind.WolfTrail, _haunt.Value.Place);

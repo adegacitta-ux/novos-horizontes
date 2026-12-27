@@ -378,7 +378,7 @@ public sealed partial class Colony
             alternatives.Add(ForestAlternative.Fallow);
         }
 
-        if (_forests.Exists(other => other != region && !other.IsFallow
+        if (_forests.Exists(other => other != region && !other.IsFallow && other.Trees.Exists(t => IsRevealed(t.Position))
             && AvailabilityPercent(other) > AvailabilityPercent(region)))
         {
             alternatives.Add(ForestAlternative.OtherForest);
