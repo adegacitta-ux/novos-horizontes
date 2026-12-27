@@ -96,6 +96,9 @@ public partial class MenuScreen : ColorRect
     /// <summary>O jogador trocou uma tecla ou voltou às do jogo.</summary>
     public event Action? KeysChanged;
 
+    /// <summary>O jogador quer ver de novo as dicas dos controles.</summary>
+    public event Action? HintsRestarted;
+
     public event Action<int>? TextSizeChosen;
 
     public event Action<int>? WorldChosen;
@@ -492,6 +495,7 @@ public partial class MenuScreen : ColorRect
     private void ShowControls()
     {
         Start("Controles");
+        Button? keysBack = null;
         AddText(Texts.MouseControls, 13, HorizontalAlignment.Left);
         if (Keys is { } keys)
         {
@@ -530,7 +534,7 @@ public partial class MenuScreen : ColorRect
             _page.AddChild(list);
             if (keys.IsChanged)
             {
-                AddButton("Voltar às teclas do jogo", () =>
+                keysBack = AddButton("Voltar às teclas do jogo", () =>
                 {
                     keys.Reset();
                     (_waiting, _keyNote) = (null, "As teclas do jogo voltaram.");
@@ -538,6 +542,26 @@ public partial class MenuScreen : ColorRect
                     Rebuild(ShowControls);
                 });
             }
+        }
+
+        var hints = AddButton("Mostrar as dicas de novo", () =>
+        {
+            HintsRestarted?.Invoke();
+            (_waiting, _keyNote) = (null, Texts.HintsRestarted);
+            Rebuild(ShowControls);
+        });
+        if (keysBack is not null)
+        {
+            // Lado a lado, para a página caber em uma janela pequena.
+            var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+            row.AddThemeConstantOverride("separation", 10);
+            foreach (var button in new[] { keysBack, hints })
+            {
+                _page.RemoveChild(button);
+                row.AddChild(button);
+            }
+
+            _page.AddChild(row);
         }
 
         AddBack();
@@ -662,13 +686,14 @@ public partial class MenuScreen : ColorRect
         _page.AddChild(label);
     }
 
-    private void AddButton(string text, Action action)
+    private Button AddButton(string text, Action action)
     {
         var button = GameHud.CreateButton(text);
         button.CustomMinimumSize = new Vector2(ButtonWidth, 36);
         button.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         button.Pressed += action;
         _page.AddChild(button);
+        return button;
     }
 
     private Button AddWideButton(string text, Action action)
