@@ -1,7 +1,7 @@
 # Novos Horizontes — Estrutura Oficial do Estúdio de IA
 
 **Documento:** GOV-001  
-**Versão:** 1.0  
+**Versão:** 2.0  
 **Status:** Estrutura organizacional aprovada para registro; implantação operacional por etapas.  
 **Escopo:** Desenvolvimento completo do jogo: concepção, documentação, implementação, testes, auditoria e evolução.
 
@@ -24,7 +24,7 @@ O projeto adota um estúdio virtual multidisciplinar, com departamentos especial
 
 O responsável humano pelo projeto mantém a autoridade final sobre visão, escopo e decisões estratégicas. A Direção Geral coordena o trabalho e prepara decisões, mas não substitui essa autoridade.
 
-## 2. Cadastro dos 15 agentes
+## 2. Cadastro dos 19 agentes
 
 ### Direção e produção
 
@@ -92,6 +92,22 @@ O responsável humano pelo projeto mantém a autoridade final sobre visão, esco
 - Desenvolver comportamento de moradores, economia, logística, produção, consumo e simulação coletiva.
 - Avaliar desempenho e coerência sistêmica.
 
+**AG-16 — Especialista em Economia de Jogos**
+- Projetar e analisar ciclos de produção, consumo, armazenamento, comércio, preços, incentivos e equilíbrio econômico.
+- Modelar a evolução da economia familiar, comunitária e urbana, colaborando com AG-13 na simulação.
+
+**AG-17 — Artista de Ambientes**
+- Desenvolver ambientes naturais, famílias de assets, variedade arquitetônica e evolução visual das povoações.
+- Preservar a Bíblia Visual e trabalhar com direção de arte, fotografia e arte técnica.
+
+**AG-18 — Diretor de Áudio**
+- Definir identidade sonora, música, paisagens ambientais, áudio espacial e feedback sonoro.
+- Integrar áudio adaptativo, acessibilidade e desempenho com a equipe técnica.
+
+**AG-19 — Engenheiro de Performance**
+- Medir e otimizar CPU, GPU, memória, carregamento e escalabilidade da simulação e do mundo.
+- Estabelecer linhas de base, cenários reproduzíveis e relatórios de regressão para PC e Xbox.
+
 ### Conselho de Qualidade
 
 **AG-14 — QA Tester**
@@ -107,7 +123,7 @@ O responsável humano pelo projeto mantém a autoridade final sobre visão, esco
 
 ### Especialistas sob demanda
 
-Economista de jogos, especialista em áudio, analista de mercado e comunidade, especialista em acessibilidade e especialista em otimização para Xbox e PC poderão ser convocados quando a complexidade justificar.
+Analista de mercado e comunidade, especialista em acessibilidade, especialista em localização, animador, especialista em IA, designer de níveis e especialista em certificação Xbox poderão ser convocados sob demanda quando a complexidade justificar. As funções permanentes de economia de jogos, áudio, ambientes e performance passam a ser cobertas por AG-16 a AG-19.
 
 ## 3. Hierarquia de autoridade
 
@@ -294,12 +310,12 @@ Estas diretrizes não autorizam reinterpretação unilateral de sistemas já apr
 ## 12. Implantação
 
 A implantação ocorrerá em quatro etapas:
-1. Fundação: configurar os 15 agentes, instruções, responsabilidades e permissões.
+1. Fundação: configurar os 19 agentes, instruções, responsabilidades e permissões.
 2. Integração documental: consolidar GDD, Bíblia Visual, documentação técnica e decisões.
 3. Integração de desenvolvimento: preparar Godot, GitHub, versionamento, tarefas e testes.
 4. Operação e auditoria: executar projetos-piloto, avaliar resultados e aperfeiçoar agentes.
 
-A existência deste documento não significa que 15 agentes persistentes já estejam criados ou conectados. A criação e configuração operacional são atividades posteriores.
+A existência deste documento e dos prompts individuais não significa que 19 agentes persistentes já estejam criados ou conectados. A criação e configuração operacional são atividades posteriores.
 
 ## 13. Princípio cultural
 
