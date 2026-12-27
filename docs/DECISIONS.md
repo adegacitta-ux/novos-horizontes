@@ -4,6 +4,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 ## Decididas
 
+| 2026-12-27 | A campanha será organizada em atos, capítulos e acontecimentos: atos representam grandes fases históricas, capítulos representam transformações importantes e acontecimentos são fatos registrados na Crônica. Apresentações cinematográficas são raras; capítulos são breves; acontecimentos comuns não interrompem o jogo. A estrutura não cria fases fechadas nem roteiro fictício | Aprovado pelo Ronan; especificação em `docs/ACTS_CHAPTERS_CHRONICLE.md` |
 | Data | Decisão | Motivo |
 | --- | --- | --- |
 | 2026-12-27 | A versão da vila grande sai em partes, para dar para testar uma de cada vez: a 0.51 traz o consumo; disposição de cada dia, aprender, risco no trabalho e trabalho ruim vêm em seguida | Aprovado pelo Ronan ("começando pelo consumo", se ficasse grande demais). A divisão é do Claude |
