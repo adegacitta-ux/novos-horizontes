@@ -68,16 +68,18 @@ public sealed partial class Colony
 
             _stock[resource] = 0;
         }
+
+        CoverIsland();
     }
 
-    /// <summary>Distância a pé, em passos, do que um acampamento precisa ou deve evitar.</summary>
+    /// <summary>Distância a pé, em passos, do que já se viu e um acampamento precisa ou deve evitar.</summary>
     public CampSurvey SurveyFrom(GridPosition cell)
     {
         return new CampSurvey(
-            Steps(_nodes.Where(n => n.Kind == NodeKind.FreshWater).Select(n => n.Position)),
-            Steps(_nodes.Where(n => n.Kind == NodeKind.Tree).Select(n => n.Position)),
-            Steps(_nodes.Where(n => n.Kind == NodeKind.BerryBush).Select(n => n.Position)),
-            Steps(_animals.Where(a => a.Kind == AnimalKind.Boar).Select(a => a.Home)));
+            Steps(_nodes.Where(n => n.Kind == NodeKind.FreshWater && IsRevealed(n.Position)).Select(n => n.Position)),
+            Steps(_nodes.Where(n => n.Kind == NodeKind.Tree && IsRevealed(n.Position)).Select(n => n.Position)),
+            Steps(_nodes.Where(n => n.Kind == NodeKind.BerryBush && IsRevealed(n.Position)).Select(n => n.Position)),
+            Steps(_animals.Where(a => a.Kind == AnimalKind.Boar && IsRevealed(a.Home)).Select(a => a.Home)));
 
         int? Steps(IEnumerable<GridPosition> places)
         {
@@ -86,7 +88,9 @@ public sealed partial class Colony
         }
     }
 
-    public CommandResult CanCamp(GridPosition cell)
+    public CommandResult CanCamp(GridPosition cell) => CanCamp(cell, isByDefault: false);
+
+    private CommandResult CanCamp(GridPosition cell, bool isByDefault)
     {
         if (IsOver)
         {
@@ -96,6 +100,11 @@ public sealed partial class Colony
         if (Mission != MissionStage.Landing)
         {
             return CommandResult.AlreadyBuilt;
+        }
+
+        if (!isByDefault && !IsRevealed(cell))
+        {
+            return CommandResult.NotExplored;
         }
 
         var isDry = Map.Contains(cell) && Map.GetTerrain(cell) is TerrainType.Grass or TerrainType.Sand;
@@ -114,7 +123,7 @@ public sealed partial class Colony
 
     private CommandResult ChooseCamp(GridPosition cell, bool isByDefault)
     {
-        var result = CanCamp(cell);
+        var result = CanCamp(cell, isByDefault);
         if (result == CommandResult.Ok)
         {
             Camp = cell;
@@ -176,10 +185,10 @@ public sealed partial class Colony
     {
         var eye = Founder.Position;
         var range = Rules.FirstMission.SightRange;
-        See(Sight.Water, _nodes.Exists(n => n.Kind == NodeKind.FreshWater && n.Position.DistanceTo(eye) <= range));
-        See(Sight.Trees, _nodes.Exists(n => n.Kind == NodeKind.Tree && n.Position.DistanceTo(eye) <= range));
-        See(Sight.Food, _nodes.Exists(n => n.Kind == NodeKind.BerryBush && n.Position.DistanceTo(eye) <= range));
-        See(Sight.Danger, _animals.Exists(a => a.Kind == AnimalKind.Boar && a.Position.DistanceTo(eye) <= range));
+        See(Sight.Water, _nodes.Exists(n => n.Kind == NodeKind.FreshWater && n.Position.DistanceTo(eye) <= range && IsRevealed(n.Position)));
+        See(Sight.Trees, _nodes.Exists(n => n.Kind == NodeKind.Tree && n.Position.DistanceTo(eye) <= range && IsRevealed(n.Position)));
+        See(Sight.Food, _nodes.Exists(n => n.Kind == NodeKind.BerryBush && n.Position.DistanceTo(eye) <= range && IsRevealed(n.Position)));
+        See(Sight.Danger, _animals.Exists(a => a.Kind == AnimalKind.Boar && a.Position.DistanceTo(eye) <= range && IsRevealed(a.Position)));
 
         void See(Sight sight, bool isNear)
         {
@@ -190,10 +199,10 @@ public sealed partial class Colony
         }
     }
 
-    /// <summary>A tarde avança sem escolha: o grupo se instala no lugar conhecido mais perto da praia.</summary>
+    /// <summary>A tarde avança sem escolha: o grupo anda até achar um bom lugar e se instala, mesmo que ninguém o tivesse visto.</summary>
     private void SettleAnywhere()
     {
-        var cell = _scenario is { } scenario && CanCamp(scenario.Camp) == CommandResult.Ok
+        var cell = _scenario is { } scenario && CanCamp(scenario.Camp, isByDefault: true) == CommandResult.Ok
             ? scenario.Camp
             : Map.Positions().Where(p => CanCamp(p) == CommandResult.Ok).OrderBy(p => p.DistanceTo(Camp)).Cast<GridPosition?>().FirstOrDefault();
         if (cell is { } place)

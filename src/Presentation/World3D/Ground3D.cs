@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NovosHorizontes.Domain.World;
 using NovosHorizontes.Presentation.World;
@@ -18,6 +19,10 @@ public sealed class Ground3D
     /// <summary>Pontos do relevo por célula, e profundidade máxima do fundo perto da ilha.</summary>
     public const int Detail = 4;
     public const float Depth = 4f;
+
+    /// <summary>Quanto o lugar alto sobe acima do chão em volta, e a água sobre um vau, em metros.</summary>
+    private const float HillHeight = 2.5f;
+    private const float FordDepth = 0.22f;
 
     private readonly WorldView _world;
     private readonly Vector2 _origin;
@@ -185,7 +190,64 @@ public sealed class Ground3D
             }
         }
 
+        Raise(map, heights);
         return heights;
+    }
+
+    /// <summary>O morro se ergue do chão em volta, com a encosta irregular; o riacho ganha leito, e o fundo do vau fica rente à água.</summary>
+    private void Raise(WorldMap map, float[] heights)
+    {
+        var fords = map.Positions().Where(p => map.GetTerrain(p) == TerrainType.Ford).Select(p => new Vector2(p.X, p.Y)).ToList();
+        var runs = fords.SelectMany(f => new Vector2[] { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) }.Select(way => (Ford: f, Next: f + way)))
+            .Where(r => map.GetTerrain(new GridPosition((int)r.Next.X, (int)r.Next.Y)) == TerrainType.Water).ToList();
+        var folds = new FastNoiseLite { Seed = 31, Frequency = 0.28f, FractalOctaves = 2 };
+        for (var j = 0; j < Rows; j++)
+        {
+            for (var i = 0; i < Columns; i++)
+            {
+                var cell = new Vector2(((float)i / Detail) - 0.5f, ((float)j / Detail) - 0.5f);
+                ref var here = ref heights[(j * Columns) + i];
+                foreach (var hill in _world.Hills)
+                {
+                    var away = cell.DistanceTo(new Vector2(hill.X, hill.Y)) / (WorldView.HillReach * (1.1f + (0.3f * folds.GetNoise2D(cell.X, cell.Y))));
+                    if (away < 1f && here > 0f)
+                    {
+                        // Perto da água a encosta acaba, para não barrar o riacho.
+                        here += HillHeight * (1f - (away * away)) * (1f - (away * away)) * Mathf.Min(1f, here * 2f);
+                    }
+                }
+
+                var at = new GridPosition(Mathf.RoundToInt(cell.X), Mathf.RoundToInt(cell.Y));
+                foreach (var (ford, upstream) in runs)
+                {
+                    // A água rasa liga o vau aos dois lados do riacho, sem secar no meio.
+                    var aside = cell.DistanceTo(Geometry2D.GetClosestPointToSegment(cell, ford, upstream));
+                    here = aside < 0.6f ? Mathf.Min(here, -FordDepth + (Mathf.Max(0f, aside - 0.2f) * 0.9f)) : here;
+                }
+
+                if (here < 0f)
+                {
+                    here = IsNarrow(at) ? Mathf.Max(here * 2.2f, -0.95f) : here;
+                    foreach (var ford in fords)
+                    {
+                        // O leito sobe em rampa até o vau.
+                        here = Mathf.Max(here, -FordDepth - (Mathf.Max(0f, cell.DistanceTo(ford) - 0.4f) * 1.1f));
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>Se é água estreita, com terra perto dos dois lados: sem isto, ela sairia rasa demais para parecer um riacho.</summary>
+    private bool IsNarrow(GridPosition cell)
+    {
+        var land = 0;
+        for (var k = 0; k < 9; k++)
+        {
+            land += _world.LandAt(PlaneOf(new Vector2(cell.X + (k % 3) - 1, cell.Y + (k / 3) - 1))) > 0.5f ? 1 : 0;
+        }
+
+        return land >= 4;
     }
 
     /// <summary>De cada ponto que não é <paramref name="target"/>, a distância em células até o mais próximo que é.</summary>

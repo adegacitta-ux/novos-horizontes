@@ -166,6 +166,8 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 | Pais que levam os filhos aos lugares | Existe (0.47) | `PlanFamilyOuting`, em `Colony.Places.cs` |
 | Rua com o nome de quem fundou a vila | Existe (0.47) | `Colony.Streets.cs`; uma só rua |
 | Vila de até 40 moradores, com vários canteiros | Existe (0.48) | `Colony.Village.cs`; cresce conforme a comida do ano; acima de 40, não |
+| Ilha coberta que se revela explorando | Existe (0.50) | `Colony.Exploration.cs`; `Veil.cs`; partidas antigas continuam com tudo à vista |
+| Ilha de 80 por 80, com nascente, riacho, vaus e morro | Existe (0.50) | `data/maps/wide_island.txt`; só em partidas novas; o morro não muda o andar |
 | Lista por casas que se abrem | Existe (0.48) | `HouseRow.cs`, `GameHud.Columns.cs` |
 | Casamento junto da fogueira | Existe (0.46) | `Colony.Weddings.cs`; `ColonyView.Family.cs`; sem separação nem nova união → #115 |
 | Sucessão da liderança com aceitação | Existe | `Colony.Succession.cs`; sem dinastia, disputa ou lei de herança → #115 |

@@ -23,6 +23,19 @@ internal static class TestGame
     /// <summary>Partida nova de verdade: o grupo na praia, com os pertences nas mãos.</summary>
     public static Colony Land(int seed = 0) => Colony.Start(Rules, Map, Landing, seed);
 
+    /// <summary>Quem lidera vai na direção do lugar até vê-lo, e então marca ali o acampamento.</summary>
+    public static CommandResult WalkAndCamp(this Colony colony, GridPosition cell)
+    {
+        colony.MoveFounder(cell);
+        colony.RunUntil(() => colony.IsRevealed(cell), 240);
+        return colony.ChooseCamp(cell);
+    }
+
+    /// <summary>O cenário das partidas novas, na ilha maior.</summary>
+    public static Scenario Wide { get; } = GameJson.ParseScenario(Read("scenarios", "wide_island.json"), name => Read("scenarios", name + ".json"));
+
+    public static WorldMap WideMap { get; } = WorldMapParser.Parse(Read("maps", Wide.Map + ".txt"));
+
     public static WorldMap Map { get; } = WorldMapParser.Parse(Read("maps", Scenario.Map + ".txt"));
 
     public static Colony Start(GameRules? rules = null) => Colony.Start(rules ?? Rules, Map, Scenario);

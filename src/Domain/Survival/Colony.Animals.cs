@@ -121,10 +121,13 @@ public sealed partial class Colony
         foreach (var (kind, rule) in Rules.Animals.Where(a => a.Value.Capacity > 0))
         {
             var count = CountOf(kind);
-            if (Season != Season.Winter && count >= BreedingPair && count < rule.Capacity
+            var room = _scenario?.AnimalRoom.GetValueOrDefault(kind) ?? 0;
+            if (Season != Season.Winter && count >= BreedingPair && count < Math.Max(room, rule.Capacity)
                 && Roll(Time.Day, AnimalRoll - 1 - (int)kind, 100) < rule.BirthPercent)
             {
-                AddAnimal(kind, _animals.First(a => a.Kind == kind).Home);
+                // Em uma ilha maior, o filhote nasce junto de qualquer um deles, e não sempre no mesmo canto.
+                var parents = _animals.Where(a => a.Kind == kind && a.PenId is null).ToList();
+                AddAnimal(kind, room == 0 || parents.Count == 0 ? _animals.First(a => a.Kind == kind).Home : parents[Roll(Time.Day, AnimalRoll - 10 - (int)kind, parents.Count)].Home);
             }
         }
     }
@@ -252,12 +255,12 @@ public sealed partial class Colony
             return null;
         }
 
-        return FindPrey(person) is { } prey ? new Order(OrderKind.Hunt, TargetId: prey.Id) : null;
+        return FindPrey(person) is { } prey ? new Order(OrderKind.Hunt, TargetId: prey.Id) : ChooseScouting(person, Assignment.Hunt);
     }
 
     /// <summary>O animal mais perto que a pessoa pode caçar e que ninguém mais está caçando.</summary>
     private Animal? FindPrey(Person person) => _animals
-        .Where(a => IsPlentiful(a.Kind) && FreeWeapon(person, a.Kind) is not null
+        .Where(a => IsRevealed(a.Position) && IsPlentiful(a.Kind) && FreeWeapon(person, a.Kind) is not null
                 && !_people.Exists(p => p != person && p.Order is { Kind: OrderKind.Hunt } o && o.TargetId == a.Id))
         .OrderBy(a => a.Position.DistanceTo(person.Position))
         .ThenBy(a => a.Id)

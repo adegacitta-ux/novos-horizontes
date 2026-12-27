@@ -60,7 +60,7 @@ public static class Notices
 
         EventKind.FieldSown or EventKind.CropRipe or EventKind.SeedlingSprouted or EventKind.SightFound or EventKind.VowInherited or EventKind.TaleTold or EventKind.Discovered or EventKind.FirstNightOver or EventKind.ColdNightOver or EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
             or EventKind.HuntingLearned or EventKind.WolfTracksFound or EventKind.WolfDenFound or EventKind.WolvesForeseen or EventKind.MoodLearned or EventKind.BoatSighted or EventKind.TrailFormed or EventKind.HomeStarted
-            or EventKind.UpkeepLearned or EventKind.HensSighted or EventKind.FamilyLearned or EventKind.WeddingNear or EventKind.GuestsGreeted or EventKind.ChildShownPlace or EventKind.OrphanLanded or EventKind.OrphanLeft or EventKind.ChildGrew or EventKind.FarewellNear
+            or EventKind.UpkeepLearned or EventKind.HensSighted or EventKind.OverlookSighted or EventKind.IslandOverlooked or EventKind.FamilyLearned or EventKind.WeddingNear or EventKind.GuestsGreeted or EventKind.ChildShownPlace or EventKind.OrphanLanded or EventKind.OrphanLeft or EventKind.ChildGrew or EventKind.FarewellNear
             or EventKind.TrustLearned or EventKind.BusinessesLearned or EventKind.FounderHelps or EventKind.NewspaperLearned
             or EventKind.EditionPublished or EventKind.LedgerLearned => NoticeFamily.News,
 

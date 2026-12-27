@@ -79,6 +79,8 @@ public sealed partial class Colony
             }
         }
 
+        LookFromEveryone();
+
         // Por último, para que um save feito agora chegue à mesma lista de candidatos.
         PlanSuccession();
     }
@@ -625,7 +627,7 @@ public sealed partial class Colony
             return new Order(OrderKind.Gather, TargetId: node.Id);
         }
 
-        return person.Cargo is null ? null : new Order(OrderKind.Deposit);
+        return person.Cargo is null ? canGather ? ChooseScouting(person, SearchFor(kind)) : null : new Order(OrderKind.Deposit);
     }
 
     /// <summary>
@@ -744,8 +746,8 @@ public sealed partial class Colony
         }
 
         var trees = _nodes.Where(n => n.Kind == NodeKind.Tree && WouldGather(n));
-        return person.Cargo?.Amount >= cost || Nearest(person, trees, n => n.Position) is not { } tree
-            ? null
+        return person.Cargo?.Amount >= cost ? null
+            : Nearest(person, trees, n => n.Position) is not { } tree ? person.Cargo is null ? ChooseScouting(person, Assignment.Wood) : null
             : new Order(OrderKind.Gather, TargetId: tree.Id, ForHome: true);
     }
 
@@ -778,7 +780,7 @@ public sealed partial class Colony
         bool HasSpace(GridPosition cell) =>
             cell.DistanceTo(Camp) >= 2 && !(cell.DistanceTo(Camp) == 2 && cell.X >= Camp.X && cell.Y >= Camp.Y) && !IsTrail(cell)
             && _buildings.TrueForAll(b => DistanceTo(b, cell) >= 2)
-            && _nodes.TrueForAll(n => n.Position.DistanceTo(cell) >= 2);
+            && NodeAt(cell) is null && Around(cell).All(c => NodeAt(c) is null);
     }
 
     /// <summary>Executa um minuto da ordem. Devolve falso quando ela terminou ou não pode continuar.</summary>
@@ -815,6 +817,7 @@ public sealed partial class Colony
         OrderKind.Bank => VisitBank(person, order),
         OrderKind.Farm => Farm(person, order),
         OrderKind.Track => FollowTracks(person, order),
+        OrderKind.Explore => Explore(person, order),
         _ => false,
     };
 
