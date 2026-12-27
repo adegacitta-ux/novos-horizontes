@@ -208,7 +208,7 @@ public sealed partial class Colony
             return new IdleCause(IdleKind.StockFull, Assignment.Hunt);
         }
 
-        if (FindPrey(person) is not null)
+        if (CarcassFor(person) is not null || FindPrey(person) is not null)
         {
             return null;
         }

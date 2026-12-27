@@ -120,7 +120,7 @@ public partial class ColonyView
         var direction = WorkshopOf(person) is { } workshop && work is not null ? _toWorld(person.Position) + WorkblockOf(person, workshop) - at
             : work is { } target ? _toWorld(target) - (IsAtShore(work) ? _toWorld(person.Position) : at) : DirectionOf(person);
         var isSitting = direction is null && IsSeated(person);
-        if (direction is { } looking)
+        if (direction is { } looking && !_colony!.IsFendingWolf(person))
         {
             _facing[person.Id] = looking;
         }
@@ -129,6 +129,14 @@ public partial class ColonyView
         if (isSitting && IsSitting(person))
         {
             facing = _toWorld(_colony!.LeisurePosition) - at;
+        }
+        else if (work is not null && IsScraping(person) == true)
+        {
+            facing = WayOfHide(at, facing);
+        }
+        else if (Arrival is null && FendingFrom(person) is { } wolf)
+        {
+            facing = _facing[person.Id] = wolf - at;
         }
         else if (direction is null && GestureShownBy(person) is { } gesture)
         {

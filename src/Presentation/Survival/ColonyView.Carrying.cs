@@ -55,8 +55,9 @@ public partial class ColonyView
             },
             OrderKind.Build when Colony.IsPickingUp(person) => "logs",
             OrderKind.Build or OrderKind.Repair => "hammer",
+            OrderKind.Craft when IsScraping(person) is not null => null,
             OrderKind.Craft => _colony.ToolBeingMendedBy(person) is { IsOnRack: false } worn && person.StepTarget is not null ? HeldNameOf(worn.Kind) : "hammer",
-            OrderKind.Hunt when tool == ToolKind.Spear => "spear",
+            OrderKind.Hunt when tool == ToolKind.Spear && !IsStalking(person) => "spear",
             OrderKind.Tend => "basket_empty",
             OrderKind.Farm => FarmTaskOf(person) is { } farming ? FarmToolOf(farming) : null,
             OrderKind.Bank => HasPouch(person) ? "pouch" : null,
@@ -123,6 +124,11 @@ public partial class ColonyView
             return null;
         }
 
+        if (FendingFrom(person) is not null)
+        {
+            return null;
+        }
+
         if (isStill && GestureShownBy(person) is { } gesture)
         {
             return HeldInGesture(person, gesture);
@@ -132,6 +138,7 @@ public partial class ColonyView
             : GatheredBy(person) == NodeKind.FreshWater ? WaterVesselOf(person)
             : FarmTaskOf(person) == FarmTask.Water ? FarmToolOf(FarmTask.Water)
             : person.Order?.Kind == OrderKind.Tend || IsAt(person, PastimeKind.Animals) ? "basket_empty"
+            : IsScraping(person) == false ? "hide"
             : null;
     }
 

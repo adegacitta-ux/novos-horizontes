@@ -222,6 +222,9 @@ public sealed class Person
     /// <summary>Por que quem lidera parou de cortar árvores; nulo se não parou ou se já recebeu outra ordem.</summary>
     public IdleCause? CuttingHalt { get; internal set; }
 
+    /// <summary>Quando enfrentou um lobo com a lança pela última vez; nulo se nunca.</summary>
+    public long? FoughtAt { get; internal set; }
+
     /// <summary>Minutos que quem lidera passou parado, de dia, desde a última ordem do jogador.</summary>
     public int WaitedMinutes { get; internal set; }
 

@@ -22,6 +22,7 @@ public static partial class Texts
         ThingKind.Boat => DescribeBoat(colony, thing.Id),
         ThingKind.Vow => DescribeVow(colony),
         ThingKind.Discovery => DescribeDiscovery(colony, (DiscoveryKind)thing.Id),
+        ThingKind.WolfTrail => DescribeWolfTrail(colony),
         _ => null,
     };
 
@@ -42,6 +43,10 @@ public static partial class Texts
                 return DiscoveryHover(colony, (DiscoveryKind)thing.Id);
             case { Kind: ThingKind.Animal } thing when colony.Animals.FirstOrDefault(a => a.Id == thing.Id) is { } animal:
                 return AnimalText(colony, animal);
+            case { Kind: ThingKind.Animal } thing when colony.Carcasses.FirstOrDefault(c => c.Id == thing.Id) is { } carcass:
+                return $"{Name(carcass.Kind)} abatido: clique para separar a carne e a pele";
+            case { Kind: ThingKind.WolfTrail }:
+                return "Toca dos lobos. Clique para ver a trilha";
             default:
                 return DescribeCell(colony, pick.Cell);
         }
@@ -362,6 +367,9 @@ public static partial class Texts
         return isByRocks ? "do outro lado da serra" : "do fundo da mata";
     }
 
+    /// <summary>O mesmo lugar, dito de quem está lá.</summary>
+    private static string WolfHome(Colony colony) => WolfOrigin(colony) is var origin && origin.StartsWith("do ", StringComparison.Ordinal) ? $"n{origin[1..]}" : "longe daqui";
+
     private static Sheet DescribeAnimal(Colony colony, Animal animal)
     {
         if (animal.Kind != AnimalKind.Wolf)
@@ -372,7 +380,35 @@ public static partial class Texts
         return new Sheet(Name(animal.Kind), animal.IsLeaving ? "Está voltando para a toca."
             : animal.Position.DistanceTo(colony.Camp) > colony.Rules.Wolves.FireRadius + 3 ? $"Veio {WolfOrigin(colony)} e se aproxima do acampamento."
             : colony.IsFireLit ? "Ronda o acampamento, na beira da luz." : "Ronda o acampamento, sem fogo que o segure.",
-            [new SheetLine("Teme a luz da fogueira e das tochas"), new SheetLine("Quem tem uma lança o espanta")], []);
+            [new SheetLine("Teme a luz da fogueira e das tochas"), new SheetLine("Você, com uma lança", $"faz recuar {OutOfTen(colony.SpearOdds(colony.Founder))}")], []);
+    }
+
+    /// <summary>O que se sabe do caminho dos lobos: se estão perto, quem o conhece e o que isso adianta.</summary>
+    private static Sheet? DescribeWolfTrail(Colony colony)
+    {
+        if (colony.WolfTrailPlace is not { } trail)
+        {
+            return null;
+        }
+
+        var lines = new List<SheetLine>(WhoKnows(colony, trail))
+        {
+            new("Amanhã à noite", colony.DoWolvesComeTomorrow switch { true => "os lobos vêm", false => "não vêm", _ => "só quem conhece bem a trilha sabe dizer" }),
+            new("Toca", colony.IsWolfDenFound ? WolfHome(colony) : "ninguém chegou até ela"),
+            new("Você, com uma lança", $"faz recuar {OutOfTen(colony.SpearOdds(colony.Founder))} agora"),
+        };
+        return new Sheet("Trilha dos lobos", colony.WolfTracks switch
+        {
+            TrackAge.Fresh when colony.IsNight => "É por aqui que eles passam nesta noite.",
+            TrackAge.Fresh => "Pegadas frescas: os lobos vêm nesta noite.",
+            TrackAge.Old => "Pegadas de outra noite: hoje eles não vêm.",
+            _ => "Sem pegadas hoje. O vento e a chuva apagaram as últimas.",
+        }, lines,
+        [
+            new SheetAction(SheetCommand.FollowTracks, "Seguir as pegadas até a toca",
+                colony.Founder.Order?.Kind == OrderKind.Track ? "Você já está seguindo." : colony.WolfTracks is null ? "Não há pegadas para seguir hoje."
+                : colony.IsNight ? "De noite não se lê o chão, e eles andam por aqui." : null),
+        ]);
     }
 
     private static Sheet DescribeGrave(Colony colony, Person person) => new(

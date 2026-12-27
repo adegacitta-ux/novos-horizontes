@@ -28,7 +28,6 @@ public partial class ColonyView
     private static readonly string[] Axe = ["axe_0", "axe_1", "axe_2", "axe_3"];
     private static readonly string[] Reach = ["reach_0", "reach_1", "reach_2"];
     private static readonly string[] Rod = ["rod_0", "rod_1", "rod_2"];
-    private static readonly string[] Spear = ["spear_0", "spear_1", "spear_2"];
     private static readonly string[] Talk = ["talk_0", "talk_1"];
     private static readonly string[] SitTalk = ["sit_talk_0", "sit_talk_1"];
 
@@ -131,9 +130,19 @@ public partial class ColonyView
     /// <param name="isMoving">Se ela anda.</param>
     private string PoseOf(Person person, bool work, bool isMoving, bool isSitting)
     {
+        if (Arrival is null && FendingFrom(person) is not null)
+        {
+            return FendingPose;
+        }
+
         if (work)
         {
             return WorkPoseOf(person);
+        }
+
+        if (isMoving && Arrival is null && IsStalking(person))
+        {
+            return CreepPoseOf(person);
         }
 
         if (isMoving)
@@ -179,8 +188,29 @@ public partial class ColonyView
             return pastime;
         }
 
+        if (_colony!.HuntStageOf(person) is { } hunting)
+        {
+            return HuntPoseOf(person, hunting);
+        }
+
+        if (IsScraping(person) is { } isScraping)
+        {
+            return TailorPoseOf(person, isScraping);
+        }
+
         var stroke = StrokeOf(person);
-        if (GatheredBy(person) == NodeKind.FreshWater || (GatheredBy(person) == NodeKind.FishSpot && _colony!.ToolOf(person)?.Kind == ToolKind.Net))
+        if (person.Order?.Kind == OrderKind.Slaughter)
+        {
+            return stroke < 0.6f ? "dress_0" : "dress_1";
+        }
+
+        if (person.Order?.Kind == OrderKind.Track)
+        {
+            // Agacha, passa a mão na marca e olha adiante.
+            return stroke switch { < 0.12f => "reach_1", < 0.6f => "reach_0", < 0.7f => "reach_1", _ => "look" };
+        }
+
+        if (GatheredBy(person) == NodeKind.FreshWater || (GatheredBy(person) == NodeKind.FishSpot && _colony.ToolOf(person)?.Kind == ToolKind.Net))
         {
             // Mergulha o balde, deixa encher e ergue; com a rede, abaixa e puxa.
             return stroke switch { < 0.6f => "dip_0", < 0.7f => "dip_1", < 0.9f => "haul_stand", _ => "dip_1" };
@@ -203,8 +233,6 @@ public partial class ColonyView
                 return Hammer[SwingFrame(stroke)];
             case AxeFrame or AxeFrame + 1:
                 return Axe[SwingFrame(stroke)];
-            case SpearFrame or SpearFrame + 1:
-                return Spear[stroke switch { < 0.1f => 1, < 0.54f => 0, < 0.6f => 1, _ => 2 }];
             case FishFrame:
                 return Rod[0];
             case FishFrame + 1:

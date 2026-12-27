@@ -113,7 +113,7 @@ O clique em árvore, pedra, água, arbusto ou bicho não abre painel: manda o fu
 
 O que o clique em uma construção pronta mandava fazer é agora um botão do painel dela: consertar, trabalhar na peça, vender ou comprar na banca, abrir o negócio, preparar a carga, tratar os bichos, guardar a carga, ir até lá. Quando a ação não é possível, o botão aparece apagado e diz por quê. Nada aparece no painel sem existir na simulação.
 
-O que não tem trabalho a oferecer, como um toco, um arbusto vazio, um túmulo, um lobo ou o barco, mostra o que se sabe dele.
+O que não tem trabalho a oferecer, como um toco, um arbusto vazio, um túmulo, um lobo ou o barco, mostra o que se sabe dele. O clique nas pegadas dos lobos faz as duas coisas: de dia, manda o fundador segui-las, e abre o painel da trilha.
 
 ### Habitante
 O painel da pessoa abre pela lista de moradores e pelo clique nela, no 2D e no 3D, sem dar ordem ao fundador e sem pausar.

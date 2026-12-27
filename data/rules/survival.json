@@ -51,14 +51,15 @@
   "huntingDay": 4,
   "coatColdPercent": 40,
   "animals": {
-    "Rabbit": { "capacity": 8, "birthPercent": 50, "range": 5, "stepMinutes": 2, "wanderPercent": 12, "catchMinutes": 25, "catchPercent": 35, "effort": 20, "meat": 2, "hides": 1 },
-    "Boar": { "capacity": 6, "birthPercent": 25, "range": 4, "stepMinutes": 4, "wanderPercent": 6, "catchMinutes": 45, "catchPercent": 30, "effort": 30, "meat": 8, "hides": 2, "bite": 1200 },
+    "Rabbit": { "capacity": 8, "birthPercent": 50, "range": 5, "stepMinutes": 2, "wanderPercent": 12, "catchMinutes": 25, "dressMinutes": 10, "catchPercent": 35, "effort": 20, "meat": 2, "hides": 1 },
+    "Boar": { "capacity": 6, "birthPercent": 25, "range": 4, "stepMinutes": 4, "wanderPercent": 6, "catchMinutes": 45, "dressMinutes": 18, "catchPercent": 30, "effort": 30, "meat": 8, "hides": 2, "bite": 1200 },
     "Wolf": { "stepMinutes": 2, "bite": 2500 },
     "Hen": { "range": 4, "stepMinutes": 3, "wanderPercent": 14 },
     "Pig": { "range": 4, "stepMinutes": 4, "wanderPercent": 6, "bite": 600 }
   },
   // A fogueira queima madeira do estoque à noite e mantém os lobos a mais de fireRadius células.
-  "wolves": { "firstDay": 6, "departHour": 20, "stalkStepMinutes": 4, "watchPercent": 45, "packSize": 2, "fireRadius": 5, "minutesPerWood": 100, "foodStolen": 10 },
+  "wolves": { "firstDay": 6, "departHour": 20, "stalkStepMinutes": 4, "watchPercent": 45, "packSize": 2, "fireRadius": 5, "minutesPerWood": 100, "foodStolen": 10,
+    "spearPercent": 75, "companyGain": 10, "trailGain": 10, "hungerLoss": 15, "packLoss": 10, "spearBitePercent": 50, "lookMinutes": 8, "fendMinutes": 9 },
   "dilemmas": {
     "hour": 10, "winterFoodDay": 10, "shortWinterPercent": 60, "castawaysDay": 12, "rationHungerPercent": 120, "rationRestPercent": 60,
     "foodGift": 15, "castawayHealth": 5000, "castawayFood": 1500
@@ -214,7 +215,7 @@
     "stumpDays": 3, "seedlingDays": 4, "youngDays": 6, "youngWood": 3, "seedReach": 2, "clearOfCamp": 6, "oldForestWood": 2, "namedFromPercent": 10 },
   // Lugares conhecidos: minutos de trabalho para já ter estado e para conhecer bem, o que rende quem conhece,
   // quanto se aprende ao lado de quem conhece, levado no tempo livre ou com o lugar já na Crônica, e quando se repara que está acabando.
-  "places": { "visitedMinutes": 30, "forestMinutes": 900, "shoalMinutes": 280, "knownWorkPercent": 110,
+  "places": { "visitedMinutes": 30, "forestMinutes": 900, "shoalMinutes": 280, "trailMinutes": 150, "knownWorkPercent": 110,
     "companyPercent": 150, "companyWithin": 4, "lessonPercent": 150, "lessonWithin": 16, "lessonKeepers": 3, "writtenPercent": 120,
     "fadingBelowPercent": 65, "daysBetweenNotices": 6, "noticeHour": 8 },
   // Lavoura: a ideia vem de um inverno em que a comida durou menos de leanDays. Um canteiro, uma colheita por ano: revirar e

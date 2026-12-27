@@ -21,6 +21,11 @@ public static partial class Texts
             return colony.Forests.FirstOrDefault(f => f.Anchor == place.Position) is { } forest ? NameOfForest(colony, forest) : "Mata";
         }
 
+        if (place.Kind == PlaceKind.WolfTrail)
+        {
+            return "Trilha dos lobos";
+        }
+
         if (colony.FirstToKnow(place) is not { } id)
         {
             return $"Pesqueiro {PlaceOfShoal(colony, colony.NodeAt(place.Position)?.Id)}";
@@ -48,6 +53,13 @@ public static partial class Texts
     {
         var who = NameOf(colony, happened.PersonId);
         var place = PlaceIn(colony, happened.Place);
+        if (PlaceAt(colony, happened.Place)?.Kind == PlaceKind.WolfTrail && (happened.Kind == EventKind.PlaceForgotten || happened.Amount > 0))
+        {
+            return happened.Kind == EventKind.PlaceForgotten
+                ? $"{Forgotten(who, place)} Quem voltar a ler as pegadas aprende mais depressa, porque a Crônica guardou."
+                : $"{Learned(colony, happened.PersonId, happened.Place, happened.Minute)} Agora dá para saber na véspera quando os lobos vêm, e a lança dessa pessoa vale mais.";
+        }
+
         var isForest = PlaceAt(colony, happened.Place)?.Kind != PlaceKind.Shoal;
         switch (happened.Kind)
         {
@@ -121,5 +133,6 @@ public static partial class Texts
         $"Quem conhece bem rende {colony.Rules.Places.KnownWorkPercent - 100}% a mais ali e percebe antes quando algo está acabando. Quem não conhece trabalha como sempre.\n\n" +
         "Ao lado de quem conhece se aprende mais depressa, e no tempo livre os moradores levam uns aos outros. Quando morre ou parte a última pessoa que conhecia um lugar, " +
         "resta o que ficou na Crônica: ajuda a reaprender, mas não substitui ir lá.\n\n" +
+        (colony.WolfTrailPlace is null ? "" : "A trilha dos lobos se aprende lendo as pegadas. Quem a conhece bem avisa na véspera que eles vêm.\n\n") +
         "O painel de cada pessoa mostra o que ela conhece. Clique em uma árvore ou em um ponto de pesca para ver quem o conhece.";
 }

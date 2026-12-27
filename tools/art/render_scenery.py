@@ -1164,6 +1164,66 @@ def rabbit(frame):
     ball(at(.145, .032, .17), .007, material("#0c0a09", 0, 1, .2))
 
 
+def fallen(animal, lift):
+    """O bicho caído de lado, com as patas para o alto e para longe de quem olha."""
+    animal(0)
+    bpy.context.view_layer.update()
+    turn = Matrix.Translation((0, 0, lift)) @ Matrix.Rotation(math.radians(106), 4, Vector((.7071, .7071, 0)))
+    for thing in bpy.context.scene.objects:
+        if thing.type == "MESH":
+            thing.matrix_world = turn @ thing.matrix_world
+
+
+def skin(size, color, seed=3, wide=.72):
+    """Pele aberta no chão, com o lado de dentro para cima e a beirada de pelo."""
+    for scale, tone, z in ((1.0, color, .006), (.9, "#a98f6e", .012)):
+        ring = []
+        for i in range(28):
+            a = math.tau * i / 28
+            # Quatro pontas, onde ficavam as patas.
+            r = size * scale * (1 + .3 * max(0, math.cos(4 * (a - .785))) ** 3 + .05 * math.sin(a * 5 + seed))
+            ring.append((r * math.cos(a), r * wide * math.sin(a), z))
+        mesh([(0, 0, z + .006), *ring], [(0, i + 1, (i + 1) % 28 + 1) for i in range(28)], material(tone, .3, 22, bump=.6))
+
+
+def dressed(is_boar):
+    """A carne já separada em cima da própria pele."""
+    size, color = (.34, "#4a3a2e") if is_boar else (.19, "#7d6a54")
+    skin(size, color)
+    red, bone = material("#7c3a30", .3, 12, .55, bump=.4), material("#c4b698", .15, 10, .7)
+    for x, y, r in ((-.12, .03, .085), (.07, -.05, .09), (.1, .09, .06)) if is_boar else ((-.03, 0, .05), (.05, .02, .036)):
+        ball((x, y, r * .7), r, red, (1.25, .85, .75), .15, int(r * 100))
+        tube([(x + r * .6, y, r * .7), (x + r * 1.7, y + .01, r * .75)], r * .17, bone, 8)
+
+
+def stretched_hide():
+    """A pele presa por estacas, para raspar."""
+    skin(.3, "#5e4633", 5, .8)
+    wood = material("#6d5338", .3, 10)
+    for i in range(8):
+        a = math.tau * (i + .5) / 8 if i % 2 else math.tau * i / 8
+        x, y = .33 * math.cos(a), .27 * math.sin(a)
+        tube([(x, y, 0), (x * 1.05, y * 1.05, .07)], [.012, .015], wood, 6)
+
+
+def wolf_den():
+    """Toca cavada no barranco: a boca escura sob uma laje, terra revirada na entrada e ossos velhos."""
+    earth, dark, bone = material("#5a4836", .35, 9, bump=.9), material("#120e0b", .05, 4, 1, bump=0), material("#b9ad93", .15, 10, .7)
+    f, s = Vector((.7071, -.7071, 0)), Vector((.7071, .7071, 0))
+    at = lambda a, b, z: f * a + s * b + Vector((0, 0, z))
+    ball(at(-.2, 0, .02), .4, earth, (1, 1.15, .72), .2, 6)
+    ball(at(.05, 0, .07), .19, dark, (1.15, 1.15, .82), .04, 1)
+    rock(at(-.02, .02, .27), .2, (1.1, 1.45, .42), 21, "#77726a")
+    rock(at(.08, -.27, .07), .12, (1, .9, 1), 22, "#6f6a62")
+    rock(at(.06, .28, .06), .1, (1, 1, .95), 23, "#7d776d")
+    ball(at(.33, .02, -.01), .19, earth, (1.1, 1.35, .22), .3, 7)
+    for a, b, turn, long in ((.36, .1, .5, .11), (.42, -.09, 2.2, .09), (.28, -.16, 1.2, .07)):
+        way = Vector((math.cos(turn), math.sin(turn), 0)) * long / 2
+        tube([at(a, b, .045) - way, at(a, b, .05) + way], .011, bone, 7)
+        for end in (-1, 1):
+            ball(at(a, b, .048) + way * end, .018, bone, detail=2)
+
+
 def tuft(seed, color, flower=None):
     """Touceira de capim; flower acrescenta poucas flores miúdas."""
     rng = random.Random(seed)
@@ -1950,6 +2010,9 @@ SPRITES = {
     **{f"{name}_{part}": (140, 112, 70, 74, lambda p=is_pig, q=q: pen(p, q))
        for name, is_pig in (("hen_house", False), ("pig_pen", True)) for part, q in (("back", "back"), ("front", "front"), ("work_0", 0), ("work_1", 1))},
     "eggs": (24, 20, 12, 15, eggs), "torch": (28, 64, 14, 56, torch), "torch_work": (28, 64, 14, 56, lambda: torch(0)),
+    "rabbit_down": (40, 30, 19, 20, lambda: fallen(rabbit, .09)), "boar_down": (70, 48, 32, 30, lambda: fallen(boar, .24)),
+    "rabbit_dressed": (44, 30, 22, 17, lambda: dressed(False)), "boar_dressed": (76, 48, 38, 27, lambda: dressed(True)),
+    "stretched_hide": (72, 48, 36, 27, stretched_hide), "wolf_den": (92, 74, 44, 46, wolf_den),
     **{f"rabbit_{i}": (36, 30, 17, 25, lambda i=i: rabbit(i)) for i in range(2)},
 }
 

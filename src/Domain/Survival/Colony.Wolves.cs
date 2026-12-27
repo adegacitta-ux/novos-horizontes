@@ -30,6 +30,14 @@ public sealed partial class Colony
     private static readonly GridPosition[] Bearings =
         [new(1, 0), new(1, 1), new(0, 1), new(-1, 1), new(-1, 0), new(-1, -1), new(0, -1), new(1, -1)];
 
+    /// <summary>De quantas em quantas células se para na trilha para ler o chão.</summary>
+    private const int TrailStride = 2;
+
+    /// <summary>Hora depois da qual não se sai mais atrás das pegadas, e a que distância da trilha se repara nelas.</summary>
+    private const int LastHourToRead = 12;
+    private const int ReadWithin = 12;
+
+    private (GridPosition Camp, GridPosition Place)? _haunt;
     private (GridPosition Camp, int Day, int Buildings) _trailKey = (default, -1, -1);
     private IReadOnlyList<GridPosition> _wolfTrail = [];
 
@@ -81,14 +89,126 @@ public sealed partial class Colony
     {
         var steps = StepsFrom(Camp);
         return Map.Positions()
-            .Where(p => steps.ContainsKey(p) && Map.GetTerrain(p) is TerrainType.Grass or TerrainType.Forest
-                && Bearings.Any(d => new GridPosition(p.X + d.X, p.Y + d.Y) is var near && Map.Contains(near)
-                    && Map.GetTerrain(near) is TerrainType.Forest or TerrainType.Rock)
+            .Where(p => steps.ContainsKey(p) && IsHidingPlace(p)
                 && NodeAt(p) is null && !_buildings.Exists(b => DistanceTo(b, p) <= PackReach))
             .OrderByDescending(p => steps[p])
             .Select(p => (GridPosition?)p)
             .FirstOrDefault();
     }
+
+    /// <summary>
+    /// A trilha como lugar a conhecer, depois das primeiras pegadas. A posição sai só do terreno e do acampamento: não muda
+    /// com as obras nem com a mata, e por isso o que se aprendeu continua valendo.
+    /// </summary>
+    public IslandPlace? WolfTrailPlace
+    {
+        get
+        {
+            if (Mission == MissionStage.Landing || Time.TotalMinutes < FirstTracksMinute || WolfTrail.Count == 0)
+            {
+                return null;
+            }
+
+            if (_haunt?.Camp != Camp)
+            {
+                var steps = StepsFrom(Camp);
+                _haunt = (Camp, Map.Positions().Where(p => steps.ContainsKey(p) && IsHidingPlace(p)).MaxBy(p => steps[p]));
+            }
+
+            return new IslandPlace(PlaceKind.WolfTrail, _haunt.Value.Place);
+        }
+    }
+
+    /// <summary>Se alguém daqui já esteve na toca.</summary>
+    public bool IsWolfDenFound { get; private set; }
+
+    private int _tracksReadDay;
+
+    public bool KnowsWolfTrail(Person person) => WolfTrailPlace is { } trail && GradeOf(person, trail) == PlaceGrade.Known;
+
+    /// <summary>Quem conhece bem a trilha lê nela se os lobos vêm amanhã; nulo se ninguém conhece.</summary>
+    public bool? DoWolvesComeTomorrow => WolfTrailPlace is { } trail && PeopleWho(PlaceGrade.Known, trail).Count > 0 ? DoWolvesComeOn(Time.Day + 1) : null;
+
+    /// <summary>Manda o fundador seguir as pegadas até a toca. É de dia que se lê o chão.</summary>
+    public CommandResult FollowTracksWithFounder()
+    {
+        if (WolfTracks is null || WolfTrail.Count == 0 || IsNight)
+        {
+            return CommandResult.NotAvailableYet;
+        }
+
+        var stop = NearestStop(Founder);
+        return GiveFounderOrder(new Order(OrderKind.Track, TargetId: stop), WolfTrail[stop], p => p == WolfTrail[stop]);
+    }
+
+    private int NearestStop(Person person) =>
+        Enumerable.Range(0, WolfTrail.Count).MinBy(i => (WolfTrail[i].DistanceTo(person.Position), -i));
+
+    /// <summary>Vai de ponto em ponto, da beira da luz até a toca, e para em cada um para ler o chão.</summary>
+    private bool FollowTracks(Person person, Order order)
+    {
+        if (IsNight || order.TargetId is not { } stop || stop >= WolfTrail.Count || WolfTrailPlace is not { } trail)
+        {
+            return false;
+        }
+
+        var cell = WolfTrail[stop];
+        if (person.Position.DistanceTo(cell) <= TrailStride)
+        {
+            LearnPlace(person, trail, 100, null);
+        }
+
+        var travel = TravelTo(person, cell, 0);
+        if (travel != Travel.Arrived)
+        {
+            return travel == Travel.OnTheWay;
+        }
+
+        if (++person.GatherProgress < Rules.Wolves.LookMinutes)
+        {
+            return true;
+        }
+
+        _tracksReadDay = Time.Day;
+        if (stop > 0)
+        {
+            person.SetOrder(order with { TargetId = Math.Max(0, stop - TrailStride) });
+            return true;
+        }
+
+        if (!IsWolfDenFound)
+        {
+            IsWolfDenFound = true;
+            Report(new GameEvent(EventKind.WolfDenFound, Time.TotalMinutes, person.Id, Animal: AnimalKind.Wolf, Place: trail.Position));
+        }
+
+        return false;
+    }
+
+    /// <summary>De manhã, com pegadas à vista e sem ninguém que conheça a trilha, um caçador vai lê-la, uma vez por dia.</summary>
+    private Order? ShouldReadTracks(Person person) =>
+        !person.IsFounder && AreWolvesKnown && _tracksReadDay != Time.Day && Time.Hour < LastHourToRead && WolfTracks is not null && WolfTrailPlace is { } trail
+        && PeopleWho(PlaceGrade.Known, trail).Count == 0
+        && !IsRaining && person.Position.DistanceTo(WolfTrail[^1]) <= ReadWithin
+            ? new Order(OrderKind.Track, TargetId: NearestStop(person)) : null;
+
+    /// <summary>De manhã, quem conhece bem a trilha avisa que os lobos vêm na noite seguinte, sem repetir todo dia.</summary>
+    private void ForeseeWolves()
+    {
+        if (DoWolvesComeTomorrow != true || (_placeNotices.TryGetValue(PlaceKind.WolfTrail, out var last) && Time.Day - last < Rules.Places.DaysBetweenNotices))
+        {
+            return;
+        }
+
+        _placeNotices[PlaceKind.WolfTrail] = Time.Day;
+        var reader = PeopleWho(PlaceGrade.Known, WolfTrailPlace!).OrderBy(p => p.IsFounder).First();
+        Report(new GameEvent(EventKind.WolvesForeseen, Time.TotalMinutes, reader.Id, Animal: AnimalKind.Wolf));
+    }
+
+    /// <summary>Mata ou capim com mata ou serra ao lado, onde um lobo se esconde.</summary>
+    private bool IsHidingPlace(GridPosition cell) => Map.GetTerrain(cell) is TerrainType.Grass or TerrainType.Forest
+        && Bearings.Any(d => new GridPosition(cell.X + d.X, cell.Y + d.Y) is var near && Map.Contains(near)
+            && Map.GetTerrain(near) is TerrainType.Forest or TerrainType.Rock);
 
     private Dictionary<GridPosition, int> StepsFrom(GridPosition start)
     {

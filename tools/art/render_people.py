@@ -88,6 +88,21 @@ SPEAR = (
     pose(tool="spear", aim=(1, 0, -.12), hands=((.18, .12, .62), (.42, .06, .58)), feet=((-.2, .09, 0), (.22, -.07, 0)), lean=.17, crouch=.05))
 SIT = dict(sit=True, hands=((.27, .1, .33), (.27, -.1, .31)), feet=((.36, .09, 0), (.33, -.1, 0)), lean=.09, crouch=.38)
 
+KNEEL = dict(feet=((-.22, .1, 0), (.1, -.09, 0)), lean=.32, crouch=.27, nod=.1)
+
+
+def creep(phase, tool=None):
+    """Passo de quem se aproxima abaixado, sem barulho."""
+    def foot(t, side):
+        t %= 1
+        along = .14 - .56 * t if t < .5 else -.14 + .28 * (t - .5) * 2
+        return (along, side * .075, 0 if t < .5 else .05 * math.sin(math.pi * (t - .5) * 2))
+
+    hands = ((-.03, .15, .5), (.21, .05, .47)) if tool else ((.14, .14, .4), (.17, -.13, .4))
+    return pose(feet=(foot(phase, 1), foot(phase + .5, -1)), hands=hands, lean=.27, nod=-.18, crouch=.15 + .012 * math.cos(2 * math.tau * phase),
+                **(dict(tool=tool, aim=(1, 0, -.04)) if tool else {}))
+
+
 # Golpes: do preparo, 0, ao fim do movimento, 3 ou 2.
 POSES = {
     "stand": pose(),
@@ -110,6 +125,18 @@ POSES = {
     **{f"reach_{i}": between(*REACH, t) for i, t in enumerate((0, .5, 1))},
     **{f"rod_{i}": between(*ROD, t) for i, t in enumerate((0, .5, 1))},
     **{f"spear_{i}": between(*SPEAR, t) for i, t in enumerate((0, .5, 1))},
+    # A caça: chegar abaixado, com a lança ou com a faca, saltar com a faca e, ajoelhado, separar a carne da pele.
+    **{f"stalk_{i}": creep(i / 4, "spear") for i in range(4)},
+    **{f"creep_{i}": creep(i / 4) for i in range(4)},
+    "knife_0": pose(tool="knife", aim=(.7, 0, -.7), hands=((.13, .17, .72), (.24, -.12, .45)), feet=((-.17, .09, 0), (.15, -.08, 0)), lean=.14, crouch=.12, nod=-.05),
+    "knife_1": pose(tool="knife", aim=(.6, 0, -.8), hands=((.4, .05, .2), (.36, -.12, .2)), feet=((-.24, .09, 0), (.2, -.08, 0)), lean=.36, crouch=.19, nod=-.2),
+    "dress_0": pose(**KNEEL | dict(tool="knife", aim=(.8, -.2, -.45), hands=((.31, .05, .15), (.33, -.1, .1)))),
+    "dress_1": pose(**KNEEL | dict(tool="knife", aim=(.8, .2, -.35), hands=((.22, .13, .19), (.35, -.08, .14)), lean=.24)),
+    # A roupa: raspar a pele esticada no chão e depois costurar.
+    "scrape_0": pose(**KNEEL | dict(tool="scraper", aim=(.6, 0, -.8), hands=((.38, .05, .13), (.36, -.05, .14)), lean=.36)),
+    "scrape_1": pose(**KNEEL | dict(tool="scraper", aim=(.6, 0, -.8), hands=((.2, .06, .15), (.19, -.05, .16)), lean=.22)),
+    "sew_0": pose(tool="needle", aim=(.2, -1, 0), hands=((.22, .07, .62), (.22, -.1, .58)), nod=.25, load="arms"),
+    "sew_1": pose(tool="needle", aim=(.3, -.6, .7), hands=((.17, .2, .78), (.22, -.1, .58)), nod=.15, load="arms"),
     "look": pose(look=.75, hands=((.04, .15, .47), (.05, -.15, .48))),
     # Diante do mural: o carvão corre pela folha, e quem lê leva a mão ao queixo.
     "write_0": pose(tool="charcoal", aim=(.8, 0, .5), hands=((.31, .1, .83), (.05, -.15, .48)), feet=((-.07, .08, 0), (.09, -.07, 0)), lean=.03, nod=-.04),
@@ -275,6 +302,16 @@ def tool(kind, hand, aim):
     if kind == "charcoal":
         tube([hand - aim * .03, hand + aim * .02, hand + aim * .075], [.013, .015, .008], material("#1f1c1a", .3, 20, .9), 7)
         return
+    if kind == "knife":
+        tube([hand - aim * .045, hand + aim * .045], .015, wood, 8)
+        tube([hand + aim * .045, hand + aim * .1, hand + aim * .17], [(.016, .007), (.019, .006), .002], iron, 8)
+        return
+    if kind == "scraper":
+        ball(hand + aim * .03, .045, material("#6f6c66", .25, 9, .7, bump=.5), (.75, 1.1, .6), .12, 3)
+        return
+    if kind == "needle":
+        tube([hand - aim * .02, hand + aim * .07], [.006, .003], material("#d8ceb4", .1, 10, .5), 6)
+        return
     side = aim.cross(Vector((0, 1, 0))).normalized()
     back, reach = {"hammer": (.05, .24), "axe": (.16, .3), "rod": (.12, .78), "spear": (.42, .46), "hoe": (.2, .56)}[kind]
     tip = hand + aim * reach
@@ -347,6 +384,7 @@ HELD = {
     "pouch": (lambda: held(scenery.pouch, 1.0, .3), .3),
     "barrel": (lambda: held(scenery.barrel, .78, .14), .14),
     "meat": (lambda: held(scenery.meat, 1.0, .03), .03),
+    "hide": (lambda: held(scenery.hides, .62, .06), .06),
     **{kind: (lambda kind=kind, aim=aim: tool(kind, Vector((0, 0, 0)), Vector(aim).normalized()), .02) for kind, aim in (
         ("axe", (1, 0, -.3)), ("hammer", (1, 0, -.35)), ("spear", (.18, 0, 1)), ("rod", (.5, 0, 1)), ("hoe", (.35, 0, 1)))},
 }

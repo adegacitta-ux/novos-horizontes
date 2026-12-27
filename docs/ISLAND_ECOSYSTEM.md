@@ -14,13 +14,15 @@ A ilha deve funcionar como um ecossistema, e não como um cenário com bichos so
 - A primeira visita é certa, na noite do dia 6. Alguém acha as primeiras pegadas na véspera, e no dia o grupo ouve os uivos ao meio-dia. Depois, a chance depende da estação: maior no inverno, menor no verão.
 - Procuram quem está fora da barraca e da luz. Se não há ninguém exposto, vão aos cercados fora da luz. Com a fogueira apagada, também levam comida do estoque.
 - A fogueira acesa os mantém longe e, a partir desse aviso, gasta madeira à noite. Até quatro tochas protegem outros lugares, com uma madeira por noite cada; o dia em que são liberadas está em `survival.json`.
-- Quem tem lança os espanta. Uma mordida fere, mas nunca mata sozinha.
+- A lança ajuda, sem ser garantia (0.45): o lobo recua na maior parte das vezes, e mais com gente por perto ou para quem conhece a trilha; no inverno e com a dupla junta, menos. Quando ela falha, a mordida é a metade. Uma mordida fere, mas nunca mata sozinha.
+- As pegadas podem ser seguidas de dia até a toca. Quem lê a trilha várias vezes passa a conhecê-la e avisa na véspera que eles vêm.
 - Uma cerca inteira segura seis em cada dez ataques. Cerca gasta não segura.
 
 ### 1.2 Coelhos e javalis
 - Passeiam pela mata, cada um perto da sua toca, e correm para longe quando a caça falha. O javali que escapa fere o caçador.
 - Enquanto houver ao menos dois da espécie, podem ter filhotes ao amanhecer, fora do inverno, até o limite de cada uma. O jogo não registra sexo nem idade dos bichos soltos, e a comida e o espaço ainda não contam.
 - A caça é liberada no dia 4. O coelho pede faca ou lança; o javali, lança.
+- Caçar tem passos (0.45): chegar abaixado, esperar, um golpe só, e separar a carne e a pele com a faca. O bicho abatido fica no chão até alguém terminar; no segundo amanhecer, some.
 - Os moradores sozinhos poupam o último casal. Quando a espécie fica rara, o jogo avisa.
 - Quando restam dois ou menos, o jogo pergunta antes de o fundador caçar ou pegar um deles e diz o que se perde. A escolha é do jogador: nada é proibido. Para os javalis, o aviso não fala em casal nem garante a recuperação (seção 3.5).
 
@@ -33,7 +35,7 @@ A ilha deve funcionar como um ecossistema, e não como um cenário com bichos so
 - O grupo só abate o que passa do casal: com o cercado cheio ou, passando da metade, quando falta comida ou pele.
 
 ### 1.4 O que ainda não existe
-Lobo que caça coelho ou javali, matilhas de tamanho variado, território, rastros, animais que comem a vegetação, plantações, captura de coelhos, etapa de domesticação e população limitada pelo ambiente.
+Lobo que caça coelho ou javali, matilhas de tamanho variado, território, rastros de outros bichos, animais que comem a vegetação, plantações, captura de coelhos, etapa de domesticação e população limitada pelo ambiente.
 
 ## 2. Princípios
 1. **Bicho, não monstro.** O lobo age como animal selvagem. Prevenir com fogo, abrigo e cerca vale mais que lutar.

@@ -295,6 +295,11 @@ public sealed partial class Colony
 
     private void Act(Person person)
     {
+        if (IsFendingWolf(person) && Time.TotalMinutes != person.FoughtAt)
+        {
+            return;
+        }
+
         if (FinishStep(person) is { } leftover)
         {
             Decide(person);
@@ -781,6 +786,7 @@ public sealed partial class Colony
         OrderKind.Write => WriteNews(person, order),
         OrderKind.Bank => VisitBank(person, order),
         OrderKind.Farm => Farm(person, order),
+        OrderKind.Track => FollowTracks(person, order),
         _ => false,
     };
 

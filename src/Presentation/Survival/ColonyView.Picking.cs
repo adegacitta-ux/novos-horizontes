@@ -138,6 +138,8 @@ public partial class ColonyView
                     return (PositionOf(person) + _offsets.GetValueOrDefault(person.Id), 0.36f);
                 case ThingKind.Animal when _colony.Animals.FirstOrDefault(a => a.Id == thing.Id) is { } animal:
                     return (PositionOf(animal), 0.4f);
+                case ThingKind.WolfTrail when DenInSight is { } den:
+                    return (_toWorld(den), 0.8f);
                 case ThingKind.Node when _colony.Nodes.FirstOrDefault(n => n.Id == thing.Id) is { } node:
                     return (_toWorld(node.Position), node.Kind == NodeKind.Wreck ? 1.2f : 0.5f);
                 case ThingKind.Vow when _colony.Vow is { } vow:

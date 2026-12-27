@@ -293,6 +293,12 @@ public enum EventKind
     /// <summary>Morreu ou partiu a última pessoa que conhecia bem um lugar.</summary>
     PlaceForgotten,
 
+    /// <summary>Alguém chegou pela primeira vez à toca dos lobos.</summary>
+    WolfDenFound,
+
+    /// <summary>Quem conhece a trilha avisa, na véspera, que os lobos vêm.</summary>
+    WolvesForeseen,
+
     /// <summary>A semente está na terra; a quantidade é o dia em que amadurece.</summary>
     FieldSown,
 

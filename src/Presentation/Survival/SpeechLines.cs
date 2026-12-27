@@ -175,7 +175,13 @@ public static class SpeechLines
             OrderKind.Build => ["Segura firme essa ponta.", "Mais um pouco e fica de pé.", "Essa aqui vai durar."],
             OrderKind.LightFire => ["Só mais um sopro.", "Pega, vai.", "Pedra em volta, lenha no meio."],
             OrderKind.Craft => ["Falta afiar.", "Boa madeira, essa."],
-            OrderKind.Hunt => ["Silêncio.", "Passou por aqui faz pouco."],
+            OrderKind.Hunt => colony.HuntStageOf(person) switch
+            {
+                HuntStage.Dressing => ["Nada se perde.", "A pele sai inteira, se for com calma.", "Isso dá para uns dias."],
+                HuntStage.Missed => ["Escapou!", "Por um triz."],
+                _ => ["Silêncio.", "Passou por aqui faz pouco."],
+            },
+            OrderKind.Track => ["Passaram aqui de noite.", "São dois. Sempre dois.", "Olha o tamanho dessa pata."],
             OrderKind.Repair => ["Se não cuidar, desaba.", "Troco essa tábua e pronto.", "Essa madeira já deu o que tinha."],
             OrderKind.Farm => ["Um palmo entre um e outro.", "Terra boa, essa. Escura.", "Meu avô fazia assim.", "Se chover amanhã, melhor."],
             OrderKind.Tend => colony.Buildings.FirstOrDefault(b => b.Id == person.Order!.TargetId)?.Kind == BuildingKind.PigPen

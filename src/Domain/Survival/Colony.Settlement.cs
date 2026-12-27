@@ -188,7 +188,7 @@ public sealed partial class Colony
     private void ReconsiderWork(Person person)
     {
         if (!IsSettlement || person.IsFounder || !CanWork(person) || IsNight || IsGathering || person.IsTakingTimeOff
-            || person.Order is { Kind: OrderKind.Rest or OrderKind.Hunt or OrderKind.Tend or OrderKind.Capture or OrderKind.Slaughter or OrderKind.Farm } or { ForHome: true })
+            || person.Order is { Kind: OrderKind.Rest or OrderKind.Hunt or OrderKind.Tend or OrderKind.Capture or OrderKind.Slaughter or OrderKind.Farm or OrderKind.Track } or { ForHome: true })
         {
             return;
         }

@@ -12,6 +12,9 @@ public sealed record PlaceRule
     /// <summary>Minutos de pesca para conhecer bem um ponto.</summary>
     public required int ShoalMinutes { get; init; }
 
+    /// <summary>Minutos lendo as pegadas para conhecer bem a trilha dos lobos.</summary>
+    public required int TrailMinutes { get; init; }
+
     /// <summary>Quanto rende quem conhece bem; quem não conhece rende 100.</summary>
     public required int KnownWorkPercent { get; init; }
 
@@ -42,6 +45,6 @@ public sealed record PlaceRule
     /// <summary>Hora do dia em que se repara nisso.</summary>
     public required int NoticeHour { get; init; }
 
-    internal bool IsValid => VisitedMinutes > 0 && ForestMinutes > VisitedMinutes && ShoalMinutes > VisitedMinutes && KnownWorkPercent >= 100
+    internal bool IsValid => VisitedMinutes > 0 && ForestMinutes > VisitedMinutes && ShoalMinutes > VisitedMinutes && TrailMinutes > VisitedMinutes && KnownWorkPercent >= 100
         && CompanyPercent >= 100 && LessonPercent > 0 && LessonKeepers > 1 && WrittenPercent >= 100 && FadingBelowPercent is > 0 and <= 100 && DaysBetweenNotices > 0 && NoticeHour is >= 0 and < 24;
 }

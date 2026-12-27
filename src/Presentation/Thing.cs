@@ -20,6 +20,9 @@ public enum ThingKind
 
     /// <summary>Um objeto que conta algo do barco ou da ilha; o número é o <see cref="Domain.Survival.DiscoveryKind"/>.</summary>
     Discovery,
+
+    /// <summary>O caminho dos lobos e a toca deles; só existe um.</summary>
+    WolfTrail,
 }
 
 /// <summary>Algo do mundo que o jogador pode apontar e escolher, igual no 2D e no 3D.</summary>

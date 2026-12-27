@@ -36,6 +36,13 @@ public sealed record ColonySnapshot
     /// <summary>Nulo em saves anteriores à caça: a ilha recebe os animais do cenário.</summary>
     public IReadOnlyList<AnimalSnapshot>? Animals { get; init; }
 
+    public IReadOnlyList<Carcass> Carcasses { get; init; } = [];
+
+    public bool IsWolfDenFound { get; init; }
+
+    /// <summary>O último dia em que alguém leu as pegadas dos lobos.</summary>
+    public int TracksReadDay { get; init; }
+
     public int NextAnimalId { get; init; } = 1;
 
     public HeadStart HeadStart { get; init; }
@@ -281,6 +288,9 @@ public sealed record PersonSnapshot
     public Order? Order { get; init; }
 
     public IdleCause? CuttingHalt { get; init; }
+
+    /// <summary>Quando enfrentou um lobo com a lança; só existe a partir da 0.45.</summary>
+    public long? FoughtAt { get; init; }
 
     public int WaitedMinutes { get; init; }
 

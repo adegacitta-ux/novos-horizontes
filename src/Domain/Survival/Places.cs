@@ -7,6 +7,9 @@ public enum PlaceKind
 {
     Forest,
     Shoal,
+
+    /// <summary>O caminho dos lobos; a posição é a da toca, só pelo terreno.</summary>
+    WolfTrail,
 }
 
 /// <summary>Quanto alguém conhece um lugar.</summary>

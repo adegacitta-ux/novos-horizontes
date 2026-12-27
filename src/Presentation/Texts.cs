@@ -364,8 +364,8 @@ public static partial class Texts
         ToolKind.Basket => "Colhe frutas duas vezes mais rápido, com menos cansaço.",
         ToolKind.FishingRod => "Permite pescar na beira do mar.",
         ToolKind.Net => "Pesca duas vezes mais rápido do que a vara, mas cansa mais.",
-        ToolKind.Knife => "Serve para caçar coelhos.",
-        ToolKind.Spear => "Caça coelhos e javalis e espanta os lobos.",
+        ToolKind.Knife => "Serve para caçar coelhos e para separar a carne e a pele.",
+        ToolKind.Spear => "Caça coelhos e javalis e ajuda contra os lobos, sem ser garantia.",
         ToolKind.Coat => "Quem a veste perde bem menos calor. Não se gasta.",
         _ => "",
     };
@@ -474,6 +474,11 @@ public static partial class Texts
                 : person.Cargo is { Use: CargoUse.ForSite } ? "Deixando o material na obra" : "Guardando no estoque") + cargo;
         }
 
+        if (colony.IsFendingWolf(person))
+        {
+            return "Mantendo um lobo longe com a lança";
+        }
+
         if (person.IsTakingBreak)
         {
             return "Recuperando o fôlego" + cargo;
@@ -499,9 +504,8 @@ public static partial class Texts
                 && site.WorkDone < colony.GroundWorkOf(site) => "Preparando o chão",
             OrderKind.Build => person.Order.ForHome ? "Montando a própria barraca" : "Construindo",
             OrderKind.Hunt when person.Cargo is not null => "Trazendo a caça",
-            OrderKind.Hunt => colony.Animals.FirstOrDefault(a => a.Id == person.Order.TargetId) is { } prey
-                ? $"Caçando: {Name(prey.Kind).ToLowerInvariant()}"
-                : "Caçando",
+            OrderKind.Hunt => Hunting(colony, person),
+            OrderKind.Track => person.StepTarget is null && colony.WolfTrail.Contains(person.Position) ? "Lendo as pegadas dos lobos" : "Seguindo a trilha dos lobos",
             OrderKind.Repair => "Consertando: " + (BuildingIn(colony, person.Order.TargetId) is { } worn ? LowerFirst(BuildingName(colony, worn)) : "obra"),
             OrderKind.Farm => FarmingText(colony, person),
             OrderKind.Tend => $"Tratando dos bichos: {PenName(colony, person.Order.TargetId)}",
@@ -510,7 +514,9 @@ public static partial class Texts
                 ? $"{(caught.LeaderId is null ? "Pegando vivo" : "Levando ao cercado")}: {Name(caught.Kind).ToLowerInvariant()}"
                 : "Pegando um bicho",
             OrderKind.Craft => colony.CraftJobs.FirstOrDefault(j => j.Id == person.Order.TargetId) is { } job
-                ? $"Fabricando: {Name(job.Kind).ToLowerInvariant()}"
+                ? job.Kind == ToolKind.Coat && person.StepTarget is null
+                    ? job.WorkDone * 2 < colony.Rules.Tools[job.Kind].WorkMinutes ? "Raspando a pele para fazer roupa" : "Costurando a roupa de pele"
+                    : $"Fabricando: {Name(job.Kind).ToLowerInvariant()}"
                 : colony.ToolBeingMendedBy(person) is { } broken
                     ? $"{(person.StepTarget is null ? "Consertando" : "Indo consertar")}: {Name(broken.Kind).ToLowerInvariant()}"
                     : "Fabricando",
@@ -737,9 +743,10 @@ public static partial class Texts
             "O grupo aprendeu a caçar. A carne alimenta, e as peles viram roupa quente para o inverno. Faça uma lança em " +
             "Ferramentas.",
         EventKind.AnimalCaught =>
-            $"{NameOf(colony, gameEvent.PersonId)} pegou um {Name(gameEvent.Animal!.Value).ToLowerInvariant()}.",
+            $"{NameOf(colony, gameEvent.PersonId)} abateu um {Name(gameEvent.Animal!.Value).ToLowerInvariant()} e separou " +
+            $"{colony.Rules.Animals[gameEvent.Animal.Value].Meat} de carne e {(colony.Rules.Animals[gameEvent.Animal.Value].Hides is 1 ? "1 pele" : $"{colony.Rules.Animals[gameEvent.Animal.Value].Hides} peles")}.",
         EventKind.HunterHurt =>
-            $"O {Name(gameEvent.Animal!.Value).ToLowerInvariant()} feriu {NameOf(colony, gameEvent.PersonId)} e fugiu. " +
+            $"O golpe falhou: o {Name(gameEvent.Animal!.Value).ToLowerInvariant()} feriu {NameOf(colony, gameEvent.PersonId)} e fugiu. " +
             "Comida, água e calor recuperam a saúde.",
         EventKind.SpeciesScarce =>
             $"Restam só dois {Plural(gameEvent.Animal)}. Os moradores vão poupá-los para que se reproduzam.",
@@ -755,9 +762,16 @@ public static partial class Texts
             $"{(gameEvent.PersonId is null ? "Alguém" : NameOf(colony, gameEvent.PersonId))} achou pegadas de lobo que vêm {WolfOrigin(colony)}. " +
             "São de noites atrás. No dia em que estiverem frescas, os lobos virão à noite.",
         EventKind.WolvesCame => $"Uivos ao longe. Os lobos saíram {WolfOrigin(colony)} e vêm andando. Fique perto da fogueira ou dentro da barraca.",
+        EventKind.WolfBite when gameEvent.Tool == ToolKind.Spear =>
+            $"A lança não bastou: um lobo mordeu {NameOf(colony, gameEvent.PersonId)}, mas a mordida foi menor. Perto do fogo ou dentro da barraca, eles não chegam.",
         EventKind.WolfBite =>
             $"Um lobo mordeu {NameOf(colony, gameEvent.PersonId)}. À noite, quem está longe da fogueira e fora da barraca corre perigo.",
-        EventKind.WolfScared => $"{NameOf(colony, gameEvent.PersonId)} espantou um lobo com a lança.",
+        EventKind.WolfScared => $"{NameOf(colony, gameEvent.PersonId)} afastou um lobo com a lança. Ela ajuda, mas não é garantia: luz e companhia protegem mais.",
+        EventKind.WolfDenFound =>
+            $"{NameOf(colony, gameEvent.PersonId)} seguiu as pegadas até a toca dos lobos, {WolfHome(colony)}. Ossos velhos, pelo na entrada, ninguém em casa. " +
+            "Quem voltar a ler a trilha vai aprender a prever as noites deles.",
+        EventKind.WolvesForeseen =>
+            $"{NameOf(colony, gameEvent.PersonId)} leu a trilha: os lobos vêm amanhã à noite. Há tempo de juntar lenha e de não deixar ninguém longe do fogo.",
         EventKind.WolfStole => $"Os lobos comeram {gameEvent.Amount} de comida do estoque. Mantenha a fogueira acesa com madeira.",
         EventKind.SightFound => gameEvent.Sight switch
         {
@@ -1338,7 +1352,7 @@ public static partial class Texts
             "A fogueira acesa afasta os lobos. Escolha a tarefa Madeira para alguém, ou clique em uma árvore."),
         ObjectiveKind.CraftSpear => (
             "Faça uma lança",
-            "Abra o botão Ferramentas e escolha Lança. Ela serve para caçar e espanta os lobos."),
+            "Abra o botão Ferramentas e escolha Lança. Ela serve para caçar e ajuda contra os lobos."),
         ObjectiveKind.GoHunting => (
             "Cace para ter carne e peles",
             "Escolha a tarefa Caçar para alguém, ou clique em um animal. Não cace todos: eles precisam se reproduzir."),
@@ -1490,8 +1504,8 @@ public static partial class Texts
 
         if (colony.WolfTracks is { } tracks && colony.WolfTrail.Contains(cell))
         {
-            return tracks == TrackAge.Old ? "Pegadas velhas de lobo: hoje eles não vêm"
-                : colony.IsNight ? "Pegadas de lobo: é por aqui que eles passam" : "Pegadas frescas de lobo: eles vêm à noite";
+            return tracks == TrackAge.Old ? "Pegadas velhas de lobo: hoje eles não vêm" + (colony.IsNight ? "" : ". Clique para segui-las")
+                : colony.IsNight ? "Pegadas de lobo: é por aqui que eles passam" : "Pegadas frescas de lobo: eles vêm à noite. Clique para segui-las";
         }
 
         return colony.IsPaved(cell) ? "Trilha calçada: anda-se mais depressa" : Name(colony.Map.GetTerrain(cell));
@@ -1499,8 +1513,39 @@ public static partial class Texts
 
     private static string AnimalText(Colony colony, Animal animal) =>
         colony.PenFor(animal.Kind) is not null ? $"{Name(animal.Kind)}{(animal.Kind == AnimalKind.Hen ? " solta" : " solto")}: clique para pegar"
-        : colony.IsPlentiful(animal.Kind) || animal.Kind == AnimalKind.Wolf ? Name(animal.Kind)
+        : colony.IsPlentiful(animal.Kind) || animal.Kind == AnimalKind.Wolf ? Name(animal.Kind) + CatchOdds(colony, animal.Kind)
         : colony.WildCountOf(animal.Kind) == 1 ? $"{Name(animal.Kind)}: o último da ilha" : $"{Name(animal.Kind)}: um dos dois últimos da ilha";
+
+    /// <summary>Quanto o fundador costuma acertar com a arma que pegaria; vazio sem arma ou para quem não se caça.</summary>
+    private static string CatchOdds(Colony colony, AnimalKind kind) =>
+        !colony.IsHuntingKnown || colony.Rules.Animals[kind].CatchMinutes == 0 ? ""
+        : colony.Tools.FirstOrDefault(t => (t.HolderId is null || t.HolderId == colony.Founder.Id) && colony.Rules.Tools[t.Kind].Prey.Contains(kind)) is not { } weapon
+            ? kind == AnimalKind.Rabbit ? ": precisa de lança ou faca livre" : ": precisa de uma lança livre"
+        : $": com a {Name(weapon.Kind).ToLowerInvariant()}, {OutOfTen(colony.CatchPercentOf(kind, weapon.Kind))} golpes acertam";
+
+    /// <summary>"7 de cada 10". Nunca diz 10: nenhuma dessas chances é certeza.</summary>
+    private static string OutOfTen(int percent) => $"{Math.Clamp((percent + 5) / 10, 1, 9)} de cada 10";
+
+    /// <summary>Em que passo da caça a pessoa está.</summary>
+    private static string Hunting(Colony colony, Person person)
+    {
+        var kind = colony.Animals.FirstOrDefault(a => a.Id == person.Order!.TargetId)?.Kind ?? colony.Carcasses.FirstOrDefault(c => c.Id == person.Order!.TargetId)?.Kind;
+        if (kind is null)
+        {
+            return "Caçando";
+        }
+
+        var prey = Name(kind.Value).ToLowerInvariant();
+        return colony.HuntStageOf(person) switch
+        {
+            HuntStage.Stalking => $"Chegando perto do {prey}, sem barulho",
+            HuntStage.Aiming => $"Esperando a hora de acertar o {prey}",
+            HuntStage.Striking => $"Atacando o {prey}",
+            HuntStage.Missed => $"O {prey} escapou: indo atrás de novo",
+            HuntStage.Dressing => $"Separando a carne e a pele do {prey}",
+            _ => $"Caçando: {prey}",
+        };
+    }
 
     /// <summary>O que os donos já fizeram pela barraca.</summary>
     private static string Comforts(Building building) => building.Comfort switch

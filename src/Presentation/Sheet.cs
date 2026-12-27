@@ -10,6 +10,9 @@ public enum SheetCommand
     Use,
     Tend,
 
+    /// <summary>Seguir as pegadas dos lobos até a toca.</summary>
+    FollowTracks,
+
     /// <summary>Fazer o que a lavoura pede agora.</summary>
     Farm,
     Store,
