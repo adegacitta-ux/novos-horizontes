@@ -1,7 +1,7 @@
 # Manual de Implantação Híbrida — Estúdio de IA Novos Horizontes
 
 **Documento:** GOV-002  
-**Versão:** 2.0  
+**Versão:** 2.1  
 **Relacionado:** GOV-001 — Estrutura Oficial do Estúdio de IA  
 **Estado:** Plano de implantação e prompts individuais registrados; agentes persistentes ainda não criados automaticamente.
 
@@ -64,12 +64,13 @@ A criação de um GPT personalizado é uma ação feita pelo usuário no editor 
 |---|---|---|---|
 | AG-01 | Ampla | Sim, com aprovação | Não por padrão |
 | AG-02 | Ampla | Planejamento | Não |
-| AG-03 a AG-10, AG-16 a AG-18 | Documentos pertinentes | Sim | Apenas assets/artefatos autorizados |
+| AG-03 a AG-10, AG-17 e AG-18 | Documentos pertinentes | Sim | Apenas assets/artefatos autorizados |
 | AG-11 | Ampla técnica | ADRs e padrões | Revisão; escrita excepcional |
 | AG-12 | Técnica | Relatórios e implementação | Branch de trabalho |
-| AG-13, AG-16 | Sistemas pertinentes | Modelos e parâmetros | Branch de trabalho |
+| AG-13 | Sistemas pertinentes | Modelos e parâmetros | Branch de trabalho |
 | AG-14 | Leitura ampla | Bugs e resultados | Não |
 | AG-15 | Leitura ampla | Auditoria | Não |
+| AG-16 | Sistemas econômicos pertinentes | Modelos, parâmetros e relatórios econômicos | Branch de trabalho somente para implementação expressamente autorizada e revisada |
 | AG-19 | Técnica ampla | Relatórios de performance | Branch de trabalho, quando autorizado |
 
 ## 7. Critérios de ativação
