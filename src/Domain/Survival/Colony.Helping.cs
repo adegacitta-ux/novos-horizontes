@@ -64,6 +64,15 @@ public sealed partial class Colony
         Founder.CuttingHalt = null;
     }
 
+    /// <summary>De manhã quem lidera levanta com os outros e já ajuda. A espera só vale depois de uma ordem dada durante o dia.</summary>
+    private void WakeFounder()
+    {
+        if (Time.Hour == Rules.NightEndHour && Time.Minute == 0 && CanFounderHelp && Founder is { IsStaying: false, Order: null or { Kind: OrderKind.Rest } })
+        {
+            Founder.WaitedMinutes = Rules.Founder.HelpAfterMinutes;
+        }
+    }
+
     /// <summary>De hora em hora, larga o que faz se outra coisa passou a ser mais útil. Sem ordem, a espera corre de dia.</summary>
     private void ReconsiderHelp(Person person)
     {

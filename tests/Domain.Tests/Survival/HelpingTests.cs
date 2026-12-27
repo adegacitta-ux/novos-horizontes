@@ -166,6 +166,28 @@ public class HelpingTests
         Assert.Equal(coins, colony.Founder.Coins);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void In_the_morning_the_leader_gets_up_with_the_others_unless_told_to_stay(bool stays)
+    {
+        var colony = Lacking();
+        colony.RunUntil(() => colony.Time.Hour == 17, GameTime.MinutesPerDay);
+        colony.MoveFounder(colony.Camp);
+        if (stays)
+        {
+            colony.StayWithFounder();
+        }
+
+        colony.RunUntil(() => colony.IsNight, GameTime.MinutesPerDay);
+        colony.RunUntil(() => !colony.IsNight, GameTime.MinutesPerDay);
+        colony.RunMinutes(20);
+        Assert.Contains(colony.People, p => !p.IsFounder && p.Order is { Kind: not OrderKind.Rest });
+        Assert.Equal(!stays, IsOnOwnIdea(colony));
+        Assert.Equal(CommandResult.Ok, colony.MoveFounder(colony.Camp));
+        Assert.False(IsOnOwnIdea(colony));
+    }
+
     [Fact]
     public void Saving_in_the_middle_changes_nothing()
     {

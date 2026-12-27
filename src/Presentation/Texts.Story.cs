@@ -103,10 +103,13 @@ public static partial class Texts
             StoryNote.VowMade => $"A vila gravou uma promessa: \"{Words(colony.Vow!.Kind)}\"",
             StoryNote.ColdNight => ColdNightStory(colony, colony.ColdNight!),
             StoryNote.Discovery => Tell(line.Discovery!, colony),
+            StoryNote.VowInherited => TellTurn(line.Turn!, colony.Vow!, colony),
+            StoryNote.TaleTold => TellTale(colony.Tale!, colony),
+            StoryNote.TaleUncovered => TellUncovered(colony.Tale!, colony),
             StoryNote.VowBroken => "A vila faltou com a promessa que tinha gravado.",
             _ => Describe(entry!, colony),
         };
-        var ids = new[] { line.PersonId, line.Discovery?.OtherId, entry?.PersonId, entry?.OtherId }.Concat(
+        var ids = new[] { line.PersonId, line.OtherId, line.Discovery?.OtherId, entry?.PersonId, entry?.OtherId }.Concat(
             entry?.Kind == ChronicleKind.Born && entry.PersonId is { } child && colony.FindPerson(child) is { } born ? colony.ParentsOf(born).Append(colony.FindPerson(born.NamesakeId ?? 0)).Select(p => p?.Id)
             : entry?.Kind == ChronicleKind.Adopted && entry.PersonId is { } taken && colony.FindPerson(taken) is { } adopted ? colony.GuardiansOf(adopted).Select(p => (int?)p.Id) : []);
         if (line.Note == StoryNote.ColdNight)
@@ -192,13 +195,17 @@ public static partial class Texts
         }
     }
 
+    /// <summary>Sem nome escolhido, quem lidera se chama Fundador, e o artigo faz falta.</summary>
+    private static string Contract(string text) => text
+        .Replace(" de Fundadora", " da Fundadora").Replace(" de Fundador", " do Fundador")
+        .Replace(" a Fundadora", " à Fundadora").Replace(" a Fundador", " ao Fundador")
+        .Replace(" por Fundadora", " pela Fundadora").Replace(" por Fundador", " pelo Fundador");
+
     /// <summary>Transforma os nomes destas pessoas em ligações. O resto do texto não pode virar marcação.</summary>
     private static string Link(string text, Colony colony, IEnumerable<int> ids)
     {
         var known = ids.Distinct().GroupBy(id => NameOf(colony, id)).ToDictionary(g => g.Key, g => g.First());
-
-        // Sem nome escolhido, quem lidera se chama Fundador, e o artigo faz falta.
-        var safe = text.Replace("[", "[lb]").Replace(" de Fundadora", " da Fundadora").Replace(" de Fundador", " do Fundador");
+        var safe = Contract(text.Replace("[", "[lb]"));
         return known.Count == 0 ? safe : Regex.Replace(
             safe, $@"\b(?:{string.Join("|", known.Keys.OrderByDescending(n => n.Length).Select(Regex.Escape))})\b",
             m => $"[url={PersonLink}:{known[m.Value]}][color={LinkColor}]{m.Value}[/color][/url]");

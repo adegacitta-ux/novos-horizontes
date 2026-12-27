@@ -145,6 +145,8 @@ public sealed record GameRules
 
     public required VowRule Vow { get; init; }
 
+    public required HeritageRule Heritage { get; init; }
+
     public required DiscoveryRule Discoveries { get; init; }
 
     public required ColdNightRule ColdNight { get; init; }
@@ -246,6 +248,7 @@ public sealed record GameRules
         Require(Adoptions.IsValid, "Os números da adoção são inválidos.");
         Proposals.Validate();
         Vow.Validate();
+        Heritage.Validate();
         Discoveries.Validate();
         ColdNight.Validate();
         Homes.Validate();

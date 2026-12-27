@@ -76,9 +76,10 @@ O jogador controla a velocidade do tempo: pode pausar, jogar na velocidade norma
 No jogo desde a versão 0.23.
 
 - A aceleração automática começa somente quando o fundador entra efetivamente no estado de sono, não quando recebe uma ordem para dormir.
-- Se o tempo estiver em 1x, passa para 3x ao começar o sono. Se já estiver em 3x, permanece nessa velocidade.
+- Se o tempo estiver em 1x ou 3x, passa para 10x ao começar o sono (desde a 0.49; antes, 3x).
 - Se estiver em 10x, a automação não age: o tempo continua em 10x durante o sono e ao despertar.
-- Ao despertar naturalmente, o tempo em 3x retorna para 1x.
+- Ao despertar naturalmente, o tempo volta à velocidade de antes do sono.
+- Um acontecimento importante, ou um lobo perto de alguém fora de casa, traz o tempo a 1x. Depois de uma hora calma, volta a 10x.
 - Se o jogador alterar manualmente a velocidade enquanto o fundador dorme, essa intervenção cancela a automação pelo restante daquele ciclo de sono: o jogo respeita a velocidade escolhida e não a altera automaticamente ao despertar.
 - A automação nunca muda o estado de pausa global. Se o jogo estiver pausado, permanece pausado; dilemas e eventos com pausa própria continuam obedecendo às suas regras.
 - O sono ou despertar de outros habitantes não altera a velocidade do tempo.

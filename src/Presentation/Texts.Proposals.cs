@@ -14,7 +14,7 @@ public static partial class Texts
         var rule = colony.Rules.Buildings[proposal.Building];
         var (wood, stone) = (rule.WoodCost - colony.Stock[ResourceKind.Wood], rule.StoneCost - colony.Stock[ResourceKind.Stone]);
         var missing = Cost(wood, stone);
-        return $"{NameOf(colony, proposal.PersonId)} veio falar com você.\n\n\"{Plea(proposal, colony)}\"\n\n" +
+        return $"{NameOf(colony, proposal.PersonId)} veio falar com você.\n\n\"{Plea(proposal, colony)}\"\n\n{(HeirPlea(proposal, colony) is { } why ? $"{why}\n\n" : "")}" +
             $"{Name(proposal.Building)}: {Cost(rule.WoodCost, rule.StoneCost)}{(proposal.Reason == ProposalReason.MoreMouths && colony.FieldsInProposal > 1 ? " por canteiro" : "")}. " +
             (missing == "" ? "O grupo já tem o material." : $"Ainda falta juntar {missing}.") +
             (proposal.Reason == ProposalReason.MoreMouths
