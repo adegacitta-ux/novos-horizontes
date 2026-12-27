@@ -206,6 +206,7 @@ public static partial class Texts
         VisitCause.CastawaysHelped => "Aqui os náufragos tiveram ajuda",
         VisitCause.CastawaysRefused => "Aqui os náufragos foram mandados embora",
         VisitCause.Crowded => "Já há gente demais aqui",
+        VisitCause.LeanWinter => "No último ano a comida mal deu para quem já mora aqui",
         VisitCause.WantsRoots => "Procura onde criar raízes",
         VisitCause.LikesToTravel => "Gosta da vida no mar",
         VisitCause.FewPeople => "Falta gente aqui, e cada mão conta",
@@ -222,6 +223,7 @@ public static partial class Texts
         VisitCause.RecentDeath => "A morte recente pesou.",
         VisitCause.CastawaysRefused => "Soube dos náufragos mandados embora.",
         VisitCause.Crowded => "Achou que já há gente demais aqui.",
+        VisitCause.LeanWinter => "Soube que no último ano a comida mal deu para quem já mora aqui.",
         VisitCause.LikesToTravel => "Prefere a vida no mar, mas pode voltar.",
         _ => "Faltou um bom motivo para ficar.",
     };
@@ -571,7 +573,7 @@ public static partial class Texts
         _ => "um canteiro",
     };
 
-    private static string LowerFirst(string text) => char.ToLowerInvariant(text[0]) + text[1..];
+    public static string LowerFirst(string text) => char.ToLowerInvariant(text[0]) + text[1..];
 
     private static Building? BuildingIn(Colony colony, int? id) => colony.Buildings.FirstOrDefault(b => b.Id == id);
 
@@ -1638,7 +1640,7 @@ public static partial class Texts
         if (colony.StageOf(person) == LifeStage.Child)
         {
             return colony.IsBaby(person) ? "No colo, em casa" : colony.IsRaining ? "Em casa, por causa da chuva"
-                : colony.IsAtLeisure(person) ? "Ouvindo os mais velhos" : "Brincando";
+                : colony.IsAtOwnDoor(person) ? "Na porta de casa" : colony.IsAtLeisure(person) ? "Ouvindo os mais velhos" : "Brincando";
         }
 
         if (colony.IsFeasting)
@@ -1654,7 +1656,7 @@ public static partial class Texts
 
         if (colony.IsEvening && colony.IsAtLeisure(person))
         {
-            return "Junto dos outros, no fim do dia";
+            return colony.IsAtOwnDoor(person) ? "Na porta de casa, no fim do dia" : "Junto dos outros, no fim do dia";
         }
 
         if (person.IsTakingTimeOff)

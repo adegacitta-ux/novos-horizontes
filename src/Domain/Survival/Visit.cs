@@ -26,6 +26,9 @@ public enum VisitCause
     /// <summary>Já mora gente demais para o tamanho do lugar.</summary>
     Crowded,
 
+    /// <summary>No último inverno a comida mal chegou para quem já mora aqui.</summary>
+    LeanWinter,
+
     /// <summary>A própria pessoa procura onde ficar.</summary>
     WantsRoots,
 

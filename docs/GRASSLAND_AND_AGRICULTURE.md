@@ -44,7 +44,7 @@ Começa no Marco 3, depois das etapas já em andamento na economia. Cada etapa �
 - Salvar, abrir, 2D e 3D mostram o mesmo estado.
 
 ## 8. A primeira lavoura (0.44)
-Um canteiro de milho, de quatro quadrados, com uma colheita por ano. É a menor versão da seção 4.
+Um canteiro de milho, de quatro quadrados, com uma colheita por ano. É a menor versão da seção 4. Desde a 0.48, depois da primeira colheita a vila pede mais canteiros conforme o número de pessoas (`Colony.Village.cs`).
 
 | Estação | O que se faz | O que pode dar errado |
 | --- | --- | --- |

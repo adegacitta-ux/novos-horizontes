@@ -34,6 +34,9 @@ public enum ProposalReason
 
     /// <summary>No último inverno a comida quase não deu.</summary>
     LeanWinter,
+
+    /// <summary>A lavoura que existe já não chega para todos.</summary>
+    MoreMouths,
 }
 
 public enum ProposalState

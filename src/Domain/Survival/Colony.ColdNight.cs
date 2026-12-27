@@ -204,7 +204,7 @@ public sealed partial class Colony
     /// <summary>Quem recebeu a roupa não esquece: a afinidade dos dois já começa mais perto de uma amizade.</summary>
     private void BringCloser(Person one, Person other, int affinity)
     {
-        var index = _bonds.FindIndex(b => b.Has(one.Id) && b.Has(other.Id));
+        var index = _bonds.IndexOf(one.Id, other.Id);
         if (index < 0)
         {
             _bonds.Add(new Bond(one.Id, other.Id, affinity));

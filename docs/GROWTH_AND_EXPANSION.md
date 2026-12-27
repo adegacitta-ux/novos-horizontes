@@ -1,6 +1,6 @@
 # Da vila à cidade e às outras ilhas
 
-Plano aprovado pelo Ronan em 2026-12-26. **Nada deste documento está implementado.** Cada versão de código espera a aprovação dele. Versão completa, com desenhos e tabelas: https://claude.ai/artifact/Ntwz9AJXzRVhzik423miPA
+Plano aprovado pelo Ronan em 2026-12-26. As etapas 1 a 3 estão no jogo; o resto é direção futura. Cada versão de código espera a aprovação dele. Versão completa, com desenhos e tabelas: https://claude.ai/artifact/Ntwz9AJXzRVhzik423miPA
 
 ## 1. Princípios
 
@@ -34,7 +34,7 @@ A ferramenta está no PR 140, que não é para mesclar.
 | --- | --- | --- | --- |
 | 1. O clima de cada casa (feito na 0.41) | Uma linha por casa, com clima, causa e desde quando; um clique leva à pessoa | Com a entrega 3 | Rivalidade que nasce de um fato gravado |
 | 2. A primeira lavoura | Uma cultura, um canteiro, uma colheita por ano | Feita na 0.44 | Terreno com cultivo, guardado na partida |
-| 3. A vila de 40 a 80 | Até 40 pessoas, casas de família e coluna por casas; sai o limite fixo de 16 | Depois da entrega 6 | Correção das relações e caminhos mais leves |
+| 3. A vila de 40 a 80 (feita na 0.48, até 40) | Até 40 pessoas, casas de família e coluna por casas; saiu o limite fixo de 16 | Depois da entrega 6 | Feitos: relações por par (`BondBook.cs`) e caminhos mais leves |
 | 4. Abrir lugar na ilha | Limpar um trecho de mata, com o nome guardado; aterro e sobrado depois | Depois da etapa 3 | Terreno que muda e fica salvo |
 | 5. A primeira travessia | Uma família parte em um barco construído pela vila; as notícias voltam pela Crônica, sem segundo mapa | Depois da etapa 4 | Viagem simulada, sem sorteio sem causa |
 | 6. A segunda vila | Ilha pequena, até 15 pessoas, uma balsa e troca de comida por madeira | Depois da etapa 5 | Duas vilas na mesma partida; a distante, simulada por casa |
@@ -42,6 +42,25 @@ A ferramenta está no PR 140, que não é para mesclar.
 | 8. O continente | Uma cidade estrangeira, um porto e um acordo | Marco 7 | Cidades com interesses próprios |
 
 A correção das relações não deve mudar nada na partida e pode entrar em qualquer versão, com a comparação das partidas salvas como teste.
+
+### O que a 0.48 mediu
+
+Quatro partidas simuladas desde o primeiro dia, com todos os pedidos aceitos. Ninguém morreu de fome nem de frio, e as mortes foram de velhice:
+
+| Dia | Pessoas | Canteiros |
+| --- | --- | --- |
+| 60 | 13 a 19 | 5 ou 6 |
+| 100 | 22 a 30 | 7 a 10 |
+| 150 | 32 a 40 | 11 a 19 |
+| 240 | 38 a 42 | 18 a 21 |
+| 360 | 40 | 20 ou 21 |
+
+- O limite de 40 vale para quem chega e para gravidez nova; quem já estava a caminho nasce, e por isso a vila chega a 42.
+
+- Quem limita a vila é a comida: frutas, peixes e caça têm teto, e gente a mais fica sem serviço. Só a terra plantada acompanha as pessoas.
+- O pior momento do ano não é o inverno, e sim a primavera e o verão, antes da colheita.
+- Simular um minuto de jogo caiu de cerca de 2 ms para 0,5 ms com 30 pessoas, e fica perto de 1 ms com 40.
+- De 40 a 80, faltam lugar e outra fonte de comida: é o que as etapas 4 e 5 trazem. Metade dos adultos passa boa parte do dia sem serviço em uma vila de 40.
 
 ## 4. Escolhas do Ronan
 

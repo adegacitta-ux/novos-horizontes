@@ -77,11 +77,12 @@ public class VisitTests
     [Fact]
     public void Someone_who_dislikes_the_place_leaves_and_says_why()
     {
-        var colony = StartWithBoats(r => r with { StayFrom = 100, MaxPeople = 1 });
+        var colony = StartWithBoats(r => r with { StayFrom = 100, MaxPeople = 1 }, change: s => s with { WinterFoodLow = 0 });
         colony.RunUntil(() => colony.Departed.Count > 0);
 
         var goodbye = colony.Events.First(e => e.Kind == EventKind.VisitorLeft);
-        Assert.Equal(VisitCause.Crowded, goodbye.Visit);
+        // Passado o tamanho de antes, falta um inverno com comida de sobra; o limite da ilha está em VillageTests.
+        Assert.Equal(VisitCause.LeanWinter, goodbye.Visit);
         Assert.Null(colony.PendingDilemma);
     }
 

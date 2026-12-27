@@ -72,7 +72,7 @@
     "priorityPercent": { "Stopped": 0, "Low": 40, "Normal": 100, "High": 250 },
     "targetPercent": { "Stopped": 0, "Low": 50, "Normal": 100, "High": 150 },
     "practiceMinutesPerPercent": 240, "maxPracticePercent": 25,
-    "tripsPerWorker": 2, "peoplePerStorehouse": 6
+    "tripsPerWorker": 2, "peoplePerStorehouse": 5
   },
   // Humor: o estresse, de 0 a 10000, vai aos poucos até baseStress mais o peso das causas; peso negativo alivia.
   "mood": {
@@ -101,7 +101,7 @@
     "noticesAffinity": 800, "greetingAffinity": 600, "greetWithinMinutes": 150, "warnAfterMinutes": 720, "leaveAfterMinutes": 1500,
     "weights": {
       "PlentyOfFood": 2, "LittleFood": -3, "HappyPeople": 2, "UnhappyPeople": -3, "GoodCompany": 2, "BadCompany": -2,
-      "Circle": 1, "Homeless": -1, "RecentDeath": -2, "CastawaysHelped": 1, "CastawaysRefused": -2, "Crowded": -20,
+      "Circle": 1, "Homeless": -1, "RecentDeath": -2, "CastawaysHelped": 1, "CastawaysRefused": -2, "Crowded": -20, "LeanWinter": -20,
       "WantsRoots": 1, "LikesToTravel": -2, "FewPeople": 3
     }
   },
@@ -229,6 +229,10 @@
   "fields": { "leanDays": 4, "tillMinutes": 720, "sowMinutes": 240, "careMinutes": 60, "harvestMinutes": 8, "waterPerDay": 5,
     "effort": 16, "workers": 3, "growDays": 4, "harvest": 45, "startVigor": 76, "minVigor": 15, "careGain": 4,
     "droughtLoss": 14, "weedsLoss": 8, "floodLoss": 10, "rabbitsFrom": 7, "rabbitLoss": 6, "frostPercent": 40 },
+  // Acima de maxPeople de visits e de births, só chega ou nasce alguém se, do inverno ao fim do verão, nunca faltaram winterDays de comida.
+  // Depois da primeira colheita, um canteiro para cada peoplePerField, ou para cada hungryPeoplePerField se a comida quase acabou;
+  // até fieldsPerSpring novos por ano.
+  "growth": { "maxPeople": 40, "winterDays": 1, "peoplePerField": 3, "hungryPeoplePerField": 2, "fieldsPerSpring": 3, "fieldReach": 14, "peoplePerTool": 10 },
   // Negócios das casas: oficina, contratação e pagamento por carga.
   "businesses": {
     "startDay": 36, "hour": 9, "daysBetween": 4, "peoplePerBusiness": 5, "openCoins": 18, "materialCoins": 8,

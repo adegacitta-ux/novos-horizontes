@@ -655,7 +655,7 @@ public static partial class Texts
     private static void AddGoing(Colony colony, GridPosition cell, List<SheetAction> actions) =>
         actions.Add(new SheetAction(SheetCommand.GoThere, "Ir até aqui", colony.Founder is { StepTarget: null } founder && founder.Position == cell ? "Você já está aqui." : null));
 
-    private static string Called(Person person) => person.IsFounder ? $"{person.Name} (você)" : person.Name;
+    public static string Called(Person person) => person.IsFounder ? $"{person.Name} (você)" : person.Name;
 
     private static string FirstLine(string text) => text.Split('\n')[0];
 }

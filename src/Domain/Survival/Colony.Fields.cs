@@ -15,11 +15,17 @@ public sealed partial class Colony
     /// <summary>O menor número de décimos de dia que a comida chegou a durar no último inverno do assentamento.</summary>
     private int? _winterLow;
 
+    /// <summary>O mesmo, de um inverno até o fim do verão: a comida acaba antes da colheita, e não só no frio.</summary>
+    private int? _yearLow;
+
     /// <summary>Se a vila já sentiu, em um inverno, que o que se acha na ilha pode não bastar.</summary>
     public bool IsFieldKnown { get; private set; }
 
     /// <summary>Quantos décimos de dia a comida chegou a durar no último inverno; nulo se ainda não houve um como assentamento.</summary>
     public int? WinterFoodLow => _winterLow;
+
+    /// <summary>O pior momento da comida desde o começo do último inverno, até o fim do verão.</summary>
+    public int? YearFoodLow => _yearLow ?? _winterLow;
 
     /// <summary>O canteiro pronto.</summary>
     public Building? Field => _buildings.Find(b => b is { Kind: BuildingKind.Field, IsComplete: true });
@@ -134,8 +140,9 @@ public sealed partial class Colony
     private int FieldRoom => _buildings.Where(b => b.Kind == BuildingKind.Field).Sum(RoomIn);
 
     /// <summary>O canteiro que ainda tem lugar para esta pessoa.</summary>
-    private Building? FieldFor(Person person) => _buildings.Find(
-        b => b.Kind == BuildingKind.Field && FarmersOf(b).Count(p => p != person) < RoomIn(b));
+    private Building? FieldFor(Person person) => _buildings
+        .Where(b => b.Kind == BuildingKind.Field && FarmersOf(b).Count(p => p != person) < RoomIn(b))
+        .MinBy(b => b.Position.DistanceTo(person.Position));
 
     private Order? ChooseFarming(Person person)
     {
@@ -207,7 +214,11 @@ public sealed partial class Colony
                 (crop.Food, crop.Yield, crop.Harvested) = (0, 0, 0);
                 crop.NoteList.Clear();
                 field.TendedDay = Time.Day;
-                Report(new GameEvent(EventKind.FieldSown, Time.TotalMinutes, person.Id, Building: field.Kind, BuildingId: field.Id, Amount: RipeDayFor(Time.Day)));
+                if (!OtherCrops(field).Any(c => c.Stage == CropStage.Growing))
+                {
+                    Report(new GameEvent(EventKind.FieldSown, Time.TotalMinutes, person.Id, Building: field.Kind, BuildingId: field.Id, Amount: RipeDayFor(Time.Day)));
+                }
+
                 break;
             default:
                 TakeFromStock(ResourceKind.Water, WaterFor(field), StockFlow.Fields);
@@ -232,13 +243,22 @@ public sealed partial class Colony
         person.Cargo = new Cargo(ResourceKind.Food, load, Source: FoodSource.Crop);
         if (crop.Food == 0)
         {
-            Report(new GameEvent(EventKind.HarvestDone, Time.TotalMinutes, person.Id, Building: field.Kind, BuildingId: field.Id, Amount: crop.Harvested));
             Rest(crop);
+            if (!OtherCrops(field).Any(c => c.Stage == CropStage.Ripe))
+            {
+                Report(new GameEvent(EventKind.HarvestDone, Time.TotalMinutes, person.Id, Building: field.Kind, BuildingId: field.Id, Amount: HarvestedThisYear));
+            }
         }
 
         person.SetOrder(new Order(OrderKind.Deposit));
         return true;
     }
+
+    /// <summary>As plantações dos outros canteiros. A vila fala da lavoura como uma só: dez canteiros não são dez notícias.</summary>
+    private IEnumerable<Crop> OtherCrops(Building? field) => _buildings.Where(b => b != field && b.Crop is not null).Select(b => b.Crop!);
+
+    /// <summary>Quanto já se colheu do que foi semeado neste ano, em todos os canteiros.</summary>
+    private int HarvestedThisYear => OtherCrops(null).Where(c => c.SownDay > 0 && Rules.YearOf(c.SownDay) == Rules.YearOf(Time.Day)).Sum(c => c.Harvested);
 
     private static void Rest(Crop crop) => (crop.Stage, crop.Work, crop.Food) = (CropStage.Fallow, 0, 0);
 
@@ -247,6 +267,12 @@ public sealed partial class Colony
         if (Time.Minute != 0)
         {
             return;
+        }
+
+        if (IsSettlement && Season != Season.Autumn)
+        {
+            var left = TenthsOfDaysLeft(NeedKind.Food);
+            _yearLow = Time.Day == FirstDayOf(Season.Winter, Time.Day) && Time.Hour == 0 ? left : Math.Min(YearFoodLow ?? int.MaxValue, left);
         }
 
         if (IsSettlement && Season == Season.Winter)
@@ -266,6 +292,13 @@ public sealed partial class Colony
         {
             StartDayOn(field, field.Crop!);
         }
+
+        // Os canteiros semeados juntos amadurecem juntos.
+        if (_buildings.Find(b => b is { Kind: BuildingKind.Field, Crop.Stage: CropStage.Ripe } && RipeDayFor(b.Crop.SownDay) == Time.Day) is { } ripe)
+        {
+            Report(new GameEvent(
+                EventKind.CropRipe, Time.TotalMinutes, Building: ripe.Kind, BuildingId: ripe.Id, Amount: OtherCrops(null).Where(c => c.Stage == CropStage.Ripe).Sum(c => c.Food)));
+        }
     }
 
     /// <summary>Todo amanhecer a lavoura mostra o que o dia anterior fez com ela.</summary>
@@ -284,7 +317,6 @@ public sealed partial class Colony
                 {
                     crop.Stage = CropStage.Ripe;
                     crop.Yield = crop.Food = HarvestFor(crop.Vigor);
-                    Report(new GameEvent(EventKind.CropRipe, Time.TotalMinutes, Building: field.Kind, BuildingId: field.Id, Amount: crop.Food));
                 }
 
                 break;
@@ -294,8 +326,11 @@ public sealed partial class Colony
                 Change(field, crop, CropCause.Frost, -lost);
                 if (crop.Food == 0)
                 {
-                    Report(new GameEvent(EventKind.CropLost, Time.TotalMinutes, Building: field.Kind, BuildingId: field.Id, Amount: crop.Harvested));
                     Rest(crop);
+                    if (!OtherCrops(field).Any(c => c.Stage == CropStage.Ripe))
+                    {
+                        Report(new GameEvent(EventKind.CropLost, Time.TotalMinutes, Building: field.Kind, BuildingId: field.Id, Amount: HarvestedThisYear));
+                    }
                 }
 
                 break;
@@ -346,7 +381,7 @@ public sealed partial class Colony
         }
 
         // Cada causa é notícia só na primeira vez do ano; as outras ficam na folha do canteiro.
-        if (amount < 0 && !crop.NoteList.Exists(n => n.Cause == cause))
+        if (amount < 0 && !crop.NoteList.Exists(n => n.Cause == cause) && !OtherCrops(field).Any(c => c.NoteList.Exists(n => n.Cause == cause && n.Day >= crop.SownDay)))
         {
             Report(new GameEvent(EventKind.CropHurt, Time.TotalMinutes, Building: field.Kind, BuildingId: field.Id, Crop: cause, Amount: -amount));
         }
@@ -354,8 +389,13 @@ public sealed partial class Colony
         crop.NoteList.Add(new CropNote(Time.Day, cause, amount));
     }
 
+    /// <summary>Um aviso só para cada coisa que falta, com a soma do que está em risco em todos os canteiros.</summary>
+    private IEnumerable<Alert> FieldWarnings() => LateFields()
+        .GroupBy(a => (a.Farm, a.Cause))
+        .Select(g => g.First() with { Amount = g.Sum(a => a.Amount), Target = g.Sum(a => a.Target) });
+
     /// <summary>Avisa enquanto ainda dá tempo: o dia da lavoura está acabando, ou a estação de cada trabalho.</summary>
-    private IEnumerable<Alert> FieldWarnings()
+    private IEnumerable<Alert> LateFields()
     {
         foreach (var field in _buildings.Where(b => b is { Kind: BuildingKind.Field, IsComplete: true }))
         {

@@ -6,7 +6,7 @@ namespace NovosHorizontes.Presentation;
 public static partial class Texts
 {
     public static string ProposalNotice(Proposal proposal, Colony colony) =>
-        $"{NameOf(colony, proposal.PersonId)} tem uma ideia: {LowerFirst(Name(proposal.Building))}";
+        $"{NameOf(colony, proposal.PersonId)} tem uma ideia: {(proposal.Reason == ProposalReason.MoreMouths ? "mais canteiros" : LowerFirst(Name(proposal.Building)))}";
 
     /// <summary>A fala de quem propõe, o custo e o que acontece com um sim.</summary>
     public static string Describe(Proposal proposal, Colony colony)
@@ -15,9 +15,13 @@ public static partial class Texts
         var (wood, stone) = (rule.WoodCost - colony.Stock[ResourceKind.Wood], rule.StoneCost - colony.Stock[ResourceKind.Stone]);
         var missing = Cost(wood, stone);
         return $"{NameOf(colony, proposal.PersonId)} veio falar com você.\n\n\"{Plea(proposal, colony)}\"\n\n" +
-            $"{Name(proposal.Building)}: {Cost(rule.WoodCost, rule.StoneCost)}. " +
+            $"{Name(proposal.Building)}: {Cost(rule.WoodCost, rule.StoneCost)}{(proposal.Reason == ProposalReason.MoreMouths && colony.FieldsInProposal > 1 ? " por canteiro" : "")}. " +
             (missing == "" ? "O grupo já tem o material." : $"Ainda falta juntar {missing}.") +
-            "\nCom o seu sim, o grupo cuida de tudo: junta o material, escolhe o lugar e termina a obra.";
+            (proposal.Reason == ProposalReason.MoreMouths
+                ? colony.FieldsInProposal > 1
+                    ? "\nCom o seu sim, o grupo abre os canteiros um atrás do outro, junto dos que já existem, enquanto ainda der para semear."
+                    : "\nCom o seu sim, o grupo abre o canteiro junto dos que já existem."
+                : "\nCom o seu sim, o grupo cuida de tudo: junta o material, escolhe o lugar e termina a obra.");
     }
 
     private static string Plea(Proposal proposal, Colony colony) => proposal.Reason switch
@@ -25,6 +29,7 @@ public static partial class Texts
         ProposalReason.DarkPen => "Os bichos passam a noite no escuro, e lobo não precisa de mais do que isso. Uma tocha ao lado do cercado resolve.",
         ProposalReason.FullStore => $"Quase não temos onde pôr {LowerFirst(Name(colony.FullestResource ?? ResourceKind.Food))}. O que passar do que cabe, a gente deixa de guardar.",
         ProposalReason.LeanWinter => PleaForField(colony),
+        ProposalReason.MoreMouths => PleaForMoreFields(colony),
         ProposalReason.NoStore => "Está tudo amontoado perto do fogo. Um armazém guardaria muito mais.",
         ProposalReason.NoWorkbench => "Sem uma bancada, não dá para fazer ferramenta que preste.",
         ProposalReason.NoCircle => "No fim do dia, cada um se encosta onde dá. Com uma mesa e uns bancos, a gente descansaria melhor e conversaria mais.",

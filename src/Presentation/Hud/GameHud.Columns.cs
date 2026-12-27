@@ -20,6 +20,11 @@ public partial class GameHud
     private readonly Button _housesTab = CreateButton("Casas", toggle: true);
     private readonly VBoxContainer _houses = new() { Name = "Houses", Visible = false };
     private bool _isByHouse;
+
+    /// <summary>Com tanta gente, uma linha por pessoa já não cabe na tela, e a lista passa a abrir por casas.</summary>
+    private const int VillageFrom = 14;
+    private bool _hasChosenList;
+    private readonly HashSet<int> _openHouses = [];
     private PanelContainer _peopleFrame = null!;
     private Control _panelColumn = null!;
 
@@ -71,8 +76,8 @@ public partial class GameHud
         _housesTab.Name = "HousesTab";
         _peopleTab.TooltipText = "Uma linha por pessoa, com o que ela faz agora";
         _housesTab.TooltipText = "Uma linha por casa: como está, por quê e desde quando. As que precisam de você vêm primeiro";
-        _peopleTab.Pressed += () => _isByHouse = false;
-        _housesTab.Pressed += () => _isByHouse = true;
+        _peopleTab.Pressed += () => (_isByHouse, _hasChosenList) = (false, true);
+        _housesTab.Pressed += () => (_isByHouse, _hasChosenList) = (true, true);
         _peopleTabs.AddChild(_peopleTab);
         _peopleTabs.AddChild(_housesTab);
         column.AddChild(_peopleTabs);
@@ -83,7 +88,7 @@ public partial class GameHud
     /// <summary>O clima muda de hora em hora; as linhas só são refeitas quando a ordem das casas muda.</summary>
     private void RefreshHouses(Colony colony)
     {
-        _isByHouse &= colony.IsMoodKnown;
+        _isByHouse = colony.IsMoodKnown && (_isByHouse || (!_hasChosenList && colony.People.Count(p => p.IsAlive) >= VillageFrom));
         _people.Visible = !_isByHouse;
         _houses.Visible = _isByHouse;
         _peopleTab.SetPressedNoSignal(!_isByHouse);
@@ -110,14 +115,25 @@ public partial class GameHud
             foreach (var row in rows)
             {
                 row.Chosen += TogglePerson;
+                row.Toggled += ToggleHouse;
                 _houses.AddChild(row);
             }
         }
 
         foreach (var (row, climate) in rows.Zip(climates))
         {
-            row.Refresh(colony, climate);
+            row.Refresh(colony, climate, _openHouses.Contains(row.HeadId));
         }
+    }
+
+    private void ToggleHouse(int headId)
+    {
+        if (!_openHouses.Remove(headId))
+        {
+            _openHouses.Add(headId);
+        }
+
+        _housesShown = default;
     }
 
     /// <summary>A lista também recolhe enquanto um painel largo, com o texto grande, passaria por cima dela.</summary>

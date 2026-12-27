@@ -83,7 +83,7 @@ public sealed partial class Colony
             return;
         }
 
-        var index = _bonds.FindIndex(b => b.Has(hurt.Id) && b.Has(by.Id));
+        var index = _bonds.IndexOf(hurt.Id, by.Id);
         _bonds[index] = _bonds[index] with
         {
             Grievance = fact,

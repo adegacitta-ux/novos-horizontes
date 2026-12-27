@@ -149,7 +149,7 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 |---|---|---|
 | Necessidades vitais | Existe | Só água, comida e abrigo/calor (`Kinds.cs:21`); sem higiene, doença ou necessidade social |
 | Coleta, caça, pesca, ferramentas, fogueira, lobos | Existe | 5 recursos; sem conservação de comida |
-| Primeira lavoura: um canteiro de milho, uma colheita por ano | Existe (0.44) | `Colony.Fields.cs`; `Texts.Fields.cs`; um só canteiro; falta pousio, solo que cansa, pomar e feno |
+| Primeira lavoura: canteiros de milho, uma colheita por ano | Existe (0.44; vários canteiros na 0.48) | `Colony.Fields.cs`; `Texts.Fields.cs`; falta pousio, solo que cansa, pomar e feno |
 | Criação de animais | Existe | Só galinha e porco; sem pasto/feno |
 | Autonomia de trabalho | Parcial | Pós-dia 13 por urgência/aptidão/confiança; antes é atribuição do jogador; informação perfeita, memória não retroalimenta escolha |
 | Humor, estresse, lazer, confiança, promessas | Existe | `Colony.Mood.cs`; `Colony.Promises.cs`; fundador sem humor simulado |
@@ -162,6 +162,8 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 | Morador que recebe quem chega de barco | Existe (0.47) | `Colony.Greetings.cs`; `ColonyView.Greetings.cs`; só com motivo tirado da simulação |
 | Pais que levam os filhos aos lugares | Existe (0.47) | `PlanFamilyOuting`, em `Colony.Places.cs` |
 | Rua com o nome de quem fundou a vila | Existe (0.47) | `Colony.Streets.cs`; uma só rua |
+| Vila de até 40 moradores, com vários canteiros | Existe (0.48) | `Colony.Village.cs`; cresce conforme a comida do ano; acima de 40, não |
+| Lista por casas que se abrem | Existe (0.48) | `HouseRow.cs`, `GameHud.Columns.cs` |
 | Casamento junto da fogueira | Existe (0.46) | `Colony.Weddings.cs`; `ColonyView.Family.cs`; sem separação nem nova união → #115 |
 | Sucessão da liderança com aceitação | Existe | `Colony.Succession.cs`; sem dinastia, disputa ou lei de herança → #115 |
 | Crônica, memória pessoal, jornal | Existe | Memória não muda decisões; Crônica é registro → #125, #132 |

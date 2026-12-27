@@ -123,7 +123,7 @@ public sealed partial class Colony
     private Person? BringOrphan()
     {
         var rule = Rules.Adoptions;
-        if (Time.Day < rule.FirstDay || !IsFamilyKnown || _scenario is null || LivingCount >= Rules.Visits.MaxPeople || HomesFor(null).Count == 0
+        if (Time.Day < rule.FirstDay || !IsFamilyKnown || _scenario is null || !HasRoomFor(LivingCount, Rules.Visits.MaxPeople) || HomesFor(null).Count == 0
             || (_lastOrphanDay is { } last && Time.Day - last < rule.DaysBetweenArrivals) || Roll(Time.Day, AdoptionRoll, 100) >= rule.ArrivalChancePercent)
         {
             return null;

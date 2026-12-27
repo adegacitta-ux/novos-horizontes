@@ -34,9 +34,21 @@ public sealed partial class Colony
     }
 
     /// <summary>O par de alguém, se os dois estão vivos e aqui.</summary>
-    public Person? PartnerOf(Person person) => BondsOf(person).FirstOrDefault(b => b.Kind == BondKind.Couple) is { } bond
-        ? FindPerson(bond.Other(person.Id))
-        : null;
+    public Person? PartnerOf(Person person)
+    {
+        Bond? closest = null;
+        foreach (var bond in _bonds.Couples)
+        {
+            if (bond.Has(person.Id) && (closest is null || bond.Affinity > closest.Affinity) && IsAliveHere(bond.Other(person.Id)))
+            {
+                closest = bond;
+            }
+        }
+
+        return closest is null ? null : FindPerson(closest.Other(person.Id));
+
+        bool IsAliveHere(int id) => _people.Exists(p => p.Id == id && p.IsAlive) || _visitors.Exists(p => p.Id == id && p.IsAlive);
+    }
 
     /// <summary>Os fatos da crônica em que a pessoa aparece.</summary>
     public IEnumerable<ChronicleEntry> StoryFactsOf(Person person) => _chronicle.Where(e => e.Involves(person.Id));

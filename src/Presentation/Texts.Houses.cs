@@ -15,6 +15,10 @@ public static partial class Texts
         return names.Count <= 3 ? JoinNames(names) : $"{names[0]}, {names[1]} e mais {names.Count - 2}";
     }
 
+    /// <summary>"Ana, Bento…", para a lista, em que o número de moradores já vem ao lado.</summary>
+    public static string ShortNameOf(House house) =>
+        house.Members.Count <= 3 ? NameOf(house) : string.Join(", ", house.Members.OrderBy(m => m == house.Head ? 0 : 1).Take(2).Select(Called)) + "…";
+
     /// <summary>"Tensa: o pagamento não veio, desde o dia 14 (Bento)". A falta grave aparece antes do humor.</summary>
     public static string ClimateLine(HouseClimate climate, Colony colony)
     {

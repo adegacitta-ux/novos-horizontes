@@ -73,7 +73,7 @@ public sealed partial class Colony
         var result = CanMarry(personId);
         if (result == CommandResult.Ok)
         {
-            var index = _bonds.FindIndex(b => b.Has(Founder.Id) && b.Has(personId));
+            var index = _bonds.IndexOf(Founder.Id, personId);
             _bonds[index] = _bonds[index] with { Kind = BondKind.Couple };
             Report(new GameEvent(EventKind.BondFormed, Time.TotalMinutes, Founder.Id, Bond: BondKind.Couple, OtherId: personId));
             PlanWedding(Founder.Id, personId);
@@ -125,7 +125,7 @@ public sealed partial class Colony
     private bool IsTooFarInAge(Person one, Person other) =>
         Math.Abs(AgeOf(one) - AgeOf(other)) > Rules.Succession.MaxCoupleAgeGap;
 
-    private bool IsPaired(Person person) => _bonds.Exists(b => b.Kind == BondKind.Couple && b.Has(person.Id)
+    private bool IsPaired(Person person) => _bonds.Couples.Any(b => b.Has(person.Id)
         && _people.Exists(p => p.Id == b.Other(person.Id) && p.IsAlive));
 
     private CoupleStatus CoupleOf(Person one, Person other)
@@ -139,7 +139,7 @@ public sealed partial class Colony
             one.Id, other.Id, AgeOf(one), AgeOf(other), wedding is null ? 0 : new GameTime(wedding.Minute).Day,
             children.Count, children.Count > 0 ? children.Max(c => c.BirthDay) : null,
             HasHome: TentOf(one) is { IsComplete: true } || TentOf(other) is { IsComplete: true },
-            HasFood: !IsShort(Goal.Food), HasRoom: LivingCount + _people.Count(p => p.IsAlive && p.Expecting is not null) < limit,
+            HasFood: !IsShort(Goal.Food), HasRoom: HasRoomFor(LivingCount + _people.Count(p => p.IsAlive && p.Expecting is not null), limit),
             CanConceive: one.IsWoman != other.IsWoman, IsExpecting: one.Expecting is not null || other.Expecting is not null);
     }
 

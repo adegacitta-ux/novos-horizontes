@@ -227,7 +227,8 @@ public static partial class Texts
         BirthObstacle.TooSoon => "Ainda é cedo para outro filho",
         BirthObstacle.NoHome => "Para ter um filho, falta uma barraca pronta",
         BirthObstacle.LittleFood => "Para ter um filho, falta comida guardada",
-        BirthObstacle.Crowded => $"Já moram {colony.Rules.Succession.Births.MaxPeople} pessoas aqui: por ora, sem filhos",
+        BirthObstacle.Crowded when colony.HadFoodToSpare => $"Já moram {colony.People.Count(p => p.IsAlive)} pessoas aqui: por ora, sem filhos",
+        BirthObstacle.Crowded => "A comida mal deu para todos no último ano: por ora, sem filhos",
         _ => null,
     };
 
