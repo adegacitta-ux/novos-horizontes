@@ -707,7 +707,7 @@ public sealed partial class Colony
         }
 
         var start = Founder.StepTarget ?? Founder.Position;
-        if (Pathfinder.Find(Map, start, isGoal, IsTrail, IsAvoided) is not { } path)
+        if (PathTo(start, target, isGoal, IsAvoided) is not { } path)
         {
             return CommandResult.Unreachable;
         }
