@@ -67,7 +67,7 @@ Aprovada pelo Ronan em 2026-12-26, a partir das issues que ele abriu ao jogar. E
 
 Depois das sete entregas: a Crônica de uma partida como lenda em outra (`docs/LEGACY_AND_MEMORY.md`, seção 4).
 
-**Da vila à cidade.** Aprovado pelo Ronan em 2026-12-26, em `docs/GROWTH_AND_EXPANSION.md`, e encaixado nesta fila: o clima de cada casa, feito na 0.41; a primeira lavoura, feita na 0.44; a vila de 40 a 80, depois da 6. Em seguida vêm abrir lugar na ilha e a primeira travessia, que fecha a primeira versão pública.
+**Da vila à cidade.** Aprovado pelo Ronan em 2026-12-26, em `docs/GROWTH_AND_EXPANSION.md`, e encaixado nesta fila: o clima de cada casa, feito na 0.41; a primeira lavoura, feita na 0.44; a vila que passa de 16 e chega a 40, feita na 0.48. Em seguida vêm abrir lugar na ilha e a primeira travessia, que fecha a primeira versão pública.
 
 Conservação de comida e pomares vêm depois da primeira lavoura, em versão própria; água segura e doenças, com o Marco 4; cais, com o comércio por barco; outras terras, com o Marco 7.
 

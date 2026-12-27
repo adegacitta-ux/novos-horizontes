@@ -145,7 +145,7 @@ public sealed partial class Colony
     /// <summary>Quem foi à festa gosta um pouco mais dos dois. Não vira amizade sozinho: isso segue a convivência.</summary>
     private void Endear(int oneId, int otherId)
     {
-        var index = _bonds.FindIndex(b => b.Has(oneId) && b.Has(otherId));
+        var index = _bonds.IndexOf(oneId, otherId);
         if (index >= 0)
         {
             _bonds[index] = _bonds[index] with { Affinity = Math.Min(GameRules.Full, _bonds[index].Affinity + Rules.Weddings.GuestAffinity) };

@@ -201,7 +201,7 @@ public partial class ColonyView
     private string? RestingItemOf(Person person, bool isWorking) => WorkshopOf(person) is not null ? null
         : isWorking && person.Cargo is null
             ? IsAt(person, PastimeKind.Pave) || (person.Order?.Kind == OrderKind.LightFire && !_colony!.IsFireBuilt) ? "stones"
-                : FarmTaskOf(person) switch { FarmTask.Sow => "seeds", FarmTask.Harvest => _colony!.CellsDone(_colony.Field!) > 0 ? "corn" : "basket_empty", _ => null } is { } basket ? basket
+                : FarmTaskOf(person) switch { FarmTask.Sow => "seeds", FarmTask.Harvest => _colony!.Buildings.FirstOrDefault(b => b.Id == person.Order!.TargetId) is { } field && _colony.CellsDone(field) > 0 ? "corn" : "basket_empty", _ => null } is { } basket ? basket
                 : GatheredBy(person) is NodeKind.BerryBush or NodeKind.FishSpot || IsAt(person, PastimeKind.Plant) ? "basket_empty" : null
         : isWorking || person.Cargo is not null || person.Order is not null ? CarriedBy(person) : null;
 

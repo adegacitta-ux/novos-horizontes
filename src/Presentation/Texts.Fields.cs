@@ -16,8 +16,21 @@ public static partial class Texts
         "Um canteiro dá uma colheita por ano. Na primavera revira-se a terra e semeia-se; no verão ela pede cuidado todo dia; no outono se colhe; no inverno a terra descansa.\n\n" +
         $"Em dia seco, o cuidado é regar, com {rules.Fields.WaterPerDay} de água do estoque. Em dia de chuva, é arrancar o mato. Um dia sem cuidado enfraquece o milho; " +
         "chuva de dois dias seguidos encharca a raiz, e coelhos demais na ilha comem os brotos.\n\n" +
-        $"Bem cuidado, o canteiro rende cerca de {rules.Fields.Harvest} de comida. É um reforço para o inverno, e não substitui a caça, a pesca e as frutas. O que ficar de pé, o frio leva.\n\n" +
+        $"Bem cuidado, o canteiro rende cerca de {rules.Fields.Harvest} de comida. É um reforço para o inverno, e não substitui a caça, a pesca e as frutas; vários canteiros sustentam uma vila maior. O que ficar de pé, o frio leva.\n\n" +
         "Quem mora aqui cuida da lavoura sozinho, conforme a linha Lavoura em Prioridades. As enxadas são feitas com a madeira da obra, e a semente do ano seguinte é separada a cada colheita.";
+
+    private static string VillageLesson(Colony colony) =>
+        "Quem decide se cabe mais gente é a comida, do inverno até a colheita seguinte. Se no pior dia ainda havia de sobra, a vila aceita novos moradores e nascem mais filhos. " +
+        "Se a comida mal deu, os casais esperam e quem vem de barco segue viagem.\n\n" +
+        (colony.YearFoodLow is { } low ? $"Desde o último inverno, no pior momento, havia comida para {Tenths(low)}. " : "") +
+        $"É preciso ter pelo menos {(colony.Rules.Growth.WinterDays == 1 ? "um dia" : $"{colony.Rules.Growth.WinterDays} dias")}.\n\n" +
+        "As frutas, os peixes e a caça da ilha têm limite, e gente a mais parada não os faz crescer. A terra, sim: " +
+        $"depois da primeira colheita, a vila pede um canteiro para cada {colony.Rules.Growth.PeoplePerField} pessoas, ou para cada {colony.Rules.Growth.HungryPeoplePerField} se a comida quase acabou. A cada primavera, alguém propõe os que faltam. Criança que cresce come como adulto: a conta muda mesmo sem chegar ninguém.\n\n" +
+        $"A ilha comporta até {colony.Rules.Growth.MaxPeople} pessoas.";
+
+    /// <summary>"menos de um dia", "2,6 dias".</summary>
+    private static string Tenths(int tenths) => tenths < 10 ? "menos de um dia" : tenths == 10 ? "um dia"
+        : $"{tenths / 10}{(tenths % 10 == 0 ? "" : $",{tenths % 10}")} dias";
 
     private static string FarmingText(Colony colony, Person person) => BuildingIn(colony, person.Order!.TargetId) is not { } field ? "Na lavoura"
         : person.Cargo is not null ? "Trazendo a colheita"
@@ -157,12 +170,23 @@ public static partial class Texts
     };
 
     /// <summary>A lavoura em duas ou três palavras, para a lista de prioridades.</summary>
-    public static string FieldInBrief(Colony colony) => colony.Field is not { Crop: { } crop } field ? "nenhuma ainda" : crop.Stage switch
+    public static string FieldInBrief(Colony colony)
     {
-        CropStage.Growing => $"vigor de {crop.Vigor}%",
-        CropStage.Ripe => $"{crop.Food} para colher",
-        _ => colony.WhyNoFarming(field) == FarmWait.Spring ? "em descanso" : "por semear",
-    };
+        var fields = colony.Buildings.Where(b => b is { Kind: BuildingKind.Field, IsComplete: true, Crop: not null }).ToList();
+        if (fields.Count == 0)
+        {
+            return "nenhuma ainda";
+        }
+
+        // Com vários canteiros, conta o que mais pede atenção: colher, semear e só então o vigor de todos.
+        var ripe = fields.Where(f => f.Crop!.Stage == CropStage.Ripe).Sum(f => f.Crop!.Food);
+        var growing = fields.Where(f => f.Crop!.Stage == CropStage.Growing).ToList();
+        var toSow = fields.Count(f => f.Crop!.Stage is CropStage.Fallow or CropStage.Tilled && colony.WhyNoFarming(f) != FarmWait.Spring);
+        return ripe > 0 ? $"{ripe} para colher"
+            : toSow > 0 ? fields.Count == 1 ? "por semear" : $"{toSow} por semear"
+            : growing.Count > 0 ? $"vigor de {(int)growing.Average(f => f.Crop!.Vigor)}%"
+            : "em descanso";
+    }
 
     private static string DescribeFieldAlert(Colony colony, Alert alert)
     {
@@ -201,9 +225,16 @@ public static partial class Texts
         _ => happened.Amount > 0 ? $"O inverno levou o que faltava colher. Entraram {happened.Amount} de comida." : "O inverno levou a lavoura inteira. Ninguém colheu nada.",
     };
 
-    private static string PleaForField(Colony colony) =>
-        (colony.WinterFoodLow is { } low
-            ? low < 15 ? "Neste inverno, a comida chegou a dar só para o dia seguinte. " : $"Neste inverno, a comida chegou a dar só para {(low + 5) / 10} dias. "
-            : "") +
+    private static string LeanWinter(Colony colony) => colony.WinterFoodLow is not { } low ? ""
+        : low < 15 ? "Neste inverno, a comida chegou a dar só para o dia seguinte. " : $"Neste inverno, a comida chegou a dar só para {(low + 5) / 10} dias. ";
+
+    private static string PleaForMoreFields(Colony colony)
+    {
+        var (has, more) = (colony.Buildings.Count(b => b.Kind == BuildingKind.Field), colony.FieldsInProposal);
+        return LeanWinter(colony) + $"Já somos {colony.People.Count(p => p.IsAlive)}, e {(has == 1 ? "um canteiro não dá" : $"{has} canteiros não dão")} conta. " +
+            (more == 1 ? "Mais um agora, na primavera, e o próximo inverno fica mais leve." : $"Mais {more} agora, na primavera, e o próximo inverno fica mais leve.");
+    }
+
+    private static string PleaForField(Colony colony) => LeanWinter(colony) +
         $"Sobrou um punhado de milho dos mantimentos do {BoatName}, e eu guardei para semente. Se a terra for revirada agora, dá para colher no outono.";
 }

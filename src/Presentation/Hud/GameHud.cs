@@ -20,6 +20,7 @@ public partial class GameHud : Control
 
     private readonly Label _temperature = new() { Name = "Temperature", MouseFilter = MouseFilterEnum.Stop, CustomMinimumSize = new Vector2(62, 0) };
     private readonly Label _clock = new() { Name = "Clock", MouseFilter = MouseFilterEnum.Stop };
+    private readonly HBoxContainer _topBar = new();
     private readonly HBoxContainer _stock = new() { Alignment = BoxContainer.AlignmentMode.Center };
     private readonly Dictionary<ResourceKind, (Control Item, Label Amount)> _stockItems = [];
     private readonly Label _objective = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -326,6 +327,11 @@ public partial class GameHud : Control
         Scale = Vector2.One * _scale;
         Size = GetViewport().GetVisibleRect().Size / _scale;
         Position = Vector2.Zero;
+        foreach (var row in new[] { _topBar, _stock })
+        {
+            row.AddThemeConstantOverride("separation", Size.X < NarrowBar ? 5 : 10);
+        }
+
         var names = Size.X < NarrowBar ? ShortSpeedNames : SpeedNames;
         for (var i = 0; i < names.Length; i++)
         {
@@ -951,7 +957,7 @@ public partial class GameHud : Control
 
     private void AddTopBar()
     {
-        var bar = new HBoxContainer();
+        var bar = _topBar;
         bar.AddThemeConstantOverride("separation", 10);
         bar.AddChild(_clock);
         bar.AddChild(_temperature);

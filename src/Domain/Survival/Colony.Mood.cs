@@ -16,7 +16,7 @@ public sealed partial class Colony
     private const int BondCheckHour = 12;
     private const int MinutesBetweenAffinity = 10;
 
-    private readonly List<Bond> _bonds = [];
+    private readonly BondBook _bonds = new();
 
     /// <summary>Se o humor já entrou na partida.</summary>
     public bool IsMoodKnown { get; private set; }
@@ -38,7 +38,12 @@ public sealed partial class Colony
     public bool HasMood(Person person) => IsMoodKnown && person is { IsAlive: true, IsFounder: false, IsVisitor: false } && CanWork(person);
 
     /// <summary>O que pesa no humor agora, do que mais piora ao que mais alivia.</summary>
-    public IReadOnlyList<MoodFactor> MoodFactorsOf(Person person)
+    public IReadOnlyList<MoodFactor> MoodFactorsOf(Person person) => MoodFactorsOf(person, HoardingHouse());
+
+    /// <summary>A casa de quem lidera, se ela junta moedas demais; é a mesma resposta para a vila inteira.</summary>
+    private House? HoardingHouse() => IsLeaderHoarding ? HouseOf(Founder) : null;
+
+    private IReadOnlyList<MoodFactor> MoodFactorsOf(Person person, House? hoarding)
     {
         var rule = Rules.Mood;
         var factors = new List<MoodFactor>();
@@ -56,7 +61,7 @@ public sealed partial class Colony
         Add(MoodCause.CozyHome, rule.Weights[MoodCause.CozyHome] * (TentOf(person) is { } home ? home.Comfort + (int)home.Stage : 0));
         AddIf(MoodCause.OwnTrade, person.Trade is not null);
         AddIf(MoodCause.GoodMeal, person.MealDay > 0 && Time.Day - person.MealDay <= 1);
-        AddIf(MoodCause.LeaderHoards, IsLeaderHoarding && !HouseOf(Founder).Members.Contains(person));
+        AddIf(MoodCause.LeaderHoards, hoarding is not null && !hoarding.Members.Contains(person));
         AddIf(MoodCause.Unpaid, EmployeeRecordOf(person) is { UnpaidDays: > 0 });
         if (_businesses.FindLast(b => b is { ClosedDay: not null, End: not BusinessEnd.OwnerLeft } && b.OwnerId == person.Id) is { ClosedDay: { } closedDay })
         {
@@ -147,7 +152,7 @@ public sealed partial class Colony
         }
     }
 
-    public Bond? BondBetween(Person one, Person other) => _bonds.Find(b => b.Has(one.Id) && b.Has(other.Id));
+    public Bond? BondBetween(Person one, Person other) => _bonds.Between(one.Id, other.Id);
 
     /// <summary>As relações de alguém com quem está vivo e aqui, da mais próxima à mais distante.</summary>
     public IReadOnlyList<Bond> BondsOf(Person person) =>
@@ -194,10 +199,11 @@ public sealed partial class Colony
             FormBond();
         }
 
+        var hoarding = HoardingHouse();
         foreach (var person in _people.Where(HasMood))
         {
             UpdateLeisure(person);
-            var target = Math.Clamp(Rules.Mood.BaseStress + MoodFactorsOf(person).Sum(f => f.Amount), 0, GameRules.Full);
+            var target = Math.Clamp(Rules.Mood.BaseStress + MoodFactorsOf(person, hoarding).Sum(f => f.Amount), 0, GameRules.Full);
             var change = Rules.Mood.ChangePerMinute;
             person.Stress += Math.Clamp(target - person.Stress, -change, change);
             if (Time.Minute == 0 || person.Feeling is null)
@@ -256,7 +262,7 @@ public sealed partial class Colony
 
     /// <summary>Se a pessoa está parada na roda, sem trabalho.</summary>
     public bool IsAtLeisure(Person person) => IsByTheFire(person)
-        || ((IsNight ? IsUpLate(person) : IsSettlement || IsEvening) && IsSettledNear(person, LeisurePosition, LeisureRadius));
+        || ((IsNight ? IsUpLate(person) : IsSettlement || IsEvening) && IsSettledNear(person, LeisurePosition, LeisureRadius)) || IsAtOwnDoor(person);
 
     /// <summary>Quem fica perto se conhece melhor, e mais depressa no lazer. O gênio dos dois decide para que lado.</summary>
     private void UpdateAffinity()
@@ -275,7 +281,7 @@ public sealed partial class Colony
                 var isStrained = (HasMood(one) && MoodOf(one) == MoodLevel.Stressed)
                     || (HasMood(other) && MoodOf(other) == MoodLevel.Stressed);
                 var step = IsUnwinding(one) && IsUnwinding(other) ? Rules.Mood.AffinityAtLeisure : Rules.Mood.AffinityNearby;
-                var index = _bonds.FindIndex(b => b.Has(one.Id) && b.Has(other.Id));
+                var index = _bonds.IndexOf(one.Id, other.Id);
                 if (index < 0)
                 {
                     _bonds.Add(new Bond(one.Id, other.Id, 0));

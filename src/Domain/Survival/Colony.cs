@@ -176,7 +176,8 @@ public sealed partial class Colony
     /// <summary>Quantas construções do tipo o grupo pode ter; o segundo armazém vem com o crescimento.</summary>
     public int LimitOf(BuildingKind kind) =>
         kind == BuildingKind.Storehouse ? 1 + (LivingCount / Rules.Settlement.PeoplePerStorehouse)
-        : kind == BuildingKind.Torch ? Rules.Torches.Max : 1;
+        : kind == BuildingKind.Torch ? Rules.Torches.Max
+        : kind == BuildingKind.Field ? FieldsWanted : 1;
 
     public bool IsInfinite(ResourceNode node) => Rules.Nodes[node.Kind].Capacity == 0;
 

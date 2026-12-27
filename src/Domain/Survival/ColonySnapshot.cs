@@ -96,6 +96,12 @@ public sealed record ColonySnapshot
     /// <summary>Nulo antes do primeiro inverno como assentamento, e em saves anteriores à lavoura.</summary>
     public int? WinterFoodLow { get; init; }
 
+    /// <summary>O mesmo, de um inverno até o fim do verão seguinte.</summary>
+    public int? YearFoodLow { get; init; }
+
+    /// <summary>Canteiros combinados e ainda não abertos.</summary>
+    public int FieldsToOpen { get; init; }
+
     public IReadOnlyDictionary<FoodSource, int> FoodDays { get; init; } = new Dictionary<FoodSource, int>();
 
     /// <summary>Nulo em saves anteriores à crônica: ela é recontada pelo que ficou registrado.</summary>

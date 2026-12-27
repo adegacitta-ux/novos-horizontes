@@ -81,7 +81,8 @@ public sealed partial class Colony
         AddIf(VisitCause.RecentDeath, _people.Exists(p => p.DiedAt is { } at && Fading(GameRules.Full, at) > 0));
         AddIf(VisitCause.CastawaysHelped, _decisions.Exists(d => d.Choice is DilemmaChoice.Welcome or DilemmaChoice.GiveFood));
         AddIf(VisitCause.CastawaysRefused, _decisions.Exists(d => d.Choice == DilemmaChoice.Refuse));
-        AddIf(VisitCause.Crowded, LivingCount >= rule.MaxPeople);
+        AddIf(VisitCause.Crowded, LivingCount >= Rules.Growth.MaxPeople);
+        AddIf(VisitCause.LeanWinter, LivingCount < Rules.Growth.MaxPeople && !HasRoomFor(LivingCount, rule.MaxPeople));
         AddIf(VisitCause.FewPeople, LivingCount <= rule.FewPeopleUpTo);
         var nature = Roll(person.Id, VisitRoll, 3);
         AddIf(VisitCause.WantsRoots, nature == 0);
@@ -158,7 +159,7 @@ public sealed partial class Colony
     private List<ScenarioPerson> NextGuests()
     {
         var guests = KnownGuests();
-        if (guests.Count == 0 && LivingCount < Rules.Visits.MaxPeople && _scenario!.TravelerNames.Count > 0)
+        if (guests.Count == 0 && HasRoomFor(LivingCount, Rules.Visits.MaxPeople) && _scenario!.TravelerNames.Count > 0)
         {
             var id = Everyone.Max(p => p.Id) + 1;
             var age = Rules.Visits.TravelerMinAge

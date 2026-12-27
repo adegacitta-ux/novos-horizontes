@@ -19,7 +19,7 @@ Os números de idade, filhos e reação são escolhas do Claude, a conferir joga
 
 **Crianças.** Até 2 anos ficam em casa. Depois brincam em volta da fogueira, sentam na roda e voltam para casa na chuva. Comem metade e não trabalham. Os filhos moram com os pais até terem barraca própria, e um menor sem pais fica com quem lidera.
 
-**Filhos.** Um casal adulto de até 45 anos, com casa e comida, pode ter até três filhos, enquanto o assentamento tiver menos de 16 pessoas; a família de quem lidera tem sempre lugar para mais três. O painel da pessoa diz o que impede o casal. O filho nasce com a média das aptidões dos pais, um desvio e um talento próprio; a prática dos pais não passa adiante. As pessoas do jogo não têm sexo registrado, então qualquer casal pode ter filhos.
+**Filhos.** Um casal adulto de até 45 anos, com casa e comida, pode ter até três filhos, enquanto o assentamento tiver menos de 16 pessoas ou, desde a 0.48, até 40 se sobrou comida no ano; a família de quem lidera tem sempre lugar para mais três. O painel da pessoa diz o que impede o casal. O filho nasce com a média das aptidões dos pais, um desvio e um talento próprio; a prática dos pais não passa adiante. As pessoas do jogo não têm sexo registrado, então qualquer casal pode ter filhos.
 
 **Quem assume**, nesta ordem:
 1. Um filho adulto, à escolha do jogador. O herdeiro anunciado em vida vem como sugestão.

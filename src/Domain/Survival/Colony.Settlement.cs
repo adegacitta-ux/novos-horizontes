@@ -163,6 +163,11 @@ public sealed partial class Colony
         {
             StartCraft(kind);
         }
+
+        if (_craftJobs.Count == 0 && ToolInDemand() is { } wanted)
+        {
+            StartCraft(wanted);
+        }
     }
 
     private bool IsWorn(Tool tool) => tool.UsesLeft * 100 < Rules.Tools[tool.Kind].Uses * WornPercent;
@@ -281,6 +286,11 @@ public sealed partial class Colony
             return new Order(OrderKind.Deposit);
         }
 
+        if (IsAtOwnDoor(person))
+        {
+            return null;
+        }
+
         // Com os bancos cheios, os outros ficam de pé em volta.
         var closest = LeisureCircle is null ? Seats : BenchSeats;
         for (var i = 0; i < closest.Length + Seats.Length; i++)
@@ -297,6 +307,11 @@ public sealed partial class Colony
             {
                 return new Order(OrderKind.Move, seat);
             }
+        }
+
+        if (DoorstepFor(person) is { } doorstep)
+        {
+            return new Order(OrderKind.Move, doorstep);
         }
 
         // Com a roda cheia ou apertada entre construções, fica por perto em qualquer chão livre.

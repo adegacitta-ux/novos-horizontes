@@ -38,6 +38,7 @@ public sealed partial class Colony
             return CommandResult.Ok;
         }
 
+        _fieldsToOpen = asked.Reason == ProposalReason.MoreMouths ? FieldsInProposal - 1 : 0;
         Proposal = asked with { State = answer == ProposalAnswer.Accept ? ProposalState.Underway : ProposalState.AwaitingPlace };
         (SavingFor, _areSavingsReported) = (asked.Building, false);
         StartProposedWork();
@@ -53,6 +54,7 @@ public sealed partial class Colony
 
     private void UpdateProposals()
     {
+        OpenFields();
         if (Proposal is { } open)
         {
             // Quem lidera já fez a obra, ou mandou juntar para outra: a conversa acabou.
@@ -99,9 +101,13 @@ public sealed partial class Colony
     private IEnumerable<(BuildingKind Kind, ProposalReason Reason)> WantedWorks()
     {
         // A primavera é curta: se há o que semear, isto vem antes.
-        if (CanStillSow)
+        if (CanStillSow && Field is null)
         {
             yield return (BuildingKind.Field, ProposalReason.LeanWinter);
+        }
+        else if (IsFieldShort)
+        {
+            yield return (BuildingKind.Field, ProposalReason.MoreMouths);
         }
 
         if (ExposedPens > 0)
@@ -147,7 +153,7 @@ public sealed partial class Colony
         return adults
             .OrderByDescending(p => reason switch
             {
-                ProposalReason.DarkPen or ProposalReason.NoPen or ProposalReason.LeanWinter => SkillPercent(p, SkillKind.Nature),
+                ProposalReason.DarkPen or ProposalReason.NoPen or ProposalReason.LeanWinter or ProposalReason.MoreMouths => SkillPercent(p, SkillKind.Nature),
                 ProposalReason.NoCircle => p.Stress,
                 ProposalReason.NoMarket => (p.Trade is null ? 0 : 1000) + SkillPercent(p, SkillKind.Handcraft),
                 ProposalReason.NoBoard => _bonds.Count(b => b.Kind is BondKind.Friends or BondKind.Couple && b.Has(p.Id)),
@@ -164,6 +170,11 @@ public sealed partial class Colony
     /// <summary>Lugar mais perto de quem precisa da obra, com folga em volta e fora das trilhas quando possível.</summary>
     private GridPosition? ChooseSite(BuildingKind kind, ProposalReason reason)
     {
+        if (reason == ProposalReason.MoreMouths)
+        {
+            return ChooseFieldSite();
+        }
+
         var size = Rules.Buildings[kind].Size;
         var toLight = reason switch
         {

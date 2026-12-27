@@ -24,6 +24,8 @@ public sealed partial class Colony
         IsLivestockKnown = IsLivestockKnown,
         IsFieldKnown = IsFieldKnown,
         WinterFoodLow = _winterLow,
+        YearFoodLow = _yearLow,
+        FieldsToOpen = _fieldsToOpen,
         FoodDays = new Dictionary<FoodSource, int>(_foodDays),
         Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress, n.IsPlanted,
             n.IsThin, n.Kind == NodeKind.FishSpot ? n.AmountBefore : null, n.Kind == NodeKind.FishSpot ? n.AmountAtMidnight : null, n.Kind == NodeKind.Tree ? n.Stage : null))],
@@ -131,6 +133,8 @@ public sealed partial class Colony
             IsLivestockKnown = snapshot.IsLivestockKnown,
             IsFieldKnown = snapshot.IsFieldKnown,
             _winterLow = snapshot.WinterFoodLow,
+            _yearLow = snapshot.YearFoodLow,
+            _fieldsToOpen = snapshot.FieldsToOpen,
         };
         foreach (var (food, day) in snapshot.FoodDays)
         {
@@ -188,7 +192,11 @@ public sealed partial class Colony
                 Rebuild = b.Rebuild,
                 Crop = b.Crop is { } crop ? Crop.From(crop) : b.Kind == BuildingKind.Field ? new Crop() : null,
             }));
-        colony._bonds.AddRange(snapshot.Bonds);
+        foreach (var bond in snapshot.Bonds)
+        {
+            colony._bonds.Add(bond);
+        }
+
         colony._events.AddRange(snapshot.Events);
         colony._nextToolId = snapshot.NextToolId;
         colony._tools.AddRange((snapshot.Tools ?? []).Select(
