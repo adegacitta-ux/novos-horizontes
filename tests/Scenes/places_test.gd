@@ -78,6 +78,8 @@ func _check_person() -> void:
 		_check(root.get_visible_rect().grow(1).encloses(frame.get_global_rect()), "com o texto %.1f, o painel da pessoa cabe na tela" % scale)
 	_press("Fechar")
 	await _frames(3)
+	_press("História")
+	await _frames(4)
 	_press("Conhecimento")
 	await _frames(6)
 	_press("Lugares da ilha")
@@ -88,6 +90,7 @@ func _check_person() -> void:
 
 func _open() -> void:
 	_main.call("LoadFromMenu", SAVE)
+	_hud.SetColumns(true, true)
 	await _frames(5)
 
 

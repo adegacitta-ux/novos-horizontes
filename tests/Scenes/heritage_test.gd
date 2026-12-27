@@ -142,9 +142,8 @@ func _check_fits(button: String) -> void:
 
 func _speed() -> int:
 	for i in 4:
-		for name: String in [["Pausa", "Normal", "Rápido", "Muito rápido"][i], ["Pausa", "1x", "3x", "10x"][i]]:
-			if _shown("*").any(func(b: Button) -> bool: return b.text == name and b.button_pressed):
-				return i
+		if _hud.find_child("Speed_%d" % i, true, false).button_pressed:
+			return i
 	return -1
 
 

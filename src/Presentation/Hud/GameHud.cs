@@ -18,11 +18,6 @@ public partial class GameHud : Control
     private const int IconSize = 17;
     private const string ClickMeta = "avisa_clique";
 
-    private readonly Label _temperature = new() { Name = "Temperature", MouseFilter = MouseFilterEnum.Stop, CustomMinimumSize = new Vector2(62, 0) };
-    private readonly Label _clock = new() { Name = "Clock", MouseFilter = MouseFilterEnum.Stop };
-    private readonly HBoxContainer _topBar = new();
-    private readonly HBoxContainer _stock = new() { Alignment = BoxContainer.AlignmentMode.Center };
-    private readonly Dictionary<ResourceKind, (Control Item, Label Amount)> _stockItems = [];
     private readonly Label _objective = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly Label _howTo = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly VBoxContainer _guide = new();
@@ -30,11 +25,11 @@ public partial class GameHud : Control
     private readonly Label _alerts = new()
     {
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
-        CustomMinimumSize = new Vector2(230, 0),
+        CustomMinimumSize = new Vector2(CardWidth, 0),
     };
     private readonly RichTextLabel _events = new() { BbcodeEnabled = true, FitContent = true, ScrollActive = false };
     private readonly Label _toast = new() { Name = "Toast", HorizontalAlignment = HorizontalAlignment.Center };
-    private readonly Label _cell = new() { Name = "CellInfo", HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly Label _cell = new() { Name = "CellInfo", AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly VBoxContainer _people = new();
     private readonly ScrollContainer _peopleScroll = new()
     {
@@ -53,17 +48,8 @@ public partial class GameHud : Control
     private const float BuildBarWidth = 1000f;
     private const float MinReportsHeight = 70f;
 
-    /// <summary>Largura, sem a escala do texto, em que a barra de cima cabe com os limites do estoque.</summary>
-    private const float WideBar = 1200f;
-
-    /// <summary>Abaixo desta largura, com o texto muito grande, os botões de velocidade mostram só o número.</summary>
-    private const float NarrowBar = 1000f;
     private const float MessageWidth = 420f;
-    private static readonly string[] SpeedNames = ["Pausa", "Normal", "Rápido", "Muito rápido"];
-    private static readonly string[] ShortSpeedNames = ["Pausa", "1x", "3x", "10x"];
-
     private readonly HFlowContainer _buildBar = new() { Alignment = FlowContainer.AlignmentMode.Center };
-    private readonly List<Button> _speedButtons = [];
     private readonly Dictionary<BuildingKind, Button> _buildButtons = [];
     private readonly Label _dialogText = new()
     {
@@ -111,7 +97,7 @@ public partial class GameHud : Control
     private readonly CirclePanel _circlePanel = new();
     private PanelContainer _circleFrame = null!;
     private bool _isThingShown;
-    private readonly Button _menuButton = CreateButton("Menu");
+    private readonly Button _menuButton = new ShapeButton(Shape.Menu, isToggle: false) { Name = "MenuButton" };
     private readonly Button _soundButton = CreateButton("", toggle: true);
     private readonly SoundPanel _soundPanel = new();
     private PanelContainer _soundFrame = null!;
@@ -132,7 +118,6 @@ public partial class GameHud : Control
     private PanelContainer _buildFrame = null!;
     private readonly List<Control> _panels = [];
     private readonly NarrationPanel _narration = new();
-    private readonly Label _help = new() { Name = "HelpLine", HorizontalAlignment = HorizontalAlignment.Center };
     private float _scale = 1f;
     private GameEvent? _lastEvent;
     private double _toastLeft;
@@ -254,8 +239,8 @@ public partial class GameHud : Control
         // O fundo padrão das explicações é transparente e se mistura ao que está embaixo.
         Theme.SetStylebox("panel", "TooltipPanel", new StyleBoxFlat
         {
-            BgColor = new Color("1d1b17"),
-            BorderColor = new Color("6b6250"),
+            BgColor = new Color("1d140c"),
+            BorderColor = new Color("8a744a"),
             BorderWidthLeft = 1,
             BorderWidthTop = 1,
             BorderWidthRight = 1,
@@ -310,8 +295,8 @@ public partial class GameHud : Control
     /// <summary>Escreve de novo o que cita uma tecla, quando o jogador troca alguma.</summary>
     public void RefreshKeys()
     {
-        _help.Text = Texts.Help;
-        _pauseText.Text = $"Jogo pausado. Aperte {KeyBindings.NameOf("time_pause")} ou clique em {_speedButtons[1].Text} para continuar.";
+        _menuButton.TooltipText = $"Menu: salvar, carregar, opções e sair (Esc)\n\n{Texts.Help}";
+        _pauseText.Text = $"Jogo pausado. {KeyBindings.NameOf("time_pause")}, ou ▶ em cima, para continuar.";
         _knowledgePanel.Reset();
     }
 
@@ -329,17 +314,7 @@ public partial class GameHud : Control
         Scale = Vector2.One * _scale;
         Size = GetViewport().GetVisibleRect().Size / _scale;
         Position = Vector2.Zero;
-        foreach (var row in new[] { _topBar, _stock })
-        {
-            row.AddThemeConstantOverride("separation", Size.X < NarrowBar ? 5 : 10);
-        }
-
-        var names = Size.X < NarrowBar ? ShortSpeedNames : SpeedNames;
-        for (var i = 0; i < names.Length; i++)
-        {
-            _speedButtons[i].Text = names[i];
-        }
-
+        FitTopBar();
         Ending.Fit();
         RefreshKeys();
     }
@@ -347,7 +322,7 @@ public partial class GameHud : Control
     /// <summary>Os avisos do alto quebram a linha para caber entre as duas colunas, sem cobrir o que está nelas.</summary>
     private void FitMessages()
     {
-        var left = _peopleFrame.GetRect().End.X;
+        var left = _peopleFrame.Visible ? _peopleFrame.GetRect().End.X : 0;
         var right = _reportsFrame.Visible ? _reportsFrame.Position.X : Size.X;
         var width = Mathf.Clamp(2 * Math.Min((Size.X / 2) - left, right - (Size.X / 2)) - 32, 200, MessageWidth);
         if (Mathf.IsEqualApprox(_toast.CustomMinimumSize.X, width))
@@ -400,9 +375,7 @@ public partial class GameHud : Control
         EndHint();
         ClearSelection();
         _editionSeen = colony.Editions.Count;
-
-        // No primeiro dia, a coluna que ensina o jogo vem aberta.
-        _isReportsOpen |= colony.Time.Day == 1;
+        ResetDock(colony);
         _soundButton.ButtonPressed = false;
         _lastEvent = colony.Events.LastOrDefault();
         _toastLeft = 0;
@@ -457,7 +430,7 @@ public partial class GameHud : Control
     {
         var hadTab = Tabs.Any(t => t.Visible && t.ButtonPressed);
         CloseTabs();
-        return CloseThing() || hadTab;
+        return CloseThing() || hadTab || CloseBuildTray();
     }
 
     private Button[] Tabs => [_priorities, _accounts, _chronicle, _newspaper, _knowledge, _tools];
@@ -538,28 +511,7 @@ public partial class GameHud : Control
 
     public void Refresh(Colony colony, int speed, BuildingKind? placing, bool demolishing, bool isChoosingCamp, double delta)
     {
-        _clock.Text = $"{Texts.Date(colony.Rules, colony.Time.Day)}   {colony.Time.Hour:00}:{colony.Time.Minute / 10 * 10:00}" +
-            $"   {Texts.Sky(colony)}";
-        _clock.TooltipText = Texts.CalendarHint(colony.Rules);
-        _temperature.Text = Texts.Temperature(colony);
-        _temperature.TooltipText = Texts.TemperatureHint(colony);
-        var hasRoom = Size.X >= WideBar;
-        foreach (var (resource, item) in _stockItems)
-        {
-            item.Item.Visible = IsResourceShown(colony, resource);
-            item.Item.TooltipText = $"{Texts.Name(resource)}: {colony.Stock[resource]} de {colony.StorageCapacity}" + (colony.IsLedgerKnown ? ". Clique para ver de onde veio e para onde foi" : "");
-            item.Item.MouseDefaultCursorShape = colony.IsLedgerKnown ? CursorShape.PointingHand : CursorShape.Arrow;
-            // As peles são poucas; sem o limite, a barra cabe na tela. Com letra grande, nenhum mostra.
-            item.Amount.Text = resource == ResourceKind.Hide || !hasRoom
-                ? $"{colony.Stock[resource]}"
-                : $"{colony.Stock[resource]}/{colony.StorageCapacity}";
-        }
-
-        for (var i = 0; i < _speedButtons.Count; i++)
-        {
-            _speedButtons[i].SetPressedNoSignal(i == speed);
-        }
-
+        RefreshTopBar(colony, speed);
         if (!_people.GetChildren().OfType<PersonRow>().Select(r => r.PersonId).SequenceEqual(Listed(colony).Select(p => p.Id)))
         {
             ShowPeople(colony);
@@ -567,11 +519,11 @@ public partial class GameHud : Control
 
         RefreshPeopleColumn(colony);
 
-        // O painel cresce com o grupo até o limite da tela ou, se os dois se cruzam, até a barra de construção; depois disso, rola.
+        // O painel cresce com o grupo até o limite da tela ou, se os dois se cruzam, até a barra de baixo; depois disso, rola.
         var wanted = PeopleList.GetCombinedMinimumSize();
         var top = _peopleScroll.GlobalPosition / _scale;
         var isOverBar = _buildFrame.GlobalPosition.X / _scale < top.X + wanted.X + 24;
-        var available = (isOverBar ? _buildFrame.GlobalPosition.Y / _scale : Size.Y) - top.Y - (isOverBar ? 16 : 24);
+        var available = (isOverBar ? _buildFrame.GlobalPosition.Y / _scale : _cellPanel.GlobalPosition.Y / _scale) - top.Y - 16;
         var isScrolling = wanted.Y > available;
         _peopleScroll.CustomMinimumSize = new Vector2(wanted.X + (isScrolling ? 14 : 0), Mathf.Min(wanted.Y, available));
 
@@ -607,7 +559,11 @@ public partial class GameHud : Control
         _pausePanel.Modulate = new Color(1, 1, 1, 0.8f + (0.2f * Mathf.Sin((float)_pulse * 3f)));
     }
 
-    public void ShowCell(string text) => _cell.Text = text;
+    public void ShowCell(string text)
+    {
+        _cell.Text = text;
+        _cellPanel.Visible = text != "" && _buildFrame.Visible && !IsBlocking;
+    }
 
     public void ShowToast(string text, NoticeFamily family = NoticeFamily.None)
     {
@@ -755,6 +711,7 @@ public partial class GameHud : Control
         }
 
         _drop.Visible = placing is not null || demolishing || isChoosingCamp;
+        RefreshDock(colony);
         RefreshThing(colony);
 
         var buttons = _buildBar.GetChildren().OfType<Control>().Where(c => c.Visible).ToList();
@@ -838,7 +795,8 @@ public partial class GameHud : Control
             var (title, howTo) = Texts.Describe(objective, colony.IsSettlement);
 
             // Uma conquista longa já está na meta, logo acima: aqui fica só como chegar a ela.
-            _objective.Visible = objective.Kind != ObjectiveKind.ReachMilestone;
+            _hasStep = objective.Kind != ObjectiveKind.ReachMilestone;
+            _objective.Visible = _hasStep;
             (_objective.Text, _howTo.Text) = (Texts.ForLeader(title, colony), Texts.ForLeader(howTo, colony));
         }
 
@@ -873,6 +831,7 @@ public partial class GameHud : Control
         };
         _tools.Modulate = nextTool is not null && !_tools.ButtonPressed ? new Color(glow, glow, glow) : Colors.White;
         _toolPanel.Highlight(nextTool, new Color(glow, glow, glow));
+        PointDock(new Color(glow, glow, glow));
     }
 
     private void RefreshMission(Colony colony)
@@ -913,10 +872,10 @@ public partial class GameHud : Control
             {
                 Text = Texts.Describe(task, colony),
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                CustomMinimumSize = new Vector2(230, 0),
+                CustomMinimumSize = new Vector2(CardWidth, 0),
                 Modulate = task.IsDone ? new Color("8fae6b") : task.IsLate ? new Color("cfae6c") : Colors.White,
             };
-            label.AddThemeFontSizeOverride("font_size", 12);
+            HudStyle.Write(label, 14, HudStyle.Text);
             _weekTasks.AddChild(label);
         }
     }
@@ -960,61 +919,6 @@ public partial class GameHud : Control
         }
     }
 
-    private void AddTopBar()
-    {
-        var bar = _topBar;
-        bar.AddThemeConstantOverride("separation", 10);
-        bar.AddChild(_clock);
-        bar.AddChild(_temperature);
-        var speeds = new HBoxContainer();
-        for (var i = 0; i < SpeedNames.Length; i++)
-        {
-            var speed = i;
-            var button = CreateButton(SpeedNames[i], toggle: true);
-            button.TooltipText = SpeedNames[i];
-            button.Pressed += () => SpeedChosen?.Invoke(speed);
-            _speedButtons.Add(button);
-            speeds.AddChild(button);
-        }
-
-        bar.AddChild(speeds);
-        _stock.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _stock.AddThemeConstantOverride("separation", 10);
-        foreach (var resource in Enum.GetValues<ResourceKind>())
-        {
-            var item = new HBoxContainer { TooltipText = Texts.Name(resource) };
-            item.AddChild(new TextureRect
-            {
-                Texture = Sprites.Icon(resource),
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                CustomMinimumSize = new Vector2(IconSize, IconSize),
-                TextureFilter = TextureFilterEnum.LinearWithMipmaps,
-            });
-            item.GuiInput += click =>
-            {
-                if (_accounts.Visible && click is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
-                {
-                    OpenStock(resource);
-                }
-            };
-            var amount = new Label();
-            item.AddChild(amount);
-            _stock.AddChild(item);
-            _stockItems[resource] = (item, amount);
-        }
-
-        bar.AddChild(_stock);
-        var menu = _menuButton;
-        menu.TooltipText = "Salvar, carregar, opções e sair (Esc)";
-        menu.Pressed += () => MenuChosen?.Invoke();
-        bar.AddChild(menu);
-        _soundButton.Name = "Sound";
-        _soundButton.TooltipText = "Volume da música e dos sons";
-        bar.AddChild(_soundButton);
-        _panels.Add(AddPanel(bar, LayoutPreset.TopWide));
-    }
-
     private void AddSidePanels()
     {
         var lists = new VBoxContainer();
@@ -1030,39 +934,38 @@ public partial class GameHud : Control
         _reportsHeader.Pressed += () => ChooseColumns(_isPeopleOpen, !_isReportsOpen);
         var group = AddPanel(list, LayoutPreset.TopLeft);
         _peopleFrame = group;
-        group.Position = new Vector2(10, 46);
+        group.Position = new Vector2(10, 50);
         _panels.Add(group);
 
-        var reports = new VBoxContainer { CustomMinimumSize = new Vector2(230, 0) };
+        var reports = new VBoxContainer { CustomMinimumSize = new Vector2(CardWidth, 0) };
         var next = new Label { Text = "Próximo passo" };
-        next.AddThemeFontSizeOverride("font_size", 11);
-        next.Modulate = new Color(1, 1, 1, 0.7f);
+        HudStyle.Write(next, 13, HudStyle.Muted);
         _guide.AddChild(next);
         _reportsDetails.Add(next);
-        _objective.AddThemeColorOverride("font_color", new Color("d9bd78"));
-        _objective.CustomMinimumSize = new Vector2(230, 0);
+        HudStyle.Write(_objective, 15, MenuStyle.Gold, isBold: true);
+        _objective.CustomMinimumSize = new Vector2(CardWidth, 0);
         _guide.AddChild(_objective);
-        _howTo.AddThemeFontSizeOverride("font_size", 12);
-        _howTo.CustomMinimumSize = new Vector2(230, 0);
+        HudStyle.Write(_howTo, 14, HudStyle.Text);
+        _howTo.CustomMinimumSize = new Vector2(CardWidth, 0);
         _guide.AddChild(_howTo);
         _reportsDetails.Add(_howTo);
         _hear.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         _hear.Pressed += () => ProposalChosen?.Invoke();
         _guide.AddChild(_hear);
         _guide.AddChild(CreateDetailLine());
-        reports.AddChild(CreateAim());
         foreach (var goal in Enum.GetValues<MissionGoal>())
         {
             var label = new Label();
-            label.AddThemeFontSizeOverride("font_size", 12);
+            HudStyle.Write(label, 14, HudStyle.Text);
             _missionGoals[goal] = label;
             _mission.AddChild(label);
         }
 
         _mission.AddChild(new HSeparator());
         reports.AddChild(_mission);
-        _weekTitle.AddThemeColorOverride("font_color", new Color("d9bd78"));
-        _weekTitle.CustomMinimumSize = new Vector2(230, 0);
+        HudStyle.Write(_weekTitle, 15, MenuStyle.Gold, isBold: true);
+        HudStyle.Write(_situation, 15, MenuStyle.Gold, isBold: true);
+        _weekTitle.CustomMinimumSize = new Vector2(CardWidth, 0);
         _week.AddChild(_weekTitle);
         _week.AddChild(_weekTasks);
         _week.AddChild(new HSeparator());
@@ -1072,20 +975,22 @@ public partial class GameHud : Control
         reports.AddChild(_alerts);
         reports.AddChild(CreateDetailLine());
         var eventsTitle = new Label { Text = "Acontecimentos" };
+        HudStyle.Write(eventsTitle, 15, MenuStyle.Gold, isBold: true);
         reports.AddChild(eventsTitle);
         _reportsDetails.AddRange([_situation, eventsTitle, _events]);
-        _events.CustomMinimumSize = new Vector2(230, 0);
-        _events.AddThemeFontSizeOverride("normal_font_size", 11);
+        _events.CustomMinimumSize = new Vector2(CardWidth, 0);
+        _events.AddThemeFontOverride("normal_font", HudStyle.Font());
+        _events.AddThemeFontSizeOverride("normal_font_size", 14);
         _events.MouseFilter = MouseFilterEnum.Ignore;
-        _alerts.AddThemeFontSizeOverride("font_size", 12);
+        HudStyle.Write(_alerts, 14, HudStyle.Text);
         reports.AddChild(_events);
         _reportsScroll.AddChild(reports);
         var side = new VBoxContainer();
-        side.AddChild(_reportsHeader);
+        side.AddChild(CreateAim());
         side.AddChild(_reportsScroll);
         var panel = AddPanel(side, LayoutPreset.TopRight);
         panel.GrowHorizontal = GrowDirection.Begin;
-        panel.OffsetTop = 46;
+        panel.OffsetTop = 50;
         panel.OffsetRight = -12;
         _reportsFrame = panel;
         _panels.Add(panel);
@@ -1100,7 +1005,6 @@ public partial class GameHud : Control
 
     private void AddBottomBar()
     {
-        var box = new VBoxContainer();
         SetIcon(_camp, "camp");
         _camp.Pressed += () => CampChosen?.Invoke();
         _buildBar.AddChild(_camp);
@@ -1117,12 +1021,10 @@ public partial class GameHud : Control
 
         _buildBar.AddChild(_fire);
         SetIcon(_priorities, "priorities");
-        _buildBar.AddChild(_priorities);
         _priorityPanel.PriorityChosen += (goal, level) => PriorityChosen?.Invoke(goal, level);
 
         _priorityPanel.FeastChosen += () => FeastChosen?.Invoke();
         SetIcon(_accounts, "stock");
-        _buildBar.AddChild(_accounts);
         _stockPanel.Businesses.WageChosen += wage => WageChosen?.Invoke(wage);
         _stockPanel.Businesses.GoodChosen += good => GoodChosen?.Invoke(good);
         _stockPanel.Coins.SharingChosen += fromChest => SharingChosen?.Invoke(fromChest);
@@ -1132,10 +1034,8 @@ public partial class GameHud : Control
         SetIcon(_chronicle, "chronicle");
         _chroniclePanel.PersonChosen += FollowStory;
         _chroniclePanel.PlaceChosen += place => PlaceChosen?.Invoke(place);
-        _buildBar.AddChild(_chronicle);
 
         SetIcon(_newspaper, "newspaper");
-        _buildBar.AddChild(_newspaper);
         _newspaper.Toggled += _ => _newspaperPanel.Reset();
         _newspaperPanel.Closed += () => _newspaper.ButtonPressed = false;
         _newspaperPanel.NewsChosen += FollowNews;
@@ -1173,9 +1073,7 @@ public partial class GameHud : Control
         _personPanel.HeirChosen += id => HeirChosen?.Invoke(id);
         SetIcon(_knowledge, "knowledge");
         _knowledge.TooltipText = "O que o jogo já explicou, para reler quando quiser";
-        _buildBar.AddChild(_knowledge);
         SetIcon(_tools, "axe");
-        _buildBar.AddChild(_tools);
         _toolPanel.CraftChosen += kind => CraftChosen?.Invoke(kind);
         SetIcon(_demolish, "demolish");
         _demolish.Pressed += () => DemolishChosen?.Invoke();
@@ -1184,19 +1082,8 @@ public partial class GameHud : Control
         _drop.TooltipText = "Desistir da obra, da demolição ou do lugar que você está escolhendo (Esc)";
         _drop.Pressed += () => ToolDropped?.Invoke();
         _buildBar.AddChild(_drop);
-        box.AddChild(_buildBar);
-        box.AddChild(_cell);
-        _help.AddThemeFontSizeOverride("font_size", 11);
-        _help.Modulate = new Color(1, 1, 1, 0.7f);
         AddCameraButtons();
-        var foot = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        foot.AddThemeConstantOverride("separation", 12);
-        foot.AddChild(_cameraButtons);
-        foot.AddChild(_help);
-        box.AddChild(foot);
-        var panel = CreatePanel();
-        panel.AddChild(box);
-        panel.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        var panel = CreateDock();
         _buildFrame = panel;
 
         // A coluna encosta o painel embaixo e o deixa encolher quando os botões somem.
@@ -1259,10 +1146,11 @@ public partial class GameHud : Control
         // A folha do jornal fica de fora: é papel claro, com tinta escura.
         foreach (var frame in new[] { _toolFrame, _priorityFrame, _stockFrame, _chronicleFrame, _knowledgeFrame, _personFrame, _circleFrame, _thingFrame })
         {
-            ((StyleBoxFlat)frame.GetThemeStylebox("panel")).BgColor = new Color(0.075f, 0.068f, 0.058f, 0.95f);
+            ((StyleBoxFlat)frame.GetThemeStylebox("panel")).BgColor = new Color(0.106f, 0.075f, 0.046f, 0.95f);
         }
         column.AddChild(panel);
         _panels.Add(panel);
+        AddCorners();
     }
 
     /// <summary>A câmera sem teclado e sem roda, para quem joga com uma mão só.</summary>
@@ -1280,6 +1168,7 @@ public partial class GameHud : Control
             button.Name = $"Camera_{icon}";
             SetIcon(button, icon);
             button.TooltipText = hint;
+            HudStyle.MakeQuiet(button);
             _cameraButtons.AddChild(button);
             return button;
         }
@@ -1327,7 +1216,7 @@ public partial class GameHud : Control
         _soundFrame = AddPanel(_soundPanel, LayoutPreset.TopRight);
 
         // Opaco, porque abre por cima do painel de acontecimentos.
-        ((StyleBoxFlat)_soundFrame.GetThemeStylebox("panel")).BgColor = new Color(0.09f, 0.12f, 0.15f);
+        ((StyleBoxFlat)_soundFrame.GetThemeStylebox("panel")).BgColor = new Color(0.106f, 0.075f, 0.046f);
         _soundFrame.GrowHorizontal = GrowDirection.Begin;
         _soundFrame.OffsetTop = 58;
         _soundFrame.OffsetRight = -12;
@@ -1353,8 +1242,11 @@ public partial class GameHud : Control
         _toastPanel.GrowHorizontal = GrowDirection.Both;
         _toastPanel.OffsetTop = ToastTop;
         _toastPanel.MouseFilter = MouseFilterEnum.Ignore;
+        _toastPanel.AddThemeStyleboxOverride("panel", HudStyle.Pill());
+        _pausePanel.AddThemeStyleboxOverride("panel", HudStyle.Pill());
         _toastPanel.Visible = false;
-        _pauseText.AddThemeColorOverride("font_color", new Color("ecc873"));
+        HudStyle.Write(_pauseText, 16, MenuStyle.Gold, isBold: true);
+        HudStyle.Write(_toast, 16, HudStyle.Text);
         _pausePanel.AddChild(_pauseText);
         AddChild(_pausePanel);
         _pausePanel.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
@@ -1407,7 +1299,8 @@ public partial class GameHud : Control
 
     internal static PanelContainer CreatePanel(float opacity = 0.74f)
     {
-        var style = new StyleBoxFlat { BgColor = new Color(0.075f, 0.068f, 0.058f, opacity) };
+        var style = new StyleBoxFlat { BgColor = new Color(0.106f, 0.075f, 0.046f, opacity), BorderColor = MenuStyle.OldGold with { A = 0.45f } };
+        style.SetBorderWidthAll(1);
         style.SetCornerRadiusAll(2);
         style.SetContentMarginAll(7);
         var panel = new PanelContainer();
@@ -1419,11 +1312,11 @@ public partial class GameHud : Control
     internal static Button CreateButton(string text, bool toggle = false)
     {
         var button = new Button { Text = text, ToggleMode = toggle, FocusMode = FocusModeEnum.None };
-        button.AddThemeStyleboxOverride("normal", CreateButtonStyle(new Color("2b2721")));
-        button.AddThemeStyleboxOverride("hover", CreateButtonStyle(new Color("403a30")));
-        button.AddThemeStyleboxOverride("pressed", CreateButtonStyle(new Color("6b5630")));
-        button.AddThemeStyleboxOverride("hover_pressed", CreateButtonStyle(new Color("7b6438")));
-        button.AddThemeStyleboxOverride("disabled", CreateButtonStyle(new Color("1d1a16")));
+        button.AddThemeStyleboxOverride("normal", CreateButtonStyle(new Color("33261a")));
+        button.AddThemeStyleboxOverride("hover", CreateButtonStyle(new Color("4b3823")));
+        button.AddThemeStyleboxOverride("pressed", CreateButtonStyle(new Color("7a5a2c")));
+        button.AddThemeStyleboxOverride("hover_pressed", CreateButtonStyle(new Color("8b6a38")));
+        button.AddThemeStyleboxOverride("disabled", CreateButtonStyle(new Color("211810")));
         return button;
     }
 

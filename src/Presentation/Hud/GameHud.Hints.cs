@@ -234,19 +234,22 @@ public partial class GameHud
     private Control? TargetOf(HintKind kind) => kind switch
     {
         HintKind.Goal => _reportsFrame,
-        HintKind.Work => _cell,
-        HintKind.Build => NextBuild(),
+        HintKind.Work => _cellPanel,
+        HintKind.Build => Inside(NextBuild(), DockGroup.Build),
         HintKind.Zoom or HintKind.Turn or HintKind.Home => _cameraButtons,
         HintKind.Stock => _stock,
         HintKind.Time => _speedButtons[0].GetParent<Control>(),
         HintKind.Clock => _clock,
-        HintKind.People => _peopleFrame,
-        HintKind.Tools => _tools,
-        HintKind.Chronicle => _chronicle,
+        HintKind.People => _peopleFrame.Visible ? _peopleFrame : _dock[DockGroup.People],
+        HintKind.Tools => Inside(_tools, DockGroup.Work),
+        HintKind.Chronicle => Inside(_chronicle, DockGroup.Story),
         HintKind.Menu => _menuButton,
-        HintKind.Knowledge => _knowledge,
+        HintKind.Knowledge => Inside(_knowledge, DockGroup.Story),
         _ => null,
     };
+
+    /// <summary>O botão, se o grupo dele está aberto; senão, o grupo, que é o primeiro clique.</summary>
+    private Control Inside(Control? button, DockGroup group) => button is not null && button.IsVisibleInTree() ? button : _dock[group];
 
     private void PlaceHint()
     {
@@ -262,7 +265,7 @@ public partial class GameHud
         _hintPanel.Modulate = new Color(1, 1, 1, (float)Mathf.Clamp((_hintAge - 0.1) * 4, 0, 1));
         _hintPanel.Visible = _hint is not null && !IsUnderPanel(_hintPanel);
         var target = _hintPanel.Visible && _hintDone == 0 ? TargetOf(_hint!.Value) : null;
-        _hintFrame.Visible = target is { Visible: true };
+        _hintFrame.Visible = target is not null && target.IsVisibleInTree();
         if (_hintFrame.Visible)
         {
             var area = target!.GetGlobalRect();
