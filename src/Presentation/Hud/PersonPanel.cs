@@ -9,33 +9,47 @@ namespace NovosHorizontes.Presentation.Hud;
 /// <summary>Uma pessoa de perto: o humor com as causas, as relações e as aptidões.</summary>
 public partial class PersonPanel : VBoxContainer
 {
+    /// <summary>Largura do que está dentro da gaveta.</summary>
+    private const float Room = 384;
     private const float BarWidth = 90f;
+    private const float TightHeight = 420;
+    private const float FaceSize = 32;
+    private const float BondWidth = 180;
     private const int VisibleMemories = 4;
+    private const int ScrollBarWidth = 12;
 
     /// <summary>Leva o peso das causas da visita à escala das do humor.</summary>
     private const int VisitWeight = 1000;
 
-
+    private readonly Portrait _portrait = new(108, 122);
     private readonly TextureRect _face = new()
     {
         ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-        CustomMinimumSize = new Vector2(34, 34),
+        CustomMinimumSize = new Vector2(20, 20),
+        SizeFlagsVertical = SizeFlags.ShrinkBegin,
         TextureFilter = TextureFilterEnum.LinearWithMipmaps,
     };
     private readonly Label _title = new();
     private readonly Label _activity = new();
+    private readonly Label _reason = new();
     private readonly Label _effect = new();
     private readonly VBoxContainer _causes = new();
     private readonly VBoxContainer _causesColumn;
     private readonly VBoxContainer _pastColumn;
-    private const int ColumnGap = 22;
-    private const int ScrollBarWidth = 10;
-    private readonly VBoxContainer _middle = new();
-    private readonly HFlowContainer _columns = new();
+    private readonly VBoxContainer _head = new();
+    private readonly HBoxContainer _header = new();
+    private readonly VBoxContainer _pages = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    private readonly VBoxContainer _now = CreatePage("PersonNow");
+    private readonly VBoxContainer _lifePage = CreatePage("PersonLife");
+    private readonly Button _nowTab = GameHud.CreateButton("Agora", toggle: true);
+    private readonly Button _lifeTab = GameHud.CreateButton("Vida", toggle: true);
+    private readonly NeedBars _needs = new(54);
+    private readonly Control _bondsColumn;
+    private readonly Control _skillsColumn;
     private readonly ScrollContainer _scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-    private readonly Label _past = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(250, 0) };
-    private readonly VBoxContainer _bonds = new();
+    private readonly Label _past = new();
+    private readonly HFlowContainer _bonds = new();
     private readonly Label _skills = new();
     private readonly Label _places = new();
     private readonly Control _placesColumn;
@@ -60,29 +74,47 @@ public partial class PersonPanel : VBoxContainer
     public PersonPanel()
     {
         Name = "Person";
-        var header = new HBoxContainer();
-        header.AddThemeConstantOverride("separation", 10);
-        header.AddChild(_face);
+        CustomMinimumSize = new Vector2(Room, 0);
+        AddThemeConstantOverride("separation", 6);
+        var top = new HBoxContainer();
+        var back = GameHud.CreateButton("‹ Todos");
+        back.Name = "BackToPeople";
+        back.TooltipText = "Voltar à lista de moradores";
+        back.Pressed += () => BackChosen?.Invoke();
+        top.AddChild(back);
+        top.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        var close = GameHud.CreateButton("Fechar");
+        close.Pressed += () => Closed?.Invoke();
+        top.AddChild(close);
+        AddChild(top);
+
+        _header.AddThemeConstantOverride("separation", 12);
+        _header.AddChild(_portrait);
         var names = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         names.AddThemeConstantOverride("separation", 0);
-        _title.AddThemeFontSizeOverride("font_size", 15);
-        names.AddChild(_title);
+        names.AddChild(Small(_title));
+        HudStyle.Write(_title, 21, MenuStyle.Gold, isBold: true);
         names.AddChild(Small(_activity));
-        names.AddChild(Small(_effect));
+        HudStyle.Write(_activity, 15, Colors.White, isBold: true);
+        names.AddChild(Small(_reason));
+        HudStyle.Write(_reason, 14, HudStyle.Muted);
+        var mood = new HBoxContainer();
+        mood.AddChild(_face);
+        _effect.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        mood.AddChild(Small(_effect));
+        names.AddChild(mood);
         names.AddChild(Small(_life));
-        names.AddChild(Small(_trade));
-        names.AddChild(Small(_purse));
-        names.AddChild(Small(_trust));
-        names.AddChild(Small(_view));
-        header.AddChild(names);
-        var buttons = new HFlowContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 2, Alignment = FlowContainer.AlignmentMode.End };
+        _header.AddChild(names);
+        _head.AddThemeConstantOverride("separation", 6);
+        _head.AddChild(_header);
+        _head.AddChild(_needs);
+        AddChild(_head);
+        var buttons = new HFlowContainer();
         foreach (var button in new[] { _stay, _help, _marry, _nameHeir, _followPartner, _follow, _find })
         {
-            button.SizeFlagsVertical = SizeFlags.ShrinkBegin;
+            HudStyle.Write(button, 14, HudStyle.Text);
             buttons.AddChild(button);
         }
-
-        header.AddChild(buttons);
 
         _stay.Name = "Stay";
         _stay.TooltipText = "Fica parado neste lugar até a sua próxima ordem. À noite, dorme na barraca";
@@ -100,42 +132,86 @@ public partial class PersonPanel : VBoxContainer
         _follow.Pressed += () => FollowToggled?.Invoke(_personId);
         _followPartner.Pressed += () => FollowToggled?.Invoke(_partnerId ?? _personId);
         _find.Pressed += () => FindChosen?.Invoke(_personId);
-        var close = GameHud.CreateButton("Fechar");
-        close.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-        close.Pressed += () => Closed?.Invoke();
-        header.AddChild(close);
-        AddChild(header);
-        AddChild(new HSeparator());
-        var columns = _columns;
-        columns.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        columns.AddThemeConstantOverride("h_separation", ColumnGap);
-        columns.AddThemeConstantOverride("v_separation", 10);
-        _pastColumn = Column("De onde veio", Small(_past), 250);
-        columns.AddChild(_pastColumn);
-        _causesColumn = Column("O que pesa no humor", _causes, 250);
-        columns.AddChild(_causesColumn);
-        var middle = _middle;
-        middle.AddThemeConstantOverride("separation", 8);
-        middle.AddChild(Column("Relações", _bonds, 0));
-        middle.AddChild(Column("Família", _family, 0));
-        middle.AddChild(Column("Aptidões", Small(_skills), 0));
-        _placesColumn = Column("Lugares que conhece", Small(_places), 0);
-        middle.AddChild(_placesColumn);
-        columns.AddChild(middle);
-        columns.AddChild(Column("O que não esquece", _memories, 270));
-        _scroll.AddChild(columns);
+
+        var tabs = new HBoxContainer();
+        var pages = new ButtonGroup();
+        foreach (var (tab, name, page) in new[] { (_nowTab, "PersonNowTab", _now), (_lifeTab, "PersonLifeTab", _lifePage) })
+        {
+            tab.Name = name;
+            tab.ButtonGroup = pages;
+            HudStyle.Write(tab, 15, HudStyle.Text);
+            tab.Pressed += () => ShowPage(page);
+            tabs.AddChild(tab);
+        }
+
+        _nowTab.TooltipText = "O que pesa no humor, as relações e a família";
+        _lifeTab.TooltipText = "De onde veio, o que não esquece, no que é bom e os lugares que conhece";
+        AddChild(tabs);
+
+        var facts = new VBoxContainer();
+        facts.AddThemeConstantOverride("separation", 0);
+        foreach (var label in new[] { _trade, _purse, _trust, _view })
+        {
+            facts.AddChild(Small(label));
+        }
+
+        _now.AddChild(facts);
+        _causesColumn = Column("O que pesa no humor", _causes);
+        _bondsColumn = Column("Relações", _bonds);
+        _now.AddChild(_causesColumn);
+        _now.AddChild(_bondsColumn);
+        _now.AddChild(Column("Família", _family));
+        _pastColumn = Column("De onde veio", Small(_past));
+        _skillsColumn = Column("Aptidões", Small(_skills));
+        _placesColumn = Column("Lugares que conhece", Small(_places));
+        _lifePage.AddChild(_pastColumn);
+        _lifePage.AddChild(Column("O que não esquece", _memories));
+        _lifePage.AddChild(_skillsColumn);
+        _lifePage.AddChild(_placesColumn);
+        _pages.AddThemeConstantOverride("separation", 6);
+        _pages.AddChild(_now);
+        _pages.AddChild(_lifePage);
+        _scroll.AddChild(_pages);
         AddChild(_scroll);
+        AddChild(buttons);
+        ShowPage(_now);
     }
 
-    /// <summary>Com o texto grande, as colunas que não cabem lado a lado descem, e o que ainda sobra rola.</summary>
-    public void Fit(Vector2 room)
+    /// <summary>A gaveta tem sempre a mesma largura; o que não cabe na altura rola.</summary>
+    public void Fit(float height)
     {
-        var shown = _columns.GetChildren().OfType<Control>().Where(c => c.Visible).ToList();
-        var wanted = shown.Sum(c => c.GetCombinedMinimumSize().X) + (ColumnGap * (shown.Count - 1)) + ScrollBarWidth;
+        // Com pouca altura (texto a 150%), o retrato rola junto com a página, e o que se lê fica com o espaço.
+        var parent = height < TightHeight ? _pages : (Node)this;
+        if (_head.GetParent() != parent)
+        {
+            _head.Reparent(parent, keepGlobalTransform: false);
+            parent.MoveChild(_head, parent == this ? 1 : 0);
+        }
+
         var rest = GetCombinedMinimumSize().Y - _scroll.CustomMinimumSize.Y;
-        var height = _columns.GetCombinedMinimumSize().Y;
-        _scroll.CustomMinimumSize = new Vector2(Mathf.Min(wanted, room.X), Mathf.Min(height, Mathf.Max(80, room.Y - rest)));
+        _scroll.CustomMinimumSize = new Vector2(Room, Mathf.Min(_pages.GetCombinedMinimumSize().Y, Mathf.Max(80, height - rest)));
     }
+
+    private void ShowPage(VBoxContainer page)
+    {
+        (_now.Visible, _lifePage.Visible) = (page == _now, page == _lifePage);
+        _nowTab.SetPressedNoSignal(_now.Visible);
+        _lifeTab.SetPressedNoSignal(_lifePage.Visible);
+        _scroll.ScrollVertical = 0;
+    }
+
+    private static VBoxContainer CreatePage(string name)
+    {
+        var page = new VBoxContainer { Name = name, CustomMinimumSize = new Vector2(Room - ScrollBarWidth, 0) };
+        page.AddThemeConstantOverride("separation", 10);
+        return page;
+    }
+
+    /// <summary>O jogador quer voltar à lista de moradores.</summary>
+    public event Action? BackChosen;
+
+    /// <summary>O jogador quer ver de perto alguém das relações.</summary>
+    public event Action<int>? PersonChosen;
 
     public event Action? Closed;
 
@@ -153,7 +229,15 @@ public partial class PersonPanel : VBoxContainer
 
     public void Refresh(Colony colony, Person person)
     {
-        _personId = person.Id;
+        if (_personId != person.Id)
+        {
+            _personId = person.Id;
+            ShowPage(_now);
+        }
+
+        _portrait.Show(colony, person);
+        _needs.Visible = !person.IsVisitor;
+        _needs.Refresh(colony, person);
         _stay.Visible = person is { IsFounder: true, IsAlive: true, IsStaying: false } && colony.Mission != MissionStage.Landing;
         _help.Visible = person.IsFounder && colony.CanFounderHelp && !colony.IsFounderHelping;
         _follow.Visible = !person.IsVisitor;
@@ -170,8 +254,10 @@ public partial class PersonPanel : VBoxContainer
         }
 
         _title.Text = $"{person.Name}, {Texts.Age(colony, person)}";
-        var activity = Texts.Activity(colony, person);
-        _activity.Text = person.IsFounder ? activity.Replace("\n", ". ", StringComparison.Ordinal) : activity.Split('\n')[0];
+        var activity = Texts.Activity(colony, person).Split('\n', 2);
+        _activity.Text = activity[0];
+        _reason.Text = activity.Length > 1 ? activity[1] : "";
+        _reason.Visible = _reason.Text != "";
         RefreshFamily(colony, person);
         _trade.Visible = person.Trade is not null;
         _trade.Text = Texts.TradeNote(colony, person);
@@ -188,13 +274,14 @@ public partial class PersonPanel : VBoxContainer
         _effect.Visible = _effect.Text != "";
         _skills.Text = Texts.Skills(colony, person);
         _places.Text = Texts.PlacesOf(colony, person);
-        _placesColumn.Visible = !person.IsVisitor;
 
         // Antes de o grupo se conhecer, só se sabe quem é a pessoa e o que ela faz agora.
         var isKnown = colony.IsMoodKnown || colony.IsStoryKnown(person);
-        _middle.Visible = isKnown;
+        _bondsColumn.Visible = _skillsColumn.Visible = isKnown;
+        _placesColumn.Visible = !person.IsVisitor && isKnown;
         _past.Text = Texts.PastNote(colony, person);
         _pastColumn.Visible = _past.Text != "";
+        _nowTab.Visible = _lifeTab.Visible = isKnown || person.IsVisitor || _pastColumn.Visible;
 
         // No humor, peso positivo piora; na visita, atrai. As barras mostram sempre o ruim em vermelho.
         List<(string Text, int Harm)> factors = colony.IsWaitingForHome(person) ? [] : person.IsVisitor
@@ -205,7 +292,7 @@ public partial class PersonPanel : VBoxContainer
         var bonds = colony.BondsOf(person);
         var grudges = Texts.Grudges(colony, person).ToList();
         var family = Texts.Family(colony, person);
-        _family.GetParent<Control>().Visible = family.Count > 0;
+        _family.GetParent<Control>().Visible = isKnown && family.Count > 0;
         var memories = person.IsVisitor ? [] : colony.MemoriesOf(person);
         _memories.GetParent<Control>().Visible = !person.IsVisitor && isKnown;
 
@@ -231,7 +318,7 @@ public partial class PersonPanel : VBoxContainer
         Clear(_family);
         foreach (var text in family)
         {
-            _family.AddChild(Small(new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(230, 0) }));
+            _family.AddChild(Small(new Label { Text = text }));
         }
 
         ShowMemories(colony, memories);
@@ -239,26 +326,36 @@ public partial class PersonPanel : VBoxContainer
         foreach (var bond in bonds)
         {
             var other = colony.FindPerson(bond.Other(person.Id))!;
-            var line = Small(new Label
-            {
-                Text = Texts.Describe(bond.Kind, other.Name) + (bond.Grievance is null ? "" : $".{Texts.GrievanceNote(bond.Grievance, colony)}"),
-                AutowrapMode = bond.Grievance is null ? TextServer.AutowrapMode.Off : TextServer.AutowrapMode.WordSmart,
-                CustomMinimumSize = new Vector2(bond.Grievance is null ? 0 : 200, 0),
-            });
+            var isShort = bond.Grievance is null;
+            var line = Small(new Label { Text = Texts.Describe(bond.Kind, other.Name) + (isShort ? "" : $".{Texts.GrievanceNote(bond.Grievance!, colony)}") });
             line.AddThemeColorOverride("font_color", bond.Kind == BondKind.Rivals ? Signals.BadText : Signals.GoodText);
-            _bonds.AddChild(line);
+            line.CustomMinimumSize = new Vector2(isShort ? BondWidth - FaceSize - 6 : Room - ScrollBarWidth - FaceSize - 6, 0);
+            line.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            var face = new Button { Name = $"Bond{other.Id}", Flat = true, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(FaceSize, FaceSize), TooltipText = $"Ver {other.Name}", Disabled = !other.IsAlive || other.DepartedAt is not null };
+            var portrait = new Portrait(FaceSize, FaceSize);
+            portrait.Show(colony, other);
+            face.AddChild(portrait);
+            face.Pressed += () => PersonChosen?.Invoke(other.Id);
+            var row = new HBoxContainer();
+            row.AddThemeConstantOverride("separation", 6);
+            row.AddChild(face);
+            row.AddChild(line);
+            _bonds.AddChild(row);
         }
 
         foreach (var grudge in grudges)
         {
-            var line = Small(new Label { Text = grudge, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(200, 0) });
+            var line = Small(new Label { Text = grudge });
             line.AddThemeColorOverride("font_color", Signals.BadText);
+            line.CustomMinimumSize = new Vector2(Room - ScrollBarWidth, 0);
             _bonds.AddChild(line);
         }
 
         if (bonds.Count + grudges.Count == 0)
         {
-            _bonds.AddChild(Small(new Label { Text = "Ainda ninguém próximo.\nA convivência aproxima ou\nafasta as pessoas." }));
+            var nobody = Small(new Label { Text = "Ainda ninguém próximo. A convivência aproxima ou afasta as pessoas." });
+            nobody.CustomMinimumSize = new Vector2(Room - ScrollBarWidth, 0);
+            _bonds.AddChild(nobody);
         }
     }
 
@@ -290,8 +387,6 @@ public partial class PersonPanel : VBoxContainer
             var line = Small(new Label
             {
                 Text = $"{Texts.Date(colony.Rules, new GameTime(memory.Entry.Minute).Day)}: {Texts.Describe(memory.Entry, colony)}",
-                AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                CustomMinimumSize = new Vector2(270, 0),
                 TooltipText = memory.IsLasting ? "Esta lembrança nunca some" : "Esta lembrança perde força com os dias",
                 MouseFilter = MouseFilterEnum.Stop,
             });
@@ -330,19 +425,23 @@ public partial class PersonPanel : VBoxContainer
         _causes.AddChild(row);
     }
 
-    private static VBoxContainer Column(string title, Control content, float width)
+    private static VBoxContainer Column(string title, Control content)
     {
-        var column = new VBoxContainer { CustomMinimumSize = new Vector2(width, 0) };
+        var column = new VBoxContainer();
+        column.AddThemeConstantOverride("separation", 2);
         var label = new Label { Text = title };
-        label.AddThemeColorOverride("font_color", new Color("d9bd78"));
+        HudStyle.Write(label, 16, MenuStyle.Gold, isBold: true);
         column.AddChild(label);
         column.AddChild(content);
         return column;
     }
 
+    /// <summary>Texto corrido, que quebra a linha na largura da gaveta.</summary>
     private static Label Small(Label label)
     {
-        label.AddThemeFontSizeOverride("font_size", 12);
+        HudStyle.Write(label, 15, HudStyle.Text);
+        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        label.CustomMinimumSize = new Vector2(40, 0);
         return label;
     }
 

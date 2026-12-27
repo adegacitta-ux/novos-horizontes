@@ -70,6 +70,8 @@ func _check_places() -> void:
 func _check_person() -> void:
 	_hud.OpenPerson(4)
 	await _frames(6)
+	_press("Vida")
+	await _frames(4)
 	_check(_sees("Lugares que conhece") and _sees("Mata menor: conhece bem") and _sees("Pesqueiro de Fábio: já esteve, "), "o painel de Clara diz o que ela conhece")
 	for scale: float in [1.5, 1.0]:
 		_hud.SetScale(scale)

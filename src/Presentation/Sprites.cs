@@ -352,7 +352,7 @@ public static class Sprites
     private static string PathOf(string name)
     {
         var kind = name[..Math.Max(0, name.IndexOf('_'))];
-        return $"res://assets/sprites/{name}.{(kind == "icon" ? "svg" : Groups.Contains(kind) ? "webp" : "png")}";
+        return $"res://assets/sprites/{name}.{(kind == "icon" ? "svg" : name == "portraits" || Groups.Contains(kind) ? "webp" : "png")}";
     }
 
     /// <summary>Desenho de um recurso, igual no estoque e nas tarefas.</summary>

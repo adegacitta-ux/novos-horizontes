@@ -135,6 +135,8 @@ public partial class Main : Node
     {
         _world = GetNode<WorldView>("World");
         _view = GetNode<ColonyView>("Colony");
+        Portrait.LookOf = _view.LookFor;
+        HouseRow.HomeOf = _view.HomePictureOf;
         _camera = GetNode<CameraController>("Camera");
         _light = GetNode<CanvasModulate>("Light");
         _campfire = GetNode<Campfire>("Campfire");

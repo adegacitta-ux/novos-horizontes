@@ -452,7 +452,7 @@ Direção aprovada pelo Ronan em 2026-12-27, depois de ver um protótipo clicáv
 - **Cantos:** à esquerda, o que está sob o mouse; à direita, a câmera. A antiga linha de ajuda das teclas está no botão do menu e no Conhecimento.
 
 ### 19.2 Quanto a tela cobre
-Medido em 1280 por 720, na vila de 41 pessoas: 16% sem painel aberto (eram 40%) e até 41% com um grupo aberto. A ficha da pessoa ainda cobre 84% e muda na etapa 2. Com o texto em 150% e a lista aberta, 56%.
+Medido em 1280 por 720, na vila de 41 pessoas: 16% sem painel aberto (eram 40%), até 44% com um grupo aberto e 40% com a ficha de uma pessoa (eram 84%). Com o texto em 150%, a galeria ou a ficha cobre 63%.
 
 ### 19.3 Regras para quem mexer
 - Página ou botão novo entra em um dos cinco grupos (`GameHud.Dock.cs`). Não há botão solto na barra.
@@ -470,4 +470,14 @@ Uma versão por etapa, cada uma com o sim do Ronan:
 5. História: a Crônica como livro ilustrado, o jornal e o caderno.
 6. Acabamento e acessibilidade: decisões, narração, texto grande, teclado e menos movimento.
 
-Os painéis de dentro dos grupos ainda têm a forma antiga, até a etapa de cada um.
+Os painéis de dentro de Construir, Trabalho, Armazém e História ainda têm a forma antiga, até a etapa de cada um.
+
+### 19.5 Moradores (0.53)
+Tudo sobre as pessoas fica em uma gaveta à esquerda, da mesma largura; o cartão do objetivo continua à vista, à direita.
+- **Retratos:** saem dos mesmos modelos do mundo em 3D (`tools/art/render_portraits.gd`), com rosto de criança até os 16 anos. São 14 aparências; a cor do fundo ajuda a distinguir quem se parece.
+- **Galeria:** até seis pessoas, e antes do assentamento, uma linha larga para cada uma, com as necessidades e a tarefa. Depois, três cartões por linha: rosto, humor, nome, idade, ofício e o que faz. A explicação ao passar o mouse traz o texto inteiro.
+- **Filtros:** Todos, Precisam de você, No trabalho, De folga, Crianças e jovens, cada um com a quantidade. "Precisam de você" diz o motivo no cartão: saúde ou necessidade baixa, pedido, promessa, ideia ou humor no limite (`Texts.NeedOf`).
+- **Busca pelo nome:** acento e maiúscula não importam. Enquanto se escreve, as teclas não mexem na câmera; Esc limpa e sai.
+- **Casas:** o desenho da moradia, o clima da casa e o rosto de cada um que mora ali. Um rosto abre a ficha.
+- **Ficha:** toma o lugar da galeria. "‹ Todos" volta a ela. Duas páginas: **Agora** (ofício, moedas, confiança, o que pesa no humor, relações e família) e **Vida** (de onde veio, o que não esquece, aptidões e lugares). O rosto de alguém nas relações leva à ficha dessa pessoa. As ações ficam sempre embaixo. Com pouca altura, o retrato rola junto com a página.
+- O teste é `people_test.gd`, no 2D e no 3D.

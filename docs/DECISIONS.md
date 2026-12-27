@@ -6,6 +6,8 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-27 | A galeria de moradores e a ficha de cada um dividem a mesma gaveta, à esquerda, no lugar da gaveta à direita do protótipo (0.53, `docs/UI_UX.md`, seção 19.5) | Escolha do Claude: o cartão do objetivo continua à vista, e a ficha deixa de cobrir 84% da tela |
+| 2026-12-27 | Os retratos são fotos dos modelos do mundo em 3D, e não desenhos à parte (0.53) | Escolha do Claude: a pessoa da ficha é a mesma que anda na ilha. Quando os modelos mudarem, basta gerar de novo |
 | 2026-12-27 | A interface passa a seguir "o mundo primeiro": cinco grupos embaixo (Construir, Moradores, Trabalho, Armazém e História), um painel por vez e nenhuma função removida, em seis etapas, cada uma com o sim do Ronan. A primeira é a tela principal (0.52, `docs/UI_UX.md`, seção 19) | Pedido do Ronan e direção aprovada por ele em cartão, depois do protótipo. A interface cobria 40% da tela sem nenhum menu aberto |
 | 2026-12-27 | A lista de moradores e o cartão do objetivo começam recolhidos, e o que o jogador abrir fica guardado nas preferências. Muda a 0.25.1, em que começavam abertos. Construir abre sozinho só enquanto o jogo ensina a chegada (0.52) | Escolha do Claude, dentro da direção aprovada: deixa o mundo à vista sem esconder o passo que ensina o jogo |
 | 2026-12-27 | A linha de ajuda com as teclas sai da tela. Fica na explicação do botão do menu e no Conhecimento (0.52) | Escolha do Claude: as dicas da 0.49.3 já ensinam cada controle na hora certa |

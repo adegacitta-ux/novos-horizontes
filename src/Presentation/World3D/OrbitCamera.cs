@@ -110,7 +110,8 @@ public partial class OrbitCamera : Camera3D
 
     public override void _Process(double delta)
     {
-        if (!Current)
+        // Quem escreve um nome não gira a câmera.
+        if (!Current || GetViewport().GuiGetFocusOwner() is LineEdit)
         {
             return;
         }

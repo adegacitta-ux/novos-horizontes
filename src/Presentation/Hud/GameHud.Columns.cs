@@ -86,7 +86,7 @@ public partial class GameHud
         column.AddChild(_peopleTabs);
     }
 
-    private VBoxContainer PeopleList => _isByHouse ? _houses : _people;
+    private Control PeopleList => _isByHouse ? _houses : _people;
 
     /// <summary>O clima muda de hora em hora; as linhas só são refeitas quando a ordem das casas muda.</summary>
     private void RefreshHouses(Colony colony)
@@ -146,7 +146,7 @@ public partial class GameHud
             && open.GlobalPosition.X / _scale < _peopleFrame.Position.X + PeopleList.GetCombinedMinimumSize().X + 28;
 
         // Com um painel da barra ou um painel largo aberto, a lista espera e volta quando ele fecha.
-        _peopleFrame.Visible = _isPeopleOpen && _buildFrame.Visible && !IsTabOpen && !isCovered;
+        _peopleFrame.Visible = _isPeopleOpen && _buildFrame.Visible && !IsTabOpen && !isCovered && !(_isThingShown && Selected?.Kind == ThingKind.Person);
         _peopleTabs.Visible = colony.IsMoodKnown;
         RefreshHouses(colony);
         _peopleHeader.Text = $"{Arrow(true)} Moradores: {colony.People.Count(p => p.IsAlive)}";
@@ -160,7 +160,8 @@ public partial class GameHud
     /// </summary>
     private void RefreshReportsColumn(Colony colony)
     {
-        var isRing = Frames.Any(f => f.Visible);
+        // A ficha da pessoa abre do outro lado e deixa o cartão inteiro.
+        var isRing = Frames.Any(f => f.Visible && f != _personFrame);
         _aimWords.Visible = !isRing;
         _reportsScroll.Visible = !isRing;
         _aimArrow.Text = Arrow(_isReportsOpen);
@@ -200,6 +201,7 @@ public partial class GameHud
         _peopleFrame.Modulate = color;
         _reportsFrame.Modulate = color;
         _panelColumn.Modulate = color;
+        _personFrame.Modulate = color;
         _soundFrame.Modulate = color;
         _cameraFrame.Modulate = color;
         _cellPanel.Modulate = color;
