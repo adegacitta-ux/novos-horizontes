@@ -471,3 +471,25 @@ Uma versão por etapa, cada uma com o sim do Ronan:
 6. Acabamento e acessibilidade: decisões, narração, texto grande, teclado e menos movimento.
 
 Os painéis de dentro dos grupos ainda têm a forma antiga, até a etapa de cada um.
+
+
+## 21. Atos, capítulos e Crônica da civilização
+
+Direção aprovada pelo Ronan em 2026-12-27. A campanha é organizada como uma história histórica em três níveis: atos, capítulos e acontecimentos. A estrutura completa está em `docs/ACTS_CHAPTERS_CHRONICLE.md`.
+
+- **Ato:** grande período histórico da civilização; pode receber apresentação cinematográfica especial, rara.
+- **Capítulo:** transformação importante dentro de um ato; recebe título e apresentação breve, discreta e não bloqueante.
+- **Acontecimento:** fato da simulação, registrado na Crônica sem interromper a partida por padrão.
+- A estrutura organiza a história da partida, não cria fases fechadas, missões obrigatórias ou progressão linear.
+- Ato e capítulo só são apresentados quando um marco real e persistente tiver sido alcançado. Não usar apenas avanço do calendário como gatilho.
+- A Crônica distingue fatos, consequências, memórias e relatos subjetivos. Não inventa causa, intenção, local ou data.
+- A apresentação aguarda decisões e alertas urgentes, pode ser revista e não exige confirmação para continuar.
+- Imagens históricas só podem representar estados antigos quando houver dados persistentes suficientes; não prometer replay ou captura retroativa sem suporte técnico.
+- A abertura do Constância permanece o início da campanha; a transição para a comunidade/city builder pode inaugurar o Ato II; a primeira travessia é um marco posterior e distinto.
+
+### 21.1 Pronto quando
+
+- Atos refletem mudanças amplas e reais; capítulos refletem transformações importantes; acontecimentos comuns não viram cenas cinematográficas.
+- A Crônica preserva os fatos e suas consequências sem reescrever o passado.
+- A apresentação não cobre alertas, decisões nem o mundo desnecessariamente, e pode ser revista sem alterar a partida.
+- Nenhum capítulo anuncia sistemas que ainda não existem.
