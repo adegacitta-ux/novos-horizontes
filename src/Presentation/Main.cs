@@ -213,6 +213,16 @@ public partial class Main : Node
         ShowTitle();
     }
 
+    /// <summary>
+    /// O coletor de memória solta imagens e texturas em outra linha de execução. Se ainda estiver nisso quando o Godot
+    /// encerra, o jogo cai ao fechar; por isso, espera-se por ele aqui.
+    /// </summary>
+    public override void _ExitTree()
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+    }
+
     public override void _Notification(int what)
     {
         if (what == NotificationWMCloseRequest)
