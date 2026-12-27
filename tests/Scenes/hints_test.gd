@@ -64,6 +64,7 @@ func _check_landing() -> void:
 		_hud.SetScale(scale)
 		await _frames(6)
 		_check(root.get_visible_rect().encloses(_hint().get_global_rect()), "com o texto %.1f, a dica cabe na tela" % scale)
+		_check(root.get_visible_rect().encloses(_main.find_child("HelpLine", true, false).get_global_rect()), "e a linha de ajuda também")
 		for side: String in ["PeopleHeader", "ReportsHeader"]:
 			var column: Control = _main.find_child(side, true, false).get_parent().get_parent()
 			_check(not _hint().get_global_rect().intersects(column.get_global_rect()), "e não cobre a coluna %s" % side)

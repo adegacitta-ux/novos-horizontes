@@ -24,8 +24,8 @@ public static partial class Texts
 
     /// <summary>A linha de ajuda embaixo da tela, com as teclas que o jogador escolheu.</summary>
     public static string Help =>
-        $"Clique: andar, coletar, construir   |   {KeyBindings.NameOfMoves()}: câmera   |   Roda: zoom   |   {KeyBindings.NameOf("time_pause")}: pausar   |   " +
-        $"{KeyBindings.NameOf("time_normal")}, {KeyBindings.NameOf("time_fast")}, {KeyBindings.NameOf("time_fastest")}: velocidade   |   Esc: menu";
+        $"Clique: andar, agir   |   {KeyBindings.NameOfMoves()}: câmera   |   Roda: zoom   |   {KeyBindings.NameOf("time_pause")}: pausar   |   " +
+        $"{KeyBindings.NameOf("time_normal")}, {KeyBindings.NameOf("time_fast")}, {KeyBindings.NameOf("time_fastest")}: tempo   |   Esc: menu";
 
     /// <summary>O que o mouse faz; as teclas têm uma lista própria na mesma página.</summary>
     public const string MouseControls =
