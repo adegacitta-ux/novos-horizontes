@@ -106,10 +106,10 @@ func _check_closing() -> void:
 	await _press_button(_main, "Fechar")
 	_check(_open_panels() == 0, "o botão Fechar fecha")
 	await _click_at(Vector2i(20, 18), 46)
-	await _press_button(_main, "Prioridades")
+	await _press_button(_main, "Trabalho")
 	_check(_open_panels() == 0, "abrir Prioridades troca o painel, sem empilhar")
 	await _tap(KEY_ESCAPE)
-	_check(_button(_main, "Prioridades").button_pressed == false and not _hud.Menu.visible, "Esc fecha também o painel da barra")
+	_check(_button(_main, "Trabalho").button_pressed == false and not _hud.Menu.visible, "Esc fecha também o painel da barra")
 
 	await _click_at(Vector2i(20, 18), 46)
 	await _click_at(Vector2i(20, 29), 0)
@@ -187,6 +187,7 @@ func _check_orders() -> void:
 
 func _check_tools() -> void:
 	await _tap(KEY_ESCAPE)
+	await _press_button(_main, "Construir")
 	await _click(_center(_button_starting(_main, "Tocha (")))
 	await _click_at(Vector2i(18, 20), 2)
 	_check(_open_panels() == 0, "com uma construção na mão, o clique é dela")
@@ -201,21 +202,33 @@ func _check_tools() -> void:
 ## As colunas dos lados recolhem com o botão e com a tecla, e somem atrás de uma decisão.
 func _check_columns() -> void:
 	_main.call("SetSpeed", 0)
+	_hud.SetColumns(false, false)
+	await _tap(KEY_ESCAPE)
+	if _open_panels() > 0:
+		await _tap(KEY_ESCAPE)
+	await _frames(3)
 	var clock: Label = _main.find_child("Clock", true, false)
 	var before := clock.text
 	var people: Control = _hud.find_child("Mood1", true, false)
 	var reports: Control = _hud.find_child("Reports", true, false)
-	_check(people.is_visible_in_tree() and _words(reports).has("Acontecimentos"), "as duas colunas começam abertas")
+	_check(not people.is_visible_in_tree() and not _words(reports).has("Acontecimentos"), "a partida abre com o mundo livre, sem lista e com o cartão recolhido")
+	_check(_words(_hud.find_child("Aim", true, false)).size() > 1, "recolhido, o cartão ainda diz a meta")
 	await _tap(KEY_TAB)
 	await _frames(3)
-	_check(not people.is_visible_in_tree() and not _words(reports).has("Acontecimentos"), "Tab recolhe as duas")
-	_check(_words(reports).size() > 0, "recolhida, a da direita ainda diz o objetivo")
-	await _click(_center(_hud.find_child("PeopleHeader", true, false)))
+	_check(people.is_visible_in_tree() and _words(reports).has("Acontecimentos"), "Tab abre a lista e o cartão")
+	await _tap(KEY_TAB)
 	await _frames(3)
+	_check(not people.is_visible_in_tree() and not _words(reports).has("Acontecimentos"), "e outro Tab fecha")
+	await _press_button(_main, "Moradores")
 	_check(people.is_visible_in_tree() and not _words(reports).has("Acontecimentos"), "o botão abre só a lista de moradores")
 	await _click(_center(_hud.find_child("ReportsHeader", true, false)))
 	await _frames(3)
 	_check(_words(reports).has("Acontecimentos"), "e o outro abre o andamento")
+	await _click(_center(_hud.find_child("ReportsHeader", true, false)))
+	await _press_button(_main, "Armazém")
+	_check(not people.is_visible_in_tree() and _hud.find_child("Aim", true, false).is_visible_in_tree() and _words(reports).is_empty(), "com um painel aberto, a lista espera e a meta fica só no anel")
+	await _press_button(_main, "Armazém")
+	_check(people.is_visible_in_tree(), "e a lista volta quando ele fecha")
 	_check(clock.text == before, "mexer nas colunas não faz o tempo andar")
 
 
@@ -267,7 +280,7 @@ func _check_helping() -> void:
 func _founder_does_on_own() -> bool:
 	await _frames(12)
 	var row: Node = _hud.find_child("Mood1", true, false).get_parent().get_parent()
-	return _words(row).any(func(text: String) -> bool: return text.contains("Por conta própria"))
+	return _row_words(row).any(func(text: String) -> bool: return text.contains("Por conta própria"))
 
 
 func _title() -> String:
@@ -291,10 +304,15 @@ func _words(node: Node) -> Array:
 			.map(func(label: Label) -> String: return label.text)
 
 
+## A linha se atualiza mesmo com a lista fechada.
+func _row_words(row: Node) -> Array:
+	return row.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+
+
 ## O que a lista de moradores diz do fundador, que é o primeiro dela.
 func _founder_does(first: String, second := "nada", third := "nada", fourth := "nada") -> bool:
 	# A lista atualiza uma linha por quadro.
 	await _frames(12)
 	var row: Node = _hud.find_child("Mood1", true, false).get_parent().get_parent()
-	return _words(row).any(func(text: String) -> bool:
+	return _row_words(row).any(func(text: String) -> bool:
 		return [first, second, third, fourth].any(func(start: String) -> bool: return text.begins_with(start)))

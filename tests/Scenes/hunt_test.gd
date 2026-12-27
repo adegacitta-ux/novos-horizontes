@@ -84,6 +84,8 @@ func _check_hunt() -> void:
 
 ## O guia explica a caça e os lobos com as regras novas.
 func _check_knowledge() -> void:
+	_press("História")
+	await _frames(4)
 	_press("Conhecimento")
 	await _frames(6)
 	_press("Lobos")
@@ -125,6 +127,7 @@ func _fits(text: String, what: String) -> void:
 
 func _open() -> void:
 	_main.call("LoadFromMenu", SAVE)
+	_hud.SetColumns(true, true)
 	await _frames(5)
 
 

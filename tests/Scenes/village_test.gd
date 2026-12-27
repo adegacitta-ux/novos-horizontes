@@ -49,6 +49,9 @@ func _run() -> void:
 
 func _check_houses() -> void:
 	await _open()
+	if _shown("PeopleHeader").is_empty():
+		_press("Moradores")
+		await _frames(4)
 	var toggles := _shown("Members*")
 	_check(toggles.size() > 3, "com muita gente, a lista já se abre por casas: %d famílias" % toggles.size())
 	if toggles.is_empty():

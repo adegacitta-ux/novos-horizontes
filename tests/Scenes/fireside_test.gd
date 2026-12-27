@@ -72,7 +72,7 @@ func _check_story() -> void:
 
 ## A Crônica abre em capítulos, e um nome leva à pessoa.
 func _check_book() -> void:
-	await _press_button(_main, "Crônica")
+	await _press_button(_main, "História")
 	var book := _main.find_child("Chronicle", true, false)
 	_check(book.is_visible_in_tree(), "a Crônica abre na primeira semana")
 	await _press_button(book, "1. Chegada")

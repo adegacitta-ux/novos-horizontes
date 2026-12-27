@@ -84,12 +84,14 @@ func _check_field() -> void:
 
 ## A linha da lavoura entra nas prioridades, e o guia explica o ano dela.
 func _check_priorities() -> void:
-	_press("Prioridades")
+	_press("Trabalho")
 	await _frames(6)
 	_check(_sees("vigor de 76%"), "as prioridades têm a linha da lavoura, com o vigor")
 	await _fits("Alta", "o quadro das prioridades")
-	_press("Prioridades")
+	_press("Trabalho")
 	await _frames(3)
+	_press("História")
+	await _frames(4)
 	_press("Conhecimento")
 	await _frames(6)
 	_press("A lavoura")
