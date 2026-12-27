@@ -20,7 +20,7 @@ func _run() -> void:
 	root.add_child(_main)
 	await _frames(20)
 	_check(root.gui_get_focus_owner() is Button, "o menu abre com um item já escolhido")
-	for text: String in ["Nova Partida", "Carregar Partida", "Opções", "Controles", "Sair"]:
+	for text: String in ["Nova Partida", "Opções", "Controles", "Sair"]:
 		_check(_button(text) != null, "o menu tem %s" % text)
 	_check(_button("Continuar") == null, "uma instalação nova não oferece Continuar sem salvamento")
 	_check(_button("Carregar Partida") == null, "uma instalação nova não mostra Carregar Partida sem salvamentos")
