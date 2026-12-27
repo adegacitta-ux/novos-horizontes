@@ -66,7 +66,15 @@ public partial class ColonyView
             if (!plant.IsLow && PlaneOf(plant.At) is var at && _screen.HasPoint(at))
             {
                 var sway = plant.Model == "fallen_log" ? 0f : WindAt(at) * 1.6f;
-                items.Add((at.Y, () => DrawSprite(plant.Model, at, plant.Size, Colors.White, sway)));
+                items.Add((at.Y, () =>
+                {
+                    if (plant.Model == "fallen_log")
+                    {
+                        DrawLogShade(at, plant.Size);
+                    }
+
+                    DrawSprite(plant.Model, at, plant.Size, Colors.White, sway);
+                }));
             }
         }
 
@@ -74,6 +82,17 @@ public partial class ColonyView
         {
             var at = PlaneOf(creature.At);
             items.Add((creature.Kind == CreatureKind.Fish ? float.MinValue : at.Y, () => DrawCreature(creature, at)));
+        }
+    }
+
+    /// <summary>Deitado no chão, o tronco escurece só a terra em que encosta: a sombra projetada das coisas de pé sairia longe dele.</summary>
+    private void DrawLogShade(Vector2 ground, float size)
+    {
+        var sprite = Sprites.Get("fallen_log");
+        var strength = 0.3f * (1f - (0.5f * _night));
+        for (var i = 1; i <= 3; i++)
+        {
+            DrawTextureRect(sprite.Texture, sprite.At(ground + new Vector2(0.5f * i, 0.8f * i), size), false, new Color(0, 0, 0, strength));
         }
     }
 

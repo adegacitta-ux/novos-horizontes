@@ -1620,7 +1620,7 @@ public partial class ColonyView : Node2D
         }
 
         if (color.A >= 1f && !name.StartsWith("icon", StringComparison.Ordinal) && !name.StartsWith("fire", StringComparison.Ordinal)
-            && name is not ("berry" or "boat" or "boat_adrift" or "fish") && !name.StartsWith("wreck", StringComparison.Ordinal)
+            && name is not ("berry" or "boat" or "boat_adrift" or "fish" or "fallen_log") && !name.StartsWith("wreck", StringComparison.Ordinal)
 
             // Baixa e larga, a lavoura daria uma sombra longe das estacas.
             && !name.StartsWith("field", StringComparison.Ordinal))
