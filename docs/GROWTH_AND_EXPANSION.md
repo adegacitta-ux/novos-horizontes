@@ -33,7 +33,7 @@ A ferramenta está no PR 140, que não é para mesclar.
 | Etapa | Menor versão | Encaixe | Precisa antes |
 | --- | --- | --- | --- |
 | 1. O clima de cada casa (feito na 0.41) | Uma linha por casa, com clima, causa e desde quando; um clique leva à pessoa | Com a entrega 3 | Rivalidade que nasce de um fato gravado |
-| 2. A primeira lavoura | Uma cultura, um canteiro, uma colheita por ano | Logo depois da entrega 4 | Terreno com cultivo, guardado na partida |
+| 2. A primeira lavoura | Uma cultura, um canteiro, uma colheita por ano | Feita na 0.44 | Terreno com cultivo, guardado na partida |
 | 3. A vila de 40 a 80 | Até 40 pessoas, casas de família e coluna por casas; sai o limite fixo de 16 | Depois da entrega 6 | Correção das relações e caminhos mais leves |
 | 4. Abrir lugar na ilha | Limpar um trecho de mata, com o nome guardado; aterro e sobrado depois | Depois da etapa 3 | Terreno que muda e fica salvo |
 | 5. A primeira travessia | Uma família parte em um barco construído pela vila; as notícias voltam pela Crônica, sem segundo mapa | Depois da etapa 4 | Viagem simulada, sem sorteio sem causa |

@@ -87,6 +87,7 @@ public static partial class Texts
         BuildingKind.Workshop => "Oficina",
         BuildingKind.Board => "Mural",
         BuildingKind.Bank => "Banco",
+        BuildingKind.Field => "Lavoura",
         _ => building.ToString(),
     };
 
@@ -101,6 +102,7 @@ public static partial class Texts
         Assignment.Fish => "Pescar",
         Assignment.Hunt => "Caçar",
         Assignment.Tend => "Animais",
+        Assignment.Farm => "Lavoura",
         _ => assignment.ToString(),
     };
 
@@ -113,6 +115,7 @@ public static partial class Texts
         Goal.Hides => "Peles",
         Goal.Works => "Obras",
         Goal.Animals => "Animais",
+        Goal.Fields => "Lavoura",
         _ => goal.ToString(),
     };
 
@@ -500,6 +503,7 @@ public static partial class Texts
                 ? $"Caçando: {Name(prey.Kind).ToLowerInvariant()}"
                 : "Caçando",
             OrderKind.Repair => "Consertando: " + (BuildingIn(colony, person.Order.TargetId) is { } worn ? LowerFirst(BuildingName(colony, worn)) : "obra"),
+            OrderKind.Farm => FarmingText(colony, person),
             OrderKind.Tend => $"Tratando dos bichos: {PenName(colony, person.Order.TargetId)}",
             OrderKind.Slaughter => $"Abatendo um bicho: {PenName(colony, person.Order.TargetId)}",
             OrderKind.Capture => colony.Animals.FirstOrDefault(a => a.Id == person.Order.TargetId) is { } caught
@@ -563,7 +567,7 @@ public static partial class Texts
         BuildingIn(colony, id) is { } pen ? Name(pen.Kind).ToLowerInvariant() : "cercado";
 
     private static bool IsFeminine(BuildingKind kind) =>
-        kind is BuildingKind.Tent or BuildingKind.Workbench or BuildingKind.Benches or BuildingKind.Torch or BuildingKind.Market or BuildingKind.Workshop;
+        kind is BuildingKind.Tent or BuildingKind.Workbench or BuildingKind.Benches or BuildingKind.Torch or BuildingKind.Market or BuildingKind.Workshop or BuildingKind.Field;
 
     /// <summary>"o galinheiro", "a barraca de Ana".</summary>
     private static string WithArticle(Colony colony, GameEvent gameEvent) => gameEvent.Building switch
@@ -588,6 +592,7 @@ public static partial class Texts
             ChoiceReason.Winter => "preparo para o inverno",
             ChoiceReason.WorkToFinish => "há obra ou conserto a fazer",
             ChoiceReason.AnimalsWaiting => "os bichos precisam de alguém",
+            ChoiceReason.FieldWaiting => "a lavoura precisa de alguém",
             ChoiceReason.OwnTrade => $"vive {TradeOf(choice.Goal)}",
             ChoiceReason.OwnWill => "não confia em você e escolheu por conta própria",
             _ => $"{Name(choice.Goal).ToLowerInvariant()} abaixo da meta",
@@ -660,6 +665,7 @@ public static partial class Texts
             ShortageCause.NoWorkers => "Ninguém livre. Aumente Animais em Prioridades",
             _ => "Já há gente indo",
         },
+        AlertKind.FieldWaiting => DescribeFieldAlert(colony, alert),
         AlertKind.PromiseOpen =>
             $"Você prometeu a {NameOf(colony, alert.PersonId)}: {Vow(alert.Promise!.Value, alert.Target)}" +
             (alert.Target > 1 ? $" ({alert.Amount} de {alert.Target})" : "") + $", até o fim do dia {alert.LastDay}",
@@ -903,6 +909,7 @@ public static partial class Texts
         EventKind.ColdNightNear => ColdNightWarning(colony),
         EventKind.ColdNightOver => colony.ColdNight is { } night && ColdNightCost(colony, night) is { } cost ? $"A noite mais fria passou. {cost}" : "A noite mais fria passou.",
         EventKind.VowBroken => "A vila faltou com a promessa que gravou.",
+        EventKind.FieldSown or EventKind.CropHurt or EventKind.CropRipe or EventKind.HarvestDone or EventKind.CropLost => DescribeField(colony, gameEvent),
         EventKind.SeedlingSprouted => "Uma muda nasceu perto de um toco. A mata volta sozinha onde sobram árvores adultas, e leva cerca de um ano.",
         EventKind.ForestNamed => $"{WhyNamed(gameEvent.Forest!.Value)}.",
         EventKind.PlaceLearned or EventKind.PlaceFading or EventKind.PlaceForgotten => DescribePlace(colony, gameEvent),
@@ -1074,6 +1081,9 @@ public static partial class Texts
             ChronicleKind.LoanLost => $"{who} não conseguiu pagar o que devia ao banco de {NameOf(colony, entry.OtherId)}.",
             ChronicleKind.BankInherited => $"{who} passou a cuidar do banco que era de {NameOf(colony, entry.OtherId)}.",
             ChronicleKind.BankClosed => $"O banco de {who} fechou.",
+            ChronicleKind.FirstSowing => $"{who} pôs a primeira semente na terra da ilha. Era o que sobrara do {BoatName}.",
+            ChronicleKind.FirstHarvest => "A vila colheu o que plantou, pela primeira vez.",
+            ChronicleKind.CropLost => "O inverno chegou antes da colheita, e a lavoura se perdeu.",
             ChronicleKind.FirstSeedling => "A primeira muda nasceu perto de um toco.",
             ChronicleKind.ForestNamed => $"{WhyNamed(entry.Forest!.Value)}.",
             ChronicleKind.PlaceKnown => Learned(colony, entry.PersonId, entry.Place, entry.Minute),
@@ -1269,6 +1279,15 @@ public static partial class Texts
         ObjectiveKind.FinishPigPen => (
             $"Termine o chiqueiro: {Percent(objective)}%",
             "Clique na obra, ou escolha a tarefa Construir para alguém. Depois o grupo pega um casal de javalis."),
+        ObjectiveKind.WoodForField => (
+            $"Junte madeira para a lavoura: {objective.Progress} de {objective.Target}",
+            "Semeado na primavera, o milho é colhido no outono e reforça o inverno. Clique em uma árvore, ou escolha a tarefa Madeira para alguém."),
+        ObjectiveKind.PlaceField => (
+            "Marque o lugar da lavoura",
+            "Clique no botão Lavoura, embaixo, e depois em um lugar livre no chão. Ela ocupa quatro quadrados e precisa ser semeada na primavera."),
+        ObjectiveKind.FinishField => (
+            $"Termine a cerca da lavoura: {Percent(objective)}%",
+            "Clique na obra, ou escolha a tarefa Construir para alguém. Depois o grupo revira a terra e semeia."),
         ObjectiveKind.WoodForTorch => (
             $"Junte madeira para uma tocha: {objective.Progress} de {objective.Target}",
             "Há bichos fora da luz, e os lobos chegam até eles. Clique em uma árvore, ou escolha a tarefa Madeira para alguém."),
@@ -1353,6 +1372,10 @@ public static partial class Texts
         CommandResult.NeedsPen => "Precisa de um cercado pronto com lugar.",
         CommandResult.NoAnimals => "Não há bicho para criar por perto agora.",
         CommandResult.AlreadyTended => "Estes bichos já foram tratados hoje.",
+        CommandResult.AlreadyFarmed => "A lavoura já teve o cuidado de hoje.",
+        CommandResult.WaitsForSpring => "A terra só recebe semente na primavera ou no começo do verão.",
+        CommandResult.NotEnoughWater => "Falta água no estoque para regar.",
+        CommandResult.NoRoom => "O estoque de comida está cheio.",
         CommandResult.NotEnoughWood => "Falta madeira no estoque.",
         CommandResult.NotEnoughStone => "Falta pedra no estoque.",
         CommandResult.NeedsCare => "Antes, a moradia precisa estar ajeitada e sem goteira.",
@@ -1444,6 +1467,7 @@ public static partial class Texts
                     : building.Kind == BuildingKind.Workshop ? WorkshopText(colony, building)
                     : building.Kind == BuildingKind.Board ? BoardText(colony)
                     : building.Kind == BuildingKind.Bank ? BankText(colony)
+                    : building.Kind == BuildingKind.Field ? FieldText(colony, building)
                     : colony.SpeciesOf(building.Kind) is not null ? PenText(colony, building)
                     : building.Kind == BuildingKind.Torch
                         ? (colony.IsTorchLit(building) ? "Tocha acesa: os lobos não chegam perto" : colony.IsNight ? "Tocha apagada: faltou madeira" : "Tocha: acende ao anoitecer, com uma madeira do estoque")

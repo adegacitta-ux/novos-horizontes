@@ -104,7 +104,7 @@ public sealed partial class Colony
     }
 
     /// <summary>As roupas saem da caça de quem cuida da comida; não viram ofício sozinhas.</summary>
-    private static bool IsTrade(Goal goal) => goal != Goal.Hides;
+    private static bool IsTrade(Goal goal) => goal is not (Goal.Hides or Goal.Fields);
 
     /// <summary>Um ofício que ficou dias sem serviço acaba, e a pessoa volta a fazer de tudo.</summary>
     private void ReviewTrade(Person person)

@@ -65,9 +65,9 @@ Aprovada pelo Ronan em 2026-12-26, a partir das issues que ele abriu ao jogar. E
 
 Depois das sete entregas: a Crônica de uma partida como lenda em outra (`docs/LEGACY_AND_MEMORY.md`, seção 4).
 
-**Da vila à cidade.** Aprovado pelo Ronan em 2026-12-26, em `docs/GROWTH_AND_EXPANSION.md`, e encaixado nesta fila: o clima de cada casa, feito na 0.41; a primeira lavoura, logo depois da 4; a vila de 40 a 80, depois da 6. Em seguida vêm abrir lugar na ilha e a primeira travessia, que fecha a primeira versão pública.
+**Da vila à cidade.** Aprovado pelo Ronan em 2026-12-26, em `docs/GROWTH_AND_EXPANSION.md`, e encaixado nesta fila: o clima de cada casa, feito na 0.41; a primeira lavoura, feita na 0.44; a vila de 40 a 80, depois da 6. Em seguida vêm abrir lugar na ilha e a primeira travessia, que fecha a primeira versão pública.
 
-Conservação de comida e pomares ficam com a primeira lavoura; água segura e doenças, com o Marco 4; cais, com o comércio por barco; outras terras, com o Marco 7.
+Conservação de comida e pomares vêm depois da primeira lavoura, em versão própria; água segura e doenças, com o Marco 4; cais, com o comércio por barco; outras terras, com o Marco 7.
 
 ## Marco 3 — Sociedade e economia
 Pessoas com habilidades/profissões; famílias/grupos domésticos simplificados; empresas básicas; emprego, salários, receitas, custos e comércio local. Famílias assumem atividades para atender às necessidades da cidade, como a falta de madeira, e delas nascem os primeiros comércios e indústrias. O entretenimento também pode virar atividade comercial. O fundador e sua família também podem abrir negócios. Relatórios mostram produção, consumo, perdas e gargalos de cada recurso, com estoque reservado para obras importantes. O comércio segue oferta, demanda, encomendas e contratos, sem depender da sorte.

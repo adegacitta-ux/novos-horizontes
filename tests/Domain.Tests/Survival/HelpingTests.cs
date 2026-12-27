@@ -37,7 +37,7 @@ public class HelpingTests
         colony.RunUntil(() => IsOnOwnIdea(colony), 20);
 
         var goal = colony.Founder.Choice!.Goal;
-        Assert.True(colony.ProgressOf(goal) < colony.TargetOf(goal) || goal is Goal.Works or Goal.Animals);
+        Assert.True(colony.ProgressOf(goal) < colony.TargetOf(goal) || goal is Goal.Works or Goal.Animals or Goal.Fields);
         Assert.Single(colony.Events, e => e.Kind == EventKind.FounderHelps);
         Assert.Null(colony.MinutesUntilHelp);
     }

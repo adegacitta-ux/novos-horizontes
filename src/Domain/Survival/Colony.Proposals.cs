@@ -98,6 +98,12 @@ public sealed partial class Colony
     /// <summary>O que faz falta agora, do mais urgente ao que pode esperar.</summary>
     private IEnumerable<(BuildingKind Kind, ProposalReason Reason)> WantedWorks()
     {
+        // A primavera é curta: se há o que semear, isto vem antes.
+        if (CanStillSow)
+        {
+            yield return (BuildingKind.Field, ProposalReason.LeanWinter);
+        }
+
         if (ExposedPens > 0)
         {
             yield return (BuildingKind.Torch, ProposalReason.DarkPen);
@@ -141,7 +147,7 @@ public sealed partial class Colony
         return adults
             .OrderByDescending(p => reason switch
             {
-                ProposalReason.DarkPen or ProposalReason.NoPen => SkillPercent(p, SkillKind.Nature),
+                ProposalReason.DarkPen or ProposalReason.NoPen or ProposalReason.LeanWinter => SkillPercent(p, SkillKind.Nature),
                 ProposalReason.NoCircle => p.Stress,
                 ProposalReason.NoMarket => (p.Trade is null ? 0 : 1000) + SkillPercent(p, SkillKind.Handcraft),
                 ProposalReason.NoBoard => _bonds.Count(b => b.Kind is BondKind.Friends or BondKind.Couple && b.Has(p.Id)),

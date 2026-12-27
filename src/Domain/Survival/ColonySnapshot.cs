@@ -84,6 +84,11 @@ public sealed record ColonySnapshot
 
     public bool IsLivestockKnown { get; init; }
 
+    public bool IsFieldKnown { get; init; }
+
+    /// <summary>Nulo antes do primeiro inverno como assentamento, e em saves anteriores à lavoura.</summary>
+    public int? WinterFoodLow { get; init; }
+
     public IReadOnlyDictionary<FoodSource, int> FoodDays { get; init; } = new Dictionary<FoodSource, int>();
 
     /// <summary>Nulo em saves anteriores à crônica: ela é recontada pelo que ficou registrado.</summary>
@@ -341,4 +346,4 @@ public sealed record BuildingSnapshot(
     int Id, BuildingKind Kind, GridPosition Position, int WorkDone, bool IsComplete, int? OwnerId = null, int Condition = 100,
     int TendedDay = 0, int Eggs = 0, int CaredDay = 0, int Comfort = 0, int ComfortWork = 0, int Wood = 0,
     int WoodToCarry = 0, int StoneToCarry = 0, IReadOnlyList<int>? Builders = null, int? ProposedBy = null,
-    int? PartnerId = null, HomeStage? Stage = null, HomeStage? Rebuild = null);
+    int? PartnerId = null, HomeStage? Stage = null, HomeStage? Rebuild = null, CropSnapshot? Crop = null);

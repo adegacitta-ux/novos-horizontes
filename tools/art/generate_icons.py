@@ -153,6 +153,14 @@ def icons():
         s.ellipse(5.4, -6.4, .9, .9, "#2b2f33")
         s.path("M-6 1 C-3 4 1 3 2.4 0", "none", "#5b2c17", 1.2)
 
+    def field(s):
+        s.line([(0, 10), (0, 2)], "#4f7a34", 2)
+        s.path("M0 9 C-7 7 -9.6 1 -9 -5 C-4.6 -3 -1 2 0 9 Z", s.grad("#8fb257", "#4f7a34"), "#33521f", 1)
+        s.path("M0 9 C7 7 9.6 1 9 -5 C4.6 -3 1 2 0 9 Z", s.grad("#8fb257", "#4f7a34"), "#33521f", 1)
+        s.path("M0 5 C-3.8 3 -4.4 -5 0 -10.4 C4.4 -5 3.8 3 0 5 Z", s.grad("#f3cf62", "#cf922c"), "#7a5218", 1)
+        for y in (-5.6, -2.8, 0, 2.6):
+            s.line([(-2.4, y), (2.4, y)], "#8f641f", .7, .8)
+
     def rod(s):
         s.line([(-9, 9.5), (6, -9)], "#4e3018", 3)
         s.line([(-9, 9.5), (6, -9)], "#d9a765", 1.7)
@@ -335,7 +343,7 @@ def icons():
     moods = dict(
         mood_content=mood("#8fae6b", (-1, .7, 1.2), (0, 0)), mood_calm=mood("#b9b08a", (0, .3, .4), (0, 0)),
         mood_tense=mood("#d0a04c", (.4, 0, 0), (-.3, .9)), mood_stressed=mood("#b5523c", (1.6, .2, -.4), (-.8, 1.4)))
-    for name, draw in (moods | dict(turn_left=turn(1), turn_right=turn(-1), zoom_in=zoom(True), zoom_out=zoom(False), founder=founder, knowledge=knowledge, camp=camp, fire=fire, people=people, chronicle=chronicle, newspaper=newspaper, stock=stock, coins=coins, bank=bank, follow=follow, animals=animals, priorities=priorities, hammer=hammer, sound=sound, mute=mute, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
+    for name, draw in (moods | dict(turn_left=turn(1), turn_right=turn(-1), zoom_in=zoom(True), zoom_out=zoom(False), founder=founder, knowledge=knowledge, camp=camp, fire=fire, people=people, chronicle=chronicle, newspaper=newspaper, stock=stock, coins=coins, bank=bank, follow=follow, animals=animals, field=field, priorities=priorities, hammer=hammer, sound=sound, mute=mute, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
                            rod=rod, net=net, knife=knife, spear=spear, coat=coat, hide=hide, hunt=lambda s: meat(s, 0, 0, 1.02),
                             fish=lambda s: fish(s, 0, 0, 1.12))).items():
         icon(name, draw)

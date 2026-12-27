@@ -144,6 +144,7 @@ public sealed partial class Colony
         FoodSource.Fish => StockFlow.Fished,
         FoodSource.Meat => StockFlow.Butchered,
         FoodSource.Eggs => StockFlow.Eggs,
+        FoodSource.Crop => StockFlow.Harvested,
         _ => StockFlow.Gathered,
     };
 }

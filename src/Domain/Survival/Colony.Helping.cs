@@ -13,7 +13,7 @@ public sealed partial class Colony
 
     /// <summary>Se o trabalho que quem lidera tem pela frente só começa, ou recomeça, depois de um descanso.</summary>
     public bool IsFounderWinded =>
-        Founder.Order is { Kind: OrderKind.Gather or OrderKind.Build or OrderKind.Craft or OrderKind.Repair or OrderKind.Tend or OrderKind.Hunt or OrderKind.Capture }
+        Founder.Order is { Kind: OrderKind.Gather or OrderKind.Build or OrderKind.Craft or OrderKind.Repair or OrderKind.Tend or OrderKind.Farm or OrderKind.Hunt or OrderKind.Capture }
         && (Founder.IsTakingBreak || Founder.Energy < Rules.Energy.RestBelow);
 
     /// <summary>Minutos até começar a ajudar; nulo se tem ordem, se ficou de propósito ou se já ajuda.</summary>

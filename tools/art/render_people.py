@@ -74,6 +74,9 @@ HAMMER = (
 AXE = (
     pose(tool="axe", aim=(-.55, .25, .8), hands=((.1, .16, .93), (.17, .06, .8)), feet=((-.12, .09, 0), (.13, -.08, 0)), lean=-.03),
     pose(tool="axe", aim=(1, 0, -.1), hands=((.35, .02, .5), (.25, -.02, .52)), feet=((-.13, .09, 0), (.15, -.08, 0)), lean=.17, crouch=.04))
+HOE = (
+    pose(tool="hoe", aim=(.25, .06, 1), hands=((.2, .13, .82), (.17, -.03, .62)), feet=((-.11, .09, 0), (.14, -.08, 0)), lean=-.01),
+    pose(tool="hoe", aim=(.72, 0, -.69), hands=((.34, .06, .47), (.2, -.03, .57)), feet=((-.13, .09, 0), (.17, -.08, 0)), lean=.2, crouch=.05, nod=.15))
 REACH = (
     pose(hands=((.36, .09, .3), (.35, -.08, .27)), feet=((-.1, .09, 0), (.13, -.08, 0)), lean=.3, crouch=.1),
     pose(hands=((.2, .1, .58), (.19, -.09, .55)), feet=((-.08, .09, 0), (.11, -.08, 0)), lean=.05, crouch=.01, nod=.2))
@@ -103,6 +106,7 @@ POSES = {
     "eat_1": pose(tool="food", aim=(0, 0, 1), hands=((.125, .03, .9), (.16, -.06, .66)), nod=.05),
     **{f"hammer_{i}": between(*HAMMER, t, lift) for i, (t, lift) in enumerate(((0, 0), (.35, .05), (.7, .05), (1, 0)))},
     **{f"axe_{i}": between(*AXE, t, lift) for i, (t, lift) in enumerate(((0, 0), (.35, .06), (.7, .06), (1, 0)))},
+    **{f"hoe_{i}": between(*HOE, t, lift) for i, (t, lift) in enumerate(((0, 0), (.35, .05), (.7, .05), (1, 0)))},
     **{f"reach_{i}": between(*REACH, t) for i, t in enumerate((0, .5, 1))},
     **{f"rod_{i}": between(*ROD, t) for i, t in enumerate((0, .5, 1))},
     **{f"spear_{i}": between(*SPEAR, t) for i, t in enumerate((0, .5, 1))},
@@ -272,7 +276,7 @@ def tool(kind, hand, aim):
         tube([hand - aim * .03, hand + aim * .02, hand + aim * .075], [.013, .015, .008], material("#1f1c1a", .3, 20, .9), 7)
         return
     side = aim.cross(Vector((0, 1, 0))).normalized()
-    back, reach = {"hammer": (.05, .24), "axe": (.16, .3), "rod": (.12, .78), "spear": (.42, .46)}[kind]
+    back, reach = {"hammer": (.05, .24), "axe": (.16, .3), "rod": (.12, .78), "spear": (.42, .46), "hoe": (.2, .56)}[kind]
     tip = hand + aim * reach
     tube([hand - aim * back, tip], .011 if kind != "rod" else [.015, .008], wood, 8)
     if kind == "hammer":
@@ -282,6 +286,15 @@ def tool(kind, hand, aim):
         a, y = tip - aim * .03, Vector((0, .012, 0))
         points = [a - aim * .025, a + aim * .025, a + aim * .055 + face * .1, a - aim * .055 + face * .1]
         mesh([q + y for q in points] + [q - y * (1 if i < 2 else -.8) for i, q in enumerate(points)],
+             [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], iron)
+    elif kind == "hoe":
+        # Lâmina larga, atravessada no cabo e virada para quem trabalha.
+        face = side if side.z < 0 else -side
+        tube([tip - aim * .015, tip + aim * .025], .02, iron, 8)
+        a, y = tip + aim * .005, Vector((0, .055, 0))
+        top, low = a + face * .012, a + face * .12 - aim * .035
+        thin = aim * .007
+        mesh([top - y * .6 - thin, top + y * .6 - thin, low + y - thin, low - y - thin, top - y * .6 + thin, top + y * .6 + thin, low + y, low - y],
              [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], iron)
     elif kind == "spear":
         tube([tip - aim * .01, tip + aim * .03, tip + aim * .12], [.012, .026, .001], iron, 4)
@@ -330,12 +343,12 @@ HELD = {
     "waterskin": (lambda: held(scenery.waterskin, .9, .33 * .9), .33 * .9),
     **{name: (lambda build=build: held(build, BASKET, .12), .12) for name, build in (
         ("basket_empty", lambda: scenery.basket(False)), ("basket", scenery.basket), ("fish_basket", scenery.fish_basket),
-        ("eggs", scenery.eggs), ("stones", basket_of_stones))},
+        ("eggs", scenery.eggs), ("stones", basket_of_stones), ("corn", scenery.corn_basket), ("seeds", lambda: scenery.corn_basket(True)))},
     "pouch": (lambda: held(scenery.pouch, 1.0, .3), .3),
     "barrel": (lambda: held(scenery.barrel, .78, .14), .14),
     "meat": (lambda: held(scenery.meat, 1.0, .03), .03),
     **{kind: (lambda kind=kind, aim=aim: tool(kind, Vector((0, 0, 0)), Vector(aim).normalized()), .02) for kind, aim in (
-        ("axe", (1, 0, -.3)), ("hammer", (1, 0, -.35)), ("spear", (.18, 0, 1)), ("rod", (.5, 0, 1)))},
+        ("axe", (1, 0, -.3)), ("hammer", (1, 0, -.35)), ("spear", (.18, 0, 1)), ("rod", (.5, 0, 1)), ("hoe", (.35, 0, 1)))},
 }
 HELD_SIZE = (84, 84, 42, 48)
 

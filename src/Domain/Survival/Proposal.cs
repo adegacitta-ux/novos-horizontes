@@ -31,6 +31,9 @@ public enum ProposalReason
 
     /// <summary>Poucas luzes em volta das casas.</summary>
     DarkNights,
+
+    /// <summary>No último inverno a comida quase não deu.</summary>
+    LeanWinter,
 }
 
 public enum ProposalState

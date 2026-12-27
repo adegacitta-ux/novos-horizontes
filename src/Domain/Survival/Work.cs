@@ -29,6 +29,9 @@ public enum Goal
 
     /// <summary>Galinhas e porcos.</summary>
     Animals,
+
+    /// <summary>A lavoura.</summary>
+    Fields,
 }
 
 public enum PriorityLevel
@@ -66,6 +69,9 @@ public enum ChoiceReason
 
     /// <summary>É o ofício da pessoa.</summary>
     OwnTrade,
+
+    /// <summary>A lavoura tem dia certo para cada trabalho.</summary>
+    FieldWaiting,
 }
 
 /// <summary>Escolha de trabalho de um morador, com o motivo que a interface mostra.</summary>

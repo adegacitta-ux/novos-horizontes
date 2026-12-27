@@ -24,6 +24,7 @@ public static partial class Texts
     {
         ProposalReason.DarkPen => "Os bichos passam a noite no escuro, e lobo não precisa de mais do que isso. Uma tocha ao lado do cercado resolve.",
         ProposalReason.FullStore => $"Quase não temos onde pôr {LowerFirst(Name(colony.FullestResource ?? ResourceKind.Food))}. O que passar do que cabe, a gente deixa de guardar.",
+        ProposalReason.LeanWinter => PleaForField(colony),
         ProposalReason.NoStore => "Está tudo amontoado perto do fogo. Um armazém guardaria muito mais.",
         ProposalReason.NoWorkbench => "Sem uma bancada, não dá para fazer ferramenta que preste.",
         ProposalReason.NoCircle => "No fim do dia, cada um se encosta onde dá. Com uma mesa e uns bancos, a gente descansaria melhor e conversaria mais.",

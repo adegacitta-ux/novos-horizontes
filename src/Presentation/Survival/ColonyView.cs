@@ -355,6 +355,12 @@ public partial class ColonyView : Node2D
         foreach (var building in _colony.Buildings)
         {
             var at = _toWorld(building.Position);
+            if (building.Kind == BuildingKind.Field)
+            {
+                AddField(building, at, items);
+                continue;
+            }
+
             if (PenSpriteOf(building.Kind) is { } pen)
             {
                 AddPen(building, pen, at, items);
@@ -501,7 +507,11 @@ public partial class ColonyView : Node2D
         if (_ghost is { } ghost)
         {
             var tint = ghost.IsAllowed ? new Color(0.75f, 1f, 0.75f, 0.65f) : new Color(1f, 0.45f, 0.4f, 0.55f);
-            if (PenSpriteOf(ghost.Kind) is { } pen)
+            if (ghost.Kind == BuildingKind.Field)
+            {
+                DrawFieldGhost(ghost.Cell, tint);
+            }
+            else if (PenSpriteOf(ghost.Kind) is { } pen)
             {
                 DrawSprite($"{pen}_back", _toWorld(ghost.Cell) + PenCenter, 1f, tint);
                 DrawSprite($"{pen}_front", _toWorld(ghost.Cell) + PenCenter, 1f, tint);
@@ -537,7 +547,8 @@ public partial class ColonyView : Node2D
             var isNew = _lastWorkFrame.TryGetValue(person.Id, out var last) && last != frame;
             _lastWorkFrame[person.Id] = frame;
             var isTending = person.Order!.Kind is OrderKind.Tend or OrderKind.Capture || WorkshopOf(person) is not null && person.Cargo?.Resource == ResourceKind.Food;
-            var heard = person.Order.Kind == OrderKind.Write ? frame == ReachFrame ? "write" : null
+            var heard = FarmTaskOf(person) is { } farming ? FarmSoundOf(farming, frame)
+                : person.Order.Kind == OrderKind.Write ? frame == ReachFrame ? "write" : null
                 : isTending ? frame == ReachFrame ? "rustle" : null
                 : SoundOf(frame, _colony.NodeAt(target)?.Kind);
             if (isNew && heard is { } sound)
@@ -630,6 +641,11 @@ public partial class ColonyView : Node2D
         }
 
         var fromTarget = _toWorld(target) - _toWorld(person.Position);
+        if (person.Order!.Kind == OrderKind.Farm)
+        {
+            return fromTarget + FarmerSpot;
+        }
+
         if (_colony!.BuildingAt(target) is { } site && PenSpriteOf(site.Kind) is not null)
         {
             // Diante da porteira, do lado de fora.
@@ -700,6 +716,7 @@ public partial class ColonyView : Node2D
             OrderKind.Build when person.Cargo is { Use: CargoUse.ForSite } || Colony.IsPickingUp(person) => null,
             OrderKind.Build or OrderKind.Repair => WorkCellOf(order.TargetId),
             OrderKind.LightFire when person.Cargo is null => _colony!.Camp,
+            OrderKind.Farm => FarmCellOf(person),
             OrderKind.Tend or OrderKind.Slaughter when person.Cargo is null => WorkCellOf(order.TargetId),
             OrderKind.Gather => _colony!.Nodes.FirstOrDefault(n => n.Id == order.TargetId)?.Position,
             OrderKind.Craft => _colony!.CraftPosition,
@@ -722,6 +739,7 @@ public partial class ColonyView : Node2D
     {
         BuildingKind.HenHouse => "hen_house",
         BuildingKind.PigPen => "pig_pen",
+        BuildingKind.Field => FieldSprite,
         _ => null,
     };
 
@@ -1364,6 +1382,12 @@ public partial class ColonyView : Node2D
             return PastimeFrameOf(person);
         }
 
+        if (FarmTaskOf(person) is { } farming)
+        {
+            var isDown = StrokeOf(person) < (farming is FarmTask.Till or FarmTask.Weed ? 0.55f : 0.65f);
+            return farming is FarmTask.Till or FarmTask.Weed ? isDown ? HammerFrame : HammerFrame + 1 : isDown ? ReachFrame : StandFrame;
+        }
+
         if (WorkshopOf(person) is not null)
         {
             // Lenha se racha com o machado da oficina; a comida se limpa e se separa com as mãos.
@@ -1406,6 +1430,7 @@ public partial class ColonyView : Node2D
     {
         { Kind: OrderKind.Tend or OrderKind.LightFire } => 0.8,
         { Kind: OrderKind.Write } => 0.7,
+        { Kind: OrderKind.Farm } => FarmTaskOf(person) switch { FarmTask.Till or FarmTask.Weed => 1.1, FarmTask.Water => 0.45, _ => 0.8 },
         { Kind: OrderKind.Gather } => GatheredBy(person) switch { NodeKind.FreshWater => 0.45, NodeKind.BerryBush => 0.8, _ => 1.9 },
         _ => 1.9,
     };
@@ -1565,7 +1590,10 @@ public partial class ColonyView : Node2D
         }
 
         if (color.A >= 1f && !name.StartsWith("icon", StringComparison.Ordinal) && !name.StartsWith("fire", StringComparison.Ordinal)
-            && name is not ("berry" or "boat" or "boat_adrift" or "fish") && !name.StartsWith("wreck", StringComparison.Ordinal))
+            && name is not ("berry" or "boat" or "boat_adrift" or "fish") && !name.StartsWith("wreck", StringComparison.Ordinal)
+
+            // Baixa e larga, a lavoura daria uma sombra longe das estacas.
+            && !name.StartsWith("field", StringComparison.Ordinal))
         {
             _casters.Add((sprite.Texture, sprite.At(Vector2.Zero, scale), null, ground, 1f));
         }

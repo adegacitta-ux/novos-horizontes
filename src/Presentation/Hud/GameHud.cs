@@ -841,7 +841,7 @@ public partial class GameHud : Control
                 or (BuildingKind.Workbench, ObjectiveKind.PlaceWorkbench) or (BuildingKind.Benches, ObjectiveKind.PlaceBenches)
                 or (BuildingKind.HenHouse, ObjectiveKind.PlaceHenHouse) or (BuildingKind.PigPen, ObjectiveKind.PlacePigPen)
                 or (BuildingKind.Torch, ObjectiveKind.PlaceTorch) or (BuildingKind.Market, ObjectiveKind.PlaceMarket)
-                or (BuildingKind.Board, ObjectiveKind.PlaceBoard)
+                or (BuildingKind.Board, ObjectiveKind.PlaceBoard) or (BuildingKind.Field, ObjectiveKind.PlaceField)
                 || (objective?.Kind == ObjectiveKind.PlaceProposed && objective.Building == kind);
             button.Modulate = isNext ? new Color(glow, glow, glow) : Colors.White;
         }

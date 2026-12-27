@@ -481,7 +481,13 @@ public partial class Colony3D : Node3D
         }
     }
 
-    private static string? PenOf(BuildingKind kind) => kind switch { BuildingKind.HenHouse => "hen_house", BuildingKind.PigPen => "pig_pen", _ => null };
+    /// <summary>Clareia a terra revirada, que na luz do 3D ficaria quase preta.</summary>
+    private static readonly Color TurnedEarth = new(1.3f, 1.55f, 1.8f);
+
+    /// <summary>Tira o brilho das folhas, para o milho maduro ficar em tom de palha.</summary>
+    private static readonly Color Straw = new(0.84f, 0.82f, 0.86f);
+
+    private static string? PenOf(BuildingKind kind) => kind switch { BuildingKind.HenHouse => "hen_house", BuildingKind.PigPen => "pig_pen", BuildingKind.Field => "field", _ => null };
 
     /// <summary>O cercado ocupa quatro células; a dele é a do fundo.</summary>
     private Vector3 PenCenter(GridPosition cell) => _ground.OnGround((cell.X + 0.5f) * Ground3D.Cell, (cell.Y + 0.5f) * Ground3D.Cell);
@@ -504,12 +510,21 @@ public partial class Colony3D : Node3D
                 at = PenCenter(building.Position);
                 if (building.IsComplete)
                 {
+                    foreach (var (cell, soil, corn, tint) in _view.CellsOf(building))
+                    {
+                        _props.Put(soil, PropBatch.Standing(_ground.At(cell), 0f), TurnedEarth);
+                        if (corn is not null)
+                        {
+                            _props.Put(corn, PropBatch.Standing(_ground.At(cell), 0f), tint * Straw);
+                        }
+                    }
+
                     _props.Put($"{pen}_back", PropBatch.Standing(at, 0f), WearOf(building));
                     _props.Put($"{pen}_front", PropBatch.Standing(at, 0f), WearOf(building));
                 }
                 else
                 {
-                    _props.Put($"{pen}_{(progress < 0.5f ? 0 : 1)}", PropBatch.Standing(at, 0f));
+                    _props.Put($"{pen}{(building.Kind == BuildingKind.Field ? "_work" : "")}_{(progress < 0.5f ? 0 : 1)}", PropBatch.Standing(at, 0f));
                 }
 
                 PutWorkSign(building, at + new Vector3(0, 1.6f, 0), progress);
@@ -1023,7 +1038,7 @@ public partial class Colony3D : Node3D
         "bucket_empty" or "bucket_full" => 0.48f,
         "waterskin" => 0.52f,
         "pouch" => 0.3f,
-        "axe" or "hammer" or "spear" or "rod" => 0.05f,
+        "axe" or "hammer" or "spear" or "rod" or "hoe" => 0.05f,
         "meat" => 0.05f,
         _ => 0.21f,
     };

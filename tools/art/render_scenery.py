@@ -1770,7 +1770,146 @@ def pen(is_pig, part):
             box((.5, -k - .04, .25), (.58, .02, .05), wood[1], tilt=(.52, 0, .26))
 
 
+def soil(state):
+    """Um quadrado do canteiro. state: 0, terra limpa com restos de capim; 1, revirada em sulcos; 2, restolho da colheita."""
+    rng = random.Random(31 + state)
+    n, k = 30, .505
+    vertices, tones = [], []
+    for j in range(n + 1):
+        for i in range(n + 1):
+            x, y = -k + 2 * k * i / n, -k + 2 * k * j / n
+            edge = min(1, (k - max(abs(x), abs(y))) / .07)
+            ridge = .5 + .5 * math.cos(math.tau * (y + .008 * math.sin(x * 23)) / (.94 / 3))
+            high = (.008 + (.05 * ridge if state == 1 else .022 * ridge if state == 2 else .012) + rng.uniform(-.006, .006)) * edge
+            vertices.append((x, y, high))
+            v = (.62 + .5 * ridge if state == 1 else .85 + .2 * ridge) * rng.uniform(.86, 1.14)
+            tones.append((v,) * 3)
+    faces = [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(n) for i in range(n)]
+    mesh(vertices, faces, material(("#6b5233", "#4c3218", "#5c4526")[state], .35, 14, bump=.8, use_tone=True), tones)
+    clod = material(("#5c4a34", "#51391f", "#54432d")[state], .35, 12, bump=.7)
+    for i in range((10, 34, 12)[state]):
+        ball((rng.uniform(-.42, .42), rng.uniform(-.42, .42), .03 if state == 1 else .015), rng.uniform(.012, .026), clod, (1, 1, .7), .2, i, 2)
+    dry = [material(c, .25, 8, bump=0) for c in ("#a08a55", "#8b7848")]
+    if state == 2:
+        for row, i in CORN_PLACES:
+            x, y = i + rng.uniform(-.015, .015), row + rng.uniform(-.015, .015)
+            tube([(x, y, .01), (x + rng.uniform(-.02, .02), y, rng.uniform(.05, .11))], .013, dry[0], 6)
+    for i in range((14, 4, 34)[state]):
+        x, y, t, long = rng.uniform(-.4, .4), rng.uniform(-.4, .4), rng.uniform(0, 3), rng.uniform(.04, .1)
+        tube([(x, y, .03), (x + long * math.cos(t), y + long * math.sin(t), .036)], .005, dry[i % 2], 4)
+    if state == 0:
+        green = [material(c, .3, 9, bump=0) for c in ("#6b7040", "#7a7344")]
+        for i in range(26):
+            x, y = rng.uniform(-.42, .42), rng.uniform(-.42, .42)
+            tube([(x, y, .01), (x + rng.uniform(-.03, .03), y + rng.uniform(-.03, .03), rng.uniform(.05, .1))], [.007, .002], green[i % 2], 4)
+
+
+# Três fileiras de quatro pés em cada quadrado, no alto dos sulcos.
+CORN_PLACES = [(row, i) for row in (-.94 / 3, 0, .94 / 3) for i in (-.345, -.115, .115, .345)]
+
+
+def corn(stage, seed=0):
+    """O milho de um quadrado do canteiro. stage: 0, broto; 1, na altura do joelho; 2, alto e com pendão; 3, seco, no ponto de colher."""
+    rng = random.Random(50 + stage * 10 + seed)
+    tall, count, long = ((.09, 3, .1), (.27, 6, .24), (.62, 9, .32), (.6, 9, .3))[stage]
+    stalk = material(("#7f9a4a", "#6f8b41", "#6d8440", "#a68c50")[stage], .25, 9, bump=.2)
+    leaf = material(("#7f9d48", "#5f8038", "#54742f", "#9a8142")[stage], .22, 7, .7, bump=.15, use_tone=True)
+    silk, husk = material("#6e4326", .2, 9, bump=0), material("#7f9250" if stage == 2 else "#c0a866", .25, 14, bump=.3)
+    kernel, tassel = material("#d0982f", .25, 30, .5, bump=.6), material("#b79a58", .2, 9, bump=0)
+    vertices, faces, tones = [], [], []
+    for row, i in CORN_PLACES:
+        x, y = i + rng.uniform(-.025, .025), row + rng.uniform(-.02, .02)
+        high, turn = tall * rng.uniform(.88, 1.1), rng.uniform(0, math.tau)
+        sway = (rng.uniform(-.03, .03) * tall / .6, rng.uniform(-.03, .03) * tall / .6)
+        at = lambda t: Vector((x + sway[0] * t * t, y + sway[1] * t * t, .03 + high * t))
+        if stage:
+            tube([at(0), at(.5), at(.92)], [.017 if stage > 1 else .012, .013 if stage > 1 else .009, .006], stalk, 6)
+        for n in range(count):
+            t = (n + .6) / count * (.86 if stage > 1 else .7)
+            a = turn + n * math.pi + rng.uniform(-.45, .45)
+            way, side = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+            reach = long * rng.uniform(.8, 1.12) * (1 - .35 * abs(t - .45))
+            wide, droop = .03 * long / .3, (.34 if stage == 3 else .2 if stage == 2 else .12) * reach / .3
+            k, foot = len(vertices), at(t)
+            for s, w in ((0, .5), (.35, 1), (.7, .75), (1, .02)):
+                p = foot + way * reach * s * (.8 if stage == 3 else .92) + Vector((0, 0, reach * .62 * s - droop * 2.4 * s * s))
+                p.z = max(p.z, .035)
+                vertices += [p - side * wide * w, p + side * wide * w]
+                v = rng.uniform(.8, 1.05) * (.62 + .5 * t + .2 * s)
+                tones += [(v,) * 3, (v * 1.12,) * 3]
+            faces += [(k + q, k + q + 1, k + q + 3, k + q + 2) for q in (0, 2, 4)]
+        if stage > 1:
+            top = at(.92)
+            for n in range(5):
+                a = turn + n * 1.26
+                tube([top, top + Vector((.03 * math.cos(a), .03 * math.sin(a), .07)), top + Vector((.06 * math.cos(a), .06 * math.sin(a), .1))], [.005, .005, .002], tassel, 4)
+            for n in range(2 if stage == 3 or rng.random() < .5 else 1):
+                a, foot = turn + n * math.pi + .6, at(.44 + .13 * n)
+                tip = foot + Vector((.05 * math.cos(a), .05 * math.sin(a), .1))
+                tube([foot, foot.lerp(tip, .5) + Vector((0, 0, .01)), tip], [.014, .027, .012], husk, 8)
+                if stage == 3:
+                    tube([foot.lerp(tip, .5) + Vector((.012 * math.cos(a), .012 * math.sin(a), .012)), tip + Vector((.004, 0, .012))], [.022, .009], kernel, 8)
+                else:
+                    tube([tip, tip + Vector((.02 * math.cos(a), .02 * math.sin(a), .015))], [.007, .002], silk, 5)
+    mesh(vertices, faces, leaf, tones)
+
+
+def field_fence(part):
+    """Cerca baixa de estacas e cipó, só para o canteiro não ser pisado; aberta na frente. part: back, front, 0 e 1 (obra)."""
+    rng = random.Random(23)
+    k = .97
+    wood = [material(c, .3, 8, bump=.6, stretch=(6, 6, 1)) for c in ("#77624a", "#665339", "#857052")]
+    vine = material("#8b7549", .3, 12, bump=.5)
+
+    def side(start, end):
+        a, b = Vector((*start, 0)), Vector((*end, 0))
+        posts = max(2, round((b - a).length / .32) + 1)
+        points = [a.lerp(b, i / (posts - 1)) for i in range(posts)]
+        for i, p in enumerate(points):
+            tube([p, p + Vector((rng.uniform(-.015, .015), rng.uniform(-.015, .015), .24 + rng.uniform(-.02, .04)))], [.021, .017], wood[i % 3], 7)
+        if part == 0:
+            return
+        for z in (.1, .19):
+            line = [p + Vector((0, 0, z + rng.uniform(-.012, .012))) for p in points]
+            tube([q for i, p in enumerate(line) for q in ((p,) if i == len(line) - 1 else (p, p.lerp(line[i + 1], .5) - Vector((0, 0, .014))))], .0095, vine, 6)
+
+    if part in ("back", 0, 1):
+        side((-k, k), (k, k))
+        side((-k, -k), (-k, k))
+    if part in ("front", 0, 1):
+        side((k, -k), (k, k))
+        side((-k, -k), (.18, -k))
+        side((.82, -k), (k, -k))
+    if part in (0, 1):
+        # O capim arrancado fica em montes, e o cipó da cerca, enrolado, à espera.
+        for i in range(60):
+            x, y, t = .35 + rng.gauss(0, .13), .3 + rng.gauss(0, .13), rng.uniform(0, 3)
+            tube([(x, y, .02), (x + .09 * math.cos(t), y + .09 * math.sin(t), .03 + rng.uniform(0, .07))], [.007, .003], material(rng.choice(["#6d7141", "#867b49"]), .2, 6, bump=0), 4)
+        if part == 0:
+            tube([(-.4 + .1 * math.cos(a), -.35 + .1 * math.sin(a), .02 + a * .003) for a in np.linspace(0, 4 * math.tau, 60)], .011, vine, 6)
+
+
+def corn_basket(is_seed=False):
+    """Cesto com as espigas da colheita ou, na primavera, com o punhado de semente."""
+    basket(False)
+    rng = random.Random(8)
+    if is_seed:
+        for i in range(46):
+            a, r = rng.uniform(0, math.tau), .1 * math.sqrt(rng.random())
+            ball((r * math.cos(a), r * math.sin(a), .125 + (.1 - r) * .3), .013, material(rng.choice(["#cf9a34", "#dcb052", "#b9812a"]), .2, 6, .5, bump=0), (1, 1, .7), detail=2)
+        return
+    grain, husk = [material(c, .3, 34, .5, bump=.8) for c in ("#d29a30", "#c58826")], material("#bda566", .3, 14, bump=.4)
+    for i, (x, y, z, a) in enumerate(((-.05, -.05, .18, .4), (.05, -.04, .19, 1.0), (0, .05, .19, -.3), (-.04, .04, .225, 1.7), (.04, .01, .235, .1))):
+        w = Vector((math.cos(a), math.sin(a), .12))
+        c = Vector((x, y, z))
+        tube([c - w * .1, c - w * .03, c + w * .05, c + w * .11], [.024, .034, .031, .01], grain[i % 2], 10)
+        tube([c - w * .15, c - w * .1, c - w * .05], [.007, .024, .035], husk, 8)
+
+
 SPRITES = {
+    **{f"field_soil_{i}": (72, 44, 36, 24, lambda i=i: soil(i)) for i in range(3)},
+    **{f"corn_{i}{'b' if seed else ''}": (80, 92, 40, 70, lambda i=i, seed=seed: corn(i, seed)) for i in range(4) for seed in (0, 1)},
+    **{f"field_{name}": (140, 112, 70, 74, lambda part=part: field_fence(part)) for name, part in (("back", "back"), ("front", "front"), ("work_0", 0), ("work_1", 1))},
     "tuft_a": (20, 16, 10, 12, lambda: tuft(1, "#59623a")), "tuft_b": (20, 16, 10, 12, lambda: tuft(2, "#6d6b41")),
     "flowers_a": (24, 18, 12, 13, lambda: tuft(3, "#5c653c", "#b9b3a0")), "flowers_b": (24, 18, 12, 13, lambda: tuft(4, "#656840", "#a68f4a")),
     "pebbles": (24, 14, 12, 9, pebbles), "fire_out": (32, 40, 16, 30, fire_ring),
@@ -1801,7 +1940,7 @@ SPRITES = {
     "workblock": (32, 30, 16, 21, workblock),
     "board": (84, 84, 42, 60, board), **{f"board_{i}": (84, 84, 42, 60, lambda i=i: board(sheets=i)) for i in range(1, 4)}, **{f"board_work_{i}": (84, 84, 42, 60, lambda i=i: board(i)) for i in range(2)},
     "berry": (8, 8, 4, 5, berry), "fish": (28, 16, 14, 8, fish), "grave": (36, 40, 17, 29, grave),
-    "fish_basket": (24, 20, 12, 15, fish_basket), "meat": (24, 20, 12, 15, meat), "boat": (136, 124, 62, 88, boat),
+    "fish_basket": (24, 20, 12, 15, fish_basket), "corn": (24, 20, 12, 15, corn_basket), "meat": (24, 20, 12, 15, meat), "boat": (136, 124, 62, 88, boat),
     "boat_adrift": (136, 124, 62, 88, boat_adrift), **{f"wreck_{i}": (136, 124, 62, 88, lambda i=i: wreck(i)) for i in range(3)}, **{f"wreck_{i}_bare": (136, 124, 62, 88, lambda i=i: wreck(i, True)) for i in (1, 2)}, "vow": (44, 46, 22, 36, vow),
     "relic_paper": (40, 38, 20, 24, relic_paper), "relic_paper_sand": (40, 30, 20, 17, lambda: relic_paper(True)), "relic_crate": (48, 40, 24, 25, relic_crate),
     "relic_prow": (68, 58, 34, 38, relic_prow), "relic_board": (96, 82, 42, 54, relic_board), "reef": (136, 124, 62, 88, reef),
@@ -1820,7 +1959,7 @@ SPRITES |= {f"{name}_winter": SPRITES[name] for name in
              *(f"{name}_{i}" for name in ("cabin", "house") for i in range(6)), *(f"{name}_work_{i}_{part}" for name in ("cabin", "house") for i in range(3) for part in SIDES),
              *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1",
              *(f"{name}_{part}" for name in ("hen_house", "pig_pen") for part in ("back", "front", "work_0", "work_1")),
-             "market", "market_work_0", "market_work_1", "workshop", "workshop_work_0", "workshop_work_1", "workshop_work_2", "bank", "bank_work_0", "bank_work_1", "bank_work_2", "board", "board_1", "board_2", "board_3", "board_work_0", "board_work_1", "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "home_rug", "home_line", "sapling")}
+             "market", "market_work_0", "market_work_1", "workshop", "workshop_work_0", "workshop_work_1", "workshop_work_2", "bank", "bank_work_0", "bank_work_1", "bank_work_2", "board", "board_1", "board_2", "board_3", "board_work_0", "board_work_1", "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "field_soil_0", "field_soil_2", "field_back", "field_front", "field_work_0", "field_work_1", "corn_3", "corn_3b", "home_rug", "home_line", "sapling")}
 SPRITES["oak_winter"] = (76, 84, 36, 74, bare_oak)
 SPRITES["oak_bare"] = (76, 84, 36, 74, bare_oak)
 SPRITES["home_garden_winter"] = (112, 92, 48, 52, lambda: home_garden(True))

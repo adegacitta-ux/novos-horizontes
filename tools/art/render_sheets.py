@@ -34,6 +34,9 @@ def frames(group):
     names = {n: p.get("load") or "" for n, p in poses.items() if n.rsplit("_", 1)[0] not in WALKS or n.endswith("_stand")}
     if not young:
         names.pop("jump")
+    else:
+        # Criança não trabalha a terra.
+        names = {n: load for n, load in names.items() if not n.startswith("hoe_")}
     for walk, load in (WALKS | ({"run": ""} if young else {})).items():
         names |= {f"{walk}_{i}": load for i in range(STEPS)}
     return [dict(name=f"{'coat_' if coat else ''}{'back_' if back else ''}{n}", pose=n, coat=coat, back=back, load=load)

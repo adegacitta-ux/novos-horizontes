@@ -20,6 +20,7 @@ public static partial class Texts
         Goal.Stone => "da pedra",
         Goal.Works => "das obras",
         Goal.Animals => "dos bichos",
+        Goal.Fields => "da lavoura",
         _ => Name(goal).ToLowerInvariant(),
     };
 
@@ -70,6 +71,7 @@ public static partial class Texts
     {
         Goal.Works => "sempre há obra e conserto esperando",
         Goal.Animals => "os bichos precisam de alguém todo dia",
+        Goal.Fields => "a lavoura precisa de alguém todo dia",
         _ => $"vive faltando {Name(goal).ToLowerInvariant()}",
     };
 

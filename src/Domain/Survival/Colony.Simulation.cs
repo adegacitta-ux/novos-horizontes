@@ -42,6 +42,7 @@ public sealed partial class Colony
         UpdateUpkeep();
         UpdateHomes();
         UpdateLivestock();
+        UpdateFields();
         UpdateMood();
         UpdateTrades();
         UpdateMarket();
@@ -504,6 +505,7 @@ public sealed partial class Colony
             Assignment.Hunt => ChooseHunting(person),
             Assignment.Build => HelpNearestSite(person),
             Assignment.Tend => ChooseTending(person),
+            Assignment.Farm => ChooseFarming(person),
             _ => IsSettlement ? ChoosePastime(person) ?? ChooseLeisure(person) : null,
         };
 
@@ -778,6 +780,7 @@ public sealed partial class Colony
         OrderKind.LightFire => LightFire(person),
         OrderKind.Write => WriteNews(person, order),
         OrderKind.Bank => VisitBank(person, order),
+        OrderKind.Farm => Farm(person, order),
         _ => false,
     };
 

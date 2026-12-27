@@ -142,6 +142,9 @@ public sealed partial class Colony
             case Assignment.Tend:
                 return FindLivestockTask(person) is not null ? null
                     : new IdleCause(IdleKind.EnoughHands, work, Count: _people.Count(p => p != person && p.IsAlive && p.Choice?.Goal == Goal.Animals));
+            case Assignment.Farm:
+                return FieldFor(person) is not null ? null
+                    : new IdleCause(IdleKind.EnoughHands, work, Count: _people.Count(p => p != person && p.IsAlive && p.Order is { Kind: OrderKind.Farm }));
             case Assignment.Hunt:
                 return WhyNoHunt(person);
             case Assignment.None:
