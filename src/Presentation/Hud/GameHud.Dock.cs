@@ -254,6 +254,7 @@ public partial class GameHud
         var placing = _buildButtons.Where(b => b.Value.Visible && b.Value.ButtonPressed).Select(b => (BuildingKind?)b.Key).FirstOrDefault();
         var kind = _pointedBuild is { } pointed && _buildButtons[pointed].Visible ? pointed : placing;
         _buildNote.Text = _demolish.ButtonPressed ? "Clique no que quer tirar do lugar."
+            : _fire.Visible && _fire.IsHovered() ? _fire.TooltipText.Replace("\n", " ", StringComparison.Ordinal)
             : kind is null ? "Escolha a obra e depois o lugar dela, no chão." + Finished(colony)
             : _buildButtons[kind.Value].TooltipText.Replace("\n", " ", StringComparison.Ordinal);
     }

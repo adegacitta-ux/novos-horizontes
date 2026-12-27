@@ -25,6 +25,7 @@ public partial class GameHud
     private readonly Panel _hintFrame = new() { Name = "HintFrame", MouseFilter = MouseFilterEnum.Ignore, Visible = false };
     private PanelContainer _hintPanel = null!;
     private HintKind? _hint;
+    private const int HintMargin = 12;
     private double _hintWait = 1;
     private double _hintDone;
     private double _hintAge;
@@ -259,8 +260,11 @@ public partial class GameHud
         _hintVoice.Visible = width >= WideHint && _hintText.Visible && _hintVoice.Text != "";
         _hintPanel.CustomMinimumSize = new Vector2(_hintText.Visible ? width : 0, 0);
         _hintPanel.ResetSize();
+
+        // A bandeja de obras é alta: em cima dela, a dica ficaria no meio da tela, onde se joga.
+        var isBeside = _buildHeader.IsVisibleInTree() && !_peopleFrame.Visible && !_personFrame.Visible;
         _hintPanel.Position = new Vector2(
-            (Size.X - _hintPanel.Size.X) / 2, (_buildFrame.GlobalPosition.Y / _scale) - _hintPanel.Size.Y - 10);
+            isBeside ? HintMargin : (Size.X - _hintPanel.Size.X) / 2, (_buildFrame.GlobalPosition.Y / _scale) - _hintPanel.Size.Y - 10);
         // Surge aos poucos: o tamanho leva um instante para se ajustar ao texto.
         _hintPanel.Modulate = new Color(1, 1, 1, (float)Mathf.Clamp((_hintAge - 0.1) * 4, 0, 1));
         _hintPanel.Visible = _hint is not null && !IsUnderPanel(_hintPanel);

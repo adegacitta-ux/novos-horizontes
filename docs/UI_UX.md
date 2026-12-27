@@ -488,4 +488,5 @@ Tudo sobre as pessoas fica em uma gaveta à esquerda, da mesma largura; o cartã
 - **Trabalho** é uma gaveta à direita, com as duas páginas e Fechar no alto (`Drawer.cs`). Quando não cabe, o conteúdo rola e o alto fica.
 - **Prioridades:** uma faixa por meta, com estoque e meta, até três rostos de quem está nela e um trilho de quatro pontos, com o nome escrito em cada um. Ofícios, confiança e festa ficam embaixo.
 - **Ferramentas:** quantas o grupo tem, com quem estão e uma barra para cada uma, das mais gastas para as mais novas. O painel da bancada usa os mesmos cartões.
+- **Dicas dos controles:** com a bandeja aberta, a dica fica à esquerda, e não em cima dela, para o meio da tela continuar livre. Com a lista de moradores aberta ao mesmo tempo, ela volta ao centro.
 - O teste é `work_test.gd`, no 2D e no 3D.

@@ -46,6 +46,7 @@ public partial class GameHud : Control
     /// <summary>Largura máxima da barra de baixo; o que passa dela vai para a segunda linha.</summary>
     private const float BuildBarWidth = 1000f;
     private const int BuildCardWidth = 124;
+    private const int FireCardWidth = 146;
     private const int BuildNoteWidth = 500;
     private const int BuildPictureSide = 64;
     private const float MinReportsHeight = 70f;
@@ -105,7 +106,7 @@ public partial class GameHud : Control
     private readonly SoundPanel _soundPanel = new();
     private PanelContainer _soundFrame = null!;
     private readonly Button _camp = CreateButton("Escolher o lugar do acampamento", toggle: true);
-    private readonly Button _fire = CreateButton("");
+    private readonly PictureCard _fire = new(Picture.Of(Sprites.Icon("fire"), new Vector2(BuildPictureSide, BuildPictureSide)), FireCardWidth) { Name = "LightFire", Text = "Acender a fogueira" };
     private readonly VBoxContainer _mission = new();
     private readonly Dictionary<MissionGoal, Label> _missionGoals = [];
     private readonly Label _weekTitle = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -632,8 +633,10 @@ public partial class GameHud : Control
         _camp.SetPressedNoSignal(isChoosingCamp);
         _fire.Visible = !colony.IsFireBuilt && colony.Mission != MissionStage.Landing;
         var shortOfWood = colony.IsFireLaid ? 0 : Math.Max(0, colony.Rules.FirstMission.FireWood - colony.Stock[ResourceKind.Wood]);
-        _fire.Text = $"Acender a fogueira ({Texts.Cost(colony.Rules.FirstMission.FireWood, 0)}{(shortOfWood > 0 ? $"; faltam {Texts.Cost(shortOfWood, 0)}" : "")})";
-        _fire.Disabled = shortOfWood > 0;
+        _fire.ShowCost([("wood", colony.Rules.FirstMission.FireWood, shortOfWood > 0)]);
+        _fire.SetReady(shortOfWood == 0);
+        _fire.TooltipText = "Dá luz e calor a quem ficar sem teto."
+            + $"\nCusto: {Texts.Cost(colony.Rules.FirstMission.FireWood, 0)}." + (shortOfWood > 0 ? $" Faltam {Texts.Cost(shortOfWood, 0)}." : "");
         _demolish.Visible = colony.Buildings.Count > 0;
         _demolish.SetPressedNoSignal(demolishing);
         _tools.Visible = colony.IsCraftingKnown;
@@ -984,7 +987,6 @@ public partial class GameHud : Control
         SetIcon(_camp, "camp");
         _camp.Pressed += () => CampChosen?.Invoke();
         _buildBar.AddChild(_camp);
-        SetIcon(_fire, "fire");
         _fire.Pressed += () => FireChosen?.Invoke();
         foreach (var kind in Enum.GetValues<BuildingKind>())
         {
