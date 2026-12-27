@@ -12,9 +12,9 @@ Na primeira missão, o fundador reconhece água, árvores, frutas e bichos. A il
 
 ## 3. A menor versão (4b)
 
-Feita na 0.43, salvo o que depende da trilha dos lobos (entrega 5). Os números estão em `places`, em `data/rules/survival.json`: 15 horas de corte para conhecer uma mata, quase 5 de pesca para um ponto, e 10% a mais de rendimento. A primeira pessoa a conhecer um ponto de pesca dá nome a ele.
+Feita na 0.43, e a trilha dos lobos na 0.45: aprende-se lendo as pegadas de dia, em 150 minutos somados, e quem a conhece bem avisa na véspera que eles vêm. Os números estão em `places`, em `data/rules/survival.json`: 15 horas de corte para conhecer uma mata, quase 5 de pesca para um ponto, e 10% a mais de rendimento. A primeira pessoa a conhecer um ponto de pesca dá nome a ele.
 
-1. Lugares a conhecer: as duas matas e os cinco pontos de pesca; na entrega 5, a trilha dos lobos.
+1. Lugares a conhecer: as duas matas e os cinco pontos de pesca; desde a 0.45, a trilha dos lobos.
 2. Três graus por morador: nunca foi, já esteve, conhece bem. O grau sobe com o trabalho feito ali, nunca com um clique no mapa.
 3. Quem conhece bem rende um pouco mais. Quem não conhece trabalha como hoje, sem castigo.
 4. Quem conhece bem percebe antes a mata ficando rala e os sinais dos lobos.
@@ -38,7 +38,7 @@ O painel do morador diz o que ele conhece. O clique no lugar mostra quem o conhe
 | --- | --- |
 | Matas de riqueza diferente | 4, feito na 0.42 |
 | Conhecer matas e pontos de pesca, com aviso, ensino e Crônica | 4b, feito na 0.43 |
-| Trilha dos lobos | 5 |
+| Trilha dos lobos | 5, feita na 0.45 |
 | Pais que levam os filhos aos lugares | 6 |
 
 O outro lado da ilha, os vestígios antigos e outros grupos esperam o mapa crescer. A exploração de outras terras está em `docs/TERRITORIAL_GOVERNANCE.md`.

@@ -463,6 +463,7 @@ public partial class ColonyView : Node2D
             items.Add((at.Y, () => DrawAnimal(animal, at)));
         }
 
+        AddGame(items);
         foreach (var person in Present.Where(p => !IsInside(p)))
         {
             var at = PositionOf(person) + (Arrival is null ? _offsets.GetValueOrDefault(person.Id) : Vector2.Zero);
@@ -549,7 +550,8 @@ public partial class ColonyView : Node2D
             var isTending = person.Order!.Kind is OrderKind.Tend or OrderKind.Capture || WorkshopOf(person) is not null && person.Cargo?.Resource == ResourceKind.Food;
             var heard = FarmTaskOf(person) is { } farming ? FarmSoundOf(farming, frame)
                 : person.Order.Kind == OrderKind.Write ? frame == ReachFrame ? "write" : null
-                : isTending ? frame == ReachFrame ? "rustle" : null
+                : person.Order.Kind == OrderKind.Track ? null
+                : isTending || IsScraping(person) is not null || _colony.HuntStageOf(person) == HuntStage.Dressing ? frame == ReachFrame ? "rustle" : null
                 : SoundOf(frame, _colony.NodeAt(target)?.Kind);
             if (isNew && heard is { } sound)
             {
@@ -673,7 +675,9 @@ public partial class ColonyView : Node2D
 
         if (person.Order.Kind is OrderKind.Hunt or OrderKind.Capture)
         {
-            return fromTarget + new Vector2(fromTarget.X > 0 ? -34 : 34, 5);
+            // Junto do bicho caído, a pessoa se ajoelha ao alcance das mãos.
+            var reach = _colony!.Carcasses.FirstOrDefault(c => c.Id == person.Order.TargetId)?.Kind switch { AnimalKind.Rabbit => 21, not null => 31, _ => 34 };
+            return fromTarget + new Vector2(fromTarget.X > 0 ? -reach : reach, 5);
         }
 
         return _colony!.NodeAt(target)?.Kind switch
@@ -722,7 +726,9 @@ public partial class ColonyView : Node2D
             OrderKind.Craft => _colony!.CraftPosition,
             OrderKind.Pastime => PastimePlaceOf(person),
             OrderKind.Hunt or OrderKind.Capture when person.Cargo is null => _colony!.Animals.FirstOrDefault(
-                a => a.Id == order.TargetId && a is { StepTarget: null, FleeTarget: null, LeaderId: null })?.Position,
+                a => a.Id == order.TargetId && a is { StepTarget: null, FleeTarget: null, LeaderId: null })?.Position
+                ?? _colony.Carcasses.FirstOrDefault(c => c.Id == order.TargetId)?.Position,
+            OrderKind.Track => TrackAhead(person),
             _ => null,
         };
         return target is { } cell && person.Position.DistanceTo(cell) <= 1 ? cell : null;
@@ -1403,8 +1409,12 @@ public partial class ColonyView : Node2D
 
         if (person.Order!.Kind == OrderKind.Hunt)
         {
-            var isStriking = StrokeOf(person) >= 0.6f;
-            return held == ToolKind.Spear ? SpearFrame + (isStriking ? 1 : 0) : isStriking ? ReachFrame : StandFrame;
+            return HuntFrameOf(person);
+        }
+
+        if (IsScraping(person) is not null || person.Order.Kind == OrderKind.Track)
+        {
+            return StrokeOf(person) < 0.55f ? ReachFrame : StandFrame;
         }
 
         if (person.Order.Kind is OrderKind.Tend or OrderKind.Capture or OrderKind.Slaughter or OrderKind.LightFire)
@@ -1430,6 +1440,9 @@ public partial class ColonyView : Node2D
     {
         { Kind: OrderKind.Tend or OrderKind.LightFire } => 0.8,
         { Kind: OrderKind.Write } => 0.7,
+        { Kind: OrderKind.Hunt } => 1.1,
+        { Kind: OrderKind.Track } => 0.35,
+        { Kind: OrderKind.Craft } when IsScraping(person) is { } isScraping => isScraping ? 1.2 : 0.7,
         { Kind: OrderKind.Farm } => FarmTaskOf(person) switch { FarmTask.Till or FarmTask.Weed => 1.1, FarmTask.Water => 0.45, _ => 0.8 },
         { Kind: OrderKind.Gather } => GatheredBy(person) switch { NodeKind.FreshWater => 0.45, NodeKind.BerryBush => 0.8, _ => 1.9 },
         _ => 1.9,

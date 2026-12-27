@@ -43,6 +43,9 @@ public sealed partial class Colony
             .. _animals.Select(a => new AnimalSnapshot(
                 a.Id, a.Kind, a.Home, a.Position, a.StepTarget, a.StepElapsed, a.FleeTarget, a.IsLeaving, a.PenId, a.LeaderId, a.BornDay, a.IsStalking)),
         ],
+        Carcasses = [.. _carcasses],
+        IsWolfDenFound = IsWolfDenFound,
+        TracksReadDay = _tracksReadDay,
         NextAnimalId = _nextAnimalId,
         HeadStart = _headStart,
         FireFuel = FireFuel,
@@ -254,6 +257,9 @@ public sealed partial class Colony
         (colony.IsFireBuilt, colony._hasFireWood, colony.FireWork) = (snapshot.IsFireBuilt, snapshot.HasFireWood, snapshot.FireWork);
         colony._sights.UnionWith(snapshot.Sights);
         colony._nextAnimalId = snapshot.NextAnimalId;
+        colony._carcasses.AddRange(snapshot.Carcasses);
+        colony.IsWolfDenFound = snapshot.IsWolfDenFound;
+        colony._tracksReadDay = snapshot.TracksReadDay;
         colony._animals.AddRange((snapshot.Animals ?? []).Select(a => new Animal(a.Id, a.Kind, a.Home, a.Position)
         {
             StepTarget = a.StepTarget,
@@ -333,6 +339,7 @@ public sealed partial class Colony
         TradeMinutesToday = p.TradeMinutesToday,
         Order = p.Order,
         CuttingHalt = p.CuttingHalt,
+        FoughtAt = p.FoughtAt,
         WaitedMinutes = p.WaitedMinutes,
         IsStaying = p.IsStaying,
         Cargo = p.Cargo,
@@ -391,6 +398,7 @@ public sealed partial class Colony
             TradeMinutesToday = saved.TradeMinutesToday,
             Order = saved.Order,
             CuttingHalt = saved.CuttingHalt,
+            FoughtAt = saved.FoughtAt,
             WaitedMinutes = saved.WaitedMinutes,
             IsStaying = saved.IsStaying,
             Cargo = saved.Cargo,
@@ -443,7 +451,7 @@ public sealed partial class Colony
         Require(snapshot.Ledger.All(e => e.Amount > 0), "contas do estoque com valor inválido");
         Require(
             snapshot.People.Concat(snapshot.Visitors).Select(p => p.Position).Append(snapshot.Camp)
-                .Concat((snapshot.Animals ?? []).Select(a => a.Position))
+                .Concat((snapshot.Animals ?? []).Select(a => a.Position)).Concat(snapshot.Carcasses.Select(c => c.Position))
                 .All(p => Pathfinder.IsWalkable(map, p)),
             "alguém está fora da terra firme");
         Require(

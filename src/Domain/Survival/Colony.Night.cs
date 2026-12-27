@@ -4,11 +4,15 @@ namespace NovosHorizontes.Domain.Survival;
 
 /// <summary>
 /// Lobos que rondam à noite. A fogueira acesa os mantém longe do acampamento e queima a madeira do estoque;
-/// quem dorme na barraca está seguro, e quem tem uma lança os espanta.
+/// quem dorme na barraca está seguro, e uma lança ajuda a afastá-los, sem ser garantia.
 /// </summary>
 public sealed partial class Colony
 {
     private const int WolfRoll = 900;
+
+    /// <summary>A que distância outra pessoa, ou outro lobo, pesa no confronto, e quantas pessoas contam.</summary>
+    private const int CompanyDistance = 3;
+    private const int MostCompany = 2;
 
     /// <summary>Minutos que a última lenha ainda queima.</summary>
     public int FireFuel { get; private set; }
@@ -157,16 +161,40 @@ public sealed partial class Colony
     {
         wolf.IsLeaving = true;
         wolf.IsStalking = false;
-        if (FreeWeapon(victim, AnimalKind.Wolf) is { } weapon)
+        var weapon = FreeWeapon(victim, AnimalKind.Wolf);
+        if (weapon is not null)
         {
+            var odds = SpearOdds(victim);
             Wear(weapon, victim);
-            Report(new GameEvent(EventKind.WolfScared, Time.TotalMinutes, victim.Id));
-            return;
+            victim.FoughtAt = Time.TotalMinutes;
+            if (Roll((int)Time.TotalMinutes, WolfRoll + 10 + (wolf.Id % 50), 100) < odds)
+            {
+                Report(new GameEvent(EventKind.WolfScared, Time.TotalMinutes, victim.Id));
+                return;
+            }
         }
 
-        Hurt(victim, Rules.Animals[AnimalKind.Wolf].Bite);
-        Report(new GameEvent(EventKind.WolfBite, Time.TotalMinutes, victim.Id));
+        // Mesmo quando não basta, a lança mantém o lobo a distância, e a mordida é menor.
+        Hurt(victim, Rules.Animals[AnimalKind.Wolf].Bite * (weapon is null ? 100 : Rules.Wolves.SpearBitePercent) / 100);
+        Report(new GameEvent(EventKind.WolfBite, Time.TotalMinutes, victim.Id, Tool: weapon?.Kind));
     }
+
+    /// <summary>
+    /// De cada cem lobos que atacam, quantos a lança desta pessoa faz recuar agora. Gente por perto e conhecer o caminho
+    /// deles ajudam; a fome do inverno e a matilha junta atrapalham. Nunca é certeza.
+    /// </summary>
+    public int SpearOdds(Person person)
+    {
+        var rule = Rules.Wolves;
+        var company = _people.Count(p => p != person && p.IsAlive && CanWork(p) && p.Position.DistanceTo(person.Position) <= CompanyDistance);
+        var pack = _animals.Count(a => a is { Kind: AnimalKind.Wolf, IsLeaving: false } && a.Position.DistanceTo(person.Position) <= CompanyDistance);
+        var odds = rule.SpearPercent + (Math.Min(company, MostCompany) * rule.CompanyGain) + (KnowsWolfTrail(person) ? rule.TrailGain : 0)
+            - (Season == Season.Winter ? rule.HungerLoss : 0) - (pack > 0 ? rule.PackLoss : 0);
+        return Math.Clamp(odds, 10, 95);
+    }
+
+    /// <summary>Se a pessoa está de frente para um lobo, com a lança: por uns minutos ela não anda nem trabalha.</summary>
+    public bool IsFendingWolf(Person person) => person.IsAlive && Time.TotalMinutes - person.FoughtAt < Rules.Wolves.FendMinutes;
 
     private void Steal(Animal wolf)
     {

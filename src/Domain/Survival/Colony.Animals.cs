@@ -14,10 +14,20 @@ public sealed partial class Colony
     /// <summary>Um casal: com esta quantidade ou menos, a espécie está ameaçada e os caçadores a poupam.</summary>
     private const int BreedingPair = 2;
 
+    /// <summary>Desta distância em diante, quem caça anda abaixado.</summary>
+    private const int StalkDistance = 5;
+
+    /// <summary>Parte da espera junto da presa depois da qual vem o golpe.</summary>
+    private const int StrikeFromPercent = 72;
+
     private readonly List<Animal> _animals = [];
+    private readonly List<Carcass> _carcasses = [];
     private int _nextAnimalId = 1;
 
     public IReadOnlyList<Animal> Animals => _animals;
+
+    /// <summary>Bichos abatidos, à espera de quem separe a carne e a pele.</summary>
+    public IReadOnlyList<Carcass> Carcasses => _carcasses;
 
     /// <summary>Se o grupo já sabe caçar e costurar peles.</summary>
     public bool IsHuntingKnown => Time.TotalMinutes >= HuntingStartMinute;
@@ -39,6 +49,12 @@ public sealed partial class Colony
     /// <summary>Manda o fundador caçar. Com a espécie ameaçada, só vai se o jogador confirmar.</summary>
     public CommandResult HuntWithFounder(int animalId, bool isSure = false)
     {
+        if (_carcasses.Find(c => c.Id == animalId) is { } carcass)
+        {
+            return GiveFounderOrder(
+                new Order(OrderKind.Hunt, TargetId: animalId), carcass.Position, p => p.DistanceTo(carcass.Position) <= 1);
+        }
+
         if (_animals.Find(a => a.Id == animalId) is not { } animal || Rules.Animals[animal.Kind].CatchMinutes == 0)
         {
             return CommandResult.InvalidTarget;
@@ -86,6 +102,8 @@ public sealed partial class Colony
 
         if (Time.Hour == Rules.NightEndHour && Time.Minute == 0)
         {
+            // O que ficou no mato de um dia para o outro se perde.
+            _carcasses.RemoveAll(c => c.FellOn < Time.Day - 1);
             Breed();
         }
 
@@ -218,6 +236,16 @@ public sealed partial class Colony
             return new Order(OrderKind.Deposit);
         }
 
+        if (CarcassFor(person) is { } left)
+        {
+            return new Order(OrderKind.Hunt, TargetId: left.Id);
+        }
+
+        if (ShouldReadTracks(person) is { } reading)
+        {
+            return reading;
+        }
+
         // Com a despensa cheia, só vale caçar se ainda faltar pele.
         if (_stock[ResourceKind.Food] >= StorageCapacity && MissingHides == 0)
         {
@@ -241,6 +269,11 @@ public sealed partial class Colony
         {
             DropCargoWithoutRoom(person, ResourceKind.Food);
             return Deposit(person) == Travel.OnTheWay;
+        }
+
+        if (_carcasses.Find(c => c.Id == order.TargetId) is { } carcass)
+        {
+            return Dress(person, carcass);
         }
 
         // Outro caçador pode ter pegado um antes; só o jogador escolhe caçar o último casal, e depois de confirmar.
@@ -278,12 +311,13 @@ public sealed partial class Colony
         }
 
         person.GatherProgress += WorkIn(person, SkillKind.Nature, 1);
-        if (person.GatherProgress < rule.CatchMinutes)
+        if (person.GatherProgress < rule.CatchMinutes - rule.DressMinutes)
         {
             return true;
         }
 
-        person.GatherProgress = 0;
+        // Errar custa o mesmo tempo que aproveitar o bicho: quem erra retoma o fôlego antes do golpe seguinte.
+        person.GatherProgress = -rule.DressMinutes;
         var isCaught = Roll((int)Time.TotalMinutes, AnimalRoll + animal.Id, 100)
             < rule.CatchPercent * Rules.Tools[weapon.Kind].Power;
         Wear(weapon, person);
@@ -293,9 +327,9 @@ public sealed partial class Colony
             return true;
         }
 
+        person.GatherProgress = 0;
         _animals.Remove(animal);
-        person.Cargo = new Cargo(ResourceKind.Food, rule.Meat, rule.Hides, FoodSource.Meat);
-        Report(new GameEvent(EventKind.AnimalCaught, Time.TotalMinutes, person.Id, Animal: animal.Kind));
+        _carcasses.Add(new Carcass(animal.Id, animal.Kind, animal.Position, Time.Day));
         if (CountOf(animal.Kind) < BreedingPair)
         {
             Report(new GameEvent(EventKind.SpeciesDoomed, Time.TotalMinutes, Animal: animal.Kind));
@@ -308,6 +342,99 @@ public sealed partial class Colony
 
         return true;
     }
+
+    /// <summary>Com o bicho no chão, separa a carne e tira a pele. O tempo já fazia parte da caça.</summary>
+    private bool Dress(Person person, Carcass carcass)
+    {
+        var travel = TravelTo(person, carcass.Position, 1);
+        if (travel != Travel.Arrived)
+        {
+            return travel == Travel.OnTheWay;
+        }
+
+        var rule = Rules.Animals[carcass.Kind];
+        if (!TryWork(person, rule.Effort))
+        {
+            return true;
+        }
+
+        person.GatherProgress = Math.Max(0, person.GatherProgress) + WorkIn(person, SkillKind.Nature, 1);
+        if (person.GatherProgress < rule.DressMinutes)
+        {
+            return true;
+        }
+
+        person.GatherProgress = 0;
+        _carcasses.Remove(carcass);
+        person.Cargo = new Cargo(ResourceKind.Food, rule.Meat, rule.Hides, FoodSource.Meat);
+        Report(new GameEvent(EventKind.AnimalCaught, Time.TotalMinutes, person.Id, Animal: carcass.Kind));
+        return true;
+    }
+
+    /// <summary>Um bicho já abatido que ninguém está aproveitando.</summary>
+    private Carcass? CarcassFor(Person person) => _carcasses
+        .Where(c => !_people.Exists(p => p != person && p.Order is { Kind: OrderKind.Hunt } o && o.TargetId == c.Id))
+        .MinBy(c => (c.Position.DistanceTo(person.Position), c.Id));
+
+    /// <summary>Em que passo da caça a pessoa está; nulo se não caça ou se já traz a carne.</summary>
+    public HuntStage? HuntStageOf(Person person)
+    {
+        if (person is not { Cargo: null, IsTakingBreak: false, Order: { Kind: OrderKind.Hunt } order } || ToolBeingFetchedBy(person) is not null)
+        {
+            return null;
+        }
+
+        if (_carcasses.Find(c => c.Id == order.TargetId) is { } carcass)
+        {
+            return person.StepTarget is null && person.Position.DistanceTo(carcass.Position) <= 1 ? HuntStage.Dressing : HuntStage.Searching;
+        }
+
+        if (_animals.Find(a => a.Id == order.TargetId) is not { } prey)
+        {
+            return null;
+        }
+
+        if (person.GatherProgress < 0)
+        {
+            return HuntStage.Missed;
+        }
+
+        var distance = person.Position.DistanceTo(prey.Position);
+        if (person.StepTarget is not null || distance > 1)
+        {
+            return prey.FleeTarget is null && distance <= StalkDistance ? HuntStage.Stalking : HuntStage.Searching;
+        }
+
+        var rule = Rules.Animals[prey.Kind];
+        return person.GatherProgress >= (rule.CatchMinutes - rule.DressMinutes) * StrikeFromPercent / 100 ? HuntStage.Striking : HuntStage.Aiming;
+    }
+
+    /// <summary>De 0 a 100, quanto do passo atual da caça já passou: a espera, o golpe ou o trabalho com a faca.</summary>
+    public int HuntPercentOf(Person person)
+    {
+        if (HuntStageOf(person) is not { } stage || person.Order?.TargetId is not { } id)
+        {
+            return 0;
+        }
+
+        if (stage == HuntStage.Dressing)
+        {
+            return person.GatherProgress * 100 / Rules.Animals[_carcasses.First(c => c.Id == id).Kind].DressMinutes;
+        }
+
+        if (stage is not (HuntStage.Aiming or HuntStage.Striking))
+        {
+            return 0;
+        }
+
+        var rule = Rules.Animals[_animals.First(a => a.Id == id).Kind];
+        var total = rule.CatchMinutes - rule.DressMinutes;
+        var from = total * StrikeFromPercent / 100;
+        return stage == HuntStage.Aiming ? person.GatherProgress * 100 / Math.Max(1, from) : (person.GatherProgress - from) * 100 / (total - from);
+    }
+
+    /// <summary>De cada cem golpes com esta arma, quantos acertam.</summary>
+    public int CatchPercentOf(AnimalKind prey, ToolKind weapon) => Math.Min(100, Rules.Animals[prey].CatchPercent * Rules.Tools[weapon].Power);
 
     /// <summary>O animal corre para longe; um bicho bravo ainda machuca o caçador.</summary>
     private void Escape(Animal animal, Person hunter)

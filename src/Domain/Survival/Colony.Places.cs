@@ -14,7 +14,7 @@ public sealed partial class Colony
 
     private readonly Dictionary<PlaceKind, int> _placeNotices = [];
 
-    /// <summary>As matas e os pontos de pesca, do mais perto do acampamento ao mais longe.</summary>
+    /// <summary>As matas, os pontos de pesca e, depois das primeiras pegadas, a trilha dos lobos, do mais perto do acampamento ao mais longe.</summary>
     public IReadOnlyList<IslandPlace> Places
     {
         get
@@ -24,6 +24,7 @@ public sealed partial class Colony
             [
                 .. _forests.Select(f => new IslandPlace(PlaceKind.Forest, f.Anchor))
                     .Concat(_nodes.Where(n => n.Kind == NodeKind.FishSpot).Select(n => new IslandPlace(PlaceKind.Shoal, n.Position)))
+                    .Concat(WolfTrailPlace is { } trail ? [trail] : [])
                     .OrderBy(p => p.Position.DistanceTo(Camp)).ThenBy(p => p.Position.Y).ThenBy(p => p.Position.X),
             ];
         }
@@ -58,7 +59,12 @@ public sealed partial class Colony
         [.. Places.Where(p => PeopleWho(PlaceGrade.Known, p) is [var only] && only == person)];
 
     private int LoreToKnow(PlaceKind kind) =>
-        (kind == PlaceKind.Forest ? Rules.Places.ForestMinutes : Rules.Places.ShoalMinutes) * LorePerMinute;
+        LorePerMinute * kind switch
+        {
+            PlaceKind.Forest => Rules.Places.ForestMinutes,
+            PlaceKind.Shoal => Rules.Places.ShoalMinutes,
+            _ => Rules.Places.TrailMinutes,
+        };
 
     /// <summary>Quanto a mais rende quem conhece bem o lugar da fonte.</summary>
     private int PlaceWorkPercent(Person person, ResourceNode node) =>
@@ -114,7 +120,8 @@ public sealed partial class Colony
             return;
         }
 
-        foreach (var kind in Enum.GetValues<PlaceKind>())
+        ForeseeWolves();
+        foreach (var kind in (ReadOnlySpan<PlaceKind>)[PlaceKind.Forest, PlaceKind.Shoal])
         {
             if (_placeNotices.TryGetValue(kind, out var lastDay) && Time.Day - lastDay < Rules.Places.DaysBetweenNotices)
             {
@@ -157,7 +164,7 @@ public sealed partial class Colony
             return null;
         }
 
-        var known = Places.Where(p => GradeOf(teacher, p) == PlaceGrade.Known && p.Position.DistanceTo(Camp) <= Rules.Places.LessonWithin)
+        var known = Places.Where(p => GradeOf(teacher, p) == PlaceGrade.Known && (p.Kind == PlaceKind.WolfTrail ? WolfTracks is not null : p.Position.DistanceTo(Camp) <= Rules.Places.LessonWithin))
             .Select(p => (Place: p, PeopleWho(PlaceGrade.Known, p).Count))
             .Where(p => p.Count < Rules.Places.LessonKeepers)
             .OrderBy(p => p.Count).Select(p => p.Place);
@@ -182,8 +189,9 @@ public sealed partial class Colony
     private bool IsPassingTime(Person person) =>
         person is { IsAlive: true, IsFounder: false, Cargo: null, Order: { Kind: OrderKind.Pastime, Pastime: not (PastimeKind.Teach or PastimeKind.Learn) } } && CanWork(person);
 
-    /// <summary>A água do ponto de pesca, ou a árvore da mata mais perto do acampamento com chão em volta para os dois.</summary>
+    /// <summary>A água do ponto de pesca, o fim da trilha dos lobos, ou a árvore da mata mais perto do acampamento com chão em volta para os dois.</summary>
     private GridPosition? SightOf(IslandPlace place) => place.Kind == PlaceKind.Shoal ? place.Position
+        : place.Kind == PlaceKind.WolfTrail ? WolfTrail.Count > 0 ? WolfTrail[^1] : null
         : _forests.Find(f => f.Anchor == place.Position)!.Trees.Where(t => t.Stage == TreeStage.Adult)
             .OrderBy(t => t.Position.DistanceTo(Camp)).ThenBy(t => t.Id)
             .FirstOrDefault(t => FreeCellsAround(t.Position, null).Skip(1).Any())?.Position;

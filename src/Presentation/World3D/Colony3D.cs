@@ -274,6 +274,16 @@ public partial class Colony3D : Node3D
             Try(ColonyView.RelicPick(relic), _ground.At(relic.Place), 0.5f, relic.Kind == DiscoveryKind.OldBoard ? 1.2f : 0.7f);
         }
 
+        foreach (var (carcass, at, _, _) in _view.Game)
+        {
+            Try(ColonyView.GamePick(carcass), _ground.At(at), 0.5f, 0.5f);
+        }
+
+        if (_view.DenInSight is { } den)
+        {
+            Try(ColonyView.TrailPick(den), _ground.At(den), 0.8f, 0.9f);
+        }
+
         for (var id = 0; id < 2; id++)
         {
             if ((id == 1 || _view.BoatModel is not null) && _view.BoatAt(id) is { } boat)
@@ -857,6 +867,21 @@ public partial class Colony3D : Node3D
         foreach (var (relic, name) in _view.Relics)
         {
             _props.Put(name, PropBatch.Standing(_ground.At(relic.Place), 0f, 1.2f));
+        }
+
+        foreach (var (_, at, name, looksLeft) in _view.Game)
+        {
+            _props.Put(name, PropBatch.Standing(_ground.At(at), looksLeft ? Mathf.Pi : 0f));
+        }
+
+        foreach (var at in _view.StretchedHides)
+        {
+            _props.Put("stretched_hide", PropBatch.Standing(_ground.At(at), 0f));
+        }
+
+        if (_view.DenInSight is { } den)
+        {
+            _props.Put("wolf_den", PropBatch.Standing(_ground.At(den), 0f, 1.35f));
         }
 
         if (passing is { } other)

@@ -101,6 +101,8 @@ public class FieldTests
             var colony = WithField(
                 Sown, change: s => (stop ? Stop(s) : s) with
                 {
+                    // Sem arma ninguém caça, e os coelhos continuam muitos.
+                    Tools = [.. s.Tools!.Where(t => t.Kind is not (ToolKind.Knife or ToolKind.Spear))],
                     Animals = [.. Enumerable.Range(1, rabbits).Select(i => new AnimalSnapshot(i, AnimalKind.Rabbit, Meadow, Meadow))],
                 },
                 rules: r => Rain(r, 100));

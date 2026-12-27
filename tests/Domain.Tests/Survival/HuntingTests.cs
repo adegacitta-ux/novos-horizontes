@@ -47,6 +47,93 @@ public class HuntingTests
     }
 
     [Fact]
+    public void A_hunt_goes_through_its_steps_and_the_meat_only_comes_after_the_knife()
+    {
+        var colony = StartHunting(spears: 5, wolfDay: 30);
+        var hunter = colony.People.First(p => p.Id == 2);
+        colony.Assign(2, Assignment.Hunt);
+        var seen = new List<HuntStage>();
+        colony.RunUntil(() =>
+        {
+            if (colony.HuntStageOf(hunter) is { } stage)
+            {
+                Assert.InRange(colony.HuntPercentOf(hunter), 0, 100);
+                if (seen.LastOrDefault() != stage)
+                {
+                    seen.Add(stage);
+                }
+            }
+
+            Assert.True(hunter.Cargo is not { Source: FoodSource.Meat } || colony.Carcasses.Count == 0);
+            return colony.Events.Any(e => e.Kind == EventKind.AnimalCaught);
+        });
+
+        // Chegar abaixado, esperar, atacar e, com o bicho no chão, separar a carne.
+        Assert.Equal([HuntStage.Stalking, HuntStage.Aiming, HuntStage.Striking, HuntStage.Dressing], seen.TakeLast(4));
+        Assert.Equal(ResourceKind.Food, hunter.Cargo?.Resource);
+    }
+
+    [Fact]
+    public void Someone_else_finishes_a_catch_left_behind_and_the_save_keeps_it()
+    {
+        var colony = StartHunting(spears: 5, wolfDay: 30);
+        Assert.Equal(CommandResult.Ok, colony.HuntWithFounder(colony.Animals.First(a => a.Kind == AnimalKind.Rabbit).Id));
+        colony.RunUntil(() => colony.Carcasses.Count > 0);
+        colony.StayWithFounder();
+        var rabbits = colony.CountOf(AnimalKind.Rabbit);
+        var json = SaveFile.Serialize(colony.ToSnapshot());
+        var loaded = Colony.FromSnapshot(colony.Rules, colony.Map, SaveFile.Parse(json), TestGame.Scenario);
+        Assert.Equal(json, SaveFile.Serialize(loaded.ToSnapshot()));
+
+        loaded.Assign(2, Assignment.Hunt);
+        loaded.RunUntil(() => loaded.Events.Any(e => e is { Kind: EventKind.AnimalCaught, PersonId: 2 }));
+        Assert.Empty(loaded.Carcasses);
+        Assert.Equal(rabbits, loaded.CountOf(AnimalKind.Rabbit));
+    }
+
+    [Fact]
+    public void A_spear_helps_against_wolves_without_being_a_guarantee()
+    {
+        var (scared, bitten, worst) = (0, 0, 0);
+        for (var seed = 1; seed <= 12; seed++)
+        {
+            var colony = StartHunting(spears: 3, seed: seed);
+            colony.StayWithFounder();
+            Assert.InRange(colony.SpearOdds(colony.Founder), 10, 95);
+            var health = colony.People.ToDictionary(p => p.Id, p => p.Health);
+            for (var i = 0; i < GameTime.MinutesPerDay; i++)
+            {
+                colony.Tick();
+                foreach (var fight in colony.Events.Where(e => e.Minute == colony.Time.TotalMinutes && e.Kind is EventKind.WolfScared or EventKind.WolfBite))
+                {
+                    if (fight.Kind == EventKind.WolfScared || fight.Tool == ToolKind.Spear)
+                    {
+                        Assert.True(colony.IsFendingWolf(colony.FindPerson(fight.PersonId!.Value)!));
+                    }
+
+                    if (fight.Kind == EventKind.WolfScared)
+                    {
+                        scared++;
+                    }
+                    else if (fight.Tool == ToolKind.Spear)
+                    {
+                        bitten++;
+                        worst = Math.Max(worst, health[fight.PersonId!.Value] - colony.FindPerson(fight.PersonId.Value)!.Health);
+                    }
+                }
+
+                foreach (var person in colony.People)
+                {
+                    health[person.Id] = person.Health;
+                }
+            }
+        }
+
+        Assert.True(scared > bitten && bitten > 0, $"{scared} afastados, {bitten} mordidas");
+        Assert.True(worst < TestGame.Rules.Animals[AnimalKind.Wolf].Bite * 3 / 4);
+    }
+
+    [Fact]
     public void Hunting_needs_the_right_weapon_and_the_player_can_end_a_species()
     {
         var unarmed = StartHunting(spears: 0);
@@ -190,7 +277,7 @@ public class HuntingTests
     /// <summary>Partida em que a caça e os lobos começam no primeiro dia.</summary>
     private static Colony StartHunting(
         int wood = 0, int hides = 0, int spears = 2, int? birthPercent = null, int wolfDay = 1, int shelterDay = 4,
-        int tentDay = 1)
+        int tentDay = 1, int seed = 0)
     {
         var rules = TestGame.Rules with
         {
@@ -215,6 +302,6 @@ public class HuntingTests
                 [ResourceKind.Wood] = wood,
                 [ResourceKind.Hide] = hides,
             },
-        });
+        }, seed);
     }
 }

@@ -1287,7 +1287,8 @@ public partial class Main : Node
         : _colony.Discoveries.FirstOrDefault(d => d.HasObject && d.Place == cell && d.Place != _colony.Wreck?.Position) is { } found ? new Thing(ThingKind.Discovery, (int)found.Kind)
         : _colony.BuildingAt(cell) is { } building ? new Thing(ThingKind.Building, building.Id)
         : _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Benches && _colony.IsCircleAt(cell)) is { } circle ? new Thing(ThingKind.Building, circle.Id)
-        : _colony.NodeAt(cell) is { } node ? new Thing(ThingKind.Node, node.Id) : null;
+        : _colony.NodeAt(cell) is { } node ? new Thing(ThingKind.Node, node.Id)
+        : _colony.WolfTracks is not null && _colony.WolfTrail.Contains(cell) ? new Thing(ThingKind.WolfTrail) : null;
 
     /// <summary>
     /// Pessoas e construções prontas abrem o painel, sem ordem. Lugares de trabalho dão a ordem ao fundador; obras, a
@@ -1301,6 +1302,14 @@ public partial class Main : Node
                 _hud.ClearSelection();
                 CatchWithFounder(animal, isSure: false);
                 return;
+            case ThingKind.Animal when _colony.Carcasses.FirstOrDefault(c => c.Id == thing.Id) is { } carcass:
+                _hud.ClearSelection();
+                Obey(_colony.HuntWithFounder(carcass.Id), carcass.Position);
+                return;
+            case ThingKind.WolfTrail when _colony.WolfTracks is not null && !_colony.IsNight:
+                // Ler as pegadas é uma ordem, e o painel conta o que já se sabe delas.
+                Obey(_colony.FollowTracksWithFounder(), cell);
+                break;
             case ThingKind.Node when _colony.Nodes.FirstOrDefault(n => n.Id == thing.Id) is { } node && !_colony.IsEmpty(node) && (node.Kind != NodeKind.Wreck || _colony.WreckRecord.IsBreaking):
                 _hud.ClearSelection();
                 Obey(_colony.GatherWithFounder(node.Id), node.Position);
@@ -1415,6 +1424,7 @@ public partial class Main : Node
                     SheetCommand.Tend => _colony.TendWithFounder(thing.Id),
                     SheetCommand.Farm => _colony.FarmWithFounder(thing.Id),
                     SheetCommand.Store => _colony.DepositWithFounder(),
+                    SheetCommand.FollowTracks => _colony.FollowTracksWithFounder(),
                     SheetCommand.LightFire => _colony.LightFireWithFounder(),
                     SheetCommand.Craft => _colony.CraftWithFounder(),
                     SheetCommand.Mend => _colony.MendWithFounder(),

@@ -53,7 +53,8 @@ public static partial class Texts
             (colony.AreWolvesKnown ? " Os lobos não chegam perto dela." : "") + " Clique nela para ver quanta lenha uma noite inteira gasta.");
         Add(colony.AreWolvesKnown, Survival, "Lobos",
             "Vêm de longe, à noite, e evitam a luz. Quem está em uma barraca ou junto da fogueira acesa fica a salvo; quem passa a noite ao relento, longe da luz, não. Sem fogo, eles também levam comida.\n\n" +
-            "Uma lança espanta os lobos." + (colony.IsAvailable(BuildingKind.Torch) ? " Uma tocha protege o que fica longe da fogueira e gasta uma madeira por noite." : ""));
+            "Uma lança ajuda, mas não é garantia: às vezes o lobo passa e morde, só que menos. Gente por perto e conhecer a trilha deles aumentam a chance; a fome do inverno diminui.\n\n" +
+            "As pegadas mostram o caminho até a toca. Clique nelas de dia para segui-las: quem conhece bem a trilha avisa na véspera que eles vêm." + (colony.IsAvailable(BuildingKind.Torch) ? " Uma tocha protege o que fica longe da fogueira e gasta uma madeira por noite." : ""));
         Add(true, Survival, "O que se ouve",
             "Dois sinos que sobem trazem uma novidade, e quatro, uma conquista. Duas batidas que descem são um problema a resolver, escrito com \"!\". " +
             "O tambor é perigo agora, escrito com \"!!\".\n\n" +
@@ -79,6 +80,9 @@ public static partial class Texts
             "Os moradores consertam sozinhos quando há material. Para o fundador consertar, clique na bancada.\n\nA que quebra não tem conserto.");
         Add(colony.IsHuntingKnown, Making, "Caça e roupas",
             "Coelhos e javalis dão carne e peles, e com peles se faz roupa quente. A faca só serve para coelhos; a lança, para todos.\n\n" +
+            "Quem caça chega abaixado, espera e dá um golpe só. Se erra, o bicho foge e é preciso ir atrás de novo; o javali ainda machuca. " +
+            "Passe o mouse em um bicho para ver quantos golpes costumam acertar.\n\n" +
+            "Com o bicho no chão, a faca separa a carne e a pele; sem faca, uma lasca de pedra serve. A pele vai crua para o estoque, e é raspada e costurada na hora de virar roupa.\n\n" +
             "Os bichos precisam se reproduzir. Quem caça demais fica sem eles, e o jogo avisa quando restam poucos.");
         Add(colony.Nodes.Any(n => n is { Kind: NodeKind.Tree, Stage: not TreeStage.Adult }), Making, "A mata que cresce",
             "A árvore cortada até o fim deixa um toco e não volta ali. Se houver árvore adulta por perto, uma muda nasce ao lado, vira jovem e, em cerca de um ano, adulta. " +

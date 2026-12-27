@@ -405,13 +405,13 @@ public partial class Figure3D : Node3D
         return new Basis(y.Cross(z), y, z);
     }
 
-    /// <summary>Vira a mão para a ferramenta apontar para <paramref name="aim"/>, até onde um pulso vira.</summary>
-    private static Basis Aimed(Basis forearm, Vector3 aim)
+    /// <summary>Vira a mão para a ferramenta apontar para <paramref name="aim"/>, até onde um pulso vira; a lança se firma com as duas mãos e vira mais.</summary>
+    private Basis Aimed(Basis forearm, Vector3 aim)
     {
-        const float Limit = 1.15f;
+        var limit = _toolName == "spear" ? 1.7f : 1.15f;
         var angle = forearm.Z.AngleTo(aim);
         var axis = forearm.Z.Cross(aim);
-        return angle < 0.01f || axis.LengthSquared() < 1e-6f ? forearm : new Basis(axis.Normalized(), Mathf.Min(angle, Limit)) * forearm;
+        return angle < 0.01f || axis.LengthSquared() < 1e-6f ? forearm : new Basis(axis.Normalized(), Mathf.Min(angle, limit)) * forearm;
     }
 
     /// <summary>Onde fica o que a pessoa leva, em relação à altura dela.</summary>

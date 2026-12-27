@@ -158,6 +158,8 @@ public sealed record GameRules
             "Cada ferramenta precisa de força, usos e um único trabalho.");
         RequireAll(Animals, nameof(Animals));
         Require(Animals.Values.All(a => a.StepMinutes > 0), "StepMinutes deve ser positivo.");
+        Require(Animals.Values.All(a => a.CatchMinutes == 0 || (a.DressMinutes > 0 && a.DressMinutes < a.CatchMinutes)), "Aproveitar o bicho leva parte do tempo da caça.");
+        Require(Wolves.IsValid, "A lança ajuda contra os lobos, mas não é garantia.");
         Require(
             Wolves is { MinutesPerWood: > 0, FireRadius: > 0, StalkStepMinutes: > 0 }
                 && Wolves.DepartHour >= NightStartHour,
@@ -461,6 +463,9 @@ public sealed record AnimalRule
 
     public int CatchMinutes { get; init; }
 
+    /// <summary>Parte desse tempo em que, com o bicho no chão, se separam a carne e a pele.</summary>
+    public int DressMinutes { get; init; }
+
     public int CatchPercent { get; init; }
 
     public int Effort { get; init; }
@@ -695,6 +700,33 @@ public sealed record WolfRule
     public required int MinutesPerWood { get; init; }
 
     public required int FoodStolen { get; init; }
+
+    /// <summary>De cada cem lobos que atacam quem tem uma lança, quantos recuam.</summary>
+    public required int SpearPercent { get; init; }
+
+    /// <summary>Quanto cada pessoa por perto ajuda, até duas: gente e barulho afugentam.</summary>
+    public required int CompanyGain { get; init; }
+
+    /// <summary>Quanto ajuda conhecer bem o caminho deles.</summary>
+    public required int TrailGain { get; init; }
+
+    /// <summary>Quanto a fome do inverno os torna mais ousados.</summary>
+    public required int HungerLoss { get; init; }
+
+    /// <summary>Quanto a matilha junta atrapalha.</summary>
+    public required int PackLoss { get; init; }
+
+    /// <summary>O tamanho da mordida em quem se defendeu com a lança; sem ela, 100.</summary>
+    public required int SpearBitePercent { get; init; }
+
+    /// <summary>Minutos parado em cada ponto da trilha, lendo as pegadas.</summary>
+    public required int LookMinutes { get; init; }
+
+    /// <summary>Minutos em que a pessoa fica firme no lugar, com a lança apontada para o lobo.</summary>
+    public required int FendMinutes { get; init; }
+
+    internal bool IsValid => SpearPercent is > 0 and < 100 && SpearBitePercent is > 0 and <= 100 && LookMinutes > 0 && FendMinutes > 0
+        && CompanyGain >= 0 && TrailGain >= 0 && HungerLoss >= 0 && PackLoss >= 0;
 }
 
 /// <summary>Uma ferramenta serve a um tipo de fonte, às obras ou à caça; a roupa só é vestida.</summary>

@@ -149,6 +149,9 @@ public enum OrderKind
 
     /// <summary>O que a lavoura pede no dia: revirar a terra, semear, regar, capinar ou colher.</summary>
     Farm,
+
+    /// <summary>Seguir as pegadas dos lobos até a toca; o alvo é o próximo ponto da trilha.</summary>
+    Track,
 }
 
 public enum PastimeKind

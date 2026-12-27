@@ -122,6 +122,63 @@ public class WolfTests
         Assert.Equal(SaveFile.Serialize(colony.ToSnapshot()), SaveFile.Serialize(loaded.ToSnapshot()));
     }
 
+    [Fact]
+    public void Following_the_tracks_leads_to_the_den_and_teaches_when_they_come()
+    {
+        var colony = StartWithFire();
+        GoTo(colony, FirstDay - 1, 10);
+        Assert.Null(colony.WolfTrailPlace);
+        Assert.Equal(CommandResult.NotAvailableYet, colony.FollowTracksWithFounder());
+
+        var (walks, right, dens, warnings) = (0, 0, 0, 0);
+        for (var day = FirstDay; day < FirstDay + 24; day++)
+        {
+            GoTo(colony, day, 9);
+            warnings += colony.Events.Count(e => e.Kind == EventKind.WolvesForeseen && new GameTime(e.Minute).Day == day);
+            var trail = colony.WolfTrailPlace!;
+            if (colony.GradeOf(colony.Founder, trail) != PlaceGrade.Known)
+            {
+                Assert.Null(colony.DoWolvesComeTomorrow);
+                if (colony.WolfTracks is not null)
+                {
+                    walks++;
+                    Assert.Equal(CommandResult.Ok, colony.FollowTracksWithFounder());
+                    colony.RunUntil(() => colony.Founder.Order is null, 600);
+                    Assert.Equal(colony.WolfTrail[0], colony.Founder.Position);
+                    Assert.True(colony.IsWolfDenFound);
+                    dens += colony.Events.Count(e => e.Kind == EventKind.WolfDenFound && new GameTime(e.Minute).Day == day);
+                    Assert.NotEqual(PlaceGrade.Never, colony.GradeOf(colony.Founder, trail));
+                }
+
+                continue;
+            }
+
+            // Quem conhece bem a trilha diz na véspera, e acerta.
+            var foreseen = colony.DoWolvesComeTomorrow;
+            GoTo(colony, day + 1, 7);
+            Assert.Equal(foreseen, colony.WolfTracks == TrackAge.Fresh);
+            right++;
+        }
+
+        Assert.InRange(walks, 2, 6);
+        Assert.True(right > 5);
+        Assert.Equal(1, dens);
+        Assert.InRange(warnings, 1, 4);
+        Assert.Contains(colony.Chronicle, e => e.Kind == ChronicleKind.PlaceKnown && e.Place == colony.WolfTrailPlace!.Position);
+
+        var json = SaveFile.Serialize(colony.ToSnapshot());
+        Assert.Equal(json, SaveFile.Serialize(Colony.FromSnapshot(colony.Rules, colony.Map, SaveFile.Parse(json), TestGame.Scenario).ToSnapshot()));
+    }
+
+    [Fact]
+    public void Nobody_reads_tracks_at_night()
+    {
+        var colony = StartWithFire();
+        GoTo(colony, FirstDay, 21);
+        Assert.NotNull(colony.WolfTracks);
+        Assert.Equal(CommandResult.NotAvailableYet, colony.FollowTracksWithFounder());
+    }
+
     private static IEnumerable<Animal> Pack(Colony colony) => colony.Animals.Where(a => a.Kind == AnimalKind.Wolf);
 
     private static IEnumerable<GridPosition> Neighbors(GridPosition cell) =>

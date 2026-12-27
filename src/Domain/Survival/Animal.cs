@@ -17,6 +17,29 @@ public enum AnimalKind
     Pig,
 }
 
+/// <summary>Os passos da caça, na ordem em que se veem.</summary>
+public enum HuntStage
+{
+    /// <summary>Indo atrás do bicho, em pé.</summary>
+    Searching,
+
+    /// <summary>Chegando perto, abaixado.</summary>
+    Stalking,
+
+    /// <summary>Ao alcance, parado, com a arma pronta.</summary>
+    Aiming,
+    Striking,
+
+    /// <summary>O golpe falhou, o bicho fugiu, e a pessoa ainda não está pronta para outro.</summary>
+    Missed,
+
+    /// <summary>Separando a carne e a pele.</summary>
+    Dressing,
+}
+
+/// <summary>Um bicho abatido. O número é o que ele tinha em vida.</summary>
+public sealed record Carcass(int Id, AnimalKind Kind, GridPosition Position, int FellOn);
+
 /// <summary>Um animal solto na ilha. Só a <see cref="Colony"/> altera seu estado.</summary>
 public sealed class Animal
 {
