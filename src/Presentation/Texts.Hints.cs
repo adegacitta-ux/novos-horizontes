@@ -7,7 +7,7 @@ namespace NovosHorizontes.Presentation;
 public static partial class Texts
 {
     public const string HintDone = "✓ Isso mesmo";
-    public const string HintsSkipped = "Dicas desligadas. Para reler, abra Conhecimento, na barra de baixo. Para vê-las de novo, vá ao Menu, em Controles.";
+    public const string HintsSkipped = "Dicas desligadas. Para reler, abra História, embaixo, e depois Conhecimento. Para vê-las de novo, vá ao Menu, em Controles.";
     public const string HintsRestarted = "As dicas vão aparecer de novo na partida.";
 
     public static (string Title, string Text) Describe(HintKind hint, Colony colony) => hint switch
@@ -15,14 +15,14 @@ public static partial class Texts
         HintKind.Walk => ("Andar", "Clique no chão, e o fundador vai até lá."),
         HintKind.Goal => (
             "O que fazer agora",
-            "Na coluna da direita fica o próximo passo, com o motivo dele. A seta amarela no mapa mostra onde é."),
+            "Neste cartão ficam a meta e o próximo passo. Clique nele para ver o motivo e o que aconteceu. A seta amarela no mapa mostra onde é."),
         HintKind.Work => (
             "Trabalhar",
-            "Passe o mouse por uma árvore, pela água ou por um arbusto: a linha aqui embaixo diz o que é. Clique, e o fundador vai trabalhar ali."),
+            "Passe o mouse por uma árvore, pela água ou por um arbusto: uma linha no canto de baixo diz o que é. Clique, e o fundador vai trabalhar ali."),
         HintKind.Build => (
             "Construir",
-            "Clique no botão com o martelo e depois em um lugar do chão. Verde pode, vermelho não pode. Esc desiste."),
-        HintKind.Zoom => ("Aproximar e afastar", "Gire a roda do mouse, ou use os dois botões de lupa aqui embaixo."),
+            "Em Construir, escolha a obra e clique em um lugar do chão. Verde pode, vermelho não pode. Esc desiste."),
+        HintKind.Zoom => ("Aproximar e afastar", "Gire a roda do mouse, ou use os dois botões de lupa no canto de baixo."),
         HintKind.Pan => (
             "Olhar em volta",
             $"{KeyBindings.NameOfMoves()} levam a câmera a outro lugar. Também dá para arrastar com o botão direito do mouse."),
@@ -39,16 +39,16 @@ public static partial class Texts
             $"{KeyBindings.NameOf("time_normal")}, {KeyBindings.NameOf("time_fast")} e {KeyBindings.NameOf("time_fastest")} mudam a velocidade, como os botões em cima."),
         HintKind.People => (
             "As pessoas",
-            $"Clique no nome de {Companion(colony)}, à esquerda, ou na própria pessoa, no mapa. Você vê como ela está, o que faz e do que precisa."),
+            $"Abra Moradores, embaixo, e clique no nome de {Companion(colony)}, ou na própria pessoa, no mapa. Você vê como ela está, o que faz e do que precisa."),
         HintKind.Clock => (
             "O dia e o clima",
             "Em cima, à esquerda, ficam o ano, a estação, o dia, a hora, o céu e a temperatura. Cada estação muda o que a ilha dá."),
-        HintKind.Tools => ("As ferramentas", "Neste botão você escolhe o que fabricar e vê o que falta para cada ferramenta."),
-        HintKind.Chronicle => ("A história do grupo", "A Crônica guarda o que aconteceu, dia a dia, e quem estava lá."),
+        HintKind.Tools => ("As ferramentas", "Em Trabalho, na página Ferramentas, você escolhe o que fabricar e vê o que falta para cada ferramenta."),
+        HintKind.Chronicle => ("A história do grupo", "Em História, a Crônica guarda o que aconteceu, dia a dia, e quem estava lá."),
         HintKind.Menu => (
             "Salvar e ajustar",
             "O jogo salva sozinho a cada amanhecer. No Menu, em cima, ou com Esc, você salva quando quiser e muda som, tela e teclas."),
-        _ => ("Reler quando quiser", "Conhecimento guarda tudo o que o jogo já explicou, inclusive os controles e onde fica cada informação."),
+        _ => ("Reler quando quiser", "Em História, a página Conhecimento guarda tudo o que o jogo já explicou, inclusive os controles e onde fica cada informação."),
     };
 
     /// <summary>
@@ -86,17 +86,17 @@ public static partial class Texts
     }
 
     private static string CameraLesson =>
-        "Aproximar e afastar: gire a roda do mouse, ou use os botões de lupa da barra de baixo.\n\n" +
+        "Aproximar e afastar: gire a roda do mouse, ou use os botões de lupa no canto de baixo.\n\n" +
         $"Mover: {KeyBindings.NameOfMoves()}, o botão direito arrastado ou o mouse na borda da tela levam a câmera a outro lugar, e ela fica lá.\n\n" +
-        $"Voltar: {KeyBindings.NameOf("camera_home")}, ou o botão da barra de baixo, acompanha o fundador de novo. {KeyBindings.NameOf("camera_camp")} mostra o acampamento.\n\n" +
+        $"Voltar: {KeyBindings.NameOf("camera_home")}, ou o botão ao lado das lupas, acompanha o fundador de novo. {KeyBindings.NameOf("camera_camp")} mostra o acampamento.\n\n" +
         $"Girar, só no mundo em 3D: {KeyBindings.NameOf("camera_turn_left")} e {KeyBindings.NameOf("camera_turn_right")}, ou arraste com o botão do meio do mouse.\n\n" +
         "As teclas podem ser trocadas no menu, em Controles. Lá também dá para ver as dicas de novo.";
 
     private const string ScreenLesson =
-        "Em cima: o dia, a hora, o tempo que faz e a temperatura; as velocidades; o que o grupo tem guardado; o Menu e o som.\n\n" +
-        "À esquerda: os moradores e o que cada um faz agora. Clique em um nome para ver a pessoa de perto.\n\n" +
-        "À direita: a meta, o próximo passo, o que preocupa e o que acabou de acontecer.\n\n" +
-        "Embaixo: o que dá para construir e os botões que abrem os painéis. Botões novos aparecem quando a vila precisa deles. " +
-        "Logo abaixo deles, uma linha diz o que está sob o mouse.\n\n" +
+        "Em cima: o dia, a hora, o céu e a temperatura; o que o grupo tem guardado; as velocidades, o som e o Menu. Passe o mouse em um desenho para ler o nome.\n\n" +
+        "À direita: a meta e o próximo passo. Clique no cartão para ver o motivo, o que preocupa e o que acabou de acontecer.\n\n" +
+        "Embaixo: Construir tem as obras; Moradores, as pessoas e as casas; Trabalho, as prioridades e as ferramentas; Armazém, o estoque, as moedas, " +
+        "os negócios e o banco; História, a Crônica, o jornal e esta página. Cada um aparece quando a vila precisa dele.\n\n" +
+        "Nos cantos de baixo: à esquerda, o que está sob o mouse; à direita, os botões da câmera.\n\n" +
         "No mapa: clique em uma construção pronta para ver para que serve e o que dá para fazer nela.";
 }

@@ -11,12 +11,19 @@ public partial class GameHud
 {
     /// <summary>Por quanto tempo a meta brilha quando o capítulo vira.</summary>
     private const double TurnSeconds = 8;
-    private const float NoticeTop = 50;
+    private const float NoticeTop = 54;
+
+    /// <summary>Largura do cartão do objetivo, sem as margens.</summary>
+    private const float CardWidth = 238;
 
     private readonly Label _chapterName = CreateAimLabel(11);
     private readonly Label _aimTitle = CreateAimLabel(14);
     private readonly Label _aimReason = CreateAimLabel(12);
-    private readonly VBoxContainer _aim = new() { Name = "Aim" };
+    private readonly MarginContainer _aim = new() { Name = "Aim", MouseFilter = MouseFilterEnum.Ignore };
+    private readonly AimRing _aimRing = new();
+    private readonly VBoxContainer _aimWords = new() { SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
+    private readonly Label _aimArrow = new() { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+    private readonly Button _reportsHeader = CreateHeader("ReportsHeader");
     private readonly List<(string Title, string Shortcut, Action Open, Func<bool>? IsCurrent)> _notices = [];
     private readonly Label _noticeText = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly Button _noticeOpen = CreateButton("Ler");
@@ -50,14 +57,27 @@ public partial class GameHud
 
     private Control CreateAim()
     {
-        _chapterName.Modulate = new Color(1, 1, 1, 0.7f);
-        _aimTitle.AddThemeColorOverride("font_color", new Color("d9bd78"));
-        _aim.AddChild(_chapterName);
-        _aim.AddChild(_aimTitle);
-        _aim.AddChild(_aimReason);
-        _aim.AddChild(new HSeparator());
+        const float words = CardWidth - 46 - 24;
+        HudStyle.Write(_aimTitle, 16, HudStyle.Text, isBold: true);
+        HudStyle.Write(_chapterName, 13, HudStyle.Muted);
+        HudStyle.Write(_aimReason, 14, HudStyle.Muted);
+        HudStyle.Write(_aimArrow, 13, HudStyle.Muted);
+        _aimTitle.CustomMinimumSize = _chapterName.CustomMinimumSize = _aimReason.CustomMinimumSize = new Vector2(words, 0);
+        _aimTitle.AddThemeConstantOverride("line_spacing", -2);
+        _aimWords.AddThemeConstantOverride("separation", 0);
+        _aimWords.AddChild(_aimTitle);
+        _aimWords.AddChild(_chapterName);
+        _aimWords.AddChild(_aimReason);
+        var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        row.AddThemeConstantOverride("separation", 9);
+        row.AddChild(_aimRing);
+        row.AddChild(_aimWords);
+        row.AddChild(_aimArrow);
+        _aim.AddChild(row);
 
-        // Recolhida, a coluna mostra a meta e o próximo passo, sem o motivo.
+        // O cabeçalho inteiro abre e recolhe o cartão.
+        HudStyle.MakeQuiet(_reportsHeader, 0);
+        _aim.AddChild(_reportsHeader);
         _reportsDetails.Add(_aimReason);
         return _aim;
     }
@@ -78,9 +98,10 @@ public partial class GameHud
         _present.Clear();
         _present.UnionWith(colony.People.Concat(colony.Visitors).Where(p => p.IsAlive).Select(p => p.Id));
         var aim = Story.AimOf(colony);
-        _aim.Visible = aim is not null;
+        _chapterName.Visible = _aimRing.Visible = aim is not null;
         if (aim is null)
         {
+            _aimTitle.Text = "Andamento";
             return;
         }
 
@@ -92,9 +113,14 @@ public partial class GameHud
             _chapterShown = chapter.Number;
         }
 
-        (_aimTitle.Text, _aimReason.Text) = Texts.Describe(aim, colony);
-        _chapterName.Text = $"Capítulo {Texts.TitleOf(chapter, colony)}";
-        _chapterName.TooltipText = Texts.Question(chapter.Kind);
+        // O anel já diz quanto falta; o título fica só com o que é a meta.
+        var (title, reason) = Texts.Describe(aim, colony);
+        var isPercent = aim.Kind is AimKind.PrepareForWinter or AimKind.LastAnotherWinter;
+        var done = isPercent ? $"{aim.Progress}%" : $"{aim.Progress}/{aim.Target}";
+        _aimTitle.Text = title.Replace($": {aim.Progress}% pronto", "").Replace($": {aim.Progress} de {aim.Target}", "");
+        _aimReason.Text = reason;
+        _aimRing.Show(aim.Target > 0 ? (float)aim.Progress / aim.Target : 0, done);
+        _chapterName.Text = Texts.TitleOf(chapter, colony);
     }
 
     private void ResetStory()
@@ -107,7 +133,6 @@ public partial class GameHud
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 10);
-        _noticeText.AddThemeColorOverride("font_color", new Color("ecc873"));
         row.AddChild(_noticeText);
         row.AddChild(_noticeOpen);
         row.AddChild(_noticeClose);
@@ -124,6 +149,14 @@ public partial class GameHud
         _noticeClose.Pressed += () => _notices.RemoveRange(0, Math.Min(1, _notices.Count));
         _noticePanel = AddPanel(row, LayoutPreset.CenterTop);
         _noticePanel.Name = "NewsNotice";
+        _noticePanel.AddThemeStyleboxOverride("panel", HudStyle.Pill());
+        HudStyle.Write(_noticeText, 15, HudStyle.Text);
+        foreach (var button in new[] { _noticeOpen, _noticeClose })
+        {
+            HudStyle.Write(button, 15, MenuStyle.Gold, isBold: true);
+            HudStyle.MakeQuiet(button);
+        }
+
         _noticePanel.GrowHorizontal = GrowDirection.Both;
         _noticePanel.OffsetTop = NoticeTop;
         _noticePanel.Visible = false;

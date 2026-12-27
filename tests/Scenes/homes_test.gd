@@ -58,7 +58,7 @@ func _check_couple() -> void:
 	_check(_shows(sheet, "Ana") and _shows(sheet, "(você)"), "os dois moram nela")
 	_check(not _button_with("Erguer"), "a casa é a última etapa")
 	await _press_button(_main, "Fechar")
-	await _press_button(_main, "Crônica")
+	await _press_button(_main, "História")
 	_check(_shows(_hud, "Ficou pronta a casa de"), "a Crônica guarda a casa do casal")
 	_check(_shows(_hud, "Ergueram:"), "e quem a ergueu")
 	await _tap(KEY_ESCAPE)

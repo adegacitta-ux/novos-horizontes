@@ -153,8 +153,8 @@ public partial class Main : Node
 
         SetTextScale();
         _hud.RefreshKeys();
-        _hud.SetColumns(preferences.Read("tela", "moradores", true).AsBool(), preferences.Read("tela", "andamento", true).AsBool());
-        _hud.ColumnsChanged += (isPeopleOpen, isReportsOpen) => preferences.Write("tela", ("moradores", isPeopleOpen), ("andamento", isReportsOpen));
+        _hud.SetColumns(preferences.Read("tela", "lista_aberta", false).AsBool(), preferences.Read("tela", "objetivo_aberto", false).AsBool());
+        _hud.ColumnsChanged += (isPeopleOpen, isReportsOpen) => preferences.Write("tela", ("lista_aberta", isPeopleOpen), ("objetivo_aberto", isReportsOpen));
         _sound = GetNode<Soundscape>("Sound");
         _view.Sounded += (name, at) => _sound.PlayAt(name, at);
         _speech.Murmured += _sound.PlayAt;

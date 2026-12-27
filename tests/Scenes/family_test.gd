@@ -104,6 +104,8 @@ func _check_adoption() -> void:
 	await _frames(6)
 	_check(_sees("Adoção: "), "depois do sim, o painel dela diz quem a adotou")
 	await _tap(KEY_ESCAPE)
+	_press("História")
+	await _frames(4)
 	_press("Conhecimento")
 	await _frames(6)
 	_press("Filhos e adoção")

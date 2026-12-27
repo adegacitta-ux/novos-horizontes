@@ -90,6 +90,8 @@ func _check_street() -> void:
 	await _click_at(Vector2(26.6, 20.6), 22, 0.75)
 	_check(_sees("Rua Fundador") and _sees("Nome dado"), "a placa conta de quem é o nome da rua")
 	await _tap(KEY_ESCAPE)
+	_press("História")
+	await _frames(4)
 	_press("Conhecimento")
 	await _frames(6)
 	_press("A rua da vila")
@@ -117,6 +119,7 @@ func _answer() -> void:
 
 func _open() -> void:
 	_main.call("LoadFromMenu", SAVE)
+	_hud.SetColumns(true, true)
 	await _frames(5)
 
 

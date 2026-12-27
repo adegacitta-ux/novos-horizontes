@@ -6,11 +6,10 @@ using NovosHorizontes.Domain.Survival;
 
 namespace NovosHorizontes.Presentation.Hud;
 
-/// <summary>As duas colunas dos lados, que recolhem para dar lugar ao mundo. Ver docs/UI_UX.md, seção 16.</summary>
+/// <summary>A lista de moradores e o cartão do objetivo, que recolhem para dar lugar ao mundo. Ver docs/UI_UX.md, seções 16 e 19.</summary>
 public partial class GameHud
 {
     private readonly Button _peopleHeader = CreateHeader("PeopleHeader");
-    private readonly Button _reportsHeader = CreateHeader("ReportsHeader");
 
     /// <summary>Tudo da coluna da direita que some quando ela recolhe, menos o objetivo e o que é urgente.</summary>
     private readonly List<Control> _reportsDetails = [];
@@ -31,8 +30,12 @@ public partial class GameHud
     /// <summary>De quantos em quantos minutos do jogo a lista de casas se atualiza.</summary>
     private const int RefreshMinutes = 10;
     private (Colony? Colony, long Moment) _housesShown;
-    private bool _isPeopleOpen = true;
-    private bool _isReportsOpen = true;
+
+    /// <summary>Até este dia, o cartão recolhido também diz como fazer o próximo passo.</summary>
+    private const int TeachingDays = 3;
+    private bool _hasStep = true;
+    private bool _isPeopleOpen;
+    private bool _isReportsOpen;
 
     /// <summary>Se a lista de moradores e a coluna da direita estão abertas, a cada escolha do jogador.</summary>
     public event Action<bool, bool>? ColumnsChanged;
@@ -141,19 +144,28 @@ public partial class GameHud
     {
         var isCovered = Frames.FirstOrDefault(f => f.Visible) is { } open
             && open.GlobalPosition.X / _scale < _peopleFrame.Position.X + PeopleList.GetCombinedMinimumSize().X + 28;
-        _peopleScroll.Visible = _isPeopleOpen && !isCovered;
-        _peopleTabs.Visible = _peopleScroll.Visible && colony.IsMoodKnown;
+
+        // Com um painel da barra ou um painel largo aberto, a lista espera e volta quando ele fecha.
+        _peopleFrame.Visible = _isPeopleOpen && _buildFrame.Visible && !IsTabOpen && !isCovered;
+        _peopleTabs.Visible = colony.IsMoodKnown;
         RefreshHouses(colony);
-        _peopleHeader.Text = $"{Arrow(_peopleScroll.Visible)} Moradores: {colony.People.Count(p => p.IsAlive)}";
-        _peopleHeader.TooltipText = (_isPeopleOpen ? "Recolher a lista" : "Abrir a lista") + $". {KeyBindings.NameOf("columns_toggle")} recolhe ou abre as duas colunas";
+        _peopleHeader.Text = $"{Arrow(true)} Moradores: {colony.People.Count(p => p.IsAlive)}";
+        _peopleHeader.TooltipText = $"Fechar a lista. {KeyBindings.NameOf("columns_toggle")} fecha ou abre a lista e o resto do objetivo";
         _peopleFrame.ResetSize();
     }
 
-    /// <summary>Recolhida, a coluna ainda diz o objetivo, que é o que ensina o jogo, e o que é urgente.</summary>
+    /// <summary>
+    /// Recolhido, o cartão diz a meta, o próximo passo e o que é mais urgente. Com um painel aberto, fica só o anel, para
+    /// dar lugar ao painel sem perder a meta de vista.
+    /// </summary>
     private void RefreshReportsColumn(Colony colony)
     {
-        _reportsHeader.Text = $"{Arrow(_isReportsOpen)} Andamento";
-        _reportsHeader.TooltipText = (_isReportsOpen ? "Recolher: fica só o objetivo e o que é urgente" : "Abrir situação e acontecimentos") + $". {KeyBindings.NameOf("columns_toggle")} recolhe ou abre as duas colunas";
+        var isRing = Frames.Any(f => f.Visible);
+        _aimWords.Visible = !isRing;
+        _reportsScroll.Visible = !isRing;
+        _aimArrow.Text = Arrow(_isReportsOpen);
+        _reportsHeader.TooltipText = (_isReportsOpen ? "Recolher: ficam a meta, o próximo passo e o que é urgente" : "Abrir o motivo, a situação e os acontecimentos")
+            + $". {KeyBindings.NameOf("columns_toggle")} abre ou recolhe também a lista de moradores";
         foreach (var detail in _reportsDetails)
         {
             detail.Visible = _isReportsOpen;
@@ -165,11 +177,15 @@ public partial class GameHud
             return;
         }
 
-        _mission.Visible = false;
+        // Quem está começando vê como fazer cada passo sem precisar abrir nada, e um passo sem título é só o como fazer.
+        _howTo.Visible = colony.Time.Day <= TeachingDays || !_hasStep;
         _week.Visible = false;
         var urgent = colony.GetAlerts().Where(a => a.IsCritical).ToList();
         _alerts.Visible = urgent.Count > 0;
-        _alerts.Text = string.Join("\n", urgent.Select(a => "! " + Texts.Describe(a, colony)));
+        if (urgent.Count > 0)
+        {
+            _alerts.Text = "! " + Texts.Describe(urgent[0], colony) + (urgent.Count > 1 ? $"  (e mais {urgent.Count - 1})" : "");
+        }
     }
 
     private static string Arrow(bool isOpen) => isOpen ? "▾" : "▸";
@@ -185,5 +201,7 @@ public partial class GameHud
         _reportsFrame.Modulate = color;
         _panelColumn.Modulate = color;
         _soundFrame.Modulate = color;
+        _cameraFrame.Modulate = color;
+        _cellPanel.Modulate = color;
     }
 }
