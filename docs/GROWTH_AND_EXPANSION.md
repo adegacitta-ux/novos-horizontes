@@ -70,3 +70,11 @@ Quatro partidas simuladas desde o primeiro dia, com todos os pedidos aceitos. Ni
 4. A primeira versão pública termina com a travessia. É o fim da versão, e não do arco das gerações: a cena final do descendente que encontra a Crônica continua valendo.
 
 Os números de cada etapa saem de simulações, e não estão decididos.
+
+## 5. Direção visual do arquipélago
+
+A composição geográfica aprovada em 2026-12-27 é uma ilha principal dominante, cercada por ilhas menores, ilhotas, rochedos e canais. A ilha principal continua sendo o território da abertura; as outras terras aparecem primeiro como silhuetas no horizonte e só se tornam destinos quando houver uma mecânica de viagem válida.
+
+Cada ilha será um mapa próprio, com identidade costeira, relevo, ecossistema, recursos, capacidade e limitações próprios. Não se deve adicionar ilhas desconectadas como células caminháveis ao mapa atual: a simulação atual pressupõe conectividade a pé dentro de cada mapa. O arquipélago exige uma camada territorial que relacione mapas por rotas e viagens determinísticas.
+
+A implementação será faseada: (A) silhueta e leitura visual nos dois modos; (B) costa, água, neblina e limites de câmera; (C) viagem; (D) segunda ilha e segunda vila; (E) rede de rotas. A primeira travessia permanece no marco previsto e no encerramento da primeira versão pública. Os detalhes e critérios de aceite estão em `docs/ARCHIPELAGO_WORLD_DESIGN.md`.
