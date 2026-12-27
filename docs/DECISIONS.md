@@ -4,6 +4,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 ## Decididas
 
+| 2026-12-27 | A passagem da sobrevivência para a construção terá uma cena cinematográfica dentro da mesma partida, acionada pela maturidade real da comunidade; não haverá segunda abertura nem reinício. O gatilho exige estabilidade e capacidade de planejar, com limiares ainda a calibrar por simulação. A cena pode ser adiada ou pulada, e a sobrevivência continua depois dela | Aprovado pelo Ronan; especificação em `docs/SURVIVAL_TO_BUILDER_TRANSITION.md` |
 | Data | Decisão | Motivo |
 | --- | --- | --- |
 | 2026-12-27 | A versão da vila grande sai em partes, para dar para testar uma de cada vez: a 0.51 traz o consumo; disposição de cada dia, aprender, risco no trabalho e trabalho ruim vêm em seguida | Aprovado pelo Ronan ("começando pelo consumo", se ficasse grande demais). A divisão é do Claude |
