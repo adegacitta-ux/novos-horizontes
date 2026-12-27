@@ -86,6 +86,7 @@ public static partial class Texts
         Assignment.Wood => "Há árvores para cortar",
         Assignment.Stone => "Há pedra para quebrar",
         Assignment.Tend => "Os bichos esperam alguém",
+        Assignment.Farm => "A lavoura espera alguém",
         _ => "Há obra ou conserto",
     };
 
@@ -96,6 +97,7 @@ public static partial class Texts
         Assignment.Fish => "os peixes",
         Assignment.Wood => "as árvores",
         Assignment.Stone => "a pedra",
+        Assignment.Farm => "a lavoura",
         _ => "a obra",
     };
 
@@ -119,6 +121,7 @@ public static partial class Texts
             Assignment.Wood => ("corta madeira", "cortam madeira"),
             Assignment.Stone => ("quebra pedra", "quebram pedra"),
             Assignment.Tend => ("cuida dos bichos", "cuidam dos bichos"),
+            Assignment.Farm => ("cuida da lavoura", "cuidam da lavoura"),
             _ => ("cuida das obras", "cuidam das obras"),
         };
         return cause.Count == 1 ? $"1 pessoa já {one}" : $"{cause.Count} pessoas já {many}";

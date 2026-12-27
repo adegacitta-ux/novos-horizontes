@@ -37,7 +37,7 @@ public static class Notices
             or EventKind.PlaceFading or EventKind.PlaceForgotten or EventKind.PersonBrokeDown or EventKind.LeavingConsidered or EventKind.LeavingDecided or EventKind.ResidentLeft
             or EventKind.BuildingWorn or EventKind.AnimalEscaped or EventKind.FoodStolen or EventKind.PromiseBroken or EventKind.VowBroken or EventKind.TorchesOut
             or EventKind.TradeLeft or EventKind.WorkerLeft or EventKind.BusinessClosed or EventKind.NewsLeaked or EventKind.LoanRefused or EventKind.LoanLate or EventKind.LoanLost
-            or EventKind.VaultRanShort or EventKind.BankClosing or EventKind.BankClosed => NoticeFamily.Problem,
+            or EventKind.VaultRanShort or EventKind.CropHurt or EventKind.CropLost or EventKind.BankClosing or EventKind.BankClosed => NoticeFamily.Problem,
         EventKind.BondFormed when happened.Bond == BondKind.Rivals => NoticeFamily.Problem,
 
         EventKind.PlaceLearned => happened.Amount > 0 ? NoticeFamily.Achievement : NoticeFamily.None,
@@ -46,14 +46,14 @@ public static class Notices
 
         EventKind.CampChosen or EventKind.FireLit or EventKind.BuildingCompleted or EventKind.HomeRaised or EventKind.HomeShared or EventKind.ToolCrafted or EventKind.VisitorJoined
             or EventKind.LeavingGivenUp or EventKind.PromiseKept or EventKind.VowMade or EventKind.WreckGone or EventKind.FeastHeld or EventKind.MilestoneReached
-            or EventKind.AnimalPenned or EventKind.AnimalBorn or EventKind.SkillLearned or EventKind.FirstPaving
+            or EventKind.AnimalPenned or EventKind.HarvestDone or EventKind.AnimalBorn or EventKind.SkillLearned or EventKind.FirstPaving
             or EventKind.ChildBorn or EventKind.HeirNamed or EventKind.LeaderChanged
             or EventKind.TradeStarted or EventKind.TradeLearned or EventKind.TradeImproved or EventKind.SavingsReady
             or EventKind.MarketOpened or EventKind.FirstSale or EventKind.BusinessOpened or EventKind.BusinessInherited
             or EventKind.BankOpened or EventKind.BankInherited or EventKind.LoanGranted or EventKind.LoanRepaid
             or EventKind.BondFormed => NoticeFamily.Achievement,
 
-        EventKind.SeedlingSprouted or EventKind.SightFound or EventKind.Discovered or EventKind.FirstNightOver or EventKind.ColdNightOver or EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
+        EventKind.FieldSown or EventKind.CropRipe or EventKind.SeedlingSprouted or EventKind.SightFound or EventKind.Discovered or EventKind.FirstNightOver or EventKind.ColdNightOver or EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
             or EventKind.HuntingLearned or EventKind.WolfTracksFound or EventKind.MoodLearned or EventKind.BoatSighted or EventKind.TrailFormed or EventKind.HomeStarted
             or EventKind.UpkeepLearned or EventKind.HensSighted or EventKind.FamilyLearned or EventKind.ChildGrew or EventKind.FarewellNear
             or EventKind.TrustLearned or EventKind.BusinessesLearned or EventKind.FounderHelps or EventKind.NewspaperLearned

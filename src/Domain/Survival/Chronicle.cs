@@ -81,6 +81,11 @@ public enum ChronicleKind
     /// <summary>A casa de um casal, ou a primeira cabana e a primeira casa da vila.</summary>
     HomeRaised,
     HomeShared,
+
+    /// <summary>A primeira semente na terra, a primeira colheita e a lavoura que o inverno levou.</summary>
+    FirstSowing,
+    FirstHarvest,
+    CropLost,
 }
 
 /// <summary>

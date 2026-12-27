@@ -154,13 +154,17 @@ MODELS = {
     "boat": (scenery.boat, HALF_TURN), "boat_adrift": (scenery.boat_adrift, HALF_TURN),
     **{f"wreck_{i}": (lambda i=i: scenery.wreck(i), HALF_TURN) for i in range(3)}, **{f"wreck_{i}_bare": (lambda i=i: scenery.wreck(i, True), HALF_TURN) for i in (1, 2)}, "vow": (scenery.vow, None),
     "relic_paper_sand": (lambda: scenery.relic_paper(True), None), **{name: (getattr(scenery, name), None) for name in ("relic_paper", "relic_crate", "relic_prow", "relic_board")}, "reef": (scenery.reef, HALF_TURN),
+    **{f"field_soil_{i}": (lambda i=i: scenery.soil(i), None) for i in range(3)},
+    **{f"corn_{i}{'b' if seed else ''}": (lambda i=i, seed=seed: scenery.corn(i, seed), grown(1, 1.45)) for i in range(4) for seed in (0, 1)},
+    **{f"field_{name}": (lambda part=part: scenery.field_fence(part), grown(1, 1.1)) for name, part in (("back", "back"), ("front", "front"), ("work_0", 0), ("work_1", 1))},
+    "corn": (scenery.corn_basket, None),
     **{f"{name}_{part}": (lambda p=is_pig, part=part: scenery.pen(p, part), None)
        for name, is_pig in (("hen_house", False), ("pig_pen", True)) for part in ("back", "front", 0, 1)},
     **{name: (lambda build=build, plumage=plumage: build(0, *plumage), TO_FRONT) for name, build, plumage in (
         ("rabbit", scenery.rabbit, ()), ("boar", scenery.boar, ()), ("wolf", scenery.wolf, ()), ("pig", scenery.pig, ()),
         ("hen", scenery.hen, ()), ("hen_pale", scenery.hen, ("#b9a98c", "#6b5f50")))},
-    **{f"held_{kind}": (tool(kind), PERSON_TO_FRONT) for kind in ("hammer", "axe", "spear", "rod", "cup", "food", "charcoal")},
-    **{f"held_{name}": (build, PERSON_TO_FRONT) for name, (build, _) in people.HELD.items() if name not in ("axe", "hammer", "spear", "rod")},
+    **{f"held_{kind}": (tool(kind), PERSON_TO_FRONT) for kind in ("hammer", "axe", "spear", "rod", "hoe", "cup", "food", "charcoal")},
+    **{f"held_{name}": (build, PERSON_TO_FRONT) for name, (build, _) in people.HELD.items() if name not in ("axe", "hammer", "spear", "rod", "hoe")},
 }
 
 if __name__ == "__main__":

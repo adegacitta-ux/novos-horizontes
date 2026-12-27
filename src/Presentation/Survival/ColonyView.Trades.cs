@@ -29,6 +29,7 @@ public partial class ColonyView
         Goal.Wood => "wood",
         Goal.Stone => "stone",
         Goal.Animals => "animals",
+        Goal.Fields => "field",
         _ => "hammer",
     };
 

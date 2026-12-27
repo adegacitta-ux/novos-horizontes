@@ -292,6 +292,21 @@ public enum EventKind
 
     /// <summary>Morreu ou partiu a última pessoa que conhecia bem um lugar.</summary>
     PlaceForgotten,
+
+    /// <summary>A semente está na terra; a quantidade é o dia em que amadurece.</summary>
+    FieldSown,
+
+    /// <summary>Algo tirou vigor da lavoura pela primeira vez no ano; <c>Crop</c> diz o quê.</summary>
+    CropHurt,
+
+    /// <summary>A lavoura está no ponto; a quantidade é o que há para colher.</summary>
+    CropRipe,
+
+    /// <summary>O último cesto do ano saiu da lavoura; a quantidade é a colheita inteira.</summary>
+    HarvestDone,
+
+    /// <summary>O inverno acabou com o que ficou no pé; a quantidade é o que se salvou.</summary>
+    CropLost,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -325,7 +340,8 @@ public sealed record GameEvent(
     DiscoveryKind? Discovery = null,
     Grievance? Grievance = null,
     ForestName? Forest = null,
-    GridPosition? Place = null);
+    GridPosition? Place = null,
+    CropCause? Crop = null);
 
 public enum AlertKind
 {
@@ -383,6 +399,9 @@ public enum AlertKind
 
     /// <summary>Uma mata está severa ou crítica e em declínio; o lugar é a âncora e a quantidade, a disponibilidade.</summary>
     ForestDegrading,
+
+    /// <summary>A lavoura pede um trabalho que não pode esperar; <c>Farm</c> diz qual, e a causa, o que resolver.</summary>
+    FieldWaiting,
 }
 
 /// <summary>Por que um estoque está acabando.</summary>
@@ -416,7 +435,9 @@ public sealed record Alert(
     PromiseKind? Promise = null,
     int LastDay = 0,
     int? NodeId = null,
-    GridPosition? Place = null)
+    GridPosition? Place = null,
+    int? BuildingId = null,
+    FarmTask? Farm = null)
 {
     public bool IsCritical => Kind is AlertKind.PersonInDanger or AlertKind.OutOfStock;
 }
@@ -473,6 +494,16 @@ public enum CommandResult
     /// <summary>Não há bicho nenhum para criar por perto.</summary>
     NoAnimals,
     AlreadyTended,
+
+    /// <summary>A lavoura já teve o cuidado de hoje.</summary>
+    AlreadyFarmed,
+
+    /// <summary>O tempo de semear deste ano passou.</summary>
+    WaitsForSpring,
+    NotEnoughWater,
+
+    /// <summary>O estoque está cheio, e a colheita não teria onde ficar.</summary>
+    NoRoom,
     NotYours,
 
     /// <summary>No assentamento, cada um escolhe o próprio trabalho.</summary>

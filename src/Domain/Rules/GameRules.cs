@@ -88,6 +88,8 @@ public sealed record GameRules
 
     public required PlaceRule Places { get; init; }
 
+    public required FieldRule Fields { get; init; }
+
     public required UpkeepRule Upkeep { get; init; }
 
     public required MendingRule Mending { get; init; }
@@ -198,6 +200,7 @@ public sealed record GameRules
                 && Forest.AttentionBelowPercent <= 100
                 && Forest is { StumpDays: > 0, SeedlingDays: > 0, YoungDays: > 0, YoungWood: > 0, SeedReach: > 0, OldForestWood: >= 0 },
             "Os limiares da mata devem crescer de crítico até atenção, dentro de 0 a 100.");
+        Require(Fields.IsValid && Buildings[BuildingKind.Field].Size == 2, "A lavoura precisa de quatro quadrados, e o cuidado sempre vale a pena.");
         Require(Places.IsValid, "Conhecer um lugar pede mais trabalho do que já ter estado nele, e nunca castiga.");
         Require(
             Settlement is { PeoplePerStorehouse: > 0, TripsPerWorker: > 0 },

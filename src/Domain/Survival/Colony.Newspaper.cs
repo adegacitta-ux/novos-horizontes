@@ -177,6 +177,8 @@ public sealed partial class Colony
         ChronicleKind.Joined => 70,
         ChronicleKind.PlaceForgotten => 68,
         ChronicleKind.HeirNamed => 66,
+        ChronicleKind.FirstHarvest => 65,
+        ChronicleKind.CropLost => 63,
         ChronicleKind.ForestNamed => 62,
         ChronicleKind.Choice => fact.Choice is DilemmaChoice.LetItOut or DilemmaChoice.HoldItBack ? 0 : 64,
         ChronicleKind.WinterEndured => 60,

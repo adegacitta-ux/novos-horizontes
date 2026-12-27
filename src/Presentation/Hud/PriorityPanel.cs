@@ -13,6 +13,7 @@ public partial class PriorityPanel : VBoxContainer
 
     /// <summary>A linha dos animais, que só aparece quando eles entram na partida.</summary>
     private readonly List<Control> _animalRow = [];
+    private readonly List<Control> _fieldRow = [];
 
     private readonly HBoxContainer _community = new();
     private readonly Label _trust = new();
@@ -63,9 +64,9 @@ public partial class PriorityPanel : VBoxContainer
 
             grid.AddChild(buttons);
             _rows[goal] = (stock, workers, levels);
-            if (goal == Goal.Animals)
+            if (goal is Goal.Animals or Goal.Fields)
             {
-                _animalRow.AddRange(grid.GetChildren().OfType<Control>().TakeLast(grid.Columns));
+                (goal == Goal.Animals ? _animalRow : _fieldRow).AddRange(grid.GetChildren().OfType<Control>().TakeLast(grid.Columns));
             }
         }
 
@@ -110,6 +111,11 @@ public partial class PriorityPanel : VBoxContainer
             control.Visible = colony.IsLivestockKnown;
         }
 
+        foreach (var control in _fieldRow)
+        {
+            control.Visible = colony.IsFieldKnown;
+        }
+
         foreach (var (goal, row) in _rows)
         {
             var target = colony.TargetOf(goal);
@@ -118,6 +124,7 @@ public partial class PriorityPanel : VBoxContainer
                 Goal.Animals => colony.Buildings.Where(b => b.IsComplete && colony.AnimalsIn(b).Any()).ToList() is { Count: > 0 } pens
                     ? $"{pens.Count(colony.IsTended)} de {pens.Count} tratados"
                     : "nenhum no cercado",
+                Goal.Fields => Texts.FieldInBrief(colony),
                 Goal.Works => colony.CraftJobs.Count + colony.Buildings.Count(b => !b.IsComplete || colony.NeedsRepair(b)) is > 0 and var open
                     ? $"{open} em andamento"
                     : "nada a fazer",
@@ -141,6 +148,7 @@ public partial class PriorityPanel : VBoxContainer
         Goal.Stone => Sprites.Icon(ResourceKind.Stone),
         Goal.Hides => Sprites.Icon(ResourceKind.Hide),
         Goal.Animals => Sprites.Icon("animals"),
+        Goal.Fields => Sprites.Icon("field"),
         _ => Sprites.Icon("hammer"),
     };
 }

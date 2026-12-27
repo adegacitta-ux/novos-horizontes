@@ -89,6 +89,7 @@ public static partial class Texts
         Add(colony.IsUpkeepKnown, Making, "Conservação",
             "O tempo e a chuva gastam telhados e cercas. Os moradores consertam com madeira do estoque. Uma moradia muito gasta deixa a chuva entrar.");
         Add(colony.IsLivestockKnown, Making, "Criação", LivestockLesson(rules.Livestock[AnimalKind.Hen]));
+        Add(colony.IsFieldKnown, Survival, "A lavoura", FieldLesson(rules));
         Add(colony.IsSettlement, Society, "Prioridades", SettlementLesson);
         Add(colony.IsMoodKnown, Society, "Humor e amizades",
             "O rosto ao lado do nome mostra como cada um está. Clique nele para ver as causas. Quem está bem rende mais; quem está no limite larga o trabalho.\n\n" +

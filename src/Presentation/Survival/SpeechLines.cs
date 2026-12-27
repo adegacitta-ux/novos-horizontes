@@ -177,6 +177,7 @@ public static class SpeechLines
             OrderKind.Craft => ["Falta afiar.", "Boa madeira, essa."],
             OrderKind.Hunt => ["Silêncio.", "Passou por aqui faz pouco."],
             OrderKind.Repair => ["Se não cuidar, desaba.", "Troco essa tábua e pronto.", "Essa madeira já deu o que tinha."],
+            OrderKind.Farm => ["Um palmo entre um e outro.", "Terra boa, essa. Escura.", "Meu avô fazia assim.", "Se chover amanhã, melhor."],
             OrderKind.Tend => colony.Buildings.FirstOrDefault(b => b.Id == person.Order!.TargetId)?.Kind == BuildingKind.PigPen
                 ? ["Calma, tem para todos.", "Esses porcos comem mais do que eu."]
                 : ["Venham, venham.", "Quietas, já vai."],

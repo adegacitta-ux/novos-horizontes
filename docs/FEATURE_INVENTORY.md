@@ -125,7 +125,7 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 | Banco com depósito, empréstimo, juros e calote | Parcial | Um só, aberto por morador, nunca pelo jogador (`Colony.Bank.cs`) |
 | Impostos, orçamento público, serviços | Planejado | `docs/ECONOMY.md`; nenhum imposto no código |
 | Comércio externo e rotas | Planejado | Sem rota/contrato externo no código |
-| Cadeias produtivas amplas | Parcial | Coleta → venda; agricultura/indústria são direção futura |
+| Cadeias produtivas amplas | Parcial | Coleta → venda; indústria é direção futura; a primeira lavoura (0.44) dá só comida |
 
 **Surplus sem conversão:** o excedente que não cabe no estoque é descartado (`Colony.Ledger.cs:117-124`); a banca não vende o excedente do estoque comum; água, pedra e pele não têm mercado; moeda é oferta fixa do barco, sem emissão pela produção.
 
@@ -148,7 +148,8 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 | Sistema | Estado | Evidência / limite |
 |---|---|---|
 | Necessidades vitais | Existe | Só água, comida e abrigo/calor (`Kinds.cs:21`); sem higiene, doença ou necessidade social |
-| Coleta, caça, pesca, ferramentas, fogueira, lobos | Existe | 5 recursos; sem conservação de comida nem lavoura |
+| Coleta, caça, pesca, ferramentas, fogueira, lobos | Existe | 5 recursos; sem conservação de comida |
+| Primeira lavoura: um canteiro de milho, uma colheita por ano | Existe (0.44) | `Colony.Fields.cs`; `Texts.Fields.cs`; um só canteiro; falta pousio, solo que cansa, pomar e feno |
 | Criação de animais | Existe | Só galinha e porco; sem pasto/feno |
 | Autonomia de trabalho | Parcial | Pós-dia 13 por urgência/aptidão/confiança; antes é atribuição do jogador; informação perfeita, memória não retroalimenta escolha |
 | Humor, estresse, lazer, confiança, promessas | Existe | `Colony.Mood.cs`; `Colony.Promises.cs`; fundador sem humor simulado |

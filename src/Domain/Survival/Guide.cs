@@ -42,6 +42,10 @@ public enum ObjectiveKind
     PlacePigPen,
     FinishPigPen,
 
+    WoodForField,
+    PlaceField,
+    FinishField,
+
     WoodForTorch,
     PlaceTorch,
     FinishTorch,
@@ -192,6 +196,14 @@ public static class Guide
             return ForBuilding(
                 colony, BuildingKind.PigPen, pigPen,
                 ObjectiveKind.WoodForPigPen, ObjectiveKind.PlacePigPen, ObjectiveKind.FinishPigPen);
+        }
+
+        var field = colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Field);
+        if (Asks(field) && colony.IsAvailable(BuildingKind.Field) && field is not { IsComplete: true } && (field is not null || colony.CanStillSow))
+        {
+            return ForBuilding(
+                colony, BuildingKind.Field, field,
+                ObjectiveKind.WoodForField, ObjectiveKind.PlaceField, ObjectiveKind.FinishField);
         }
 
         var torch = colony.Buildings.FirstOrDefault(b => b is { Kind: BuildingKind.Torch, IsComplete: false, ProposedBy: null });

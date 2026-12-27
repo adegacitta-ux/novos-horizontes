@@ -9,6 +9,9 @@ public enum SheetCommand
     /// <summary>O que a construção oferece ao fundador: entrar, trabalhar, vender, abrir o negócio, consertar.</summary>
     Use,
     Tend,
+
+    /// <summary>Fazer o que a lavoura pede agora.</summary>
+    Farm,
     Store,
     LightFire,
     Craft,

@@ -16,6 +16,9 @@ public enum FoodSource
     Fish,
     Meat,
     Eggs,
+
+    /// <summary>Da lavoura.</summary>
+    Crop,
 }
 
 public enum NeedKind
@@ -91,6 +94,9 @@ public enum BuildingKind
 
     /// <summary>Casa do banco, com o cofre e o balcão.</summary>
     Bank,
+
+    /// <summary>Canteiro cercado, para a lavoura.</summary>
+    Field,
 }
 
 /// <summary>Tarefa que o jogador dá a um habitante; ele escolhe sozinho onde cumpri-la.</summary>
@@ -107,6 +113,9 @@ public enum Assignment
 
     /// <summary>Tratar dos bichos, pegar os soltos e abater os que sobram.</summary>
     Tend,
+
+    /// <summary>Preparar a terra, semear, cuidar e colher.</summary>
+    Farm,
 }
 
 public enum OrderKind
@@ -137,6 +146,9 @@ public enum OrderKind
 
     /// <summary>Ir ao balcão do banco guardar, tirar ou pedir emprestado.</summary>
     Bank,
+
+    /// <summary>O que a lavoura pede no dia: revirar a terra, semear, regar, capinar ou colher.</summary>
+    Farm,
 }
 
 public enum PastimeKind

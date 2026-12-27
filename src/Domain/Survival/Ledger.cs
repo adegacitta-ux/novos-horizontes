@@ -10,6 +10,7 @@ public enum StockFlow
     /// <summary>Carne e pele, da caça ou dos bichos abatidos.</summary>
     Butchered,
     Eggs,
+    Harvested,
     Rain,
 
     /// <summary>Material devolvido por uma construção demolida.</summary>
@@ -33,6 +34,9 @@ public enum StockFlow
     Homes,
     Paving,
     AnimalFeed,
+
+    /// <summary>Água da rega.</summary>
+    Fields,
     Feast,
 
     /// <summary>Comida dada a quem pediu ou dividida com todos.</summary>

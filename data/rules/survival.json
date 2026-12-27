@@ -67,7 +67,7 @@
   "settlement": {
     "startDay": 13, "decisionMinutes": 60, "refillBelowPercent": 80, "warnBelowTenthsOfDay": 15,
     "reservePerPerson": { "Water": 10, "Food": 12, "Wood": 6, "Stone": 2, "Hide": 0 },
-    "weights": { "Water": 4, "Food": 4, "Wood": 3, "Stone": 1, "Hides": 2, "Works": 2, "Animals": 4 },
+    "weights": { "Water": 4, "Food": 4, "Wood": 3, "Stone": 1, "Hides": 2, "Works": 2, "Animals": 4, "Fields": 5 },
     "priorityPercent": { "Stopped": 0, "Low": 40, "Normal": 100, "High": 250 },
     "targetPercent": { "Stopped": 0, "Low": 50, "Normal": 100, "High": 150 },
     "practiceMinutesPerPercent": 240, "maxPracticePercent": 25,
@@ -217,6 +217,11 @@
   "places": { "visitedMinutes": 30, "forestMinutes": 900, "shoalMinutes": 280, "knownWorkPercent": 110,
     "companyPercent": 150, "companyWithin": 4, "lessonPercent": 150, "lessonWithin": 16, "lessonKeepers": 3, "writtenPercent": 120,
     "fadingBelowPercent": 65, "daysBetweenNotices": 6, "noticeHour": 8 },
+  // Lavoura: a ideia vem de um inverno em que a comida durou menos de leanDays. Um canteiro, uma colheita por ano: revirar e
+  // semear na primavera, regar ou capinar no verão, colher no outono. O vigor, de 0 a 100, é a parte da colheita que vem.
+  "fields": { "leanDays": 4, "tillMinutes": 720, "sowMinutes": 240, "careMinutes": 60, "harvestMinutes": 8, "waterPerDay": 5,
+    "effort": 16, "workers": 3, "growDays": 4, "harvest": 45, "startVigor": 76, "minVigor": 15, "careGain": 4,
+    "droughtLoss": 14, "weedsLoss": 8, "floodLoss": 10, "rabbitsFrom": 7, "rabbitLoss": 6, "frostPercent": 40 },
   // Negócios das casas: oficina, contratação e pagamento por carga.
   "businesses": {
     "startDay": 36, "hour": 9, "daysBetween": 4, "peoplePerBusiness": 5, "openCoins": 18, "materialCoins": 8,
@@ -286,6 +291,7 @@
     "Benches": { "availableDay": 8, "woodCost": 12, "workMinutes": 120, "effort": 20 },
     "HenHouse": { "availableDay": 18, "woodCost": 24, "workMinutes": 900, "effort": 22, "size": 2 },
     "PigPen": { "availableDay": 21, "woodCost": 36, "stoneCost": 6, "workMinutes": 2000, "effort": 25, "size": 2 },
+    "Field": { "availableDay": 13, "woodCost": 10, "workMinutes": 240, "effort": 20, "size": 2 },
     "Torch": { "availableDay": 18, "woodCost": 4, "workMinutes": 60, "effort": 15 },
     "Market": { "availableDay": 31, "woodCost": 16, "stoneCost": 2, "workMinutes": 240, "effort": 20 },
     "Workshop": { "availableDay": 36, "woodCost": 14, "stoneCost": 4, "workMinutes": 360, "effort": 22 },

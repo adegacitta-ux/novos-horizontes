@@ -11,6 +11,7 @@ public sealed class Building
         Kind = kind;
         Position = position;
         OwnerId = ownerId;
+        Crop = kind == BuildingKind.Field ? new Crop() : null;
     }
 
     public int Id { get; }
@@ -69,6 +70,9 @@ public sealed class Building
 
     /// <summary>Quem já trabalhou nesta obra, na ordem em que chegou.</summary>
     internal List<int> Builders { get; init; } = [];
+
+    /// <summary>O que cresce no canteiro; nulo nas outras construções.</summary>
+    public Crop? Crop { get; internal set; }
 
     /// <summary>De quem foi a ideia; nulo quando quem lidera mandou fazer por conta própria.</summary>
     public int? ProposedBy { get; internal set; }

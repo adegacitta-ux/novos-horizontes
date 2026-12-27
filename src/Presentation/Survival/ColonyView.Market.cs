@@ -47,6 +47,7 @@ public partial class ColonyView
         FoodSource.Eggs => "eggs",
         FoodSource.Meat => "meat",
         FoodSource.Fish => "fish_basket",
+        FoodSource.Crop => "corn",
         _ => "basket",
     };
 

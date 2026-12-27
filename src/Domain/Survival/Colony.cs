@@ -193,7 +193,7 @@ public sealed partial class Colony
         Mission != MissionStage.Landing
         && (Time.Day >= Rules.Buildings[kind].AvailableDay || (kind == BuildingKind.Tent && Mission == MissionStage.Camping) || (kind == BuildingKind.Storehouse && _headStart == HeadStart.Storehouse))
         && (SpeciesOf(kind) is null || IsLivestockKnown) && (kind != BuildingKind.Market || AreTradesKnown) && (kind != BuildingKind.Workshop || AreBusinessesKnown)
-        && kind != BuildingKind.Bank;
+        && (kind != BuildingKind.Field || IsFieldKnown) && kind != BuildingKind.Bank;
 
     /// <summary>As tarefas aparecem junto com os desafios que elas ajudam a resolver.</summary>
     public bool IsAvailable(Assignment assignment) => Mission != MissionStage.Landing && assignment switch
@@ -205,6 +205,7 @@ public sealed partial class Colony
         Assignment.Hunt => IsHuntingKnown,
         Assignment.Fish => HasWorkbench || _tools.Exists(t => Rules.Tools[t.Kind].Node == NodeKind.FishSpot),
         Assignment.Tend => IsLivestockKnown,
+        Assignment.Farm => IsFieldKnown,
         _ => true,
     };
 
@@ -245,6 +246,7 @@ public sealed partial class Colony
             alerts.AddRange(ShortageWarnings());
             alerts.AddRange(MoodWarnings());
             alerts.AddRange(LivestockWarnings());
+            alerts.AddRange(FieldWarnings());
             alerts.AddRange(UpkeepWarnings());
             alerts.AddRange(PromiseReminders());
         }
@@ -392,6 +394,11 @@ public sealed partial class Colony
         if (SpeciesOf(building.Kind) is not null)
         {
             return TendWithFounder(buildingId);
+        }
+
+        if (building.Kind == BuildingKind.Field)
+        {
+            return FarmWithFounder(buildingId);
         }
 
         if (building.Kind == BuildingKind.Market)
@@ -627,7 +634,7 @@ public sealed partial class Colony
         }
 
         foreach (var person in _people.Where(
-            p => p.Order is { Kind: OrderKind.Build or OrderKind.Rest or OrderKind.Repair or OrderKind.Tend or OrderKind.Slaughter or OrderKind.Shop or OrderKind.Write or OrderKind.Bank } order && order.TargetId == building.Id))
+            p => p.Order is { Kind: OrderKind.Build or OrderKind.Rest or OrderKind.Repair or OrderKind.Tend or OrderKind.Slaughter or OrderKind.Shop or OrderKind.Write or OrderKind.Bank or OrderKind.Farm } order && order.TargetId == building.Id))
         {
             person.SetOrder(null);
         }

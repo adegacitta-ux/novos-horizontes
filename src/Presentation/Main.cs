@@ -1413,6 +1413,7 @@ public partial class Main : Node
                     SheetCommand.Use => _colony.UseBuildingWithFounder(thing.Id),
                     SheetCommand.RaiseHome => _colony.RaiseHome(thing.Id),
                     SheetCommand.Tend => _colony.TendWithFounder(thing.Id),
+                    SheetCommand.Farm => _colony.FarmWithFounder(thing.Id),
                     SheetCommand.Store => _colony.DepositWithFounder(),
                     SheetCommand.LightFire => _colony.LightFireWithFounder(),
                     SheetCommand.Craft => _colony.CraftWithFounder(),
@@ -1612,7 +1613,7 @@ public partial class Main : Node
         ObjectiveKind.GetFood or ObjectiveKind.StoreFoodForWinter => Above(NearestNode(NodeKind.BerryBush), 30),
         ObjectiveKind.WoodForTent or ObjectiveKind.WoodForFire or ObjectiveKind.WoodForWarehouse or ObjectiveKind.WoodForWorkbench or ObjectiveKind.WoodForBucket or ObjectiveKind.GetFirewood
             or ObjectiveKind.StoreWoodForWinter or ObjectiveKind.WoodForBenches or ObjectiveKind.WoodForHenHouse or ObjectiveKind.WoodForPigPen
-            or ObjectiveKind.WoodForTorch or ObjectiveKind.WoodForMarket or ObjectiveKind.WoodForBoard =>
+            or ObjectiveKind.WoodForTorch or ObjectiveKind.WoodForMarket or ObjectiveKind.WoodForField or ObjectiveKind.WoodForBoard =>
              Above(NearestNode(NodeKind.Tree), 66),
         ObjectiveKind.FinishTent or ObjectiveKind.WarmUp => Above(_colony.TentOf(_colony.Founder)?.Position, 68),
         ObjectiveKind.FinishWarehouse => Above(
@@ -1630,6 +1631,8 @@ public partial class Main : Node
             _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.HenHouse)?.Position, 46),
         ObjectiveKind.FinishPigPen => Above(
             _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.PigPen)?.Position, 46),
+        ObjectiveKind.FinishField => Above(
+            _colony.Buildings.FirstOrDefault(b => b.Kind == BuildingKind.Field)?.Position, 46),
         ObjectiveKind.FinishTorch => Above(
             _colony.Buildings.FirstOrDefault(b => b is { Kind: BuildingKind.Torch, IsComplete: false })?.Position, 62),
         ObjectiveKind.FinishCraft => Above(_colony.CraftPosition, 58),

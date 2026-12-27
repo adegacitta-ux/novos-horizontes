@@ -58,6 +58,7 @@ public partial class ColonyView
             OrderKind.Craft => _colony.ToolBeingMendedBy(person) is { IsOnRack: false } worn && person.StepTarget is not null ? HeldNameOf(worn.Kind) : "hammer",
             OrderKind.Hunt when tool == ToolKind.Spear => "spear",
             OrderKind.Tend => "basket_empty",
+            OrderKind.Farm => FarmTaskOf(person) is { } farming ? FarmToolOf(farming) : null,
             OrderKind.Bank => HasPouch(person) ? "pouch" : null,
             OrderKind.Pastime => PastimeToolOf(person),
 
@@ -71,7 +72,7 @@ public partial class ColonyView
     private static string GripOf(string item) => item switch
     {
         "logs" => "shoulder",
-        "bucket_full" or "bucket_empty" or "waterskin" or "pouch" or "axe" or "hammer" or "spear" or "rod" => "haul",
+        "bucket_full" or "bucket_empty" or "waterskin" or "pouch" or "axe" or "hammer" or "spear" or "rod" or "hoe" => "haul",
         _ => "carry",
     };
 
@@ -129,6 +130,7 @@ public partial class ColonyView
 
         return !isWorking ? CarriedBy(person)
             : GatheredBy(person) == NodeKind.FreshWater ? WaterVesselOf(person)
+            : FarmTaskOf(person) == FarmTask.Water ? FarmToolOf(FarmTask.Water)
             : person.Order?.Kind == OrderKind.Tend || IsAt(person, PastimeKind.Animals) ? "basket_empty"
             : null;
     }
@@ -192,6 +194,7 @@ public partial class ColonyView
     private string? RestingItemOf(Person person, bool isWorking) => WorkshopOf(person) is not null ? null
         : isWorking && person.Cargo is null
             ? IsAt(person, PastimeKind.Pave) || (person.Order?.Kind == OrderKind.LightFire && !_colony!.IsFireBuilt) ? "stones"
+                : FarmTaskOf(person) switch { FarmTask.Sow => "seeds", FarmTask.Harvest => _colony!.CellsDone(_colony.Field!) > 0 ? "corn" : "basket_empty", _ => null } is { } basket ? basket
                 : GatheredBy(person) is NodeKind.BerryBush or NodeKind.FishSpot || IsAt(person, PastimeKind.Plant) ? "basket_empty" : null
         : isWorking || person.Cargo is not null || person.Order is not null ? CarriedBy(person) : null;
 

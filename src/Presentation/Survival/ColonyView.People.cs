@@ -186,6 +186,11 @@ public partial class ColonyView
             return stroke switch { < 0.6f => "dip_0", < 0.7f => "dip_1", < 0.9f => "haul_stand", _ => "dip_1" };
         }
 
+        if (FarmTaskOf(person) is { } farming)
+        {
+            return FarmPoseOf(farming, stroke);
+        }
+
         if (person.Order?.Kind == OrderKind.Tend)
         {
             // Abaixa o cesto para servir a comida.
