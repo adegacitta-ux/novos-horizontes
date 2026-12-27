@@ -42,6 +42,8 @@ public sealed partial class Colony
         RaiseDilemmas();
         UpdateSettlement();
         UpdateUpkeep();
+        UpdateHearths();
+        UpdateClothes();
         UpdateWeddings();
         UpdateHomes();
         UpdateLivestock();
@@ -219,6 +221,7 @@ public sealed partial class Colony
             { IsTakingBreak: true } => WithRations(rule.RestRecovery),
             // Quem gela na noite mais fria treme em vez de dormir, e amanhece cansado.
             _ when IsSheltered(person) && IsColdestNight && person.GetNeed(NeedKind.Shelter).Value == 0 => -rule.IdleRecovery,
+            _ when IsSheltered(person) && IsNight && IsHomeDark(person) => WithRations(rule.SleepRecovery * Rules.Consumption.Hearths.DarkSleepPercent / 100),
             _ when IsSheltered(person) => WithRations(rule.SleepRecovery),
             { Order: null } when IsNight && Mission is MissionStage.Landing or MissionStage.Camping =>
                 IsFireLit ? Rules.FirstMission.OutdoorsWithFire : Rules.FirstMission.OutdoorsWithoutFire,

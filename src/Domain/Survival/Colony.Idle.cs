@@ -140,7 +140,7 @@ public sealed partial class Colony
                     : _buildings.Exists(b => b.IsUnderWork) ? new IdleCause(IdleKind.Unreachable, work)
                     : !_buildings.Exists(NeedsRepair) ? new IdleCause(IdleKind.NothingToBuild, work)
                     : !_buildings.Exists(b => NeedsRepair(b) && CanPayRepair(b))
-                        ? new IdleCause(IdleKind.NoMaterial, work, Count: _stock[ResourceKind.Wood], Target: Rules.Upkeep.WoodCost)
+                        ? new IdleCause(IdleKind.NoMaterial, work, Count: _stock[ResourceKind.Wood], Target: _buildings.Where(NeedsRepair).Min(b => RepairOf(b).WoodCost))
                     : new IdleCause(IdleKind.EnoughHands, work, Count: _people.Count(p => p.Order is { Kind: OrderKind.Repair }));
             case Assignment.Tend:
                 return FindLivestockTask(person) is not null ? null

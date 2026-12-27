@@ -43,6 +43,10 @@ A ferramenta está no PR 140, que não é para mesclar.
 
 A correção das relações não deve mudar nada na partida e pode entrar em qualquer versão, com a comparação das partidas salvas como teste.
 
+### O que muda depois de 16 pessoas (0.51)
+
+A vila que não cabe em volta de uma fogueira só passa a gastar mais, com um aviso dois dias antes: cada casa acende o próprio fogo à noite, a roupa de pele se gasta e a lagarta pode chegar à lavoura. Abaixo desse tamanho, só muda o conserto de cabanas e casas, que pede mais material.
+
 ### O que a 0.48 mediu
 
 Quatro partidas simuladas desde o primeiro dia, com todos os pedidos aceitos. Ninguém morreu de fome nem de frio, e as mortes foram de velhice:

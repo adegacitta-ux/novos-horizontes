@@ -16,6 +16,7 @@ public static partial class Texts
         "Um canteiro dá uma colheita por ano. Na primavera revira-se a terra e semeia-se; no verão ela pede cuidado todo dia; no outono se colhe; no inverno a terra descansa.\n\n" +
         $"Em dia seco, o cuidado é regar, com {rules.Fields.WaterPerDay} de água do estoque. Em dia de chuva, é arrancar o mato. Um dia sem cuidado enfraquece o milho; " +
         "chuva de dois dias seguidos encharca a raiz, e coelhos demais na ilha comem os brotos.\n\n" +
+        $"Em uma vila com {rules.Consumption.Pest.MinFields} canteiros ou mais, a lagarta pode chegar. Ela começa em um só, com mariposas voando em cima dele. Catada todo dia, quase não faz falta; largada, come a folha e passa para os canteiros ao lado.\n\n" +
         $"Bem cuidado, o canteiro rende cerca de {rules.Fields.Harvest} de comida. É um reforço para o inverno, e não substitui a caça, a pesca e as frutas; vários canteiros sustentam uma vila maior. O que ficar de pé, o frio leva.\n\n" +
         "Quem mora aqui cuida da lavoura sozinho, conforme a linha Lavoura em Prioridades. As enxadas são feitas com a madeira da obra, e a semente do ano seguinte é separada a cada colheita.";
 
@@ -40,6 +41,7 @@ public static partial class Texts
             FarmTask.Sow => "Semeando milho",
             FarmTask.Water => "Regando a lavoura",
             FarmTask.Weed => "Arrancando o mato da lavoura",
+            FarmTask.Pick => "Catando lagartas no milho",
             FarmTask.Harvest => "Colhendo milho",
             _ => "Na lavoura",
         };
@@ -50,6 +52,7 @@ public static partial class Texts
         FarmTask.Sow => "Semear",
         FarmTask.Water => "Regar",
         FarmTask.Weed => "Arrancar o mato",
+        FarmTask.Pick => "Catar as lagartas",
         _ => "Colher",
     };
 
@@ -60,6 +63,7 @@ public static partial class Texts
         CropCause.Weeds => "o mato cresceu com a chuva e ninguém tirou",
         CropCause.Flood => "choveu dois dias seguidos e a raiz encharcou",
         CropCause.Rabbits => "os coelhos comeram os brotos",
+        CropCause.Pest => "as lagartas comeram a folha",
         _ => "a geada queimou as espigas",
     };
 
@@ -93,6 +97,7 @@ public static partial class Texts
             {
                 FarmWait.Tomorrow => "Já teve o cuidado de hoje.",
                 FarmWait.Water => $"Falta água no estoque: a rega gasta {colony.WaterFor(field)}.",
+                _ when colony.FarmTaskOf(field) == FarmTask.Pick => "Há lagartas nas folhas: é preciso catá-las hoje, antes que passem para os canteiros ao lado.",
                 _ => colony.WaterFor(field) > 0 ? $"Hoje está seco: falta regar, com {colony.WaterFor(field)} de água." : "Hoje chove: falta arrancar o mato.",
             }),
             _ => wait == FarmWait.Room ? "O milho está maduro, mas a comida já não cabe no estoque."
@@ -110,6 +115,11 @@ public static partial class Texts
             var growth = colony.GrowthOf(field);
             lines.Add(new SheetLine("Crescimento", $"{growth}%", growth / 100f));
             lines.Add(new SheetLine("Vigor", $"{crop.Vigor}%, {VigorName(crop.Vigor)}", crop.Vigor / 100f, IsBad: crop.Vigor < 45));
+            if (crop.Pest > 0)
+            {
+                lines.Add(new SheetLine("Lagartas", $"{crop.Pest}%{(crop.PickedDay == colony.Time.Day ? ", catadas hoje" : "")}", crop.Pest / 100f, IsBad: crop.Pest > colony.Rules.Consumption.Pest.Eggs));
+            }
+
             lines.Add(new SheetLine("Deve render", $"{colony.ExpectedHarvest(field)} de comida", Resource: ResourceKind.Food));
         }
         else if (crop.Stage == CropStage.Ripe)
@@ -197,6 +207,7 @@ public static partial class Texts
             FarmTask.Harvest when colony.Season == Season.Winter => $"O frio está levando a colheita: restam {alert.Amount} de comida no pé. ",
             FarmTask.Harvest => $"O inverno começa amanhã, e há {alert.Amount} de comida no pé. ",
             FarmTask.Weed => "Ninguém tirou o mato da lavoura hoje. ",
+            FarmTask.Pick => "Há lagartas no milho, e elas passam de um canteiro para outro. ",
             _ => "A lavoura ficou sem água hoje. ",
         };
         return what + alert.Cause switch
@@ -218,8 +229,10 @@ public static partial class Texts
             CropCause.Drought => "Em dia seco, alguém precisa regar.",
             CropCause.Weeds => "Em dia de chuva, alguém precisa limpar.",
             CropCause.Flood => "Limpar a terra diminui a perda.",
+            CropCause.Pest => "Catar as lagartas todo dia segura a praga.",
             _ => "Caçar alguns ajuda, sem acabar com eles.",
         },
+        EventKind.PestFound => "Mariposas em cima do milho: há lagartas em um canteiro. Ainda não fizeram estrago. Se ninguém as catar todo dia, elas comem a folha e passam para os outros.",
         EventKind.CropRipe => $"O milho está maduro: {happened.Amount} de comida para colher antes do inverno.",
         EventKind.HarvestDone => $"A colheita terminou: {happened.Amount} de comida. A semente do ano que vem já está separada.",
         _ => happened.Amount > 0 ? $"O inverno levou o que faltava colher. Entraram {happened.Amount} de comida." : "O inverno levou a lavoura inteira. Ninguém colheu nada.",

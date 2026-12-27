@@ -31,8 +31,8 @@ public sealed partial class Colony
         }
     }
 
-    /// <summary>Lenha para manter a fogueira acesa em todas as noites do inverno.</summary>
-    public int WinterWoodTarget => Math.Min(FirewoodPerNightIn(Season.Winter) * Rules.DaysPerSeason, StorageCapacity);
+    /// <summary>Lenha para a fogueira e o fogo das casas em todas as noites do inverno.</summary>
+    public int WinterWoodTarget => Math.Min((FirewoodPerNightIn(Season.Winter) + HearthWoodIn(Season.Winter)) * Rules.DaysPerSeason, StorageCapacity);
 
     /// <summary>O que ainda falta para o inverno, com o que já há e o quanto é preciso.</summary>
     private IEnumerable<Alert> WinterPreparations()
@@ -126,8 +126,11 @@ public sealed partial class Colony
         var rule = Rules.Needs[NeedKind.Shelter];
         if (IsSheltered(person))
         {
-            var drain = !IsNight || HasCoat(person) ? 0
-                : IsFireLit ? SeasonRule.TentColdWithFirePerMinute
+            // Em casa sem fogo, a roupa ajuda, mas já não basta.
+            var isDark = IsHomeDark(person);
+            var drain = !IsNight || (HasCoat(person) && !isDark) ? 0
+                : isDark ? SeasonRule.TentColdPerMinute * (HasCoat(person) ? Rules.CoatColdPercent : 100) / 100
+                : IsFireLit || HaveHearthsStarted ? SeasonRule.TentColdWithFirePerMinute
                 : SeasonRule.TentColdPerMinute;
             return drain > 0 ? -Math.Max(1, drain * TentColdPercent * Rules.Homes.ColdPercent[TentOf(person)?.Stage ?? HomeStage.Tent] / 10000) : Rules.Rain.WarmUpPerMinute;
         }

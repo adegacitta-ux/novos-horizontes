@@ -74,7 +74,7 @@ public sealed partial class Colony
     }
 
     private bool CanSpare(ToolRule rule) =>
-        _stock[ResourceKind.Wood] >= rule.WoodCost + ReservedOf(ResourceKind.Wood) + FirewoodPerNight
+        _stock[ResourceKind.Wood] >= rule.WoodCost + ReservedOf(ResourceKind.Wood) + WoodPerNight
         && _stock[ResourceKind.Stone] >= rule.StoneCost + ReservedOf(ResourceKind.Stone);
 
     /// <summary>Se a pessoa passa o tempo livre na frente de casa, como faz quem mora em uma vila em que já não cabem todos na roda.</summary>

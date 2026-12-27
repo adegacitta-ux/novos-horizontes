@@ -32,9 +32,28 @@ public partial class ColonyView
     /// <summary>Se há alguém dentro, dormindo ou se protegendo.</summary>
     public bool IsSleepingIn(Building home) => _colony!.People.Any(p => home.Shelters(p.Id) && IsInsideTent(p));
 
-    /// <summary>A chaminé só solta fumaça com gente em casa e frio lá fora.</summary>
-    public bool HasChimneySmoke(Building home) =>
-        home is { Stage: HomeStage.House, Rebuild: null } && (_colony!.IsNight || _colony.Season == Season.Winter) && IsSleepingIn(home);
+    /// <summary>A fumaça sai com gente em casa e frio lá fora: pela chaminé ou, onde não há uma, pelo alto do telhado e da lona.</summary>
+    public bool HasChimneySmoke(Building home) => home.Rebuild is null && IsSleepingIn(home) && !_colony!.IsDark(home)
+        && (_colony.IsHearthBurning(home) || (home.Stage == HomeStage.House && (_colony.IsNight || _colony.Season == Season.Winter)));
+
+    /// <summary>Quem leva a lenha da noite para casa: um dos adultos, sempre o mesmo.</summary>
+    private Person? FirewoodCarrierOf(Building home) => _colony!.IsHearthBurning(home)
+        ? _colony.People.FirstOrDefault(p => p.IsAlive && _colony.CanWork(p) && _colony.TentOf(p) == home) : null;
+
+    /// <summary>Se a pessoa vai para casa com a lenha da noite nos braços.</summary>
+    private bool IsTakingFirewoodHome(Person person) =>
+        person is { Cargo: null, StepTarget: not null, Order.Kind: OrderKind.Rest } && _colony!.Time.Hour >= _colony.Rules.NightStartHour
+        && _colony.TentOf(person) is { } home && FirewoodCarrierOf(home) == person;
+
+    /// <summary>Se a lenha da noite já está ao lado da porta: só depois que alguém chega com ela.</summary>
+    public bool HasFirewoodPile(Building home) => home is { Kind: BuildingKind.Tent, IsComplete: true, Rebuild: null }
+        && FirewoodCarrierOf(home) is { } carrier && IsInsideTent(carrier);
+
+    /// <summary>Quanto da luz de dentro se vê: sem fogo, só um resto de vela.</summary>
+    public float IndoorLight(Building home) => _colony!.IsDark(home) ? 0.25f : 1f;
+
+    /// <summary>Do lado da porta, fora do caminho de quem entra.</summary>
+    private static readonly Vector2 FirewoodSpot = new(-27f, 9f);
 
     private static string NameOf(HomeStage stage) => stage switch { HomeStage.House => "house", HomeStage.Cabin => "cabin", _ => "tent" };
 
@@ -57,7 +76,12 @@ public partial class ColonyView
         DrawSprite(HomeLook(home), at, 1f, WearOf(home));
         if (IsSleepingIn(home))
         {
-            DrawOccupied(home.Stage, at);
+            DrawOccupied(home.Stage, at, IndoorLight(home));
+        }
+
+        if (HasFirewoodPile(home))
+        {
+            DrawSprite("logs", at + FirewoodSpot, 0.55f);
         }
 
         if (work is not null)
@@ -76,18 +100,18 @@ public partial class ColonyView
         DrawRepairSign(home, at - new Vector2(0, TopOf(home)));
         if (HasChimneySmoke(home))
         {
-            DrawChimneySmoke(at + new Vector2(-12, -56), home.Id);
+            DrawChimneySmoke(at + home.Stage switch { HomeStage.House => new Vector2(-12, -56), HomeStage.Cabin => new Vector2(0, -50), _ => new Vector2(0, -42) }, home.Id, home.Stage == HomeStage.House ? 1f : 0.6f);
         }
     }
 
     /// <summary>Luz de lanterna: pela abertura da barraca, ou pela janela e pelas frestas da porta.</summary>
-    private void DrawOccupied(HomeStage stage, Vector2 at)
+    private void DrawOccupied(HomeStage stage, Vector2 at, float strength)
     {
         var flicker = 1f + (0.08f * Mathf.Sin((float)(_clock * 5) + at.X));
 
         // Perto da fogueira a luz dela já soma verde; ali o brilho é mais vermelho, para não sair amarelo.
         var green = Mathf.Lerp(0.34f, 0.72f, Mathf.Clamp(at.DistanceTo(_toWorld(_colony!.Camp)) / 300f, 0f, 1f));
-        var glow = new Color(1.5f * flicker, green * flicker, 0.18f, _colony!.IsNight ? 0.8f : 0.22f);
+        var glow = new Color(1.5f * flicker, green * flicker, 0.18f, (_colony!.IsNight ? 0.8f : 0.22f) * strength);
         if (stage == HomeStage.Tent)
         {
             DrawPolygon(
@@ -104,14 +128,14 @@ public partial class ColonyView
         DrawLine(sill, sill + new Vector2(8, -4), glow with { A = glow.A * 0.7f }, 1f, true);
     }
 
-    private void DrawChimneySmoke(Vector2 chimney, int seed)
+    private void DrawChimneySmoke(Vector2 chimney, int seed, float strength)
     {
         for (var i = 0; i < 4; i++)
         {
             var rise = (float)Mathf.PosMod((_clock * 0.13) + (i / 4.0) + (seed * 0.23), 1.0);
             var puff = chimney + new Vector2((rise * 11f) + (Mathf.Sin((rise * 6f) + i) * 2f), -rise * 34f);
             var size = 2.5f + (rise * 8f);
-            DrawTextureRect(SoftDot, new Rect2(puff - (Vector2.One * size), Vector2.One * size * 2f), false, new Color(0.7f, 0.69f, 0.66f, 0.38f * (1f - rise)));
+            DrawTextureRect(SoftDot, new Rect2(puff - (Vector2.One * size), Vector2.One * size * 2f), false, new Color(0.7f, 0.69f, 0.66f, 0.38f * strength * (1f - rise)));
         }
     }
 }

@@ -69,7 +69,7 @@ Depois das sete entregas: a Crônica de uma partida como lenda em outra (`docs/L
 
 **Da vila à cidade.** Aprovado pelo Ronan em 2026-12-26, em `docs/GROWTH_AND_EXPANSION.md`, e encaixado nesta fila: o clima de cada casa, feito na 0.41; a primeira lavoura, feita na 0.44; a vila que passa de 16 e chega a 40, feita na 0.48. Em seguida vêm abrir lugar na ilha e a primeira travessia, que fecha a primeira versão pública.
 
-**A dificuldade da vila grande.** Aprovado pelo Ronan em 2026-12-27, um problema por vez, com aviso antes e solução, sem mudar o começo: consumo e trabalho que crescem com a gente (0.51); o desafio da ilha, com invernos diferentes a cada ano, perigos da própria ilha e a escolha entre tranquilo, equilibrado e difícil; água e sujeira, com doenças; convivência; fogo entre casas juntas.
+**A dificuldade da vila grande.** Aprovado pelo Ronan em 2026-12-27, um problema por vez, com aviso antes e solução, sem mudar o começo: consumo e trabalho que crescem com a gente (o consumo é a 0.51; disposição, aprender, risco e trabalho ruim vêm em seguida); o desafio da ilha, com invernos diferentes a cada ano, perigos da própria ilha e a escolha entre tranquilo, equilibrado e difícil; água e sujeira, com doenças; convivência; fogo entre casas juntas.
 
 Conservação de comida e pomares vêm depois da primeira lavoura, em versão própria; água segura e doenças, com o Marco 4; cais, com o comércio por barco; outras terras, com o Marco 7.
 
