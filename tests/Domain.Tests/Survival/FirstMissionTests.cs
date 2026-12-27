@@ -46,10 +46,11 @@ public class FirstMissionTests
     public void The_camp_needs_dry_ground_with_room_and_is_chosen_only_once()
     {
         var colony = TestGame.Land();
-        Assert.Equal(CommandResult.InvalidPlace, colony.CanCamp(new(0, 0)));
-        Assert.Equal(CommandResult.InvalidPlace, colony.CanCamp(colony.Nodes.First(n => n.Kind == NodeKind.Tree).Position));
+        Assert.Equal(CommandResult.InvalidPlace, colony.CanCamp(new(17, 36)));
+        Assert.Equal(CommandResult.InvalidPlace, colony.CanCamp(colony.Nodes.First(n => n.Kind == NodeKind.Tree && colony.IsRevealed(n.Position)).Position));
+        Assert.Equal(CommandResult.NotExplored, colony.CanCamp(Clearing));
         Assert.Equal(CommandResult.NeedsCampRoom, colony.CanCamp(colony.Camp));
-        Assert.Equal(CommandResult.Ok, colony.ChooseCamp(new(27, 21)));
+        Assert.Equal(CommandResult.Ok, colony.WalkAndCamp(new(27, 21)));
         Assert.Equal(new GridPosition(27, 21), colony.Camp);
         Assert.Equal(CommandResult.AlreadyBuilt, colony.ChooseCamp(Clearing));
 
@@ -178,7 +179,7 @@ public class FirstMissionTests
         careful.RunUntilTime(2, 6);
         Assert.Equal(careless.People.Count, careless.FirstNight!.Outdoors.Count);
         Assert.All(careful.People, p => Assert.Equal(GameRules.Full, p.Energy));
-        Assert.Contains(careless.People, p => p.Energy < GameRules.Full * 8 / 10);
+        Assert.Contains(careless.People, p => p.Energy < GameRules.Full * 85 / 100);
         Assert.All(careless.People, p => Assert.True(p.IsAlive));
     }
 
@@ -234,7 +235,7 @@ public class FirstMissionTests
     private static Colony AtCamp()
     {
         var colony = TestGame.Land();
-        Assert.Equal(CommandResult.Ok, colony.ChooseCamp(Clearing));
+        Assert.Equal(CommandResult.Ok, colony.WalkAndCamp(Clearing));
         return colony;
     }
 

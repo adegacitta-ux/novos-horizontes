@@ -47,7 +47,7 @@ func _check_landing() -> void:
 	await _expect("Andar", "a primeira dica ensina a andar")
 	_check(_main.find_child("HintVoice", true, false).text.begins_with("Ana: "), "e quem dá o motivo é alguém do grupo")
 	await _photo("1-andar")
-	await _click_ground(Vector2i(19, 27))
+	await _click_ground(Vector2i(36, 65))
 	_check(_title() == "✓ Isso mesmo", "andar cumpre a dica")
 	await _frames(45)
 	_check(not _hint().visible, "e ela some, com um respiro antes da próxima")
@@ -91,7 +91,7 @@ func _check_camp() -> void:
 	var colony_ready := false
 	await _tap(KEY_SPACE)
 	await _press_button(_main, "Escolher o lugar do acampamento")
-	await _click_ground(Vector2i(20, 21))
+	await _click_ground(Vector2i(37, 64))
 	await _tap(KEY_1)
 	await _expect("Trabalhar", "com o acampamento, a dica de trabalhar")
 	await _photo("7-trabalhar")

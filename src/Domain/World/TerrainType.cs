@@ -7,4 +7,7 @@ public enum TerrainType
     Grass,
     Forest,
     Rock,
+
+    /// <summary>Vau: água rasa por onde se atravessa a pé, mas onde não se constrói.</summary>
+    Ford,
 }

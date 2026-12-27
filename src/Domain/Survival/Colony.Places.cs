@@ -3,7 +3,7 @@ using NovosHorizontes.Domain.World;
 namespace NovosHorizontes.Domain.Survival;
 
 /// <summary>
-/// Conhecimento do território: a ilha está toda à vista, e o que se conquista é conhecer cada lugar. O grau sobe só com o
+/// Conhecimento do território: ver um lugar é só o começo (ver Colony.Exploration.cs), e o que se conquista é conhecê-lo. O grau sobe só com o
 /// trabalho feito ali. Quem conhece bem rende um pouco mais, percebe antes o que está acabando e ensina levando junto. O que
 /// está na Crônica ajuda quem vem depois, mas não substitui ter ido; e um lugar pode ser esquecido.
 /// </summary>
@@ -14,7 +14,7 @@ public sealed partial class Colony
 
     private readonly Dictionary<PlaceKind, int> _placeNotices = [];
 
-    /// <summary>As matas, os pontos de pesca e, depois das primeiras pegadas, a trilha dos lobos, do mais perto do acampamento ao mais longe.</summary>
+    /// <summary>As matas e os pontos de pesca já vistos e, depois das primeiras pegadas, a trilha dos lobos, do mais perto do acampamento ao mais longe.</summary>
     public IReadOnlyList<IslandPlace> Places
     {
         get
@@ -22,8 +22,8 @@ public sealed partial class Colony
             EnsureForests();
             return
             [
-                .. _forests.Select(f => new IslandPlace(PlaceKind.Forest, f.Anchor))
-                    .Concat(_nodes.Where(n => n.Kind == NodeKind.FishSpot).Select(n => new IslandPlace(PlaceKind.Shoal, n.Position)))
+                .. _forests.Where(f => f.Trees.Exists(t => IsRevealed(t.Position))).Select(f => new IslandPlace(PlaceKind.Forest, f.Anchor))
+                    .Concat(_nodes.Where(n => n.Kind == NodeKind.FishSpot && IsRevealed(n.Position)).Select(n => new IslandPlace(PlaceKind.Shoal, n.Position)))
                     .Concat(WolfTrailPlace is { } trail ? [trail] : [])
                     .OrderBy(p => p.Position.DistanceTo(Camp)).ThenBy(p => p.Position.Y).ThenBy(p => p.Position.X),
             ];

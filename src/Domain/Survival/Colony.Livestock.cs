@@ -88,7 +88,7 @@ public sealed partial class Colony
 
     /// <summary>Bichos que dá para pegar: os soltos da espécie e, sem ameaçar o mato, os selvagens dela.</summary>
     private IEnumerable<Animal> CandidatesFor(AnimalKind species) => _animals.Where(a =>
-        a.PenId is null && a.LeaderId is null && (a.Kind == species || (a.Kind == Rules.Livestock[species].Wild && IsPlentiful(a.Kind))));
+        a.PenId is null && a.LeaderId is null && IsRevealed(a.Position) && (a.Kind == species || (a.Kind == Rules.Livestock[species].Wild && IsPlentiful(a.Kind))));
 
     private void UpdateLivestock()
     {

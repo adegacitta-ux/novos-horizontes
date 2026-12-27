@@ -31,6 +31,19 @@ public sealed record FirstMissionRule
     public required int OutdoorsWithoutFire { get; init; }
 }
 
+/// <summary>Como a ilha coberta se revela.</summary>
+public sealed record ExplorationRule
+{
+    /// <summary>Até quantas horas antes da noite alguém ainda sai para procurar o que falta.</summary>
+    public required int HoursBeforeNight { get; init; }
+
+    /// <summary>Até que distância do acampamento, em células, uma árvore cortada pesa na conta da mata da vila.</summary>
+    public required int ForestWithin { get; init; }
+
+    /// <summary>Até onde se vê, em células, de cima de um lugar alto.</summary>
+    public required int OverlookRange { get; init; }
+}
+
 /// <summary>Como o material chega às obras.</summary>
 public sealed record HaulingRule
 {

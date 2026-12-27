@@ -49,11 +49,14 @@ public static partial class Texts
             return "da costa";
         }
 
-        var (x, y) = (shoal.Position.X - colony.Camp.X, shoal.Position.Y - colony.Camp.Y);
+        return $"{SideOfCamp(colony, shoal.Position)} do acampamento";
+    }
+
+    private static string SideOfCamp(Colony colony, GridPosition place)
+    {
+        var (x, y) = (place.X - colony.Camp.X, place.Y - colony.Camp.Y);
         var (right, down) = (x - y, (x + y) / 2);
-        return Math.Abs(right) >= Math.Abs(down)
-            ? right > 0 ? "à direita do acampamento" : "à esquerda do acampamento"
-            : down > 0 ? "abaixo do acampamento" : "acima do acampamento";
+        return Math.Abs(right) >= Math.Abs(down) ? right > 0 ? "à direita" : "à esquerda" : down > 0 ? "abaixo" : "acima";
     }
 
     private static string ShoalAdvice(Colony colony) =>

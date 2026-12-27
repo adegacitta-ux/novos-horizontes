@@ -22,7 +22,7 @@ func _run() -> void:
 	var clock: Label = main.find_child("Clock", true, false)
 	var bounds: Rect2 = world.Bounds
 
-	_check(terrain.get_used_cells().size() == 40 * 40, "todas as células são desenhadas")
+	_check(terrain.get_used_cells().size() == 80 * 80, "todas as células são desenhadas")
 	var title: Control = main.get_node("UI/Title")
 	_check(not clock.is_visible_in_tree(), "na tela de abertura os painéis da partida não aparecem")
 	_check(title.visible and not world.visible, "a tela de abertura cobre a ilha, que não é desenhada")
@@ -53,16 +53,16 @@ func _run() -> void:
 	_check(clock.text == paused_at, "Espaço pausa o tempo")
 
 	await _tap(KEY_1)
-	for cell: Vector2i in [Vector2i(18, 29), Vector2i(19, 26), Vector2i(20, 24)]:
+	for cell: Vector2i in [Vector2i(36, 67), Vector2i(37, 64), Vector2i(38, 62)]:
 		await _click(terrain.get_global_transform_with_canvas() * terrain.map_to_local(cell))
 		await _frames(150)
 	await _press_button(main, "Escolher o lugar do acampamento")
-	await _click(terrain.get_global_transform_with_canvas() * terrain.map_to_local(Vector2i(20, 21)))
+	await _click(terrain.get_global_transform_with_canvas() * terrain.map_to_local(Vector2i(38, 59)))
 	await _frames(5)
 	_check(_button(main, "Escolher o lugar do acampamento") == null, "clicar no chão escolhe o lugar do acampamento")
 	resting = camera.position
 	await _tap(KEY_3)
-	await _click(terrain.get_global_transform_with_canvas() * terrain.map_to_local(Vector2i(24, 21)))
+	await _click(terrain.get_global_transform_with_canvas() * terrain.map_to_local(Vector2i(42, 59)))
 	await _frames(90)
 	_check(clock.text != paused_at, "a tecla 3 faz o tempo correr")
 	_check(camera.position.x > resting.x + 50.0, "clicar leva o fundador até a célula, com a câmera")

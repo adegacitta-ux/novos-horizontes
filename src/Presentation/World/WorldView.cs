@@ -22,9 +22,16 @@ public partial class WorldView : Node2D
     /// <summary>Pontos da textura da costa por célula.</summary>
     private const int ShoreDetail = 6;
 
+    /// <summary>Quanto o barco da chegada abre na neblina, em células.</summary>
+    private const float BoatOpening = 9f;
+
+    /// <summary>Quanta terra há em um vau: um pouco menos que na margem, para a água passar rasa por cima.</summary>
+    private const float FordLand = 0.43f;
+
     private TileMapLayer _terrain = null!;
     private Line2D _cursor = null!;
     private Polygon2D _ground = null!;
+    private Polygon2D _mist = null!;
     private WorldMap? _map;
     private Image _noise = null!;
     private Pick? _hovered;
@@ -36,6 +43,12 @@ public partial class WorldView : Node2D
 
     /// <summary>Área do mapa em coordenadas globais.</summary>
     public Rect2 Bounds { get; private set; }
+
+    /// <summary>Os lugares altos do mapa.</summary>
+    public IReadOnlyList<GridPosition> Hills { get; private set; } = [];
+
+    /// <summary>Raio, em células, da encosta de um lugar alto.</summary>
+    public const float HillReach = 3.7f;
 
     /// <summary>Se a célula sob o cursor fica em destaque.</summary>
     public bool IsCursorEnabled { get; set; } = true;
@@ -57,11 +70,13 @@ public partial class WorldView : Node2D
         _terrain = GetNode<TileMapLayer>("Terrain");
         _cursor = GetNode<Line2D>("Cursor");
         _ground = GetNode<Polygon2D>("Ground");
+        _mist = GetNode<Polygon2D>("Mist");
     }
 
-    public void Render(WorldMap map)
+    /// <param name="hills">Os lugares altos, que ganham luz de um lado e sombra do outro.</param>
+    public void Render(WorldMap map, IReadOnlyList<GridPosition> hills)
     {
-        _map = map;
+        (_map, Hills) = (map, hills);
         _terrain.Clear();
         foreach (var position in map.Positions())
         {
@@ -126,6 +141,46 @@ public partial class WorldView : Node2D
         GetNode<GroundDetails>("Details").Modulate = new Color(1f, 1f - (autumn * 0.15f), 1f - (autumn * 0.4f), 1f - (snow * 0.85f));
     }
 
+    /// <summary>O que já se conhece da ilha, para quem desenha.</summary>
+    public Veil Veil { get; } = new();
+
+    /// <summary>Mostra a neblina desta partida, já com tudo o que se conhece aberto.</summary>
+    public void ShowVeil(Colony colony)
+    {
+        Veil.Show(colony);
+        var material = (ShaderMaterial)_mist.Material;
+        material.SetShaderParameter("seen", Veil.Texture);
+        material.SetShaderParameter("map_size", new Vector2(_map!.Width, _map.Height));
+        material.SetShaderParameter("origin", _terrain.MapToLocal(Vector2I.Zero));
+        material.SetShaderParameter("noise", GroundParameter("noise"));
+        AdvanceVeil(0);
+    }
+
+    /// <summary>A neblina recua do que apareceu. <paramref name="boat"/> é o barco da chegada, que abre caminho por ela.</summary>
+    public void AdvanceVeil(double delta, Vector2? boat = null)
+    {
+        Veil.Advance(delta);
+        _mist.Visible = !Veil.IsLifted;
+        if (_mist.Visible)
+        {
+            var material = (ShaderMaterial)_mist.Material;
+            material.SetShaderParameter("beyond", Veil.Beyond);
+            material.SetShaderParameter("opening", OpeningAround(boat));
+        }
+    }
+
+    /// <summary>Lugar em células e raio da abertura em volta do barco; raio 0 sem ele.</summary>
+    public Vector3 OpeningAround(Vector2? boat)
+    {
+        if (boat is not { } at)
+        {
+            return Vector3.Zero;
+        }
+
+        var from = at - _terrain.MapToLocal(Vector2I.Zero);
+        return new Vector3((from.X / 64f) + (from.Y / 32f), (from.Y / 32f) - (from.X / 64f), BoatOpening);
+    }
+
     /// <summary>Refaz as trilhas quando alguma surge ou some.</summary>
     public void ShowTrails(Colony colony)
     {
@@ -143,7 +198,7 @@ public partial class WorldView : Node2D
     private static ImageTexture PaintTrails(Colony colony)
     {
         var (width, height) = (colony.Map.Width * TrailDetail, colony.Map.Height * TrailDetail);
-        var image = Image.CreateEmpty(width, height, false, Image.Format.Rg8);
+        using var image = Image.CreateEmpty(width, height, false, Image.Format.Rg8);
         foreach (var cell in colony.Trails)
         {
             var links = new List<Vector2> { Vector2.Zero };
@@ -206,9 +261,11 @@ public partial class WorldView : Node2D
         var ripple = new Vector2(NoiseAt((cell * 0.16f) + (Vector2.One * 0.11f)), NoiseAt((cell * 0.16f) + (Vector2.One * 0.63f))) - (Vector2.One * 0.5f);
         return Smooth(cell + (bend * 0.9f) + (ripple * 0.35f), IsLand);
 
-        float IsLand(int x, int y) => _map!.GetTerrain(
-            new GridPosition(Math.Clamp(x, 0, _map.Width - 1), Math.Clamp(y, 0, _map.Height - 1))) == TerrainType.Water ? 0f : 1f;
+        float IsLand(int x, int y) => LandIn(_map!.GetTerrain(
+            new GridPosition(Math.Clamp(x, 0, _map.Width - 1), Math.Clamp(y, 0, _map.Height - 1))));
     }
+
+    private static float LandIn(TerrainType terrain) => terrain switch { TerrainType.Water => 0f, TerrainType.Ford => FordLand, _ => 1f };
 
     /// <summary>Lê o ruído como a placa de vídeo: repetido e suave entre os pontos.</summary>
     private float NoiseAt(Vector2 at)
@@ -227,13 +284,13 @@ public partial class WorldView : Node2D
 
     private void PaintGround(WorldMap map)
     {
-        var cover = Image.CreateEmpty(map.Width, map.Height, false, Image.Format.Rgba8);
+        using var cover = Image.CreateEmpty(map.Width, map.Height, false, Image.Format.Rgba8);
         foreach (var position in map.Positions())
         {
             var terrain = map.GetTerrain(position);
             var isGreen = terrain is TerrainType.Grass or TerrainType.Forest or TerrainType.Rock;
             cover.SetPixel(position.X, position.Y, new Color(
-                terrain == TerrainType.Water ? 0f : 1f,
+                LandIn(terrain),
                 isGreen ? 1f : 0f,
                 terrain == TerrainType.Rock ? 1f : 0f,
                 terrain == TerrainType.Forest ? 1f : 0f));
@@ -248,6 +305,7 @@ public partial class WorldView : Node2D
         material.SetShaderParameter("noise", ImageTexture.CreateFromImage(_noise));
         material.SetShaderParameter("map_size", new Vector2(map.Width, map.Height));
         material.SetShaderParameter("origin", _terrain.MapToLocal(Vector2I.Zero));
+        material.SetShaderParameter("hill", Hills.Count > 0 ? new Vector3(Hills[0].X, Hills[0].Y, HillReach) : Vector3.Zero);
 
         var area = Bounds.Grow(SeaMargin);
         _ground.Polygon =
@@ -255,6 +313,7 @@ public partial class WorldView : Node2D
             area.Position, new Vector2(area.End.X, area.Position.Y),
             area.End, new Vector2(area.Position.X, area.End.Y),
         ];
+        _mist.Polygon = _ground.Polygon;
     }
 
     /// <summary>
@@ -263,7 +322,7 @@ public partial class WorldView : Node2D
     /// </summary>
     private static ImageTexture PaintShore(WorldMap map)
     {
-        var image = Image.CreateEmpty(map.Width * ShoreDetail, map.Height * ShoreDetail, false, Image.Format.R8);
+        using var image = Image.CreateEmpty(map.Width * ShoreDetail, map.Height * ShoreDetail, false, Image.Format.R8);
         for (var y = 0; y < image.GetHeight(); y++)
         {
             for (var x = 0; x < image.GetWidth(); x++)
@@ -294,8 +353,8 @@ public partial class WorldView : Node2D
                 part.Y);
         }
 
-        float IsLand(int x, int y) => map.GetTerrain(
-            new GridPosition(Math.Clamp(x, 0, map.Width - 1), Math.Clamp(y, 0, map.Height - 1))) == TerrainType.Water ? 0f : 1f;
+        float IsLand(int x, int y) => LandIn(map.GetTerrain(
+            new GridPosition(Math.Clamp(x, 0, map.Width - 1), Math.Clamp(y, 0, map.Height - 1))));
     }
 
     private GridPosition? CellAt(Vector2 local)

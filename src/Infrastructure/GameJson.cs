@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using NovosHorizontes.Domain.Rules;
 
@@ -23,7 +24,39 @@ public static class GameJson
         return rules;
     }
 
-    public static Scenario ParseScenario(string json) => Parse<Scenario>(json);
+    /// <summary>
+    /// Lê um cenário. Com <c>extends</c>, ele só traz o que muda em relação a outro: cada propriedade que ele tem toma o
+    /// lugar da mesma propriedade do outro, inteira.
+    /// </summary>
+    /// <param name="read">Dá o texto de um cenário pelo nome.</param>
+    public static Scenario ParseScenario(string json, Func<string, string>? read = null) =>
+        ReadObject(json)["extends"]?.GetValue<string>() is { } name
+            ? Parse<Scenario>(Extend(json, (read ?? throw new FormatException($"Falta o cenário {name}."))(name)))
+            : Parse<Scenario>(json);
+
+    private static string Extend(string json, string basis)
+    {
+        var whole = ReadObject(basis);
+        foreach (var (key, value) in ReadObject(json).Where(p => p.Key != "extends"))
+        {
+            whole[key] = value?.DeepClone();
+        }
+
+        return whole.ToJsonString();
+    }
+
+    private static JsonObject ReadObject(string json)
+    {
+        try
+        {
+            return JsonNode.Parse(json, documentOptions: new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip }) as JsonObject
+                ?? throw new FormatException("O cenário precisa ser um objeto.");
+        }
+        catch (JsonException error)
+        {
+            throw new FormatException($"JSON inválido: {error.Message}", error);
+        }
+    }
 
     internal static T Parse<T>(string json)
     {

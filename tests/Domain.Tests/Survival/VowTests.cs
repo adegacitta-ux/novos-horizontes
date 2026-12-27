@@ -140,7 +140,7 @@ public class VowTests
     private static Colony Landed()
     {
         var colony = Colony.Start(TestGame.Rules, TestGame.Map, TestGame.Landing, 7);
-        colony.ChooseCamp(TestGame.Landing.Camp);
+        colony.WalkAndCamp(TestGame.Landing.Camp);
         return colony;
     }
 

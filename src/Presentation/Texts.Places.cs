@@ -34,7 +34,7 @@ public static partial class Texts
         // Quem abriu mais de um pesqueiro dá nome a todos, na ordem.
         var order = colony.Places.Where(p => p.Kind == PlaceKind.Shoal && colony.FirstToKnow(p) == id)
             .OrderBy(p => colony.Chronicle.First(e => e.Kind == ChronicleKind.PlaceKnown && e.Place == p.Position).Id).ToList().IndexOf(place);
-        return (order switch { 0 => "Pesqueiro", 1 => "Segundo Pesqueiro", 2 => "Terceiro Pesqueiro", 3 => "Quarto Pesqueiro", _ => "Quinto Pesqueiro" })
+        return (order switch { 0 => "Pesqueiro", 1 => "Segundo Pesqueiro", 2 => "Terceiro Pesqueiro", 3 => "Quarto Pesqueiro", 4 => "Quinto Pesqueiro", 5 => "Sexto Pesqueiro", _ => $"{order + 1}º Pesqueiro" })
             + $" de {NameOf(colony, id)}";
     }
 
@@ -129,7 +129,11 @@ public static partial class Texts
     }
 
     private static string PlacesLesson(Colony colony) =>
-        "A ilha está toda à vista, mas conhecer um lugar é outra coisa. Quem corta madeira em uma mata ou pesca em um ponto vai conhecendo aquele lugar; clicar nele não ensina.\n\n" +
+        (colony.HasUnseenLand
+            ? $"A ilha aparece por onde alguém daqui passa, e o que já se viu não se cobre mais: até agora, {colony.ExploredPercent}% dela. Ninguém busca nem constrói onde ainda não se viu; se falta algo que ninguém achou, alguém sai de dia para procurar. Do alto de um morro se vê mais longe.\n\n"
+                + "Conhecer um lugar é outra coisa. "
+            : "A ilha está toda à vista, mas conhecer um lugar é outra coisa. ") +
+        "Quem corta madeira em uma mata ou pesca em um ponto vai conhecendo aquele lugar; clicar nele não ensina.\n\n" +
         $"Quem conhece bem rende {colony.Rules.Places.KnownWorkPercent - 100}% a mais ali e percebe antes quando algo está acabando. Quem não conhece trabalha como sempre.\n\n" +
         "Ao lado de quem conhece se aprende mais depressa, e no tempo livre os moradores levam uns aos outros. Pais e mães também levam os filhos para ver um lugar que conhecem. Quando morre ou parte a última pessoa que conhecia um lugar, " +
         "resta o que ficou na Crônica: ajuda a reaprender, mas não substitui ir lá.\n\n" +

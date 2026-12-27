@@ -157,7 +157,7 @@ public sealed partial class Colony
     };
 
     private GridPosition? NearestSource(NodeKind kind) => _nodes
-        .Where(n => n.Kind == kind && !IsEmpty(n) && n.Position.DistanceTo(Camp) <= Rules.Pastimes.LessonWithin)
+        .Where(n => n.Kind == kind && !IsEmpty(n) && IsRevealed(n.Position) && n.Position.DistanceTo(Camp) <= Rules.Pastimes.LessonWithin)
         .OrderBy(n => n.Position.DistanceTo(Camp)).ThenBy(n => n.Id)
         .FirstOrDefault(n => FreeCellsAround(n.Position, null).Skip(1).Any())?.Position;
 
@@ -172,7 +172,7 @@ public sealed partial class Colony
 
     /// <summary>Chão livre, sem ninguém nele nem a caminho.</summary>
     private bool IsOpenGround(GridPosition cell) =>
-        Pathfinder.IsWalkable(Map, cell) && cell != Camp && BuildingAt(cell) is null && NodeAt(cell) is null
+        Pathfinder.IsWalkable(Map, cell) && IsRevealed(cell) && cell != Camp && BuildingAt(cell) is null && NodeAt(cell) is null
         && !_people.Concat(_visitors).Any(p => p.IsAlive && (p.Position == cell || p.Order?.Cell == cell));
 
     private Order? PlanAnimalCare(Person person)

@@ -32,6 +32,9 @@ public enum IdleKind
     /// <summary>A fonte existe, mas nada cresceu de novo.</summary>
     SourceEmpty,
 
+    /// <summary>Ninguém achou ainda onde há isso; está na parte coberta da ilha.</summary>
+    NotFoundYet,
+
     /// <summary>Os cardumes estão ralos, e o grupo espera que se recuperem.</summary>
     ShoalsThin,
 
@@ -173,7 +176,12 @@ public sealed partial class Colony
             return WhyNoTool(work, k => Rules.Tools[k].Node == kind);
         }
 
-        var full = _nodes.Where(n => n.Kind == kind && !IsEmpty(n)).ToList();
+        if (IsStillUnseen(work))
+        {
+            return new IdleCause(IdleKind.NotFoundYet, work);
+        }
+
+        var full = _nodes.Where(n => n.Kind == kind && !IsEmpty(n) && IsRevealed(n.Position)).ToList();
         if (full.Count == 0)
         {
             return new IdleCause(IdleKind.SourceEmpty, work);
@@ -213,7 +221,12 @@ public sealed partial class Colony
             return null;
         }
 
-        var prey = _animals.Select(a => a.Kind).Distinct().Where(k => Rules.Animals[k].CatchMinutes > 0 && IsPlentiful(k)).ToList();
+        if (IsStillUnseen(Assignment.Hunt))
+        {
+            return new IdleCause(IdleKind.NotFoundYet, Assignment.Hunt);
+        }
+
+        var prey = _animals.Where(a => IsRevealed(a.Position)).Select(a => a.Kind).Distinct().Where(k => Rules.Animals[k].CatchMinutes > 0 && IsPlentiful(k)).ToList();
         return prey.Count == 0 ? new IdleCause(IdleKind.TooFewAnimals, Assignment.Hunt)
             : prey.Exists(k => FreeWeapon(person, k) is not null)
                 ? new IdleCause(IdleKind.EnoughHands, Assignment.Hunt, Count: _people.Count(p => p != person && p.Order is { Kind: OrderKind.Hunt }))
@@ -230,9 +243,10 @@ public sealed partial class Colony
 
     private IdleCause WhyNoTent(Person person)
     {
-        var trees = _nodes.Where(n => n.Kind == NodeKind.Tree && !IsEmpty(n)).ToList();
+        var trees = _nodes.Where(n => n.Kind == NodeKind.Tree && !IsEmpty(n) && IsRevealed(n.Position)).ToList();
         var open = trees.Where(CanGatherAutomatically).ToList();
         return person.Cargo?.Amount >= Rules.Buildings[BuildingKind.Tent].WoodCost && ChooseHomeCell() is null ? new IdleCause(IdleKind.NoPlaceForTent)
+            : IsStillUnseen(Assignment.Wood) ? new IdleCause(IdleKind.NotFoundYet, Assignment.Wood)
             : trees.Count == 0 ? new IdleCause(IdleKind.SourceEmpty, Assignment.Wood)
             : open.Count == 0 ? new IdleCause(trees.Exists(IsInFallow) ? IdleKind.ForestFallow : IdleKind.TreesGrowing, Assignment.Wood)
             : Nearest(person, open, n => n.Position) is null ? new IdleCause(IdleKind.Unreachable, Assignment.Wood)
