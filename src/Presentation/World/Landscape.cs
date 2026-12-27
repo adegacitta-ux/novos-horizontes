@@ -49,6 +49,8 @@ public sealed class Landscape
     private readonly List<GridPosition> _sand = [];
     private readonly List<GridPosition> _forest = [];
     private readonly List<GridPosition> _forestEdge = [];
+    private HashSet<GridPosition> _windTrees = [];
+    private HashSet<GridPosition> _logs = [];
     private Colony _colony = null!;
     private Func<GridPosition, bool> _isKept = _ => false;
     private (int, int, int, GridPosition) _seen = (-1, -1, -1, default);
@@ -100,8 +102,25 @@ public sealed class Landscape
 
         (_colony, _seen, _isKept) = (colony, now, isKept);
         Plants = [.. Scatter()];
+        _windTrees = [.. Plants.Where(p => p.Model.StartsWith("wind_tree", StringComparison.Ordinal)).Select(p => p.Cell)];
+        _logs = [.. Plants.Where(p => p.Model == "fallen_log").Select(p => p.Cell)];
         Dwellers = [.. Settle()];
         Version++;
+    }
+
+    /// <summary>Se há uma árvore torta na célula: quem passa dá a volta, como nas da mata.</summary>
+    public bool IsWindTree(GridPosition cell) => _windTrees.Contains(cell);
+
+    /// <summary>Para que lado abrir o passo na diagonal que cruza um tronco caído, que fica na quina de cima da célula dele; zero sem tronco.</summary>
+    public Vector2 AwayFromLog(GridPosition from, GridPosition to)
+    {
+        // A quina que a diagonal cruza é a de cima da célula de maiores coordenadas entre as quatro.
+        if (!_logs.Contains(new GridPosition(Math.Max(from.X, to.X), Math.Max(from.Y, to.Y))))
+        {
+            return Vector2.Zero;
+        }
+
+        return (to.X - from.X) * (to.Y - from.Y) < 0 ? -Vector2.One.Normalized() : new Vector2(1f, -1f).Normalized();
     }
 
     private static float Roll(GridPosition cell, int salt) => Sprites.Vary(cell.X, cell.Y, salt, 1000) / 1000f;
