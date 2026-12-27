@@ -234,6 +234,7 @@ public partial class ColonyView : Node2D
         ForgetMotion();
         ForgetWolves();
         ForgetSounds();
+        ShowLandscape(colony, route);
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         _rocks =
         [
@@ -262,6 +263,7 @@ public partial class ColonyView : Node2D
         _minuteFraction = minuteFraction;
         _clock += delta;
         MoveToSpots(delta);
+        RefreshLandscape(delta);
         if (delta > 0)
         {
             AdvanceStrides(delta);
@@ -469,6 +471,7 @@ public partial class ColonyView : Node2D
         }
 
         AddGame(items);
+        AddLandscape(items);
         foreach (var person in Present.Where(p => !IsInside(p)))
         {
             var at = PositionOf(person) + (Arrival is null ? _offsets.GetValueOrDefault(person.Id) : Vector2.Zero);

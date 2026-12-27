@@ -30,6 +30,8 @@ public partial class WorldView : Node2D
     private Pick? _hovered;
     private Colony? _trailsOf;
     private int _trailVersion;
+    private Landscape? _plantsOf;
+    private int _plantVersion;
 
     /// <summary>Disparado quando muda o que está sob o cursor; nulo quando ele sai do mapa.</summary>
     public event Action<Pick?>? HoverChanged;
@@ -137,6 +139,16 @@ public partial class WorldView : Node2D
         (_trailsOf, _trailVersion) = (colony, colony.TrailVersion);
         ((ShaderMaterial)_ground.Material).SetShaderParameter("trails", PaintTrails(colony));
         GetNode<GroundDetails>("Details").Clear(colony.IsPaved);
+    }
+
+    /// <summary>Refaz as plantas rentes ao chão quando elas mudam.</summary>
+    public void ShowPlants(Landscape landscape)
+    {
+        if (!ReferenceEquals(landscape, _plantsOf) || landscape.Version != _plantVersion)
+        {
+            (_plantsOf, _plantVersion) = (landscape, landscape.Version);
+            GetNode<GroundDetails>("Details").SetPlants(landscape.Plants);
+        }
     }
 
     /// <summary>Faixa macia que liga cada célula de trilha às vizinhas; no verde, só a parte calçada.</summary>

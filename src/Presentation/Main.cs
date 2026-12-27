@@ -256,6 +256,7 @@ public partial class Main : Node
         _speech.Refresh(_speed == 0 ? 0 : delta);
         _cues.Refresh(_speed == 0 ? 0 : delta);
         _world.ShowTrails(_colony);
+        _world.ShowPlants(_view.Landscape);
         PanCamera(delta);
         Follow(_view.PositionOf(_colony.Founder), delta);
         var night = NightAt(_colony.Time);

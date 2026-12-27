@@ -97,6 +97,21 @@ def shrub(seed, material, size, count=170):
     return m
 
 
+def wind_tree(seed):
+    """Árvore baixa da praia, deitada pelo vento do mar; inclina-se para -y."""
+    m = Model(seed)
+    rng = m.rng
+    lean = lambda t: vec(.05 * math.sin(t * 6), -.75 * t ** 1.4, 1.1 * t ** .8)
+    m.tube([lean(t) - (0, 0, .2 * (t == 0)) for t in (0, .2, .45, .7, 1)], [.1, .065, .053, .042, .024], "bark", 8, 1)
+    blobs = []
+    for along, reach, side, rise, size in ((.6, -.1, .07, .03, .23), (.8, .1, -.21, .1, .28), (.85, .17, .21, .17, .3), (1, .35, 0, .17, .3), (1, .66, -.12, .09, .23), (1, .7, .16, .03, .21), (1, .96, 0, 0, .14)):
+        c = lean(along) + vec(side + rng.uniform(-.07, .07), -reach, rise)
+        blobs.append((*c, size))
+        m.tube([lean(along * .8), c], [.025, .009], "bark", 5, .9, cap=False)
+    crown(m, blobs, 330, .17, "leaves_bush")
+    return m
+
+
 def tuft(material, wide, tall, cards=3):
     m = Model(1)
     angles = [math.pi * k / cards for k in range(cards)]
@@ -144,6 +159,7 @@ MODELS = {
     "oak_a_winter": lambda: broadleaf(21, 5.2, 2.0, "leaves_a", 0, 0), "oak_b_winter": lambda: broadleaf(22, 4.5, 1.8, "leaves_a", 0, 0),
     "pine_a": lambda: conifer(24, 6.2, 1.55), "pine_b": lambda: conifer(25, 5.0, 1.4, (.9, 1, .95)),
     "bush": lambda: shrub(27, "leaves_bush", .62), "bush_autumn": lambda: shrub(27, "leaves_dry", .62, 110), "bush_winter": lambda: shrub(27, "leaves_dry", .55, 34),
+    "wind_tree_a": lambda: wind_tree(7), "wind_tree_b": lambda: wind_tree(8),
     "grass_a": lambda: tuft("grass_a", .55, .34), "grass_b": lambda: tuft("grass_b", .6, .42), "flowers": lambda: tuft("flowers", .5, .4),
 }
 

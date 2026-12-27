@@ -19,6 +19,7 @@ public partial class Stage3D : Node3D
     private readonly Signs3D _signs = new();
     private readonly Rain3D _rain = new();
     private readonly Gulls3D _gulls = new();
+    private readonly Plants3D _plants = new() { Name = "Plants" };
     private WorldView _world = null!;
     private ColonyView _view = null!;
     private Colony? _shown;
@@ -32,7 +33,7 @@ public partial class Stage3D : Node3D
     public void Build(WorldMap map, WorldView world, ColonyView view, Node overlay)
     {
         (_world, _view) = (world, view);
-        foreach (var part in new Node[] { _sky, _island, _colony, _rain, _gulls, Camera })
+        foreach (var part in new Node[] { _sky, _island, _colony, _rain, _gulls, _plants, Camera })
         {
             AddChild(part);
         }
@@ -61,6 +62,7 @@ public partial class Stage3D : Node3D
         _island.SetQuality(level);
         _colony.SetQuality(level);
         _rain.SetQuality(level);
+        _plants.SetQuality(level);
 
         // Em computador simples, os modelos trocam mais cedo pela versão com menos detalhe.
         GetViewport().MeshLodThreshold = level switch { 0 => 3f, 1 => 1.5f, _ => 1f };
@@ -102,6 +104,8 @@ public partial class Stage3D : Node3D
             _colony.PutMarker(Ground.At(place.Ground, place.Height * Colony3D.PixelHeight));
         }
 
+        _view.Gaze = (new Vector2(Camera.Focus.X, Camera.Focus.Z) / Ground3D.Cell, Mathf.Min(8f + (Camera.Distance * 0.6f), 26f));
+        _plants.Refresh(_view.Landscape, Ground, snow);
         _colony.Refresh(night, delta);
         _rain.Refresh(isSnowing, _view, Ground, Camera, overcast, night);
         _gulls.Refresh(_view.Arrival is null ? Ground.At(_shown.Camp) : Camera.Focus, (float)_view.Clock, 1f - Mathf.Max(night, overcast));

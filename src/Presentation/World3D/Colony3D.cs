@@ -40,6 +40,9 @@ public partial class Colony3D : Node3D
 
     private static readonly Color[] LeafTones = [new("8a5a26"), new("a8742c"), new("6e3f1e")];
 
+    /// <summary>Vulto de peixe de enfeite na lagoa.</summary>
+    private static readonly Color Shadowy = new(0.3f, 0.5f, 0.52f);
+
     private static readonly Color Gold = new("d9b25a");
 
     private readonly PropBatch _props = new();
@@ -148,6 +151,7 @@ public partial class Colony3D : Node3D
         PutCamp();
         PutBoats();
         PutBeasts((float)delta);
+        PutCreatures();
         PutPeople(delta);
         PutFootprints();
         _props.Flush();
@@ -919,6 +923,30 @@ public partial class Colony3D : Node3D
     }
 
     private Vector3 BoatPlace(Vector2 at, float time) => _ground.At(at) with { Y = -0.08f + (Mathf.Sin(time * 1.1f) * 0.035f) };
+
+    /// <summary>Bichos de enfeite, com um só desenho por modelo.</summary>
+    private void PutCreatures()
+    {
+        foreach (var creature in _view.Creatures)
+        {
+            var at = _ground.OnGround(creature.At.X * Ground3D.Cell, creature.At.Y * Ground3D.Cell);
+            var turn = new Basis(Vector3.Up, Mathf.Atan2(creature.Way.X, creature.Way.Y));
+            if (creature.Kind == CreatureKind.Fish)
+            {
+                if (at.Y < -0.2f)
+                {
+                    // Um vulto achatado, rente à superfície: mais fundo, a água o esconderia.
+                    _props.Put(creature.Model, new Transform3D(turn * Basis.FromScale(new Vector3(creature.Size, creature.Size * 0.12f, creature.Size)), at with { Y = 0.012f }), Shadowy);
+                }
+
+                continue;
+            }
+
+            at.Y = Mathf.Max(at.Y, 0f) + creature.Height;
+            var size = creature.Size * Mathf.Max(creature.Presence, 0.01f);
+            _props.Put(creature.Model, new Transform3D(turn * Basis.FromScale(new Vector3(size * creature.Open, size, size)), at));
+        }
+    }
 
     private void PutBeasts(float delta)
     {
