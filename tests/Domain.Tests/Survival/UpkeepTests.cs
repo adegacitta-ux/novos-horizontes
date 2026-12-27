@@ -27,6 +27,51 @@ public class UpkeepTests
     }
 
     [Fact]
+    public void An_urgent_repair_can_spend_wood_reserved_for_a_future_building()
+    {
+        var reserve = TestGame.Rules.Buildings[BuildingKind.Board].WoodCost;
+        var colony = Start(s => s with
+        {
+            Minute = (40L - 1) * GameTime.MinutesPerDay + (9 * 60),
+            Stock = new Dictionary<ResourceKind, int>(s.Stock) { [ResourceKind.Wood] = reserve },
+            Buildings = [.. s.Buildings.Select((b, i) => i == 0 ? b with { Condition = 40 } : b)],
+        });
+        var target = colony.Buildings.Single(b => b.Condition == 40);
+
+        Assert.True(colony.IsLedgerKnown);
+        Assert.True(colony.IsAvailable(BuildingKind.Board));
+        Assert.Equal(CommandResult.Ok, colony.SaveFor(BuildingKind.Board));
+        Assert.Equal(reserve, colony.ReservedOf(ResourceKind.Wood));
+
+        colony.RunUntil(() => target.Condition == 100, 3 * GameTime.MinutesPerDay);
+
+        Assert.Equal(reserve - colony.Rules.Upkeep.WoodCost, colony.Stock[ResourceKind.Wood]);
+        Assert.Equal(reserve, colony.ReservedOf(ResourceKind.Wood));
+        Assert.False(colony.AreSavingsReady);
+        Assert.Contains(colony.FlowsOf(ResourceKind.Wood, 1), f =>
+            f == (StockFlow.Repairs, colony.Rules.Upkeep.WoodCost));
+    }
+
+    [Fact]
+    public void Repair_uses_the_common_stock_when_local_wood_is_below_the_full_cost()
+    {
+        var colony = Start(s => s with
+        {
+            Stock = new Dictionary<ResourceKind, int>(s.Stock) { [ResourceKind.Wood] = 100 },
+            Buildings = [.. s.Buildings.Select((b, i) => i == 0 ? b with { Condition = 40, Wood = 1 } : b)],
+        });
+        var target = colony.Buildings.Single(b => b.Condition == 40);
+        var before = colony.Stock[ResourceKind.Wood];
+
+        colony.RunUntil(() => target.Condition == 100, 3 * GameTime.MinutesPerDay);
+
+        Assert.Equal(1, target.Wood);
+        Assert.Equal(before - colony.Rules.Upkeep.WoodCost, colony.Stock[ResourceKind.Wood]);
+        Assert.Contains(colony.FlowsOf(ResourceKind.Wood, 1), f =>
+            f == (StockFlow.Repairs, colony.Rules.Upkeep.WoodCost));
+    }
+
+    [Fact]
     public void Without_repairs_the_leak_is_announced_and_explains_the_bad_mood()
     {
         var colony = Start(
@@ -65,6 +110,7 @@ public class UpkeepTests
         {
             Upkeep = upkeep?.Invoke(colony.Rules.Upkeep) ?? colony.Rules.Upkeep,
             Mood = colony.Rules.Mood with { StartDay = 1 },
+            Ledger = colony.Rules.Ledger with { StartDay = 1 },
         };
         return Colony.FromSnapshot(rules, colony.Map, change?.Invoke(colony.ToSnapshot()) ?? colony.ToSnapshot(), TestGame.Scenario);
     }
