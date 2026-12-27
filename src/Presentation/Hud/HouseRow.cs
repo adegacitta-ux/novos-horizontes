@@ -72,7 +72,7 @@ public partial class HouseRow : VBoxContainer
         _title.Text = Texts.ShortNameOf(climate.House);
         _title.TooltipText = $"Ver {climate.Person.Name}";
         _line.TooltipText = _title.TooltipText;
-        GameHud.SetIcon(_title, climate.Level is { } level ? Sprites.Icon(level) : Sprites.Icon("people"), 18);
+        GameHud.SetIcon(_title, climate.Level is { } level ? Sprites.Icon(level, climate.Feeling) : Sprites.Icon("people"), 18);
         _line.Text = Texts.ClimateLine(climate, colony);
         var isBad = climate.Trouble is not null || climate.Level is MoodLevel.Stressed;
         _line.AddThemeColorOverride("font_color", isBad ? Signals.BadText : new Color(1, 1, 1, climate.Level is MoodLevel.Tense ? 0.95f : 0.75f));
@@ -106,7 +106,7 @@ public partial class HouseRow : VBoxContainer
                 button.SetMeta(PersonMeta, member.Id);
                 button.Text = $"{Texts.Called(member)}: {Texts.LowerFirst(Texts.Activity(colony, member).Split('\n')[0])}";
                 button.TooltipText = $"{Texts.Called(member)}: {Texts.Activity(colony, member)}";
-                GameHud.SetIcon(button, colony.ShowsMood(member) ? Sprites.Icon(colony.MoodOf(member)) : Sprites.Icon("people"), 14);
+                GameHud.SetIcon(button, colony.ShowsMood(member) ? Sprites.Icon(colony.MoodOf(member), member.Feeling) : Sprites.Icon("people"), 14);
             }
         }
     }

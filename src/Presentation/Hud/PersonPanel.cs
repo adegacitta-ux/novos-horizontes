@@ -182,7 +182,7 @@ public partial class PersonPanel : VBoxContainer
         ((Label)_causesColumn.GetChild(0)).Text = person.IsVisitor ? "O que acha do lugar" : "O que pesa no humor";
         var mood = colony.MoodOf(person);
         var isMourning = colony.IsMourning(person);
-        _face.Texture = Sprites.Icon(isMourning ? MoodLevel.Tense : mood);
+        _face.Texture = isMourning ? Sprites.Icon("mood_grief") : Sprites.Icon(mood);
         _effect.Text = person.IsVisitor ? Texts.VisitorMind(colony, person)
             : !colony.IsMoodKnown ? "" : !colony.HasMood(person) && colony.ShowsMood(person) ? Texts.SilentMood(mood, isMourning, person.IsFounder)
             : colony.HasMood(person) ? Texts.Describe(mood, isMourning, colony.Rules.Mood.WorkPercent[mood]) : "";

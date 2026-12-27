@@ -91,7 +91,7 @@ public partial class PersonRow : VBoxContainer
         _mood.Visible = (colony.IsMoodKnown || colony.IsStoryKnown(person)) && person.IsAlive;
         if (_mood.Visible)
         {
-            GameHud.SetIcon(_mood, !colony.ShowsMood(person) ? Sprites.Icon("people") : Sprites.Icon(colony.MoodOf(person)), 18);
+            GameHud.SetIcon(_mood, !colony.ShowsMood(person) ? Sprites.Icon("people") : Sprites.Icon(colony.MoodOf(person), person.Feeling), 18);
         }
 
         _mood.TooltipText = colony.IsMoodKnown ? "Ver humor e relações" : "Ver a história e as aptidões";
