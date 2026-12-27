@@ -37,6 +37,20 @@ A ilha deve funcionar como um ecossistema, e não como um cenário com bichos so
 ### 1.4 O que ainda não existe
 Lobo que caça coelho ou javali, matilhas de tamanho variado, território, rastros de outros bichos, animais que comem a vegetação, plantações, captura de coelhos, etapa de domesticação e população limitada pelo ambiente.
 
+### 1.5 Vida de enfeite
+Plantas e bichos que só dão vida à paisagem. Não comem, não se reproduzem, não são recurso e não mudam a partida. O lugar de cada um sai do mapa, sempre igual.
+
+| Zona | Plantas | Bichos | O que é fato |
+| --- | --- | --- | --- |
+| Costa, na areia | Capim de duna e árvores baixas deitadas pelo vento | Maria-farinha (*Ocypode quadrata*) e piru-piru (*Haematopus palliatus*) | O caranguejo cava tocas na areia e se recolhe no frio; a ave anda em pequenos grupos e procura moluscos na beira do mar |
+| Mata, no chão da floresta e na borda | Samambaias, cogumelos e troncos caídos com musgo | Sabiá-laranjeira (*Turdus rufiventris*) e borboletas | O sabiá cisca no chão, na borda da mata |
+| Lagoa, água sem ligação com o mar | Juncos e taboas | Marreca-pé-vermelho (*Amazonetta brasiliensis*), rãs e peixes | A marreca vive em água doce rasa com vegetação |
+
+- As aves saem de dia e sem chuva; borboletas, na primavera e no verão; caranguejos e rãs somem no inverno.
+- Quem chega perto espanta as aves, o caranguejo e a rã, que voltam pouco depois.
+- **Simplificação:** os bichos são um pouco maiores que os de verdade, para se verem, e o caranguejo também aparece de dia. Os cogumelos não têm espécie e ninguém os come.
+- Para conferir a biologia: [maria-farinha](https://www.scielo.br/j/rbzool/a/Xdr7jzGGxckVYfzxbSrKfVy/?lang=en), [piru-piru](https://bioone.org/journals/waterbirds/volume-46/issue-2-4/063.046.0416/Foraging-Repertoire-of-American-Oystercatcher-Haematopus-palliatus-in-Two-Different/10.1675/063.046.0416.full), [marreca](https://datazone.birdlife.org/species/factsheet/brazilian-teal-amazonetta-brasiliensis/details). Os textos ainda não foram lidos por inteiro.
+
 ## 2. Princípios
 1. **Bicho, não monstro.** O lobo age como animal selvagem. Prevenir com fogo, abrigo e cerca vale mais que lutar.
 2. **Causa antes da consequência.** Nada aparece, morre ou some sem um motivo que a simulação conheça.

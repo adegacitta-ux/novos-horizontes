@@ -14,6 +14,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
 import blender_kit
+import landscape
 import render_people as people
 import render_scenery as scenery
 from mathutils import Matrix, Vector
@@ -59,7 +60,7 @@ STONE = {"size": 1, "is_wall": False}
 SHELTERED = .05
 BALL, BEVEL, ROCK = blender_kit.ball, blender_kit.bevel, scenery.rock
 scenery.rock = plain_rock
-for module in (blender_kit, scenery, people):
+for module in (blender_kit, landscape, scenery, people):
     module.material, module.ball, module.bevel = material, plain_ball, plain_bevel
 
 
@@ -99,6 +100,10 @@ def gather(move):
     return corners[first], index.reshape(-1, 3)
 
 
+# Plantas de folha fina, que se veem dos dois lados e balançam.
+STALKS = ("dune_grass", "fern", "reeds")
+
+
 def save(name, move=Matrix.Identity(4)):
     corners, faces = gather(Matrix.Scale(CELL, 4) @ move)
     if name.startswith("held_"):
@@ -106,7 +111,8 @@ def save(name, move=Matrix.Identity(4)):
         corners[:, 11] *= .4
         if name in ("held_cup", "held_food"):
             corners[:, 8:11] *= .8
-    write_primitives({"worn": dict(points=corners[:, :3], normals=corners[:, 3:6], uvs=corners[:, 6:8], colors=corners[:, 8:12], extra=corners[:, 12:14], faces=faces)},
+    surface = "stalk" if name.startswith(STALKS) else "critter" if name in landscape.CREATURES else "worn"
+    write_primitives({surface: dict(points=corners[:, :3], normals=corners[:, 3:6], uvs=corners[:, 6:8], colors=corners[:, 8:12], extra=corners[:, 12:14], faces=faces)},
                      OUT / f"{name}.glb")
     print(name, len(faces), flush=True)
 
@@ -166,6 +172,8 @@ MODELS = {
     **{f"{name}_down": (lambda animal=animal, lift=lift: scenery.fallen(animal, lift), TO_FRONT) for name, animal, lift in (("rabbit", scenery.rabbit, .09), ("boar", scenery.boar, .24))},
     **{f"{name}_dressed": (lambda big=big: scenery.dressed(big), None) for name, big in (("rabbit", False), ("boar", True))},
     "stretched_hide": (scenery.stretched_hide, None), "wolf_den": (scenery.wolf_den, None), "street_sign": (scenery.street_sign, None),
+    **{name: (build, None) for name, (*_, build) in landscape.PLANTS.items()},
+    **{name: (build, TO_FRONT) for name, (*_, build) in landscape.CREATURES.items()},
     **{f"held_{kind}": (tool(kind), PERSON_TO_FRONT) for kind in ("hammer", "axe", "spear", "rod", "hoe", "cup", "food", "charcoal", "knife", "scraper", "needle")},
     **{f"held_{name}": (build, PERSON_TO_FRONT) for name, (build, _) in people.HELD.items() if name not in ("axe", "hammer", "spear", "rod", "hoe")},
 }
