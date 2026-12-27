@@ -17,14 +17,14 @@ public static partial class Texts
         "Vocês são quatro, com o pouco que deu para salvar do naufrágio do Constância. " +
         "A história de como chegaram aqui fica na Crônica, que abre depois da primeira noite.\n\n" +
         "Antes de escurecer, o grupo precisa de um lugar para ficar, de uma barraca e de uma fogueira.\n\n" +
-        "Siga o quadro Próximo passo, à direita, e a seta amarela no mapa: eles mostram o que fazer.";
+        "Siga o quadro Próximo passo, à direita, e a seta amarela no mapa: eles mostram o que fazer. Dicas curtas, embaixo, ensinam os controles um por vez.";
 
     public const string SkipScene = "Clique: próxima cena   |   Esc: pular a história";
     public const string SkipArrival = "Clique ou pressione uma tecla para começar";
 
     /// <summary>A linha de ajuda embaixo da tela, com as teclas que o jogador escolheu.</summary>
     public static string Help =>
-        $"Clique: andar, coletar, construir   |   {KeyBindings.NameOfMoves()}: câmera   |   {KeyBindings.NameOf("time_pause")}: pausar   |   " +
+        $"Clique: andar, coletar, construir   |   {KeyBindings.NameOfMoves()}: câmera   |   Roda: zoom   |   {KeyBindings.NameOf("time_pause")}: pausar   |   " +
         $"{KeyBindings.NameOf("time_normal")}, {KeyBindings.NameOf("time_fast")}, {KeyBindings.NameOf("time_fastest")}: velocidade   |   Esc: menu";
 
     /// <summary>O que o mouse faz; as teclas têm uma lista própria na mesma página.</summary>

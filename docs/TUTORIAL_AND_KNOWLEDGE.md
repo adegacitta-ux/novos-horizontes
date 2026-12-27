@@ -8,7 +8,7 @@ O aprendizado acompanha a história da comunidade: o jogo apresenta uma necessid
 
 Este documento define a experiência desejada. Não afirma que os recursos descritos já estejam implementados.
 
-**O que já existe e deve ser reaproveitado:** o quadro “Próximo passo”, com o andamento, a seta no mapa e o botão em destaque. O passo sai do estado da partida, em `Guide.Next`, e não de um roteiro à parte. **O que ainda não existe:** a área Conhecimento e o registro do que já foi apresentado e praticado.
+**O que já existe e deve ser reaproveitado:** o quadro “Próximo passo”, com o andamento, a seta no mapa e o botão em destaque. O passo sai do estado da partida, em `Guide.Next`, e não de um roteiro à parte. **O que ainda não existe:** o registro, por partida, do que já foi apresentado e praticado de cada sistema.
 
 ## 2. Princípios
 
@@ -50,6 +50,16 @@ Uma dica deve ser curta e responder, conforme o caso:
 - **O que devo observar ou evitar?**
 
 Não é necessário responder tudo em toda dica. Mostrar apenas o que ajuda naquela situação. A dica pode ser fechada e consultada depois no Conhecimento.
+
+**Como é (0.48.1), os controles e a tela.** Dezesseis dicas, uma por vez, em um cartão acima da barra de baixo, com um respiro entre elas. Não param o tempo nem travam o jogo.
+
+- Ana, Bento ou Clara dão o motivo em uma fala curta; o texto neutro diz a tecla ou o botão, com um desenho. Ninguém da ilha fala de mouse. Se a pessoa não está mais viva, a dica fica sem a fala.
+- Uma moldura dourada marca a parte da tela de que a dica fala.
+- Na chegada: andar, próximo passo, zoom, mover a câmera, voltar ao fundador e, no 3D, girar. Com o acampamento: trabalhar, construir (quando a madeira dá), estoque, tempo, dia e clima, pessoas, Menu e Conhecimento. Ferramentas e Crônica esperam o botão delas aparecer.
+- Fazer a ação cumpre a dica. O que o jogador já fez sozinho não vira dica.
+- "Entendi" passa adiante, "Desligar as dicas" encerra todas, e o menu, em Controles, as traz de volta.
+- O Conhecimento ganhou "Câmera e zoom" e "Onde fica cada informação".
+- Código: `Hints.cs`, `Texts.Hints.cs`, `GameHud.Hints.cs` e `ControlGlyph.cs`. Uma dica nova é um valor de `HintKind`, com o texto, a hora de aparecer e o lugar da moldura.
 
 ### 3.3 Experiência prática
 

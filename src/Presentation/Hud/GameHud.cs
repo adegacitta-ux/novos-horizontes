@@ -111,6 +111,7 @@ public partial class GameHud : Control
     private readonly CirclePanel _circlePanel = new();
     private PanelContainer _circleFrame = null!;
     private bool _isThingShown;
+    private readonly Button _menuButton = CreateButton("Menu");
     private readonly Button _soundButton = CreateButton("", toggle: true);
     private readonly SoundPanel _soundPanel = new();
     private PanelContainer _soundFrame = null!;
@@ -269,6 +270,7 @@ public partial class GameHud : Control
         AddTopBar();
         AddSidePanels();
         AddBottomBar();
+        AddHints();
         AddSoundPanel();
         AddNotices();
         AddToast();
@@ -362,6 +364,7 @@ public partial class GameHud : Control
     /// <summary>No menu inicial, só o mundo aparece atrás do menu.</summary>
     public void SetTitleMode(bool isTitle)
     {
+        HideHints();
         foreach (var panel in _panels)
         {
             panel.Visible = !isTitle;
@@ -394,6 +397,7 @@ public partial class GameHud : Control
         _chroniclePanel.Reset();
         _knowledgePanel.Reset();
         ResetStory();
+        EndHint();
         ClearSelection();
         _editionSeen = colony.Editions.Count;
 
@@ -585,6 +589,7 @@ public partial class GameHud : Control
         RefreshReportsColumn(colony);
         FitReports();
         FitMessages();
+        RefreshHints(colony, delta);
 
         // Um aviso novo espera a decisão que está aberta e o painel que chega até ele.
         var isToastWaiting = IsDialogOpen || IsUnderPanel(_toastPanel);
@@ -1000,7 +1005,7 @@ public partial class GameHud : Control
         }
 
         bar.AddChild(_stock);
-        var menu = CreateButton("Menu");
+        var menu = _menuButton;
         menu.TooltipText = "Salvar, carregar, opções e sair (Esc)";
         menu.Pressed += () => MenuChosen?.Invoke();
         bar.AddChild(menu);
@@ -1361,6 +1366,7 @@ public partial class GameHud : Control
 
     private void SetArrivalMode(bool isArriving)
     {
+        HideHints();
         foreach (var panel in _panels)
         {
             panel.Visible = !isArriving;

@@ -57,6 +57,9 @@ public partial class Main : Node
     private Arrival? _arrival;
     private double _pendingMinutes;
 
+    /// <summary>O giro da câmera do 3D no quadro anterior.</summary>
+    private float? _turnSeen;
+
     /// <summary>Minuto da última proposta de obra já avisada.</summary>
     private long _announcedProposal = -1;
     private int _speed;
@@ -129,6 +132,7 @@ public partial class Main : Node
         _audio = new AudioSettings(preferences);
         _display = new DisplaySettings(preferences, GetWindow());
         _keys = new KeyBindings(preferences);
+        _hud.Hints = new Hints(preferences);
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--mundo=", StringComparison.Ordinal)) is { } asked && int.TryParse(asked[8..], out var chosen))
         {
             _display.TryWorld(Math.Clamp(chosen, 0, DisplaySettings.WorldNames.Length - 1));
@@ -163,7 +167,7 @@ public partial class Main : Node
         _hud.SpeedChosen += ChooseSpeed;
         _hud.BuildChosen += kind => SelectTool(_placing == kind ? null : kind, demolish: false);
         _hud.ToolDropped += () => SelectTool(null, demolish: false);
-        _hud.FounderChosen += Recenter;
+        _hud.FounderChosen += ReturnToFounder;
         _hud.CampChosen += () => SelectCampTool(!_isChoosingCamp);
         _hud.FireChosen += () => Report(_colony.LightFireWithFounder());
         _hud.CraftChosen += kind => Report(_colony.Craft(kind));
@@ -277,6 +281,14 @@ public partial class Main : Node
         if (Is3D)
         {
             _stage!.Refresh(day, night, _weather.Strength, _weather.Autumn, _weather.Snow, _weather.IsSnow, marker, flow);
+
+            // Só o jogador gira a câmera, com as teclas, os botões ou o mouse.
+            if (_turnSeen is { } seen && !Mathf.IsEqualApprox(seen, _stage.Camera.Turn))
+            {
+                _hud.Hints.Learn(HintKind.Turn);
+            }
+
+            _turnSeen = _stage.Camera.Turn;
         }
 
         if (_colony.IsOver)
@@ -369,7 +381,12 @@ public partial class Main : Node
             return;
         }
 
-        if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } button)
+        if (@event.IsActionPressed("camera_zoom_in") || @event.IsActionPressed("camera_zoom_out"))
+        {
+            // Quem aproxima é a câmera; aqui só se anota que o jogador já sabe.
+            _hud.Hints.Learn(HintKind.Zoom);
+        }
+        else if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } button)
         {
             if (_world.PickAtScreen(button.Position) is { } pick)
             {
@@ -390,7 +407,7 @@ public partial class Main : Node
         }
         else if (@event.IsActionPressed("camera_home"))
         {
-            Recenter();
+            ReturnToFounder();
         }
         else if (@event.IsActionPressed("camera_camp"))
         {
@@ -403,6 +420,7 @@ public partial class Main : Node
         else if (@event.IsActionPressed("time_pause"))
         {
             SetSpeed(_speed == 0 ? _speedBeforePause : 0);
+            _hud.Hints.Learn(HintKind.Time);
         }
         else if (@event.IsActionPressed("time_normal"))
         {
@@ -462,6 +480,7 @@ public partial class Main : Node
         menu.UnfocusedPauseChosen += _display.SetPausesUnfocused;
         menu.Keys = _keys;
         menu.KeysChanged += _hud.RefreshKeys;
+        menu.HintsRestarted += _hud.Hints.Restart;
         menu.TextSizeChosen += size =>
         {
             _display.SetTextSize(size);
@@ -538,6 +557,12 @@ public partial class Main : Node
         if (_isPlaying && !_hud.Menu.Visible && _pan.Read(_display.HasEdgePan, delta) is var way && way != Vector2.Zero)
         {
             PanBy(way);
+
+            // A borda da tela também leva a câmera, mas às vezes sem querer.
+            if (Input.GetVector("camera_left", "camera_right", "camera_up", "camera_down") != Vector2.Zero)
+            {
+                _hud.Hints.Learn(HintKind.Pan);
+            }
         }
     }
 
@@ -588,6 +613,7 @@ public partial class Main : Node
         if (_dragged >= DragFrom)
         {
             PanBy(-motion.Relative);
+            _hud.Hints.Learn(HintKind.Pan);
         }
 
         return true;
@@ -815,6 +841,13 @@ public partial class Main : Node
     {
         _camera.Recenter();
         _stage?.Camera.Recenter();
+    }
+
+    /// <summary>O jogador pediu a câmera de volta ao fundador.</summary>
+    private void ReturnToFounder()
+    {
+        Recenter();
+        _hud.Hints.Learn(HintKind.Home);
     }
 
     /// <summary>Desliza até um lugar que o jogador pediu para ver e fica nele até ele pedir para voltar ao fundador.</summary>
@@ -1273,6 +1306,7 @@ public partial class Main : Node
                 // O fundador já vai trabalhar na obra que acabou de marcar.
                 Obey(_colony.UseBuildingWithFounder(_colony.BuildingAt(cell)!.Id), cell);
                 SelectTool(null, demolish: false);
+                _hud.Hints.Learn(HintKind.Build);
             }
         }
         else if (_demolishing)
@@ -1327,7 +1361,11 @@ public partial class Main : Node
                 break;
             case ThingKind.Node when _colony.Nodes.FirstOrDefault(n => n.Id == thing.Id) is { } node && !_colony.IsEmpty(node) && (node.Kind != NodeKind.Wreck || _colony.WreckRecord.IsBreaking):
                 _hud.ClearSelection();
-                Obey(_colony.GatherWithFounder(node.Id), node.Position);
+                if (Obey(_colony.GatherWithFounder(node.Id), node.Position))
+                {
+                    _hud.Hints.Learn(HintKind.Work);
+                }
+
                 if (node.Kind is NodeKind.FishSpot or NodeKind.Wreck || _colony.ForestOf(node) is { IsFallow: true } or { Severity: not ForestSeverity.Normal } || node.Stage == TreeStage.Young)
                 {
                     // O cardume muda com a pesca, e a mata, com o corte: quem manda trabalhar ali também vê como está.
@@ -1368,21 +1406,25 @@ public partial class Main : Node
     /// Responde a um clique no mundo: um sinal no chão e um som na hora, mesmo em pausa, e o motivo quando a ordem não
     /// pode ser cumprida ou quando falta fôlego para começar.
     /// </summary>
-    private void Obey(CommandResult result, GridPosition place)
+    /// <returns>Se a ordem foi aceita.</returns>
+    private bool Obey(CommandResult result, GridPosition place)
     {
         var isAccepted = result == CommandResult.Ok;
         _view.ShowOrder(place, isAccepted);
         Report(result);
         if (!isAccepted)
         {
-            return;
+            return false;
         }
 
+        _hud.Hints.Learn(HintKind.Walk);
         _sound.PlayClick();
         if (_colony.IsFounderWinded)
         {
             _hud.ShowToast(Texts.Winded(_colony.Founder));
         }
+
+        return true;
     }
 
     /// <summary>Um botão do painel aberto.</summary>
@@ -1536,6 +1578,7 @@ public partial class Main : Node
     {
         _isSleepFast = _isSleepFast && speed == 0;
         SetSpeed(speed);
+        _hud.Hints.Learn(HintKind.Time);
     }
 
     /// <summary>

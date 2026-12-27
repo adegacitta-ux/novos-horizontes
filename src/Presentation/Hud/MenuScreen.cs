@@ -96,6 +96,9 @@ public partial class MenuScreen : ColorRect
     /// <summary>O jogador trocou uma tecla ou voltou às do jogo.</summary>
     public event Action? KeysChanged;
 
+    /// <summary>O jogador quer ver de novo as dicas dos controles.</summary>
+    public event Action? HintsRestarted;
+
     public event Action<int>? TextSizeChosen;
 
     public event Action<int>? WorldChosen;
@@ -540,6 +543,12 @@ public partial class MenuScreen : ColorRect
             }
         }
 
+        AddButton("Mostrar as dicas de novo", () =>
+        {
+            HintsRestarted?.Invoke();
+            (_waiting, _keyNote) = (null, Texts.HintsRestarted);
+            Rebuild(ShowControls);
+        });
         AddBack();
     }
 
