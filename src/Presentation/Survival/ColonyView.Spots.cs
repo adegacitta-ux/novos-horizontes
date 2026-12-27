@@ -60,8 +60,11 @@ public partial class ColonyView
         }
         else
         {
-            _shuffles[person.Id] = way;
-            _offsets[person.Id] = current.MoveToward(spot, ShuffleSpeed * (float)delta);
+            // Com uma parede no meio, dá a volta por uma das quinas.
+            var center = PositionOf(person);
+            var next = WayAround(person, center + current, center + spot) - center;
+            _shuffles[person.Id] = next - current;
+            _offsets[person.Id] = current.MoveToward(next, ShuffleSpeed * (float)delta);
         }
     }
 

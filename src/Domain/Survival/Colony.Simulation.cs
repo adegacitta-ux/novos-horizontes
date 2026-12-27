@@ -422,7 +422,7 @@ public sealed partial class Colony
         ];
         foreach (var option in options)
         {
-            if (option != from && Pathfinder.CanStep(Map, from, option))
+            if (option != from && Pathfinder.CanStep(Map, from, option) && !IsBlocked(person, option))
             {
                 person.StepTarget = option;
                 return;
@@ -1074,7 +1074,7 @@ public sealed partial class Colony
 
         if (person.PathTarget != target || person.Path.Count == 0)
         {
-            if (Pathfinder.Find(Map, person.Position, p => p.DistanceTo(target) <= reach, IsTrail, p => p != target && IsAvoided(p)) is not { } path)
+            if (PathTo(person.Position, target, p => p.DistanceTo(target) <= reach, p => p != target && IsAvoided(p)) is not { } path)
             {
                 return Travel.Blocked;
             }
