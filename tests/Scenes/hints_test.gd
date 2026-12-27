@@ -25,6 +25,8 @@ func _run() -> void:
 	root.add_child(_main)
 	_hud = _main.get_node("UI/Hud")
 	await _frames(3)
+	# As preferências guardam a lista como outro teste a deixou.
+	_hud.SetColumns(false, false)
 	await _check_landing()
 	await _check_camp()
 	await _check_off_and_on()
