@@ -133,7 +133,13 @@ public partial class GameHud
         }
         else if (group == DockGroup.People)
         {
-            ChooseColumns(IsTabOpen || !_isPeopleOpen, _isReportsOpen);
+            // Com a ficha de alguém aberta, o clique fecha a gaveta inteira.
+            ChooseColumns(IsTabOpen || (!_isPeopleOpen && !_personFrame.Visible), _isReportsOpen);
+            if (_personFrame.Visible)
+            {
+                CloseThing();
+            }
+
             _isBuildOpen &= _isBuildTaught;
             CloseTabs();
         }
@@ -193,7 +199,7 @@ public partial class GameHud
             var isOpen = group switch
             {
                 DockGroup.Build => _buildBar.Visible,
-                DockGroup.People => _peopleFrame.Visible,
+                DockGroup.People => _peopleFrame.Visible || _personFrame.Visible,
                 _ => group == openGroup,
             };
             button.Refresh(isOpen, hasNews: group == DockGroup.Story && colony.Editions.Count > _editionSeen);

@@ -268,7 +268,7 @@ func _check_helping() -> void:
 		if await _founder_does_on_own():
 			helped = true
 			break
-	_check(helped, "o botão põe quem lidera para ajudar, e a lista diz que foi por conta própria")
+	_check(helped, "o botão põe quem lidera para ajudar, e a ficha diz que foi por conta própria")
 	await _press_button(_main, "Ficar aqui")
 	await _frames(30)
 	_check(await _founder_does("Ficando aqui"), "e o outro o deixa onde está, depois do passo que já dava")
@@ -279,8 +279,7 @@ func _check_helping() -> void:
 
 func _founder_does_on_own() -> bool:
 	await _frames(12)
-	var row: Node = _hud.find_child("Mood1", true, false).get_parent().get_parent()
-	return _row_words(row).any(func(text: String) -> bool: return text.contains("Por conta própria"))
+	return _row_words(_hud.find_child("Person", true, false)).any(func(text: String) -> bool: return text.contains("Por conta própria"))
 
 
 func _title() -> String:

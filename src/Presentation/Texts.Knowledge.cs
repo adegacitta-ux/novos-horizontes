@@ -106,14 +106,14 @@ public static partial class Texts
         Add(colony.Chronicle.Any(e => e.Kind == ChronicleKind.FirstHarvest), Society, "Uma vila maior", VillageLesson(colony));
         Add(colony.IsSettlement, Society, "Prioridades", SettlementLesson);
         Add(colony.IsMoodKnown, Society, "Humor e amizades",
-            "O rosto ao lado do nome mostra como cada um está. Clique nele para ver as causas. Quem está bem rende mais; quem está no limite larga o trabalho. O seu humor e o das crianças também aparecem, no rosto e no corpo, sem mudar o que cada um faz.\n\n" +
+            "O rosto pequeno no retrato mostra como cada um está. Clique no retrato para ver as causas. Quem está bem rende mais; quem está no limite larga o trabalho. O seu humor e o das crianças também aparecem, no rosto e no corpo, sem mudar o que cada um faz.\n\n" +
             "Tempo livre, companhia e uma roda de conversa aliviam. Da convivência nascem amizades e casais.\n\n" +
             "Uma rivalidade nasce de um fato: alguém ficou com o único machado, tirou comida escondido, não pagou. " +
-            "O painel de cada pessoa mostra a mágoa antes de ela virar briga, e a Crônica guarda o dia.");
+            "A ficha de cada pessoa mostra a mágoa antes de ela virar briga, e a Crônica guarda o dia.");
         Add(colony.IsMoodKnown, Society, "O clima de cada casa",
-            "Em Moradores, escolha Casas para ver uma linha por casa: como ela está, por quê e desde quando. As que precisam de você vêm primeiro.\n\n" +
-            "Vale o clima de quem está pior, e não a média: fome, frio e luto não ficam escondidos atrás de uma vila contente. Clique na casa para ver a pessoa, ou na seta para abrir a casa e ver o que cada um faz.\n\n" +
-            "Quando a vila cresce, a lista passa a abrir por casas. Em Pessoas, ela volta a ter uma linha para cada um.");
+            "Em Moradores, escolha Casas para ver uma linha por casa: como ela está, por quê e desde quando. As que precisam de você vêm primeiro. Clique em um rosto para abrir a ficha da pessoa.\n\n" +
+            "Vale o clima de quem está pior, e não a média: fome, frio e luto não ficam escondidos atrás de uma vila contente. A seta abre a casa e mostra o que cada um faz.\n\n" +
+            "Quando a vila cresce, a lista passa a abrir por casas. Em Pessoas, cada um aparece com o seu retrato, e os botões do alto mostram só quem precisa de você, quem trabalha, quem está de folga ou os mais novos.");
         Add(colony.Visitors.Count + colony.Departed.Count > 0 || colony.Chronicle.Any(e => e.Kind == ChronicleKind.Joined), Society, "Visitantes", VisitLesson(colony));
         Add(colony.Greeting is not null || colony.Events.Any(e => e.Kind == EventKind.GuestsGreeted), Society, "Quem recebe o barco", NewcomersLesson);
         Add(colony.Street is not null, Society, "A rua da vila", StreetLesson(colony));

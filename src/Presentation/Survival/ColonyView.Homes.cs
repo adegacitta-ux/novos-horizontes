@@ -19,6 +19,11 @@ public partial class ColonyView
         return $"{NameOf(home.Stage)}_{look}";
     }
 
+    /// <summary>Desenho da moradia de uma pessoa, para os painéis; as crianças moram com os pais. Nulo para quem ainda não tem uma.</summary>
+    public Texture2D? HomePictureOf(Person person) =>
+        _colony!.Buildings.FirstOrDefault(b => b is { Kind: BuildingKind.Tent, IsComplete: true } && b.Shelters(person.Id)) is { } home
+            ? Sprites.Get(HomeLook(home)).Texture : null;
+
     /// <summary>Desenho da obra em volta da moradia; nulo sem obra.</summary>
     public string? HomeWorkLook(Building home) => home.Rebuild is { } next
         ? $"{NameOf(next)}_work_{Math.Min((int)((SiteOf(home).Raised ?? 0f) * HomeWorks), HomeWorks - 1)}"
