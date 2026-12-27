@@ -166,6 +166,9 @@ func _expect(title: String, what: String) -> void:
 		if _hint().visible and _title() == title:
 			break
 		await _frames(3)
+
+	# Surge aos poucos; antes disso o cartão ainda se ajusta ao texto.
+	await _frames(12)
 	_check(_hint().visible and _title() == title, "%s (na tela: %s)" % [what, _title() if _hint().visible else "nada"])
 
 

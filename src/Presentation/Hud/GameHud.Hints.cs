@@ -27,6 +27,7 @@ public partial class GameHud
     private HintKind? _hint;
     private double _hintWait = 1;
     private double _hintDone;
+    private double _hintAge;
 
     /// <summary>O que o jogador já sabe dos controles.</summary>
     public Hints Hints { get; set; } = null!;
@@ -132,6 +133,7 @@ public partial class GameHud
             }
         }
 
+        _hintAge += delta;
         PlaceHint();
     }
 
@@ -171,7 +173,7 @@ public partial class GameHud
 
     private void StartHint(HintKind kind, Colony colony)
     {
-        (_hint, _hintDone) = (kind, 0);
+        (_hint, _hintDone, _hintAge) = (kind, 0, 0);
         (_hintTitle.Text, _hintText.Text) = Texts.Describe(kind, colony);
         _hintVoice.Text = Texts.VoiceOf(kind, colony) ?? "";
         _hintText.Visible = _hintButtons.Visible = true;
@@ -256,6 +258,8 @@ public partial class GameHud
         _hintPanel.ResetSize();
         _hintPanel.Position = new Vector2(
             (Size.X - _hintPanel.Size.X) / 2, (_buildFrame.GlobalPosition.Y / _scale) - _hintPanel.Size.Y - 10);
+        // Surge aos poucos: o tamanho leva um instante para se ajustar ao texto.
+        _hintPanel.Modulate = new Color(1, 1, 1, (float)Mathf.Clamp((_hintAge - 0.1) * 4, 0, 1));
         _hintPanel.Visible = _hint is not null && !IsUnderPanel(_hintPanel);
         var target = _hintPanel.Visible && _hintDone == 0 ? TargetOf(_hint!.Value) : null;
         _hintFrame.Visible = target is { Visible: true };
