@@ -23,11 +23,12 @@ public static partial class Texts
         const string Trade = "Trocas e notícias";
         var rules = colony.Rules;
         var lessons = new List<Lesson>();
-        Add(true, Survival, "Andar e olhar em volta",
+        Add(true, Survival, "Andar e trabalhar",
             "Clique no chão para o fundador andar até lá. Clique em uma árvore, no lago, em um arbusto ou em uma obra para ele trabalhar ali.\n\n" +
-            $"{KeyBindings.NameOfMoves()}, o botão direito arrastado ou a borda da tela levam a câmera a outro lugar, e ela fica lá. " +
-            $"Para acompanhar o fundador de novo, use {KeyBindings.NameOf("camera_home")} ou o botão da barra de baixo. {KeyBindings.NameOf("camera_camp")} mostra o acampamento.\n\n" +
-            "As teclas podem ser trocadas no menu, em Controles.");
+            "Antes de clicar, passe o mouse: a linha embaixo dos botões diz o que é cada coisa.\n\n" +
+            "Para construir, clique em um botão com o martelo e depois em um lugar do chão. Verde pode, vermelho não pode. Esc desiste.");
+        Add(true, Survival, "Câmera e zoom", CameraLesson);
+        Add(true, Survival, "Onde fica cada informação", ScreenLesson);
         Add(true, Survival, "O tempo e a pausa",
             $"{KeyBindings.NameOf("time_pause")} para o tempo quando você quiser, sem custo. Em pausa dá para olhar tudo e dar ordens.\n\n" +
             $"{KeyBindings.NameOf("time_normal")}, {KeyBindings.NameOf("time_fast")} e {KeyBindings.NameOf("time_fastest")} mudam a velocidade. O jogo salva sozinho a cada amanhecer e ao sair.");
