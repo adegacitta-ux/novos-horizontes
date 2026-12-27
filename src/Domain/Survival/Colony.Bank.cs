@@ -240,7 +240,7 @@ public sealed partial class Colony
         if (house is null)
         {
             var cost = Rules.Buildings[BuildingKind.Bank];
-            if (!IsMet(Goal.Wood) || _stock[ResourceKind.Wood] - ReservedOf(ResourceKind.Wood) < cost.WoodCost + FirewoodPerNight
+            if (!IsMet(Goal.Wood) || _stock[ResourceKind.Wood] - ReservedOf(ResourceKind.Wood) < cost.WoodCost + WoodPerNight
                 || _stock[ResourceKind.Stone] - ReservedOf(ResourceKind.Stone) < cost.StoneCost || ChooseBankCell() is not { } cell)
             {
                 return;

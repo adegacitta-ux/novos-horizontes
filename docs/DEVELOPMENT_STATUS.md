@@ -24,6 +24,7 @@ andamento ou pronta está integrada à `main` além disso.
 
 | Frente | Estado | Prova existente | Próximo passo |
 | --- | --- | --- | --- |
+| Versão 0.51 — vila grande, primeira parte: fogo em cada casa, roupa que se gasta, conserto conforme a moradia e praga na lavoura (`claude/project-thread-kjjdpi`) | Em revisão; espera o sim do Ronan | Novas `ConsumptionTests` e cena `consumption_test.gd` em 2D e 3D; partidas simuladas do dia 1 ao 100 e do 150 ao 240; detalhes no corpo do PR | Segunda parte: disposição de cada dia, aprender, risco e trabalho ruim |
 | Versão 0.50 — ilha coberta que se revela explorando e ilha maior, com nascente, riacho e morro (`claude/project-thread-4dc3en`) | Mesclada em 27/12, PR 177 | Suíte de domínio completa, com as novas `ExplorationTests` e `WideIslandTests`; cenas em 2D e 3D com a nova `veil_test.gd`; partidas simuladas de 24 e 90 dias; detalhes no corpo do PR | Nenhum |
 | Versão 0.49.3 — dicas dos controles e de onde fica cada informação (0.48.1 em cima da 0.49.2, `claude/project-thread-grvfz7`) | Aprovada pelo Ronan em 27/12, PR 173 | Nova `hints_test.gd` em 2D e em 3D; cenas de câmera, menu, conforto e abertura; detalhes no corpo do PR | Ajustar o ritmo e as falas conforme quem nunca jogou |
 | Versão 0.49.2 (0.48.3 em cima da 0.49) — dia de 12 minutos na velocidade normal, compasso de cada um e humor no corpo (`claude/project-thread-s81b73`) | Aprovada pelo Ronan em 27/12, PR 175 | Cenas em 2D e 3D com a nova `manners_test.gd`; domínio sem mudança; detalhes no corpo do PR | Nenhum |

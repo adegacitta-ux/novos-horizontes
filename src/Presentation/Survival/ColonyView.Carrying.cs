@@ -62,6 +62,7 @@ public partial class ColonyView
             OrderKind.Farm => FarmTaskOf(person) is { } farming ? FarmToolOf(farming) : null,
             OrderKind.Bank => HasPouch(person) ? "pouch" : null,
             OrderKind.Pastime => PastimeToolOf(person),
+            OrderKind.Rest => IsTakingFirewoodHome(person) ? "logs" : null,
 
             // Quem mudou de trabalho leva de volta a ferramenta que estava usando.
             null or OrderKind.Move => tool is { } idle ? HeldNameOf(idle) : null,

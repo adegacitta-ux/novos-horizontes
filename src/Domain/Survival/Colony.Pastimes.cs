@@ -120,7 +120,7 @@ public sealed partial class Colony
     /// Só gasta madeira do grupo que sobra, fora a que está guardada para uma obra. Com a banca aberta, enfeitar a casa
     /// é despesa de cada um; a barraca de quem lidera continua por conta do grupo, que a ajeita por confiança.
     /// </summary>
-    private bool CanPayComfort(Building home) => (Market is null || home == TentOf(Founder)) && _stock[ResourceKind.Wood] >= Rules.Pastimes.HomeWoodCost + ReservedOf(ResourceKind.Wood) + Math.Max(FirewoodPerNight, TargetOf(Goal.Wood) / 2);
+    private bool CanPayComfort(Building home) => (Market is null || home == TentOf(Founder)) && _stock[ResourceKind.Wood] >= Rules.Pastimes.HomeWoodCost + ReservedOf(ResourceKind.Wood) + Math.Max(WoodPerNight, TargetOf(Goal.Wood) / 2);
 
     /// <summary>Quem tem talento chama alguém que sabe menos, e os dois vão para onde o trabalho é feito.</summary>
     private Order? PlanLesson(Person teacher)

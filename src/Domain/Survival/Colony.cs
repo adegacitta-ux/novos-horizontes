@@ -309,6 +309,12 @@ public sealed partial class Colony
         {
             alerts.Add(new Alert(AlertKind.NotEnoughFirewood, Amount: FirewoodPerNight));
         }
+        else if (!IsNight && HomesWithoutWoodTonight is > 0 and var dark)
+        {
+            alerts.Add(new Alert(AlertKind.NotEnoughHearthWood, Amount: dark, Target: WoodForTonight));
+        }
+
+        alerts.AddRange(ClothesWarnings());
 
         return [.. alerts.OrderBy(a => a.IsCritical ? 0 : 1)];
     }
@@ -400,7 +406,7 @@ public sealed partial class Colony
                 p => p.DistanceTo(WorkPlaceOf(building)) <= 1);
         }
 
-        if (NeedsRepair(building) && _stock[ResourceKind.Wood] >= Rules.Upkeep.WoodCost)
+        if (NeedsRepair(building) && CanPayRepair(building))
         {
             return GiveFounderOrder(
                 new Order(OrderKind.Repair, TargetId: buildingId), WorkPlaceOf(building),

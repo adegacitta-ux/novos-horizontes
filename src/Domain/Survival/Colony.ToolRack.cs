@@ -26,11 +26,14 @@ public sealed partial class Colony
         person.Order is { Kind: OrderKind.Craft } order ? _tools.Find(t => t.Id == order.TargetId) : null;
 
     /// <summary>Se está gasta o bastante para valer o conserto.</summary>
-    public bool NeedsMending(Tool tool) => Rules.Tools[tool.Kind] is { IsClothing: false } rule
+    public bool NeedsMending(Tool tool) => Rules.Tools[tool.Kind] is var rule && (!rule.IsClothing || AreClothesWearing)
         && tool.UsesLeft * 100 < rule.Uses * Rules.Mending.BelowPercent;
 
     /// <summary>Material para deixar a ferramenta como nova.</summary>
     public (int Wood, int Stone) MendingCost(ToolKind kind) => Rules.Mending.CostOf(Rules.Tools[kind]);
+
+    /// <summary>Peles do remendo; nenhuma para o que não é roupa.</summary>
+    public int MendingHides(ToolKind kind) => Rules.Tools[kind].IsClothing ? Rules.Consumption.Clothes.MendHides : 0;
 
     public int MendingMinutes(ToolKind kind) => Math.Max(1, Rules.Tools[kind].WorkMinutes * Rules.Mending.WorkPercent / 100);
 
@@ -53,14 +56,17 @@ public sealed partial class Colony
     private CommandResult CanPayMending(Tool tool)
     {
         var (wood, stone) = MendingCost(tool.Kind);
-        return tool.MendWork > 0 ? CommandResult.Ok : CheckMaterials(wood, stone, 0);
+        return tool.MendWork > 0 ? CommandResult.Ok : CheckMaterials(wood, stone, MendingHides(tool.Kind));
     }
 
     /// <summary>A mais gasta entre as que estão com a pessoa ou livres.</summary>
     private Tool? ToolToMend(Person person) => _tools
-        .Where(t => NeedsMending(t) && (t.HolderId is null || t.HolderId == person.Id))
+        .Where(t => NeedsMending(t) && (IsAtHand(t) || t.HolderId == person.Id) && !_people.Exists(p => p != person && ToolBeingMendedBy(p) == t))
         .OrderBy(t => t.UsesLeft * 100 / Rules.Tools[t.Kind].Uses).ThenBy(t => t.Id)
         .FirstOrDefault();
+
+    /// <summary>Se dá para levar à bancada agora: a ferramenta que ninguém usa, ou a roupa, que se remenda sem o dono precisar parar.</summary>
+    private bool IsAtHand(Tool tool) => tool.HolderId is null || Rules.Tools[tool.Kind].IsClothing;
 
     /// <summary>O conserto que alguém pode começar agora por conta própria.</summary>
     private Order? FindMending(Person person) =>
@@ -75,12 +81,16 @@ public sealed partial class Colony
 
     private bool Mend(Person person, Tool tool)
     {
-        if (!HasWorkbench || (tool.HolderId is { } holder && holder != person.Id) || (tool.MendWork == 0 && !NeedsMending(tool)))
+        if (!HasWorkbench || (!IsAtHand(tool) && tool.HolderId != person.Id) || (tool.MendWork == 0 && !NeedsMending(tool)))
         {
             return false;
         }
 
-        (tool.HolderId, tool.IsOnRack) = (person.Id, tool.HolderId is null || tool.IsOnRack);
+        if (!Rules.Tools[tool.Kind].IsClothing)
+        {
+            (tool.HolderId, tool.IsOnRack) = (person.Id, tool.HolderId is null || tool.IsOnRack);
+        }
+
         var travel = TravelTo(person, CraftPosition, 1);
         if (travel != Travel.Arrived)
         {
@@ -98,6 +108,7 @@ public sealed partial class Colony
             var (wood, stone) = MendingCost(tool.Kind);
             TakeFromStock(ResourceKind.Wood, wood, StockFlow.Tools);
             TakeFromStock(ResourceKind.Stone, stone, StockFlow.Tools);
+            TakeFromStock(ResourceKind.Hide, MendingHides(tool.Kind), StockFlow.Tools);
             tool.MendWork = 1;
         }
 
