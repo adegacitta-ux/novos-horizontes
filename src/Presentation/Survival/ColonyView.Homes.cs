@@ -29,6 +29,7 @@ public partial class ColonyView
     private static readonly Color[] HomePaints = [new("8f733c"), new("4c5f6e"), new("7a463b"), new("5d4f61"), new("54644f"), new("8a5d42")];
 
     private readonly Dictionary<int, (long Hour, Dwelling Look)> _dwellings = [];
+    private readonly Dictionary<Dwelling, ImageTexture> _pictures = [];
 
     /// <summary>Barraca ou cabana, com a cor de quem mora nela.</summary>
     public string HomeLook(Building home) => $"{NameOf(home.Stage)}_{PaintOf(home)}";
@@ -82,6 +83,57 @@ public partial class ColonyView
         : TradeAt(home) is not null ? "craft" : "simple";
 
     private int PaintOf(Building home) => home.OwnerId is { } id && _colony!.FindPerson(id) is { } owner ? TentLookOf(owner) : 0;
+
+    /// <summary>Desenho da moradia de uma pessoa, para os painéis; as crianças moram com os pais. Nulo para quem ainda não tem uma.</summary>
+    public Texture2D? HomePictureOf(Person person) =>
+        _colony!.Buildings.FirstOrDefault(b => b is { Kind: BuildingKind.Tent, IsComplete: true } && b.Shelters(person.Id)) is { } home
+            ? DwellingOf(home) is { } dwelling ? PictureOf(dwelling) : Sprites.Get(HomeLook(home)).Texture : null;
+
+    /// <summary>A casa em uma imagem só, com a pintura e o remendo, para os painéis. Guardada: as casas parecidas repetem a mesma.</summary>
+    private ImageTexture PictureOf(Dwelling dwelling)
+    {
+        if (!_pictures.TryGetValue(dwelling, out var picture))
+        {
+            var name = $"dw_{dwelling.Form}_{dwelling.Roof}";
+            var image = LayerImage(name, Colors.White);
+            var frame = new Rect2I(Vector2I.Zero, image.GetSize());
+            image.BlendRect(LayerImage($"{name}_trim", dwelling.Paint * PaintLight), frame, Vector2I.Zero);
+            if (dwelling.IsPatched)
+            {
+                image.BlendRect(LayerImage($"{name}_patch", Colors.White), frame, Vector2I.Zero);
+            }
+
+            image.GenerateMipmaps();
+            _pictures[dwelling] = picture = ImageTexture.CreateFromImage(image);
+        }
+
+        return picture;
+    }
+
+    private static Image LayerImage(string name, Color color)
+    {
+        var image = Sprites.Get(name).Texture.GetImage();
+        if (image.IsCompressed())
+        {
+            image.Decompress();
+        }
+
+        image.ClearMipmaps();
+        image.Convert(Image.Format.Rgba8);
+        if (color == Colors.White)
+        {
+            return image;
+        }
+
+        var pixels = image.GetData();
+        for (var i = 0; i < pixels.Length; i++)
+        {
+            var part = (i % 4) switch { 0 => color.R, 1 => color.G, 2 => color.B, _ => 1f };
+            pixels[i] = (byte)Math.Min(255f, pixels[i] * part);
+        }
+
+        return Image.CreateFromData(image.GetWidth(), image.GetHeight(), false, Image.Format.Rgba8, pixels);
+    }
 
     /// <summary>Desenho da obra em volta da moradia; nulo sem obra. A casa de ofício sobe como a simples: o telheiro se abre no fim.</summary>
     public string? HomeWorkLook(Building home) => home.Rebuild is { } next

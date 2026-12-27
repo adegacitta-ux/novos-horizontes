@@ -30,7 +30,6 @@ public partial class GameHud : Control
     private readonly RichTextLabel _events = new() { BbcodeEnabled = true, FitContent = true, ScrollActive = false };
     private readonly Label _toast = new() { Name = "Toast", HorizontalAlignment = HorizontalAlignment.Center };
     private readonly Label _cell = new() { Name = "CellInfo", AutowrapMode = TextServer.AutowrapMode.WordSmart };
-    private readonly VBoxContainer _people = new();
     private readonly ScrollContainer _peopleScroll = new()
     {
         HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
@@ -49,6 +48,7 @@ public partial class GameHud : Control
     private const float MinReportsHeight = 70f;
 
     private const float MessageWidth = 420f;
+    private const float NarrowMessage = 200f;
     private readonly HFlowContainer _buildBar = new() { Alignment = FlowContainer.AlignmentMode.Center };
     private readonly Dictionary<BuildingKind, Button> _buildButtons = [];
     private readonly Label _dialogText = new()
@@ -114,6 +114,7 @@ public partial class GameHud : Control
     private readonly List<Button> _turnButtons = [];
     private readonly Button _demolish = CreateButton("Demolir", toggle: true);
     private PanelContainer _toastPanel = null!;
+    private float _messageCenter;
     private Control _dialog = null!;
     private PanelContainer _buildFrame = null!;
     private readonly List<Control> _panels = [];
@@ -121,7 +122,6 @@ public partial class GameHud : Control
     private float _scale = 1f;
     private GameEvent? _lastEvent;
     private double _toastLeft;
-    private int _nextRow;
     private double _pulse;
 
     public event Action<int>? SpeedChosen;
@@ -322,9 +322,13 @@ public partial class GameHud : Control
     /// <summary>Os avisos do alto quebram a linha para caber entre as duas colunas, sem cobrir o que está nelas.</summary>
     private void FitMessages()
     {
-        var left = _peopleFrame.Visible ? _peopleFrame.GetRect().End.X : 0;
+        var left = _peopleFrame.Visible ? _peopleFrame.GetRect().End.X : _personFrame.Visible ? _personFrame.GetRect().End.X : 0;
         var right = _reportsFrame.Visible ? _reportsFrame.Position.X : Size.X;
-        var width = Mathf.Clamp(2 * Math.Min((Size.X / 2) - left, right - (Size.X / 2)) - 32, 200, MessageWidth);
+        var width = 2 * Math.Min((Size.X / 2) - left, right - (Size.X / 2)) - 32;
+
+        // Sem espaço no meio da tela, os avisos vão para o meio do vão entre as colunas.
+        _messageCenter = width < NarrowMessage ? (left + right) / 2 : Size.X / 2;
+        width = Mathf.Clamp(width < NarrowMessage ? right - left - 48 : width, 130, MessageWidth);
         if (Mathf.IsEqualApprox(_toast.CustomMinimumSize.X, width))
         {
             return;
@@ -367,7 +371,7 @@ public partial class GameHud : Control
     /// <summary>Prepara os painéis para outra partida.</summary>
     public void Show(Colony colony)
     {
-        ShowPeople(colony);
+        ResetPeople(colony);
         CloseTabs();
         _chroniclePanel.Reset();
         _knowledgePanel.Reset();
@@ -485,55 +489,12 @@ public partial class GameHud : Control
 
     public void OpenPriorities() => _priorities.ButtonPressed = true;
 
-    /// <summary>Quem está aqui. Quem morreu fica na lista por um dia, e depois na crônica.</summary>
-    private static IEnumerable<Person> Listed(Colony colony) => colony.People
-        .Where(p => p.DiedAt is not { } at || colony.Time.TotalMinutes - at < GameTime.MinutesPerDay)
-        .OrderBy(p => p.IsFounder ? 0 : p.IsAlive ? 1 : 2)
-        .Concat(colony.Visitors);
-
-    private void ShowPeople(Colony colony)
-    {
-        foreach (var child in _people.GetChildren())
-        {
-            _people.RemoveChild(child);
-            child.QueueFree();
-        }
-
-        foreach (var person in Listed(colony))
-        {
-            var row = new PersonRow(person);
-            row.AssignmentChosen += (id, assignment) => AssignmentChosen?.Invoke(id, assignment);
-            row.Chosen += TogglePerson;
-            _people.AddChild(row);
-            row.Refresh(colony);
-        }
-    }
-
     public void Refresh(Colony colony, int speed, BuildingKind? placing, bool demolishing, bool isChoosingCamp, double delta)
     {
         RefreshTopBar(colony, speed);
-        if (!_people.GetChildren().OfType<PersonRow>().Select(r => r.PersonId).SequenceEqual(Listed(colony).Select(p => p.Id)))
-        {
-            ShowPeople(colony);
-        }
-
         RefreshPeopleColumn(colony);
-
-        // O painel cresce com o grupo até o limite da tela ou, se os dois se cruzam, até a barra de baixo; depois disso, rola.
-        var wanted = PeopleList.GetCombinedMinimumSize();
-        var top = _peopleScroll.GlobalPosition / _scale;
-        var isOverBar = _buildFrame.GlobalPosition.X / _scale < top.X + wanted.X + 24;
-        var available = (isOverBar ? _buildFrame.GlobalPosition.Y / _scale : _cellPanel.GlobalPosition.Y / _scale) - top.Y - 16;
-        var isScrolling = wanted.Y > available;
-        _peopleScroll.CustomMinimumSize = new Vector2(wanted.X + (isScrolling ? 14 : 0), Mathf.Min(wanted.Y, available));
-
-        // Uma linha por quadro: cada uma se atualiza várias vezes por segundo, e o custo não cresce com o grupo.
-        if (_people.GetChildCount() > 0)
-        {
-            _nextRow = (_nextRow + 1) % _people.GetChildCount();
-            (_people.GetChild(_nextRow) as PersonRow)?.Refresh(colony);
-        }
-
+        RefreshPeople(colony);
+        FitPeople();
         RefreshBuildBar(colony, placing, demolishing, isChoosingCamp);
         RefreshReports(colony);
         RefreshAim(colony, delta);
@@ -547,14 +508,15 @@ public partial class GameHud : Control
         var isToastWaiting = IsDialogOpen || IsUnderPanel(_toastPanel);
         _toastLeft -= isToastWaiting ? 0 : delta;
         RefreshNotices();
-        _toastPanel.Position = new Vector2(_toastPanel.Position.X, _noticePanel.Visible ? Math.Max(ToastTop, _noticePanel.GetRect().End.Y + 6) : ToastTop);
+        _noticePanel.Position = new Vector2(_messageCenter - (_noticePanel.Size.X / 2), _noticePanel.Position.Y);
+        _toastPanel.Position = new Vector2(_messageCenter - (_toastPanel.Size.X / 2), _noticePanel.Visible ? Math.Max(ToastTop, _noticePanel.GetRect().End.Y + 6) : ToastTop);
         _toastPanel.Visible = _toastLeft > 0 && !isToastWaiting;
 
         // Parado sem querer, o jogo parece travado: o aviso fica até o tempo voltar a correr.
         // Um aviso de várias linhas empurra o da pausa para baixo.
         var lowest = _toastPanel.Visible ? _toastPanel : _noticePanel;
         var pauseTop = lowest.Visible ? Math.Max(PauseTop, lowest.GetRect().End.Y + 6) : PauseTop;
-        _pausePanel.Position = new Vector2(_pausePanel.Position.X, pauseTop);
+        _pausePanel.Position = new Vector2(_messageCenter - (_pausePanel.Size.X / 2), pauseTop);
         _pausePanel.Visible = speed == 0 && !IsBlocking && !colony.IsOver && !IsUnderPanel(_pausePanel);
         _pausePanel.Modulate = new Color(1, 1, 1, 0.8f + (0.2f * Mathf.Sin((float)_pulse * 3f)));
     }
@@ -722,7 +684,7 @@ public partial class GameHud : Control
     /// <summary>A coluna da direita cede lugar ao painel aberto embaixo dela: encolhe e rola, ou some se não sobra espaço.</summary>
     private void FitReports()
     {
-        var open = Frames.FirstOrDefault(f => f.Visible);
+        var open = Frames.FirstOrDefault(f => f.Visible && f != _personFrame);
         var wanted = _reportsScroll.GetChild<Control>(0).GetCombinedMinimumSize();
         var top = _reportsScroll.GlobalPosition.Y / _scale;
         // As margens do quadro e um respiro até o painel de baixo.
@@ -764,8 +726,8 @@ public partial class GameHud : Control
         {
             _personPanel.Refresh(colony, person!);
 
-            // Entre a barra de cima e a de baixo, com as margens do papel.
-            _personPanel.Fit(new Vector2(Size.X - 44, (_buildFrame.GlobalPosition.Y / _scale) - 64));
+            _personPanel.Fit(DrawerFloor(_personFrame.GetRect().End.X) - _personFrame.Position.Y - 22);
+            _personFrame.ResetSize();
         }
 
         _circleFrame.Visible = _isThingShown && isCircle;
@@ -929,6 +891,7 @@ public partial class GameHud : Control
         var list = new VBoxContainer();
         list.AddChild(_peopleHeader);
         AddPeopleTabs(list);
+        AddPeopleTools(list);
         list.AddChild(_peopleScroll);
         _peopleHeader.Pressed += () => ChooseColumns(!_isPeopleOpen, _isReportsOpen);
         _reportsHeader.Pressed += () => ChooseColumns(_isPeopleOpen, !_isReportsOpen);
@@ -1128,9 +1091,11 @@ public partial class GameHud : Control
         column.AddChild(_knowledgeFrame);
         _personFrame = CreatePanel();
         _personFrame.AddChild(_personPanel);
-        _personFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+        _personFrame.Position = _peopleFrame.Position;
         _personFrame.Visible = false;
-        column.AddChild(_personFrame);
+        _personPanel.BackChosen += BackToPeople;
+        _personPanel.PersonChosen += OpenPerson;
+        AddChild(_personFrame);
         _circleFrame = CreatePanel();
         _circleFrame.AddChild(_circlePanel);
         _circleFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
