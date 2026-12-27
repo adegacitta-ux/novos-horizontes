@@ -24,6 +24,7 @@ andamento ou pronta está integrada à `main` além disso.
 
 | Frente | Estado | Prova existente | Próximo passo |
 | --- | --- | --- | --- |
+| Versão 0.54 — casas com cara própria e proporção entre pessoas, casas, árvores e bichos (`claude/project-thread-gax3zs`) | Pronta para teste; espera o sim do Ronan | `houses_test.gd` e `homes_test.gd` em 2D e 3D; domínio sem mudança; detalhes no corpo do PR | Praça livre e canteiros encostados |
 | Versão 0.52.4 (0.51 em cima da 0.52.3) — vila grande, primeira parte: fogo em cada casa, roupa que se gasta, conserto conforme a moradia e praga na lavoura (`claude/project-thread-kjjdpi`) | Aprovada pelo Ronan em 27/12, PR 182 | Novas `ConsumptionTests` e cena `consumption_test.gd` em 2D e 3D; partidas simuladas do dia 1 ao 100 e do 150 ao 240; detalhes no corpo do PR | Segunda parte: disposição de cada dia, aprender, risco e trabalho ruim |
 | Versão 0.52.3 — humor à vista do fundador e das crianças, sem efeito nas regras (`claude/project-thread-s81b73`) | Mesclada em 27/12, PR 179 | Nova `ShownMoodTests`; cenas em 2D e 3D com a nova `shown_mood_test.gd`; detalhes no corpo do PR | Nenhum |
 | Versão 0.52 — nova interface, etapa 1: tela principal com faixa do alto, cinco grupos e cartão do objetivo (`claude/project-thread-89k363`) | Mesclada em 27/12, PR 181 | Nova `dock_test.gd` em 2D e 3D; as outras cenas adaptadas à navegação nova; domínio sem mudança; detalhes no corpo do PR | Etapa 2, Moradores (0.53) |

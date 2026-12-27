@@ -59,10 +59,10 @@ public partial class ColonyView
         foreach (var (name, place, isOnCounter) in GoodsOnSale)
         {
             // No balcão, os da ponta direita ficam mais ao fundo; todos depois da própria banca.
-            var ground = at + Flat(place.X, place.Y);
+            var ground = at + (Flat(place.X, place.Y) * 1.12f);
             items.Add((
                 isOnCounter ? at.Y + 1f - place.Y : ground.Y + place.Z,
-                () => DrawSprite(name, ground - new Vector2(0, 39f * place.Z), isOnCounter ? 0.62f : 0.72f)));
+                () => DrawSprite(name, ground - new Vector2(0, 39f * place.Z * (isOnCounter ? 1.62f : 1f)), isOnCounter ? 0.62f : 0.72f)));
         }
     }
 

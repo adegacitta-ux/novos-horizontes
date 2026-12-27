@@ -71,12 +71,13 @@ public partial class ColonyView
             return;
         }
 
-        var hook = at + Flat(WorkshopHook.X, WorkshopHook.Y) - new Vector2(0, 39f * WorkshopHook.Z);
+        var hook = at + (Flat(WorkshopHook.X, WorkshopHook.Y) * 1.12f) - new Vector2(0, 39f * 1.55f * WorkshopHook.Z);
         items.Add((at.Y + 1.5f, () => DrawSign(hook, GoodIcon(good))));
         foreach (var (name, place) in WaresIn(workshop))
         {
-            var ground = at + Flat(place.X, place.Y);
-            items.Add((name == "logs" ? ground.Y + place.Z : at.Y + 1f - place.Y, () => DrawSprite(name, ground - new Vector2(0, 39f * place.Z), 0.68f)));
+            var ground = at + (Flat(place.X, place.Y) * 1.12f);
+            var lift = 39f * place.Z * (name == "logs" ? 1f : 1.55f);
+            items.Add((name == "logs" ? ground.Y + place.Z : at.Y + 1f - place.Y, () => DrawSprite(name, ground - new Vector2(0, lift), 0.68f)));
         }
 
         foreach (var (cell, place, item) in WorkblocksAt(workshop))
