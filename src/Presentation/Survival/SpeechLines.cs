@@ -26,6 +26,9 @@ public static class SpeechLines
     /// <summary>Abaixo disso, a necessidade vira assunto.</summary>
     private const int Low = GameRules.Full * 4 / 10;
 
+    /// <summary>Até esta hora, como se dormiu ainda é assunto.</summary>
+    private const int MorningEnds = 10;
+
     /// <summary>As falas possíveis e se o assunto é urgente, para passar na frente dos outros.</summary>
     public static (bool IsUrgent, IReadOnlyList<Line> Lines) For(Colony colony, Person person)
     {
@@ -155,6 +158,13 @@ public static class SpeechLines
             return ["Preciso respirar um pouco.", "Todos esperam que eu saiba o que fazer.", "Já passamos por pior."];
         }
 
+        // De manhã, quem acordou diferente fala disso; no resto do dia, só de vez em quando.
+        if (colony.DispositionLevelOf(person) is var level and not DispositionLevel.Common && !colony.IsNight && person.Gesture is null
+            && (person.Id + colony.Time.Hour) % (colony.Time.Hour < MorningEnds ? 2 : 6) == 0)
+        {
+            return Morning(person, level);
+        }
+
         if (colony.HasMood(person) && colony.MoodOf(person) == MoodLevel.Stressed)
         {
             return ["Não aguento mais.", "Me deixem em paz.", "Assim não dá para viver."];
@@ -280,6 +290,30 @@ public static class SpeechLines
                 Season.Winter => ["Falta muito para a primavera?"],
                 _ => ["Hoje o dia está bonito.", "Já parece um lugar para morar."],
             },
+        };
+    }
+
+    /// <summary>O que se diz conforme o que mais pesou ao acordar.</summary>
+    private static IEnumerable<Line> Morning(Person person, DispositionLevel level)
+    {
+        var isLow = level == DispositionLevel.Low;
+        return person.Disposition!.Factors.First(f => f.Amount < 0 == isLow).Cause switch
+        {
+            DispositionCause.SleptLittle => ["Mal preguei o olho.", "Hoje eu durmo cedo.", "Fui deitar tarde demais."],
+            DispositionCause.DarkHome => ["A casa ficou gelada a noite toda.", "Sem fogo ninguém dorme.", "Hoje tem que ter lenha."],
+            DispositionCause.WokeHungry => ["Trabalhar de barriga vazia não rende.", "Acordei pensando em comida."],
+            DispositionCause.WokeThirsty => ["Acordei com a boca seca.", "Primeiro um gole de água."],
+            DispositionCause.WokeCold => ["Ainda não esquentei.", "Tremi a noite inteira."],
+            DispositionCause.Sore => ["Minhas costas.", "Ontem eu exagerei.", "Tem músculo doendo que eu nem conhecia."],
+            DispositionCause.Unwell => ["Ainda não estou bem.", "O corpo não ajuda hoje."],
+            DispositionCause.OldAge => ["Esses joelhos já andaram muito.", "Devagar eu também chego.", "Antes eu fazia isso correndo."],
+            DispositionCause.NearBirth => ["Mexeu de novo.", "Já não acho posição para dormir."],
+            DispositionCause.BadMood => ["Hoje não estou para conversa.", "A cabeça está longe."],
+            DispositionCause.SleptWell => ["Dormi feito pedra.", "Que noite boa.", "Descansei de verdade."],
+            DispositionCause.GoodMeal => ["Quem come bem trabalha bem.", "Ainda sinto o gosto de ontem."],
+            DispositionCause.GoodMood => [new("Hoje vai render!", Tone.Laugh), "Bom dia para trabalhar."],
+            DispositionCause.GoodDay => [new("Acordei com vontade!", Tone.Laugh), "Não sei por quê, mas hoje é um bom dia.", "Deixa que eu levo essa."],
+            _ => ["Hoje eu não devia ter levantado.", "Tudo está pesando mais.", "Amanhã passa."],
         };
     }
 

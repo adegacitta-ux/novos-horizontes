@@ -6,6 +6,10 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-27 | Cada pessoa acorda com uma disposição própria, válida até a manhã seguinte. Ela vem do que o jogo já mede: sono, comida, sede, frio, saúde, idade, gravidez, humor e o esforço da véspera, mais uma variação do dia. Muda quanto a pessoa rende, quanto cansa e em que fôlego para. Vale também para o fundador; crianças não têm (0.55, `Colony.Disposition.cs`) | Pedido do Ronan: "se o humor varia, a disposição não varia no humano?" e "tenta humanizar mais tudo". O desenho e os números são escolha do Claude |
+| 2026-12-27 | Quem acorda sem ânimo larga o serviço até duas horas e meia antes do fim da tarde, mas só se houver água, comida e lenha para a noite. O fundador nunca larga uma ordem por isso (0.55) | Escolha do Claude: cansaço de gente não pode virar castigo nem tirar o controle de quem joga |
+| 2026-12-27 | Idade, gravidez e humor já mudavam o rendimento; na disposição, só mudam o fôlego, para não contar duas vezes (0.55) | Escolha do Claude |
+| 2026-12-27 | A disposição entra junto com o humor, depois do 14º dia, e o formato das partidas continua o 19: os campos novos são opcionais (0.55) | O começo do jogo fica igual, como o Ronan pediu |
 | 2026-12-27 | A galeria de moradores e a ficha de cada um dividem a mesma gaveta, à esquerda, no lugar da gaveta à direita do protótipo (0.53, `docs/UI_UX.md`, seção 19.5) | Escolha do Claude: o cartão do objetivo continua à vista, e a ficha deixa de cobrir 84% da tela |
 | 2026-12-27 | Os retratos são fotos dos modelos do mundo em 3D, e não desenhos à parte (0.53) | Escolha do Claude: a pessoa da ficha é a mesma que anda na ilha. Quando os modelos mudarem, basta gerar de novo |
 | 2026-12-27 | A versão da vila grande sai em partes, para dar para testar uma de cada vez: a 0.51 traz o consumo; disposição de cada dia, aprender, risco no trabalho e trabalho ruim vêm em seguida | Aprovado pelo Ronan ("começando pelo consumo", se ficasse grande demais). A divisão é do Claude |
