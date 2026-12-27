@@ -153,11 +153,11 @@ public class HouseClimateTests
     }
 
     [Fact]
-    public void Who_leads_alone_has_a_house_without_a_mood()
+    public void Who_leads_alone_has_a_house_with_a_mood()
     {
         var colony = CommunityTests.Start(day: 20);
 
-        Assert.Null(colony.ClimateOf(colony.HouseOf(colony.Founder)).Level);
+        Assert.Equal(colony.MoodOf(colony.Founder), colony.ClimateOf(colony.HouseOf(colony.Founder)).Level);
     }
 
     [Fact]

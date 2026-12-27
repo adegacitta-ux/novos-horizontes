@@ -67,7 +67,8 @@ func _run() -> void:
 	_check(pauses > 0, "quem trabalha para um instante entre as séries")
 	_check(together * 8 < pairs, "duas pessoas não trabalham no mesmo compasso")
 	var kinds := {}
-	for bearing: String in view.Bearings():
+	for shown: String in view.Bearings():
+		var bearing := shown.get_slice(";", 1)
 		kinds[bearing] = kinds.get(bearing, 0) + 1
 	print(kinds)
 	_check(kinds.size() > 1, "o corpo mostra mais de um humor na vila")

@@ -858,6 +858,9 @@ public sealed record MoodRule
 
     public required int StressedFrom { get; init; }
 
+    /// <summary>Idade em que o humor de uma criança começa a aparecer.</summary>
+    public required int ShowsFromAge { get; init; }
+
     /// <summary>Uma necessidade abaixo deste valor pesa no humor.</summary>
     public required int NeedBelow { get; init; }
 

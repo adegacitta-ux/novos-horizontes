@@ -257,6 +257,7 @@ public static class Sprites
         ["icon_mood_calm"] = new(12, 12),
         ["icon_mood_tense"] = new(12, 12),
         ["icon_mood_stressed"] = new(12, 12),
+        ["icon_mood_grief"] = new(12, 12),
         ["icon_people"] = new(12, 12),
         ["icon_chronicle"] = new(12, 12),
         ["icon_coins"] = new(12, 12),
@@ -401,6 +402,10 @@ public static class Sprites
     };
 
     public static Texture2D Icon(MoodLevel mood) => Icon($"mood_{mood.ToString().ToLowerInvariant()}");
+
+    /// <summary>O rosto ao lado do nome: triste, e não irritado, em quem está mal por luto.</summary>
+    public static Texture2D Icon(MoodLevel mood, Feeling? feeling) =>
+        feeling is { Cause: MoodCause.Grief, Level: MoodLevel.Tense or MoodLevel.Stressed } ? Icon("mood_grief") : Icon(mood);
 
     public static Texture2D Icon(string name) => Get($"icon_{name}").Texture;
 

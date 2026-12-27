@@ -77,7 +77,7 @@
   // Humor: o estresse, de 0 a 10000, vai aos poucos até baseStress mais o peso das causas; peso negativo alivia.
   "mood": {
     "startDay": 14, "baseStress": 4000, "changePerMinute": 5,
-    "calmFrom": 2500, "tenseFrom": 5000, "stressedFrom": 6500, "needBelow": 2500, "memoryDays": 9,
+    "calmFrom": 2500, "tenseFrom": 5000, "stressedFrom": 6500, "showsFromAge": 4, "needBelow": 2500, "memoryDays": 9,
     "weights": {
       "Overwork": 4000, "Thirst": 2000, "Hunger": 2000, "Cold": 2000, "Homeless": 1000, "Hurt": 1500, "Grief": 2000, "Missing": 1200,
       "Rival": 700, "CastawaysRefused": 1500, "Rationing": 1000, "Winter": 800,

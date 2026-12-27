@@ -177,14 +177,15 @@ public partial class PersonPanel : VBoxContainer
         _trade.Text = Texts.TradeNote(colony, person);
         _purse.Text = Texts.PurseNote(colony, person);
         _purse.Visible = _purse.Text != "";
-        _face.Visible = colony.HasMood(person);
-        _causesColumn.Visible = person.IsVisitor || colony.HasMood(person);
+        _face.Visible = colony.ShowsMood(person);
+        _causesColumn.Visible = person.IsVisitor || colony.ShowsMood(person);
         ((Label)_causesColumn.GetChild(0)).Text = person.IsVisitor ? "O que acha do lugar" : "O que pesa no humor";
         var mood = colony.MoodOf(person);
-        _face.Texture = Sprites.Icon(mood);
+        var isMourning = colony.IsMourning(person);
+        _face.Texture = isMourning ? Sprites.Icon("mood_grief") : Sprites.Icon(mood);
         _effect.Text = person.IsVisitor ? Texts.VisitorMind(colony, person)
-            : !colony.IsMoodKnown ? "" : person.IsFounder ? "Quem decide o seu humor é você. As suas amizades contam."
-            : colony.HasMood(person) ? Texts.Describe(mood, colony.Rules.Mood.WorkPercent[mood]) : "";
+            : !colony.IsMoodKnown ? "" : !colony.HasMood(person) && colony.ShowsMood(person) ? Texts.SilentMood(mood, isMourning, person.IsFounder)
+            : colony.HasMood(person) ? Texts.Describe(mood, isMourning, colony.Rules.Mood.WorkPercent[mood]) : "";
         _effect.Visible = _effect.Text != "";
         _skills.Text = Texts.Skills(colony, person);
         _places.Text = Texts.PlacesOf(colony, person);
@@ -199,7 +200,7 @@ public partial class PersonPanel : VBoxContainer
         // No humor, peso positivo piora; na visita, atrai. As barras mostram sempre o ruim em vermelho.
         List<(string Text, int Harm)> factors = colony.IsWaitingForHome(person) ? [] : person.IsVisitor
             ? [.. colony.VisitFactorsOf(person).Select(f => (Texts.Describe(f, colony), -f.Amount * VisitWeight))]
-            : colony.HasMood(person)
+            : colony.ShowsMood(person)
                 ? [.. colony.MoodFactorsOf(person).Where(f => Math.Abs(f.Amount) >= 100).Select(f => (Texts.Describe(f, colony), f.Amount))]
                 : [];
         var bonds = colony.BondsOf(person);

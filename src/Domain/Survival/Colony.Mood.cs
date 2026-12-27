@@ -6,7 +6,7 @@ namespace NovosHorizontes.Domain.Survival;
 
 /// <summary>
 /// Humor e relações. Cada causa tem um peso, e o estresse caminha até a soma delas, para o jogador poder ver de
-/// onde ele vem. O fundador não tem humor, porque quem decide por ele é o jogador, mas faz amigos e rivais.
+/// onde ele vem. O humor de quem lidera e o das crianças só aparece: não muda rendimento, folga, confiança nem ordem.
 /// </summary>
 public sealed partial class Colony
 {
@@ -37,6 +37,13 @@ public sealed partial class Colony
     /// <summary>Quem tem humor: os moradores, depois que ele entra na partida.</summary>
     public bool HasMood(Person person) => IsMoodKnown && person is { IsAlive: true, IsFounder: false, IsVisitor: false } && CanWork(person);
 
+    /// <summary>
+    /// De quem se vê o humor: os moradores, quem lidera e as crianças que já falam. Regra de trabalho, confiança ou
+    /// partida usa <see cref="HasMood"/>; o que só se mostra usa esta.
+    /// </summary>
+    public bool ShowsMood(Person person) => HasMood(person)
+        || (IsMoodKnown && person is { IsAlive: true, IsVisitor: false } && (CanWork(person) || AgeOf(person) >= Rules.Mood.ShowsFromAge));
+
     /// <summary>O que pesa no humor agora, do que mais piora ao que mais alivia.</summary>
     public IReadOnlyList<MoodFactor> MoodFactorsOf(Person person) => MoodFactorsOf(person, HoardingHouse());
 
@@ -47,6 +54,7 @@ public sealed partial class Colony
     {
         var rule = Rules.Mood;
         var factors = new List<MoodFactor>();
+        var isChild = !CanWork(person);
         var leisureGap = (GameRules.Full / 2) - person.Leisure;
         Add(leisureGap >= 0 ? MoodCause.Overwork : MoodCause.Rested, (int)((long)leisureGap * (leisureGap >= 0
             ? rule.Weights[MoodCause.Overwork] : -rule.Weights[MoodCause.Rested]) / (GameRules.Full / 2)));
@@ -108,6 +116,7 @@ public sealed partial class Colony
             {
                 // Uma vida que chegou ao fim dói menos do que uma morte que podia ser evitada.
                 var weight = rule.Weights[MoodCause.Grief] * (kind is BondKind.Friends or BondKind.Couple ? 2 : 1)
+                    * (isChild && kind is not (BondKind.Friends or BondKind.Couple) && Lineage.AreKin(person.Id, other.Id) ? 2 : 1)
                     * (other.DeathCause is null ? Rules.Succession.OldAgeGriefPercent : 100) / 100;
                 Add(MoodCause.Grief, Fading(weight, diedAt), other.Id);
             }
@@ -135,7 +144,7 @@ public sealed partial class Colony
 
         void Add(MoodCause cause, int amount, int? personId = null)
         {
-            if (amount != 0)
+            if (amount != 0 && WeighsOn(person, cause, isChild))
             {
                 factors.Add(new MoodFactor(cause, amount, personId));
             }
@@ -151,6 +160,15 @@ public sealed partial class Colony
             }
         }
     }
+
+    /// <summary>Criança não sente o que é de trabalho ou de governo; quem lidera não reclama das próprias ordens.</summary>
+    private static bool WeighsOn(Person person, MoodCause cause, bool isChild) => cause switch
+    {
+        MoodCause.Overwork or MoodCause.Rested or MoodCause.Pushed or MoodCause.RestKept or MoodCause.ForestLost => !isChild && !person.IsFounder,
+        MoodCause.LeaderHoards or MoodCause.Unpaid or MoodCause.LostBusiness or MoodCause.OwnTrade or MoodCause.WordKept or MoodCause.WordBroken
+            or MoodCause.CastawaysRefused or MoodCause.CastawaysHelped or MoodCause.NewLeaderLiked or MoodCause.NewLeaderDoubted => !isChild,
+        _ => true,
+    };
 
     public Bond? BondBetween(Person one, Person other) => _bonds.Between(one.Id, other.Id);
 
@@ -200,9 +218,13 @@ public sealed partial class Colony
         }
 
         var hoarding = HoardingHouse();
-        foreach (var person in _people.Where(HasMood))
+        foreach (var person in _people.Where(ShowsMood))
         {
-            UpdateLeisure(person);
+            if (HasMood(person))
+            {
+                UpdateLeisure(person);
+            }
+
             var target = Math.Clamp(Rules.Mood.BaseStress + MoodFactorsOf(person, hoarding).Sum(f => f.Amount), 0, GameRules.Full);
             var change = Rules.Mood.ChangePerMinute;
             person.Stress += Math.Clamp(target - person.Stress, -change, change);
@@ -381,6 +403,9 @@ public sealed partial class Colony
             && BondBetween(person, p)?.Kind == BondKind.Rivals && CompanyPercent(person, choice.Goal) == 0
             && UrgencyOf(choice.Goal, isOnIt: false) > 0
             && !HasEnoughHands(choice.Goal, _people.Count(o => o.IsAlive && o.Choice?.Goal == choice.Goal)));
+
+    /// <summary>Se o que mais pesa em alguém é a perda recente de uma pessoa querida, antes mesmo de o estresse subir.</summary>
+    public bool IsMourning(Person person) => ShowsMood(person) && MainWorry(person) == MoodCause.Grief;
 
     private MoodCause? MainWorry(Person person) =>
         MoodFactorsOf(person).FirstOrDefault(f => f.Amount >= HeavyCause)?.Cause;
