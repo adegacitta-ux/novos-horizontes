@@ -98,7 +98,7 @@ public static partial class Texts
         Add(colony.Chronicle.Any(e => e.Kind == ChronicleKind.FirstHarvest), Society, "Uma vila maior", VillageLesson(colony));
         Add(colony.IsSettlement, Society, "Prioridades", SettlementLesson);
         Add(colony.IsMoodKnown, Society, "Humor e amizades",
-            "O rosto ao lado do nome mostra como cada um está. Clique nele para ver as causas. Quem está bem rende mais; quem está no limite larga o trabalho.\n\n" +
+            "O rosto ao lado do nome mostra como cada um está. Clique nele para ver as causas. Quem está bem rende mais; quem está no limite larga o trabalho. O seu humor e o das crianças também aparecem, no rosto e no corpo, sem mudar o que cada um faz.\n\n" +
             "Tempo livre, companhia e uma roda de conversa aliviam. Da convivência nascem amizades e casais.\n\n" +
             "Uma rivalidade nasce de um fato: alguém ficou com o único machado, tirou comida escondido, não pagou. " +
             "O painel de cada pessoa mostra a mágoa antes de ela virar briga, e a Crônica guarda o dia.");

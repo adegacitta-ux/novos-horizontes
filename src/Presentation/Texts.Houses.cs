@@ -26,7 +26,7 @@ public static partial class Texts
         var trouble = climate.Trouble is { } wrong ? $"{Name(wrong)}{who}. " : "";
         if (climate.Level is not { } level)
         {
-            return trouble != "" ? trouble.TrimEnd() : "O humor de quem lidera é você quem decide.";
+            return trouble != "" ? trouble.TrimEnd() : "Ainda não dá para dizer como a casa está.";
         }
 
         if (climate.Feeling is not { Cause: { } cause } feeling)

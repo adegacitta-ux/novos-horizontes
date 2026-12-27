@@ -19,9 +19,9 @@ public sealed partial class Colony
     public HouseClimate ClimateOf(House house)
     {
         var troubled = house.Members.Select(m => (Member: m, Trouble: TroubleOf(m))).Where(t => t.Trouble is not null).OrderBy(t => t.Trouble).FirstOrDefault();
-        var worst = house.Members.Where(HasMood).MaxBy(m => m.Stress);
+        var worst = house.Members.Where(ShowsMood).MaxBy(m => m.Stress);
         var person = troubled.Member ?? worst ?? house.Head;
-        return new HouseClimate(house, worst is null ? null : MoodOf(worst), person, HasMood(person) ? person.Feeling : null, troubled.Trouble);
+        return new HouseClimate(house, worst is null ? null : MoodOf(worst), person, ShowsMood(person) ? person.Feeling : null, troubled.Trouble);
     }
 
     private HouseTrouble? TroubleOf(Person person)
