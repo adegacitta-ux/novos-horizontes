@@ -23,7 +23,7 @@ func _run() -> void:
 	for text: String in ["Nova Partida", "Carregar Partida", "Opções", "Controles", "Sair"]:
 		_check(_button(text) != null, "o menu tem %s" % text)
 	_check(_button("Continuar") == null, "uma instalação nova não oferece Continuar sem salvamento")
-	_check(_button("Carregar Partida").disabled, "Carregar Partida fica indisponível quando não há salvamentos")
+	_check(_button("Carregar Partida") == null, "uma instalação nova não mostra Carregar Partida sem salvamentos")
 	await _check_sizes("menu inicial sem salvamento")
 
 	await _choose("Nova Partida")
