@@ -342,7 +342,8 @@ def icons():
 
     moods = dict(
         mood_content=mood("#8fae6b", (-1, .7, 1.2), (0, 0)), mood_calm=mood("#b9b08a", (0, .3, .4), (0, 0)),
-        mood_tense=mood("#d0a04c", (.4, 0, 0), (-.3, .9)), mood_stressed=mood("#b5523c", (1.6, .2, -.4), (-.8, 1.4)))
+        mood_tense=mood("#d0a04c", (.4, 0, 0), (-.3, .9)), mood_stressed=mood("#b5523c", (1.6, .2, -.4), (-.8, 1.4)),
+        mood_grief=mood("#7f97ad", (1.5, .4, 0), (1.3, -.7)))
     for name, draw in (moods | dict(turn_left=turn(1), turn_right=turn(-1), zoom_in=zoom(True), zoom_out=zoom(False), founder=founder, knowledge=knowledge, camp=camp, fire=fire, people=people, chronicle=chronicle, newspaper=newspaper, stock=stock, coins=coins, bank=bank, follow=follow, animals=animals, field=field, priorities=priorities, hammer=hammer, sound=sound, mute=mute, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
                            rod=rod, net=net, knife=knife, spear=spear, coat=coat, hide=hide, hunt=lambda s: meat(s, 0, 0, 1.02),
                             fish=lambda s: fish(s, 0, 0, 1.12))).items():

@@ -47,7 +47,7 @@ public partial class ColonyView
 
     private Bearing ReadBearing(Person person)
     {
-        if (!_colony!.HasMood(person))
+        if (!_colony!.ShowsMood(person))
         {
             return Bearing.Calm;
         }
@@ -67,6 +67,6 @@ public partial class ColonyView
         };
     }
 
-    /// <summary>O que o corpo de cada um mostra agora; para o teste de cena.</summary>
-    public string[] Bearings() => [.. Present.Where(p => p.IsAlive).Select(p => $"{BearingOf(p)}")];
+    /// <summary>O que o corpo de cada um mostra agora, "número;humor"; para os testes de cena.</summary>
+    public string[] Bearings() => [.. Present.Where(p => p.IsAlive).Select(p => $"{p.Id};{BearingOf(p)}")];
 }

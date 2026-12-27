@@ -16,7 +16,7 @@ public enum HouseTrouble
 }
 
 /// <summary>Como está uma casa: quem a puxa para baixo, por quê e desde quando.</summary>
-/// <param name="Level">Nulo quando ninguém da casa tem humor: quem lidera sozinho, por exemplo.</param>
+/// <param name="Level">Nulo quando não se vê o humor de ninguém da casa: antes de ele entrar na partida, por exemplo.</param>
 /// <param name="Person">A pessoa em quem o clima aparece: a que está pior.</param>
 /// <param name="Trouble">Uma falta que aparece antes do clima, com quem sofre em <paramref name="Person"/>.</param>
 public sealed record HouseClimate(House House, MoodLevel? Level, Person Person, Feeling? Feeling, HouseTrouble? Trouble);
