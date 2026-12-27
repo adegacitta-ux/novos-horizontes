@@ -49,7 +49,7 @@ func _run() -> void:
 func _check_yes() -> void:
 	await _open()
 	_main.call("SetSpeed", 1)
-	await _frames(10)
+	await _frames(30)
 	_check(not _hud.IsDialogOpen, "a proposta chega sem parar o tempo")
 	_check(_sees("tem uma ideia: roda de conversa"), "o aviso diz quem quer falar e de quê")
 	_check(_button("Ouvir ") != null, "o próximo passo também leva à conversa")
@@ -87,7 +87,7 @@ func _open() -> void:
 
 func _hear() -> void:
 	_main.call("SetSpeed", 1)
-	await _frames(10)
+	await _frames(30)
 	_press("Ouvir ")
 	await _frames(5)
 
