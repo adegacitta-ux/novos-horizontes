@@ -2,7 +2,7 @@ namespace NovosHorizontes.Domain.World;
 
 /// <summary>
 /// Lê mapas em texto: uma linha por fileira e um caractere por célula.
-/// ~ água, : areia, . grama, T floresta, ^ rocha.
+/// ~ água, : areia, . grama, T floresta, ^ rocha, = vau.
 /// </summary>
 public static class WorldMapParser
 {
@@ -40,6 +40,7 @@ public static class WorldMapParser
         '.' => TerrainType.Grass,
         'T' => TerrainType.Forest,
         '^' => TerrainType.Rock,
+        '=' => TerrainType.Ford,
         _ => throw new FormatException($"Linha {y + 1}, coluna {x + 1}: terreno desconhecido '{symbol}'."),
     };
 }

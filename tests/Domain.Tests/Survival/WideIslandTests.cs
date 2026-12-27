@@ -41,7 +41,11 @@ public class WideIslandTests
         {
             for (var x = 8; x < 33; x++)
             {
-                Assert.Equal(TestGame.Map.GetTerrain(new(x, y)), TestGame.WideMap.GetTerrain(new(x + Right, y + Down)));
+                // Só o riacho, que entra na lagoa, é novo.
+                if (TestGame.WideMap.GetTerrain(new(x + Right, y + Down)) is var now and not TerrainType.Ford and not TerrainType.Water)
+                {
+                    Assert.Equal(TestGame.Map.GetTerrain(new(x, y)), now);
+                }
             }
         }
 
@@ -69,6 +73,59 @@ public class WideIslandTests
         Assert.All(map.Positions().Where(c => Pathfinder.IsWalkable(map, c)), c => Assert.Contains(c, reached));
         Assert.All(TestGame.Wide.Nodes, n => Assert.Contains(reached, c => c.DistanceTo(n.Position) <= 1));
         Assert.All(TestGame.Wide.Animals, a => Assert.Contains(a.Position, reached));
+    }
+
+    [Fact]
+    public void A_stream_runs_from_the_spring_to_the_first_lake_and_can_be_crossed()
+    {
+        var map = TestGame.WideMap;
+        var spring = TestGame.Wide.Nodes.Where(n => n.Kind == NodeKind.FreshWater).MinBy(n => n.Position.Y)!.Position;
+        var reached = new HashSet<GridPosition> { spring };
+        var frontier = new Queue<GridPosition>(reached);
+        while (frontier.TryDequeue(out var cell))
+        {
+            foreach (var next in new GridPosition[] { new(cell.X + 1, cell.Y), new(cell.X - 1, cell.Y), new(cell.X, cell.Y + 1), new(cell.X, cell.Y - 1) }
+                .Where(c => map.GetTerrain(c) is TerrainType.Water or TerrainType.Ford && reached.Add(c)))
+            {
+                frontier.Enqueue(next);
+            }
+        }
+
+        Assert.Contains(new GridPosition(41, 62), reached);
+        Assert.InRange(reached.Count(c => map.GetTerrain(c) == TerrainType.Ford), 5, 12);
+
+        // Toda a água dele se bebe, e no vau se passa, mas não se constrói.
+        Assert.All(reached.Where(c => map.GetTerrain(c) == TerrainType.Water && c != new GridPosition(41, 62)), c => Assert.Contains(TestGame.Wide.Nodes, n => n.Kind == NodeKind.FreshWater && n.Position == c));
+        var colony = Colony.Start(TestGame.Rules, map, TestGame.Wide with { FirstMission = false });
+        Assert.All(reached.Where(c => map.GetTerrain(c) == TerrainType.Ford), c =>
+        {
+            Assert.True(Pathfinder.IsWalkable(map, c));
+            Assert.NotEqual(CommandResult.Ok, colony.CanPlace(BuildingKind.Tent, c));
+        });
+    }
+
+    [Fact]
+    public void From_the_hill_a_good_part_of_the_island_appears()
+    {
+        var hill = Assert.Single(TestGame.Wide.Overlooks);
+        var colony = Colony.Start(TestGame.Rules, TestGame.WideMap, TestGame.Wide);
+        Assert.Empty(colony.Overlooks);
+        colony.MoveFounder(new(TestGame.Wide.Camp.X, TestGame.Wide.Camp.Y));
+        colony.RunMinutes(120);
+        Assert.Equal(CommandResult.Ok, colony.ChooseCamp(TestGame.Wide.Camp));
+
+        // O chão coberto leva até a beira dele; o caminho se abre andando.
+        for (var i = 0; i < 40 && colony.Founder.Position != hill; i++)
+        {
+            colony.MoveFounder(hill);
+            colony.RunMinutes(15);
+        }
+
+        Assert.Equal(hill, colony.Founder.Position);
+        Assert.Contains(colony.Events, e => e.Kind == EventKind.OverlookSighted && e.Place == hill);
+        var seen = Assert.Single(colony.Events, e => e.Kind == EventKind.IslandOverlooked);
+        Assert.InRange(seen.Amount, 25, 60);
+        Assert.True(colony.IsRevealed(new(hill.X, hill.Y - 15)));
     }
 
     [Fact]

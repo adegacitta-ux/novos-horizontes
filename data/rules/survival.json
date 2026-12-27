@@ -164,7 +164,7 @@
     "foodNoticeHour": 18, "outdoorsWithFire": 7, "outdoorsWithoutFire": 2
   },
   // A ilha coberta se revela por onde alguém passa, até a distância de "sightRange".
-  "exploration": { "hoursBeforeNight": 4, "forestWithin": 24 },
+  "exploration": { "hoursBeforeNight": 4, "forestWithin": 24, "overlookRange": 16 },
   // Primeira semana: poupar os mantimentos faz a comida durar e o corpo render menos; a refeição farta faz o contrário.
   "firstWeek": {
     "lastDay": 7, "provisionsDay": 2, "provisionsHour": 9, "provisionsDays": 3, "sparingHungerPercent": 60, "sparingRestPercent": 65,

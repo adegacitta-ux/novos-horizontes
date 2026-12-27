@@ -54,7 +54,7 @@ public sealed partial class Colony
             if (!_lookouts.TryGetValue(person.Id, out var last) || last != person.Position)
             {
                 _lookouts[person.Id] = person.Position;
-                Uncover(person.Position);
+                LookFrom(person);
             }
         }
 
@@ -65,9 +65,27 @@ public sealed partial class Colony
         }
     }
 
-    private void Uncover(GridPosition eye)
+    /// <summary>Os lugares altos que alguém já viu.</summary>
+    public IEnumerable<GridPosition> Overlooks => _scenario?.Overlooks.Where(IsRevealed) ?? [];
+
+    private void LookFrom(Person person)
     {
-        var range = Rules.FirstMission.SightRange;
+        var known = Overlooks.Count();
+        var isHigh = _scenario?.Overlooks.Contains(person.Position) == true;
+        var isNew = Uncover(person.Position, isHigh ? Rules.Exploration.OverlookRange : Rules.FirstMission.SightRange);
+        if (isHigh && isNew)
+        {
+            Report(new GameEvent(EventKind.IslandOverlooked, Time.TotalMinutes, person.Id, Amount: ExploredPercent, Place: person.Position));
+        }
+        else if (Overlooks.Count() > known)
+        {
+            Report(new GameEvent(EventKind.OverlookSighted, Time.TotalMinutes, person.Id, Place: Overlooks.Last()));
+        }
+    }
+
+    /// <summary>Verdadeiro se apareceu algo que ninguém tinha visto.</summary>
+    private bool Uncover(GridPosition eye, int range)
+    {
         var isNew = false;
         for (var y = -range; y <= range; y++)
         {
@@ -82,6 +100,7 @@ public sealed partial class Colony
         }
 
         RevealVersion += isNew ? 1 : 0;
+        return isNew;
     }
 
     private bool Mark(GridPosition cell)
