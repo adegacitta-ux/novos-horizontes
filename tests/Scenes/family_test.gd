@@ -53,11 +53,11 @@ func _check_wedding() -> void:
 	_write(func(_game: Dictionary) -> void: pass)
 	await _open()
 	_main.call("SetSpeed", 1)
-	_check(await _until(func() -> bool: return _sees("Casamento de Bento e Clara"), 200), "o aviso conta do casamento na hora em que ele começa")
+	_check(await _until(func() -> bool: return _sees("Casamento de Bento e Clara"), 600), "o aviso conta do casamento na hora em que ele começa")
 	_check(_button("Ir ver") != null and not _hud.IsBlocking, "dá para ir ver, e o jogo não para")
 	_press("Ir ver")
 	var seen := {}
-	for i in 900:
+	for i in 2700:
 		await _frames(1)
 		for pose: String in _main.get_node("Colony").call("ShownPoses"):
 			seen[pose] = true

@@ -70,7 +70,7 @@ Os dias 2 a 7 seguem com uma lista curta de objetivos por dia (0.23):
 O roteiro completo da primeira semana está em `docs/OPENING_EXPERIENCE.md`.
 
 ### Tempo
-O jogador controla a velocidade do tempo: pode pausar, jogar na velocidade normal (1x) ou acelerar (3x e 10x).
+O jogador controla a velocidade do tempo: pode pausar, jogar na velocidade normal (1x) ou acelerar (3x e 30x).
 
 #### Aceleração automática durante o descanso do fundador
 No jogo desde a versão 0.23.

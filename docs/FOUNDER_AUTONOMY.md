@@ -6,7 +6,7 @@ Direção do Ronan, de 2026-12-25. No jogo desde a 0.27 (`Colony.Helping.cs`, te
 
 ## 1. Como é hoje (0.27)
 
-- **Espera:** parado de dia e sem ordem, ele conta 120 minutos de jogo, 20 segundos na velocidade normal, e passa a ajudar. O tempo não corre na pausa nem à noite. A lista mostra quanto falta.
+- **Espera:** parado de dia e sem ordem, ele conta 120 minutos de jogo, 1 minuto na velocidade normal, e passa a ajudar. O tempo não corre na pausa nem à noite. A lista mostra quanto falta.
 - **Ajuda:** de dez em dez minutos, enquanto está livre, escolhe pelas mesmas contas dos moradores: água, comida, madeira, pedra, peles, obras, consertos, fabricação e bichos. De hora em hora confere se outra coisa ficou mais útil. À noite dorme e, de manhã, continua.
 - **Ordem do jogador:** vale na hora, com a carga ainda nas mãos, e a espera recomeça quando ela termina.
 - **Botões no painel dele:** "Ficar aqui" o deixa parado até a próxima ordem, também nos dias seguintes; à noite ele dorme na barraca. "Ajudar o grupo" começa sem esperar.

@@ -53,17 +53,17 @@ func _run() -> void:
 func _check_greeting() -> void:
 	await _open()
 	_main.call("SetSpeed", 1)
-	_check(await _until(func() -> bool: return _sees("Um barco vem para cá, e Bento vai receber"), 300), "o aviso do barco diz quem vai receber")
+	_check(await _until(func() -> bool: return _sees("Um barco vem para cá, e Bento vai receber"), 900), "o aviso do barco diz quem vai receber")
 	_check(_button("Ir ver") != null and not _hud.IsBlocking, "dá para ir ver, e o jogo não para")
 	_hud.OpenPerson(3)
 	await _frames(6)
-	_check(await _until(func() -> bool: return _sees("Esperando o barco na praia"), 2400), "ele espera na praia")
+	_check(await _until(func() -> bool: return _sees("Esperando o barco na praia"), 7200), "ele espera na praia")
 	_press("Fechar")
 	await _frames(10)
 	_check(_sees("Motivo: já conhece quem vem"), "e o jogo diz por que é ele")
 	_press("Ir ver")
 	var seen := {}
-	for i in 2400:
+	for i in 7200:
 		await _frames(1)
 		for pose: String in _main.get_node("Colony").call("ShownPoses"):
 			seen[pose] = true
@@ -79,8 +79,8 @@ func _check_greeting() -> void:
 func _check_outing() -> void:
 	await _open()
 	_main.call("SetSpeed", 1)
-	_check(await _until(func() -> bool: return _sees("Levando Ronan para conhecer") or _sees("Mostrando Ronan"), 2400), "a lista diz que Ana leva o filho e aonde")
-	_check(await _until(func() -> bool: return _sees("Dia 69: Ana levou Ronan para ver"), 900), "e o aviso conta a primeira vez dele")
+	_check(await _until(func() -> bool: return _sees("Levando Ronan para conhecer") or _sees("Mostrando Ronan"), 7200), "a lista diz que Ana leva o filho e aonde")
+	_check(await _until(func() -> bool: return _sees("Dia 69: Ana levou Ronan para ver"), 2700), "e o aviso conta a primeira vez dele")
 	_main.call("SetSpeed", 0)
 
 

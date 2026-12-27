@@ -56,6 +56,7 @@ public partial class ColonyView
     private void ForgetMotion()
     {
         _strides.Clear();
+        _bearings.Clear();
         _footprints.Clear();
         _standing.Clear();
     }
@@ -203,6 +204,11 @@ public partial class ColonyView
             return TailorPoseOf(person, isScraping);
         }
 
+        if (WorkPauseOf(person) is { } rest)
+        {
+            return rest;
+        }
+
         var stroke = StrokeOf(person);
         if (person.Order?.Kind == OrderKind.Slaughter)
         {
@@ -218,7 +224,7 @@ public partial class ColonyView
         if (GatheredBy(person) == NodeKind.FreshWater || (GatheredBy(person) == NodeKind.FishSpot && _colony.ToolOf(person)?.Kind == ToolKind.Net))
         {
             // Mergulha o balde, deixa encher e ergue; com a rede, abaixa e puxa.
-            return stroke switch { < 0.6f => "dip_0", < 0.7f => "dip_1", < 0.9f => "haul_stand", _ => "dip_1" };
+            return stroke switch { < 0.6f => Is3D && IsOtherWay(person) ? "kneel_dip" : "dip_0", < 0.7f => "dip_1", < 0.9f => "haul_stand", _ => "dip_1" };
         }
 
         if (FarmTaskOf(person) is { } farming)

@@ -6,6 +6,9 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-27 | O dia passa a durar 12 minutos na velocidade normal: 2 minutos do jogo por segundo, em vez de 6 (0.48.3). Substitui os 4 minutos por dia do plano técnico. As regras não mudam, só o relógio | Escolha do Ronan, depois de ver três ritmos em vídeo. Ele reclamou de "uma correria no jogo"; no ritmo antigo as pessoas andavam a uns 24 km/h |
+| 2026-12-27 | A velocidade rápida passa de 18 para 6 minutos por segundo, o ritmo normal de antes; a muito rápida continua em 60 (0.48.3) | Escolha do Claude, para quem quiser o começo tão ágil quanto era |
+| 2026-12-27 | Cada pessoa tem compasso, passo e caminho próprios, e o corpo mostra cansaço e humor, só com o que a partida já mede (0.48.3) | Pedido do Ronan: movimentos "iguais de robô" e "tenta humanizar mais tudo". Os gestos e a tradução do humor são escolha do Claude |
 | 2026-12-27 | Ninguém atravessa construções: quem anda dá a volta, entra em casa e sai dela pela porta, e o fundador levado pelo teclado para nas paredes e na fogueira. Com a porta cercada, entra-se por qualquer lado (0.48.2, `Colony.Walking.cs`) | Pedido do Ronan: "às vezes eles atravessam os objetos do jogo (armazém por exemplo)" |
 | 2026-12-27 | O desvio de árvores, pedras, estoque e troncos da fogueira fica só no desenho (`ColonyView.Walls.cs`), sem mudar o caminho na simulação (0.48.2) | Escolha do Claude. Como regra da simulação, a volta em torno do estoque mudou o trabalho escolhido e a saúde do grupo no inverno, em testes que já existiam |
 | 2026-12-27 | Sai o limite fixo de 16 moradores. Até o tamanho de antes, tudo como era; daí em diante, só chega ou nasce alguém se, do inverno ao fim do verão, nunca faltou um dia de comida, até 40 pessoas (0.48, `growth` em `survival.json`) | Etapa 3 do plano da vila à cidade, aprovado pelo Ronan (`docs/GROWTH_AND_EXPANSION.md`). A regra e os números são escolha do Claude, tirados de simulações: sem ela, as vilas passavam de 30 e morriam de fome |
@@ -334,7 +337,7 @@ Aprovadas com o plano em 2026-12-24 como ponto de partida, a confirmar jogando.
 
 | Tema | Proposta | Rever em |
 | --- | --- | --- |
-| Duração do ano | 12 dias por ano, com 4 minutos por dia na velocidade normal; 40 anos levam 32 horas sem acelerar | Marco 2B |
+| Duração do ano | 12 dias por ano, com 12 minutos por dia na velocidade normal desde a 0.48.3; 40 anos levam 96 horas sem acelerar, ou 32 na rápida | Marco 2B |
 | População-alvo | 40 a 80 habitantes na primeira ilha, depois da lavoura; 200 a 500 entre as ilhas; 5.000 como meta de longo prazo (`docs/GROWTH_AND_EXPANSION.md`) | Etapa 3 do plano |
 | Ordens do jogador | O fundador recebe ordens diretas; os demais recebem prioridades e decidem como cumpri-las | Marco 2 |
 | Sucessão | Escolher entre os filhos adultos; sem herdeiro, um membro do grupo assume | Marco 2B |

@@ -111,7 +111,7 @@ public partial class Main : Node
 
     /// <summary>Minutos de jogo por segundo real em cada velocidade; a primeira é a pausa.</summary>
     [Export]
-    public float[] Speeds { get; set; } = [0f, 6f, 18f, 60f];
+    public float[] Speeds { get; set; } = [0f, 2f, 6f, 60f];
 
     public override void _Ready()
     {

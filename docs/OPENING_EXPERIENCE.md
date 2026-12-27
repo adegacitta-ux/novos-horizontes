@@ -247,11 +247,11 @@ Eventos importantes podem receber tratamento narrativo especial, mas devem ser d
 
 ## 13. Ritmo e duração
 
-Cada dia do jogo dura 4 minutos na velocidade normal. Referência de ritmo, sujeita a testes:
-- Primeiros 4 minutos: desembarque, abrigo, fogueira e primeira noite.
-- Primeiros 15 minutos: água, comida, tarefas de cada um e primeiros melhoramentos, até o dia 4.
-- Primeira semana de jogo: cerca de 28 minutos, sem contar pausas nem a velocidade acelerada.
-- Primeira hora: passa pelo primeiro inverno e chega ao começo do assentamento.
+Desde a 0.48.3, cada dia do jogo dura 12 minutos na velocidade normal (2 minutos do jogo por segundo) e 4 minutos na rápida, que é o ritmo de antes. Referência de ritmo, sujeita a testes:
+- Primeiros 12 minutos: desembarque, abrigo, fogueira e primeira noite.
+- Primeiros 45 minutos: água, comida, tarefas de cada um e primeiros melhoramentos, até o dia 4.
+- Primeira semana de jogo: cerca de 1 hora e 25 minutos, sem contar pausas nem a velocidade acelerada; na rápida, 28 minutos.
+- Primeira hora na velocidade rápida: passa pelo primeiro inverno e chega ao começo do assentamento.
 
 O começo é rápido, e o ritmo fica mais lento depois. A duração real depende da velocidade do tempo escolhida pelo jogador. Não atrelar a conclusão de objetivos a um cronômetro rígido.
 
@@ -269,7 +269,7 @@ Além do ritmo dos dias dentro do jogo, a abertura deve considerar o tempo real 
 
 #### Onde o jogo está hoje (versão 0.23)
 
-Calculado pelos dias em que cada coisa entra, a 4 minutos por dia; ainda não medido com jogadores.
+Calculado pelos dias em que cada coisa entra, a 4 minutos por dia, que desde a 0.48.3 é a velocidade rápida; na normal, cada tempo abaixo triplica e as metas dos dias 3 a 13 deixam de caber nos prazos. Ainda não medido com jogadores.
 
 | Meta | Hoje |
 |---|---|

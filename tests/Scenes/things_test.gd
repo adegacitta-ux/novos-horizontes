@@ -89,7 +89,7 @@ func _check_closing() -> void:
 	_main.call("SetSpeed", 1)
 	await _click_at(Vector2i(20, 18), 46)
 	var before := clock.text
-	await _frames(60)
+	await _frames(180)
 	_check(clock.text != before and _title() == "Armazém", "o tempo corre com o painel aberto")
 	_main.call("SetSpeed", 0)
 
