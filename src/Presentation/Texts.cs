@@ -926,7 +926,7 @@ public static partial class Texts
         EventKind.BankPlanned or EventKind.BankOpened or EventKind.CoinsSaved or EventKind.CoinsWithdrawn or EventKind.VaultRanShort or EventKind.LoanGranted
             or EventKind.LoanRefused or EventKind.LoanLate or EventKind.LoanRepaid or EventKind.LoanLost or EventKind.BankInherited or EventKind.BankClosing
             or EventKind.BankClosed => DescribeBank(colony, gameEvent),
-        EventKind.FounderHelps => "Sem ordem há um tempo, você foi ajudar o grupo. Qualquer ordem sua vale na hora. " +
+        EventKind.FounderHelps => "Sem outra ordem, você foi ajudar o grupo, e de manhã levanta junto com todos. Qualquer ordem sua vale na hora. " +
             "Para ficar parado, clique em você e escolha Ficar aqui.",
         EventKind.NewspaperLearned => "Já há muito o que contar por aqui. Com um mural, alguém pode escrever as notícias.",
         EventKind.EditionPublished => $"{NameOf(colony, gameEvent.PersonId)} pregou no mural a folha nº {gameEvent.Amount}.",
@@ -939,6 +939,9 @@ public static partial class Texts
         EventKind.LeaderChanged => DescribeChange(colony, gameEvent.PersonId, gameEvent.OtherId, gameEvent.Succession),
         EventKind.WreckGone => $"Saiu a última tábua do {BoatName}. Na praia ficaram só as pedras.",
         EventKind.VowMade => colony.Vow is { } vow ? $"A vila gravou uma promessa: {LowerFirst(Words(vow.Kind))}" : "",
+        EventKind.VowInherited => colony.Vow is { Turns: [.., var turn] } inherited ? TellTurn(turn, inherited, colony) : "",
+        EventKind.TaleTold => colony.Tale is { } tale ? TellTale(tale, colony) : "",
+        EventKind.TaleUncovered => colony.Tale is { UncoveredAt: not null } undone ? TellUncovered(undone, colony) : "",
         EventKind.Discovered => colony.Known(gameEvent.Discovery!.Value) is { } found ? Tell(found, colony) : "",
         EventKind.ColdNightNear => ColdNightWarning(colony),
         EventKind.ColdNightOver => colony.ColdNight is { } night && ColdNightCost(colony, night) is { } cost ? $"A noite mais fria passou. {cost}" : "A noite mais fria passou.",

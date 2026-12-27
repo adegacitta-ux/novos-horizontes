@@ -63,9 +63,22 @@ public partial class Main : Node
     private int _speed;
     private int _speedBeforePause = 1;
 
+    /// <summary>O lugar da velocidade mais rápida em <see cref="Speeds"/>.</summary>
+    private const int Fastest = 3;
+
+    /// <summary>Minutos calmos, depois de um susto, até a noite voltar a correr.</summary>
+    private const int CalmMinutes = 60;
+
     /// <summary>Se foi o sono do fundador que acelerou o tempo.</summary>
     private bool _isSleepFast;
     private bool _wasAsleep;
+
+    /// <summary>A velocidade de antes do sono, que volta quando o fundador levanta.</summary>
+    private int _speedAwake = 1;
+
+    /// <summary>O minuto a partir do qual a noite pode voltar a correr, e quantos estavam em perigo na última conferida.</summary>
+    private long _calmFrom;
+    private int _endangered;
     private BuildingKind? _placing;
     private bool _isChoosingCamp;
     private (GridPosition Cell, (int Sights, int Reveal) Known, string Text, bool IsAllowed)? _judgedCamp;
@@ -241,6 +254,8 @@ public partial class Main : Node
         AskSuccession();
         AskDilemma();
         AskVow();
+        AskVowTurn();
+        AskTale();
         AskColdNight();
         FrameColdNight();
         _world.IsCursorEnabled = !_hud.IsDialogOpen;
@@ -859,7 +874,7 @@ public partial class Main : Node
             var (wasTrustKnown, wasRooted) = (_colony.IsTrustKnown, _colony.IsRooted);
             var lastEvent = _colony.Events.LastOrDefault();
             _colony.Tick();
-            FollowSleep();
+            var isWorthSeeing = FollowSleep(lastEvent);
             if (_colony.PendingSuccession is not null)
             {
                 break;
@@ -876,6 +891,12 @@ public partial class Main : Node
             if (PresentFarewell(lastEvent))
             {
                 break;
+            }
+
+            // A dez vezes, o que resta deste quadro passaria por cima do que acabou de acontecer.
+            if (isWorthSeeing)
+            {
+                _pendingMinutes = 0;
             }
 
             if (_colony.IsSettlement && !wasSettlement)
@@ -984,6 +1005,47 @@ public partial class Main : Node
             Report(_colony.MakeVow(vow));
             SetSpeed(speed);
         };
+    }
+
+    /// <summary>Junto do fogo, quem herdou diz o que faz com a promessa que recebeu.</summary>
+    private void AskVowTurn()
+    {
+        if (_colony.IsVowTurnDue)
+        {
+            AskByTheFire(() => Texts.VowTurnQuestion(_colony), [.. _colony.VowTurnOptions.Select(t => (Texts.Name(t), (Func<CommandResult>)(() => _colony.AnswerVow(t))))]);
+        }
+    }
+
+    /// <summary>Uma criança pergunta de onde a família veio, e todos param para ouvir a resposta.</summary>
+    private void AskTale()
+    {
+        if (_colony is { IsTaleDue: true, ChildWhoAsks: not null })
+        {
+            AskByTheFire(
+                () => Texts.TaleQuestion(_colony),
+                [
+                    (Texts.Name(TaleKind.Truth), () => _colony.TellTale(TaleKind.Truth)),
+                    (Texts.Name(TaleKind.Pretty), () => _colony.TellTale(TaleKind.Pretty)),
+                    ("Ainda não", () => _colony.TellTale(null)),
+                ]);
+        }
+    }
+
+    /// <summary>Para o tempo e faz uma pergunta da noite, se nada mais espera resposta.</summary>
+    private void AskByTheFire(Func<string> question, IReadOnlyList<(string Text, Func<CommandResult> Answer)> answers)
+    {
+        if (_colony.PendingDilemma is not null || _hud.IsBlocking || _colony.IsOver)
+        {
+            return;
+        }
+
+        var speed = _speed == 0 ? _speedBeforePause : _speed;
+        SetSpeed(0);
+        _hud.ShowDialog(question(), [.. answers.Select(a => (a.Text, (Action)(() =>
+        {
+            Report(a.Answer());
+            SetSpeed(speed);
+        })))]);
     }
 
     /// <summary>Na noite mais fria a câmera chega perto do fogo, e a vila mostra o que tem. Só há escolha se faltar algo.</summary>
@@ -1105,6 +1167,9 @@ public partial class Main : Node
                                 ShowPlace(_world.ToWorld(found.Place));
                             }
                         });
+                    break;
+                case EventKind.TaleUncovered when _colony.Tale is { } tale && person is not null:
+                    Announce(Texts.UncoveredNotice(tale, _colony), Texts.UncoveredText(tale, _colony), $"Ver {person.Name}", () => _hud.OpenPerson(person.Id));
                     break;
                 case EventKind.ColdNightOver when _colony.ColdNight is { } night && (Texts.ColdNightCost(_colony, night) is not null || night.Choice is not null):
                     Announce("A noite mais fria passou", Texts.ColdNightMorning(_colony, night), "Ver a crônica", _hud.OpenChronicle);
@@ -1410,7 +1475,7 @@ public partial class Main : Node
     {
         switch (command)
         {
-            case SheetCommand.BreakWreck when _colony.Vow is { Kind: VowKind.Wreck, State: VowState.Standing }:
+            case SheetCommand.BreakWreck when _colony.Vow is { Kind: VowKind.Wreck, State: VowState.Standing, IsAdapted: false }:
                 var speed = _speed;
                 SetSpeed(0);
                 _hud.ShowDialog(Texts.WreckVowWarning(), ("Deixar o casco", () => SetSpeed(speed)), ("Desmontar", BreakVowed));
@@ -1559,32 +1624,50 @@ public partial class Main : Node
     }
 
     /// <summary>
-    /// Quando o fundador adormece no tempo normal, o tempo corre; ao amanhecer, volta ao normal. Acordá-lo com uma ordem
-    /// não mexe na velocidade.
+    /// Quando o fundador adormece, a noite passa depressa. Um perigo ou uma novidade grande traz o tempo ao normal, no
+    /// minuto em que acontece, e a pressa só volta depois de uma hora calma e sem lobo perto de quem está na rua. Ao levantar, volta a
+    /// velocidade de antes. Quem já jogava na mais rápida, ou escolhe outra durante a noite, fica com a sua.
     /// </summary>
-    private void FollowSleep()
+    /// <returns>Se algo acabou de acontecer e este minuto merece ser visto.</returns>
+    private bool FollowSleep(GameEvent? lastEvent)
     {
         var isAsleep = _colony.IsFounderAsleep;
         if (isAsleep && !_wasAsleep)
         {
-            _isSleepFast = _speed == 1;
-            if (_isSleepFast)
-            {
-                SetSpeed(2);
-            }
+            (_isSleepFast, _speedAwake, _calmFrom, _endangered) = (_speed is 1 or 2, _speed, 0, CountEndangered());
         }
-        else if (!isAsleep && _wasAsleep)
+        else if (!isAsleep && _isSleepFast)
         {
-            if (_isSleepFast && !_colony.IsNight)
-            {
-                SetSpeed(1);
-            }
-
             _isSleepFast = false;
+            SetSpeed(_speedAwake);
         }
 
         _wasAsleep = isAsleep;
+        if (!_isSleepFast)
+        {
+            return false;
+        }
+
+        var isUrgent = EventsSince(lastEvent).Any(e => Notices.WakesTime(e.Kind));
+        if (_colony.Time.Minute % 10 == 0)
+        {
+            var endangered = CountEndangered();
+            isUrgent |= endangered > _endangered;
+            _endangered = endangered;
+        }
+
+        if (isUrgent)
+        {
+            _calmFrom = _colony.Time.TotalMinutes + CalmMinutes;
+        }
+
+        var isCalm = _colony.Time.TotalMinutes >= _calmFrom && !_colony.IsWolfNearSomeone;
+        var wasFastest = _speed == Fastest;
+        SetSpeed(isCalm ? Fastest : 1);
+        return wasFastest && !isCalm;
     }
+
+    private int CountEndangered() => _colony.GetAlerts().Count(a => a.Kind == AlertKind.PersonInDanger);
 
     private void SetSpeed(int speed)
     {

@@ -836,7 +836,10 @@ public partial class ColonyView : Node2D
 
         // As aparências alternam homem e mulher.
         var look = (person.Id - 1) % PersonLooks;
-        return look % 2 == 1 == person.IsWoman ? look : (look + 1) % PersonLooks;
+        look = look % 2 == 1 == person.IsWoman ? look : (look + 1) % PersonLooks;
+
+        // Duas aparências só existem em gente grande: quem chegou criança fica com outra, e não troca de rosto ao crescer.
+        return look is 7 or 10 && (person.AdopterIds.Count > 0 || _colony!.StageOf(person) < Domain.Succession.LifeStage.Adult) ? look + 2 : look;
     }
 
     /// <summary>Quem viria com a aparência que o jogador escolheu recebe outra, para não haver dois iguais desde o começo.</summary>

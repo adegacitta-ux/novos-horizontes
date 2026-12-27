@@ -146,9 +146,24 @@ public sealed partial class Colony
             .Where(r => _stock[r] * 100 >= StorageCapacity * Rules.Proposals.FullPercent)
             .OrderByDescending(r => _stock[r]).Cast<ResourceKind?>().FirstOrDefault();
 
+    /// <summary>O fato da vida da pessoa que a leva a pedir essa obra; nulo quando nenhum fala dela.</summary>
+    public Conviction? ConvictionBehind(Person person, ProposalReason reason) => ConvictionsOf(person).FirstOrDefault(c => c.Kind switch
+    {
+        ConvictionKind.Hunger or ConvictionKind.Rationing =>
+            reason is ProposalReason.LeanWinter or ProposalReason.MoreMouths or ProposalReason.NoStore or ProposalReason.FullStore,
+        ConvictionKind.Welcome => reason is ProposalReason.NoCircle or ProposalReason.NoBoard,
+        _ => false,
+    });
+
     /// <summary>Quem mais sente a falta: a obra vem de quem lida com aquilo todo dia.</summary>
     private Person? ProposerOf(ProposalReason reason)
     {
+        // Quem vai continuar a vila fala primeiro do que a própria vida ensinou.
+        if (Heir is { } heir && IsAdult(heir) && !heir.WantsToLeave && ConvictionBehind(heir, reason) is not null)
+        {
+            return heir;
+        }
+
         var adults = _people.Where(p => p is { IsAlive: true, IsFounder: false, WantsToLeave: false } && StageOf(p) is LifeStage.Adult or LifeStage.Elder);
         return adults
             .OrderByDescending(p => reason switch

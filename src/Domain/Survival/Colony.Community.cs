@@ -105,7 +105,8 @@ public sealed partial class Colony
 
                 break;
             case DilemmaChoice.SpareForest or DilemmaChoice.CutForest:
-                if (choice == DilemmaChoice.CutForest)
+                // Adaptada, a promessa aceita derrubar até o limite combinado.
+                if (choice == DilemmaChoice.CutForest && Vow is not { IsAdapted: true })
                 {
                     BreakVow(VowKind.Forest);
                 }
