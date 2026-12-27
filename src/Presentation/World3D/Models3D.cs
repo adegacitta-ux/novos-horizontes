@@ -67,6 +67,7 @@ public static class Models3D
         own.SetShaderParameter("snow", 0f);
         own.SetShaderParameter("wet", 0f);
         own.SetShaderParameter("focus", Vector4.Zero);
+        own.SetShaderParameter("seen", default);
         return own;
     }
 
@@ -151,8 +152,26 @@ public static class Models3D
             material.SetShaderParameter("grain_n", Texture("grain_n"));
         }
 
+        material.SetShaderParameter("seen", _seen!);
         Materials[name] = material;
         return material;
+    }
+
+    private static Texture2D? _seen;
+
+    /// <summary>O que já se conhece da ilha: o que fica parado em uma célula surge junto com ela.</summary>
+    public static void SetVeil(Texture2D seen)
+    {
+        if (_seen == seen)
+        {
+            return;
+        }
+
+        _seen = seen;
+        foreach (var material in Materials.Values)
+        {
+            material.SetShaderParameter("seen", seen);
+        }
     }
 
     /// <summary>Outono, neve e chuva em tudo o que já foi aberto.</summary>

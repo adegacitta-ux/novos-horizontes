@@ -5,6 +5,10 @@
 [ext_resource type="Shader" path="res://assets/shaders/ground.gdshader" id="3"]
 [ext_resource type="Script" path="res://src/Presentation/World/GroundDetails.cs" id="4"]
 [ext_resource type="Shader" path="res://assets/shaders/wind.gdshader" id="5"]
+[ext_resource type="Shader" path="res://assets/shaders/mist.gdshader" id="6"]
+
+[sub_resource type="ShaderMaterial" id="mist"]
+shader = ExtResource("6")
 
 [sub_resource type="ShaderMaterial" id="ground"]
 shader = ExtResource("3")
@@ -21,6 +25,10 @@ material = SubResource("ground")
 [node name="Details" type="Node2D" parent="."]
 material = SubResource("wind")
 script = ExtResource("4")
+
+[node name="Mist" type="Polygon2D" parent="."]
+visible = false
+material = SubResource("mist")
 
 [node name="Terrain" type="TileMapLayer" parent="."]
 visible = false

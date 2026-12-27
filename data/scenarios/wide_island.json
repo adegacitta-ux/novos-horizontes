@@ -84,7 +84,6 @@
     // A nascente, ao pé da pedreira, e o riacho que desce dela até a lagoa do começo.
     { "kind": "FreshWater", "position": { "x": 29, "y": 22 } },
     { "kind": "FreshWater", "position": { "x": 30, "y": 22 } },
-    { "kind": "FreshWater", "position": { "x": 29, "y": 23 } },
     { "kind": "FreshWater", "position": { "x": 30, "y": 23 } },
     { "kind": "FreshWater", "position": { "x": 31, "y": 23 } },
     { "kind": "FreshWater", "position": { "x": 31, "y": 25 } },

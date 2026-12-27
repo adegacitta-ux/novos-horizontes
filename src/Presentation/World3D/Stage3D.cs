@@ -43,6 +43,14 @@ public partial class Stage3D : Node3D
         Camera.Frame(Ground, map.Width, map.Height);
     }
 
+    /// <summary>Desmonta o mundo, quando a partida aberta é de outra ilha.</summary>
+    public void TearDown()
+    {
+        SetOn(false);
+        _signs.QueueFree();
+        QueueFree();
+    }
+
     /// <summary>Liga ou desliga; desligado, não gasta nada.</summary>
     public void SetOn(bool isOn)
     {
@@ -91,6 +99,7 @@ public partial class Stage3D : Node3D
             _island.ShowTrails(_shown.IsTrail);
         }
 
+        _island.RefreshMist(_view.Arrival?.Boat);
         _sky.SetTime(day, night, overcast, snow);
         _sky.SetReach(Camera.Distance);
         _island.SetWeather(autumn, snow, overcast);

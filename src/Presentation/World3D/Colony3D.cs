@@ -210,7 +210,7 @@ public partial class Colony3D : Node3D
             }
         }
 
-        foreach (var node in _colony.Nodes)
+        foreach (var node in _colony.Nodes.Where(n => _view.SeenAt(n.Position) > 0f))
         {
             if (node.Kind == NodeKind.Tree && node.Amount > 0)
             {
@@ -236,7 +236,7 @@ public partial class Colony3D : Node3D
             });
         }
 
-        foreach (var animal in _colony.Animals.Where(a => _beasts.ContainsKey(a.Id)))
+        foreach (var animal in _colony.Animals.Where(a => _beasts.ContainsKey(a.Id) && _view.PresenceOf(a) > 0f))
         {
             var pen = _colony.Buildings.FirstOrDefault(b => b.Id == animal.PenId);
             Try(pen is null ? new Pick(animal.Position, new Thing(ThingKind.Animal, animal.Id)) : ColonyView.PickOf(pen), _beasts[animal.Id].Node.Position, 0.5f, 0.9f);
@@ -274,7 +274,7 @@ public partial class Colony3D : Node3D
             Try(_view.StreetPick, _ground.At(sign), 0.4f, 1.2f);
         }
 
-        foreach (var (relic, _) in _view.Relics)
+        foreach (var (relic, _) in _view.Relics.Where(r => _view.SeenAt(r.Relic.Place) > 0f))
         {
             Try(ColonyView.RelicPick(relic), _ground.At(relic.Place), 0.5f, relic.Kind == DiscoveryKind.OldBoard ? 1.2f : 0.7f);
         }
@@ -359,13 +359,23 @@ public partial class Colony3D : Node3D
 
     private void PutNature()
     {
-        foreach (var (cell, model) in _rocks)
+        foreach (var (cell, model) in _rocks.Where(r => _view.SeenAt(r.Cell) > 0f))
         {
             var size = 1.05f + (Sprites.Vary(cell.X, cell.Y, 9, 90) / 100f);
             _props.Put(model, PropBatch.Standing(Scatter(cell, 0.4f) - new Vector3(0, 0.25f, 0), YawOf(cell), size), Stone);
         }
 
-        foreach (var node in _colony.Nodes)
+        foreach (var mark in _view.Landmarks)
+        {
+            // Aqui as pedras têm altura de verdade: a de baixo entra um pouco no chão.
+            var size = mark.Size * 1.25f;
+            var foot = _ground.At(mark.At);
+            var isWading = foot.Y < 0f;
+            size *= isWading ? 1.5f : 1f;
+            _props.Put(mark.Model, PropBatch.Standing(foot + new Vector3(0, (mark.Raise * PixelHeight) - (isWading ? 0f : size * 0.12f), 0), YawOf(mark.Cell) + (mark.Size * 40f), size), Stone);
+        }
+
+        foreach (var node in _colony.Nodes.Where(n => _view.SeenAt(n.Position) > 0f))
         {
             switch (node.Kind)
             {
@@ -964,7 +974,7 @@ public partial class Colony3D : Node3D
         }
         else
         {
-            beast.Node.Visible = true;
+            beast.Node.Visible = _view.PresenceOf(animal) > 0f;
         }
 
         var moved = new Vector3(at.X - beast.Last.X, 0, at.Z - beast.Last.Z);
@@ -1224,7 +1234,7 @@ public partial class Colony3D : Node3D
     private void PutFootprints()
     {
         var paws = _view.IsPrintInSnow ? new Color(0.30f, 0.36f, 0.48f, 0.8f * _view.PawStrength) : new Color(0.12f, 0.08f, 0.05f, 0.85f * _view.PawStrength);
-        foreach (var mark in _view.PawMarks)
+        foreach (var mark in _view.PawMarks.Where(m => _view.IsSeenAt(m.At)))
         {
             var (ahead, aside) = (_ground.At(mark.At + mark.Ahead) - _ground.At(mark.At), _ground.At(mark.At + mark.Aside) - _ground.At(mark.At));
             _air.Put("print", new Transform3D(new Basis(aside, new Vector3(0, 0.012f, 0), ahead), _ground.At(mark.At, 0.014f)), paws);
