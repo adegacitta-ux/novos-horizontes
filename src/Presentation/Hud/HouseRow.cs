@@ -106,7 +106,7 @@ public partial class HouseRow : VBoxContainer
                 button.SetMeta(PersonMeta, member.Id);
                 button.Text = $"{Texts.Called(member)}: {Texts.LowerFirst(Texts.Activity(colony, member).Split('\n')[0])}";
                 button.TooltipText = $"{Texts.Called(member)}: {Texts.Activity(colony, member)}";
-                GameHud.SetIcon(button, colony.HasMood(member) ? Sprites.Icon(colony.MoodOf(member)) : Sprites.Icon("people"), 14);
+                GameHud.SetIcon(button, colony.ShowsMood(member) ? Sprites.Icon(colony.MoodOf(member)) : Sprites.Icon("people"), 14);
             }
         }
     }

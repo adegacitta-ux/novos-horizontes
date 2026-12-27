@@ -1553,7 +1553,7 @@ public partial class ColonyView : Node2D
         }
     }
 
-    /// <summary>Quem está no limite do estresse ganha uma nuvem escura.</summary>
+    /// <summary>Quem está no limite do estresse ganha uma nuvem escura, que avisa de folga ou partida; por isso, só quem tem humor nas regras.</summary>
     private void DrawMood(Person person, Vector2 above)
     {
         if (_colony!.HasMood(person) && _colony.MoodOf(person) == MoodLevel.Stressed)
