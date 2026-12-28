@@ -35,6 +35,8 @@ public static partial class Texts
             IdleKind.EnoughHands => ($"Tempo livre: {Others(cause)}", "Por ora, quem está lá dá conta"),
             IdleKind.GoalsMet => ("Tempo livre: metas cumpridas", "Volta quando algo faltar"),
             IdleKind.StoppedEarly => ("Parou mais cedo: acordou sem ânimo", "Nada falta para a noite"),
+            IdleKind.Recovering => ("Tempo livre: se recupera de um ferimento", "Volta ao serviço pesado quando sarar"),
+            IdleKind.Wary => ("Parado: espera o perigo passar", "Levou um susto. Veja a causa na ficha da pessoa"),
             IdleKind.Deciding => ("Escolhendo o que fazer", ""),
             _ => ("Tempo livre", "Motivo: não há mais o que fazer pelas prioridades"),
         };

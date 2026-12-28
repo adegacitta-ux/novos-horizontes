@@ -177,6 +177,7 @@ public sealed partial class Colony
     private int WorkIn(Person person, SkillKind skill, int power, NodeKind? source = null)
     {
         person.Practice[skill] = person.Practice.GetValueOrDefault(skill) + 1;
+        FaceDanger(person);
         var spirit = IsWishGranted(person) ? Rules.FirstWeek.GrantedWorkPercent : 100;
         if (!IsSettlement)
         {
@@ -186,7 +187,7 @@ public sealed partial class Colony
         return Whole((long)power * spirit / 100 * SkillPercent(person, skill) * MoodWorkPercent(person) / 100
             * PracticeTrade(person) / 100 * PolicyPercent(source) / 100 * (Trusts(person) ? Rules.Trust.TrustedWorkPercent : 100) / 100
             * Life.WorkPercentOf(AgeOf(person)) / 100 * (IsNearBirth(person) ? Rules.Succession.Births.LightWorkPercent : 100) / 100
-            * WorkDisposition(person) / 100 * LearnByWork(person) / 100);
+            * WorkDisposition(person) / 100 * WoundWorkPercent(person) / 100 * LearnByWork(person) / 100);
 
         int Whole(long percent) => (int)((Time.TotalMinutes * percent / 100) - ((Time.TotalMinutes - 1) * percent / 100));
     }
@@ -253,7 +254,7 @@ public sealed partial class Colony
         {
             var isOwnTrade = person.Trade?.Goal == goal;
             var urgency = UrgencyOf(goal, isOwnTrade || person.Choice?.Goal == goal);
-            if (urgency == 0 || BestWay(person, goal) is not { } way)
+            if (urgency == 0 || AvoidsDanger(person, goal) || BestWay(person, goal) is not { } way)
             {
                 continue;
             }

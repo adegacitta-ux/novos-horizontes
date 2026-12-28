@@ -1369,6 +1369,11 @@ public partial class ColonyView : Node2D
             DrawHeld(held, frame.Grip, isBack, at, side, scale, tint);
         }
 
+        if (person.Wound is { } wound && Arrival is null && !isSitting && (pose is "stand" or "look" || pose.StartsWith("walk", StringComparison.Ordinal) || pose.StartsWith("carry", StringComparison.Ordinal)))
+        {
+            DrawWound(wound, held is null);
+        }
+
         DrawSetTransform(Vector2.Zero);
 
         if (IsClose && work is not null && WorkFrameOf(person) is HammerFrame + 1 or AxeFrame + 1)
@@ -1552,6 +1557,16 @@ public partial class ColonyView : Node2D
             }
 
             DrawLine(body + new Vector2(heading * -2.6f, 0.6f), body + new Vector2(heading * 2.8f, 0), new Color("d6d5cd"), 1.8f, true);
+        }
+    }
+
+    /// <summary>O pano no braço e, no ferimento grave, um galho de apoio. No espaço da folha, com a pessoa de pé, virada para a direita.</summary>
+    private void DrawWound(Wound wound, bool hasFreeHand)
+    {
+        DrawLine(new Vector2(4.6f, -25.2f), new Vector2(7f, -24.4f), new Color("e4dcc8"), 2.2f, true);
+        if (wound.IsGrave && hasFreeHand)
+        {
+            DrawLine(new Vector2(5.4f, -18f), new Vector2(7.6f, 0), new Color("6b4c30"), 1.4f, true);
         }
     }
 

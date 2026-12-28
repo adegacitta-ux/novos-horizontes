@@ -119,7 +119,7 @@ public sealed partial class Colony
                 // Uma vida que chegou ao fim dói menos do que uma morte que podia ser evitada.
                 var weight = rule.Weights[MoodCause.Grief] * (kind is BondKind.Friends or BondKind.Couple ? 2 : 1)
                     * (isChild && kind is not (BondKind.Friends or BondKind.Couple) && Lineage.AreKin(person.Id, other.Id) ? 2 : 1)
-                    * (other.DeathCause is null ? Rules.Succession.OldAgeGriefPercent : 100) / 100;
+                    * (other is { DeathCause: null, FatalWork: null } ? Rules.Succession.OldAgeGriefPercent : 100) / 100;
                 Add(MoodCause.Grief, Fading(weight, diedAt), other.Id);
             }
             else if (kind != BondKind.None && (kind != BondKind.Friends || ++friends <= rule.FriendsThatCount))

@@ -30,7 +30,7 @@ public partial class ColonyView
             return Bearing.Calm;
         }
 
-        if (IsTired(person))
+        if (IsTired(person) || person.Wound is not null)
         {
             return Bearing.Weary;
         }

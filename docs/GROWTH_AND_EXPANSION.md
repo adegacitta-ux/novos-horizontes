@@ -55,6 +55,10 @@ Com muita gente, a vila rendia sempre igual. Agora cada um acorda de um jeito, e
 
 Gente nova, na vila ou na vida adulta, chega sem saber. Quem começa um serviço rende 60% do comum, gasta o dobro da ferramenta e às vezes estraga madeira nas obras; ao lado de quem tem prática, aprende três vezes mais depressa e não estraga nada. Vale a partir do dia 30, e cada um entra sabendo o que já praticou. Em três partidas simuladas, de um quinto a dois quintos do serviço eram de quem ainda aprendia logo depois do dia 30; perto do dia 100, até 11%; do dia 150 ao 186, de 2% a 11%. Quem não sabe prefere o serviço em que há quem ensine, e quem ensina não conta como gente demais nele. Quase todos aprendem madeira, comida e obras, e poucos aprendem pedra e bichos: a vila passa a depender de quem sabe.
 
+### Risco no trabalho (0.59)
+
+Cortar árvore, quebrar pedra e levantar obra ficam perigosos quando dois ou mais problemas se juntam: não saber o serviço sem ninguém que ensine, cansaço, dia sem ânimo, chuva ou neve, ferramenta no fim, saúde fraca. Um ferimento já basta. Primeiro vem um susto, e o aviso diz a causa; quem insiste se machuca. O ferimento leve tira a pessoa do serviço pesado por um ou dois dias; o grave a deixa em casa por cerca de três, e alguém da casa ou de confiança por perto encurta isso. Vale a partir do dia 33. Em três partidas do dia 33 ao 100, de 10 a 18 sustos e de nenhum a três ferimentos; do dia 150 ao 186, com perto de 40 pessoas, de 11 a 13 sustos e de nenhum a dois ferimentos. Ninguém morreu, e comida, madeira e crescimento ficaram perto do que eram.
+
 ### O que a 0.48 mediu
 
 Quatro partidas simuladas desde o primeiro dia, com todos os pedidos aceitos. Ninguém morreu de fome nem de frio, e as mortes foram de velhice:
