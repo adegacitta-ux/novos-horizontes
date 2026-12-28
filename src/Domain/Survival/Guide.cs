@@ -91,6 +91,9 @@ public enum ObjectiveKind
 
     /// <summary>No assentamento: a próxima conquista da crônica.</summary>
     ReachMilestone,
+
+    /// <summary>Depois de garantir o inverno, conhecer a parte ainda desconhecida da ilha.</summary>
+    ExploreIsland,
 }
 
 /// <summary>Próximo passo sugerido, com o andamento quando ele é uma quantidade.</summary>
@@ -253,16 +256,31 @@ public static class Guide
             return SettlementStep(colony);
         }
 
-        if (colony.Season != Season.Autumn)
+        if (colony.Season == Season.Autumn)
         {
-            return null;
+            var food = colony.Stock[ResourceKind.Food];
+            var wood = colony.Stock[ResourceKind.Wood];
+            if (food < colony.WinterFoodTarget)
+            {
+                return new Objective(ObjectiveKind.StoreFoodForWinter, food, colony.WinterFoodTarget);
+            }
+
+            if (wood < colony.WinterWoodTarget)
+            {
+                return new Objective(ObjectiveKind.StoreWoodForWinter, wood, colony.WinterWoodTarget);
+            }
         }
 
-        var food = colony.Stock[ResourceKind.Food];
-        var wood = colony.Stock[ResourceKind.Wood];
-        return food < colony.WinterFoodTarget ? new Objective(ObjectiveKind.StoreFoodForWinter, food, colony.WinterFoodTarget)
-            : wood < colony.WinterWoodTarget ? new Objective(ObjectiveKind.StoreWoodForWinter, wood, colony.WinterWoodTarget)
-            : colony.IsSettlement ? SettlementStep(colony) : null;
+        // Dias 8 a 11: com a reserva de inverno garantida, a próxima etapa é conhecer a ilha.
+        if (!colony.IsSettlement && colony.Time.Day is >= 8 and <= 11
+            && colony.Stock[ResourceKind.Food] >= colony.WinterFoodTarget
+            && colony.Stock[ResourceKind.Wood] >= colony.WinterWoodTarget
+            && colony.HasUnseenLand)
+        {
+            return new Objective(ObjectiveKind.ExploreIsland, colony.ExploredPercent, 100);
+        }
+
+        return colony.IsSettlement ? SettlementStep(colony) : null;
 
         // Quando a própria vila propõe as obras, o guia só fala das que o jogador começou.
         bool Asks(Building? site) => site is null ? !colony.ProposesWorks : site.ProposedBy is null;
