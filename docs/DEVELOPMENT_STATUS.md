@@ -24,6 +24,7 @@ andamento ou pronta está integrada à `main` além disso.
 
 | Frente | Estado | Prova existente | Próximo passo |
 | --- | --- | --- | --- |
+| Versão 0.57 — vila grande, terceira parte: aprender um serviço, e força inicial (`claude/project-thread-kjjdpi`) | Pronta para teste; espera o sim do Ronan | Novas `LearningTests` e cena `learning_test.gd` em 2D e 3D; partidas simuladas do dia 1 ao 100 e do 150 ao 186; detalhes no corpo do PR | Quarta parte: risco no trabalho |
 | Versão 0.55 — vila grande, segunda parte: a disposição de cada dia (`claude/project-thread-kjjdpi`) | Pronta para teste; espera o sim do Ronan | Novas `DispositionTests` e cena `disposition_test.gd` em 2D e 3D; partidas simuladas do dia 1 ao 100 e do 150 ao 186; detalhes no corpo do PR | Terceira parte: aprender, com a força inicial de cada um |
 | Versão 0.52.4 (0.51 em cima da 0.52.3) — vila grande, primeira parte: fogo em cada casa, roupa que se gasta, conserto conforme a moradia e praga na lavoura (`claude/project-thread-kjjdpi`) | Mesclada em 27/12, PR 182 | Novas `ConsumptionTests` e cena `consumption_test.gd` em 2D e 3D; partidas simuladas do dia 1 ao 100 e do 150 ao 240; detalhes no corpo do PR | Segunda parte (0.55) |
 | Versão 0.52.3 — humor à vista do fundador e das crianças, sem efeito nas regras (`claude/project-thread-s81b73`) | Mesclada em 27/12, PR 179 | Nova `ShownMoodTests`; cenas em 2D e 3D com a nova `shown_mood_test.gd`; detalhes no corpo do PR | Nenhum |

@@ -169,7 +169,7 @@ public sealed partial class Colony
             guests.Add(new ScenarioPerson(NameFor(id, _scenario.TravelerNames.For(isWoman), "Viajante"), age)
             {
                 IsWoman = isWoman,
-                Aptitudes = Offspring.AptitudesFor(id, none, none),
+                Aptitudes = Offspring.AptitudesFor(id, isWoman, none, none),
             });
         }
 

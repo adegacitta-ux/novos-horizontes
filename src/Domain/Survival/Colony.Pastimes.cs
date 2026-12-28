@@ -366,6 +366,15 @@ public sealed partial class Colony
     {
         var hadTalent = SkillPercent(learner, skill) >= TalentPercent;
         learner.Practice[skill] = learner.Practice.GetValueOrDefault(skill) + Rules.Pastimes.LessonPractice;
+        if (learner.Crafts is { } known && Crafts.FirstOrDefault(g => SkillFor(g) == skill && Teaches(teacher, g) && KnowledgeOf(learner, g) < 100, Goal.Water) is var goal and not Goal.Water)
+        {
+            known[goal] = known.GetValueOrDefault(goal) + Rules.Learning.TaughtPercent;
+            if (KnowledgeOf(learner, goal) >= 100)
+            {
+                Report(new GameEvent(EventKind.CraftLearned, Time.TotalMinutes, learner.Id, OtherId: teacher.Id, Goal: goal));
+            }
+        }
+
         if (!hadTalent && SkillPercent(learner, skill) >= TalentPercent)
         {
             Report(new GameEvent(EventKind.SkillLearned, Time.TotalMinutes, learner.Id, OtherId: teacher.Id, Skill: skill));

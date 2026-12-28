@@ -365,6 +365,12 @@ public enum EventKind
 
     /// <summary>O inverno acabou com o que ficou no pé; a quantidade é o que se salvou.</summary>
     CropLost,
+
+    /// <summary>Saber ou não um serviço passa a fazer diferença.</summary>
+    LearningStarted,
+
+    /// <summary>Alguém aprendeu um serviço; a outra pessoa, se houver, é quem ensinava.</summary>
+    CraftLearned,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>

@@ -180,6 +180,12 @@ public sealed class Person
     /// <summary>O que já trabalhou em cada lugar da ilha, em centésimos de minuto.</summary>
     internal Dictionary<GridPosition, int> Lore { get; init; } = [];
 
+    /// <summary>O que já aprendeu de cada serviço, em centésimos de minuto; nulo antes de isso entrar na partida e para crianças.</summary>
+    internal Dictionary<Goal, int>? Crafts { get; set; }
+
+    /// <summary>Quando estragou madeira pela última vez, por não saber o serviço.</summary>
+    public long? SpoiledAt { get; internal set; }
+
     /// <summary>O ofício a que se dedica; nulo para quem faz de tudo.</summary>
     public Trade? Trade { get; internal set; }
 
