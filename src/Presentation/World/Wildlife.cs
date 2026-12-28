@@ -145,7 +145,7 @@ public sealed class Wildlife
         return false;
     }
 
-    private static Creature? Show(Dweller dweller, float time, float away) => dweller.Kind switch
+    private Creature? Show(Dweller dweller, float time, float away) => dweller.Kind switch
     {
         CreatureKind.Crab => Crab(dweller, time, away),
         CreatureKind.Wader => Wader(dweller, time, away),
@@ -252,7 +252,7 @@ public sealed class Wildlife
             way.LengthSquared() > 0.0001f ? way.Normalized() : Vector2.Right, 1f - away, 0.3f + (0.7f * Mathf.Abs(Mathf.Sin(own * 11f))));
     }
 
-    private static Creature Duck(Dweller dweller, float time, float away)
+    private Creature Duck(Dweller dweller, float time, float away)
     {
         var stroll = StrollOf(dweller, time - (dweller.Mate * 0.9f), 13f, 0.22f, 0.05f);
         var isDabbling = !stroll.IsMoving && Sprites.Vary(dweller.Seed + dweller.Mate, (int)(time / 2.6f), 275, 10) < 4;
