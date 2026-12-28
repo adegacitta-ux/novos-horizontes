@@ -429,9 +429,11 @@ public partial class Colony3D : Node3D
         // A árvore encolhe conforme a madeira é retirada; a jovem ainda é bem menor.
         var fullness = (float)node.Amount / _colony.CapacityOf(node);
         var growth = node.Stage == TreeStage.Young ? ColonyView.YoungSize : Mathf.Lerp(0.66f, 1f, fullness);
-        var size = (0.82f + (Sprites.Vary(node.Position.X, node.Position.Y, 4, 36) / 100f)) * growth;
+        var size = ColonyView.TreeSize * (0.82f + (Sprites.Vary(node.Position.X, node.Position.Y, 4, 36) / 100f)) * growth;
         var tone = 0.86f + (Sprites.Vary(node.Position.X, node.Position.Y, 8, 28) / 100f);
-        _props.Put(kind, PropBatch.Standing(at, yaw, size), new Color(tone, tone, tone * 0.98f));
+        // Cresce mais para cima que para os lados: a copa não toma a trilha nem esconde quem passa.
+        var width = node.Stage == TreeStage.Young ? 0.7f : 0.88f;
+        _props.Put(kind, PropBatch.Standing(at, yaw, size).ScaledLocal(new Vector3(width, 1f, width)), new Color(tone, tone, tone * 0.98f));
         if (_view.IsNearEnough && kind.EndsWith("_autumn", StringComparison.Ordinal))
         {
             PutFallingLeaves(node.Id, at, size);
@@ -644,12 +646,30 @@ public partial class Colony3D : Node3D
         }
     }
 
-    private static float HeightOf(Building home) => (home.Rebuild ?? home.Stage) switch { HomeStage.House => 3.7f, HomeStage.Cabin => 3.1f, _ => 2.2f };
+    private float HeightOf(Building home) => _view.DwellingOf(home) is { } house ? (ColonyView.ShapeOf(house.Form).Ridge * Ground3D.Cell) + 0.3f
+        : (home.Rebuild ?? home.Stage) switch { HomeStage.House => 3.7f, HomeStage.Cabin => 3.3f, _ => 2.2f };
 
     /// <summary>Barraca, cabana ou casa. Na obra, as paredes sobem em volta do que já existe.</summary>
     private void PutHome(Building home, Vector3 at)
     {
-        _props.Put(_view.HomeLook(home), PropBatch.Standing(at, 0f), home.Stage == HomeStage.Tent ? WearOf(home) * Canvas : WearOf(home));
+        var wear = WearOf(home);
+        if (_view.DwellingOf(home) is { } house)
+        {
+            // Os modelos são de cada forma; o telhado, a cor e o remendo se combinam por cópia.
+            var spot = PropBatch.Standing(at, 0f);
+            _props.Put($"dw_{house.Form}_walls", spot, wear);
+            _props.Put($"dw_{house.Form}_{house.Roof}", spot, wear);
+            _props.Put($"dw_{house.Form}_trim", spot, wear * PaintIn3D(house.Paint));
+            if (house.IsPatched)
+            {
+                _props.Put($"dw_{house.Form}_patch", spot, wear);
+            }
+        }
+        else
+        {
+            _props.Put(_view.HomeLook(home), PropBatch.Standing(at, 0f), home.Stage == HomeStage.Tent ? wear * Canvas : wear);
+        }
+
         PutComforts(home, at);
         if (_view.HomeWorkLook(home) is { } work)
         {
@@ -667,24 +687,36 @@ public partial class Colony3D : Node3D
         if (_view.IsSleepingIn(home))
         {
             // Lanterna acesa lá dentro: sai pela abertura da barraca, ou pela janela da cabana e da casa.
-            var light = home.Stage switch { HomeStage.House => new Vector3(-0.04f, 1.18f, 1.0f), HomeStage.Cabin => new Vector3(-0.1f, 0.89f, 1.0f), _ => new Vector3(0.62f, 0.45f, 0) };
+            var light = _view.DwellingOf(home) is { } dwelling ? InCells(ColonyView.ShapeOf(dwelling.Form).Window) : home.Stage switch { HomeStage.Cabin => new Vector3(-0.1f, 1.18f, 1.0f), _ => new Vector3(0.62f, 0.45f, 0) };
             Mote(at + light, home.Stage == HomeStage.Tent ? 0.9f : 0.62f, new Color(1f, 0.62f, 0.25f, (0.12f + (0.5f * _night)) * _view.IndoorLight(home)));
         }
 
         if (_view.HasFirewoodPile(home))
         {
-            _props.Put("logs", PropBatch.Standing(_ground.OnGround(at.X - 0.3f, at.Z + (home.Stage == HomeStage.Tent ? 1.15f : 1.02f)), 0f, 0.55f));
+            var place = InCells(new(_view.FirewoodPlaceOf(home).X, _view.FirewoodPlaceOf(home).Y, 0f));
+            _props.Put("logs", PropBatch.Standing(_ground.OnGround(at.X + place.X, at.Z + place.Z), 0f, 0.55f));
         }
 
         if (_view.HasChimneySmoke(home))
         {
+            var tip = _view.DwellingOf(home) is { } dwelling ? InCells(ColonyView.ShapeOf(dwelling.Form).Chimney)
+                : new Vector3(0, home.Stage == HomeStage.Cabin ? 3.1f : 2.1f, 0);
+            var strength = home.Stage switch { HomeStage.House => 0.3f, HomeStage.Cabin => 0.2f, _ => 0.16f };
             for (var i = 0; i < 4; i++)
             {
                 var rise = Mathf.PosMod(((float)_view.Clock * 0.13f) + (i / 4f) + (home.Id * 0.23f), 1f);
-                var (chimney, strength) = home.Stage switch { HomeStage.House => (new Vector3(-0.53f, 3.6f, 0.25f), 0.3f), HomeStage.Cabin => (new Vector3(0, 2.7f, 0), 0.2f), _ => (new Vector3(0, 1.95f, 0), 0.16f) };
-                Mote(at + chimney + new Vector3(rise * 0.5f, rise * 1.6f, 0), 0.25f + (rise * 0.8f), new Color(0.7f, 0.7f, 0.68f, strength * (1f - rise)));
+                Mote(at + tip + new Vector3(rise * 0.5f, rise * 1.6f, 0), 0.25f + (rise * 0.8f), new Color(0.7f, 0.7f, 0.68f, strength * (1f - rise)));
             }
         }
+    }
+
+    private static Vector3 InCells(Vector3 point) => new Vector3(point.X, point.Z, -point.Y) * Ground3D.Cell;
+
+    /// <summary>A cor da pintura no espaço linear, mais viva que a média, como a dos modelos de barraca.</summary>
+    private static Color PaintIn3D(Color paint)
+    {
+        var linear = paint.SrgbToLinear();
+        return new Color(Mathf.Sqrt(linear.R), Mathf.Sqrt(linear.G), Mathf.Sqrt(linear.B));
     }
 
     /// <summary>A placa do ofício, pregada na ponta da cumeeira, por cima de quem entra.</summary>
@@ -692,7 +724,8 @@ public partial class Colony3D : Node3D
     {
         if (_view.TradeAt(tent) is { } goal)
         {
-            var hook = RidgeEnd + new Vector3(0, tent.Stage switch { HomeStage.House => 0.88f, HomeStage.Cabin => 0.58f, _ => 0f }, 0);
+            var hook = _view.DwellingOf(tent) is { } dwelling ? InCells(ColonyView.ShapeOf(dwelling.Form).Hook)
+                : RidgeEnd + new Vector3(0, tent.Stage switch { HomeStage.Cabin => 0.95f, _ => 0f }, 0);
             _props.Put("trade_sign", PropBatch.Standing(at + hook, 0f));
             _air.Put($"{PaintedSign}{ColonyView.TradeIcon(goal)}", PropBatch.Standing(at + hook + new Vector3(0.02f, 0, 0), Mathf.Pi / 2f));
         }
@@ -702,7 +735,13 @@ public partial class Colony3D : Node3D
     {
         for (var i = 0; i < tent.Comfort; i++)
         {
-            _props.Put(i switch { 0 => "home_rug", 1 => "home_line", _ => _colony.SnowCover > ClimateRule.FullSnow / 2 ? "home_garden_winter" : "home_garden" }, PropBatch.Standing(i == 1 && (tent.Stage != HomeStage.Tent || tent.Rebuild is not null) ? at + new Vector3(0, 0, 0.18f) : at, 0f));
+            if (_view.PlaceOfComfort(tent, i) is not { } aside)
+            {
+                continue;
+            }
+
+            var name = i switch { 0 => "home_rug", 1 => "home_line", _ => _colony.SnowCover > ClimateRule.FullSnow / 2 ? "home_garden_winter" : "home_garden" };
+            _props.Put(name, PropBatch.Standing(at + InCells(new(aside.X, aside.Y, 0f)), 0f));
         }
 
         if (tent.ComfortWork > 0 || tent.Wood > 0)
@@ -904,9 +943,9 @@ public partial class Colony3D : Node3D
             _props.Put(name, PropBatch.Standing(_ground.At(relic.Place), 0f, 1.2f));
         }
 
-        foreach (var (_, at, name, looksLeft) in _view.Game)
+        foreach (var (carcass, at, name, looksLeft) in _view.Game)
         {
-            _props.Put(name, PropBatch.Standing(_ground.At(at), looksLeft ? Mathf.Pi : 0f));
+            _props.Put(name, PropBatch.Standing(_ground.At(at), looksLeft ? Mathf.Pi : 0f, ColonyView.SizeOf(carcass.Kind)));
         }
 
         foreach (var at in _view.StretchedHides)
@@ -1031,7 +1070,7 @@ public partial class Colony3D : Node3D
         }
 
         var time = (float)_view.Clock;
-        var hop = isMoving && animal.Kind == AnimalKind.Rabbit ? Mathf.Abs(Mathf.Sin(beast.Phase)) * 0.2f : 0f;
+        var hop = isMoving && animal.Kind == AnimalKind.Rabbit ? Mathf.Abs(Mathf.Sin(beast.Phase)) * 0.13f : 0f;
         var pitch = 0f;
         if (!isMoving && animal.Kind is not (AnimalKind.Wolf or AnimalKind.Rabbit))
         {
@@ -1040,7 +1079,7 @@ public partial class Colony3D : Node3D
             pitch = searching ? animal.Kind == AnimalKind.Hen ? 0.35f + (0.3f * Mathf.Abs(Mathf.Sin(time * 5f))) : 0.1f + (0.04f * Mathf.Sin(time * 6f)) : 0f;
         }
 
-        var size = _colony.IsYoung(animal) ? 0.6f : 1f;
+        var size = ColonyView.SizeOf(animal.Kind) * (_colony.IsYoung(animal) ? 0.6f : 1f);
         var breath = 1f + (isMoving ? 0f : 0.012f * Mathf.Sin((time * 2.4f) + animal.Id));
         beast.Node.Transform = new Transform3D(
             (new Basis(Vector3.Up, beast.Yaw) * new Basis(Vector3.Right, pitch)).Scaled(new Vector3(size, size * breath, size)), at + new Vector3(0, hop, 0));

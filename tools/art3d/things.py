@@ -121,8 +121,12 @@ def grown(across, up):
     return Matrix.Diagonal((across, across, up, 1))
 
 
-# Em 3D ninguém é mais alto que a porta: armazém e moradias crescem.
-STOREHOUSE, TENT, HOME = grown(1.24, 1.5), grown(1.18, 1.22), grown(1.18, 1.5)
+# O que cresce por causa da porta segue a mesma lista das imagens do 2D.
+def sized(name):
+    return grown(*scenery.size_of(name))
+
+
+STOREHOUSE, TENT, CABIN, DWELLING = (sized(name) for name in ("storehouse", "tent_", "cabin_", "dw_"))
 TO_FRONT = Matrix.Rotation(math.radians(-135), 4, "Z")
 HALF_TURN = Matrix.Rotation(math.pi, 4, "Z")
 # As pessoas são montadas de frente para +x, com o lado direito em +y.
@@ -137,20 +141,25 @@ def tool(kind):
 MODELS = {
     **{f"tent_{i}": (lambda i=i: scenery.tent(i), TENT) for i in range(6)},
     **{f"tent_work_{i}": (lambda i=i: scenery.tent(0, i), TENT) for i in range(3)},
-    **{f"{name}_{i}": (lambda build=build, i=i: build(i), HOME) for name, build in (("cabin", scenery.cabin), ("house", scenery.house)) for i in range(6)},
-    **{f"{name}_work_{i}": (lambda build=build, i=i: build(0, i), HOME) for name, build in (("cabin", scenery.cabin), ("house", scenery.house)) for i in range(3)},
+    **{f"cabin_{i}": (lambda i=i: scenery.cabin(i), CABIN) for i in range(6)},
+    **{f"cabin_work_{i}": (lambda i=i: scenery.cabin(0, i), CABIN) for i in range(3)},
+    **{f"dw_{form}_work_{i}": (lambda form=form, i=i: scenery.dwelling_works(form, i), DWELLING) for form in ("simple", "family") for i in range(3)},
+    **{f"dw_{a}_walls": (lambda a=a: scenery.dwelling(a, "board", ("walls",)), DWELLING) for a in scenery.FORMS},
+    **{f"dw_{a}_trim": (lambda a=a: scenery.dwelling(a, "board", ("trim",)), DWELLING) for a in scenery.FORMS},
+    **{f"dw_{a}_{b}": (lambda a=a, b=b: scenery.dwelling(a, b, ("roof",)), DWELLING) for a in scenery.FORMS for b in scenery.ROOFS},
+    **{f"dw_{a}_patch": (lambda a=a: scenery.dwelling(a, "thatch", ("patch",)), DWELLING) for a in scenery.FORMS},
     "trade_sign": (scenery.trade_sign, None),
     "storehouse": (scenery.storehouse, STOREHOUSE),
     **{f"storehouse_work_{i}": (lambda i=i: scenery.storehouse(i), STOREHOUSE) for i in range(6)},
-    "workbench": (scenery.workbench, grown(1, 1.12)), **{f"workbench_work_{i}": (lambda i=i: scenery.workbench(i), grown(1, 1.12)) for i in range(2)},
-    "tool_rack": (scenery.tool_rack, grown(1, 1.12)), **{f"rack_{kind}": (lambda kind=kind: scenery.racked(kind), grown(1, 1.12)) for kind in scenery.RACKED},
+    "workbench": (scenery.workbench, sized("workbench")), **{f"workbench_work_{i}": (lambda i=i: scenery.workbench(i), sized("workbench")) for i in range(2)},
+    "tool_rack": (scenery.tool_rack, sized("workbench")), **{f"rack_{kind}": (lambda kind=kind: scenery.racked(kind), sized("workbench")) for kind in scenery.RACKED},
     "seat_log": (scenery.seat_log, None),
     "benches": (scenery.benches, grown(1, 1.35)), **{f"benches_work_{i}": (lambda i=i: scenery.benches(i), grown(1, 1.35)) for i in range(2)},
-    "market": (scenery.market, grown(1.12, 1.62)), **{f"market_work_{i}": (lambda i=i: scenery.market(i), grown(1.12, 1.62)) for i in range(2)},
-    "workshop": (scenery.workshop, grown(1.12, 1.55)), **{f"workshop_work_{i}": (lambda i=i: scenery.workshop(i), grown(1.12, 1.55)) for i in range(3)},
-    "bank": (scenery.bank, grown(1.12, 1.6)), **{f"bank_work_{i}": (lambda i=i: scenery.bank(i), grown(1.12, 1.6)) for i in range(3)},
+    "market": (scenery.market, sized("market")), **{f"market_work_{i}": (lambda i=i: scenery.market(i), sized("market")) for i in range(2)},
+    "workshop": (scenery.workshop, sized("workshop")), **{f"workshop_work_{i}": (lambda i=i: scenery.workshop(i), sized("workshop")) for i in range(3)},
+    "bank": (scenery.bank, sized("bank")), **{f"bank_work_{i}": (lambda i=i: scenery.bank(i), sized("bank")) for i in range(3)},
     "workblock": (scenery.workblock, grown(1, 1.25)),
-    "board": (scenery.board, grown(1, 1.5)), **{f"board_{i}": (lambda i=i: scenery.board(sheets=i), grown(1, 1.5)) for i in range(1, 4)}, **{f"board_work_{i}": (lambda i=i: scenery.board(i), grown(1, 1.5)) for i in range(2)},
+    "board": (scenery.board, sized("board")), **{f"board_{i}": (lambda i=i: scenery.board(sheets=i), sized("board")) for i in range(1, 4)}, **{f"board_work_{i}": (lambda i=i: scenery.board(i), sized("board")) for i in range(2)},
     "bench": (lambda: scenery.bench(True), None),
     **{name: (getattr(scenery, name), None) for name in ("home_rug", "home_line", "sapling", "stump", "rock_large", "rock_small", "barrel", "basket", "fish_basket",
                                                          "logs", "stones", "hides", "eggs", "meat", "fish", "grave", "pebbles", "fire_ring", "fire_work", "camp_mark", "berry")},
@@ -161,7 +170,7 @@ MODELS = {
     **{f"wreck_{i}": (lambda i=i: scenery.wreck(i), HALF_TURN) for i in range(3)}, **{f"wreck_{i}_bare": (lambda i=i: scenery.wreck(i, True), HALF_TURN) for i in (1, 2)}, "vow": (scenery.vow, None),
     "relic_paper_sand": (lambda: scenery.relic_paper(True), None), **{name: (getattr(scenery, name), None) for name in ("relic_paper", "relic_crate", "relic_prow", "relic_board")}, "reef": (scenery.reef, HALF_TURN),
     **{f"field_soil_{i}": (lambda i=i: scenery.soil(i), None) for i in range(3)},
-    **{f"corn_{i}{'b' if seed else ''}": (lambda i=i, seed=seed: scenery.corn(i, seed), grown(1, 1.45)) for i in range(4) for seed in (0, 1)},
+    **{f"corn_{i}{'b' if seed else ''}": (lambda i=i, seed=seed: scenery.corn(i, seed), sized("corn_")) for i in range(4) for seed in (0, 1)},
     **{f"field_{name}": (lambda part=part: scenery.field_fence(part), grown(1, 1.1)) for name, part in (("back", "back"), ("front", "front"), ("work_0", 0), ("work_1", 1))},
     "corn": (scenery.corn_basket, None),
     **{f"{name}_{part}": (lambda p=is_pig, part=part: scenery.pen(p, part), None)
@@ -184,6 +193,6 @@ if __name__ == "__main__":
         build, move = MODELS[wanted]
         bpy.ops.wm.read_factory_settings(use_empty=True)
         SURFACES.clear()
-        STONE["is_wall"] = wanted.startswith("house_")
+        STONE["is_wall"] = wanted.startswith("dw_")
         build()
         save(wanted, move or Matrix.Identity(4))
