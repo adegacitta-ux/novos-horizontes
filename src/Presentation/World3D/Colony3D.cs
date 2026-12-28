@@ -653,17 +653,24 @@ public partial class Colony3D : Node3D
         var job = _colony.CraftJobs[0];
         var rule = _colony.Rules.Tools[job.Kind];
         var progress = Mathf.Clamp(job.WorkDone / (float)Math.Max(1, rule.WorkMinutes), 0f, 1f);
-        var name = job.Kind.ToString().ToLowerInvariant();
+        var held = job.Kind switch
+        {
+            ToolKind.Axe => "held_axe",
+            ToolKind.Hammer => "held_hammer",
+            ToolKind.Bucket => "held_bucket_empty",
+            ToolKind.Basket => "held_basket",
+            ToolKind.FishingRod => "held_rod",
+            ToolKind.Net => "held_fish_basket",
+            ToolKind.Knife => "held_knife",
+            ToolKind.Spear => "held_spear",
+            _ => "held_stones",
+        };
+        var rack = job.Kind is ToolKind.Net or ToolKind.Coat ? held : "rack_" + job.Kind.ToString().ToLowerInvariant();
         var at = _ground.At(workbench.Position) + new Vector3(0.34f, 1.02f, 0.18f);
 
-        // A peça começa como matéria-prima e ganha forma à medida que o trabalho avança.
+        // A matéria-prima, a peça em trabalho e a ferramenta pronta ficam visíveis em etapas.
         var stage = progress < 0.34f ? 0 : progress < 0.72f ? 1 : 2;
-        var model = stage switch
-        {
-            0 => "stone",
-            1 => "held_" + name,
-            _ => "rack_" + name,
-        };
+        var model = stage switch { 0 => "held_stones", 1 => held, _ => rack };
         var scale = stage == 0 ? 0.28f : stage == 1 ? 0.34f : 0.42f;
         _props.Put(model, PropBatch.Standing(at, -0.45f, scale));
     }
