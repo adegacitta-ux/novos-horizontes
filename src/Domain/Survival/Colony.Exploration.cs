@@ -161,7 +161,7 @@ public sealed partial class Colony
 
     private bool CanScout(Person person, Assignment sought) =>
         IsStillUnseen(sought) && !person.IsFounder && !person.IsVisitor
-        && (sought != Assignment.None || (IsFirstWeek && Time.Day is >= 8 and <= 11
+        && (sought != Assignment.None || (Mission == MissionStage.Over && FirstNight is not null && Time.Day is >= 8 and <= 11
             && person.Assignment == Assignment.None
             && _stock[ResourceKind.Food] >= WinterFoodTarget
             && _stock[ResourceKind.Wood] >= WinterWoodTarget))
