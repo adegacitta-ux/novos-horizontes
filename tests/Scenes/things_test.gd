@@ -123,7 +123,7 @@ func _check_slack() -> void:
 		return
 	await _click_at(Vector2i(20, 18), 46)
 	var terrain: TileMapLayer = _main.get_node("World/Terrain")
-	var wall := _left_edge("storehouse", Vector2(56, 80), 46)
+	var wall := _left_edge("storehouse", Vector2(70, 125), 46)
 	var at := terrain.map_to_local(Vector2i(20, 18)) + Vector2(wall, -46)
 	for step: Array in [[3.0, true], [9.0, false]]:
 		_hud.call("ClearSelection")

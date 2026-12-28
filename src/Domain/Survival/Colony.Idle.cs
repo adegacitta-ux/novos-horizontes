@@ -51,6 +51,9 @@ public enum IdleKind
     /// <summary>O fundador parou de cortar por causa da noite e continua de manhã.</summary>
     Nightfall,
 
+    /// <summary>Acordou mal e parou mais cedo; nada falta para a noite.</summary>
+    StoppedEarly,
+
     /// <summary>Nenhuma causa conhecida: é falha a corrigir, e a tela não inventa um motivo.</summary>
     Unknown,
 }
@@ -82,6 +85,11 @@ public sealed partial class Colony
         if (!person.IsFounder && IsAvailable(BuildingKind.Tent) && TentOf(person) is not { IsComplete: true })
         {
             return WhyNoTent(person);
+        }
+
+        if (HasStoppedEarly(person) && person.Choice is null)
+        {
+            return new IdleCause(IdleKind.StoppedEarly);
         }
 
         if (person.Choice is { } choice && person.Assignment != Assignment.None)

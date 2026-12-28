@@ -185,7 +185,8 @@ public sealed partial class Colony
 
         return Whole((long)power * spirit / 100 * SkillPercent(person, skill) * MoodWorkPercent(person) / 100
             * PracticeTrade(person) / 100 * PolicyPercent(source) / 100 * (Trusts(person) ? Rules.Trust.TrustedWorkPercent : 100) / 100
-            * Life.WorkPercentOf(AgeOf(person)) / 100 * (IsNearBirth(person) ? Rules.Succession.Births.LightWorkPercent : 100) / 100);
+            * Life.WorkPercentOf(AgeOf(person)) / 100 * (IsNearBirth(person) ? Rules.Succession.Births.LightWorkPercent : 100) / 100
+            * WorkDisposition(person) / 100);
 
         int Whole(long percent) => (int)((Time.TotalMinutes * percent / 100) - ((Time.TotalMinutes - 1) * percent / 100));
     }
@@ -221,6 +222,12 @@ public sealed partial class Colony
     {
         // Quem não tem barraca cuida dela primeiro.
         if (TentOf(person) is not { IsComplete: true })
+        {
+            return (null, Assignment.None);
+        }
+
+        // Quem acordou mal larga o serviço mais cedo, se nada falta para a noite.
+        if (HasStoppedEarly(person))
         {
             return (null, Assignment.None);
         }

@@ -119,6 +119,15 @@ public sealed class Person
     /// <summary>Fôlego, de 0 a <see cref="GameRules.Full"/>.</summary>
     public int Energy { get; internal set; } = GameRules.Full;
 
+    /// <summary>Como acordou hoje; nulo antes de o grupo se conhecer e para quem ainda não passou uma manhã aqui.</summary>
+    public Disposition? Disposition { get; internal set; }
+
+    /// <summary>Quanto dormiu nesta noite, em centésimos de minuto; nulo para quem não a passou aqui desde o começo.</summary>
+    internal int? SleptHundredths { get; set; }
+
+    /// <summary>O esforço que fez desde a última manhã.</summary>
+    internal int Strain { get; set; }
+
     /// <summary>Se parou para recuperar o fôlego. A ordem continua guardada e é retomada depois.</summary>
     public bool IsTakingBreak { get; internal set; }
 

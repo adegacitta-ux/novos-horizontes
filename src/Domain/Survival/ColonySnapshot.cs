@@ -283,6 +283,13 @@ public sealed record PersonSnapshot
     /// <summary>Saves anteriores ao cansaço não têm este campo: todos voltam descansados.</summary>
     public int Energy { get; init; } = GameRules.Full;
 
+    /// <summary>Saves anteriores à disposição ficam sem ela até a próxima manhã.</summary>
+    public Disposition? Disposition { get; init; }
+
+    public int? SleptHundredths { get; init; }
+
+    public int Strain { get; init; }
+
     public bool IsTakingBreak { get; init; }
 
     public NeedKind? DeathCause { get; init; }

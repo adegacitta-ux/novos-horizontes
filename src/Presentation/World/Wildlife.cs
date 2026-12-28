@@ -15,7 +15,7 @@ namespace NovosHorizontes.Presentation.World;
 public readonly record struct Creature(CreatureKind Kind, string Model, Vector2 At, float Height, Vector2 Way, float Presence, float Open = 1f)
 {
     /// <summary>Tamanho em relação ao desenho: só um pouco maior que o de verdade.</summary>
-    public float Size => Kind switch { CreatureKind.Butterfly => 1f, CreatureKind.Fish => 0.5f, _ => 0.78f };
+    public float Size => Kind switch { CreatureKind.Butterfly => 1f, CreatureKind.Fish => 0.5f, _ => 0.6f };
 }
 
 /// <summary>

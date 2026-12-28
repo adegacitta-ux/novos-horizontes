@@ -47,6 +47,10 @@ A correção das relações não deve mudar nada na partida e pode entrar em qua
 
 A vila que não cabe em volta de uma fogueira só passa a gastar mais, com um aviso dois dias antes: cada casa acende o próprio fogo à noite, a roupa de pele se gasta e a lagarta pode chegar à lavoura. Abaixo desse tamanho, só muda o conserto de cabanas e casas, que pede mais material.
 
+### A disposição de cada dia (0.55)
+
+Com muita gente, a vila rendia sempre igual. Agora cada um acorda de um jeito, e o rendimento de uma manhã varia com o sono, a comida, o frio, a saúde e o trabalho da véspera. Em três partidas simuladas, do dia 150 ao 186, de 8% a 17% das pessoas acordaram sem ânimo em cada dia, e de 13% a 27%, com disposição de sobra; a média do rendimento ficou perto de 100%. Do dia 1 ao 100, o ritmo ficou igual ao da 0.51.
+
 ### O que a 0.48 mediu
 
 Quatro partidas simuladas desde o primeiro dia, com todos os pedidos aceitos. Ninguém morreu de fome nem de frio, e as mortes foram de velhice:
