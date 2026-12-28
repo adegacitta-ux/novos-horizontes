@@ -161,6 +161,10 @@ public sealed partial class Colony
 
     private bool CanScout(Person person, Assignment sought) =>
         IsStillUnseen(sought) && !person.IsFounder && !person.IsVisitor
+        && (sought != Assignment.None || (IsFirstWeek && Time.Day is >= 8 and <= 11
+            && person.Assignment == Assignment.None
+            && _stock[ResourceKind.Food] >= WinterFoodTarget
+            && _stock[ResourceKind.Wood] >= WinterWoodTarget))
         && !IsNight && Time.Hour < Rules.NightStartHour - Rules.Exploration.HoursBeforeNight
         && !_people.Exists(p => p != person && p.IsAlive && p.Order is { Kind: OrderKind.Explore } order && order.Sought == sought);
 
@@ -170,6 +174,11 @@ public sealed partial class Colony
         if (_revealed is null)
         {
             return false;
+        }
+
+        if (sought == Assignment.None)
+        {
+            return Map.Positions().Any(c => Map.GetTerrain(c) != TerrainType.Water && !IsRevealed(c));
         }
 
         if (sought == Assignment.Hunt)
