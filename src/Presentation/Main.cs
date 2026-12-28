@@ -1413,6 +1413,11 @@ public partial class Main : Node
                 Report(_colony.Demolish(target.Id));
                 SelectTool(null, demolish: false);
             }
+            else
+            {
+                // Clicar no terreno vazio desiste da demolição, sem deixar a ferramenta presa.
+                SelectTool(null, demolish: false);
+            }
         }
         else if ((pick.Thing ?? ThingOn(cell)) is { } thing)
         {
@@ -1420,7 +1425,8 @@ public partial class Main : Node
         }
         else
         {
-            // No chão livre, o clique fecha o painel que estiver aberto e já manda andar.
+            // No chão livre, fecha painéis e seleção antes de mandar o fundador andar.
+            _hud.ClosePanel();
             _hud.ClearSelection();
             Obey(_colony.MoveFounder(cell), cell);
         }
