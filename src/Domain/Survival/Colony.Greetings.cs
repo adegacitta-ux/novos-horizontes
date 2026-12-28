@@ -97,6 +97,16 @@ public sealed partial class Colony
             return;
         }
 
+        // Cumprimentou todo mundo: registra antes de prazo, chuva ou noite poderem apagar a recepção.
+        if (greeting.ToMeet.Count == 0)
+        {
+            Greeting = greeting with { HasMet = true };
+            var guest = _visitors.Find(v => v.Order is { Kind: OrderKind.Move });
+            Report(new GameEvent(EventKind.GuestsGreeted, Time.TotalMinutes, greeter.Id, OtherId: guest?.Id, Greeting: greeting.Cause));
+            greeter.SetOrder(new Order(OrderKind.Move, FiresideFor(greeter)));
+            return;
+        }
+
         // Quem se atrasa ainda encontra os visitantes esperando na praia; o prazo só encerra a recepção
         // quando ninguém mais espera ali. Chuva e noite continuam encerrando, com o motivo à vista.
         var waiting = greeting.ToMeet.Select(FindPerson).OfType<Person>().Any(p => p.Position == Shore);
@@ -116,15 +126,5 @@ public sealed partial class Colony
             Greeting = greeting with { ToMeet = [.. greeting.ToMeet.Where(id => id != next.Id)] };
             return;
         }
-
-        if (greeting.ToMeet.Count > 0)
-        {
-            return;
-        }
-
-        Greeting = greeting with { HasMet = true };
-        var guest = _visitors.Find(v => v.Order is { Kind: OrderKind.Move });
-        Report(new GameEvent(EventKind.GuestsGreeted, Time.TotalMinutes, greeter.Id, OtherId: guest?.Id, Greeting: greeting.Cause));
-        greeter.SetOrder(new Order(OrderKind.Move, FiresideFor(greeter)));
     }
 }
