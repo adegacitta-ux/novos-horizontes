@@ -17,6 +17,21 @@ public class WolfTests
     };
 
     [Fact]
+    public void Campfire_consumes_wood_before_wolves_are_announced()
+    {
+        var colony = StartWithFire();
+        GoTo(colony, 1, TestGame.Rules.NightStartHour);
+        var wood = colony.Stock[ResourceKind.Wood];
+
+        colony.Tick();
+
+        Assert.Equal(wood - 1, colony.Stock[ResourceKind.Wood]);
+        Assert.True(colony.FireFuel > 0);
+        Assert.True(colony.IsFireLit);
+        Assert.DoesNotContain(colony.Events, e => e.Kind == EventKind.WolvesAnnounced);
+    }
+
+    [Fact]
     public void Tracks_appear_the_day_before_the_first_visit()
     {
         var colony = StartWithFire();
