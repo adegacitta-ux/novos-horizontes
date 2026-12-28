@@ -6,15 +6,15 @@ using NovosHorizontes.Domain.Survival;
 
 namespace NovosHorizontes.Presentation.Hud;
 
-/// <summary>Uma linha por meta do assentamento: estoque, meta, quem está nela e a prioridade.</summary>
+/// <summary>Uma faixa por meta do assentamento: estoque, meta, o rosto de quem está nela e a prioridade.</summary>
 public partial class PriorityPanel : VBoxContainer
 {
-    private readonly Dictionary<Goal, (Label Stock, Label Workers, Dictionary<PriorityLevel, Button> Levels)> _rows = [];
+    /// <summary>De quem são os rostos à vista, para só refazê-los quando alguém muda.</summary>
+    private const string ShownMeta = "quem";
+    private const int MostFaces = 3;
+    private const int Room = 468;
 
-    /// <summary>A linha dos animais, que só aparece quando eles entram na partida.</summary>
-    private readonly List<Control> _animalRow = [];
-    private readonly List<Control> _fieldRow = [];
-
+    private readonly Dictionary<Goal, (Control Row, Label Stock, HBoxContainer Workers, LevelPicker Level)> _rows = [];
     private readonly HBoxContainer _community = new();
     private readonly Label _trust = new();
     private readonly Label _trades = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -22,66 +22,95 @@ public partial class PriorityPanel : VBoxContainer
 
     public PriorityPanel()
     {
+        AddThemeConstantOverride("separation", 4);
         var help = new Label
         {
-            Text = "Estoque e meta do grupo. A prioridade muda a meta de estoque e a vontade de trabalhar nela.",
+            Text = "A prioridade muda a meta do estoque e a vontade de trabalhar nela.",
         };
-        help.AddThemeFontSizeOverride("font_size", 12);
-        help.Modulate = new Color(1, 1, 1, 0.75f);
+        HudStyle.Write(help, 14, HudStyle.Muted);
         AddChild(help);
-        var grid = new GridContainer { Columns = 5 };
-        grid.AddThemeConstantOverride("h_separation", 12);
         foreach (var goal in Enum.GetValues<Goal>())
         {
-            grid.AddChild(new TextureRect
-            {
-                Texture = IconOf(goal),
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                CustomMinimumSize = new Vector2(20, 20),
-                TextureFilter = TextureFilterEnum.LinearWithMipmaps,
-            });
-            grid.AddChild(new Label { Text = Texts.Name(goal), CustomMinimumSize = new Vector2(62, 0) });
-            var stock = new Label { CustomMinimumSize = new Vector2(98, 0) };
-            grid.AddChild(stock);
-            var workers = new Label
-            {
-                CustomMinimumSize = new Vector2(150, 0),
-                TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
-            };
-            workers.Modulate = new Color(1, 1, 1, 0.75f);
-            grid.AddChild(workers);
-            var buttons = new HBoxContainer();
-            var levels = new Dictionary<PriorityLevel, Button>();
-            foreach (var level in Enum.GetValues<PriorityLevel>())
-            {
-                var button = GameHud.CreateButton(Texts.Name(level), toggle: true);
-                button.Name = $"{goal}{level}";
-                button.Pressed += () => PriorityChosen?.Invoke(goal, level);
-                levels[level] = button;
-                buttons.AddChild(button);
-            }
-
-            grid.AddChild(buttons);
-            _rows[goal] = (stock, workers, levels);
-            if (goal is Goal.Animals or Goal.Fields)
-            {
-                (goal == Goal.Animals ? _animalRow : _fieldRow).AddRange(grid.GetChildren().OfType<Control>().TakeLast(grid.Columns));
-            }
+            AddRow(goal);
         }
 
-        AddChild(grid);
-        _trades.AddThemeFontSizeOverride("font_size", 12);
-        _trades.AddThemeColorOverride("font_color", new Color("d9bd78"));
+        _trades.CustomMinimumSize = new Vector2(Room, 0);
+        HudStyle.Write(_trades, 14, MenuStyle.Gold);
         AddChild(_trades);
         _community.AddThemeConstantOverride("separation", 14);
         _trust.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _trust.AddThemeFontSizeOverride("font_size", 12);
+        HudStyle.Write(_trust, 14, HudStyle.Text);
+        _trust.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _community.AddChild(_trust);
         _feast.Name = "Feast";
         _feast.Pressed += () => FeastChosen?.Invoke();
         _community.AddChild(_feast);
         AddChild(_community);
+    }
+
+    private void AddRow(Goal goal)
+    {
+        var row = new PanelContainer();
+        var plate = new StyleBoxFlat { BgColor = new Color(1, 1, 1, 0.045f) };
+        plate.SetCornerRadiusAll(3);
+        (plate.ContentMarginLeft, plate.ContentMarginRight, plate.ContentMarginTop, plate.ContentMarginBottom) = (8, 4, 2, 2);
+        row.AddThemeStyleboxOverride("panel", plate);
+        var parts = new HBoxContainer();
+        parts.AddThemeConstantOverride("separation", 10);
+        parts.AddChild(Picture.Of(IconOf(goal), new Vector2(26, 26)));
+        var words = new VBoxContainer { CustomMinimumSize = new Vector2(112, 0), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        words.AddThemeConstantOverride("separation", -4);
+        var name = new Label { Text = Texts.Name(goal) };
+        HudStyle.Write(name, 16, HudStyle.Text, isBold: true);
+        words.AddChild(name);
+        var stock = new Label();
+        HudStyle.Write(stock, 14, HudStyle.Muted);
+        words.AddChild(stock);
+        parts.AddChild(words);
+        var workers = new HBoxContainer { CustomMinimumSize = new Vector2(112, 34), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        workers.AddThemeConstantOverride("separation", 3);
+        parts.AddChild(workers);
+        var level = new LevelPicker(goal);
+        level.Chosen += chosen => PriorityChosen?.Invoke(goal, chosen);
+        parts.AddChild(level);
+        row.AddChild(parts);
+        AddChild(row);
+        _rows[goal] = (row, stock, workers, level);
+    }
+
+    /// <summary>Os primeiros rostos e quantos mais; os nomes de todos ficam na explicação.</summary>
+    private static void ShowWorkers(HBoxContainer row, Colony colony, Goal goal)
+    {
+        var people = colony.People.Where(p => p.IsAlive && p.Choice?.Goal == goal).ToList();
+        var shown = string.Join(",", people.Select(p => p.Id));
+        if (row.HasMeta(ShownMeta) && row.GetMeta(ShownMeta).AsString() == shown)
+        {
+            return;
+        }
+
+        row.SetMeta(ShownMeta, shown);
+        foreach (var child in row.GetChildren())
+        {
+            row.RemoveChild(child);
+            child.QueueFree();
+        }
+
+        foreach (var person in people.Take(MostFaces))
+        {
+            var face = new Portrait(30, 32);
+            face.Show(colony, person);
+            row.AddChild(face);
+        }
+
+        var rest = people.Count - MostFaces;
+        if (people.Count == 0 || rest > 0)
+        {
+            var label = new Label { Text = rest > 0 ? $"+{rest}" : "ninguém agora", SizeFlagsVertical = SizeFlags.ShrinkCenter };
+            HudStyle.Write(label, 14, HudStyle.Muted);
+            row.AddChild(label);
+        }
+
+        row.TooltipText = string.Join(", ", people.Select(p => p.Name));
     }
 
     public event Action<Goal, PriorityLevel>? PriorityChosen;
@@ -106,16 +135,8 @@ public partial class PriorityPanel : VBoxContainer
                 : Texts.Describe(problem) ?? "Uma tarde de folga para todos na roda, com mesa farta.";
         }
 
-        foreach (var control in _animalRow)
-        {
-            control.Visible = colony.IsLivestockKnown;
-        }
-
-        foreach (var control in _fieldRow)
-        {
-            control.Visible = colony.IsFieldKnown;
-        }
-
+        _rows[Goal.Animals].Row.Visible = colony.IsLivestockKnown;
+        _rows[Goal.Fields].Row.Visible = colony.IsFieldKnown;
         foreach (var (goal, row) in _rows)
         {
             var target = colony.TargetOf(goal);
@@ -131,12 +152,8 @@ public partial class PriorityPanel : VBoxContainer
                 Goal.Hides when target == 0 => "todos vestidos",
                 _ => $"{colony.ProgressOf(goal)} de {target}",
             };
-            var names = colony.People.Where(p => p.IsAlive && p.Choice?.Goal == goal).Select(p => p.Name).ToList();
-            row.Workers.Text = names.Count > 0 ? string.Join(", ", names) : "ninguém agora";
-            foreach (var (level, button) in row.Levels)
-            {
-                button.SetPressedNoSignal(colony.Priorities[goal] == level);
-            }
+            ShowWorkers(row.Workers, colony, goal);
+            row.Level.Show(colony.Priorities[goal]);
         }
     }
 

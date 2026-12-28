@@ -58,8 +58,9 @@ Conflitos: WASD nunca move a câmera diretamente e recentraliza no fundador; bot
 | Um painel principal por vez, sem pausar a simulação | Existe | `GameHud.cs:359-367`; regra em `docs/UI_UX.md` |
 | Painéis contextuais (pessoa, coisa, estoque, ferramentas, prioridades, banco, negócios, moedas, roda) | Existe | `src/Presentation/Hud/*Panel.cs` |
 | Hover com informação e ajuda de teclas | Existe | `Main.cs:1262`; `Texts.cs:31` |
-| Cinco grupos embaixo: Construir, Moradores, Trabalho, Armazém e História | Existe (0.52) | `GameHud.Dock.cs`; os painéis de dentro, menos Moradores, ainda têm a forma antiga |
+| Cinco grupos embaixo: Construir, Moradores, Trabalho, Armazém e História | Existe (0.52) | `GameHud.Dock.cs`; os painéis de dentro de Armazém e História ainda têm a forma antiga |
 | Moradores: retratos, filtros, busca pelo nome, casas com rostos e ficha em duas páginas | Existe (0.53) | `GameHud.People.cs`, `PersonRow.cs`, `HouseRow.cs`, `PersonPanel.cs`, `Portrait.cs` |
+| Construir e Trabalho: cartões com desenho, custo e o que falta; prioridades com rostos; ferramentas com o desgaste | Existe (0.56) | `PictureCard.cs`, `Drawer.cs`, `LevelPicker.cs`, `PriorityPanel.cs`, `ToolPanel.cs` |
 | Faixa do alto com estoque e velocidades em desenho; cartão do objetivo que recolhe | Existe (0.52) | `GameHud.TopBar.cs`, `GameHud.Story.cs`, `GameHud.Columns.cs` |
 | Categorias Governo, Ciência e Mundo | Planejado | `docs/UI_UX.md`, seção 3.3, sem implementação |
 | Alerta clicável até o problema | Planejado | `docs/UI_UX.md:240-249`; hoje alerta é só texto |
@@ -172,6 +173,7 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 | Ilha coberta que se revela explorando | Existe (0.50) | `Colony.Exploration.cs`; `Veil.cs`; partidas antigas continuam com tudo à vista |
 | Ilha de 80 por 80, com nascente, riacho, vaus e morro | Existe (0.50) | `data/maps/wide_island.txt`; só em partidas novas; o morro não muda o andar |
 | Consumo da vila grande: fogo em cada casa, roupa que se gasta, praga na lavoura | Existe (0.51) | `Colony.Consumption.cs`, `Colony.Fields.cs`; só com mais de 16 pessoas ou três canteiros |
+| Aprender um serviço, com quem ensina ao lado | Existe (0.57) | `Colony.Learning.cs`, `Texts.Learning.cs`; madeira, comida, pedra, obras, bichos e lavoura, a partir do dia 30 |
 | Disposição de cada dia, com as causas na ficha | Existe (0.55) | `Colony.Disposition.cs`, `Texts.Disposition.cs`; quem trabalha e quem lidera, depois que o humor entra; o corpo e o passo ainda não a mostram |
 | Lista por casas que se abrem | Existe (0.48) | `HouseRow.cs`, `GameHud.Columns.cs` |
 | Casamento junto da fogueira | Existe (0.46) | `Colony.Weddings.cs`; `ColonyView.Family.cs`; sem separação nem nova união → #115 |

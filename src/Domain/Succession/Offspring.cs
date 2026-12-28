@@ -96,20 +96,21 @@ public sealed class Offspring(SuccessionRule rule, int seed)
 
     /// <summary>
     /// Aptidões de nascença do filho: a média dos pais, um desvio em cada uma e um talento próprio. A prática dos pais
-    /// não passa adiante.
+    /// não passa adiante. A força varia muito de pessoa para pessoa e pouco, na média, entre homens e mulheres.
     /// </summary>
     public IReadOnlyDictionary<SkillKind, int> AptitudesFor(
-        int childId, IReadOnlyDictionary<SkillKind, int> one, IReadOnlyDictionary<SkillKind, int> other)
+        int childId, bool isWoman, IReadOnlyDictionary<SkillKind, int> one, IReadOnlyDictionary<SkillKind, int> other)
     {
         var skills = Enum.GetValues<SkillKind>();
         var gift = skills[SeededRoll.Next(seed, childId, GiftRoll, skills.Length)];
-        var spread = rule.Heredity.MaxDeviation;
         return skills.ToDictionary(skill => skill, skill =>
         {
+            var isStrength = skill == SkillKind.Strength;
+            var spread = isStrength ? rule.Heredity.StrengthDeviation : rule.Heredity.MaxDeviation;
             var average = (one.GetValueOrDefault(skill) + other.GetValueOrDefault(skill)) / 2;
             var deviation = SeededRoll.Next(seed, childId, DeviationRoll + (int)skill, (2 * spread) + 1) - spread;
             return Math.Clamp(
-                average + deviation + (skill == gift ? rule.Heredity.Gift : 0),
+                average + deviation + (!isStrength ? 0 : isWoman ? -rule.Heredity.StrengthGap : rule.Heredity.StrengthGap) + (skill == gift ? rule.Heredity.Gift : 0),
                 rule.Heredity.MinAptitude, rule.Heredity.MaxAptitude);
         });
     }

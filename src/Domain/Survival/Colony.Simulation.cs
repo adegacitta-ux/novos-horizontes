@@ -51,6 +51,7 @@ public sealed partial class Colony
         UpdateMood();
         UpdateDisposition();
         UpdateTrades();
+        UpdateLearning();
         UpdateMarket();
         UpdateBusinesses();
         UpdateBank();

@@ -152,7 +152,7 @@ public static partial class Texts
             SkillKind.Strength => "água, madeira e pedra",
             SkillKind.Handcraft => "obras e ferramentas",
             _ => "frutas, pesca, caça e bichos",
-        })) + "\nO comum é 100%. A prática aumenta.";
+        })) + "\nO comum é 100%. A prática aumenta." + (KnowledgeNote(colony, person) is { Length: > 0 } known ? "\n" + known : "");
 
     public static string SettlementIntro(Colony colony) =>
         $"O inverno passou, e {colony.People.Count(p => p.IsAlive)} pessoas continuam de pé. O acampamento virou um assentamento.\n\n" +
@@ -879,6 +879,11 @@ public static partial class Texts
         EventKind.ClothesLearned =>
             "As roupas de pele estão ficando velhas: o trabalho, a chuva e a neve as gastam. Com uma pele, alguém remenda na bancada antes que se percam.",
         EventKind.PestFound => DescribeField(colony, gameEvent),
+        EventKind.LearningStarted =>
+            "Cada serviço agora pede jeito: quem nunca fez demora mais, gasta mais a ferramenta e às vezes estraga madeira. Ao lado de quem sabe, aprende depressa.",
+        EventKind.CraftLearned => gameEvent.OtherId is null
+            ? $"{NameOf(colony, gameEvent.PersonId)} já sabe {Doing(gameEvent.Goal!.Value)}. Aprendeu fazendo."
+            : $"{NameOf(colony, gameEvent.PersonId)} já sabe {Doing(gameEvent.Goal!.Value)}. Quem ensinou foi {NameOf(colony, gameEvent.OtherId)}.",
         EventKind.BuildingWorn => WithArticle(colony, gameEvent) + " precisa de conserto: " + gameEvent.Building switch
         {
             BuildingKind.Tent => "a goteira estressa quem dorme ali.",

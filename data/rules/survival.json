@@ -145,7 +145,7 @@
       // A gravidez dura nove dias, três estações. Nos últimos dias, só trabalho leve.
       "expectingDays": 9, "lightWorkDays": 3, "lightWorkPercent": 75 },
     // Aptidão do filho: média dos pais, um desvio para mais ou para menos e um talento só dele.
-    "heredity": { "maxDeviation": 10, "gift": 10, "minAptitude": -20, "maxAptitude": 30 },
+    "heredity": { "maxDeviation": 10, "gift": 10, "strengthGap": 3, "strengthDeviation": 16, "minAptitude": -20, "maxAptitude": 30 },
     // Quem soma supportFrom ou mais apoia; doubtBelow ou menos desconfia; os outros aceitam.
     "acceptance": {
       "noticesAffinity": 3000, "capableFrom": 15, "inexperiencedBelow": 22, "preparedAfterDays": 6, "supportFrom": 2, "doubtBelow": -2,
@@ -309,6 +309,8 @@
       "Unwell": -10, "OldAge": -6, "NearBirth": -6, "GoodMood": 2, "BadMood": -5
     }
   },
+  // Aprender um serviço, a partir dos ofícios. noviceMinutes é trabalho de verdade, no serviço; ao lado de quem sabe, um terço disso.
+  "learning": { "startDay": 30, "noviceMinutes": 1200, "novicePercent": 60, "teachesFrom": 1800, "teachWithin": 3, "taughtPercent": 300, "apprenticePercent": 160, "toolWear": 2, "spoilPercent": 40 },
   // A vila que já não cabe em volta de uma fogueira só gasta mais: cada casa tem o seu fogo, a roupa puí, o conserto custa
   // conforme a moradia, e a praga entra na lavoura grande. Nada disto vale antes desse tamanho, menos o conserto de cabanas e casas.
   "consumption": {
