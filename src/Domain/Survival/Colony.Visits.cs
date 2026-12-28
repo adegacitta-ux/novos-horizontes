@@ -430,7 +430,7 @@ public sealed partial class Colony
 
         if (IsBeingGreeted(person) || IsAwaitingGreeting(person))
         {
-            person.SetOrder(null);
+            // Espera sem apagar a ordem de subir: concluída a recepção, todos sobem juntos.
             return;
         }
 

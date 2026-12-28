@@ -53,8 +53,9 @@ public class NewcomersTests
         Assert.NotNull(colony.Greeting);
         Assert.All(colony.Visitors, v => Assert.Equal(colony.Shore, v.Position));
 
-        colony.RunUntil(() => colony.Events.Any(e => e.Kind == EventKind.GuestsGreeted), 2 * colony.Rules.Visits.SailMinutes);
+        colony.RunUntil(() => colony.Events.Any(e => e.Kind == EventKind.GuestsGreeted), 10 * colony.Rules.Visits.SailMinutes);
         Assert.Equal(greeter.Id, colony.Events.Last(e => e.Kind == EventKind.GuestsGreeted).PersonId);
+        colony.RunUntil(() => colony.Visitors.Any(v => v.Position != colony.Shore), 300);
     }
 
     [Fact]

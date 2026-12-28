@@ -165,7 +165,7 @@ public partial class GameHud
         _noticePanel.Visible = false;
     }
 
-    /// <summary>Um aviso por vez, do mais antigo ao mais novo, para a história ser lida em ordem.</summary>
+    /// <summary>Um aviso por vez: os com prazo primeiro, na ordem de chegada, depois os demais também em ordem.</summary>
     private void RefreshNotices()
     {
         _notices.RemoveAll(n => n.IsCurrent?.Invoke() == false);
