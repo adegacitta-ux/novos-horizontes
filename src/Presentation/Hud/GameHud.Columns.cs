@@ -165,8 +165,8 @@ public partial class GameHud
         _aimWords.Visible = !isRing;
         _reportsScroll.Visible = !isRing;
         _aimArrow.Text = Arrow(_isReportsOpen);
-        _reportsHeader.TooltipText = (_isReportsOpen ? "Recolher: ficam a meta, o próximo passo e o que é urgente" : "Abrir o motivo, a situação e os acontecimentos")
-            + $". {KeyBindings.NameOf("columns_toggle")} abre ou recolhe também a lista de moradores";
+        // O cabeçalho já indica que é clicável; um tooltip longo cobria a mensagem de pausa quando o mouse ficava sobre ele.
+        _reportsHeader.TooltipText = "";
         foreach (var detail in _reportsDetails)
         {
             detail.Visible = _isReportsOpen;
