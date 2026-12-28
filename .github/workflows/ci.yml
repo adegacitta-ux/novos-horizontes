@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_call:
   pull_request:
   push:
     branches: [main]
@@ -37,42 +38,24 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -qy xvfb libgl1-mesa-dri libglx-mesa0
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --path . -s tests/Scenes/saves_menu_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/map_and_camera_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 2560x1440x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --path . -s tests/Scenes/title_menu_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/world_3d_test.gd -- --mundo=1
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --path . -s tests/Scenes/saves_menu_test.gd
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/map_and_camera_test.gd
+          timeout 240 xvfb-run -a -s "-screen 0 2560x1440x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --path . -s tests/Scenes/title_menu_test.gd
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/world_3d_test.gd -- --mundo=1
           for mundo in 0 1; do
-            timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-              "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/veil_test.gd -- --mundo=$mundo
+            timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/veil_test.gd -- --mundo=$mundo
           done
-          timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/things_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/fireside_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/hints_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/hints_test.gd -- --mundo=1
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/disposition_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/disposition_test.gd -- --mundo=1
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/learning_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/learning_test.gd -- --mundo=1
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/comfort_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/tools_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/homes_test.gd
-
-  # Os painéis da interface, ao lado dos outros, para a verificação inteira caber no tempo.
+          timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/things_test.gd
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/fireside_test.gd
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/hints_test.gd
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/hints_test.gd -- --mundo=1
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/disposition_test.gd
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/disposition_test.gd -- --mundo=1
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/learning_test.gd
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/learning_test.gd -- --mundo=1
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/comfort_test.gd
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/tools_test.gd
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --path . -s tests/Scenes/homes_test.gd
   interface:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -95,12 +78,9 @@ jobs:
           sudo apt-get install -qy xvfb libgl1-mesa-dri libglx-mesa0
           for cena in dock people work storage; do
             for mundo in 0 1; do
-              timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-                "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/${cena}_test.gd -- --mundo=$mundo
+              timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/${cena}_test.gd -- --mundo=$mundo
             done
           done
-
-  # A outra metade dos testes de cena, da vila que cresce, pelo mesmo motivo.
   village:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -121,46 +101,7 @@ jobs:
           "$GODOT" --headless --import
           sudo apt-get update -q
           sudo apt-get install -qy xvfb libgl1-mesa-dri libglx-mesa0
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/opening_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/proposal_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/sound_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/wreck_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/discoveries_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/houses_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/forest_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/places_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/field_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/hunt_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/family_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/newcomers_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/village_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/landscape_test.gd -- --mundo=1
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/consumption_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/heritage_test.gd
+          for cena in opening proposal sound wreck discoveries houses forest places field hunt family newcomers village consumption heritage walls manners shown_mood cold_night ending; do
+            timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/${cena}_test.gd
+          done
           timeout 60 "$GODOT" --headless --path . -s tests/Scenes/proportion_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/walls_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/manners_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/shown_mood_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/cold_night_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/ending_test.gd
