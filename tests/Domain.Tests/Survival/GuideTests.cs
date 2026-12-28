@@ -69,6 +69,31 @@ public class GuideTests
     }
 
     [Fact]
+    public void Day_eight_points_to_exploration_when_winter_reserves_are_ready()
+    {
+        var fresh = TestGame.Start();
+        var colony = Colony.FromSnapshot(fresh.Rules, fresh.Map, fresh.ToSnapshot() with
+        {
+            Minute = (7 * GameTime.MinutesPerDay) + (7 * 60),
+            Mission = MissionStage.Over,
+            FirstNight = new FirstNight([], [.. fresh.People.Select(p => p.Id)], true, 12, 12),
+            Stock = new Dictionary<ResourceKind, int>
+            {
+                [ResourceKind.Water] = 112,
+                [ResourceKind.Food] = 104,
+                [ResourceKind.Wood] = 92,
+                [ResourceKind.Stone] = 0,
+                [ResourceKind.Hide] = 0,
+            },
+        }, TestGame.Scenario);
+
+        Assert.True(colony.HasUnseenLand);
+        Assert.Equal(
+            new Objective(ObjectiveKind.ExploreIsland, colony.ExploredPercent, 100),
+            Guide.Next(colony));
+    }
+
+    [Fact]
     public void The_guide_says_when_someone_should_change_task()
     {
         var colony = TestGame.Start();
