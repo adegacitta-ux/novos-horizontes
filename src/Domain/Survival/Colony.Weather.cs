@@ -120,10 +120,26 @@ public sealed partial class Colony
         }
     }
 
-    /// <summary>Mudança por minuto no calor de uma pessoa.</summary>
+    /// <summary>
+    /// Ajuste conservador da pressão de frio: cada grau abaixo/acima da média sazonal altera a contribuição em 1%.
+    /// A parcela de resfriamento do ar causada pela chuva é retirada aqui porque a chuva já tem penalidade própria.
+    /// </summary>
+    private int TemperatureColdPercent
+    {
+        get
+        {
+            var climate = Rules.Climate;
+            var rainCooling = (int)Math.Round((double)climate.RainCooling * RecentRain(Time.TotalMinutes) / climate.RainCoolingMinutes);
+            var airTemperatureWithoutRainCooling = Temperature + rainCooling;
+            var difference = SeasonRule.Temperature - airTemperatureWithoutRainCooling;
+            return Math.Max(0, 100 + (difference / 10));
+        }
+    }
+
     private int WarmthChange(Person person)
     {
         var rule = Rules.Needs[NeedKind.Shelter];
+        var temperaturePercent = TemperatureColdPercent;
         if (IsSheltered(person))
         {
             // Em casa sem fogo, a roupa ajuda, mas já não basta.
@@ -132,11 +148,14 @@ public sealed partial class Colony
                 : isDark ? SeasonRule.TentColdPerMinute * (HasCoat(person) ? Rules.CoatColdPercent : 100) / 100
                 : IsFireLit || HaveHearthsStarted ? SeasonRule.TentColdWithFirePerMinute
                 : SeasonRule.TentColdPerMinute;
-            return drain > 0 ? -Math.Max(1, drain * TentColdPercent * Rules.Homes.ColdPercent[TentOf(person)?.Stage ?? HomeStage.Tent] / 10000) : Rules.Rain.WarmUpPerMinute;
+            var protectedDrain = drain * temperaturePercent * TentColdPercent
+                * Rules.Homes.ColdPercent[TentOf(person)?.Stage ?? HomeStage.Tent] / 1_000_000;
+            return drain > 0 ? -protectedDrain : Rules.Rain.WarmUpPerMinute;
         }
 
         var loss = (IsNight ? rule.LossPerMinute * SeasonRule.ColdPercent / 100 : 0)
             + (IsRaining ? Rules.Rain.ColdPerMinute * SeasonRule.ColdPercent / 100 : 0);
+        loss = loss * temperaturePercent / 100;
         loss = HasCoat(person) ? loss * Rules.CoatColdPercent / 100 : loss;
         return loss > 0 ? -loss : rule.RecoveryPerMinute;
     }
