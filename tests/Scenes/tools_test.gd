@@ -40,7 +40,7 @@ func _check_mending() -> void:
 	var sheet := _hud.find_child("Thing", true, false)
 	_check(_title() == "Bancada", "o clique abre a bancada (abriu: %s)" % _title())
 	_check(_has(sheet, "Gasto: machado") and _has(sheet, "conserto: 1 madeira, 1 pedra"), "o painel diz o que está gasto e quanto custa consertar")
-	_check(_main.find_children("*", "Button", true, false).any(func(card: Button) -> bool: return card.is_visible_in_tree() and card.text.contains("(Ana)")), "e com quem está cada ferramenta")
+	_check(_main.find_children("*", "Label", true, false).any(func(label: Label) -> bool: return label.is_visible_in_tree() and label.text.begins_with("com ") and label.text.contains("Ana")), "e com quem está cada ferramenta")
 	await _press_button(_main, "Consertar: machado")
 	_check(await _founder_does("Indo consertar: machado", "Consertando: machado"), "o botão manda o fundador consertar")
 	_main.call("SetSpeed", 1)

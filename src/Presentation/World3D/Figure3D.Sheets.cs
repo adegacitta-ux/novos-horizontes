@@ -26,6 +26,9 @@ public partial class Figure3D
         return figure;
     }
 
+    /// <summary>Um objeto do mundo, com os materiais do jogo, para a folha de desenhos dos painéis.</summary>
+    public static MeshInstance3D PropForSheet(string name) => new() { Mesh = Models3D.Get(name) };
+
     /// <summary>
     /// Fica na postura, sem passar pelas anteriores. Nas de andar, o fim do nome é o instante do passo, em <paramref name="steps"/> partes.
     /// Devolve, no mundo, onde a pessoa segura o que leva: na mão, entre os braços e no ombro.

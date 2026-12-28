@@ -46,6 +46,7 @@ public class VillageTests
         colony.RunUntil(() => colony.Proposal is not null, GameTime.MinutesPerDay);
         Assert.Equal((BuildingKind.Field, ProposalReason.MoreMouths), (colony.Proposal!.Building, colony.Proposal.Reason));
 
+        var old = Assert.Single(colony.Buildings, b => b.Kind == BuildingKind.Field).Id;
         colony.Answer(ProposalAnswer.Accept);
         Assert.Equal(2, colony.FieldsToOpen);
         colony = Reload(colony);
@@ -53,9 +54,31 @@ public class VillageTests
         colony.RunUntil(() => colony.Buildings.Count(b => b is { Kind: BuildingKind.Field, IsComplete: true }) == 4, 3 * GameTime.MinutesPerDay);
         Assert.Equal(0, colony.FieldsToOpen);
 
-        // Juntos, mas com um carreiro no meio.
-        var fields = colony.Buildings.Where(b => b.Kind == BuildingKind.Field).Select(b => b.Position).ToList();
-        Assert.All(fields, f => Assert.InRange(fields.Where(o => o != f).Min(o => o.DistanceTo(f)), 3, 5));
+        // Encostados na mesma fileira ou, em outra, com um carreiro no meio; e a porteira de cada um fica livre.
+        // O canteiro que já existia pode estar em um canto sem vaga ao lado.
+        var fields = colony.Buildings.Where(b => b.Kind == BuildingKind.Field).ToList();
+        Assert.All(fields.Where(f => f.Id != old), f => Assert.Contains(fields, o => o != f && IsBeside(f.Position, o.Position)));
+        Assert.All(fields, f => Assert.DoesNotContain(fields, o => Covers(o, colony.GateOf(f))));
+        Assert.All(fields.GroupBy(f => f.Position.Y), row => Assert.InRange(row.Count(), 1, colony.Rules.Growth.FieldsPerRow));
+
+        static bool IsBeside(GridPosition a, GridPosition b) =>
+            (a.Y == b.Y && Math.Abs(a.X - b.X) == 2) || (a.X == b.X && Math.Abs(a.Y - b.Y) == 3);
+
+        static bool Covers(Building field, GridPosition cell) =>
+            cell.X - field.Position.X is 0 or 1 && cell.Y - field.Position.Y is 0 or 1;
+    }
+
+    [Fact]
+    public void The_village_leaves_the_ground_around_the_fire_open()
+    {
+        var colony = TestGame.StartWithWood();
+        var tents = colony.Buildings.Count;
+
+        // Quem joga pode construir na praça: ela é um costume do grupo, não uma proibição.
+        var beside = new GridPosition(colony.Camp.X - 1, colony.Camp.Y);
+        Assert.Equal(CommandResult.Ok, colony.Place(BuildingKind.Tent, beside));
+        colony.RunUntil(() => colony.Buildings.Count >= tents + 4, 12 * GameTime.MinutesPerDay);
+        Assert.Equal(beside, Assert.Single(colony.Buildings, b => colony.IsOnPlaza(b.Position)).Position);
     }
 
     [Fact]
