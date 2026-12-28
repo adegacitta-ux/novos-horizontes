@@ -208,6 +208,96 @@ Sempre exibir denominador, perfil da amostra e contexto. Não comparar versões 
 - Sem teste em hardware real, a plataforma não está validada.
 - Sem sessão longa, não declarar validada a retenção, a progressão prolongada ou a ausência de monotonia.
 
+## Abertura: validação dos primeiros 30 minutos
+
+Esta seção absorve o plano originalmente proposto no PR #183. O objetivo é fazer os primeiros 30 minutos parecerem o começo de uma jornada, não um tutorial: o jogador entende o que está acontecendo, aprende os comandos enquanto resolve necessidades reais, reconhece pessoas diferentes e termina com vontade de continuar. A experiência preserva a direção aprovada: mundo natural, atmosfera equilibrada, narrativa cinematográfica, interface adaptável e o mapa como centro da experiência.
+
+O plano foi fotografado na 0.49.3 (2026-12-27); a `main` atual já está na 0.57.2. Portanto, o estado abaixo é ponto de partida histórico, não foto da build a testar: antes da sessão, reverificar cada item na build identificada que será usada. Nada aqui declara playtest humano realizado nem abertura aprovada.
+
+### Estado de partida a reverificar
+
+| Parte | Estado registrado na 0.49.3 | Evidência citada então |
+| --- | --- | --- |
+| Prólogo do Constância e chegada à ilha | Implementado | `docs/FIRST_HOUR.md`, seção 3; `docs/OPENING_EXPERIENCE.md`, seção 3 |
+| Escolha do local do acampamento e começo da sobrevivência | Implementado em versões anteriores | `docs/OPENING_EXPERIENCE.md`, seção 4 |
+| Dicas de controles e localização das informações | Integrado na 0.49.3 | PR #173; `Hints.cs`, `Texts.Hints.cs`, `GameHud.Hints.cs` |
+| Dicas curtas, uma por vez, sem pausar a simulação | Implementado | PR #173 e `docs/TUTORIAL_AND_KNOWLEDGE.md`, seção 3.2 |
+| Conhecimento e consulta de controles/câmera | Implementado em parte | PR #173; lacunas de conhecimento prático documentadas |
+| Roteiro narrativo de cinco capítulos na primeira hora | Aprovado como direção | `docs/FIRST_HOUR.md` |
+| Ritmo das dicas com jogador iniciante | Não validado | Limite declarado no PR #173 |
+| Experiência completa de 30 minutos com pessoa iniciante | Não validada | Sem resultado de playtest humano anexado |
+
+Testes automatizados em 2D/3D comprovam aspectos de interface e comportamento; não comprovam que uma pessoa iniciante compreenda o jogo ou se envolva com a abertura.
+
+### Sequência de experiência a validar
+
+Os tempos são marcos de observação, não cronômetros que o jogo deve impor. Na velocidade normal registrada no plano original (12 minutos por dia), 30 minutos reais representam aproximadamente dois dias e meio de jogo sem pausas; confirmar a velocidade vigente na build testada. O jogador pode acelerar, pausar ou explorar, e o roteiro não deve forçar a passagem do tempo.
+
+| Tempo real aproximado | Experiência esperada | Evidência observável |
+| --- | --- | --- |
+| 0–3 min | O naufrágio e a chegada apresentam o lugar, o grupo e o fundador | O jogador identifica quem controla e entende que chegou a uma ilha desconhecida |
+| 3–5 min | Primeira descoberta do território | O jogador observa algo por iniciativa própria: recurso, paisagem, pessoa ou possibilidade |
+| 5–10 min | Aprende movimentação, câmera e leitura do próximo passo enquanto explora | Consegue mover o fundador e a câmera sem ajuda externa; explica o objetivo imediato |
+| 10–15 min | Escolhe onde acampar e começa a preparar abrigo | Entende que o local é uma decisão sua e percebe a resposta do grupo |
+| 15–20 min | Acompanha coleta, transporte e construção; descobre a fogueira | Consegue explicar de onde vêm os materiais e o que está sendo construído |
+| 20–25 min | Vê a primeira consequência concreta da preparação e reconhece necessidades do grupo | Liga uma ação a um resultado visível; identifica pelo menos um morador por comportamento ou característica |
+| 25–30 min | Começa a lidar com água, alimento e estoque, conforme o estado real da partida | Encontra as informações necessárias sem abrir painéis aleatórios; sabe dizer qual problema pretende resolver em seguida |
+
+Não exigir que todos atinjam a mesma etapa no mesmo minuto. Registrar o estado real da partida, a velocidade escolhida e o que o jogador fez.
+
+### Regras de apresentação da abertura
+
+1. **A história abre a porta; o jogador assume o controle.** Evitar uma segunda introdução textual depois da sequência do naufrágio.
+2. **Uma orientação principal por vez.** A dica contextual ensina o comando; o quadro Próximo passo explica a necessidade e o objetivo. Não duplicar o mesmo texto nos dois.
+3. **Não ensinar por antecipação.** Estoque, ferramentas, clima e outros sistemas entram quando aparecem ou se tornam relevantes.
+4. **Não transformar conversa em missão.** As falas e gestos dos moradores dão personalidade; não devem virar lista de tarefas.
+5. **A simulação continua.** Dicas e painéis da partida não pausam o tempo. O jogador pode dispensar, ignorar e consultar depois.
+6. **Mostrar a consequência no mundo.** Preferir moradores carregando materiais, montando abrigos, acendendo a fogueira e mudando a rotina a mensagens que apenas anunciam o resultado.
+7. **Preservar o mapa.** Evitar cartões grandes, excesso de indicadores, sobreposição de painéis e instruções simultâneas.
+8. **Não fabricar drama.** Descobertas, riscos, diálogos e consequências derivam do estado real da partida.
+
+### Observação específica da abertura
+
+Além do protocolo geral de sessão, convidar de 3 a 5 pessoas que nunca jogaram Novos Horizontes, individualmente, sem explicar controles ou sugerir o que fazer; o criador do jogo não é participante representativo. Restaurar as preferências de dicas para cada participante e começar partida nova com configurações padrão.
+
+Anotar, sem interromper: primeira ação voluntária após receber o controle; primeira descoberta comentada espontaneamente; tempo até mover fundador, câmera e zoom; se compreende o Próximo passo sem explicação; se distingue clicar para trabalhar de clicar para selecionar/inspecionar; se entende como escolher o local e iniciar uma construção; se percebe quem trabalha e para onde vão os materiais; se localiza estoque, pessoas, relógio e menu; quando ignora, fecha ou perde uma dica; cada espera sem atividade útil; cada tentativa repetida, erro, hesitação ou pedido de ajuda; qual morador reconhece e por quê; e o que pretende fazer depois dos 30 minutos.
+
+Perguntas abertas ao final, sem sugerir respostas: o que aconteceu até aqui; qual é o problema mais importante do grupo e como sabe; o que descobriu que não esperava; de quais pessoas se lembra e o que as diferencia; qual decisão sua teve consequência percebida; o que gostaria de fazer em seguida; e em que momento ficou sem saber o que fazer ou onde encontrar uma informação.
+
+### Critérios de aceite da abertura
+
+A abertura só pode ser considerada validada quando, na amostra de 5 participantes:
+
+- pelo menos 4 explicam o objetivo imediato sem ajuda;
+- pelo menos 4 executam movimentação, câmera e zoom sem instrução externa;
+- pelo menos 4 iniciam uma construção e explicam de forma razoável os materiais e o trabalho envolvidos;
+- pelo menos 4 localizam estoque e informações dos moradores;
+- pelo menos 3 identificam espontaneamente um morador por algo além do nome;
+- pelo menos 3 explicam uma cadeia simples de causa e consequência;
+- pelo menos 3 dizem espontaneamente o que querem fazer em seguida;
+- não existe bloqueio técnico, dica ilegível, painel essencial inacessível ou erro que impeça a progressão.
+
+Esses limiares são critérios iniciais de produto, não métricas de retenção. Resultado abaixo do limiar gera investigação da causa, não adição automática de mais tutorial.
+
+### Matriz de correção da abertura
+
+| Problema observado | Resposta preferida | Evitar |
+| --- | --- | --- |
+| Não sabe para onde ir | Melhorar hierarquia e contexto do Próximo passo | Adicionar várias setas e notificações |
+| Não entende um controle | Ajustar a dica específica e seu momento | Repetir todas as instruções |
+| Não entende por que construir | Mostrar necessidade, custo e consequência | Obrigar a construir por exercício |
+| Não percebe o trabalho dos moradores | Melhorar legibilidade de transporte, tarefas e progresso | Substituir a simulação por barras genéricas |
+| Não cria vínculo com pessoas | Melhorar apresentação de gestos, histórias e diferenças observáveis | Forçar eventos emocionais |
+| Não encontra informação | Ajustar rótulo, ícone, agrupamento ou dica contextual | Abrir painéis automaticamente em sequência |
+| Fica esperando | Verificar ritmo de tarefas e atividades paralelas | Acelerar artificialmente o relógio |
+| A tela parece carregada | Remover redundância e revelar informação por contexto | Adicionar mais cartões e listas |
+
+### Execução e limites
+
+Ordem da próxima execução: revisar a abertura atual contra esta sequência em 2D e 3D; conferir ordem das dicas sem sobreposição com o Próximo passo nem cobertura do mapa; conferir a passagem do prólogo para o controle e o primeiro ciclo de abrigo/fogueira; verificar o primeiro amanhecer e a entrada de água e alimento; preparar build identificada; executar o protocolo com 3 a 5 participantes e anexar resultados e evidências; só então propor alterações de código ou considerar a abertura validada.
+
+Limites preservados: não criar tela de tutorial concluído; não exigir exercícios nem bloquear a simulação para ensinar; não alterar duração do dia, dificuldade, economia ou progressão sem evidência do playtest e aprovação; não transformar os cinco capítulos de `docs/FIRST_HOUR.md` em missões lineares; não afirmar que o jogo já cumpre as metas de envolvimento; aprovar este plano não equivale a aprovar a abertura final.
+
 ## Aplicação imediata ao projeto
 
 - A próxima versão que alterar abertura, câmera, interface, sobrevivência, trabalho ou construção deve incluir uma sessão observada cobrindo o fluxo afetado.
