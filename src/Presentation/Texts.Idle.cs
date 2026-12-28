@@ -34,6 +34,7 @@ public static partial class Texts
             IdleKind.TooFewAnimals => ("Parado: só restam os últimos animais", "Espera que tenham filhotes"),
             IdleKind.EnoughHands => ($"Tempo livre: {Others(cause)}", "Por ora, quem está lá dá conta"),
             IdleKind.GoalsMet => ("Tempo livre: metas cumpridas", "Volta quando algo faltar"),
+            IdleKind.StoppedEarly => ("Parou mais cedo: acordou sem ânimo", "Nada falta para a noite"),
             IdleKind.Deciding => ("Escolhendo o que fazer", ""),
             _ => ("Tempo livre", "Motivo: não há mais o que fazer pelas prioridades"),
         };

@@ -21,6 +21,9 @@ public partial class PersonPanel : VBoxContainer
     /// <summary>Leva o peso das causas da visita à escala das do humor.</summary>
     private const int VisitWeight = 1000;
 
+    /// <summary>Leva os pontos da disposição à escala das causas do humor.</summary>
+    private const int WakingWeight = 300;
+
     private readonly Portrait _portrait = new(108, 122);
     private readonly TextureRect _face = new()
     {
@@ -36,6 +39,9 @@ public partial class PersonPanel : VBoxContainer
     private readonly Label _effect = new();
     private readonly VBoxContainer _causes = new();
     private readonly VBoxContainer _causesColumn;
+    private readonly Label _waking = new();
+    private readonly VBoxContainer _wakingCauses = new();
+    private readonly VBoxContainer _wakingColumn;
     private readonly VBoxContainer _pastColumn;
     private readonly VBoxContainer _head = new();
     private readonly HBoxContainer _header = new();
@@ -144,7 +150,7 @@ public partial class PersonPanel : VBoxContainer
             tabs.AddChild(tab);
         }
 
-        _nowTab.TooltipText = "O que pesa no humor, as relações e a família";
+        _nowTab.TooltipText = "Como acordou, o que pesa no humor, as relações e a família";
         _lifeTab.TooltipText = "De onde veio, o que não esquece, no que é bom e os lugares que conhece";
         AddChild(tabs);
 
@@ -158,6 +164,12 @@ public partial class PersonPanel : VBoxContainer
         _now.AddChild(facts);
         _causesColumn = Column("O que pesa no humor", _causes);
         _bondsColumn = Column("Relações", _bonds);
+        var waking = new VBoxContainer();
+        waking.AddChild(Small(_waking));
+        waking.AddChild(_wakingCauses);
+        _wakingColumn = Column("Como acordou hoje", waking);
+        _wakingColumn.Name = "Waking";
+        _now.AddChild(_wakingColumn);
         _now.AddChild(_causesColumn);
         _now.AddChild(_bondsColumn);
         _now.AddChild(Column("Família", _family));
@@ -266,6 +278,9 @@ public partial class PersonPanel : VBoxContainer
         _face.Visible = colony.ShowsMood(person);
         _causesColumn.Visible = person.IsVisitor || colony.ShowsMood(person);
         ((Label)_causesColumn.GetChild(0)).Text = person.IsVisitor ? "O que acha do lugar" : "O que pesa no humor";
+        _wakingColumn.Visible = colony.HasDisposition(person);
+        _waking.Text = Texts.DispositionNote(colony, person);
+        var waking = _wakingColumn.Visible ? person.Disposition!.Factors : [];
         var mood = colony.MoodOf(person);
         var isMourning = colony.IsMourning(person);
         _face.Texture = isMourning ? Sprites.Icon("mood_grief") : Sprites.Icon(mood);
@@ -298,17 +313,28 @@ public partial class PersonPanel : VBoxContainer
         _memories.GetParent<Control>().Visible = !person.IsVisitor && isKnown;
 
         // Só refaz as listas quando algo que se vê mudou.
-        var shown = $"{person.Id}:{string.Join(",", family)}:{string.Join(",", factors.Select(f => $"{f.Text}{f.Harm / 100}"))}:{string.Join(",", bonds.Select(b => $"{b.FirstId}{b.SecondId}{b.Kind}"))}:{string.Join(",", grudges)}:{string.Join(",", memories.Select(m => m.Entry.Id))}";
+        var shown = $"{person.Id}:{string.Join(",", waking.Select(f => $"{f.Cause}{f.Amount}"))}:{string.Join(",", family)}:{string.Join(",", factors.Select(f => $"{f.Text}{f.Harm / 100}"))}:{string.Join(",", bonds.Select(b => $"{b.FirstId}{b.SecondId}{b.Kind}"))}:{string.Join(",", grudges)}:{string.Join(",", memories.Select(m => m.Entry.Id))}";
         if (shown == _shown)
         {
             return;
         }
 
         _shown = shown;
+        Clear(_wakingCauses);
+        foreach (var factor in waking)
+        {
+            AddCause(_wakingCauses, Texts.Describe(factor, person), -factor.Amount * WakingWeight, "Atrapalha o dia", "Ajuda o dia");
+        }
+
+        if (_wakingColumn.Visible && waking.Count == 0)
+        {
+            _wakingCauses.AddChild(Small(new Label { Text = "Nada em especial." }));
+        }
+
         Clear(_causes);
         foreach (var (text, harm) in factors)
         {
-            AddCause(text, harm, person.IsVisitor);
+            AddCause(_causes, text, harm, person.IsVisitor ? "Afasta" : "Piora o humor", person.IsVisitor ? "Atrai" : "Melhora o humor");
         }
 
         if (factors.Count == 0)
@@ -401,17 +427,11 @@ public partial class PersonPanel : VBoxContainer
         }
     }
 
-    private void AddCause(string text, int amount, bool isVisitor)
+    private static void AddCause(Container causes, string text, int amount, string harms, string helps)
     {
         var row = new HBoxContainer
         {
-            TooltipText = (amount > 0, isVisitor) switch
-            {
-                (true, true) => "Afasta",
-                (false, true) => "Atrai",
-                (true, false) => "Piora o humor",
-                _ => "Melhora o humor",
-            },
+            TooltipText = amount > 0 ? harms : helps,
         };
         var label = Small(new Label { Text = amount > 0 ? $"! {text}" : text });
         label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -423,7 +443,7 @@ public partial class PersonPanel : VBoxContainer
             Size = new Vector2(Mathf.Clamp(Math.Abs(amount) / 4000f, 0.05f, 1f) * BarWidth, 6),
         });
         row.AddChild(track);
-        _causes.AddChild(row);
+        causes.AddChild(row);
     }
 
     private static VBoxContainer Column(string title, Control content)
