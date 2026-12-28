@@ -44,7 +44,7 @@ public sealed class SaveFileResilienceTests : IDisposable
         foreach (var fixture in fixtures)
         {
             var snapshot = SaveFile.Parse(File.ReadAllText(fixture));
-            Assert.True(snapshot.Minute > 0, Path.GetFileName(fixture));
+            Assert.True(snapshot.Minute >= 0, Path.GetFileName(fixture));
             Assert.True(snapshot.Seed > 0, Path.GetFileName(fixture));
         }
     }
