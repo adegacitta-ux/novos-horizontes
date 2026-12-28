@@ -91,6 +91,10 @@ Propostas a validar:
 - preferências por companhia ou atividades coerentes com relações existentes;
 - encontros e celebrações motivados por fatos reais, como casamento, nascimento, chegada de moradores ou recuperação de uma crise.
 
+**A convivência começa com as pessoas, e não com uma construção.** Hoje, quem passa tempo perto já soma afinidade desde o começo, sem que nada mostre isso. Amizades, rivalidades e humor só aparecem e contam a partir do dia 14, o mesmo dia em que a roda de conversa é liberada. Os vínculos não dependem da roda: nascem de estar perto, no trabalho ou no descanso, e a roda só ajuda. Antes disso, o que aproxima o jogador do grupo são as histórias junto do fogo e os desejos de cada um, dos dias 3 a 7.
+
+A direção é que o grupo do barco já mostre preferências, ajuda e pequenas diferenças antes da roda, que passa a servir para reunir e decidir junto. Mostrar os primeiros sinais dessa afinidade é o passo mais simples. Antecipar os vínculos muda trabalho e humor, então o dia 14 continua até uma simulação mostrar que o começo segue equilibrado e com um desafio por vez.
+
 As relações devem continuar sendo calculadas pelas regras existentes. Não criar afinidade apenas porque duas pessoas foram colocadas lado a lado para uma animação.
 
 ### 4.5 Ecossistema e animais
@@ -252,6 +256,13 @@ Furto, disputa por recursos e quebra de acordo nascem do estado da simulação. 
 - Cada morador reage conforme a relação com quem furtou, o que viveu e o que sabe, no lugar de um efeito igual para todos.
 - Repetir, reparar o dano e recuperar a confiança dependem do que acontece depois, e não só de um prazo.
 - Regras da comunidade e justiça vêm com o governo, mais adiante.
+
+**Tensões do dia a dia.** Nem toda diferença vira briga, e a harmonia é um resultado legítimo. Uma tensão pode nascer de comida ou abrigo mal divididos, de trabalho que pesa sempre nos mesmos, de uma decisão do fundador ou de uma mágoa antiga.
+- Contribuir menos não é preguiça: idade, doença, cansaço, tarefa travada e falta de oportunidade contam.
+- A sensação de injustiça pode estar errada. Cada um julga pelo que sabe, e o jogo mostra a diferença entre o fato e a opinião.
+- A reação cresce aos poucos e pode parar em qualquer ponto: incômodo, mágoa, evitar a companhia, reclamar, afastar-se. Nada de discussão sorteada para preencher o dia.
+- Resolver a causa alivia, mas não apaga o passado. Quem chega de fora é recebido de jeitos diferentes por cada um.
+- Usa o humor, a confiança, os vínculos e as lembranças que já existem.
 
 ### 10.8 Promessas
 Uma promessa é um compromisso com alguém, e não só uma escolha de diálogo.
