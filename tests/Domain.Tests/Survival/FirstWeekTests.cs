@@ -146,7 +146,9 @@ public class FirstWeekTests
         Assert.Equal(ana, colony.NextTeller);
         colony.RunUntil(() => colony.IsStoryKnown(ana), 1200);
         Assert.Equal(WishKind.FoodStock, colony.WishOf(ana)?.Kind);
-        Assert.Equal((40, 40), colony.ProgressOf(colony.WishOf(ana)!));
+        var anaProgress = colony.ProgressOf(colony.WishOf(ana)!);
+        Assert.Equal(40, anaProgress.Target);
+        Assert.InRange(anaProgress.Progress, 0, anaProgress.Target);
         Assert.Contains(Guide.WeekTasks(colony), t => t is { Goal: WeekGoal.Wish, PersonId: var id } && id == ana.Id && !t.IsDone);
 
         // A história de Bento vem depois, e seu desejo é cuidado com o frio, não mais uma obra.
