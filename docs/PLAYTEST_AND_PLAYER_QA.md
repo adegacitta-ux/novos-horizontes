@@ -126,6 +126,88 @@ Uma versão só pode ser declarada **validada em experiência** quando:
 
 Sem jogador real, usar o estado **“não validada por playtest”**. Não substituir por “aprovada”, “testada” ou “divertida” com base em CI, simulações ou opinião da equipe.
 
+## Operação contínua: pessoas, cadência e responsabilidade
+
+O processo só existe de verdade quando há agenda, responsáveis, participantes e builds disponíveis. Esta seção transforma o protocolo em rotina operacional.
+
+### Donos das etapas
+
+Cada ciclo de playtest precisa nomear no registro:
+- **Responsável pelo ciclo (Produção):** escolhe a pergunta de pesquisa, garante build, agenda, recruta e acompanha as correções.
+- **Responsável pela sessão (UX Research / Playtest):** prepara tarefas neutras, conduz sem ensinar e entrega o relatório.
+- **Responsável pelo produto (Game Design):** interpreta os achados junto com o contexto de design e decide quais hipóteses precisam mudar.
+- **Responsável pela qualidade (QA):** reproduz defeitos, abre/relaciona issues, verifica correções e regressões.
+- **Responsável pela decisão de aceite:** pessoa diferente do implementador principal, com autoridade para recomendar aprovação, ressalvas ou bloqueio.
+
+Em equipes pequenas uma pessoa pode acumular funções, mas o relatório deve mostrar quem fez cada papel. O implementador não pode conduzir nem aprovar sozinho a própria mudança. Se não houver pessoa disponível para uma função, registrar a lacuna e não simular sua execução.
+
+### Painel de participantes
+
+Manter um grupo recorrente de participantes recrutados, com diversidade de experiência:
+- pessoas que nunca jogaram Novos Horizontes;
+- jogadores de city-builders;
+- jogadores de survival/colony sim;
+- jogadores menos familiarizados com estratégia/gestão;
+- participantes que usem configurações de acessibilidade ou diferentes dispositivos de entrada, quando disponíveis.
+
+Registrar apenas perfil de jogo relevante e consentimento. Não coletar dados pessoais desnecessários. Não tratar amigos da equipe ou desenvolvedores como substitutos do público externo. A equipe pode fazer testes internos exploratórios, claramente rotulados como internos.
+
+### Cadência mínima de produção
+
+- **A cada PR com mudança visível ou de fluxo:** teste funcional direcionado e revisão da experiência afetada; playtest humano quando a mudança alterar compreensão, decisão, ritmo, dificuldade ou satisfação.
+- **A cada marco jogável integrado:** sessão de fluxo completo com participante que não conheça a versão, cobrindo a jornada principal.
+- **Antes de cada release candidata:** rodada de regressão de experiência, incluindo abertura, partida em andamento, salvamento/retomada e progressão disponível.
+- **Após correções de achados críticos/altos:** repetir o cenário que falhou e verificar a jornada adjacente.
+- **Periodicamente em sessões longas:** avaliar repetição, monotonia, progressão, desempenho percebido e vontade de continuar.
+
+A frequência e o tamanho da amostra devem crescer com o risco e a abrangência da mudança. Uma sessão exploratória pequena encontra problemas; não prova que eles não existem.
+
+### Esteira de build para jogar
+
+Nenhuma sessão é agendada sem build identificada e reproduzível. A esteira precisa:
+1. produzir pacote executável para a plataforma-alvo;
+2. registrar commit, versão, data e configurações;
+3. disponibilizar instruções de instalação, controles e canal para reportar falhas;
+4. preservar saves de teste e fornecer um save/cenário inicial quando necessário;
+5. registrar limitações conhecidas sem esconder problemas;
+6. permitir recolher logs e evidências com consentimento.
+
+Build de editor, cena automatizada ou captura de tela não substitui pacote executável. A validação Windows requer execução em PC Windows real; se a equipe não tiver acesso, isso fica como bloqueio de validação de plataforma, não como tarefa presumida concluída.
+
+### Reunião de triagem e ciclo de correção
+
+Depois de cada rodada, Produção, Game Design e QA fazem triagem conjunta:
+1. separar defeito, problema de usabilidade, problema de design/balanceamento e preferência individual;
+2. agrupar ocorrências equivalentes sem apagar a frequência;
+3. atribuir severidade, responsável, versão-alvo e evidência;
+4. decidir corrigir, investigar, testar novamente ou aceitar temporariamente com justificativa;
+5. acompanhar issue até correção verificada em build posterior;
+6. atualizar o relatório e a decisão de aceite.
+
+Não encerrar um achado apenas porque foi criado um ticket ou porque o código foi alterado. É necessário reproduzir a correção no build indicado.
+
+### Indicadores de saúde da experiência
+
+Acompanhar por versão, sem transformar números isolados em metas artificiais:
+- tarefas concluídas sem ajuda / tarefas tentadas;
+- pontos de abandono e pedidos de ajuda;
+- problemas por jornada e severidade;
+- reincidência de problemas já corrigidos;
+- tempo até o jogador descobrir ações essenciais;
+- frequência de decisões espontâneas e objetivos autoescolhidos;
+- avaliação qualitativa de prazer, frustração, clareza e vontade de continuar.
+
+Sempre exibir denominador, perfil da amostra e contexto. Não comparar versões com participantes ou condições muito diferentes sem ressalva.
+
+### Bloqueios de produção
+
+- Sem build executável, não há playtest externo.
+- Sem participante externo, a sessão é apenas teste interno.
+- Sem relatório, não há evidência de playtest.
+- Sem verificação da correção, o achado permanece aberto.
+- Sem teste em hardware real, a plataforma não está validada.
+- Sem sessão longa, não declarar validada a retenção, a progressão prolongada ou a ausência de monotonia.
+
 ## Aplicação imediata ao projeto
 
 - A próxima versão que alterar abertura, câmera, interface, sobrevivência, trabalho ou construção deve incluir uma sessão observada cobrindo o fluxo afetado.
