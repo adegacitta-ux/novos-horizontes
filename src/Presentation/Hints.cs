@@ -19,6 +19,8 @@ public enum HintKind
     Time,
     Clock,
     People,
+    Assignments,
+    Priorities,
     Tools,
     Chronicle,
     Menu,
