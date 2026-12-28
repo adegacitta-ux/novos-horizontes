@@ -6,7 +6,8 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
-| 2026-12-28 | Os testes dos painéis da interface rodam em um trabalho próprio no GitHub, ao mesmo tempo que os outros (`ci.yml`) | A verificação chegou aos 25 minutos permitidos. Nenhum teste saiu |
+| 2026-12-28 | O Armazém mantém a altura ao trocar de página, e o anel da meta passa para o lado da gaveta quando não cabe em cima (0.60, `docs/UI_UX.md`, seção 19.7) | Escolha do Claude: os botões não fogem do mouse, e a meta não some |
+| 2026-12-28 | Os testes de cena rodam em três trabalhos ao mesmo tempo no GitHub: os do começo do jogo, os dos painéis e os da vila (`ci.yml`) | A verificação chegou aos 25 minutos permitidos. Nenhum teste saiu |
 | 2026-12-27 | Construir não tem categorias, e as obras que a vila já tem viram uma linha de texto, em vez dos cartões apagados do protótipo (0.56, `docs/UI_UX.md`, seção 19.6) | Escolha do Claude: são poucas obras por vez, e assim a bandeja cobre menos do mundo |
 | 2026-12-27 | Os desenhos das obras e das ferramentas são fotos dos modelos do mundo em 3D (0.56, `tools/art/render_pictures.gd`) | Escolha do Claude: o cartão mostra a mesma coisa que aparece na ilha. Mudou o modelo, basta gerar de novo |
 | 2026-12-27 | Quem começa um serviço demora mais, gasta mais a ferramenta e, nas obras, às vezes estraga madeira. A prática resolve, e trabalhar ao lado de quem sabe resolve três vezes mais depressa. Rivais não se ensinam (0.57) | Aprovado pelo Ronan em 27/12. Os números são escolha do Claude, em `learning` |

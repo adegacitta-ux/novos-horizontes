@@ -452,7 +452,7 @@ Direção aprovada pelo Ronan em 2026-12-27, depois de ver um protótipo clicáv
 - **Cantos:** à esquerda, o que está sob o mouse; à direita, a câmera. A antiga linha de ajuda das teclas está no botão do menu e no Conhecimento.
 
 ### 19.2 Quanto a tela cobre
-Medido em 1280 por 720, na vila de 41 pessoas: 16% sem painel aberto (eram 40%), até 44% com um grupo aberto e 43% com a ficha de uma pessoa (eram 84%). Com o texto em 150%, a galeria cobre 63% e a ficha, 66%. Construir cobre 29%; Prioridades, 44%; Ferramentas, 37%. Em 150%, elas cobrem 56%, 71% e 61%.
+Medido em 1280 por 720, na vila de 41 pessoas: 16% sem painel aberto (eram 40%), até 44% com um grupo aberto e 43% com a ficha de uma pessoa (eram 84%). Com o texto em 150%, a galeria cobre 63% e a ficha, 66%. Construir cobre 29%; Prioridades, 44%; Ferramentas, 37%. Em 150%, elas cobrem 56%, 71% e 61%. Armazém cobre 46% nas quatro páginas, e 74% em 150%.
 
 ### 19.3 Regras para quem mexer
 - Página ou botão novo entra em um dos cinco grupos (`GameHud.Dock.cs`). Não há botão solto na barra.
@@ -466,11 +466,11 @@ Uma versão por etapa, cada uma com o sim do Ronan:
 1. Base e tela principal (0.52).
 2. Moradores: retratos, galeria com filtros, ficha da pessoa e casas.
 3. Construir e Trabalho (0.56).
-4. Armazém.
+4. Armazém (0.60).
 5. História: a Crônica como livro ilustrado, o jornal e o caderno.
 6. Acabamento e acessibilidade: decisões, narração, texto grande, teclado e menos movimento.
 
-Os painéis de dentro de Armazém e História ainda têm a forma antiga, até a etapa de cada um.
+Os painéis de dentro de História ainda têm a forma antiga, até a etapa dela.
 
 ### 19.5 Moradores (0.53)
 Tudo sobre as pessoas fica em uma gaveta à esquerda, da mesma largura; o cartão do objetivo continua à vista, à direita.
@@ -490,3 +490,13 @@ Tudo sobre as pessoas fica em uma gaveta à esquerda, da mesma largura; o cartã
 - **Ferramentas:** quantas o grupo tem, com quem estão e uma barra para cada uma, das mais gastas para as mais novas. O painel da bancada usa os mesmos cartões.
 - **Dicas dos controles:** com a bandeja aberta, a dica fica à esquerda, e não em cima dela, para o meio da tela continuar livre. Com a lista de moradores aberta ao mesmo tempo, ela volta ao centro.
 - O teste é `work_test.gd`, no 2D e no 3D.
+
+### 19.7 Armazém (0.60)
+- **Uma gaveta à direita com quatro páginas:** Estoque, Moedas, Negócios e Banco. Cada uma aparece quando a vila chega a ela. Com mais de uma, a gaveta mantém a altura, para os botões não saírem de baixo do mouse; o que não cabe rola.
+- **Prateleiras:** um recurso em cada uma, com uma pilha de até 12 peças, conforme a parte cheia do armazém. O que está acabando leva "!" além da cor. Um clique abre as contas dele; clicar no recurso da faixa do alto faz o mesmo.
+- **Contas:** o ritmo em uma frase, de onde veio e para onde foi, com desenho e barra, o dia a dia e o que guardar para uma obra.
+- **Moedas:** as das casas, as suas e as da caixa em números grandes; preço e movimento de cada mercadoria; e só as casas que têm moedas, com o rosto. As de bolso vazio viram uma frase, com os nomes na explicação.
+- **Negócios:** a oficina, o rosto de quem manda e de quem trabalha, as contas e o motivo. No seu, o pagamento e a mercadoria ficam no próprio cartão.
+- **Banco:** os quatro números do cofre, o que você pode fazer, as respostas com o rosto de quem pediu, os empréstimos e quem guardou.
+- **Cartão da meta:** quando a gaveta chega ao alto, o anel passa para o lado dela em vez de sumir. Vale para qualquer painel.
+- As peças repetidas estão em `StorageParts.cs`. O teste é `storage_test.gd`, no 2D e no 3D.

@@ -51,12 +51,16 @@ internal sealed partial class Drawer : PanelContainer
         }
     }
 
-    public void Fit(float height)
+    /// <summary>Outra página começa do alto.</summary>
+    public void ScrollToTop() => _scroll.ScrollVertical = 0;
+
+    /// <param name="fills">Ocupa a altura toda, para os botões das páginas não saírem do lugar quando uma é mais curta.</param>
+    public void Fit(float height, bool fills = false)
     {
         var rest = GetCombinedMinimumSize().Y - _scroll.CustomMinimumSize.Y;
         var wanted = _content.GetCombinedMinimumSize();
-        var room = Mathf.Max(80, height - rest);
-        _scroll.CustomMinimumSize = new Vector2(wanted.X + (wanted.Y > room ? ScrollBarWidth : 0), Mathf.Min(wanted.Y, room));
+        var room = Mathf.Floor(Mathf.Max(80, height - rest));
+        _scroll.CustomMinimumSize = new Vector2(wanted.X + (wanted.Y > room ? ScrollBarWidth : 0), fills ? room : Mathf.Min(wanted.Y, room));
         ResetSize();
     }
 }

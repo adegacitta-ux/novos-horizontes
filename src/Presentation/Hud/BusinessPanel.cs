@@ -10,18 +10,25 @@ public partial class BusinessPanel : VBoxContainer
 {
     private const int ShownClosed = 3;
 
+    private const int PictureWidth = 92;
+    private const int Room = StorageParts.Width - PictureWidth - 26;
+
+    private static readonly Vector2 FaceSize = new(38, 40);
+
     private readonly VBoxContainer _open = new();
-    private readonly Label _empty = StockPanel.Small("");
-    private readonly Label _closed = StockPanel.Small("");
+    private readonly Label _empty = StorageParts.Line();
+    private readonly Label _closedTitle = StorageParts.Title("Já fecharam");
+    private readonly VBoxContainer _closed = new();
     private string _shown = "";
 
     public BusinessPanel()
     {
-        AddThemeConstantOverride("separation", 10);
-        _open.AddThemeConstantOverride("separation", 12);
+        Name = "BusinessPanel";
+        AddThemeConstantOverride("separation", 8);
+        _open.AddThemeConstantOverride("separation", 8);
         AddChild(_empty);
         AddChild(_open);
-        _closed.AddThemeColorOverride("font_color", new Color("a49c8b"));
+        AddChild(_closedTitle);
         AddChild(_closed);
     }
 
@@ -41,7 +48,7 @@ public partial class BusinessPanel : VBoxContainer
         }
 
         _shown = shown;
-        StockPanel.Clear(_open);
+        StorageParts.Clear(_open);
         _empty.Visible = open.Count == 0;
         _empty.Text = "Nenhum negócio aberto. Uma casa abre o seu quando sabe bem o ofício e junta "
             + $"{Texts.Coins(colony.Rules.Businesses.OpenCoins)}. Você pode construir a sua oficina.";
@@ -51,38 +58,66 @@ public partial class BusinessPanel : VBoxContainer
         }
 
         var closed = colony.Businesses.Where(b => b.IsClosed).Reverse().Take(ShownClosed).ToList();
-        _closed.Visible = closed.Count > 0;
-        _closed.Text = "Já fecharam:\n" + string.Join("\n", closed.Select(b => Texts.ClosedNote(b, colony)));
+        _closedTitle.Visible = _closed.Visible = closed.Count > 0;
+        StorageParts.Clear(_closed);
+        foreach (var business in closed)
+        {
+            _closed.AddChild(StorageParts.FaceLine(StorageParts.Face(colony, business.FounderId, "hammer"), Texts.ClosedNote(business, colony)));
+        }
     }
 
-    private HBoxContainer CreateRow(Business business, Colony colony)
+    /// <summary>A oficina, o rosto de quem manda e de quem trabalha, as contas e o motivo.</summary>
+    private PanelContainer CreateRow(Business business, Colony colony)
     {
+        var card = new PanelContainer { Name = $"Business{business.Id}" };
+        card.AddThemeStyleboxOverride("panel", StorageParts.Plate());
         var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 14);
-        row.AddChild(new TextureRect
-        {
-            Texture = Sprites.Icon(business.Good),
-            CustomMinimumSize = new Vector2(30, 30),
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-            SizeFlagsVertical = SizeFlags.ShrinkBegin,
-            TextureFilter = TextureFilterEnum.LinearWithMipmaps,
-        });
+        row.AddThemeConstantOverride("separation", 10);
+        var picture = Picture.Of(BuildingKind.Workshop, new Vector2(PictureWidth, PictureWidth));
+        picture.SizeFlagsVertical = SizeFlags.ShrinkBegin;
+        row.AddChild(picture);
         var words = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        words.AddThemeConstantOverride("separation", 1);
-        words.AddChild(new Label { Text = Texts.Name(business, colony) });
-        words.AddChild(Line(Texts.Crew(business, colony)));
-        words.AddChild(Line(Texts.Accounts(business)));
-        var reason = Line(Texts.Reason(business, colony));
-        reason.AddThemeColorOverride("font_color", new Color("d9bd78"));
-        words.AddChild(reason);
-        row.AddChild(words);
-        if (business == colony.FounderBusiness)
+        words.AddThemeConstantOverride("separation", 4);
+        var header = new HBoxContainer();
+        header.AddThemeConstantOverride("separation", 8);
+        header.AddChild(Picture.Of(Picture.TextureOf(business.Good), new Vector2(26, 26)));
+        header.AddChild(StorageParts.Title(Texts.Name(business, colony)));
+        words.AddChild(header);
+        var crew = new HFlowContainer();
+        foreach (var id in business.Employees.Select(e => e.PersonId).Prepend(business.OwnerId))
         {
-            row.AddChild(CreateControls(business, colony));
+            crew.AddChild(StorageParts.Face(colony, id, side: (int)FaceSize.X));
         }
 
-        return row;
+        words.AddChild(crew);
+        words.AddChild(StorageParts.Line(Texts.Crew(business, colony), HudStyle.Text, Room));
+        words.AddChild(CreateAccounts(business));
+        words.AddChild(StorageParts.Line(Texts.Reason(business, colony), MenuStyle.Gold, Room));
+        if (business == colony.FounderBusiness)
+        {
+            words.AddChild(CreateControls(business, colony));
+        }
+
+        row.AddChild(words);
+        card.AddChild(row);
+        return card;
+    }
+
+    private static VBoxContainer CreateAccounts(Business business)
+    {
+        var accounts = new VBoxContainer();
+        accounts.AddThemeConstantOverride("separation", 2);
+        var days = business.Days;
+        accounts.AddChild(days.Count == 0
+            ? StorageParts.Figures((business.Coins, "em caixa"))
+            : StorageParts.Figures(
+                (business.Coins, "em caixa"), (days.Sum(d => d.Income), "de vendas"), (days.Sum(d => d.Wages), "pagas"), (days.Sum(d => d.Loads), "cargas")));
+        if (days.Count > 0)
+        {
+            accounts.AddChild(StorageParts.Line($"Vendas, pagamentos e cargas desde o dia {days[0].Day}.", width: Room));
+        }
+
+        return accounts;
     }
 
     private VBoxContainer CreateControls(Business business, Colony colony)
@@ -115,12 +150,5 @@ public partial class BusinessPanel : VBoxContainer
         (button.Name, button.Disabled, button.CustomMinimumSize) = (name, !isAllowed, new Vector2(30, 0));
         button.Pressed += () => WageChosen?.Invoke(wage);
         return button;
-    }
-
-    private static Label Line(string text)
-    {
-        var line = StockPanel.Small(text);
-        line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        return line;
     }
 }
