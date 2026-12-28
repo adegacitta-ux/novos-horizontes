@@ -151,7 +151,7 @@ public sealed partial class Colony
                 : SeasonRule.TentColdPerMinute;
             var protectedDrain = drain * temperaturePercent * TentColdPercent
                 * Rules.Homes.ColdPercent[TentOf(person)?.Stage ?? HomeStage.Tent] / 1_000_000;
-            return drain > 0 ? -protectedDrain : Rules.Rain.WarmUpPerMinute;
+            return drain > 0 ? -Math.Max(1, protectedDrain) : Rules.Rain.WarmUpPerMinute;
         }
 
         var loss = (IsNight ? rule.LossPerMinute * SeasonRule.ColdPercent / 100 : 0)
