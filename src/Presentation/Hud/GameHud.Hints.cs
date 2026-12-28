@@ -160,6 +160,7 @@ public partial class GameHud
     private bool IsUseful(HintKind kind, Colony colony) => kind switch
     {
         HintKind.Walk or HintKind.Goal or HintKind.Zoom or HintKind.Pan => true,
+        HintKind.DayTwo => colony.IsFirstWeek && colony.Time.Day == 2,
         HintKind.Home => Hints.IsLearned(HintKind.Pan),
         HintKind.Turn => _turnButtons[0].Visible,
         HintKind.Build => NextBuild() is not null,
@@ -192,7 +193,7 @@ public partial class GameHud
             HintKind.Pan => [new ControlGlyph(Gesture.DragRight)],
             HintKind.Home => [CreateKey("camera_home")],
             HintKind.Turn => [CreateKey("camera_turn_left"), CreateKey("camera_turn_right")],
-            HintKind.Time => [CreateKey("time_pause")],
+            HintKind.Time => [CreateKey("time_pause"), CreateKey("time_normal"), CreateKey("time_fast"), CreateKey("time_fastest")],
             HintKind.Build => [CreateIcon("hammer")],
             HintKind.Stock => [CreateIcon("stock")],
             HintKind.Tools => [CreateIcon("axe")],
@@ -240,6 +241,7 @@ public partial class GameHud
         HintKind.Zoom or HintKind.Turn or HintKind.Home => _cameraButtons,
         HintKind.Stock => _stock,
         HintKind.Time => _speedButtons[0].GetParent<Control>(),
+        HintKind.DayTwo => _reportsFrame,
         HintKind.Clock => _clock,
         HintKind.People => _peopleFrame.Visible ? _peopleFrame : _dock[DockGroup.People],
         HintKind.Tools => Inside(_tools, DockGroup.Work),
