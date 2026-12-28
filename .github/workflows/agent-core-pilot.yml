@@ -1,0 +1,67 @@
+name: Agent Core Pilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Demanda para o piloto (máximo 12.000 caracteres)"
+        required: true
+        type: string
+      model:
+        description: "Modelo disponível na sua conta de API"
+        required: true
+        default: "gpt-6.3-astra"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-core-pilot
+  cancel-in-progress: false
+
+jobs:
+  core-pilot:
+    name: AG-01 / AG-02 / AG-14 / AG-15
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install OpenAI Agents SDK
+        run: python -m pip install --upgrade pip openai-agents
+
+      - name: Create task input
+        env:
+          TASK_INPUT: ${{ inputs.task }}
+        run: |
+          mkdir -p agent-artifacts
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          Path("agent-artifacts/task.txt").write_text(os.environ["TASK_INPUT"], encoding="utf-8")
+          PY
+
+      - name: Run read-only agent pilot
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ inputs.model }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: python scripts/agents/run_core_pilot.py agent-artifacts/task.txt
+
+      - name: Upload execution receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-core-pilot-${{ github.run_id }}
+          path: agent-artifacts/
+          if-no-files-found: warn
+          retention-days: 30
