@@ -131,8 +131,9 @@ public sealed partial class Colony
             var climate = Rules.Climate;
             var rainCooling = (int)Math.Round((double)climate.RainCooling * RecentRain(Time.TotalMinutes) / climate.RainCoolingMinutes);
             var airTemperatureWithoutRainCooling = Temperature + rainCooling;
-            var difference = SeasonRule.Temperature - airTemperatureWithoutRainCooling;
-            return Math.Max(0, 100 + (difference / 10));
+            var seasonalBaseline = SeasonTemperature(Time.TotalMinutes);
+            var difference = seasonalBaseline - airTemperatureWithoutRainCooling;
+            return Math.Max(0, 100 + ((int)(difference / 10)));
         }
     }
 
