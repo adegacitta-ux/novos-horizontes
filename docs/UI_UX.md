@@ -479,5 +479,5 @@ Tudo sobre as pessoas fica em uma gaveta à esquerda, da mesma largura; o cartã
 - **Filtros:** Todos, Precisam de você, No trabalho, De folga, Crianças e jovens, cada um com a quantidade. "Precisam de você" diz o motivo no cartão: saúde ou necessidade baixa, pedido, promessa, ideia ou humor no limite (`Texts.NeedOf`).
 - **Busca pelo nome:** acento e maiúscula não importam. Enquanto se escreve, as teclas não mexem na câmera; Esc limpa e sai.
 - **Casas:** o desenho da moradia, o clima da casa e o rosto de cada um que mora ali. Um rosto abre a ficha.
-- **Ficha:** toma o lugar da galeria. "‹ Todos" volta a ela. Duas páginas: **Agora** (ofício, moedas, confiança, o que pesa no humor, relações e família) e **Vida** (de onde veio, o que não esquece, aptidões e lugares). O rosto de alguém nas relações leva à ficha dessa pessoa. As ações ficam sempre embaixo. Com pouca altura, o retrato rola junto com a página.
+- **Ficha:** toma o lugar da galeria. "‹ Todos" volta a ela. Duas páginas: **Agora** (ofício, moedas, confiança, como acordou hoje (0.55), o que pesa no humor, relações e família) e **Vida** (de onde veio, o que não esquece, aptidões e lugares). O rosto de alguém nas relações leva à ficha dessa pessoa. As ações ficam sempre embaixo. Com pouca altura, o retrato rola junto com a página.
 - O teste é `people_test.gd`, no 2D e no 3D.
