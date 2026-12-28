@@ -217,6 +217,20 @@ public static class SpeechLines
                 : ["É disso que eu vivo agora.", "Cada dia sai melhor."];
         }
 
+        // Quem aprende e quem ensina falam do serviço quando estão nele.
+        if (person.StepTarget is null && colony.IsLearningKnown && (person.Id + colony.Time.Hour) % 2 == 0)
+        {
+            if (colony.IsNoviceNow(person))
+            {
+                return Learning(colony, person);
+            }
+
+            if (colony.People.FirstOrDefault(p => p != person && colony.TeacherOf(p) == person) is { } learner)
+            {
+                return [$"Olha como eu faço, {learner.Name}.", $"Sem pressa, {learner.Name}.", $"Isso, {learner.Name}. Agora de novo.", "Eu também errava no começo."];
+            }
+        }
+
         // No cepo da oficina, o assunto é o serviço.
         if (colony.IsPreparing(person))
         {
@@ -292,6 +306,14 @@ public static class SpeechLines
             },
         };
     }
+
+    /// <summary>O que diz quem ainda não sabe direito o que está fazendo.</summary>
+    private static IEnumerable<Line> Learning(Colony colony, Person person) =>
+        person.SpoiledAt is { } spoiled && colony.Time.TotalMinutes - spoiled < GameTime.MinutesPerDay / 12
+            ? ["Cortei errado. Essa se perdeu.", "Medi duas vezes e errei nas duas.", "Vou ter que começar de novo."]
+            : colony.TeacherOf(person) is { } teacher ? [$"Assim, {teacher.Name}?", "Você faz parecer fácil.", "Deixa eu tentar agora."]
+            : colony.KnowledgeOf(person, colony.CraftNowOf(person)!.Value) < 50 ? ["Como é que se segura isto?", "Ninguém me ensinou essa parte.", "Devagar eu acerto."]
+            : ["Já estou pegando o jeito.", "Ontem saiu pior."];
 
     /// <summary>O que se diz conforme o que mais pesou ao acordar.</summary>
     private static IEnumerable<Line> Morning(Person person, DispositionLevel level)

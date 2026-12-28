@@ -111,6 +111,8 @@ public sealed record ColonySnapshot
     /// <summary>O dia em que as roupas passaram a gastar; nulo antes disso e em saves anteriores à 0.51.</summary>
     public int? ClothesDay { get; init; }
 
+    public int? LearningDay { get; init; }
+
     public IReadOnlyDictionary<FoodSource, int> FoodDays { get; init; } = new Dictionary<FoodSource, int>();
 
     /// <summary>Nulo em saves anteriores à crônica: ela é recontada pelo que ficou registrado.</summary>
@@ -337,6 +339,11 @@ public sealed record PersonSnapshot
     public IReadOnlyDictionary<SkillKind, int>? Aptitudes { get; init; }
 
     public IReadOnlyDictionary<SkillKind, int> Practice { get; init; } = new Dictionary<SkillKind, int>();
+
+    /// <summary>Nulo em saves anteriores ao aprender: a pessoa recebe o que já praticou.</summary>
+    public IReadOnlyDictionary<Goal, int>? Crafts { get; init; }
+
+    public long? SpoiledAt { get; init; }
 
     public Trade? Trade { get; init; }
 

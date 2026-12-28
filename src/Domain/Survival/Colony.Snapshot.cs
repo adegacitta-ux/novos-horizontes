@@ -28,6 +28,7 @@ public sealed partial class Colony
         FieldsToOpen = _fieldsToOpen,
         HearthsDay = _hearthsDay,
         ClothesDay = _clothesDay,
+        LearningDay = _learningDay,
         FoodDays = new Dictionary<FoodSource, int>(_foodDays),
         Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress, n.IsPlanted,
             n.IsThin, n.Kind == NodeKind.FishSpot ? n.AmountBefore : null, n.Kind == NodeKind.FishSpot ? n.AmountAtMidnight : null, n.Kind == NodeKind.Tree ? n.Stage : null))],
@@ -145,6 +146,7 @@ public sealed partial class Colony
             _fieldsToOpen = snapshot.FieldsToOpen,
             _hearthsDay = snapshot.HearthsDay,
             _clothesDay = snapshot.ClothesDay,
+            _learningDay = snapshot.LearningDay,
         };
         foreach (var (food, day) in snapshot.FoodDays)
         {
@@ -386,6 +388,8 @@ public sealed partial class Colony
         Aptitudes = p.Aptitudes,
         Practice = new Dictionary<SkillKind, int>(p.Practice),
         Lore = [.. p.Lore.Select(l => new PlaceLore(l.Key, l.Value))],
+        Crafts = p.Crafts is null ? null : new Dictionary<Goal, int>(p.Crafts),
+        SpoiledAt = p.SpoiledAt,
         Trade = p.Trade,
         GoalMinutes = new Dictionary<Goal, int>(p.GoalMinutes),
         TradeMinutesToday = p.TradeMinutesToday,
@@ -452,6 +456,8 @@ public sealed partial class Colony
             Aptitudes = saved.Aptitudes ?? AptitudesOf(scenario, saved.Name),
             Practice = new Dictionary<SkillKind, int>(saved.Practice),
             Lore = saved.Lore.ToDictionary(l => l.Place, l => l.Lore),
+            Crafts = saved.Crafts is null ? null : new Dictionary<Goal, int>(saved.Crafts),
+            SpoiledAt = saved.SpoiledAt,
             Trade = saved.Trade,
             GoalMinutes = new Dictionary<Goal, int>(saved.GoalMinutes),
             TradeMinutesToday = saved.TradeMinutesToday,
