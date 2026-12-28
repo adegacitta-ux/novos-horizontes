@@ -88,7 +88,8 @@ public sealed class Wildlife
                 var target = isOut && time >= fear.CalmAt ? 0f : 1f;
                 fear.Away = Mathf.MoveToward(fear.Away, target, delta / (target > 0f ? 1.5f : 2.6f));
                 _fears[key] = fear;
-                if (fear.Away < 1f && Show(dweller, time, fear.Away) is { } creature && knownAt(creature.At) is > 0f and var known)
+                // Patos não desaparecem quando se assustam: continuam visíveis enquanto nadam para longe.
+                if ((fear.Away < 1f || dweller.Kind == CreatureKind.Duck) && Show(dweller, time, fear.Away) is { } creature && knownAt(creature.At) is > 0f and var known)
                 {
                     _shown.Add(creature with { Presence = creature.Presence * known });
                 }
@@ -111,7 +112,25 @@ public sealed class Wildlife
         };
     }
 
-    private static bool CanScare(CreatureKind kind) => kind is CreatureKind.Crab or CreatureKind.Wader or CreatureKind.Songbird or CreatureKind.Frog;
+    private static bool CanScare(CreatureKind kind) => kind is CreatureKind.Crab or CreatureKind.Wader or CreatureKind.Songbird or CreatureKind.Duck or CreatureKind.Frog;
+
+    private Vector2 AwayFromPeople(Vector2 at)
+    {
+        var nearest = Vector2.Zero;
+        var distance = float.MaxValue;
+        foreach (var person in _people)
+        {
+            var offset = at - person;
+            var squared = offset.LengthSquared();
+            if (squared < distance)
+            {
+                nearest = offset;
+                distance = squared;
+            }
+        }
+
+        return nearest.LengthSquared() > 0.0001f ? nearest.Normalized() : Vector2.Right;
+    }
 
     private bool IsNearSomeone(Vector2 at)
     {
@@ -238,7 +257,15 @@ public sealed class Wildlife
         var stroll = StrollOf(dweller, time - (dweller.Mate * 0.9f), 13f, 0.22f, 0.05f);
         var isDabbling = !stroll.IsMoving && Sprites.Vary(dweller.Seed + dweller.Mate, (int)(time / 2.6f), 275, 10) < 4;
         var bob = Mathf.Sin((time * 1.6f) + (dweller.Mate * 2f)) * 0.012f;
-        return new Creature(CreatureKind.Duck, isDabbling ? "duck_dabble" : "duck_swim", stroll.At + (FlockSpots[dweller.Mate % FlockSpots.Length] * 1.15f), bob, stroll.Way, 1f - away);
+        var at = stroll.At + (FlockSpots[dweller.Mate % FlockSpots.Length] * 1.15f);
+        var fleeWay = AwayFromPeople(at);
+        // Afastam-se nadando, sem sumir nem abandonar a água. O movimento é gradual e o bando mantém alguma distância.
+        if (away > 0.01f)
+        {
+            at += fleeWay * (away * 2.2f);
+        }
+
+        return new Creature(CreatureKind.Duck, isDabbling && away < 0.15f ? "duck_dabble" : "duck_swim", at, bob, away > 0.05f ? fleeWay : stroll.Way, 1f);
     }
 
     /// <summary>Quase sempre sentada; muda de lugar aos pulos e, com gente perto, pula na água.</summary>
