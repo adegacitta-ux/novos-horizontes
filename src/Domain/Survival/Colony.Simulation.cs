@@ -698,7 +698,7 @@ public sealed partial class Colony
 
         return needsHome ? ChooseHomeWork(person)
             : person.IsTakingTimeOff || _priorities[Goal.Works] == PriorityLevel.Stopped ? null
-            : HelpNearestSite(person);
+            : ChooseScouting(person, Assignment.None) ?? HelpNearestSite(person);
     }
 
     /// <summary>Ajuda na obra mais perto; sem obras, na fabricação de ferramentas e, por fim, nos consertos.</summary>
