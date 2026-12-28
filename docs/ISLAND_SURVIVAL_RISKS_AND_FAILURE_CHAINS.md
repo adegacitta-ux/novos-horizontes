@@ -81,3 +81,16 @@ Um risco por vez, cada um com efeito, aviso e saída:
 - Nenhum dano conta duas vezes.
 - Partidas antigas abrem, a mesma semente dá o mesmo resultado, e o 2D e o 3D mostram o mesmo.
 - Simulações mostram que a dificuldade continua equilibrada e que o começo segue com um desafio por vez.
+
+
+## 9. Desafio progressivo e modos de dificuldade
+
+A direção geral de desafio está detalhada em `docs/CHALLENGE_AND_DIFFICULTY.md`. O desafio nasce da simulação, não de punições arbitrárias: causas legíveis, sinais prévios quando possíveis, consequências proporcionais e caminhos de prevenção ou recuperação.
+
+- Cinco camadas: natureza/clima; sobrevivência em cadeia; pressão sobre trabalho/capacidade; dilemas sociais/econômicos; território/recursos.
+- Três modos: Tranquilo, Equilibrado (padrão) e Difícil. Todos usam a mesma lógica causal; severidade e margem de recuperação variam de forma mensurável.
+- Não fixar números ou probabilidades sem simulações comparativas.
+- Os primeiros dias permanecem protegidos e os riscos entram gradualmente, um por vez.
+- A sequência técnica continua sendo: calor/frio; água segura; ferimentos/cuidados; infecção/doenças no Marco 4; riscos costeiros/terreno/comida quando mapa e dados sustentarem.
+- Nenhuma espécie decorativa ou elemento sem simulação pode ser usado como recurso ou ameaça.
+- Cada entrega exige testes em partidas longas, diferentes estilos e os três modos; saves, determinismo e equivalência 2D/3D devem ser preservados.

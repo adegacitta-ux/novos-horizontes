@@ -4,6 +4,7 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 ## Decididas
 
+| 2026-12-27 | O desafio de Novos Horizontes será aprofundado em cinco camadas — natureza/clima, sobrevivência em cadeia, pressão sobre trabalho, dilemas sociais/econômicos e território/recursos — com três modos (Tranquilo, Equilibrado e Difícil). A causa deve ser legível, com aviso, consequência e prevenção/recuperação; riscos entram gradualmente, um por vez. Números só após simulação comparativa | Concordância do Ronan à proposta. Especificação em `docs/CHALLENGE_AND_DIFFICULTY.md`; ordem de riscos preservada em `docs/ISLAND_SURVIVAL_RISKS_AND_FAILURE_CHAINS.md` |
 | Data | Decisão | Motivo |
 | --- | --- | --- |
 | 2026-12-28 | O Armazém mantém a altura ao trocar de página, e o anel da meta passa para o lado da gaveta quando não cabe em cima (0.60, `docs/UI_UX.md`, seção 19.7) | Escolha do Claude: os botões não fogem do mouse, e a meta não some |
