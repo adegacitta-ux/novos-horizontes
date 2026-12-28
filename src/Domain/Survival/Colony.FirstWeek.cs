@@ -102,7 +102,7 @@ public sealed partial class Colony
         foreach (var person in _people.Where(p => p.IsAlive && WishOf(p) is not null && !IsWishGranted(p)).ToList())
         {
             var (progress, target) = ProgressOf(WishOf(person)!);
-            if (progress >= target && !IsNight)
+            if (progress >= target)
             {
                 Report(new GameEvent(EventKind.WishGranted, Time.TotalMinutes, person.Id));
             }
