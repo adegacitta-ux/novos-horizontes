@@ -919,7 +919,7 @@ public partial class Colony3D : Node3D
         var (own, passing) = _view.Boats;
         if (_view.BoatModel is { } model)
         {
-            PutBoat(model, own, BoatHeading, 0f);
+            PutBoat(WreckModel(model), own, BoatHeading, 0f);
         }
 
         if (_colony.Wreck is { } wreck)
@@ -962,6 +962,25 @@ public partial class Colony3D : Node3D
         {
             PutBoat("boat", other, _colony.Boat?.LeftAt is null ? _view.PassingHeading : -_view.PassingHeading, 2f);
         }
+    }
+
+    /// <summary>O casco perde partes conforme os materiais são recuperados.</summary>
+    private string WreckModel(string fallback)
+    {
+        var wreck = _colony.Nodes.FirstOrDefault(n => n.Kind == NodeKind.Wreck);
+        if (wreck is null)
+        {
+            return fallback;
+        }
+
+        var original = Math.Max(1, _colony.Rules.Nodes[NodeKind.Wreck].Capacity);
+        var recovered = 1f - (wreck.Amount / (float)original);
+        return recovered switch
+        {
+            < 0.34f => "wreck_0",
+            < 0.72f => "wreck_1",
+            _ => "wreck_2",
+        };
     }
 
     private Vector2 BoatHeading => _view.Arrival?.Heading ?? new Vector2(1, -0.5f);
