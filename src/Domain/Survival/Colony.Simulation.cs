@@ -365,6 +365,15 @@ public sealed partial class Colony
             person.SetOrder(null);
         }
 
+        // A chuva interrompe trabalhos adiáveis quando a pessoa tem uma barraca para se proteger.
+        if (!person.IsFounder && !person.IsVisitor && IsRaining && TentOf(person) is { IsComplete: true } shelter
+            && person.Order is { Kind: not (OrderKind.Rest or OrderKind.Move) } current
+            && !IsUrgentRainWork(current))
+        {
+            person.IsTakingBreak = false;
+            person.SetOrder(new Order(OrderKind.Rest, TargetId: shelter.Id));
+        }
+
         if (StopAtStump(person) || GoLook(person))
         {
             return;
@@ -416,6 +425,10 @@ public sealed partial class Colony
     }
 
     /// <summary>Se as duas ordens buscam o mesmo tipo de coisa para o mesmo fim: trocar uma pela outra só perderia o que já foi feito.</summary>
+    private bool IsUrgentRainWork(Order order) =>
+        order.Kind == OrderKind.Gather
+        && _nodes.Find(n => n.Id == order.TargetId)?.Kind is NodeKind.FreshWater or NodeKind.BerryBush or NodeKind.FishSpot;
+
     private bool IsSameWork(Order current, Order other) =>
         current.Kind == other.Kind && current.ForHome == other.ForHome
         && _nodes.Find(n => n.Id == current.TargetId)?.Kind == _nodes.Find(n => n.Id == other.TargetId)?.Kind;
@@ -1072,7 +1085,7 @@ public sealed partial class Colony
         var travel = TravelTo(person, shelter.Position, 0);
         var isCold = IsNeedActive(NeedKind.Shelter)
             && person.GetNeed(NeedKind.Shelter).Value < Rules.Rain.WarmUntil;
-        return travel == Travel.OnTheWay || (travel == Travel.Arrived && (IsNight || isCold));
+        return travel == Travel.OnTheWay || (travel == Travel.Arrived && (IsNight || isCold || IsRaining));
     }
 
     private Travel TravelTo(Person person, GridPosition target, int reach)
