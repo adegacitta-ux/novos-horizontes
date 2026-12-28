@@ -69,11 +69,12 @@ public sealed partial class Colony
         if (goal == Goal.Hides)
         {
             var missing = _people.Count(p => p.IsAlive && !HasCoat(p)) - _craftJobs.Count(j => j.Kind == ToolKind.Coat);
-            return Math.Max(0, missing) * Rules.Tools[ToolKind.Coat].HideCost;
+            return (Math.Max(0, missing) * Rules.Tools[ToolKind.Coat].HideCost) + (WornCoats.Count() * Rules.Consumption.Clothes.MendHides);
         }
 
         var reserve = Rules.Settlement.ReservePerPerson[ResourceOf(goal)]
-            * (goal is Goal.Water or Goal.Food ? MouthsToFeed : LivingCount);
+            * (goal is Goal.Water or Goal.Food ? MouthsToFeed : LivingCount)
+            + (goal == Goal.Wood ? HearthWoodPerNight : 0);
         var target = (goal, Season) switch
         {
             (Goal.Food, Season.Autumn) => Math.Max(reserve, WinterFoodTarget),
@@ -184,7 +185,8 @@ public sealed partial class Colony
 
         return Whole((long)power * spirit / 100 * SkillPercent(person, skill) * MoodWorkPercent(person) / 100
             * PracticeTrade(person) / 100 * PolicyPercent(source) / 100 * (Trusts(person) ? Rules.Trust.TrustedWorkPercent : 100) / 100
-            * Life.WorkPercentOf(AgeOf(person)) / 100 * (IsNearBirth(person) ? Rules.Succession.Births.LightWorkPercent : 100) / 100);
+            * Life.WorkPercentOf(AgeOf(person)) / 100 * (IsNearBirth(person) ? Rules.Succession.Births.LightWorkPercent : 100) / 100
+            * WorkDisposition(person) / 100 * LearnByWork(person) / 100);
 
         int Whole(long percent) => (int)((Time.TotalMinutes * percent / 100) - ((Time.TotalMinutes - 1) * percent / 100));
     }
@@ -224,6 +226,12 @@ public sealed partial class Colony
             return (null, Assignment.None);
         }
 
+        // Quem acordou mal larga o serviço mais cedo, se nada falta para a noite.
+        if (HasStoppedEarly(person))
+        {
+            return (null, Assignment.None);
+        }
+
         // O emprego tem a sua parte do dia, enquanto não falta nada a ninguém.
         if ((person.Order ?? PlanJob(person)) is { BusinessId: not null })
         {
@@ -257,11 +265,14 @@ public sealed partial class Colony
                 continue;
             }
 
+            // Quem não sabe prefere ir aonde há quem ensine, e quem ensina não conta como gente demais no serviço.
+            var isApprentice = CanApprentice(person, goal);
+
             // Quem já está no trabalho tende a continuar nele, para não ficar indo e voltando.
             var score = (long)urgency * Rules.Settlement.Weights[goal] * Rules.Settlement.PriorityPercent[Distrusts(person) ? PriorityLevel.Normal : _priorities[goal]]
                 * SkillPercent(person, SkillOf(way.Assignment)) * (person.Choice?.Goal == goal ? 130 : 100)
-                / 100 * TradePercent(person, goal) / 100 * CompanyPercent(person, goal)
-                / ((1 + others) * (40 + way.Distance));
+                / 100 * TradePercent(person, goal) / 100 * CraftPercent(person, goal) / 100 * (isApprentice ? Rules.Learning.ApprenticePercent : 100) / 100 * CompanyPercent(person, goal)
+                / ((isApprentice ? Math.Max(1, others) : 1 + others) * (40 + way.Distance));
             if (score > best)
             {
                 (chosen, work, best) = (goal, way.Assignment, score);
@@ -276,7 +287,7 @@ public sealed partial class Colony
         goal == Goal.Animals ? workers >= LivestockTasks().Count
         : goal == Goal.Fields ? workers >= FieldRoom
         : goal != Goal.Works ? !IsShort(goal) && workers * Rules.CarryCapacity * Rules.Settlement.TripsPerWorker >= TargetOf(goal) - ProgressOf(goal)
-        : _craftJobs.Count == 0 && _buildings.TrueForAll(b => !b.IsUnderWork) && workers >= _buildings.Count(NeedsRepair) + (HasWorkbench ? _tools.Count(t => t.HolderId is null && NeedsMending(t)) : 0);
+        : _craftJobs.Count == 0 && _buildings.TrueForAll(b => !b.IsUnderWork) && workers >= _buildings.Count(NeedsRepair) + (HasWorkbench ? _tools.Count(t => IsAtHand(t) && NeedsMending(t)) : 0);
 
     /// <summary>No tempo livre, a pessoa guarda o que carrega e senta no seu lugar na roda.</summary>
     private Order? ChooseLeisure(Person person)
@@ -346,9 +357,8 @@ public sealed partial class Colony
         if (goal == Goal.Works)
         {
             return _craftJobs.Count > 0 || _buildings.Exists(b => b.IsUnderWork) ? 100
-                : HasWorkbench && _tools.Exists(t => t.HolderId is null && NeedsMending(t) && CanPayMending(t) == CommandResult.Ok) ? 60
-                : _stock[ResourceKind.Wood] < Rules.Upkeep.WoodCost ? 0
-                : _buildings.Exists(IsLeaking) ? 90 : _buildings.Exists(NeedsRepair) ? 50 : 0;
+                : HasWorkbench && _tools.Exists(t => IsAtHand(t) && NeedsMending(t) && CanPayMending(t) == CommandResult.Ok) ? 60
+                : _buildings.Exists(b => IsLeaking(b) && CanPayRepair(b)) ? 90 : _buildings.Exists(b => NeedsRepair(b) && CanPayRepair(b)) ? 50 : 0;
         }
 
         if (goal == Goal.Animals)
@@ -375,7 +385,7 @@ public sealed partial class Colony
     {
         Goal.Water => TenthsOfDaysLeft(NeedKind.Water) < 10,
         Goal.Food => TenthsOfDaysLeft(NeedKind.Food) < 10,
-        Goal.Wood => AreWolvesKnown && _stock[ResourceKind.Wood] < FirewoodPerNight,
+        Goal.Wood => AreWolvesKnown && _stock[ResourceKind.Wood] < WoodForTonight,
         _ => false,
     };
 

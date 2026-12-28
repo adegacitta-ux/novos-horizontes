@@ -13,7 +13,7 @@ public partial class GameHud
     private const float NarrowBar = 900f;
 
     /// <summary>Com menos dias de estoque que isto, o recurso chama a atenção.</summary>
-    private const int ShortDays = 12;
+    internal const int ShortDays = 12;
     private static readonly string[] SpeedNames = ["Pausa", "Normal", "Rápido", "Muito rápido"];
 
     private readonly HBoxContainer _topBar = new();
@@ -148,15 +148,20 @@ public partial class GameHud
 
     private static readonly string[] SpeedActions = ["time_pause", "time_normal", "time_fast", "time_fastest"];
 
+    /// <summary>Água ou comida que falta ou acaba logo. O zero da chegada não conta: ainda não há onde guardar.</summary>
+    internal static bool IsRunningShort(Colony colony, ResourceKind resource) =>
+        (colony.Stock[resource] == 0 && colony.Mission != MissionStage.Landing && resource is ResourceKind.Water or ResourceKind.Food)
+        || DaysLeft(colony, resource) <= ShortDays;
+
+    private static int? DaysLeft(Colony colony, ResourceKind resource) =>
+        colony.IsLedgerKnown && resource is ResourceKind.Water or ResourceKind.Food ? colony.DaysUntilEmpty(resource) : null;
+
     /// <summary>Tudo bem é só número e nível; o que está acabando ganha cor, sinal e prazo.</summary>
     private static void RefreshStockItem(Colony colony, ResourceKind resource, StockItem item)
     {
         var amount = colony.Stock[resource];
-        var days = colony.IsLedgerKnown && resource is ResourceKind.Water or ResourceKind.Food ? colony.DaysUntilEmpty(resource) : null;
-        
-        // Na chegada ainda não há onde guardar, e o zero não é um problema.
-        var isMissing = amount == 0 && colony.Mission != MissionStage.Landing && resource is ResourceKind.Water or ResourceKind.Food;
-        var isShort = isMissing || days <= ShortDays;
+        var days = DaysLeft(colony, resource);
+        var isShort = IsRunningShort(colony, resource);
         item.Amount.Text = isShort ? $"! {amount}" : $"{amount}";
         item.Amount.AddThemeColorOverride("font_color", isShort ? HudStyle.Warning : HudStyle.Text);
         item.Days.Visible = isShort && days is not null;

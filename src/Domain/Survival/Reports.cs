@@ -351,8 +351,26 @@ public enum EventKind
     /// <summary>O último cesto do ano saiu da lavoura; a quantidade é a colheita inteira.</summary>
     HarvestDone,
 
+    /// <summary>A praga apareceu em um canteiro.</summary>
+    PestFound,
+
+    /// <summary>A vila já não cabe em volta de uma fogueira: cada casa vai ter o seu fogo; a quantidade é o primeiro dia que gasta lenha.</summary>
+    HearthsLearned,
+
+    /// <summary>Faltou lenha, e casas passaram a noite sem fogo; a quantidade é quantas.</summary>
+    HearthsOut,
+
+    /// <summary>As roupas de pele passam a gastar.</summary>
+    ClothesLearned,
+
     /// <summary>O inverno acabou com o que ficou no pé; a quantidade é o que se salvou.</summary>
     CropLost,
+
+    /// <summary>Saber ou não um serviço passa a fazer diferença.</summary>
+    LearningStarted,
+
+    /// <summary>Alguém aprendeu um serviço; a outra pessoa, se houver, é quem ensinava.</summary>
+    CraftLearned,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -404,6 +422,12 @@ public enum AlertKind
 
     /// <summary>A madeira do estoque não mantém a fogueira acesa a noite toda.</summary>
     NotEnoughFirewood,
+
+    /// <summary>A madeira não chega para o fogo de todas as casas hoje; a quantidade é quantas ficam sem, e a meta, a madeira da noite.</summary>
+    NotEnoughHearthWood,
+
+    /// <summary>Roupas de pele por um fio; a causa diz o que resolver.</summary>
+    ClothesWorn,
 
     /// <summary>No outono, algo ainda falta para atravessar o inverno; pele quer dizer roupa quente.</summary>
     NotReadyForWinter,

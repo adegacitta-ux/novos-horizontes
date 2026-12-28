@@ -42,11 +42,11 @@ public partial class ColonyView
             foot.Y > at.Y + 1f && foot.Y - at.Y < height && Mathf.Abs(foot.X - at.X) < side;
     }
 
-    private static float HeightOf(Building building) => building.Kind switch
+    private float HeightOf(Building building) => building.Kind switch
     {
-        BuildingKind.Storehouse => 105f,
-        BuildingKind.Workshop or BuildingKind.Market or BuildingKind.Bank => 80f,
-        BuildingKind.Tent => TopOf(building) + 6f,
+        BuildingKind.Storehouse => 118f,
+        BuildingKind.Workshop or BuildingKind.Market or BuildingKind.Bank => 92f,
+        BuildingKind.Tent => RoofOf(building) + 6f,
         BuildingKind.Board => 56f,
         _ => 0f,
     };

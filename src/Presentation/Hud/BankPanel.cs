@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NovosHorizontes.Domain.Survival;
@@ -8,20 +9,17 @@ namespace NovosHorizontes.Presentation.Hud;
 /// <summary>As contas do banco: o cofre, quem guardou, quem deve e o motivo de cada resposta. O jogador guarda, tira e pede como os outros.</summary>
 public partial class BankPanel : VBoxContainer
 {
-    private const int BarWidth = 110;
-    private const int NameWidth = 155;
     private const int ShownLoans = 5;
+    private const int ShownAnswers = 4;
 
-    private static readonly Color Gold = new("d9bd78");
-
-    private readonly Label _title = new();
-    private readonly Label _state = Line();
-    private readonly GridContainer _totals = StockPanel.CreateList();
-    private readonly GridContainer _savers = StockPanel.CreateList();
-    private readonly Label _loans = Line();
-    private readonly Label _answers = Line();
-    private readonly Label _own = Line();
-    private readonly Label _chest = Line();
+    private readonly Label _title = StorageParts.Title("");
+    private readonly Label _state = StorageParts.Line(color: MenuStyle.Gold);
+    private readonly VBoxContainer _totals = new();
+    private readonly VBoxContainer _savers = CreateList();
+    private readonly VBoxContainer _loans = CreateList();
+    private readonly VBoxContainer _answers = CreateList();
+    private readonly Label _own = StorageParts.Line(color: HudStyle.Text);
+    private readonly Label _chest = StorageParts.Line(color: HudStyle.Text);
     private readonly Button _deposit = Create("BankDeposit");
     private readonly Button _withdraw = Create("BankWithdraw");
     private readonly Button _borrow = Create("BankBorrow");
@@ -31,20 +29,22 @@ public partial class BankPanel : VBoxContainer
 
     public BankPanel()
     {
-        AddThemeConstantOverride("separation", 8);
-        _state.AddThemeColorOverride("font_color", Gold);
+        Name = "BankPanel";
+        AddThemeConstantOverride("separation", 6);
         AddChild(_title);
+        AddChild(_totals);
         AddChild(_state);
-        var columns = new HBoxContainer();
-        columns.AddThemeConstantOverride("separation", 26);
-        columns.AddChild(Column(310, false, new Label { Text = "As moedas" }, _totals, new Label { Text = "Quem guardou" }, _savers));
-        columns.AddChild(Column(0, true, new Label { Text = "Empréstimos" }, _loans, new Label { Text = "Últimas respostas" }, _answers));
-        AddChild(columns);
-        AddChild(new HSeparator());
+        AddChild(StorageParts.Title("A sua casa e a caixa comum"));
         AddChild(_own);
         AddChild(Row(_deposit, _withdraw, _borrow));
         AddChild(_chest);
         AddChild(Row(_chestIn, _chestOut));
+        foreach (var (name, list) in new[] { ("Últimas respostas", _answers), ("Empréstimos", _loans), ("Quem guardou", _savers) })
+        {
+            AddChild(StorageParts.Title(name));
+            AddChild(list);
+        }
+
         _deposit.Pressed += () => ErrandChosen?.Invoke(BankErrand.Deposit);
         _withdraw.Pressed += () => ErrandChosen?.Invoke(BankErrand.Withdraw);
         _borrow.Pressed += () => ErrandChosen?.Invoke(BankErrand.Borrow);
@@ -75,31 +75,16 @@ public partial class BankPanel : VBoxContainer
         _shown = shown;
         _title.Text = Texts.BankName(colony, bank);
         _state.Text = Texts.BankState(colony, bank) + Texts.ReserveNote(colony, bank);
-        StockPanel.Clear(_totals);
-        var most = Math.Max(1, bank.Vault + bank.Lent);
-        foreach (var (name, amount) in new[] { ("No cofre", bank.Vault), ("Emprestado", bank.Lent), ("Guardado pelos outros", bank.Saved), ("De quem abriu", Math.Max(0, bank.Own)) })
-        {
-            var label = StockPanel.Small(name);
-            label.CustomMinimumSize = new Vector2(NameWidth, 0);
-            StockPanel.AddBar(_totals, label, amount, most, BarWidth, StockPanel.InColor);
-        }
-
-        StockPanel.Clear(_savers);
-        foreach (var deposit in bank.Deposits.OrderByDescending(d => d.Amount))
-        {
-            var name = StockPanel.Small(Texts.SaverName(colony, deposit));
-            name.CustomMinimumSize = new Vector2(NameWidth, 0);
-            StockPanel.AddBar(_savers, name, deposit.Amount, bank.Deposits.Max(d => d.Amount), BarWidth, StockPanel.InColor);
-        }
-
-        if (bank.Deposits.Count == 0)
-        {
-            _savers.AddChild(StockPanel.Small("ninguém ainda"));
-        }
-
-        var loans = bank.Loans.OrderBy(l => l.State != LoanState.Open).ThenByDescending(l => l.Id).Take(ShownLoans).ToList();
-        _loans.Text = loans.Count == 0 ? "nenhum ainda" : string.Join("\n", loans.Select(l => Texts.LoanNote(colony, l)));
-        _answers.Text = bank.Answers.Count == 0 ? "ninguém pediu ainda" : string.Join("\n", bank.Answers.Reverse().Take(4).Select(a => Texts.AnswerNote(colony, a)));
+        StorageParts.Clear(_totals);
+        _totals.AddChild(StorageParts.Figures(
+            (bank.Vault, "no cofre"), (bank.Lent, "emprestadas"), (bank.Saved, "dos outros"), (Math.Max(0, bank.Own), "de quem abriu")));
+        Fill(_savers, "ninguém ainda", bank.Deposits.OrderByDescending(d => d.Amount).Select(d => (Control)StorageParts.BarLine(
+            StorageParts.Face(colony, d.PersonId, d.PersonId is null ? "coins" : "people"), Texts.SaverName(colony, d), d.Amount,
+            bank.Deposits.Max(o => o.Amount), StorageParts.Width, StockPanel.InColor)));
+        Fill(_loans, "nenhum ainda", bank.Loans.OrderBy(l => l.State != LoanState.Open).ThenByDescending(l => l.Id).Take(ShownLoans)
+            .Select(l => StorageParts.FaceLine(StorageParts.Face(colony, l.BorrowerId), Texts.LoanNote(colony, l))));
+        Fill(_answers, "ninguém pediu ainda", bank.Answers.Reverse().Take(ShownAnswers)
+            .Select(a => StorageParts.FaceLine(StorageParts.Face(colony, a.PersonId), Texts.AnswerNote(colony, a))));
 
         _own.Text = Texts.FounderBankNote(colony);
         foreach (var (button, errand) in new[] { (_deposit, BankErrand.Deposit), (_withdraw, BankErrand.Withdraw), (_borrow, BankErrand.Borrow) })
@@ -123,32 +108,30 @@ public partial class BankPanel : VBoxContainer
         return button;
     }
 
-    private static VBoxContainer Column(int width, bool expands, params Control[] children)
+    private static void Fill(VBoxContainer list, string empty, IEnumerable<Control> rows)
     {
-        var column = new VBoxContainer { CustomMinimumSize = new Vector2(width, 0), SizeFlagsHorizontal = expands ? SizeFlags.ExpandFill : SizeFlags.ShrinkBegin };
-        foreach (var child in children)
+        StorageParts.Clear(list);
+        foreach (var row in rows.DefaultIfEmpty(StorageParts.Line(empty)))
         {
-            column.AddChild(child);
+            list.AddChild(row);
         }
-
-        return column;
     }
 
-    private static HBoxContainer Row(params Button[] buttons)
+    private static VBoxContainer CreateList()
     {
-        var row = new HBoxContainer();
+        var list = new VBoxContainer();
+        list.AddThemeConstantOverride("separation", 4);
+        return list;
+    }
+
+    private static HFlowContainer Row(params Button[] buttons)
+    {
+        var row = new HFlowContainer();
         foreach (var button in buttons)
         {
             row.AddChild(button);
         }
 
         return row;
-    }
-
-    private static Label Line()
-    {
-        var line = StockPanel.Small("");
-        line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        return line;
     }
 }

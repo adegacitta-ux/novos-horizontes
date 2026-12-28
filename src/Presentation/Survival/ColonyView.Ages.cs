@@ -16,6 +16,12 @@ public partial class ColonyView
     private const int KidFrom = 7;
     private const float ElderHeight = 0.9f;
 
+    /// <summary>Altura do adulto em relação ao modelo de 1,75 m: com ela, ele passa pela porta das casas.</summary>
+    public const float Stature = 0.9f;
+
+    /// <summary>As folhas de pessoas foram feitas maiores que o resto do 2D; isto as traz para a medida das construções.</summary>
+    private const float SheetSize = 0.83f * Stature;
+
     /// <summary>Altura em cada ano de vida, em relação à do adulto.</summary>
     private static readonly float[] HeightByAge =
         [0.42f, 0.46f, 0.5f, 0.55f, 0.59f, 0.63f, 0.67f, 0.71f, 0.74f, 0.77f, 0.8f, 0.83f, 0.87f, 0.9f, 0.93f, 0.95f, 0.97f, 0.99f];
@@ -24,6 +30,15 @@ public partial class ColonyView
 
     /// <summary>Tom da voz: agudo na criança pequena e cada vez mais perto do adulto.</summary>
     public float PitchOf(Person person) => IsChild(person) ? 1.75f - (0.6f * HeightOf(_colony!.AgeOf(person))) : 1f;
+
+    /// <summary>Tamanho de cada bicho em relação ao desenho dele, para o coelho não chegar ao joelho de ninguém.</summary>
+    public static float SizeOf(AnimalKind kind) => kind switch
+    {
+        AnimalKind.Rabbit => 0.58f,
+        AnimalKind.Hen => 0.72f,
+        AnimalKind.Wolf => 0.82f,
+        _ => 0.88f,
+    };
 
     private static float HeightOf(int age) => age < HeightByAge.Length ? HeightByAge[Math.Max(age, 0)] : 1f;
 
@@ -38,17 +53,17 @@ public partial class ColonyView
         var age = _colony!.AgeOf(person);
         return _colony.StageOf(person) switch
         {
-            LifeStage.Child when age < KidFrom => ("child", HeightOf(age) / SmallFigure),
-            LifeStage.Child => ("kid", HeightOf(age) / KidFigure),
-            LifeStage.Elder => ("elder", 1f),
-            _ when ShowsBelly(person) => ("expecting", 1f),
-            _ => ("people", HeightOf(age)),
+            LifeStage.Child when age < KidFrom => ("child", SheetSize * HeightOf(age) / SmallFigure),
+            LifeStage.Child => ("kid", SheetSize * HeightOf(age) / KidFigure),
+            LifeStage.Elder => ("elder", SheetSize),
+            _ when ShowsBelly(person) => ("expecting", SheetSize),
+            _ => ("people", SheetSize * HeightOf(age)),
         };
     }
 
     /// <summary>Altura da figura em relação à do adulto, para o que aparece em cima da cabeça.</summary>
     private float TallnessOf(Person person) =>
-        _colony!.StageOf(person) == LifeStage.Elder ? ElderHeight : HeightOf(_colony.AgeOf(person));
+        SheetSize * (_colony!.StageOf(person) == LifeStage.Elder ? ElderHeight : HeightOf(_colony.AgeOf(person)));
 
     /// <summary>
     /// Aparência de quem nasceu aqui: a mais próxima da mistura dos pais, diferente da deles e da dos irmãos e, se houver

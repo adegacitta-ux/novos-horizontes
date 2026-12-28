@@ -55,7 +55,7 @@ public partial class ColonyView
     public int LookFor(Person person) => LookOf(person);
 
     /// <summary>Altura em relação à de um adulto, e a fase da vida.</summary>
-    public (float Size, LifeStage Stage) BodyOf(Person person) => (HeightOf(_colony!.AgeOf(person)), _colony.StageOf(person));
+    public (float Size, LifeStage Stage) BodyOf(Person person) => (Stature * HeightOf(_colony!.AgeOf(person)), _colony.StageOf(person));
 
     public bool IsBenchSeat(Person person) => IsOnBench(person);
 

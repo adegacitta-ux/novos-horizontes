@@ -22,6 +22,9 @@ public static class Models3D
         ["flowers"] = new(0.60f, 0.56f, 0.55f),
     };
 
+    /// <summary>Material dos bichos pequenos; neve e chuva não juntam neles.</summary>
+    private const string Critter = "critter";
+
     private static readonly Dictionary<string, Mesh> Meshes = [];
     private static readonly Dictionary<string, ShaderMaterial> Materials = [];
 
@@ -134,6 +137,13 @@ public static class Models3D
             material.SetShaderParameter("wind", isGrass ? 0.05f : 0.09f);
             material.SetShaderParameter("rooted", isGrass ? 1f : 0f);
         }
+        else if (name is "stalk" or Critter)
+        {
+            material.Shader = Shader("frail");
+            material.SetShaderParameter("grain", Texture("grain"));
+            material.SetShaderParameter("wind", name == Critter ? 0f : 0.05f);
+            material.SetShaderParameter("lift", name == Critter ? 1.3f : 2f);
+        }
         else if (name == "gull")
         {
             material.Shader = Shader("gull");
@@ -177,7 +187,7 @@ public static class Models3D
     /// <summary>Outono, neve e chuva em tudo o que já foi aberto.</summary>
     public static void SetWeather(float autumn, float snow, float wet)
     {
-        foreach (var material in Materials.Values)
+        foreach (var material in Materials.Where(m => m.Key != Critter).Select(m => m.Value))
         {
             material.SetShaderParameter("autumn", autumn);
             material.SetShaderParameter("snow", snow);

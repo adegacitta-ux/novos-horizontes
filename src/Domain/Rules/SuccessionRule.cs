@@ -68,7 +68,7 @@ public sealed record SuccessionRule
                 && Births.LightWorkDays >= 0 && Births.ExpectingDays > Births.LightWorkDays,
             "As regras de nascimento não permitem filhos.");
         Require(
-            Heredity.MaxDeviation >= 0 && Heredity.MinAptitude < Heredity.MaxAptitude,
+            Heredity.MaxDeviation >= 0 && Heredity.StrengthGap >= 0 && Heredity.StrengthDeviation >= 4 * Heredity.StrengthGap && Heredity.MinAptitude < Heredity.MaxAptitude,
             "Os limites das aptidões estão trocados.");
         Require(Acceptance.DoubtBelow < Acceptance.SupportFrom, "DoubtBelow deve ser menor do que SupportFrom.");
     }
@@ -127,6 +127,12 @@ public sealed record HeredityRule
 
     /// <summary>Quanto o talento próprio soma a uma das aptidões.</summary>
     public required int Gift { get; init; }
+
+    /// <summary>Quanto a força inicial dos homens fica acima da média, e a das mulheres, abaixo. Bem menor do que a variação entre pessoas.</summary>
+    public required int StrengthGap { get; init; }
+
+    /// <summary>Até quanto a força foge da média: muito mais do que a diferença entre homens e mulheres.</summary>
+    public required int StrengthDeviation { get; init; }
 
     public required int MinAptitude { get; init; }
 

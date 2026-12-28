@@ -30,7 +30,6 @@ public partial class GameHud : Control
     private readonly RichTextLabel _events = new() { BbcodeEnabled = true, FitContent = true, ScrollActive = false };
     private readonly Label _toast = new() { Name = "Toast", HorizontalAlignment = HorizontalAlignment.Center };
     private readonly Label _cell = new() { Name = "CellInfo", AutowrapMode = TextServer.AutowrapMode.WordSmart };
-    private readonly VBoxContainer _people = new();
     private readonly ScrollContainer _peopleScroll = new()
     {
         HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
@@ -46,11 +45,19 @@ public partial class GameHud : Control
 
     /// <summary>Largura máxima da barra de baixo; o que passa dela vai para a segunda linha.</summary>
     private const float BuildBarWidth = 1000f;
+    private const int BuildCardWidth = 124;
+    private const int FireCardWidth = 146;
+    private const int BuildNoteWidth = 500;
+    private const int BuildPictureSide = 64;
     private const float MinReportsHeight = 70f;
 
+    /// <summary>O que o cartão da meta deixa livre à esquerda quando fica ao lado de um painel: ali cabem os avisos.</summary>
+    private const float ReportsMargin = 180f;
+
     private const float MessageWidth = 420f;
+    private const float NarrowMessage = 200f;
     private readonly HFlowContainer _buildBar = new() { Alignment = FlowContainer.AlignmentMode.Center };
-    private readonly Dictionary<BuildingKind, Button> _buildButtons = [];
+    private readonly Dictionary<BuildingKind, PictureCard> _buildButtons = [];
     private readonly Label _dialogText = new()
     {
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
@@ -71,13 +78,19 @@ public partial class GameHud : Control
     private readonly HBoxContainer _dialogButtons = new() { Name = "Answers", Alignment = BoxContainer.AlignmentMode.Center };
     private readonly Button _tools = CreateButton("Ferramentas", toggle: true);
     private readonly ToolPanel _toolPanel = new();
-    private PanelContainer _toolFrame = null!;
+    private Drawer _toolFrame = null!;
     private readonly Button _priorities = CreateButton("Prioridades", toggle: true);
     private readonly PriorityPanel _priorityPanel = new();
-    private PanelContainer _priorityFrame = null!;
+    private Drawer _priorityFrame = null!;
     private readonly Button _accounts = CreateButton("Estoque", toggle: true);
+    private readonly Button _coinsPage = CreateButton("Moedas", toggle: true);
+    private readonly Button _businessPage = CreateButton("Negócios", toggle: true);
+    private readonly Button _bankPage = CreateButton("Banco", toggle: true);
     private readonly StockPanel _stockPanel = new();
-    private PanelContainer _stockFrame = null!;
+    private readonly CoinsPanel _coinsPanel = new();
+    private readonly BusinessPanel _businessPanel = new();
+    private readonly BankPanel _bankPanel = new();
+    private Drawer _stockFrame = null!;
     private readonly Button _chronicle = CreateButton("Crônica", toggle: true);
     private readonly ChroniclePanel _chroniclePanel = new();
     private PanelContainer _chronicleFrame = null!;
@@ -102,7 +115,7 @@ public partial class GameHud : Control
     private readonly SoundPanel _soundPanel = new();
     private PanelContainer _soundFrame = null!;
     private readonly Button _camp = CreateButton("Escolher o lugar do acampamento", toggle: true);
-    private readonly Button _fire = CreateButton("");
+    private readonly PictureCard _fire = new(Picture.Of(Sprites.Icon("fire"), new Vector2(BuildPictureSide, BuildPictureSide)), FireCardWidth) { Name = "LightFire", Text = "Acender a fogueira" };
     private readonly VBoxContainer _mission = new();
     private readonly Dictionary<MissionGoal, Label> _missionGoals = [];
     private readonly Label _weekTitle = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -112,8 +125,9 @@ public partial class GameHud : Control
     private readonly Button _drop = CreateButton("Largar");
     private readonly HBoxContainer _cameraButtons = new() { Name = "CameraButtons" };
     private readonly List<Button> _turnButtons = [];
-    private readonly Button _demolish = CreateButton("Demolir", toggle: true);
+    private readonly PictureCard _demolish = new(Picture.Of(Sprites.Icon("demolish"), new Vector2(BuildPictureSide, BuildPictureSide)), BuildCardWidth) { Text = "Demolir", ToggleMode = true };
     private PanelContainer _toastPanel = null!;
+    private float _messageCenter;
     private Control _dialog = null!;
     private PanelContainer _buildFrame = null!;
     private readonly List<Control> _panels = [];
@@ -121,7 +135,6 @@ public partial class GameHud : Control
     private float _scale = 1f;
     private GameEvent? _lastEvent;
     private double _toastLeft;
-    private int _nextRow;
     private double _pulse;
 
     public event Action<int>? SpeedChosen;
@@ -322,16 +335,17 @@ public partial class GameHud : Control
     /// <summary>Os avisos do alto quebram a linha para caber entre as duas colunas, sem cobrir o que está nelas.</summary>
     private void FitMessages()
     {
-        var left = _peopleFrame.Visible ? _peopleFrame.GetRect().End.X : 0;
+        var left = _peopleFrame.Visible ? _peopleFrame.GetRect().End.X : _personFrame.Visible ? _personFrame.GetRect().End.X : 0;
         var right = _reportsFrame.Visible ? _reportsFrame.Position.X : Size.X;
-        var width = Mathf.Clamp(2 * Math.Min((Size.X / 2) - left, right - (Size.X / 2)) - 32, 200, MessageWidth);
-        if (Mathf.IsEqualApprox(_toast.CustomMinimumSize.X, width))
-        {
-            return;
-        }
+        var width = 2 * Math.Min((Size.X / 2) - left, right - (Size.X / 2)) - 32;
 
+        // Sem espaço no meio da tela, os avisos vão para o meio do vão entre as colunas.
+        _messageCenter = width < NarrowMessage ? (left + right) / 2 : Size.X / 2;
+        width = Mathf.Clamp(width < NarrowMessage ? right - left - 48 : width, 130, MessageWidth);
         _toast.CustomMinimumSize = new Vector2(width, 0);
         _pauseText.CustomMinimumSize = new Vector2(width, 0);
+
+        // Sempre: a altura do texto que quebra só se acerta um quadro depois da largura.
         _toastPanel.ResetSize();
         _pausePanel.ResetSize();
     }
@@ -367,7 +381,7 @@ public partial class GameHud : Control
     /// <summary>Prepara os painéis para outra partida.</summary>
     public void Show(Colony colony)
     {
-        ShowPeople(colony);
+        ResetPeople(colony);
         CloseTabs();
         _chroniclePanel.Reset();
         _knowledgePanel.Reset();
@@ -433,7 +447,7 @@ public partial class GameHud : Control
         return CloseThing() || hadTab || CloseBuildTray();
     }
 
-    private Button[] Tabs => [_priorities, _accounts, _chronicle, _newspaper, _knowledge, _tools];
+    private Button[] Tabs => [_priorities, _accounts, _coinsPage, _businessPage, _bankPage, _chronicle, _newspaper, _knowledge, _tools];
 
     private void CloseTabs()
     {
@@ -462,22 +476,19 @@ public partial class GameHud : Control
     /// <summary>Abre as moedas das casas e os preços da banca.</summary>
     public void OpenCoins()
     {
-        _stockPanel.SelectCoins();
-        _accounts.ButtonPressed = true;
+        _coinsPage.ButtonPressed = true;
     }
 
     /// <summary>Abre os negócios e as contas de cada um.</summary>
     public void OpenBusinesses()
     {
-        _stockPanel.SelectBusinesses();
-        _accounts.ButtonPressed = true;
+        _businessPage.ButtonPressed = true;
     }
 
     /// <summary>Abre as contas do banco.</summary>
     public void OpenBank()
     {
-        _stockPanel.SelectBank();
-        _accounts.ButtonPressed = true;
+        _bankPage.ButtonPressed = true;
     }
 
     /// <summary>Abre a folha mais nova do jornal.</summary>
@@ -485,55 +496,12 @@ public partial class GameHud : Control
 
     public void OpenPriorities() => _priorities.ButtonPressed = true;
 
-    /// <summary>Quem está aqui. Quem morreu fica na lista por um dia, e depois na crônica.</summary>
-    private static IEnumerable<Person> Listed(Colony colony) => colony.People
-        .Where(p => p.DiedAt is not { } at || colony.Time.TotalMinutes - at < GameTime.MinutesPerDay)
-        .OrderBy(p => p.IsFounder ? 0 : p.IsAlive ? 1 : 2)
-        .Concat(colony.Visitors);
-
-    private void ShowPeople(Colony colony)
-    {
-        foreach (var child in _people.GetChildren())
-        {
-            _people.RemoveChild(child);
-            child.QueueFree();
-        }
-
-        foreach (var person in Listed(colony))
-        {
-            var row = new PersonRow(person);
-            row.AssignmentChosen += (id, assignment) => AssignmentChosen?.Invoke(id, assignment);
-            row.Chosen += TogglePerson;
-            _people.AddChild(row);
-            row.Refresh(colony);
-        }
-    }
-
     public void Refresh(Colony colony, int speed, BuildingKind? placing, bool demolishing, bool isChoosingCamp, double delta)
     {
         RefreshTopBar(colony, speed);
-        if (!_people.GetChildren().OfType<PersonRow>().Select(r => r.PersonId).SequenceEqual(Listed(colony).Select(p => p.Id)))
-        {
-            ShowPeople(colony);
-        }
-
         RefreshPeopleColumn(colony);
-
-        // O painel cresce com o grupo até o limite da tela ou, se os dois se cruzam, até a barra de baixo; depois disso, rola.
-        var wanted = PeopleList.GetCombinedMinimumSize();
-        var top = _peopleScroll.GlobalPosition / _scale;
-        var isOverBar = _buildFrame.GlobalPosition.X / _scale < top.X + wanted.X + 24;
-        var available = (isOverBar ? _buildFrame.GlobalPosition.Y / _scale : _cellPanel.GlobalPosition.Y / _scale) - top.Y - 16;
-        var isScrolling = wanted.Y > available;
-        _peopleScroll.CustomMinimumSize = new Vector2(wanted.X + (isScrolling ? 14 : 0), Mathf.Min(wanted.Y, available));
-
-        // Uma linha por quadro: cada uma se atualiza várias vezes por segundo, e o custo não cresce com o grupo.
-        if (_people.GetChildCount() > 0)
-        {
-            _nextRow = (_nextRow + 1) % _people.GetChildCount();
-            (_people.GetChild(_nextRow) as PersonRow)?.Refresh(colony);
-        }
-
+        RefreshPeople(colony);
+        FitPeople();
         RefreshBuildBar(colony, placing, demolishing, isChoosingCamp);
         RefreshReports(colony);
         RefreshAim(colony, delta);
@@ -547,14 +515,15 @@ public partial class GameHud : Control
         var isToastWaiting = IsDialogOpen || IsUnderPanel(_toastPanel);
         _toastLeft -= isToastWaiting ? 0 : delta;
         RefreshNotices();
-        _toastPanel.Position = new Vector2(_toastPanel.Position.X, _noticePanel.Visible ? Math.Max(ToastTop, _noticePanel.GetRect().End.Y + 6) : ToastTop);
+        _noticePanel.Position = new Vector2(_messageCenter - (_noticePanel.Size.X / 2), _noticePanel.Position.Y);
+        _toastPanel.Position = new Vector2(_messageCenter - (_toastPanel.Size.X / 2), _noticePanel.Visible ? Math.Max(ToastTop, _noticePanel.GetRect().End.Y + 6) : ToastTop);
         _toastPanel.Visible = _toastLeft > 0 && !isToastWaiting;
 
         // Parado sem querer, o jogo parece travado: o aviso fica até o tempo voltar a correr.
         // Um aviso de várias linhas empurra o da pausa para baixo.
         var lowest = _toastPanel.Visible ? _toastPanel : _noticePanel;
         var pauseTop = lowest.Visible ? Math.Max(PauseTop, lowest.GetRect().End.Y + 6) : PauseTop;
-        _pausePanel.Position = new Vector2(_pausePanel.Position.X, pauseTop);
+        _pausePanel.Position = new Vector2(_messageCenter - (_pausePanel.Size.X / 2), pauseTop);
         _pausePanel.Visible = speed == 0 && !IsBlocking && !colony.IsOver && !IsUnderPanel(_pausePanel);
         _pausePanel.Modulate = new Color(1, 1, 1, 0.8f + (0.2f * Mathf.Sin((float)_pulse * 3f)));
     }
@@ -650,8 +619,16 @@ public partial class GameHud : Control
             var coins = kind == BuildingKind.Workshop ? colony.Rules.Businesses.OpenCoins : 0;
             var isPoor = coins > 0 && colony.PurseOf(colony.Founder) < coins;
             missing = !isPoor ? missing : missing == "" ? "moedas" : $"{missing} e moedas";
-            button.Text = $"{name} ({Texts.Cost(rule.WoodCost, rule.StoneCost)}{(coins > 0 ? $" e {Texts.Coins(coins)}" : "")}{(colony.SavingFor == kind ? "; guardando" : "")}{(missing != "" ? $"; faltam {missing}" : "")})";
-            button.Disabled = missing != "" && placing != kind;
+            button.Text = name;
+            button.Tag = colony.SavingFor == kind ? "guardando" : "";
+            button.ShowCost([.. new[]
+            {
+                ("wood", rule.WoodCost, colony.Stock[ResourceKind.Wood] < rule.WoodCost), ("stone", rule.StoneCost, colony.Stock[ResourceKind.Stone] < rule.StoneCost),
+                ("coins", coins, isPoor),
+            }.Where(c => c.Item2 > 0)]);
+            button.SetReady(missing == "" || placing == kind);
+            button.TooltipText = $"{Texts.WhatFor(kind, colony.Rules)}\nCusto: {Texts.Cost(rule.WoodCost, rule.StoneCost)}{(coins > 0 ? $" e {Texts.Coins(coins)}" : "")}."
+                + (missing == "" ? "" : $" Faltam {missing}.") + (colony.SavingFor == kind ? "\nO grupo está guardando para esta obra." : "");
             button.SetPressedNoSignal(placing == kind);
         }
 
@@ -659,8 +636,10 @@ public partial class GameHud : Control
         _camp.SetPressedNoSignal(isChoosingCamp);
         _fire.Visible = !colony.IsFireBuilt && colony.Mission != MissionStage.Landing;
         var shortOfWood = colony.IsFireLaid ? 0 : Math.Max(0, colony.Rules.FirstMission.FireWood - colony.Stock[ResourceKind.Wood]);
-        _fire.Text = $"Acender a fogueira ({Texts.Cost(colony.Rules.FirstMission.FireWood, 0)}{(shortOfWood > 0 ? $"; faltam {Texts.Cost(shortOfWood, 0)}" : "")})";
-        _fire.Disabled = shortOfWood > 0;
+        _fire.ShowCost([("wood", colony.Rules.FirstMission.FireWood, shortOfWood > 0)]);
+        _fire.SetReady(shortOfWood == 0);
+        _fire.TooltipText = "Dá luz e calor a quem ficar sem teto."
+            + $"\nCusto: {Texts.Cost(colony.Rules.FirstMission.FireWood, 0)}." + (shortOfWood > 0 ? $" Faltam {Texts.Cost(shortOfWood, 0)}." : "");
         _demolish.Visible = colony.Buildings.Count > 0;
         _demolish.SetPressedNoSignal(demolishing);
         _tools.Visible = colony.IsCraftingKnown;
@@ -668,6 +647,7 @@ public partial class GameHud : Control
         if (_toolFrame.Visible)
         {
             _toolPanel.Refresh(colony);
+            _toolFrame.Fit(DrawerRoom);
         }
 
         _priorities.Visible = colony.IsSettlement;
@@ -675,14 +655,10 @@ public partial class GameHud : Control
         if (_priorityFrame.Visible)
         {
             _priorityPanel.Refresh(colony);
+            _priorityFrame.Fit(DrawerRoom);
         }
 
-        _accounts.Visible = colony.IsLedgerKnown;
-        _stockFrame.Visible = _accounts.Visible && _accounts.ButtonPressed;
-        if (_stockFrame.Visible)
-        {
-            _stockPanel.Refresh(colony);
-        }
+        RefreshStorage(colony);
 
         // O livro abre depois da primeira noite, quando já há o que contar.
         _chronicle.Visible = colony.Mission is MissionStage.None or MissionStage.Over;
@@ -719,10 +695,13 @@ public partial class GameHud : Control
             Math.Min(Math.Min(BuildBarWidth, Size.X - 48), buttons.Sum(b => b.GetCombinedMinimumSize().X + _buildBar.GetThemeConstant("h_separation"))), 0);
     }
 
-    /// <summary>A coluna da direita cede lugar ao painel aberto embaixo dela: encolhe e rola, ou some se não sobra espaço.</summary>
+    /// <summary>
+    /// A coluna da direita cede lugar ao painel aberto embaixo dela: encolhe e rola. Se não sobra espaço, passa para o lado
+    /// do painel, ou some se nem ali cabe.
+    /// </summary>
     private void FitReports()
     {
-        var open = Frames.FirstOrDefault(f => f.Visible);
+        var open = Frames.FirstOrDefault(f => f.Visible && f != _personFrame);
         var wanted = _reportsScroll.GetChild<Control>(0).GetCombinedMinimumSize();
         var top = _reportsScroll.GlobalPosition.Y / _scale;
         // As margens do quadro e um respiro até o painel de baixo.
@@ -730,6 +709,13 @@ public partial class GameHud : Control
         if (_buildFrame.GetGlobalRect().End.X > _reportsFrame.GlobalPosition.X)
         {
             floor = Math.Min(floor, _buildFrame.GlobalPosition.Y / _scale);
+        }
+
+        var beside = open is null || floor - top - 24 >= MinReportsHeight ? Size.X : open.GlobalPosition.X / _scale;
+        _reportsFrame.OffsetRight = beside - Size.X - 12;
+        if (beside < Size.X && beside - _reportsFrame.GetCombinedMinimumSize().X > ReportsMargin)
+        {
+            floor = _buildFrame.GlobalPosition.Y / _scale;
         }
 
         var available = floor - top - 24;
@@ -764,8 +750,8 @@ public partial class GameHud : Control
         {
             _personPanel.Refresh(colony, person!);
 
-            // Entre a barra de cima e a de baixo, com as margens do papel.
-            _personPanel.Fit(new Vector2(Size.X - 44, (_buildFrame.GlobalPosition.Y / _scale) - 64));
+            _personPanel.Fit(DrawerFloor(_personFrame.GetRect().End.X) - _personFrame.Position.Y - 22);
+            _personFrame.ResetSize();
         }
 
         _circleFrame.Visible = _isThingShown && isCircle;
@@ -929,6 +915,7 @@ public partial class GameHud : Control
         var list = new VBoxContainer();
         list.AddChild(_peopleHeader);
         AddPeopleTabs(list);
+        AddPeopleTools(list);
         list.AddChild(_peopleScroll);
         _peopleHeader.Pressed += () => ChooseColumns(!_isPeopleOpen, _isReportsOpen);
         _reportsHeader.Pressed += () => ChooseColumns(_isPeopleOpen, !_isReportsOpen);
@@ -1008,13 +995,13 @@ public partial class GameHud : Control
         SetIcon(_camp, "camp");
         _camp.Pressed += () => CampChosen?.Invoke();
         _buildBar.AddChild(_camp);
-        SetIcon(_fire, "fire");
         _fire.Pressed += () => FireChosen?.Invoke();
         foreach (var kind in Enum.GetValues<BuildingKind>())
         {
-            var button = CreateButton("", toggle: true);
-            SetIcon(button, "hammer");
+            var button = new PictureCard(Picture.Of(kind, new Vector2(BuildPictureSide, BuildPictureSide)), BuildCardWidth) { Name = $"Build_{kind}", ToggleMode = true };
             button.Pressed += () => BuildChosen?.Invoke(kind);
+            button.MouseEntered += () => _pointedBuild = kind;
+            button.MouseExited += () => _pointedBuild = _pointedBuild == kind ? null : _pointedBuild;
             _buildButtons[kind] = button;
             _buildBar.AddChild(button);
         }
@@ -1024,12 +1011,17 @@ public partial class GameHud : Control
         _priorityPanel.PriorityChosen += (goal, level) => PriorityChosen?.Invoke(goal, level);
 
         _priorityPanel.FeastChosen += () => FeastChosen?.Invoke();
-        SetIcon(_accounts, "stock");
-        _stockPanel.Businesses.WageChosen += wage => WageChosen?.Invoke(wage);
-        _stockPanel.Businesses.GoodChosen += good => GoodChosen?.Invoke(good);
-        _stockPanel.Coins.SharingChosen += fromChest => SharingChosen?.Invoke(fromChest);
-        _stockPanel.Bank.ErrandChosen += errand => BankErrandChosen?.Invoke(errand);
-        _stockPanel.Bank.ChestMoved += toBank => ChestMoved?.Invoke(toBank);
+        foreach (var (page, name, icon) in new[] { (_accounts, "StoragePage", "stock"), (_coinsPage, "CoinsPage", "coins"), (_businessPage, "BusinessPage", "hammer"), (_bankPage, "BankPage", "bank") })
+        {
+            page.Name = name;
+            SetIcon(page, Sprites.Icon(icon), 17);
+        }
+
+        _businessPanel.WageChosen += wage => WageChosen?.Invoke(wage);
+        _businessPanel.GoodChosen += good => GoodChosen?.Invoke(good);
+        _coinsPanel.SharingChosen += fromChest => SharingChosen?.Invoke(fromChest);
+        _bankPanel.ErrandChosen += errand => BankErrandChosen?.Invoke(errand);
+        _bankPanel.ChestMoved += toBank => ChestMoved?.Invoke(toBank);
         _stockPanel.SavingChosen += kind => SavingChosen?.Invoke(kind);
         SetIcon(_chronicle, "chronicle");
         _chroniclePanel.PersonChosen += FollowStory;
@@ -1075,7 +1067,7 @@ public partial class GameHud : Control
         _knowledge.TooltipText = "O que o jogo já explicou, para reler quando quiser";
         SetIcon(_tools, "axe");
         _toolPanel.CraftChosen += kind => CraftChosen?.Invoke(kind);
-        SetIcon(_demolish, "demolish");
+        _demolish.TooltipText = "Escolha o que tirar do lugar";
         _demolish.Pressed += () => DemolishChosen?.Invoke();
         _buildBar.AddChild(_demolish);
         _drop.Name = "Drop";
@@ -1095,18 +1087,24 @@ public partial class GameHud : Control
 
         // Os painéis abrem à direita, para não cobrir a lista de moradores.
         (column.OffsetLeft, column.OffsetRight) = (12, -12);
-        _toolFrame = CreatePanel();
-        _toolFrame.AddChild(_toolPanel);
+        _toolFrame = new Drawer("Trabalho", _toolPanel);
+        _toolFrame.Closed += () => _tools.ButtonPressed = false;
         _toolFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         _toolFrame.Visible = false;
         column.AddChild(_toolFrame);
-        _priorityFrame = CreatePanel();
-        _priorityFrame.AddChild(_priorityPanel);
+        _priorityFrame = new Drawer("Trabalho", _priorityPanel);
+        _priorityFrame.Closed += () => _priorities.ButtonPressed = false;
         _priorityFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         _priorityFrame.Visible = false;
         column.AddChild(_priorityFrame);
-        _stockFrame = CreatePanel();
-        _stockFrame.AddChild(_stockPanel);
+        var storage = new VBoxContainer { CustomMinimumSize = new Vector2(StorageParts.Width, 0) };
+        foreach (var page in new Control[] { _stockPanel, _coinsPanel, _businessPanel, _bankPanel })
+        {
+            storage.AddChild(page);
+        }
+
+        _stockFrame = new Drawer("Armazém", storage);
+        _stockFrame.Closed += CloseTabs;
         _stockFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         _stockFrame.Visible = false;
         column.AddChild(_stockFrame);
@@ -1128,9 +1126,11 @@ public partial class GameHud : Control
         column.AddChild(_knowledgeFrame);
         _personFrame = CreatePanel();
         _personFrame.AddChild(_personPanel);
-        _personFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+        _personFrame.Position = _peopleFrame.Position;
         _personFrame.Visible = false;
-        column.AddChild(_personFrame);
+        _personPanel.BackChosen += BackToPeople;
+        _personPanel.PersonChosen += OpenPerson;
+        AddChild(_personFrame);
         _circleFrame = CreatePanel();
         _circleFrame.AddChild(_circlePanel);
         _circleFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
@@ -1248,6 +1248,7 @@ public partial class GameHud : Control
         HudStyle.Write(_pauseText, 16, MenuStyle.Gold, isBold: true);
         HudStyle.Write(_toast, 16, HudStyle.Text);
         _pausePanel.AddChild(_pauseText);
+        _pausePanel.Name = "PauseNote";
         AddChild(_pausePanel);
         _pausePanel.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         _pausePanel.GrowHorizontal = GrowDirection.Both;

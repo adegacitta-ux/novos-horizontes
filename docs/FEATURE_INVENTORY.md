@@ -58,7 +58,10 @@ Conflitos: WASD nunca move a câmera diretamente e recentraliza no fundador; bot
 | Um painel principal por vez, sem pausar a simulação | Existe | `GameHud.cs:359-367`; regra em `docs/UI_UX.md` |
 | Painéis contextuais (pessoa, coisa, estoque, ferramentas, prioridades, banco, negócios, moedas, roda) | Existe | `src/Presentation/Hud/*Panel.cs` |
 | Hover com informação e ajuda de teclas | Existe | `Main.cs:1262`; `Texts.cs:31` |
-| Cinco grupos embaixo: Construir, Moradores, Trabalho, Armazém e História | Existe (0.52) | `GameHud.Dock.cs`; os painéis de dentro ainda têm a forma antiga |
+| Cinco grupos embaixo: Construir, Moradores, Trabalho, Armazém e História | Existe (0.52) | `GameHud.Dock.cs`; os painéis de dentro de História ainda têm a forma antiga |
+| Moradores: retratos, filtros, busca pelo nome, casas com rostos e ficha em duas páginas | Existe (0.53) | `GameHud.People.cs`, `PersonRow.cs`, `HouseRow.cs`, `PersonPanel.cs`, `Portrait.cs` |
+| Construir e Trabalho: cartões com desenho, custo e o que falta; prioridades com rostos; ferramentas com o desgaste | Existe (0.56) | `PictureCard.cs`, `Drawer.cs`, `LevelPicker.cs`, `PriorityPanel.cs`, `ToolPanel.cs` |
+| Armazém: prateleiras com pilhas, contas de cada recurso, moedas, negócios e banco com rostos | Existe (0.60) | `StockPanel.cs`, `StockShelf.cs`, `CoinsPanel.cs`, `BusinessPanel.cs`, `BankPanel.cs`, `StorageParts.cs` |
 | Faixa do alto com estoque e velocidades em desenho; cartão do objetivo que recolhe | Existe (0.52) | `GameHud.TopBar.cs`, `GameHud.Story.cs`, `GameHud.Columns.cs` |
 | Categorias Governo, Ciência e Mundo | Planejado | `docs/UI_UX.md`, seção 3.3, sem implementação |
 | Alerta clicável até o problema | Planejado | `docs/UI_UX.md:240-249`; hoje alerta é só texto |
@@ -108,7 +111,7 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 | Demolição com devolução parcial | Existe | `Colony.cs:546-598` |
 | Suporte com as ferramentas livres, pegar e devolver, conserto na bancada | Existe (0.37) | `Colony.ToolRack.cs`; `ColonyView.Rack.cs`; ferramenta quebrada não tem conserto |
 | Troncos para sentar em volta da fogueira | Existe (0.37) | `ColonyView.Rack.cs`; oito lugares; só desenho, sem custo |
-| Desgaste e conserto autônomo | Parcial | Só barraca, armazém, galinheiro e chiqueiro desgastam (`Colony.Upkeep.cs:28-29`); condição 0 não vira ruína |
+| Desgaste e conserto autônomo | Parcial | Só barraca, armazém, galinheiro e chiqueiro desgastam (`Colony.Upkeep.cs:28-29`); condição 0 não vira ruína; desde a 0.51, o custo depende da moradia |
 | Melhoria de moradia | Existe (0.38) | Conforto em 3 níveis, por passatempo; barraca, cabana e casa no mesmo lugar (`Colony.Homes.cs`, `HomeRule.cs`); sem ampliar nem voltar atrás |
 | Casa do casal | Existe (0.38) | `Colony.Homes.cs`; no lugar de uma das duas barracas, com a obra visível |
 | Estoque único com capacidade por recurso | Parcial | Base 40 + 80/armazém; sem estoque por prédio (`Colony.cs:63-64`) |
@@ -170,6 +173,9 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 | Vila de até 40 moradores, com vários canteiros | Existe (0.48) | `Colony.Village.cs`; cresce conforme a comida do ano; acima de 40, não |
 | Ilha coberta que se revela explorando | Existe (0.50) | `Colony.Exploration.cs`; `Veil.cs`; partidas antigas continuam com tudo à vista |
 | Ilha de 80 por 80, com nascente, riacho, vaus e morro | Existe (0.50) | `data/maps/wide_island.txt`; só em partidas novas; o morro não muda o andar |
+| Consumo da vila grande: fogo em cada casa, roupa que se gasta, praga na lavoura | Existe (0.51) | `Colony.Consumption.cs`, `Colony.Fields.cs`; só com mais de 16 pessoas ou três canteiros |
+| Aprender um serviço, com quem ensina ao lado | Existe (0.57) | `Colony.Learning.cs`, `Texts.Learning.cs`; madeira, comida, pedra, obras, bichos e lavoura, a partir do dia 30 |
+| Disposição de cada dia, com as causas na ficha | Existe (0.55) | `Colony.Disposition.cs`, `Texts.Disposition.cs`; quem trabalha e quem lidera, depois que o humor entra; o corpo e o passo ainda não a mostram |
 | Lista por casas que se abrem | Existe (0.48) | `HouseRow.cs`, `GameHud.Columns.cs` |
 | Casamento junto da fogueira | Existe (0.46) | `Colony.Weddings.cs`; `ColonyView.Family.cs`; sem separação nem nova união → #115 |
 | Sucessão da liderança com aceitação | Existe | `Colony.Succession.cs`; sem dinastia, disputa ou lei de herança → #115 |

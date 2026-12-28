@@ -6,6 +6,8 @@ Uso: python3 tools/art/render_scenery.py [nomes...]. Precisa do pacote bpy (Blen
 from blender_kit import *
 from mathutils import Matrix
 
+import landscape
+
 
 def cards(points, mat, rng, size, tones):
     """Folhas: um losango por ponto, com direção própria."""
@@ -109,6 +111,20 @@ def bare_oak():
 
 def bush(color="#66783f"):
     oak(4, color, 3600, [((-.17, -.1, .13), .15), ((.17, .1, .13), .15), ((0, 0, .2), .19), ((-.08, .12, .14), .14), ((.1, -.12, .15), .14)], False, .026)
+
+
+def wind_tree(seed):
+    """Árvore baixa da praia, deitada para o lado contrário ao do mar, com a copa penteada pelo vento."""
+    rng = random.Random(seed)
+    wood = bark("#75675a")
+    lean = lambda t: Vector((.30, .30, 0)) * t ** 1.4 + Vector((.03 * math.sin(t * 6), -.03 * math.sin(t * 6), .62 * t ** .8))
+    tube([lean(t) for t in (0, .2, .45, .7, 1)], [.05, .036, .03, .024, .014], wood)
+    blobs = []
+    for along, reach, side, rise, size in ((.6, -.06, .04, .02, .13), (.8, .06, -.12, .06, .16), (.85, .1, .12, .1, .17), (1, .2, 0, .1, .17), (1, .38, -.07, .05, .13), (1, .4, .09, .02, .12), (1, .55, 0, 0, .08)):
+        c = lean(along) + Vector((.7071, .7071, 0)) * reach + Vector((.7071, -.7071, 0)) * (side + rng.uniform(-.04, .04)) + Vector((0, 0, rise))
+        blobs.append((tuple(c), size))
+        tube([lean(along * .8), c], [.014, .005], wood, 6)
+    oak(seed, "#6a7444", 4600, blobs, False, .024)
 
 
 def stump():
@@ -264,18 +280,16 @@ HOME = dict(k=.46, side=.44)
 SIDES = ("back", "front")
 
 
-def home_walls(rng, wall, top, part, stage):
+def home_walls(wall, top, part, k=HOME["k"], side=HOME["side"]):
     """As quatro paredes de uma moradia, com o vão da porta à direita. Na obra, `part` separa o que fica atrás e na frente da barraca."""
-    k, side = HOME["k"], HOME["side"]
     runs = {"back": [((-k, side), (k, side)), ((-k, -side), (-k, side))], "front": [((-k, -side), (k, -side)), ((k, -side), (k, -.13)), ((k, .13), (k, side))]}
     for name in SIDES if part is None else (part,):
         for start, end in runs[name]:
             wall(start, end, top)
 
 
-def home_frame(rng, wall, ridge, beam):
+def home_frame(wall, ridge, beam, k=HOME["k"], side=HOME["side"]):
     """Cumeeira e caibros, antes das telhas."""
-    k, side = HOME["k"], HOME["side"]
     for y in (-side, side):
         box((0, y, wall), (2 * k + .1, .055, .05), beam)
     box((0, 0, ridge), (2 * k + .14, .05, .05), beam)
@@ -294,7 +308,7 @@ def cabin(index, stage=3, part=None):
     rng = random.Random(60 + index)
     logs = [material(c, .35, 7, bump=.6, stretch=(1, 5, 5)) for c in ("#74603f", "#67543a", "#7e6846", "#5e4c36")]
     beam, clay = material("#4d3d2d", .3, 8, bump=.5), material("#6f6250", .3, 14, bump=.5)
-    k, side, high, ridge, thick = HOME["k"], HOME["side"], .56, 1.0, .036
+    k, side, high, ridge, thick = HOME["k"], HOME["side"], .73, 1.14, .036
 
     def wall(start, end, top):
         a, b = Vector((*start, 0)), Vector((*end, 0))
@@ -314,15 +328,15 @@ def cabin(index, stage=3, part=None):
         for name, x, y in (("back", -k, side), ("back", k, side), ("back", -k, -side), ("front", k, -side)):
             if part in (None, name):
                 tube([(x, y, -.01), (x, y, .3)], .024, beam, 8)
-        home_walls(rng, wall, .1, part, stage)
+        home_walls(wall, .1, part)
         if part != "back":
             for i in range(5):
                 tube([(-.4 + rng.uniform(-.03, .03), -side - .12 - (i % 3) * .075, .035 + (i // 3) * .06), (.3, -side - .12 - (i % 3) * .075 + rng.uniform(-.02, .02), .035 + (i // 3) * .06)], .034, logs[i % 4], 9)
         return
-    home_walls(rng, wall, .3 if stage == 1 else high, part, stage)
+    home_walls(wall, .4 if stage == 1 else high, part)
     if stage < 3:
         if stage == 2 and part != "back":
-            home_frame(rng, high, ridge, beam)
+            home_frame(high, ridge, beam)
         return
     # Empenas, porta com pano, janelinha e telhado de tábuas compridas.
     pale = [material(c, .3, 7, bump=.5, stretch=(6, 6, .7)) for c in ("#7d6547", "#6d573e", "#866d4e")]
@@ -331,12 +345,12 @@ def cabin(index, stage=3, part=None):
         plank_wall((x, -side, 0), (x, side, 0), high - .02, high, rng, pale, gable, n=10)
         box((x, 0, high), (.06, 2 * side + .08, .05), beam)
     home_door(index, high, beam, None)
-    box((-.05, -side - .038, .34), (.17, .02, .15), material("#17120d", 0, 1, bump=0))
-    for z in (.26, .42):
+    box((-.05, -side - .038, .45), (.17, .02, .15), material("#17120d", 0, 1, bump=0))
+    for z in (.37, .53):
         box((-.05, -side - .05, z), (.23, .03, .026), beam)
     for x in (-.15, .05):
-        box((x, -side - .05, .34), (.026, .03, .17), beam)
-    box((-.05, -side - .048, .34), (.018, .02, .15), beam)
+        box((x, -side - .05, .45), (.026, .03, .17), beam)
+    box((-.05, -side - .048, .45), (.018, .02, .15), beam)
     boards = [material(c, .35, 7, bump=.6, stretch=(6, 1, 1)) for c in ("#6e6253", "#5f5447", "#786b59", "#574d42")]
     slope = Vector((0, side + .1, -(ridge - high) * (side + .1) / side))
     for s in (-1, 1):
@@ -369,16 +383,100 @@ def home_door(index, high, beam, planks):
     ball((k + .07, .08, .27), .014, material("#2d2b29", .1, 5, .5))
 
 
-def house(index, stage=3, part=None):
+def dwelling_works(form, stage, part=None):
     """
-    Casa de pedra até a altura do joelho e madeira para cima, com telhas, chaminé, porta e folhas de janela pintadas.
-    Etapas 0 a 2 são a obra em volta da barraca ou da cabana: alicerce, paredes a meia altura, paredes inteiras e caibros.
+    A obra da casa em volta da barraca ou da cabana: alicerce, paredes a meia altura, paredes inteiras e caibros.
+    `part` separa o que fica atrás e na frente de quem ainda mora ali. A casa de ofício sobe como a simples; o telheiro é aberto no fim.
     """
-    rng = random.Random(80 + index)
+    f = FORMS[form]
+    rng = random.Random(80)
     wood = [material(c, .35, 6, bump=.6, stretch=(6, 6, .7)) for c in ("#84704f", "#786446", "#8f7a58", "#6d5b41")]
     beam = material("#46382a", .3, 8, bump=.5)
-    k, side, low, high, ridge = HOME["k"], HOME["side"], .3, .64, 1.14
+    k, side, low, high, ridge = f["k"], f["y1"], f["low"], f["high"], f["rz"]
+    floor = FLOOR if form == "family" else high
     tones = ("#7d7972", "#746f67", "#86817a", "#6b6862")
+
+    def wall(start, end, top):
+        long = math.dist(start, end)
+        n, levels = max(2, round(long / .115)), max(1, round(min(top, low) / .085))
+        for r in range(levels):
+            for i in range(n + r % 2):
+                c = Vector((*start, 0)).lerp(Vector((*end, 0)), min(max((i + (0 if r % 2 else .5)) / n, .03), .97))
+                rock((c.x, c.y, .035 + r * .082), .078, (1, 1, .74), rng.randrange(200), rng.choice(tones), None if r else "#5a6238")
+        if top > low:
+            plank_wall((*start, 0), (*end, 0), low - .02, top, rng, wood, n=max(3, round(long / .1)), uneven=.012 if stage != 1 else .05)
+            box(((start[0] + end[0]) / 2, (start[1] + end[1]) / 2, low), (long + .1, .075, .045), beam, math.atan2(end[1] - start[1], end[0] - start[0]))
+
+    if part != "front":
+        ball((0, 0, -.012), .62, material("#6d5b42", .3, 9, bump=.5), (1, .95, .04), .3, 7)
+    for name, x, y in (("back", -k, side), ("back", k, side), ("back", -k, -side), ("front", k, -side)):
+        if stage and part in (None, name):
+            tall = high if stage == 2 else floor
+            box((x, y, tall / 2 + .02), (.07, .07, tall), beam)
+    home_walls(wall, (.09, .46, floor)[stage], part, k, side)
+    if part == "back":
+        return
+    if stage == 0:
+        for i in range(4):
+            box((-.2 + rng.uniform(-.03, .03), -side - .13 - (i % 2) * .1, .03 + (i // 2) * .035), (.62, .09, .03), wood[i], rng.uniform(-.05, .05))
+        for i in range(5):
+            rock((.28 + (i % 3) * .1, -side - .13 - (i // 3) * .09, .04), .062, (1, 1, .8), 40 + i, tones[i % 4], None)
+    if stage == 2:
+        home_frame(high, ridge, beam, k, side)
+
+
+# Três formas de casa e três telhados: `low` é a pedra, `high` a parede, `rz` a cumeeira, `left` e `right` os beirais.
+FORMS = {
+    "simple": dict(k=.44, y0=-.41, y1=.41, low=.18, high=.74, ry=0, rz=1.19, left=(-.51, .63), right=(.51, .63), door=0),
+    "family": dict(k=.46, y0=-.44, y1=.44, low=.26, high=1.12, ry=0, rz=1.56, left=(-.53, 1.05), right=(.53, 1.05), door=0),
+    "craft": dict(k=.46, y0=-.10, y1=.44, low=.26, high=.76, ry=.17, rz=1.25, left=(-.54, .6), right=(.54, .67), door=.17),
+}
+ROOFS = ("thatch", "board", "shingle")
+
+
+# Altura do vão da porta: cabe uma pessoa em pé, com folga.
+DOOR = .665
+
+# Piso do andar de cima da casa de família.
+FLOOR = .75
+
+
+def dwelling(form, roof, parts=("walls", "roof")):
+    """Partes: paredes, telhado, `patch` (remendo do último conserto) e `trim` (o que é pintado, em branco: o jogo dá a cor de quem mora ali)."""
+    f = FORMS[form]
+    if "walls" in parts:
+        dwelling_walls(form, f)
+    if "roof" in parts:
+        dwelling_roof(form, f, roof)
+    if "patch" in parts:
+        dwelling_patch(form, f, roof)
+    if "trim" in parts:
+        dwelling_trim(form, f, material("#ffffff", .3, 8, bump=.3))
+
+
+def dwelling_layer(form, roof, part):
+    """Só uma camada, recortada pelo que a casa tem na frente dela, para o 2D pôr por cima do desenho da casa."""
+    dwelling(form, roof)
+    for thing in list(bpy.data.objects):
+        if thing.type not in ("CAMERA", "LIGHT"):
+            thing.is_holdout = True
+    dwelling(form, roof, (part,))
+
+
+def dwelling_top(f, y):
+    """Altura do forro do telhado em cada ponto da empena."""
+    (ey, ez) = f["left"] if y < f["ry"] else f["right"]
+    t = (y - f["ry"]) / (ey - f["ry"])
+    return f["rz"] + (ez - f["rz"]) * t
+
+
+def dwelling_walls(form, f):
+    rng = random.Random({"simple": 90, "family": 91, "craft": 92}[form])
+    wood = [material(c, .35, 6, bump=.6, stretch=(6, 6, .7)) for c in ("#84704f", "#786446", "#8f7a58", "#6d5b41")]
+    beam, dark = material("#46382a", .3, 8, bump=.5), material("#17120d", 0, 1, bump=0)
+    lime = material("#93866c", .18, 9, bump=.3)
+    tones = ("#7d7972", "#746f67", "#86817a", "#6b6862")
+    k, y0, y1, low, high, door = (f[n] for n in ("k", "y0", "y1", "low", "high", "door"))
 
     def stones(start, end, top):
         a, b = Vector((*start, 0)), Vector((*end, 0))
@@ -388,62 +486,198 @@ def house(index, stage=3, part=None):
                 c = a.lerp(b, min(max((i + (0 if r % 2 else .5)) / n, .03), .97))
                 rock((c.x, c.y, .035 + r * .082), .078, (1, 1, .74), rng.randrange(200), rng.choice(tones), None if r else "#5a6238")
 
-    def wall(start, end, top):
-        stones(start, end, min(top, low))
-        if top > low:
-            plank_wall((*start, 0), (*end, 0), low - .02, top, rng, wood, n=max(3, round(math.dist(start, end) / .1)), uneven=.012 if stage != 1 else .05)
-            along = Vector(end) - Vector(start)
-            box(((start[0] + end[0]) / 2, (start[1] + end[1]) / 2, low), (along.length + .1, .075, .045), beam, math.atan2(along.y, along.x))
-
-    if stage < 3 and part != "front":
-        ball((0, 0, -.012), .62, material("#6d5b42", .3, 9, bump=.5), (1, .95, .04), .3, 7)
-    for name, x, y in (("back", -k, side), ("back", k, side), ("back", -k, -side), ("front", k, -side)):
-        if stage and part in (None, name):
-            box((x, y, high / 2 + .02), (.07, .07, high), beam)
-    home_walls(rng, wall, (.09, .42, high, high)[stage], part, stage)
-    if stage == 0:
-        if part != "back":
-            for i in range(4):
-                box((-.2 + rng.uniform(-.03, .03), -side - .13 - (i % 2) * .1, .03 + (i // 2) * .035), (.62, .09, .03), wood[i], rng.uniform(-.05, .05))
-            for i in range(5):
-                rock((.28 + (i % 3) * .1, -side - .13 - (i // 3) * .09, .04), .062, (1, 1, .8), 40 + i, tones[i % 4], None)
-        return
-    if stage < 3:
-        if stage == 2 and part != "back":
-            home_frame(rng, high, ridge, beam)
-        return
-    gable = lambda t: (ridge - high - .02) * (1 - abs(2 * t - 1))
+    floor = FLOOR if form == "family" else None
+    for start, end in (((-k, y0), (k, y0)), ((-k, y0), (-k, y1)), ((-k, y1), (k, y1)), ((k, y0), (k, door - .14)), ((k, door + .14), (k, y1))):
+        long = math.dist(start, end)
+        turn = math.atan2(end[1] - start[1], end[0] - start[0])
+        middle = ((start[0] + end[0]) / 2, (start[1] + end[1]) / 2)
+        stones(start, end, low)
+        top = (floor or high) if start[0] != end[0] or form != "craft" else high
+        wall_top = dwelling_top(f, y0) - .03 if form == "craft" and start[1] == end[1] == y0 else top
+        plank_wall((*start, 0), (*end, 0), low - .02, wall_top, rng, wood, n=max(3, round(long / .1)))
+        box((*middle, low), (long + .08, .075, .045), beam, turn)
     for x in (-k, k):
-        plank_wall((x, -side, 0), (x, side, 0), high - .02, high, rng, wood, gable, n=10)
-        box((x, 0, high), (.07, 2 * side + .06, .05), beam)
-    home_door(index, high, beam, True)
-    # Janela com vidraça e folhas abertas, pintadas da cor da casa.
-    trim = material(TRIMS[index], .3, 8, bump=.3)
-    box((-.02, -side - .03, .45), (.19, .02, .19), material("#1c1a18", .1, 4, .35, bump=0))
-    for x, w, z, h in ((-.02, .018, .45, .19), (-.02, .2, .45, .018), (-.02, .27, .345, .03), (-.02, .25, .555, .03)):
-        box((x, -side - .046, z), (w, .03, h), beam)
-    for x in (-.185, .145):
-        box((x, -side - .045, .45), (.115, .022, .2), trim)
-        for z in (.39, .51):
-            box((x, -side - .058, z), (.1, .01, .02), beam)
-    shingles = [material(c, .3, 7, bump=.5, stretch=(1, 5, 1), top=t) for c, t in
-                (("#5a4a40", None), ("#69564a", None), ("#4d4038", None), ("#625045", None), ("#574b3d", "#5c6440"))]
-    slope = Vector((0, side + .1, -(ridge - high) * (side + .1) / side))
-    for s in (-1, 1):
-        for r in range(8):
-            for c in range(13):
-                t = (r + .5) / 8
-                p = Vector(((c + .5 + (r % 2) * .5 - .25) / 13 * 2 * .53 - .53 + rng.uniform(-.006, .006), s * slope.y * t, ridge + .05 + slope.z * t))
-                shingle = box(p, (.077 + rng.uniform(-.004, .004), slope.length / 8 * 1.5, .016), rng.choice(shingles), soft=.004)
-                shingle.rotation_euler = (s * math.atan2(slope.z, slope.y) + s * .07 + rng.uniform(-.02, .02), 0, rng.uniform(-.03, .03))
-    tube([(-.55, 0, ridge + .075), (0, 0, ridge + .065), (.55, 0, ridge + .075)], .028, beam)
+        for y in (y0, y1):
+            box((x, y, high / 2 + .02), (.07, .07, high), beam)
+    # Empenas, com a altura do telhado em cada tábua.
+    for x in (-k, k):
+        base = high - .02
+        if form == "family":
+            continue
+        a, b = y0, y1
+        plank_wall((x, a, 0), (x, b, 0), base, base, rng, wood, lambda t: max(.02, dwelling_top(f, a + (b - a) * t) - base - .05), n=10, uneven=.004)
+        box((x, (a + b) / 2, high), (.07, b - a + .06, .05), beam)
+    if form == "family":
+        # Andar de cima em barro caiado, com a madeira à vista.
+        box((0, 0, (floor + high) / 2), (2 * k + .03, y1 - y0 + .03, high - floor), lime)
+        for x in (-k, k):
+            for i in range(9):
+                y = y0 + (y1 - y0) * (i + .5) / 9
+                box((x, y, (high - .02 + dwelling_top(f, y) - .04) / 2), (.05, (y1 - y0) / 9 + .003, max(.02, dwelling_top(f, y) - .04 - high + .02)), lime, soft=.001)
+        for z in (floor, high):
+            box((0, y0 - .02, z), (2 * k + .12, .05, .05), beam)
+            box((0, y1 + .02, z), (2 * k + .12, .05, .05), beam)
+            for x in (-k - .02, k + .02):
+                box((x, 0, z), (.05, y1 - y0 + .1, .05), beam)
+        for x in (-.44, -.22, .02, .24, .44):
+            box((x, y0 - .02, (floor + high) / 2), (.04, .035, high - floor), beam)
+        for a, b in ((-.44, -.22), (.44, .24)):
+            box(((a + b) / 2, y0 - .02, (floor + high) / 2), (.33, .03, .035), beam, tilt=(b - a, 0, high - floor))
+        for x in (k + .025,):
+            for y in (-.44, -.2, .2, .44):
+                box((x, y, (floor + high) / 2), (.035, .04, high - floor), beam)
+            box((x, 0, (high + f["rz"]) / 2 - .05), (.035, .04, f["rz"] - high - .1), beam)
+            for s in (-1, 1):
+                box((x, s * .25, high + .13), (.035, .035, .4), beam, tilt=None).rotation_euler = (s * .75, 0, 0)
+    # Vão, batentes e verga da porta.
+    head = DOOR
+    box((k + .012, door, head / 2), (.05, .27, head), dark)
+    for y in (door - .145, door + .145):
+        box((k + .035, y, head / 2 + .01), (.05, .04, head + .02), beam)
+    box((k + .04, door, head + .01), (.06, .36, .045), beam)
+    box((k + .05, door, .02), (.07, .32, .045), material("#77736c", .3, 10, bump=.6))
+
+    def window(x, z, w, h):
+        glass = material("#1c1a18", .1, 4, .35, bump=0)
+        box((x, y0 - .03, z), (w, .02, h), glass)
+        for dx, dw, dz, dh in ((0, .018, 0, h), (0, w, 0, .016), (0, w + .07, -h / 2 - .01, .03), (0, w + .05, h / 2 + .01, .03)):
+            box((x + dx, y0 - .046, z + dz), (dw, .03, dh), beam)
+
+    if form == "simple":
+        window(-.04, .47, .16, .16)
+    elif form == "family":
+        window(-.02, .5, .19, .17)
+        window(-.1, .92, .13, .15)
+        window(.13, .92, .13, .15)
+        box((k + .03, 0, .95), (.02, .15, .17), material("#1c1a18", .1, 4, .35, bump=0))
+        for z in (.86, 1.04):
+            box((k + .045, 0, z), (.03, .21, .028), beam)
+        for y in (-.085, 0, .085):
+            box((k + .045, y, .95), (.03, .02, .17), beam)
+        # Cobertura da porta, sobre mãos-francesas.
+        for y in (-.17, .17):
+            tube([(k + .02, y, .6), (k + .17, y, .7)], .014, beam, 6)
+        for i in range(6):
+            box((k + .11, -.2 + i * .08, .755), (.24, .075, .018), rng.choice(wood), tilt=(1, 0, -.42))
+    else:
+        # Telheiro de trabalho: esteios, bancada, lenha e ferramentas na parede.
+        for x in (-.42, 0, .42):
+            tube([(x, -.47, 0), (x, -.47, .64)], [.03, .025], beam, 8)
+        box((0, -.47, .625), (.98, .05, .045), beam)
+        for x in (-.42, .42):
+            tube([(x, -.47, .47), (x + (.13 if x < 0 else -.13), -.47, .61)], .014, beam, 6)
+        ball((0, -.3, -.012), .4, material("#6d5b42", .3, 9, bump=.5), (1.1, .5, .05), .2, 7)
+        for x in (.02, .34):
+            for y in (-.34, -.2):
+                tube([(x, y, 0), (x, y, .2)], .018, beam, 7)
+        for i in range(3):
+            box((.18, -.34 + i * .06, .215), (.46, .056, .026), wood[i])
+        box((.12, -.3, .245), (.16, .05, .03), wood[2], .4)
+        cuts = [material(c, .3, 9, bump=.5) for c in ("#7a6243", "#6b5439", "#8c7350")]
+        for r in range(3):
+            for i in range(4 - r):
+                y = -.37 + i * .064 + r * .032
+                tube([(-.38, y, .035 + r * .055), (-.13, y + rng.uniform(-.006, .006), .035 + r * .055)], .031, cuts[(i + r) % 3], 9)
+        steel, handle = material("#6d6f70", .2, 9, .5), material("#8a6b45", .3, 8, bump=.3)
+        for x, h in ((.06, .2), (.18, .24), (.3, .18)):
+            tube([(x, y0 - .055, .36), (x, y0 - .055, .36 + h)], .009, handle, 6)
+            box((x + .02, y0 - .06, .36 + h - .01), (.07, .02, .04), steel)
+        window(-.24, .53, .16, .16)
     # Chaminé de pedra.
-    box((-.26, -.12, 1.08), (.13, .13, .44), material("#4a4540", .3, 12, bump=.6))
-    for r in range(6):
+    cx, cy = -.26, .13 if form != "craft" else .3
+    base, tip = dwelling_top(f, cy) - .08, f["rz"] + (.2 if form != "simple" else .13)
+    wide = .13 if form != "simple" else .105
+    box((cx, cy, (base + tip) / 2), (wide, wide, tip - base), material("#4a4540", .3, 12, bump=.6))
+    for r in range(max(2, round((tip - base) / .075))):
         for i in range(4):
             a = math.pi / 4 + i * math.pi / 2 + (r % 2) * .5
-            rock((-.26 + .07 * math.cos(a), -.12 + .07 * math.sin(a), .9 + r * .075), .066, (1, 1, .72), rng.randrange(200), rng.choice(tones), None)
-    box((-.26, -.12, 1.345), (.11, .11, .02), material("#15110e", 0, 1, bump=0))
+            rock((cx + wide * .54 * math.cos(a), cy + wide * .54 * math.sin(a), base + .03 + r * .075), wide / 2, (1, 1, .72), rng.randrange(200), rng.choice(tones), None)
+    box((cx, cy, tip + .012), (.09, .09, .02), material("#15110e", 0, 1, bump=0))
+
+
+def dwelling_slopes(f):
+    for (ey, ez) in (f["left"], f["right"]):
+        yield Vector((0, f["ry"], f["rz"] + .045)), Vector((0, ey - f["ry"], ez - f["rz"])), 1 if ey > f["ry"] else -1
+
+
+def dwelling_roof(form, f, roof):
+    rng = random.Random(70 + ROOFS.index(roof))
+    beam = material("#46382a", .3, 8, bump=.5)
+    reach = f["k"] + .08
+    for top, down, s in dwelling_slopes(f):
+        long, angle = down.length, s * math.atan2(down.z, abs(down.y))
+        lift = Vector((0, -down.z * s, abs(down.y))).normalized()
+        # Forro: fecha qualquer fresta entre as peças.
+        under = box(top + down * .5 - lift * .03, (2 * reach - .04, long, .016), beam)
+        under.rotation_euler = (angle, 0, 0)
+        if roof == "shingle":
+            tones = [material(c, .3, 7, bump=.5, stretch=(1, 5, 1), top=t) for c, t in
+                     (("#5a4a40", None), ("#69564a", None), ("#4d4038", None), ("#625045", None), ("#574b3d", "#5c6440"))]
+            rows = round(long / .083)
+            for r in range(rows):
+                for c in range(13):
+                    p = top + down * ((r + .5) / rows) + Vector(((c + .5 + (r % 2) * .5 - .25) / 13 * 2 * (reach - .01) - reach + .01 + rng.uniform(-.006, .006), 0, 0))
+                    piece = box(p, (2 * reach / 13 * .96 + rng.uniform(-.004, .004), long / rows * 1.5, .016), rng.choice(tones), soft=.004)
+                    piece.rotation_euler = (angle + s * .07 + rng.uniform(-.02, .02), 0, rng.uniform(-.03, .03))
+        elif roof == "board":
+            tones = [material(c, .35, 7, bump=.6, stretch=(1, 6, 6)) for c in ("#716a5d", "#645d51", "#7a7264", "#5a544a")]
+            for i in range(13):
+                x = -reach + 2 * reach * (i + .5) / 13
+                share = 1 + rng.uniform(-.03, .04)
+                box(top + Vector((x, 0, 0)) + down * share / 2 + lift * ((i % 2) * .014), (long * share, .088, .018), rng.choice(tones), tilt=down)
+            for t in (.3, .74):
+                at = top + down * t + lift * .035
+                tube([(-reach - .02, at.y, at.z), (0, at.y, at.z + .006), (reach + .02, at.y, at.z)], .015, beam, 6)
+        else:
+            tones = [material(c, .35, 22, bump=.9, stretch=(9, 1, 1)) for c in ("#74694b", "#6b6044", "#7b7053", "#635a42")]
+            rows = max(5, round(long / .11))
+            for r in range(rows):
+                for c in range(11):
+                    p = top + down * ((r + .55) / rows) + lift * .012 + Vector((-reach - .01 + (2 * reach + .02) * (c + .5 + (r % 2) * .3 - .15) / 11, 0, 0))
+                    piece = box(p, (2 * reach / 11 * 1.14, long / rows * 1.75, .05), rng.choice(tones), soft=.012)
+                    piece.rotation_euler = (angle + s * .1 + rng.uniform(-.03, .03), 0, rng.uniform(-.07, .07))
+    y, z = f["ry"], f["rz"]
+    if roof == "thatch":
+        straw = [material(c, .35, 22, bump=.9, stretch=(9, 1, 1)) for c in ("#6b6044", "#74694b")]
+        for i in range(9):
+            x = -reach - .01 + (2 * reach + .02) * (i + .5) / 9
+            tube([(x - .07, y, z + .075), (x + .07, y, z + .075 + rng.uniform(-.006, .008))], [(.075, .045), (.07, .042)], straw[i % 2], 8)
+        for i in range(5):
+            x = -reach + .1 + (2 * reach - .2) * i / 4
+            for s in (-1, 1):
+                tube([(x - s * .04, y - .13, z - .0), (x + s * .02, y + .05, z + .15)], .009, beam, 5)
+                tube([(x + s * .04, y + .13, z - .0), (x - s * .02, y - .05, z + .15)], .009, beam, 5)
+    elif roof == "board":
+        tube([(-reach - .02, y, z + .075), (reach + .02, y, z + .07)], .03, material("#67543a", .35, 7, bump=.6, stretch=(1, 5, 5)), 9)
+    else:
+        tube([(-reach - .01, y, z + .068), (0, y, z + .06), (reach + .01, y, z + .068)], .028, beam)
+
+
+def dwelling_patch(form, f, roof):
+    """Remendo do último conserto: madeira nova, mais clara."""
+    rng = random.Random(5)
+    fresh = [material(c, .3, 7, bump=.5, stretch=(1, 6, 6)) for c in ("#7d6848", "#715c3e", "#857050")]
+    for top, down, s in dwelling_slopes(f):
+        lift = Vector((0, -down.z * s, abs(down.y))).normalized()
+        for x, t in ((.1, .5), (.185, .52), (.27, .49)) if s < 0 else ((-.1, .35), (-.02, .37)):
+            box(top + Vector((x, 0, 0)) + down * t + lift * (.05 if roof == "thatch" else .03), (.21 + rng.uniform(-.02, .02), .08, .016), rng.choice(fresh), tilt=down)
+
+
+def dwelling_trim(form, f, trim):
+    """O que é pintado: porta e folhas de janela, na cor de quem mora ali."""
+    beam = material("#46382a", .3, 8, bump=.5)
+    k, y0, door = f["k"], f["y0"], f["door"]
+    head = DOOR
+    for i in range(4):
+        box((k + .045, door - .09 + i * .06, head / 2 + .005), (.025, .056, head - .03), trim)
+    pairs = {"simple": ((-.04, .47, .16, .16, (-1,)),), "family": ((-.02, .5, .19, .17, (-1, 1)), (-.1, .92, .13, .15, (-1,)), (.13, .92, .13, .15, (1,))), "craft": ()}[form]
+    for x, z, w, h, sides in pairs:
+        for s in sides:
+            wide = .1 if w > .14 else .07
+            box((x + s * (w / 2 + wide / 2 + .015), y0 - .045, z), (wide, .022, h + .01), trim)
+    if form == "family":
+        for s in (-1, 1):
+            box((k + .045, s * .155, .95), (.022, .085, .17), trim)
 
 
 def trade_sign():
@@ -1984,6 +2218,8 @@ def corn_basket(is_seed=False):
         tube([c - w * .15, c - w * .1, c - w * .05], [.007, .024, .035], husk, 8)
 
 
+DWELLING = (116, 152, 58, 120)
+
 SPRITES = {
     **{f"field_soil_{i}": (72, 44, 36, 24, lambda i=i: soil(i)) for i in range(3)},
     **{f"corn_{i}{'b' if seed else ''}": (80, 92, 40, 70, lambda i=i, seed=seed: corn(i, seed)) for i in range(4) for seed in (0, 1)},
@@ -1996,8 +2232,12 @@ SPRITES = {
     "oak": (76, 84, 36, 74, lambda: oak(3, "#74853f")), "bush": (52, 40, 25, 31, bush), "stump": (28, 20, 13, 13, stump),
     "rock_large": (84, 76, 41, 60, rock_large), "rock_small": (68, 48, 33, 34, rock_small),
     **{f"tent_{i}": (80, 66, 40, 46, lambda i=i: tent(i)) for i in range(6)},
-    **{f"{name}_{i}": (112, 108, 56, 76, lambda build=build, i=i: build(i)) for name, build in (("cabin", cabin), ("house", house)) for i in range(6)},
-    **{f"{name}_work_{i}_{part}": (112, 108, 56, 76, lambda build=build, i=i, part=part: build(0, i, part)) for name, build in (("cabin", cabin), ("house", house)) for i in range(3) for part in SIDES},
+    **{f"cabin_{i}": (112, 108, 56, 76, lambda i=i: cabin(i)) for i in range(6)},
+    **{f"cabin_work_{i}_{part}": (112, 108, 56, 76, lambda i=i, part=part: cabin(0, i, part)) for i in range(3) for part in SIDES},
+    **{f"dw_{form}_{roof}": (*DWELLING, lambda form=form, roof=roof: dwelling(form, roof)) for form in FORMS for roof in ROOFS},
+    **{f"dw_{form}_{roof}_{part}": (*DWELLING, lambda form=form, roof=roof, part=part: dwelling_layer(form, roof, part))
+       for form in FORMS for roof in ROOFS for part in ("trim", "patch") if (roof, part) != ("thatch", "patch")},
+    **{f"dw_{form}_work_{i}_{part}": (*DWELLING, lambda form=form, i=i, part=part: dwelling_works(form, i, part)) for form in ("simple", "family") for i in range(3) for part in SIDES},
     "storehouse": (112, 108, 56, 80, storehouse), "workbench": (76, 60, 38, 40, workbench),
     "home_rug": (112, 92, 48, 52, home_rug), "home_line": (112, 92, 48, 52, home_line), "home_garden": (112, 92, 48, 52, home_garden),
     "sapling": (24, 28, 12, 23, sapling),
@@ -2034,18 +2274,50 @@ SPRITES = {
     **{f"rabbit_{i}": (36, 30, 17, 25, lambda i=i: rabbit(i)) for i in range(2)},
 }
 
+SPRITES |= landscape.PLANTS | landscape.CREATURES
+SPRITES |= {f"wind_tree_{name}": (84, 68, 30, 56, lambda seed=seed: wind_tree(seed)) for seed, name in ((7, "a"), (8, "b"))}
+
 # No inverno, a neve cobre o que olha para cima, e o carvalho perde as folhas.
 SPRITES |= {f"{name}_winter": SPRITES[name] for name in
             ("pine_a", "pine_b", "bush", "rock_large", "rock_small", "storehouse", "workbench", "tool_rack", "seat_log_0", "seat_log_1", "seat_log_2", "seat_log_3", "logs", "stones", "stump", "grave", "boat", "vow", "street_sign", "relic_paper", "relic_paper_sand", "relic_crate", "relic_prow", "relic_board", "wreck_1_bare", "wreck_2_bare", "reef", "wreck_0", "wreck_1", "wreck_2",
-             *(f"{name}_{i}" for name in ("cabin", "house") for i in range(6)), *(f"{name}_work_{i}_{part}" for name in ("cabin", "house") for i in range(3) for part in SIDES),
+             *(f"cabin_{i}" for i in range(6)), *(f"{name}_work_{i}_{part}" for name in ("cabin", "dw_simple", "dw_family") for i in range(3) for part in SIDES), *(f"dw_{form}_{roof}" for form in FORMS for roof in ROOFS),
              *(f"tent_{i}" for i in range(6)), *(f"tent_work_{i}" for i in range(3)), *(f"storehouse_work_{i}" for i in range(6)), "workbench_work_0", "workbench_work_1",
              *(f"{name}_{part}" for name in ("hen_house", "pig_pen") for part in ("back", "front", "work_0", "work_1")),
-             "market", "market_work_0", "market_work_1", "workshop", "workshop_work_0", "workshop_work_1", "workshop_work_2", "bank", "bank_work_0", "bank_work_1", "bank_work_2", "board", "board_1", "board_2", "board_3", "board_work_0", "board_work_1", "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "field_soil_0", "field_soil_2", "field_back", "field_front", "field_work_0", "field_work_1", "corn_3", "corn_3b", "home_rug", "home_line", "sapling")}
+             "market", "market_work_0", "market_work_1", "workshop", "workshop_work_0", "workshop_work_1", "workshop_work_2", "bank", "bank_work_0", "bank_work_1", "bank_work_2", "board", "board_1", "board_2", "board_3", "board_work_0", "board_work_1", "benches", "benches_work_0", "benches_work_1", "bench_a", "bench_b", "torch", "torch_work", "field_soil_0", "field_soil_2", "field_back", "field_front", "field_work_0", "field_work_1", "corn_3", "corn_3b", "home_rug", "home_line", "sapling", "fallen_log", "reeds_a", "reeds_b", "wind_tree_a", "wind_tree_b")}
 SPRITES["oak_winter"] = (76, 84, 36, 74, bare_oak)
 SPRITES["oak_bare"] = (76, 84, 36, 74, bare_oak)
 SPRITES["home_garden_winter"] = (112, 92, 48, 52, lambda: home_garden(True))
 SPRITES["oak_autumn"] = (76, 84, 36, 74, lambda: oak(3, "#8a6432", 6500))
 SPRITES["bush_autumn"] = (52, 40, 25, 31, lambda: bush("#75683a"))
+
+# Ninguém é mais alto que a porta: o que tem porta ou cobertura cresce, igual nos dois mundos (largura, altura).
+GROWN = {
+    "dw_": (1.28, 1.5), "cabin_": (1.18, 1.5), "tent_": (1.18, 1.22), "storehouse": (1.24, 1.56), "workshop": (1.12, 1.55), "market": (1.12, 1.62), "bank": (1.12, 1.6),
+    "workbench": (1, 1.12), "tool_rack": (1, 1.12), "rack_": (1, 1.12), "board": (1, 1.5), "corn_": (1, 1.45),
+}
+
+
+def size_of(name):
+    return next((size for start, size in GROWN.items() if name.startswith(start)), (1, 1))
+
+
+def framed(name, width, height, ax, ay):
+    """O quadro do desenho, maior se ele cresce; o da casa já vem na medida."""
+    across, up = (1, 1) if name.startswith("dw_") else size_of(name)
+    return math.ceil(width * across), math.ceil(ay * up) + math.ceil((height - ay) * across), math.ceil(ax * across), math.ceil(ay * up)
+
+
+def grow(name):
+    across, up = size_of(name)
+    if (across, up) == (1, 1):
+        return
+    pivot = bpy.data.objects.new("grown", None)
+    bpy.context.collection.objects.link(pivot)
+    for thing in list(bpy.data.objects):
+        if thing is not pivot and thing.parent is None and thing.type not in ("CAMERA", "LIGHT"):
+            thing.parent = pivot
+    pivot.scale = (across, across, up)
+
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or SPRITES:
@@ -2053,6 +2325,7 @@ if __name__ == "__main__":
         reset()
         WINTER["on"] = name.endswith("_winter")
         draw()
-        render(OUT / f"{name}.png", *frame)
+        grow(name)
+        render(OUT / f"{name}.png", *framed(name, *frame))
         if name == "fire_out":
             flames()

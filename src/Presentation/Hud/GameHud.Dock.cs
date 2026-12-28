@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -29,9 +30,20 @@ public partial class GameHud
     /// <summary>As páginas de cada grupo, na linha logo acima dele. Uma página só não precisa de linha.</summary>
     private readonly Dictionary<DockGroup, HBoxContainer> _pages = [];
     private readonly Dictionary<DockGroup, Button> _lastPage = [];
+    private const float DrawerTop = 56;
+
+    /// <summary>A parte da altura que o Armazém pode tomar: ele é o mais largo, e o mundo continua à vista em cima.</summary>
+    private const float MostStorage = 0.72f;
+
     private readonly PanelContainer _tray = CreatePanel(0.9f);
+    private readonly VBoxContainer _trayRows = new();
+    private readonly HBoxContainer _buildHeader = new() { Name = "BuildHeader" };
+    private readonly Label _buildTitle = new() { Text = "Construir" };
+    private readonly Label _buildNote = new() { Name = "BuildNote" };
+    private BuildingKind? _pointedBuild;
     private readonly PanelContainer _cellPanel = new() { Name = "CellPanel", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
     private readonly PanelContainer _cameraFrame = new() { Name = "CameraFrame" };
+    private Button? _shownStorage;
     private bool _isBuildOpen;
 
     /// <summary>Na chegada a bandeja de obras vem aberta sozinha, até o grupo passar a primeira noite.</summary>
@@ -40,7 +52,7 @@ public partial class GameHud
     private Dictionary<DockGroup, Button[]> Pages => new()
     {
         [DockGroup.Work] = [_priorities, _tools],
-        [DockGroup.Storage] = [_accounts],
+        [DockGroup.Storage] = [_accounts, _coinsPage, _businessPage, _bankPage],
         [DockGroup.Story] = [_chronicle, _newspaper, _knowledge],
     };
 
@@ -52,7 +64,21 @@ public partial class GameHud
         box.AddThemeConstantOverride("separation", 4);
         _tray.Name = "Tray";
         _tray.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-        var rows = new VBoxContainer();
+        var rows = _trayRows;
+        _buildTitle.AddThemeFontOverride("font", MenuStyle.TitleFont(1));
+        _buildTitle.AddThemeFontSizeOverride("font_size", 18);
+        _buildTitle.AddThemeColorOverride("font_color", MenuStyle.Gold);
+        HudStyle.Write(_buildNote, 15, HudStyle.Muted);
+        _buildNote.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _buildNote.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _buildNote.VerticalAlignment = VerticalAlignment.Bottom;
+        _buildNote.CustomMinimumSize = new Vector2(BuildNoteWidth, 0);
+        _buildHeader.AddThemeConstantOverride("separation", 16);
+        _buildHeader.AddChild(_buildTitle);
+        _buildHeader.AddChild(_buildNote);
+        _buildBar.AddThemeConstantOverride("h_separation", 6);
+        _buildBar.AddThemeConstantOverride("v_separation", 6);
+        rows.AddChild(_buildHeader);
         rows.AddChild(_buildBar);
         foreach (var (group, pages) in Pages)
         {
@@ -133,7 +159,13 @@ public partial class GameHud
         }
         else if (group == DockGroup.People)
         {
-            ChooseColumns(IsTabOpen || !_isPeopleOpen, _isReportsOpen);
+            // Com a ficha de alguém aberta, o clique fecha a gaveta inteira.
+            ChooseColumns(IsTabOpen || (!_isPeopleOpen && !_personFrame.Visible), _isReportsOpen);
+            if (_personFrame.Visible)
+            {
+                CloseThing();
+            }
+
             _isBuildOpen &= _isBuildTaught;
             CloseTabs();
         }
@@ -181,7 +213,18 @@ public partial class GameHud
             row.Visible = group == openGroup && Pages[group].Count(p => p.Visible) > 1;
         }
 
-        _tray.Visible = _buildBar.Visible || _pages.Values.Any(r => r.Visible);
+        if (new[] { _toolFrame, _priorityFrame }.FirstOrDefault(d => d.Visible) is { } drawer)
+        {
+            drawer.TakePages(_pages[DockGroup.Work]);
+        }
+
+        if (_stockFrame.Visible)
+        {
+            _stockFrame.TakePages(_pages[DockGroup.Storage]);
+        }
+
+        RefreshBuildNote(colony);
+        _tray.Visible = _buildBar.Visible || _pages.Values.Any(r => r.Visible && r.GetParent() == _trayRows);
         foreach (var (group, button) in _dock)
         {
             button.Visible = group switch
@@ -193,7 +236,7 @@ public partial class GameHud
             var isOpen = group switch
             {
                 DockGroup.Build => _buildBar.Visible,
-                DockGroup.People => _peopleFrame.Visible,
+                DockGroup.People => _peopleFrame.Visible || _personFrame.Visible,
                 _ => group == openGroup,
             };
             button.Refresh(isOpen, hasNews: group == DockGroup.Story && colony.Editions.Count > _editionSeen);
@@ -206,6 +249,83 @@ public partial class GameHud
         _cellPanel.ResetSize();
         _cameraFrame.ResetSize();
     }
+
+    /// <summary>A gaveta do Armazém, com uma das quatro páginas.</summary>
+    private void RefreshStorage(Colony colony)
+    {
+        _accounts.Visible = colony.IsLedgerKnown;
+        _coinsPage.Visible = _accounts.Visible && colony.AreCoinsKnown;
+        _businessPage.Visible = _accounts.Visible && (colony.AreBusinessesKnown || colony.Businesses.Count > 0);
+        _bankPage.Visible = _accounts.Visible && colony.Bank is not null;
+
+        // A página aberta pode deixar de existir, como a do banco que fecha; o estoque fica no lugar.
+        if (Pages[DockGroup.Storage].Any(p => p.ButtonPressed && !p.Visible))
+        {
+            _accounts.ButtonPressed = _accounts.Visible;
+        }
+
+        var wasShown = _shownStorage;
+        _shownStorage = Pages[DockGroup.Storage].FirstOrDefault(p => p.Visible && p.ButtonPressed);
+        _stockFrame.Visible = _shownStorage is not null;
+        if (!_stockFrame.Visible)
+        {
+            return;
+        }
+
+        (_stockPanel.Visible, _coinsPanel.Visible) = (_shownStorage == _accounts, _shownStorage == _coinsPage);
+        (_businessPanel.Visible, _bankPanel.Visible) = (_shownStorage == _businessPage, _shownStorage == _bankPage);
+        if (_stockPanel.Visible)
+        {
+            _stockPanel.Refresh(colony);
+        }
+        else if (_coinsPanel.Visible)
+        {
+            _coinsPanel.Refresh(colony);
+        }
+        else if (_businessPanel.Visible)
+        {
+            _businessPanel.Refresh(colony);
+        }
+        else
+        {
+            _bankPanel.Refresh(colony);
+        }
+
+        if (wasShown != _shownStorage)
+        {
+            _stockFrame.ScrollToTop();
+        }
+
+        _stockFrame.Fit(Mathf.Min(DrawerRoom, Size.Y * MostStorage), fills: _coinsPage.Visible);
+    }
+
+    /// <summary>Para que serve a obra apontada ou escolhida, e o que falta para ela.</summary>
+    private void RefreshBuildNote(Colony colony)
+    {
+        // Na chegada só há um botão, que já diz tudo.
+        _buildHeader.Visible = _buildBar.Visible && _buildButtons.Values.Any(b => b.Visible);
+        if (!_buildHeader.Visible)
+        {
+            return;
+        }
+
+        var placing = _buildButtons.Where(b => b.Value.Visible && b.Value.ButtonPressed).Select(b => (BuildingKind?)b.Key).FirstOrDefault();
+        var kind = _pointedBuild is { } pointed && _buildButtons[pointed].Visible ? pointed : placing;
+        _buildNote.Text = _demolish.ButtonPressed ? "Clique no que quer tirar do lugar."
+            : _fire.Visible && _fire.IsHovered() ? _fire.TooltipText.Replace("\n", " ", StringComparison.Ordinal)
+            : kind is null ? "Escolha a obra e depois o lugar dela, no chão." + Finished(colony)
+            : _buildButtons[kind.Value].TooltipText.Replace("\n", " ", StringComparison.Ordinal);
+    }
+
+    /// <summary>As obras que já não aparecem porque a vila tem todas as que precisa.</summary>
+    private static string Finished(Colony colony)
+    {
+        var done = Enum.GetValues<BuildingKind>().Where(k => colony.IsAvailable(k) && colony.HasReachedLimit(k)).Select(k => Texts.Name(k).ToLowerInvariant()).ToList();
+        return done.Count == 0 ? "" : $" A vila já tem: {string.Join(", ", done)}.";
+    }
+
+    /// <summary>Entre a faixa do alto e os medalhões.</summary>
+    private float DrawerRoom => (_buildFrame.GlobalPosition.Y / _scale) - DrawerTop;
 
     /// <summary>Quando o próximo passo pede um botão guardado em um grupo fechado, é o grupo que pulsa.</summary>
     private void PointDock(Color glow)

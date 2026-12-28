@@ -56,4 +56,5 @@ Um canteiro de milho, de quatro quadrados, com uma colheita por ano. É a menor 
 - **Quando aparece:** depois de um inverno em que a comida do assentamento chegou a dar para quatro dias ou menos.
 - **Vigor:** começa em 76 e muda a cada amanhecer, com a causa anotada no painel. Com vigor 100, rende 45 de comida.
 - **Quem trabalha:** os moradores, conforme a linha Lavoura em Prioridades, ou o fundador, pelo painel.
+- **Lagartas (0.51):** na vila grande, com três canteiros ou mais, uma praga pode começar em um deles enquanto o milho cresce, com mariposas em cima do milho. Catar todo dia a segura; largada, ela come a folha, tira vigor e passa para os canteiros a até três quadrados.
 - **O que não entrou:** feno, pasto, pomar, segunda cultura, solo que cansa, conservação da comida e bichos que entram no canteiro. Os coelhos pesam pela quantidade na ilha, sem serem vistos comendo.

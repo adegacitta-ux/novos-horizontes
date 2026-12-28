@@ -177,7 +177,7 @@ public sealed partial class Colony
             return 0;
         }
 
-        var wanted = Rules.Upkeep.WoodCost + (home.Comfort < Rules.Pastimes.HomeLevels ? Rules.Pastimes.HomeWoodCost : 0);
+        var wanted = RepairOf(home).WoodCost + (home.Comfort < Rules.Pastimes.HomeLevels ? Rules.Pastimes.HomeWoodCost : 0);
         return Math.Max(0, wanted - home.Wood);
     }
 

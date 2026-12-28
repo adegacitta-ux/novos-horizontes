@@ -64,9 +64,9 @@ public partial class ColonyView
         _ => StandFrame,
     };
 
-    /// <summary>A roupa sendo feita: primeiro se raspa a pele e depois se costura; nulo para as outras peças.</summary>
-    private bool? IsScraping(Person person) =>
-        person.Order is { Kind: OrderKind.Craft } order && _colony!.CraftJobs.FirstOrDefault(j => j.Id == order.TargetId) is { Kind: ToolKind.Coat } job
+    /// <summary>A roupa sendo feita: primeiro se raspa a pele e depois se costura; o remendo é só costura. Nulo para as outras peças.</summary>
+    private bool? IsScraping(Person person) => _colony!.ToolBeingMendedBy(person) is { Kind: ToolKind.Coat } ? false
+        : person.Order is { Kind: OrderKind.Craft } order && _colony.CraftJobs.FirstOrDefault(j => j.Id == order.TargetId) is { Kind: ToolKind.Coat } job
             ? job.WorkDone * 2 < _colony.Rules.Tools[job.Kind].WorkMinutes : null;
 
     /// <summary>Para que lado se estica a pele: o do trabalho ou o mais próximo em que ela não cai em cima do que está no chão.</summary>
@@ -111,8 +111,9 @@ public partial class ColonyView
             items.Add((at.Y - 1f, () =>
             {
                 var sprite = Sprites.Get(name);
-                _drawn.Add((GamePick(carcass), null, sprite.At(at)));
-                DrawSetTransform(at, 0f, new Vector2(looksLeft ? -1f : 1f, 1f));
+                var size = SizeOf(carcass.Kind);
+                _drawn.Add((GamePick(carcass), null, sprite.At(at, size)));
+                DrawSetTransform(at, 0f, new Vector2(looksLeft ? -size : size, size));
                 DrawTextureRect(sprite.Texture, sprite.At(Vector2.Zero), false, Colors.White);
                 DrawSetTransform(Vector2.Zero);
             }

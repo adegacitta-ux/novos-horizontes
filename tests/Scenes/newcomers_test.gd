@@ -58,9 +58,9 @@ func _check_greeting() -> void:
 	_hud.OpenPerson(3)
 	await _frames(6)
 	_check(await _until(func() -> bool: return _sees("Esperando o barco na praia"), 2400), "ele espera na praia")
+	_check(_sees("Motivo: já conhece quem vem"), "e o jogo diz por que é ele")
 	_press("Fechar")
 	await _frames(10)
-	_check(_sees("Motivo: já conhece quem vem"), "e o jogo diz por que é ele")
 	_press("Ir ver")
 	var seen := {}
 	for i in 2400:

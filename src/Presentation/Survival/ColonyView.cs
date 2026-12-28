@@ -29,7 +29,10 @@ public partial class ColonyView : Node2D
     private const float NearZoom = 1.9f;
 
     /// <summary>O tamanho da árvore jovem diante da adulta; vale também no 3D.</summary>
-    public const float YoungSize = 0.48f;
+    public const float YoungSize = 0.58f;
+
+    /// <summary>Quanto a árvore cresce em relação ao desenho, para passar bem da altura de uma pessoa.</summary>
+    public const float TreeSize = 1.2f;
 
     /// <summary>Folga em volta da tela, para sombras compridas e desenhos altos não sumirem na borda.</summary>
     private const float ScreenMargin = 190f;
@@ -242,6 +245,7 @@ public partial class ColonyView : Node2D
         ForgetWolves();
         ForgetSounds();
         PlaceLandmarks(hills);
+        ShowLandscape(colony, route);
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         _rocks =
         [
@@ -271,6 +275,7 @@ public partial class ColonyView : Node2D
         _minuteFraction = minuteFraction;
         _clock += delta;
         MoveToSpots(delta);
+        RefreshLandscape(delta);
         if (delta > 0)
         {
             AdvanceStrides(delta);
@@ -480,6 +485,7 @@ public partial class ColonyView : Node2D
         }
 
         AddGame(items);
+        AddLandscape(items);
         foreach (var person in Present.Where(p => !IsInside(p)))
         {
             var at = PositionOf(person) + (Arrival is null ? _offsets.GetValueOrDefault(person.Id) : Vector2.Zero);
@@ -1063,7 +1069,7 @@ public partial class ColonyView : Node2D
             _ => "oak",
         };
         var leaves = WithLeaves(kind, node.Position);
-        DrawSprite(leaves, at, variation * growth, Colors.White, WindAt(at));
+        DrawSprite(leaves, at, TreeSize * variation * growth, Colors.White, WindAt(at));
         if (leaves == "oak_autumn" && _zoom >= NearZoom)
         {
             DrawFallingLeaves(at, node.Id);
@@ -1090,7 +1096,7 @@ public partial class ColonyView : Node2D
         var side = _animalLooksLeft.GetValueOrDefault(animal.Id, animal.Id % 2 == 0) ? -1f : 1f;
         var stride = Mathf.Abs(Mathf.Sin((float)(_clock * 9) + animal.Id));
         var frame = isMoving && stride > 0.5f ? 1 : 0;
-        var hop = isMoving ? stride * (animal.Kind == AnimalKind.Rabbit ? 6f : 1.5f) : 0f;
+        var hop = isMoving ? stride * (animal.Kind == AnimalKind.Rabbit ? 4f : 1.2f) : 0f;
         if (animal.Kind == AnimalKind.Hen && !isMoving)
         {
             // Parada, a galinha cisca de tempos em tempos.
@@ -1099,7 +1105,7 @@ public partial class ColonyView : Node2D
         }
 
         var name = animal.Kind == AnimalKind.Hen && animal.Id % 3 == 0 ? "hen_pale" : animal.Kind.ToString().ToLowerInvariant();
-        var size = _colony!.IsYoung(animal) ? 0.6f : 1f;
+        var size = SizeOf(animal.Kind) * (_colony!.IsYoung(animal) ? 0.6f : 1f);
 
         // Parado, o bicho respira.
         var breath = isMoving ? 1f : 1f + (0.025f * Mathf.Sin((float)(_clock * 2.4) + animal.Id));
@@ -1127,7 +1133,7 @@ public partial class ColonyView : Node2D
         if (isNightWolf)
         {
             // Os olhos brilham no escuro.
-            DrawCircle(new Vector2(21f, -20f), 1.1f, new Color(4f, 3.2f, 0.8f, PresenceOf(animal)));
+            DrawCircle(new Vector2(21f, -20f) * size, 0.9f, new Color(4f, 3.2f, 0.8f, PresenceOf(animal)));
         }
 
         DrawSetTransform(Vector2.Zero);
@@ -1367,7 +1373,7 @@ public partial class ColonyView : Node2D
 
         if (IsClose && work is not null && WorkFrameOf(person) is HammerFrame + 1 or AxeFrame + 1)
         {
-            DrawChips(at + new Vector2(facing.X < 0 ? -21 : 21, -17), StrokeOf(person));
+            DrawChips(at + new Vector2(facing.X < 0 ? -21 : 21, -17) * scale, StrokeOf(person));
         }
 
         if (work is { } spot && _colony!.NodeAt(spot)?.Kind == NodeKind.FishSpot)
@@ -1631,7 +1637,7 @@ public partial class ColonyView : Node2D
         }
 
         if (color.A >= 1f && !name.StartsWith("icon", StringComparison.Ordinal) && !name.StartsWith("fire", StringComparison.Ordinal)
-            && name is not ("berry" or "boat" or "boat_adrift" or "fish") && !name.StartsWith("wreck", StringComparison.Ordinal)
+            && name is not ("berry" or "boat" or "boat_adrift" or "fish" or "fallen_log") && !name.StartsWith("wreck", StringComparison.Ordinal)
 
             // Baixa e larga, a lavoura daria uma sombra longe das estacas.
             && !name.StartsWith("field", StringComparison.Ordinal))

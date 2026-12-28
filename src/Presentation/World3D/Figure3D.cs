@@ -457,7 +457,7 @@ public partial class Figure3D : Node3D
         SetBone(0, hip, trunk * new Basis(Vector3.Back, -_pose.Sway * 4f) * new Basis(Vector3.Up, -twist * 0.5f));
         SetBone(1, Spine(breath, 0, 0.6f), chest);
         // A cabeça cresce menos que o corpo.
-        var headSize = Mathf.Lerp(1.42f, 1f, Mathf.Clamp((_size - 0.45f) / 0.5f, 0f, 1f));
+        var headSize = Mathf.Lerp(1.42f, 1f, Mathf.Clamp(((_size / ColonyView.Stature) - 0.45f) / 0.5f, 0f, 1f));
         var glance = 0.2f * _still * Mathf.Sin(time * 0.31f) * Mathf.Sin((time * 0.83f) + 1f);
         var head = trunk * new Basis(Vector3.Up, glance - _pose.Look) * new Basis(Vector3.Right, _pose.Nod + (0.03f * _still * Mathf.Sin(time * 0.7f)));
         _skeleton.SetBonePoseScale(_bones[2], Vector3.One * headSize);

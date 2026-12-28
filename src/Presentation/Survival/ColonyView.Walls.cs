@@ -88,7 +88,8 @@ public partial class ColonyView
     /// <summary>De que lado passar pelo tronco ou pela pedra da próxima célula: por dentro da curva, ou sempre pelo mesmo lado.</summary>
     private Vector2 SideOf(Person person, GridPosition from, GridPosition to, GridPosition? afterwards)
     {
-        if (_colony!.NodeAt(to) is not { Amount: > 0, Kind: NodeKind.Tree or NodeKind.Boulder } node || node.Stage is TreeStage.Stump or TreeStage.Seedling)
+        var isBlocked = _colony!.NodeAt(to) is { Amount: > 0, Kind: NodeKind.Tree or NodeKind.Boulder } node && node.Stage is not (TreeStage.Stump or TreeStage.Seedling);
+        if (!isBlocked && !Landscape.IsWindTree(to))
         {
             return OutOfTheGoods(to) is var aside && aside != Vector2.Zero ? aside : LaneOf(person, from, to, afterwards);
         }
@@ -186,7 +187,7 @@ public partial class ColonyView
         }
 
         var middle = new Vector2(from.X + to.X, from.Y + to.Y) / 2f;
-        var curve = CurveAroundGoods(from, to);
+        var curve = CurveAroundGoods(from, to) + (Landscape.AwayFromLog(from, to) * GoodsRoom);
         foreach (var corner in (GridPosition[])[new(from.X, to.Y), new(to.X, from.Y)])
         {
             if (_colony!.BuildingAt(corner) is { } building && WallsOf(building) is { } walls)

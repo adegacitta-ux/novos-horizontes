@@ -66,6 +66,8 @@ public sealed partial class Colony
         AddIf(MoodCause.Rationing, IsRationing);
         AddIf(MoodCause.Winter, Season == Season.Winter);
         AddIf(MoodCause.LeakyTent, TentOf(person) is { } tent && IsLeaking(tent));
+        AddIf(MoodCause.ColdHearth, IsHomeDark(person));
+        AddIf(MoodCause.WornClothes, CoatOf(person) is { } coat && NeedsMending(coat));
         Add(MoodCause.CozyHome, rule.Weights[MoodCause.CozyHome] * (TentOf(person) is { } home ? home.Comfort + (int)home.Stage : 0));
         AddIf(MoodCause.OwnTrade, person.Trade is not null);
         AddIf(MoodCause.GoodMeal, person.MealDay > 0 && Time.Day - person.MealDay <= 1);

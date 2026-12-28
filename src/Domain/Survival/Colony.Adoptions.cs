@@ -137,7 +137,7 @@ public sealed partial class Colony
             new ScenarioPerson(NameFor(id, _scenario.ChildNames.For(isWoman), "Criança"), rule.MinAge + Roll(id, AdoptionRoll + 1, rule.MaxAge - rule.MinAge + 1))
             {
                 IsWoman = isWoman,
-                Aptitudes = Offspring.AptitudesFor(id, none, none),
+                Aptitudes = Offspring.AptitudesFor(id, isWoman, none, none),
             },
             Shore);
     }
