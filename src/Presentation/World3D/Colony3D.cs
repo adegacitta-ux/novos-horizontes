@@ -632,6 +632,40 @@ public partial class Colony3D : Node3D
         {
             _signs.Add((_ground.At(_colony.CraftPosition, 1.7f), new Sign3D(Sprites.Icon(job.Kind), job.Progress)));
         }
+
+        PutCraftInProgress();
+    }
+
+    /// <summary>Deixa a ferramenta em fabricação visível sobre a bancada, além do indicador de progresso.</summary>
+    private void PutCraftInProgress()
+    {
+        if (_colony.CraftJobs.Count == 0)
+        {
+            return;
+        }
+
+        var workbench = _colony.Buildings.FirstOrDefault(b => b is { Kind: BuildingKind.Workbench, IsComplete: true });
+        if (workbench is null)
+        {
+            return;
+        }
+
+        var job = _colony.CraftJobs[0];
+        var rule = _colony.Rules.Tools[job.Kind];
+        var progress = Mathf.Clamp(job.WorkDone / (float)Math.Max(1, rule.WorkMinutes), 0f, 1f);
+        var name = job.Kind.ToString().ToLowerInvariant();
+        var at = _ground.At(workbench.Position) + new Vector3(0.34f, 1.02f, 0.18f);
+
+        // A peça começa como matéria-prima e ganha forma à medida que o trabalho avança.
+        var stage = progress < 0.34f ? 0 : progress < 0.72f ? 1 : 2;
+        var model = stage switch
+        {
+            0 => "stone",
+            1 => "held_" + name,
+            _ => "rack_" + name,
+        };
+        var scale = stage == 0 ? 0.28f : stage == 1 ? 0.34f : 0.42f;
+        _props.Put(model, PropBatch.Standing(at, -0.45f, scale));
     }
 
     private void PutWorkSign(Building building, Vector3 at, float progress)
