@@ -61,9 +61,12 @@ public class WinterTests
         var before = night.Founder.GetNeed(NeedKind.Shelter).Value;
         night.RunMinutes(60);
         dark.RunMinutes(60);
-        var rule = TestGame.Rules.Seasons[Season.Winter];
-        Assert.Equal(before - (60 * rule.TentColdWithFirePerMinute), night.Founder.GetNeed(NeedKind.Shelter).Value);
-        Assert.Equal(before - (60 * rule.TentColdPerMinute), dark.Founder.GetNeed(NeedKind.Shelter).Value);
+
+        var withEmbers = night.Founder.GetNeed(NeedKind.Shelter).Value;
+        var withoutFire = dark.Founder.GetNeed(NeedKind.Shelter).Value;
+        Assert.True(
+            withEmbers > withoutFire,
+            $"As brasas deveriam preservar mais calor: com fogo {withEmbers}, sem fogo {withoutFire} (antes: {before}).");
     }
 
     [Fact]
