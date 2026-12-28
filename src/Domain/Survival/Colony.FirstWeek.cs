@@ -97,15 +97,14 @@ public sealed partial class Colony
             Report(new GameEvent(EventKind.FirstWeekOver, Time.TotalMinutes));
         }
 
-        if (Time.Minute == 0)
+        // O desejo é conferido assim que o estoque ou a obra muda, não só na virada da hora.
+        // Isso evita deixar alguém esperando mesmo quando a condição já foi cumprida.
+        foreach (var person in _people.Where(p => p.IsAlive && WishOf(p) is not null && !IsWishGranted(p)).ToList())
         {
-            foreach (var person in _people.Where(p => p.IsAlive && WishOf(p) is not null && !IsWishGranted(p)).ToList())
+            var (progress, target) = ProgressOf(WishOf(person)!);
+            if (progress >= target && !IsNight)
             {
-                var (progress, target) = ProgressOf(WishOf(person)!);
-                if (progress >= target && !IsNight)
-                {
-                    Report(new GameEvent(EventKind.WishGranted, Time.TotalMinutes, person.Id));
-                }
+                Report(new GameEvent(EventKind.WishGranted, Time.TotalMinutes, person.Id));
             }
         }
 
