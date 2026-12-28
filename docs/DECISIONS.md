@@ -6,6 +6,9 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-28 | Os testes dos painéis da interface rodam em um trabalho próprio no GitHub, ao mesmo tempo que os outros (`ci.yml`) | A verificação chegou aos 25 minutos permitidos. Nenhum teste saiu |
+| 2026-12-27 | Construir não tem categorias, e as obras que a vila já tem viram uma linha de texto, em vez dos cartões apagados do protótipo (0.56, `docs/UI_UX.md`, seção 19.6) | Escolha do Claude: são poucas obras por vez, e assim a bandeja cobre menos do mundo |
+| 2026-12-27 | Os desenhos das obras e das ferramentas são fotos dos modelos do mundo em 3D (0.56, `tools/art/render_pictures.gd`) | Escolha do Claude: o cartão mostra a mesma coisa que aparece na ilha. Mudou o modelo, basta gerar de novo |
 | 2026-12-27 | Quem começa um serviço demora mais, gasta mais a ferramenta e, nas obras, às vezes estraga madeira. A prática resolve, e trabalhar ao lado de quem sabe resolve três vezes mais depressa. Rivais não se ensinam (0.57) | Aprovado pelo Ronan em 27/12. Os números são escolha do Claude, em `learning` |
 | 2026-12-27 | Aprender entra no dia 30, dois dias depois dos ofícios. Quem já vive na vila sabe o que praticou, quem veio adulto de fora sabe o que fazia antes, e o fundador sabe tudo. Água não se aprende (0.57) | O começo do jogo fica igual, e uma novidade não atropela a outra. Escolha do Claude |
 | 2026-12-27 | A força inicial varia muito de pessoa para pessoa e pouco, na média, entre homens e mulheres. Prática, idade e saúde pesam mais, e nenhum serviço é de homem ou de mulher (0.57) | Aprovado pelo Ronan em 27/12. Vale para quem nasce ou chega daqui em diante; ninguém muda de força em uma partida salva |

@@ -58,14 +58,6 @@ jobs:
           timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/hints_test.gd -- --mundo=1
           timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/dock_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/dock_test.gd -- --mundo=1
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/people_test.gd
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/people_test.gd -- --mundo=1
-          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/disposition_test.gd
           timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/disposition_test.gd -- --mundo=1
@@ -122,3 +114,31 @@ jobs:
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/cold_night_test.gd
           timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/ending_test.gd
+
+  # Os painéis da interface, ao lado dos outros, para a verificação inteira caber no tempo.
+  interface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build
+      - name: Instalar Godot
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$GODOT_URL/Godot_v4.8-stable_mono_linux_x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Testes dos painéis, em 2D e 3D
+        run: |
+          "$GODOT" --headless --import
+          sudo apt-get update -q
+          sudo apt-get install -qy xvfb libgl1-mesa-dri libglx-mesa0
+          for cena in dock people work; do
+            for mundo in 0 1; do
+              timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
+                "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/${cena}_test.gd -- --mundo=$mundo
+            done
+          done
