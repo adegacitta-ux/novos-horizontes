@@ -111,8 +111,9 @@ public partial class ColonyView
             items.Add((at.Y - 1f, () =>
             {
                 var sprite = Sprites.Get(name);
-                _drawn.Add((GamePick(carcass), null, sprite.At(at)));
-                DrawSetTransform(at, 0f, new Vector2(looksLeft ? -1f : 1f, 1f));
+                var size = SizeOf(carcass.Kind);
+                _drawn.Add((GamePick(carcass), null, sprite.At(at, size)));
+                DrawSetTransform(at, 0f, new Vector2(looksLeft ? -size : size, size));
                 DrawTextureRect(sprite.Texture, sprite.At(Vector2.Zero), false, Colors.White);
                 DrawSetTransform(Vector2.Zero);
             }
