@@ -12,7 +12,7 @@ public static partial class Texts
 
     public static (string Title, string Text) Describe(HintKind hint, Colony colony) => hint switch
     {
-        HintKind.Walk => ("Andar", "Clique no chão, e o fundador vai até lá."),
+        HintKind.Walk => ("Mover o fundador", "Clique com o botão esquerdo em um ponto livre do chão: o fundador caminha até lá. WASD ou as setas movem a câmera, não o personagem."),
         HintKind.Goal => (
             "O que fazer agora",
             "Neste cartão ficam a meta e o próximo passo. Clique nele para ver o motivo e o que aconteceu. A seta amarela no mapa mostra onde é."),
@@ -25,11 +25,11 @@ public static partial class Texts
         HintKind.Zoom => ("Aproximar e afastar", "Gire a roda do mouse, ou use os dois botões de lupa no canto de baixo."),
         HintKind.Pan => (
             "Olhar em volta",
-            $"{KeyBindings.NameOfMoves()} levam a câmera a outro lugar. Também dá para arrastar com o botão direito do mouse."),
+            $"{KeyBindings.NameOfMoves()} movem a câmera pelo mapa, sem mover o fundador. Também segure o botão direito do mouse e arraste para olhar em outra direção."),
         HintKind.Home => ("Voltar ao fundador", $"{KeyBindings.NameOf("camera_home")} traz a câmera de volta, e ela passa a acompanhar o fundador."),
         HintKind.Turn => (
             "Girar a câmera",
-            $"{KeyBindings.NameOf("camera_turn_left")} e {KeyBindings.NameOf("camera_turn_right")} giram o mundo. Ou arraste com o botão do meio do mouse."),
+            $"No modo 3D, {KeyBindings.NameOf("camera_turn_left")} e {KeyBindings.NameOf("camera_turn_right")} giram a câmera ao redor da ilha. Você também pode segurar o botão do meio do mouse e arrastar. No modo 2D, a câmera não gira."),
         HintKind.Stock => (
             "O que o grupo tem",
             "Em cima fica o estoque, que é de todos. Passe o mouse em um ícone para saber o que ele é e quanto cabe."),
