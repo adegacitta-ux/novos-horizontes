@@ -6,32 +6,29 @@ using NovosHorizontes.Domain.Survival;
 
 namespace NovosHorizontes.Presentation.Hud;
 
-/// <summary>Quanto cada casa tem, e o preço e o movimento de cada mercadoria da banca.</summary>
-public partial class CoinsPanel : HBoxContainer
+/// <summary>Quanto há nas casas e na caixa comum, o preço e o movimento de cada mercadoria da banca, e quem tem moedas.</summary>
+public partial class CoinsPanel : VBoxContainer
 {
-    private const int BarWidth = 130;
+    private const int GoodWidth = (StorageParts.Width - 8) / 2;
+    private const int GoodRoom = GoodWidth - 16;
 
-    private readonly Label _title = new();
-    private readonly GridContainer _houses = StockPanel.CreateList();
-    private readonly Label _chest = StockPanel.Small("");
-    private readonly VBoxContainer _side = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    private readonly Dictionary<ResourceKind, (Label Title, Label Note, Label Moves, PriceChart Chart)> _goods = [];
+    private readonly VBoxContainer _totals = new();
+    private readonly Label _chest = StorageParts.Line();
+    private readonly HBoxContainer _market = new();
+    private readonly Dictionary<ResourceKind, (Label Price, Label Note, Label Moves, PriceChart Chart)> _goods = [];
+    private readonly VBoxContainer _houses = new();
     private readonly VBoxContainer _sharing = new();
-    private readonly Label _share = StockPanel.Small("");
+    private readonly Label _share = StorageParts.Line(color: HudStyle.Text);
     private readonly Button _shareOwn = GameHud.CreateButton("Dividir as da minha casa");
     private readonly Button _shareChest = GameHud.CreateButton("Dividir as da caixa");
     private string _shown = "";
 
     public CoinsPanel()
     {
-        AddThemeConstantOverride("separation", 26);
-        var left = new VBoxContainer { CustomMinimumSize = new Vector2(350, 0) };
-        left.AddChild(_title);
-        left.AddChild(_houses);
-        _chest.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _chest.AddThemeColorOverride("font_color", new Color("d9bd78"));
-        left.AddChild(_chest);
-        _share.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        Name = "CoinsPanel";
+        AddThemeConstantOverride("separation", 7);
+        AddChild(_totals);
+        AddChild(_chest);
         _sharing.AddChild(_share);
         var buttons = new HBoxContainer();
         (_shareOwn.Name, _shareChest.Name) = ("ShareOwn", "ShareChest");
@@ -40,10 +37,13 @@ public partial class CoinsPanel : HBoxContainer
         buttons.AddChild(_shareOwn);
         buttons.AddChild(_shareChest);
         _sharing.AddChild(buttons);
-        left.AddChild(_sharing);
-        AddChild(left);
-        _side.AddThemeConstantOverride("separation", 10);
-        AddChild(_side);
+        AddChild(_sharing);
+        AddChild(StorageParts.Title("Na banca de trocas"));
+        _market.AddThemeConstantOverride("separation", 8);
+        AddChild(_market);
+        AddChild(StorageParts.Title("Quem tem moedas"));
+        _houses.AddThemeConstantOverride("separation", 4);
+        AddChild(_houses);
     }
 
     /// <summary>Verdadeiro quando as moedas saem da caixa comum.</summary>
@@ -61,30 +61,45 @@ public partial class CoinsPanel : HBoxContainer
         }
 
         _shown = shown;
-        _title.Text = $"Moedas das casas: {houses.Sum(h => h.Coins)}";
+        StorageParts.Clear(_totals);
+        _totals.AddChild(StorageParts.Figures(
+            (houses.Sum(h => h.Coins), "nas casas"), (colony.PurseOf(colony.Founder), "na sua casa"), (colony.Chest, "na caixa comum")));
         _chest.Text = Texts.ChestNote(colony);
         _sharing.Visible = colony.AreBusinessesKnown && colony.CostToShare > 0;
         _share.Text = Texts.ShareNote(colony);
         _shareOwn.Disabled = colony.PurseOf(colony.Founder) < colony.CostToShare;
         _shareChest.Disabled = colony.Chest < colony.CostToShare;
         _shareOwn.TooltipText = _shareChest.TooltipText = Texts.ShareTooltip(colony);
-        StockPanel.Clear(_houses);
-        var most = Math.Max(1, houses.Max(h => h.Coins));
-        foreach (var house in houses)
-        {
-            var name = StockPanel.Small(Texts.Name(house, colony));
-            name.CustomMinimumSize = new Vector2(180, 0);
-            name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-            StockPanel.AddBar(_houses, name, house.Coins, most, BarWidth, StockPanel.InColor);
-        }
-
+        ShowHouses(colony, houses);
         foreach (var (good, view) in _goods)
         {
             var today = colony.MarketDays.LastOrDefault(d => d.Good == good && d.Day == colony.Time.Day);
-            view.Title.Text = $"{Texts.Name(good)}: {Texts.Coins(colony.PriceOf(good))} a unidade";
+            view.Price.Text = $"{Texts.Name(good)}: {Texts.Coins(colony.PriceOf(good))}";
             view.Note.Text = Texts.PriceNote(colony, good);
             view.Moves.Text = $"À venda: {colony.OnSale(good)} de {colony.Rules.Market.Capacity}. Vendidas hoje: {today?.Sold ?? 0}.";
             view.Chart.Show(colony, good);
+        }
+    }
+
+    /// <summary>Uma linha por casa com moedas, da que tem mais para a que tem menos; as de bolso vazio ficam em uma frase só.</summary>
+    private void ShowHouses(Colony colony, IReadOnlyList<House> houses)
+    {
+        StorageParts.Clear(_houses);
+        var most = houses.Max(h => h.Coins);
+        foreach (var house in houses.Where(h => h.Coins > 0).OrderByDescending(h => h.Coins))
+        {
+            _houses.AddChild(StorageParts.BarLine(
+                StorageParts.Face(colony, house.Head.Id), Texts.Name(house, colony), house.Coins, most, StorageParts.Width, StockPanel.InColor));
+        }
+
+        var empty = houses.Where(h => h.Coins == 0).Select(h => Texts.Name(h, colony)).ToList();
+        if (empty.Count > 0)
+        {
+            var isAll = empty.Count == houses.Count;
+            var note = StorageParts.Line(isAll ? "Todas as casas estão com o bolso vazio."
+                : empty.Count == 1 ? $"Com o bolso vazio: {empty[0]}." : $"Outras {empty.Count} casas estão com o bolso vazio.");
+            (note.TooltipText, note.MouseFilter) = (string.Join("\n", empty), MouseFilterEnum.Pass);
+            _houses.AddChild(note);
         }
     }
 
@@ -98,18 +113,24 @@ public partial class CoinsPanel : HBoxContainer
 
         foreach (var good in colony.Goods)
         {
-            var row = new HBoxContainer();
-            row.AddThemeConstantOverride("separation", 14);
-            var words = new VBoxContainer { CustomMinimumSize = new Vector2(225, 0) };
-            var (title, note, moves, chart) = (new Label(), StockPanel.Small(""), StockPanel.Small(""), new PriceChart());
-            note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            words.AddChild(title);
+            var card = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            card.AddThemeStyleboxOverride("panel", StorageParts.Plate());
+            var words = new VBoxContainer();
+            words.AddThemeConstantOverride("separation", 2);
+            var header = new HBoxContainer();
+            header.AddThemeConstantOverride("separation", 8);
+            header.AddChild(Picture.Of(Picture.TextureOf(good), new Vector2(34, 34)));
+            var price = new Label { TooltipText = "Preço de cada unidade", MouseFilter = MouseFilterEnum.Pass };
+            HudStyle.Write(price, 16, HudStyle.Text, isBold: true);
+            header.AddChild(price);
+            words.AddChild(header);
+            var (note, moves, chart) = (StorageParts.Line(width: GoodRoom), StorageParts.Line(width: GoodRoom), new PriceChart());
             words.AddChild(note);
             words.AddChild(moves);
-            row.AddChild(words);
-            row.AddChild(chart);
-            _goods[good] = (title, note, moves, chart);
-            _side.AddChild(row);
+            words.AddChild(chart);
+            card.AddChild(words);
+            _goods[good] = (price, note, moves, chart);
+            _market.AddChild(card);
         }
     }
 }
@@ -117,8 +138,8 @@ public partial class CoinsPanel : HBoxContainer
 /// <summary>O preço de uma mercadoria, dia a dia, até o de hoje.</summary>
 public partial class PriceChart : Control
 {
-    private const int LabelHeight = 14;
-    private const int ScaleWidth = 12;
+    private const int LabelHeight = 16;
+    private const int ScaleWidth = 16;
 
     private readonly List<MarketDay> _days = [];
     private int _most = 1;
@@ -148,23 +169,23 @@ public partial class PriceChart : Control
             return;
         }
 
-        var (font, ink) = (GetThemeDefaultFont(), new Color("a49c8b"));
+        var (font, ink) = (GetThemeDefaultFont(), HudStyle.Muted);
         foreach (var price in new[] { 0, _most / 2, _most })
         {
             var y = HeightOf(price);
             DrawLine(new Vector2(ScaleWidth, y), new Vector2(Size.X, y), new Color(ink, price == 0 ? 0.6f : 0.18f), 1f);
-            DrawString(font, new Vector2(0, y + 4f), $"{price}", HorizontalAlignment.Left, -1, 10, ink);
+            DrawString(font, new Vector2(0, y + 4f), $"{price}", HorizontalAlignment.Left, -1, 12, ink);
         }
 
         var points = _days.Select(PointOf).ToArray();
         if (points.Length > 1)
         {
             DrawPolyline(points, StockPanel.InColor, 2f, true);
-            DrawString(font, new Vector2(ScaleWidth, Size.Y - 1f), $"dia {_days[0].Day}", HorizontalAlignment.Left, -1, 11, ink);
+            DrawString(font, new Vector2(ScaleWidth, Size.Y - 1f), $"dia {_days[0].Day}", HorizontalAlignment.Left, -1, 13, ink);
         }
 
         DrawCircle(points[^1], 4f, StockPanel.InColor, true, -1f, true);
-        DrawString(font, new Vector2(ScaleWidth, Size.Y - 1f), "hoje", HorizontalAlignment.Right, Size.X - ScaleWidth, 11, ink);
+        DrawString(font, new Vector2(ScaleWidth, Size.Y - 1f), "hoje", HorizontalAlignment.Right, Size.X - ScaleWidth, 13, ink);
     }
 
     private float HeightOf(int price) => 6f + ((Size.Y - LabelHeight - 10f) * (1f - ((float)price / _most)));

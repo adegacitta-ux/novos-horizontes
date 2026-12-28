@@ -97,6 +97,7 @@ func _check_camp() -> void:
 	await _tap(KEY_1)
 	await _expect("Trabalhar", "com o acampamento, a dica de trabalhar")
 	await _photo("7-trabalhar")
+	await _check_free_middle()
 	await _tap(KEY_3)
 	for i in 60:
 		var tent := _button_starting(_main, "Sua barraca")
@@ -129,6 +130,28 @@ func _check_camp() -> void:
 	await _tap(KEY_ESCAPE)
 	await _expect("Salvar e ajustar", "a dica do menu")
 	await _photo("11-menu")
+
+
+## Com a bandeja de obras aberta, a dica vai para o lado: o meio da tela fica livre para ver e arrastar a câmera.
+func _check_free_middle() -> void:
+	var tray: Control = _main.find_child("Tray", true, false)
+	_check(_main.find_child("BuildHeader", true, false).is_visible_in_tree(), "a bandeja de obras está aberta")
+	var hint := _hint().get_global_rect()
+	_check(root.get_visible_rect().encloses(hint) and not hint.intersects(tray.get_global_rect()), "a dica cabe na tela e não cobre a bandeja")
+	_check(not hint.has_point(Vector2(640, 330)), "nem o meio da tela")
+	var before := _look()
+	await _drag(Vector2(-200, 0))
+	_check(_hint().visible and not _look().is_equal_approx(before), "e arrastar ali, com a dica à vista, move a câmera")
+	await _drag(Vector2(200, 0))
+
+
+## Para onde a câmera do modo atual olha.
+func _look() -> Vector3:
+	var in_3d := root.get_camera_3d()
+	if in_3d != null and in_3d.current:
+		return in_3d.global_position
+	var flat := root.get_camera_2d()
+	return Vector3(flat.global_position.x, flat.global_position.y, 0)
 
 
 func _check_off_and_on() -> void:

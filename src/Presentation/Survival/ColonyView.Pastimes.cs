@@ -178,15 +178,45 @@ public partial class ColonyView
     /// <summary>Quem passeia só se senta na areia, se o mar estiver de frente.</summary>
     private bool IsSittingByTheSea(Person person) => _colony!.CompanionOf(person) is null && SeaFrom(person) is { Y: >= 0 };
 
+    /// <summary>
+    /// Quanto o tapete, o varal ou o canteiro se afasta do lugar que tem na barraca, em células (x para a frente da porta, y para o fundo),
+    /// porque as paredes da cabana e da casa ocupam mais chão. Nulo se não cabe: o telheiro de trabalho fica onde seria o varal.
+    /// </summary>
+    public Vector2? PlaceOfComfort(Building home, int comfort)
+    {
+        if (DwellingOf(home) is not { } house)
+        {
+            return comfort == 1 && (home.Stage != HomeStage.Tent || home.Rebuild is not null) ? new(0f, -0.12f) : Vector2.Zero;
+        }
+
+        return comfort switch
+        {
+            0 => IsLogNear(home, new(0.82f, 0f)) || IsLogNear(home, new(0.8f, -0.36f)) ? null : new(0.2f, 0f),
+            1 => house.Form == "craft" ? null : new(0f, -0.2f),
+            _ => IsLogNear(home, new(0.73f, 0.36f)) ? null : new(0.1f, 0f),
+        };
+    }
+
+    /// <summary>Se um tronco da fogueira ocupa este ponto, em células a partir do centro da casa: ali não cabe mais nada.</summary>
+    private bool IsLogNear(Building home, Vector2 place)
+    {
+        const float Room = 0.3f;
+        var spot = new Vector2(home.Position.X + place.X, home.Position.Y - place.Y);
+        return SeatLogs.Any(l => new[] { -14f, 0f, 14f }.Any(along => GridOf(_toWorld(_colony!.Camp) + OnGround(LogAngles[l.Index], LogRadius, along)).DistanceTo(spot) < Room));
+    }
+
     /// <summary>Tapete, varal e canteiro de cada barraca, e o material do que está sendo feito.</summary>
     private void AddComforts(Building tent, Vector2 at, List<(float Depth, Action Draw)> items)
     {
         for (var i = 0; i < Comforts.Length && i < tent.Comfort; i++)
         {
             var (sprite, depth) = Comforts[i];
+            if (PlaceOfComfort(tent, i) is not { } aside)
+            {
+                continue;
+            }
 
-            // O beiral da cabana e da casa passa por cima do lugar do varal: ele fica um pouco mais longe.
-            var place = i == 1 && (tent.Stage != HomeStage.Tent || tent.Rebuild is not null) ? at.Lerp(_toWorld(new(tent.Position.X, tent.Position.Y + 1)), 0.1f) : at;
+            var place = at + Flat(aside.X, aside.Y);
             items.Add((at.Y + depth, () => DrawSprite(sprite, place)));
         }
 

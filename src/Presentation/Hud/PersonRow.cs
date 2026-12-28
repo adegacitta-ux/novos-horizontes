@@ -100,7 +100,7 @@ public partial class PersonRow : VBoxContainer
         _follow.Visible = colony.IsFollowed(person);
         var activity = Texts.Activity(colony, person);
         _activity.Text = _isWide ? activity : activity.Split('\n')[0];
-        TooltipText = $"{_title.Text}\n{activity}";
+        TooltipText = $"{_title.Text}\n{activity}\n{Texts.DispositionNote(colony, person)}".TrimEnd();
         if (_isWide)
         {
             // Lugar fixo para o motivo, para o painel não pular quando ele aparece.

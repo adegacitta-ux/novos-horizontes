@@ -100,6 +100,10 @@ public sealed record GameRules
 
     public required ConsumptionRule Consumption { get; init; }
 
+    public required DispositionRule Disposition { get; init; }
+
+    public required LearningRule Learning { get; init; }
+
     public required HusbandryRule Husbandry { get; init; }
 
     /// <summary>Bichos de criação; a chave é a espécie já no cercado.</summary>
@@ -225,6 +229,8 @@ public sealed record GameRules
         Require(
             Upkeep is { WearPerDay: > 0, RepairMinutes: > 0, VarietyDays: > 0 } && Upkeep.LeaksBelow < Upkeep.RepairBelow && Upkeep.RepairBelow <= 100,
             "O conserto precisa começar antes de a construção falhar.");
+        Require(Learning.IsValid, "Quem começa um serviço rende menos, e aprender sempre resolve.");
+        Require(Disposition.IsValid, "Acordar mal atrapalha o dia, mas não impede de trabalhar.");
         Require(Consumption.IsValid, "O que a vila grande gasta precisa avisar antes, e o cuidado sempre vale a pena.");
         Require(
             Mending is { BelowPercent: > 0 and < 100, CostPercent: > 0 and < 100, WorkPercent: > 0 and < 100 },

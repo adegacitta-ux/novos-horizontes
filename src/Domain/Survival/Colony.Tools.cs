@@ -164,7 +164,7 @@ public sealed partial class Colony
 
     private void Wear(Tool? tool, Person person)
     {
-        if (tool is not null && --tool.UsesLeft <= 0)
+        if (tool is not null && (tool.UsesLeft -= WearOf(person)) <= 0)
         {
             _tools.Remove(tool);
             Report(new GameEvent(EventKind.ToolBroke, Time.TotalMinutes, person.Id, Tool: tool.Kind));

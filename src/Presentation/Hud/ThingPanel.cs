@@ -12,7 +12,7 @@ public partial class ThingPanel : VBoxContainer
     private const float BarWidth = 84f;
 
     private readonly Label _title = new() { Name = "Title", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    private readonly Label _state = StockPanel.Small("");
+    private readonly Label _state = StorageParts.Small("");
     private readonly GridContainer _lines = new() { Name = "Lines", Columns = 4 };
     private readonly HFlowContainer _actions = new() { Name = "Actions" };
     private readonly ToolPanel _tools = new() { Name = "Tools", ShowsQueue = false };
@@ -60,7 +60,7 @@ public partial class ThingPanel : VBoxContainer
         if (lines != _shownLines)
         {
             _shownLines = lines;
-            StockPanel.Clear(_lines);
+            StorageParts.Clear(_lines);
             foreach (var line in sheet.Lines)
             {
                 AddLine(line);
@@ -72,7 +72,7 @@ public partial class ThingPanel : VBoxContainer
         if (actions != _shownActions)
         {
             _shownActions = actions;
-            StockPanel.Clear(_actions);
+            StorageParts.Clear(_actions);
             foreach (var action in sheet.Actions)
             {
                 AddAction(action);
@@ -97,7 +97,7 @@ public partial class ThingPanel : VBoxContainer
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             TextureFilter = TextureFilterEnum.LinearWithMipmaps,
         });
-        _lines.AddChild(StockPanel.Small(line.Text));
+        _lines.AddChild(StorageParts.Small(line.Text));
         var bar = new Control { CustomMinimumSize = new Vector2(line.Fill is null ? 0 : BarWidth, 0) };
         if (line.Fill is { } fill)
         {
@@ -108,7 +108,7 @@ public partial class ThingPanel : VBoxContainer
         }
 
         _lines.AddChild(bar);
-        var value = StockPanel.Small(line.IsBad && line.Value != "" ? $"! {line.Value}" : line.Value);
+        var value = StorageParts.Small(line.IsBad && line.Value != "" ? $"! {line.Value}" : line.Value);
         if (line.IsBad)
         {
             value.AddThemeColorOverride("font_color", Signals.BadText);

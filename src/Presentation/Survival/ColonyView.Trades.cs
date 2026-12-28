@@ -38,7 +38,7 @@ public partial class ColonyView
         if (tent.Rebuild is null && TradeAt(tent) is { } goal)
         {
             // Logo depois da própria barraca, para quem passa na frente cobrir a placa.
-            items.Add((at.Y + 0.5f, () => DrawSign(at + SignHookOf(tent.Stage), TradeIcon(goal))));
+            items.Add((at.Y + 0.5f, () => DrawSign(at + (DwellingOf(tent) is { } dwelling ? Lifted(ShapeOf(dwelling.Form).Hook) : SignHookOf(tent.Stage)), TradeIcon(goal))));
         }
     }
 

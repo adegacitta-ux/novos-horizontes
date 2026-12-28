@@ -123,7 +123,7 @@ func _check_slack() -> void:
 		return
 	await _click_at(Vector2i(20, 18), 46)
 	var terrain: TileMapLayer = _main.get_node("World/Terrain")
-	var wall := _left_edge("storehouse", Vector2(56, 80), 46)
+	var wall := _left_edge("storehouse", Vector2(70, 125), 46)
 	var at := terrain.map_to_local(Vector2i(20, 18)) + Vector2(wall, -46)
 	for step: Array in [[3.0, true], [9.0, false]]:
 		_hud.call("ClearSelection")
@@ -176,7 +176,7 @@ func _check_orders() -> void:
 	await _press_button(_main, "Guardar 5 moedas")
 	_check(await _founder_does("Levando moedas para guardar no banco", "Guardando moedas"), "o banco recebe o fundador com as moedas")
 	await _press_button(_main, "Ver as contas")
-	var bank: Control = _hud.find_child("StockPanel", true, false)
+	var bank: Control = _hud.find_child("BankPanel", true, false)
 	_check(_words(bank).any(func(text: String) -> bool: return text.contains("Clara: pediu 8 no dia 31. Faltam 10 de 10")), "as contas do banco mostram quem deve")
 	await _press_button(_main, "Guardar 5 moedas da caixa comum")
 	_check(_words(bank).any(func(text: String) -> bool: return text.contains("5 no banco")), "a caixa comum pode guardar moedas no banco")
@@ -188,11 +188,11 @@ func _check_orders() -> void:
 func _check_tools() -> void:
 	await _tap(KEY_ESCAPE)
 	await _press_button(_main, "Construir")
-	await _click(_center(_button_starting(_main, "Tocha (")))
+	await _click(_center(_button_starting(_main, "Tocha")))
 	await _click_at(Vector2i(18, 20), 2)
 	_check(_open_panels() == 0, "com uma construção na mão, o clique é dela")
 	await _tap(KEY_ESCAPE)
-	_check(not _hud.Menu.visible and not _button_starting(_main, "Tocha (").button_pressed, "Esc larga a ferramenta")
+	_check(not _hud.Menu.visible and not _button_starting(_main, "Tocha").button_pressed, "Esc larga a ferramenta")
 	await _press_button(_main, "Demolir")
 	await _click_at(Vector2i(18, 20), 20)
 	await _click_at(Vector2i(18, 20), 20)

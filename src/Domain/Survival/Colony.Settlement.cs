@@ -185,7 +185,8 @@ public sealed partial class Colony
 
         return Whole((long)power * spirit / 100 * SkillPercent(person, skill) * MoodWorkPercent(person) / 100
             * PracticeTrade(person) / 100 * PolicyPercent(source) / 100 * (Trusts(person) ? Rules.Trust.TrustedWorkPercent : 100) / 100
-            * Life.WorkPercentOf(AgeOf(person)) / 100 * (IsNearBirth(person) ? Rules.Succession.Births.LightWorkPercent : 100) / 100);
+            * Life.WorkPercentOf(AgeOf(person)) / 100 * (IsNearBirth(person) ? Rules.Succession.Births.LightWorkPercent : 100) / 100
+            * WorkDisposition(person) / 100 * LearnByWork(person) / 100);
 
         int Whole(long percent) => (int)((Time.TotalMinutes * percent / 100) - ((Time.TotalMinutes - 1) * percent / 100));
     }
@@ -225,6 +226,12 @@ public sealed partial class Colony
             return (null, Assignment.None);
         }
 
+        // Quem acordou mal larga o serviço mais cedo, se nada falta para a noite.
+        if (HasStoppedEarly(person))
+        {
+            return (null, Assignment.None);
+        }
+
         // O emprego tem a sua parte do dia, enquanto não falta nada a ninguém.
         if ((person.Order ?? PlanJob(person)) is { BusinessId: not null })
         {
@@ -258,11 +265,14 @@ public sealed partial class Colony
                 continue;
             }
 
+            // Quem não sabe prefere ir aonde há quem ensine, e quem ensina não conta como gente demais no serviço.
+            var isApprentice = CanApprentice(person, goal);
+
             // Quem já está no trabalho tende a continuar nele, para não ficar indo e voltando.
             var score = (long)urgency * Rules.Settlement.Weights[goal] * Rules.Settlement.PriorityPercent[Distrusts(person) ? PriorityLevel.Normal : _priorities[goal]]
                 * SkillPercent(person, SkillOf(way.Assignment)) * (person.Choice?.Goal == goal ? 130 : 100)
-                / 100 * TradePercent(person, goal) / 100 * CompanyPercent(person, goal)
-                / ((1 + others) * (40 + way.Distance));
+                / 100 * TradePercent(person, goal) / 100 * CraftPercent(person, goal) / 100 * (isApprentice ? Rules.Learning.ApprenticePercent : 100) / 100 * CompanyPercent(person, goal)
+                / ((isApprentice ? Math.Max(1, others) : 1 + others) * (40 + way.Distance));
             if (score > best)
             {
                 (chosen, work, best) = (goal, way.Assignment, score);

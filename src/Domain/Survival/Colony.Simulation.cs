@@ -49,7 +49,9 @@ public sealed partial class Colony
         UpdateLivestock();
         UpdateFields();
         UpdateMood();
+        UpdateDisposition();
         UpdateTrades();
+        UpdateLearning();
         UpdateMarket();
         UpdateBusinesses();
         UpdateBank();
@@ -239,9 +241,10 @@ public sealed partial class Colony
     /// <summary>Gasta fôlego em um minuto de trabalho. Sem fôlego, a pessoa para e descansa.</summary>
     private bool TryWork(Person person, int effort)
     {
-        if (person.Energy >= Rules.Energy.RestBelow)
+        if (person.Energy >= RestsBelow(person))
         {
-            person.Energy = Math.Max(0, person.Energy - (IsWellFed ? effort * Rules.FirstWeek.WellFedEffortPercent / 100 : effort));
+            person.Strain += IsMoodKnown ? effort : 0;
+            person.Energy = Math.Max(0, person.Energy - EffortToday(person, IsWellFed ? effort * Rules.FirstWeek.WellFedEffortPercent / 100 : effort));
             return true;
         }
 

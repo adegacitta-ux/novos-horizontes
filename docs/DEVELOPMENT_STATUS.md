@@ -5,9 +5,7 @@ validado. Este arquivo responde "o que já terminou, com qual prova?" — não
 substitui o `CHANGELOG`, as decisões em [DECISIONS.md](DECISIONS.md) nem o
 histórico de commits.
 
-**Foto de 26 dez 2026.** `main` em `8a56c61` — versão **0.30.1**
-("Proteção das partidas", PR #138). Nenhuma frente abaixo marcada como em
-andamento ou pronta está integrada à `main` além disso.
+**Foto de 28 dez 2026.** A `main` está no commit `52ee06b` (PR #201 mesclado). O inventário abaixo separa integração, CI, build automatizado, teste físico e playtest humano.
 
 ## Regra de manutenção
 
@@ -20,12 +18,34 @@ andamento ou pronta está integrada à `main` além disso.
 - Se este arquivo divergir do estado real do repositório, o repositório vence —
   e a divergência deve ser corrigida no próximo PR que tocar o marco.
 
+## Auditoria operacional — 28 dez 2026
+
+**Main:** `52ee06b69f1c6d5f3c806e1dcab8b8c563ebf5e3` (organização do estúdio, PR #201). A CI e o Build Windows desse commit estavam em execução no momento do inventário; não registrar como verdes até conclusão.
+
+| Frente | Estado real em 28/12 | Evidência / bloqueio | Próximo passo |
+| --- | --- | --- | --- |
+| 0.57.3 — Construir e Trabalho (PR #193) | Em revisão; não integrada | Head `1bb688a`: export verde; teste ainda em execução. Revisão funcional favorável com ressalvas. Build Windows automatizado não prova execução em hardware físico. | Aguardar CI no mesmo SHA; corrigir este registro no fluxo da entrega; teste Windows físico e playtest humano. |
+| QA de experiência e playtest (PR #200) | Processo proposto; não integrado | PR em rascunho, CI em execução no head inventariado. Não há participantes nem sessões humanas comprovados. | Reconciliar branch com main, concluir CI, confirmar participantes e build antes da sessão. |
+| Frio ligado à temperatura (PR #197) | Em rascunho; validação atual não comprovada | Branch desatualizada em relação à main; não há CI verde confirmada no head atual. | Reconciliar base, executar CI completa e validar cenários/saves antes de recomendar integração. |
+| Praça e canteiros (PR #199) | Em revisão; não integrada | CI e Build Windows automatizados verdes no head registrado. Revisão automática falhou por limite de uso; Windows físico não comprovado. | Revisão técnica independente, resolver findings e verificar comportamento/saves. |
+| Aprendizagem e força inicial (PR #198) | Mesclada | Merge confirmado na main; simulações e testes registrados no PR. Windows físico continua sem evidência nesta auditoria. | Manter limitação de plataforma explícita; acompanhar equilíbrio em amostra maior. |
+| Organização do estúdio (PR #201) | Mesclada | Commit `52ee06b`; CI e Build Windows ainda em execução no momento do inventário. | Confirmar ambos no SHA da main. |
+
+**Limite de evidência:** build automatizado não equivale a teste em PC Windows/GPU físico; simulação automatizada não equivale a playtest humano. Não há evidência nesta auditoria de participantes recrutados ou sessões observadas realizadas.
+
+**Rastreabilidade:** issue de execução [#202](https://github.com/adegacitta-ux/novos-horizontes/issues/202). Comentários de auditoria foram registrados nos PRs #193, #197, #199 e #200.
+
 ## Frentes
 
 | Frente | Estado | Prova existente | Próximo passo |
 | --- | --- | --- | --- |
-| Versão 0.53 — nova interface, etapa 2: Moradores, com retratos, galeria com filtros e busca, casas e ficha em duas páginas (`claude/project-thread-89k363`) | Aprovada pelo Ronan em 27/12, PR 186 | Nova `people_test.gd` em 2D e 3D. Formato das partidas igual | Etapa 3, Construir e Trabalho; ver em um PC com Windows |
-| Versão 0.52.4 (0.51 em cima da 0.52.3) — vila grande, primeira parte: fogo em cada casa, roupa que se gasta, conserto conforme a moradia e praga na lavoura (`claude/project-thread-kjjdpi`) | Mesclada em 27/12, PR 182 | Novas `ConsumptionTests` e cena `consumption_test.gd` em 2D e 3D; partidas simuladas do dia 1 ao 100 e do 150 ao 240; detalhes no corpo do PR | Segunda parte: disposição de cada dia, aprender, risco e trabalho ruim |
+| Versão 0.60 — nova interface, etapa 4: Armazém, com prateleiras, contas de cada recurso, moedas, negócios e banco com rostos (`claude/project-thread-89k363`) | Pronta para teste; espera o sim do Ronan | Nova `storage_test.gd` em 2D e 3D. Formato das partidas igual; domínio sem mudança | Etapa 5, História |
+| Versão 0.57.3 (0.56 em cima da 0.57.2) — nova interface, etapa 3: Construir e Trabalho, com cartões de obras e ferramentas, custo e motivo, e o quadro de prioridades com rostos (`claude/project-thread-89k363`) | Mesclada em 28/12, PR 193 | Nova `work_test.gd` em 2D e 3D. Formato das partidas igual; domínio sem mudança | Etapa 4, Armazém |
+| Versão 0.57.2 (0.57 em cima da 0.55.1) — vila grande, terceira parte: aprender um serviço, e força inicial (`claude/project-thread-kjjdpi`) | Mesclada em 28/12, PR 198 | Novas `LearningTests` e cena `learning_test.gd` em 2D e 3D; partidas simuladas do dia 1 ao 100 e do 150 ao 186; detalhes no corpo do PR | Quarta parte: risco no trabalho |
+| Versão 0.55.1 (0.54 em cima da 0.55) — casas com cara própria e proporção entre pessoas, casas, árvores e bichos (`claude/project-thread-gax3zs`) | Mesclada em 28/12, PR 191 | `houses_test.gd` e `homes_test.gd` em 2D e 3D; domínio sem mudança; detalhes no corpo do PR | Praça livre e canteiros encostados |
+| Versão 0.55 — vila grande, segunda parte: a disposição de cada dia (`claude/project-thread-kjjdpi`) | Mesclada em 28/12, PR 192 | Novas `DispositionTests` e cena `disposition_test.gd` em 2D e 3D; partidas simuladas do dia 1 ao 100 e do 150 ao 186; detalhes no corpo do PR | Terceira parte: aprender, com a força inicial de cada um |
+| Versão 0.53 — nova interface, etapa 2: Moradores, com retratos, galeria com filtros e busca, casas e ficha em duas páginas (`claude/project-thread-89k363`) | Mesclada em 27/12, PR 186 | Nova `people_test.gd` em 2D e 3D. Formato das partidas igual | Etapa 3, Construir e Trabalho; ver em um PC com Windows |
+| Versão 0.52.4 (0.51 em cima da 0.52.3) — vila grande, primeira parte: fogo em cada casa, roupa que se gasta, conserto conforme a moradia e praga na lavoura (`claude/project-thread-kjjdpi`) | Mesclada em 27/12, PR 182 | Novas `ConsumptionTests` e cena `consumption_test.gd` em 2D e 3D; partidas simuladas do dia 1 ao 100 e do 150 ao 240; detalhes no corpo do PR | Segunda parte (0.55) |
 | Versão 0.52.3 — humor à vista do fundador e das crianças, sem efeito nas regras (`claude/project-thread-s81b73`) | Mesclada em 27/12, PR 179 | Nova `ShownMoodTests`; cenas em 2D e 3D com a nova `shown_mood_test.gd`; detalhes no corpo do PR | Nenhum |
 | Versão 0.52 — nova interface, etapa 1: tela principal com faixa do alto, cinco grupos e cartão do objetivo (`claude/project-thread-89k363`) | Mesclada em 27/12, PR 181 | Nova `dock_test.gd` em 2D e 3D; as outras cenas adaptadas à navegação nova; domínio sem mudança; detalhes no corpo do PR | Etapa 2, Moradores (0.53) |
 | Versão 0.50 — ilha coberta que se revela explorando e ilha maior, com nascente, riacho e morro (`claude/project-thread-4dc3en`) | Mesclada em 27/12, PR 177 | Suíte de domínio completa, com as novas `ExplorationTests` e `WideIslandTests`; cenas em 2D e 3D com a nova `veil_test.gd`; partidas simuladas de 24 e 90 dias; detalhes no corpo do PR | Nenhum |
