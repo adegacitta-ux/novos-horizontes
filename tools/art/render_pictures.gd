@@ -1,5 +1,5 @@
 extends SceneTree
-## Fotografa ferramentas e construções do mundo em 3D e monta assets/sprites/pictures.webp, uma coluna por desenho, na
+## Fotografa ferramentas, construções e mantimentos do mundo em 3D e monta assets/sprites/pictures.webp, uma coluna por desenho, na
 ## ordem de Picture.cs.
 ## Uso, com o projeto compilado: godot --rendering-driver opengl3 --path . -s tools/art/render_pictures.gd
 
@@ -8,11 +8,12 @@ const SIDE := 192
 ## O que se empunha aparece deitado na diagonal; o resto, de cima, como no mundo.
 const HELD := ["held_axe", "held_hammer", "held_rod", "held_knife", "held_spear"]
 
-## Na ordem de ToolKind e, depois, na de BuildingKind.
+## Na ordem de ToolKind, na de BuildingKind e, depois, na de ResourceKind, com o que chega ao estoque de outro jeito no fim.
 const PICTURES := [
 	["held_axe"], ["held_hammer"], ["held_bucket_empty"], ["held_basket_empty"], ["held_rod"], ["rack_net"], ["held_knife"], ["held_spear"], ["coat_man"],
 	["tent_0"], ["storehouse"], ["workbench"], ["benches"], ["hen_house_back", "hen_house_front"], ["pig_pen_back", "pig_pen_front"],
 	["torch"], ["market"], ["workshop"], ["board"], ["bank"], ["field_back", "field_soil_2", "corn_2", "field_front"],
+	["barrel"], ["basket"], ["logs"], ["stones"], ["hides"], ["fish_basket"], ["meat"], ["eggs"], ["corn"],
 ]
 
 

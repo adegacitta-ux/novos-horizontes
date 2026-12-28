@@ -61,7 +61,7 @@ public partial class CirclePanel : VBoxContainer
         }
 
         _shown = shown;
-        StockPanel.Clear(_people);
+        StorageParts.Clear(_people);
         _people.Columns = rows.Count > MostInColumn ? 2 : 1;
         foreach (var (person, effect, time) in rows)
         {
@@ -89,18 +89,18 @@ public partial class CirclePanel : VBoxContainer
         var heading = new HBoxContainer();
         heading.AddThemeConstantOverride("separation", 8);
         heading.AddChild(new Label { Text = person.IsFounder ? $"{person.Name} (você)" : person.Name });
-        var note = StockPanel.Small(time);
+        var note = StorageParts.Small(time);
         note.AddThemeColorOverride("font_color", new Color("a49c8b"));
         heading.AddChild(note);
         words.AddChild(heading);
-        words.AddChild(StockPanel.Small(effect));
+        words.AddChild(StorageParts.Small(effect));
         row.AddChild(words);
         return row;
     }
 
     private static Label Line()
     {
-        var line = StockPanel.Small("");
+        var line = StorageParts.Small("");
         line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         line.CustomMinimumSize = new Vector2(TextWidth, 0);
         return line;

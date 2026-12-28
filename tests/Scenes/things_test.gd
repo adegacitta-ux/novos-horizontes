@@ -176,7 +176,7 @@ func _check_orders() -> void:
 	await _press_button(_main, "Guardar 5 moedas")
 	_check(await _founder_does("Levando moedas para guardar no banco", "Guardando moedas"), "o banco recebe o fundador com as moedas")
 	await _press_button(_main, "Ver as contas")
-	var bank: Control = _hud.find_child("StockPanel", true, false)
+	var bank: Control = _hud.find_child("BankPanel", true, false)
 	_check(_words(bank).any(func(text: String) -> bool: return text.contains("Clara: pediu 8 no dia 31. Faltam 10 de 10")), "as contas do banco mostram quem deve")
 	await _press_button(_main, "Guardar 5 moedas da caixa comum")
 	_check(_words(bank).any(func(text: String) -> bool: return text.contains("5 no banco")), "a caixa comum pode guardar moedas no banco")
