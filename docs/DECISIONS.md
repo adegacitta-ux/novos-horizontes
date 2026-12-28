@@ -6,6 +6,8 @@ Uma linha por decisão, da mais nova para a mais antiga. Ao mudar uma decisão, 
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-28 | O chão a até duas células da fogueira é a praça: o grupo não levanta nada ali por conta própria, nem casa nem obra proposta. Quem joga pode construir. Casas que já estão ali em partidas antigas ficam onde estão (0.58, `plazaRadius`) | Ordem do visual da ilha, aprovada pelo Ronan em 27/12. O tamanho é escolha do Claude |
+| 2026-12-28 | Os canteiros que o grupo abre ficam encostados, em fileiras de até quatro, com um carreiro entre as fileiras para as porteiras; o primeiro vai aonde cabem outros. Substitui o vão em volta de cada canteiro (0.58, `fieldsPerRow`) | Mesma ordem aprovada. Os números são escolha do Claude |
 | 2026-12-27 | Cada pessoa acorda com uma disposição própria, válida até a manhã seguinte. Ela vem do que o jogo já mede: sono, comida, sede, frio, saúde, idade, gravidez, humor e o esforço da véspera, mais uma variação do dia. Muda quanto a pessoa rende, quanto cansa e em que fôlego para. Vale também para o fundador; crianças não têm (0.55, `Colony.Disposition.cs`) | Pedido do Ronan: "se o humor varia, a disposição não varia no humano?" e "tenta humanizar mais tudo". O desenho e os números são escolha do Claude |
 | 2026-12-27 | Quem acorda sem ânimo larga o serviço até duas horas e meia antes do fim da tarde, mas só se houver água, comida e lenha para a noite. O fundador nunca larga uma ordem por isso (0.55) | Escolha do Claude: cansaço de gente não pode virar castigo nem tirar o controle de quem joga |
 | 2026-12-27 | Idade, gravidez e humor já mudavam o rendimento; na disposição, só mudam o fôlego, para não contar duas vezes (0.55) | Escolha do Claude |

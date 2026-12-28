@@ -98,17 +98,51 @@ public sealed partial class Colony
             .Cast<GridPosition?>().FirstOrDefault(c => CanReach(person, c!.Value));
     }
 
-    /// <summary>Terra encostada nos canteiros que já existem, com um carreiro no meio: a lavoura fica em um lugar só.</summary>
+    /// <summary>A praça: o chão em volta da fogueira, onde o grupo se junta e não levanta nada por conta própria.</summary>
+    public bool IsOnPlaza(GridPosition cell) => cell.DistanceTo(Camp) <= Rules.Growth.PlazaRadius;
+
+    /// <summary>
+    /// Terra para mais um canteiro: encostado no fim de uma fileira; com ela cheia, em outra logo abaixo ou acima, com um
+    /// carreiro no meio para as porteiras. O primeiro vai aonde cabem outros depois.
+    /// </summary>
     private GridPosition? ChooseFieldSite()
     {
-        var fields = _buildings.Where(b => b.Kind == BuildingKind.Field).ToList();
+        var fields = _buildings.Where(b => b.Kind == BuildingKind.Field).Select(b => b.Position).ToList();
         var size = Rules.Buildings[BuildingKind.Field].Size;
+        var lane = size + 1;
         return Map.Positions()
-            .Where(c => c.DistanceTo(Camp) > 2 && c.DistanceTo(Camp) <= Rules.Growth.FieldReach && IsFree(c))
-            .Where(c => FootprintOf(c, size).All(g => !IsTrail(g) && _buildings.TrueForAll(b => DistanceTo(b, g) >= 2)))
-            .OrderBy(c => fields.Count == 0 ? 0 : fields.Min(f => f.Position.DistanceTo(c)))
+            .Where(c => c.DistanceTo(Camp) <= Rules.Growth.FieldReach && HasRoomForField(c, size))
+            .OrderBy(c => fields.Count == 0 ? (CountRoomAround(c, size) >= Rules.Growth.FieldsPerRow ? 0 : 1) : RankBeside(c))
+            .ThenBy(c => fields.Count == 0 ? 0 : fields.Min(f => f.DistanceTo(c)))
             .ThenBy(c => c.DistanceTo(Camp)).ThenBy(c => c.X).ThenBy(c => c.Y)
             .Cast<GridPosition?>()
             .FirstOrDefault(c => CheckGround(BuildingKind.Field, c!.Value) == CommandResult.Ok);
+
+        int RankBeside(GridPosition cell)
+        {
+            var row = 1 + CountAlong(cell, size) + CountAlong(cell, -size);
+            return row > 1 && row <= Rules.Growth.FieldsPerRow ? 0
+                : row == 1 && fields.Exists(f => f.X == cell.X && Math.Abs(f.Y - cell.Y) == lane) ? 1
+                : row == 1 ? 2 : 3;
+        }
+
+        int CountAlong(GridPosition cell, int step)
+        {
+            var count = 0;
+            while (fields.Contains(new GridPosition(cell.X + (step * (count + 1)), cell.Y)))
+            {
+                count++;
+            }
+
+            return count;
+        }
     }
+
+    /// <summary>Se cabe um canteiro ali: longe das trilhas e das outras construções, e só encostado em outro que esteja na mesma fileira.</summary>
+    private bool HasRoomForField(GridPosition corner, int size) => FootprintOf(corner, size).All(g => IsFree(g) && !IsTrail(g) && !IsOnPlaza(g)
+        && _buildings.TrueForAll(b => DistanceTo(b, g) >= 2 || (b.Kind == BuildingKind.Field && b.Position.Y == corner.Y)));
+
+    /// <summary>Quantos canteiros caberiam em duas fileiras curtas a partir deste.</summary>
+    private int CountRoomAround(GridPosition corner, int size) =>
+        Enumerable.Range(0, 6).Count(i => HasRoomForField(new GridPosition(corner.X + (i % 3 * size), corner.Y + (i / 3 * (size + 1))), size));
 }

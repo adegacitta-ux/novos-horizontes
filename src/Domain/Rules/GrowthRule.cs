@@ -24,8 +24,14 @@ public sealed record GrowthRule
     /// <summary>Até onde, a partir da fogueira, o grupo procura terra para os canteiros, em células.</summary>
     public required int FieldReach { get; init; }
 
+    /// <summary>Quantos canteiros encostados formam uma fileira; o seguinte começa outra, com um carreiro no meio.</summary>
+    public required int FieldsPerRow { get; init; }
+
+    /// <summary>Até onde, a partir da fogueira, o chão fica livre para o grupo se juntar, em células.</summary>
+    public required int PlazaRadius { get; init; }
+
     /// <summary>Quantas pessoas dividem uma ferramenta de cada tipo; acima disso, o grupo faz outra quando todas estão em uso.</summary>
     public required int PeoplePerTool { get; init; }
 
-    internal bool IsValid => MaxPeople > 0 && WinterDays >= 0 && PeoplePerField >= HungryPeoplePerField && HungryPeoplePerField > 0 && FieldsPerSpring > 0 && FieldReach > 2 && PeoplePerTool > 0;
+    internal bool IsValid => MaxPeople > 0 && WinterDays >= 0 && PeoplePerField >= HungryPeoplePerField && HungryPeoplePerField > 0 && FieldsPerSpring > 0 && FieldReach > PlazaRadius && FieldsPerRow > 0 && PlazaRadius >= 1 && PeoplePerTool > 0;
 }
