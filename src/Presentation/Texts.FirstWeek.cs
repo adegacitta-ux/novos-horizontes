@@ -60,12 +60,20 @@ public static partial class Texts
     /// <summary>A história de alguém, o que essa pessoa quer e no que ela é boa.</summary>
     public static string StoryText(Colony colony, Person person)
     {
-        var wish = colony.WishOf(person) is not { } wanted ? "" : "\n\n" + wanted.Kind switch
-        {
-            WishKind.Workbench => $"{person.Name} gostaria de ter uma bancada aqui.",
-            WishKind.FoodStock => $"{person.Name} só vai sossegar quando houver {wanted.Amount} de comida guardada.",
-            _ => $"{person.Name} quer ver cada um com a sua roupa de pele antes do inverno.",
-        } + $" Se isso acontecer, vai trabalhar com mais vontade: {colony.Rules.FirstWeek.GrantedWorkPercent - 100}% a mais.";
+        var wish = colony.WishOf(person) is not { } wanted ? "" : "\n\n" + (
+            colony.IsWishGranted(person) || colony.ProgressOf(wanted).Progress >= colony.ProgressOf(wanted).Target
+                ? wanted.Kind switch
+                {
+                    WishKind.Workbench => $"{person.Name} já tem a bancada que queria. O desejo foi atendido.",
+                    WishKind.FoodStock => $"Já há {colony.ProgressOf(wanted).Progress} de {wanted.Amount} de comida guardada. {person.Name} pode sossegar: o desejo foi atendido.",
+                    _ => $"{person.Name} já tem roupa de pele para todos. O desejo foi atendido.",
+                }
+                : wanted.Kind switch
+                {
+                    WishKind.Workbench => $"{person.Name} gostaria de ter uma bancada aqui.",
+                    WishKind.FoodStock => $"{person.Name} só vai sossegar quando houver {wanted.Amount} de comida guardada.",
+                    _ => $"{person.Name} quer ver cada um com a sua roupa de pele antes do inverno.",
+                } + $" Se isso acontecer, vai trabalhar com mais vontade: {colony.Rules.FirstWeek.GrantedWorkPercent - 100}% a mais.");
         var talent = colony.TalentOf(person) is { } skill ? $"\n\nEntre todos, destaca-se por {Talent(skill)}." : "";
         return $"JUNTO DO FOGO, {person.Name.ToUpperInvariant()} CONTA DE ONDE VEIO\n\n“{colony.PastOf(person)}”{wish}{talent}";
     }
