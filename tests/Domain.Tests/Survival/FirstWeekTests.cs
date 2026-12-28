@@ -168,6 +168,25 @@ public class FirstWeekTests
     }
 
     [Fact]
+    public void Food_stock_wish_is_granted_on_the_first_minute_the_target_is_reached()
+    {
+        var colony = OnDay(4, s => s with { Stock = Stocked(39) });
+        var ana = colony.People.Single(p => p.Name == "Ana");
+        colony.RunUntil(() => colony.IsStoryKnown(ana), 1200);
+        ana = colony.People.Single(p => p.Name == "Ana");
+        Assert.False(colony.IsWishGranted(ana));
+
+        // O estoque chega à meta entre duas viradas de hora.
+        colony = Reload(colony, s => s with { Stock = Stocked(40) });
+        ana = colony.People.Single(p => p.Name == "Ana");
+        Assert.False(colony.IsWishGranted(ana));
+        colony.RunMinutes(1);
+
+        Assert.True(colony.IsWishGranted(ana));
+        Assert.Single(colony.Chronicle, e => e.Kind == ChronicleKind.WishGranted && e.PersonId == ana.Id);
+    }
+
+    [Fact]
     public void Unfinished_goals_stay_on_the_list_and_the_week_ends_with_a_summary()
     {
         var colony = OnDay(5);
