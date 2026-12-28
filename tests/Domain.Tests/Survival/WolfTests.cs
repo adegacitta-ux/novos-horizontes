@@ -96,6 +96,26 @@ public class WolfTests
     }
 
     [Fact]
+    public void At_dawn_the_whole_pack_stops_hunting_and_returns_to_its_den()
+    {
+        var colony = StartWithFire();
+        GoTo(colony, FirstDay, 19);
+        colony.RunUntil(() => colony.CountOf(AnimalKind.Wolf) > 0, 200);
+        GoTo(colony, FirstDay + 1, colony.Rules.NightEndHour);
+        colony.Tick();
+
+        Assert.NotEmpty(Pack(colony));
+        Assert.All(Pack(colony), wolf => Assert.True(wolf.IsLeaving));
+        Assert.All(Pack(colony), wolf => Assert.False(wolf.IsStalking));
+
+        var dawn = colony.Time.TotalMinutes;
+        GoTo(colony, FirstDay + 1, colony.Rules.NightStartHour);
+        Assert.DoesNotContain(colony.Events, e =>
+            e.Kind == EventKind.WolfBite && e.Minute >= dawn);
+        Assert.All(Pack(colony), wolf => Assert.True(wolf.IsLeaving));
+    }
+
+    [Fact]
     public void They_use_the_same_path_every_night_and_it_depends_on_the_camp()
     {
         var colony = StartWithFire();
