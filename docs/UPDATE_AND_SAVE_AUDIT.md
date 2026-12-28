@@ -35,6 +35,14 @@ O trabalho recomendado é completar e provar o ciclo de preservação antes de e
 | Manifesto, assinatura ou hash de pacote | Não localizado nesta auditoria | Não há evidência suficiente para afirmar integridade/autenticidade do instalador/export. |
 | Rollback da instalação do jogo | Não localizado nesta auditoria | O backup de saves não reverte binários ou recursos do jogo. |
 
+### Precisão adicional: origem da versão e diretório
+
+A leitura de `src/Presentation/GameData.cs` fechou dois pontos que estavam pendentes:
+- O `SaveStore` recebe `ProjectSettings.GlobalizePath("user://saves")` como pasta. Portanto, os saves ficam no diretório de dados do usuário definido pelo Godot para a instalação/projeto; o caminho físico varia conforme sistema operacional, configuração e identidade do projeto. Não se deve prometer um caminho fixo sem consultar a máquina de destino.
+- A versão injetada vem de `ProjectSettings.GetSetting("application/config/version").AsString()`, atualmente `0.60` em `project.godot`. Isso confirma a separação entre versão do produto (`0.60`) e versão do formato do save (`20`).
+
+O mesmo arquivo confirma que `GameData` centraliza salvar, autosalvar e carregar por meio do `SaveStore`. O caminho é local; não foi encontrada integração de sincronização em nuvem nesta camada.
+
 ## 3. Como a proteção atual funciona
 
 ### SaveFile
@@ -79,24 +87,27 @@ Ao abrir uma partida gravada por outra versão do jogo, o armazenamento tenta pr
 - rejeitar JSON vazio/inválido e formatos não suportados;
 - converter um save de versão 1, transformando abrigos coletivos em barracas.
 
-**Limite da evidência:** a existência desses testes foi verificada no código; eles não foram executados nesta auditoria. Não foram encontrados, no recorte inspecionado, ensaios automatizados de atualização de uma build completa nem uma matriz de fixtures representativas de todas as versões históricas.
+Também foi inspecionado `tests/Domain.Tests/Infrastructure/SaveStoreTests.cs`. A suíte já cobre slots separados, rotação de autosaves por semente, retenção das cinco partidas mais recentes, arquivos danificados, saves de outra versão que não podem ser sobrescritos, cópia intocada antes de atualizar, limite de dez cópias preservadas e separação das histórias encerradas.
+
+**Limite da evidência:** a existência desses testes foi verificada no código; eles não foram executados nesta auditoria. A cobertura existente é boa para regras de `SaveStore`, mas não comprova encerramento abrupto do processo entre operações de arquivo, falta de espaço/permissão em disco, migração de uma coleção real de saves históricos nem atualização completa de uma build instalada.
 
 ## 5. Lacunas e riscos que precisam ser fechados
 
 1. **Migrações aditivas não são uma política suficiente por si só.** O comentário de 3 a 19 afirma que essas versões só acrescentaram campos, mas isso precisa continuar sendo verdade em cada mudança futura. Mudanças semânticas, renomeações, remoções e alterações de unidades exigem conversão explícita e testes.
 2. **Falta uma matriz de compatibilidade publicada.** Precisamos definir quais saves a build atual abre, o que acontece com saves de versões futuras e qual é a política de downgrade. Não se deve prometer que uma build antiga abrirá um save gravado por uma build nova.
-3. **A versão do jogo precisa ser injetada e rastreada com clareza.** O formato suporta `gameVersion`, e `SaveStore` recebe uma versão no construtor; nesta auditoria ainda não foi confirmado o ponto exato que fornece esse valor nem o caminho de armazenamento usado em cada plataforma.
+3. **A versão do jogo e o caminho local estão identificados, mas precisam de validação por plataforma.** `GameData` injeta `application/config/version` (hoje `0.60`) e globaliza `user://saves`. Ainda falta confirmar o caminho físico e permissões em instalações reais, sobretudo quando houver distribuição por loja ou múltiplos canais.
 4. **O backup é local e limitado.** O sistema mantém dez cópias pré-atualização, mas isso não substitui backup externo/exportável nem resolve falha física do disco, remoção da pasta de usuário ou corrupção que afete principal e backup.
 5. **A troca de arquivos precisa de ensaio de falhas.** A escrita usa temporário e backup, mas não foi testado o comportamento real se o processo for encerrado entre cada operação, se o disco ficar sem espaço ou se houver bloqueio/permissão negada.
 6. **Retenção merece teste de fronteira.** Os autosaves são rotacionados por semente e pelas cinco partidas mais recentes. É necessário testar nomes, colisões, restauração e coexistência de slots manuais, automáticos, famílias e cópias pré-atualização.
 7. **Atualização de binários é outra camada.** O `.bak` do save não é rollback da instalação. Não há prova nesta auditoria de atualização atômica de executáveis/PCK, hash/assinatura de pacote, download retomável ou recuperação da instalação.
 8. **Exportação Windows não é release.** O preset comprova configuração de exportação, não que o artefato foi gerado, testado em Windows físico, assinado, publicado ou atualizado por uma loja.
-9. **O diretório real e o fluxo de sincronização ainda precisam ser confirmados.** É necessário rastrear a criação de `SaveStore`, o caminho de dados por sistema operacional, permissões e eventual sincronização em nuvem da plataforma escolhida.
+9. **O diretório físico e sincronização ainda precisam ser validados.** A camada usa `user://saves`; é necessário testar a resolução desse caminho, permissões, identidade do projeto e eventual sincronização em nuvem da plataforma escolhida.
 
 ## 6. Recomendações técnicas
 
 ### Prioridade 1 — provar o que já existe
-- Rastrear o construtor de `SaveStore`, a versão injetada, o diretório de dados e todos os chamadores de salvar/carregar.
+- Testar em Windows real o caminho globalizado de `user://saves`, permissões e coexistência entre instalações/canais.
+- Manter testes de `SaveFile` e `SaveStore` e acrescentar ensaios de interrupção/falha de I/O e fixtures históricas representativas.
 - Criar fixtures representativas de saves históricos e testar cada caminho de leitura/migração.
 - Acrescentar testes de falha entre gravação temporária, rotação para backup e promoção do novo arquivo.
 - Testar retenção e restauração de todos os tipos de save.
@@ -129,7 +140,7 @@ Uma tarefa técnica pequena e de baixo risco: concluir o rastreamento de `GameDa
 
 ---
 
-Agent: ChatGPT
+## 9. Evidências de código consultadas\n\n- `src/Presentation/GameData.cs`: construção de `SaveStore`, versão de produto injetada e globalização de `user://saves`.\n- `src/Infrastructure/SaveStore.cs`: slots, rotação, cópias pré-atualização, retenção e classificação.\n- `src/Infrastructure/SaveFile.cs`: envelope, versão 20, migrações e recuperação.\n- `tests/Domain.Tests/Infrastructure/SaveFileTests.cs`: recuperação, incompatibilidade e migração de versão 1.\n- `tests/Domain.Tests/Infrastructure/SaveStoreTests.cs`: slots, rotação, retenção e cópias de versões anteriores.\n- `project.godot`: versão de produto `0.60`.\n- `.github/workflows/windows-build.yml`: exportação Windows e smoke test automatizado do executável.\n\n## 10. Estado da validação\n\nO workflow `windows-build.yml` configura exportação Windows x86_64 e chama `tools/smoke_test.sh` no artefato exportado. Isso é uma etapa de CI, não prova instalação/atualização em máquina de jogador. Nenhum workflow foi executado como parte desta auditoria.\n\nAgent: ChatGPT
 Agent-Role: documentation
 Validation: not run
 Validation-Reason: static repository audit and documentation only; no build, automated tests, runtime test or Windows export executed
