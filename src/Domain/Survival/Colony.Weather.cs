@@ -121,7 +121,7 @@ public sealed partial class Colony
     }
 
     /// <summary>
-    /// Ajuste conservador da pressão de frio: cada grau abaixo/acima da média sazonal altera a contribuição em 1%.
+    /// Ajuste conservador da pressão de frio: cada grau abaixo/acima de 0 °C altera a contribuição em 1%.
     /// A parcela de resfriamento do ar causada pela chuva é retirada aqui porque a chuva já tem penalidade própria.
     /// </summary>
     private int TemperatureColdPercent
@@ -131,9 +131,9 @@ public sealed partial class Colony
             var climate = Rules.Climate;
             var rainCooling = (int)Math.Round((double)climate.RainCooling * RecentRain(Time.TotalMinutes) / climate.RainCoolingMinutes);
             var airTemperatureWithoutRainCooling = Temperature + rainCooling;
-            var seasonalBaseline = SeasonTemperature(Time.TotalMinutes);
-            var difference = seasonalBaseline - airTemperatureWithoutRainCooling;
-            return Math.Max(0, 100 + ((int)(difference / 10)));
+            // 0 °C é a referência térmica neutra; usar a média sazonal aqui cancelaria justamente
+            // a diferença entre invernos mais frios e mais amenos.
+            return Math.Max(0, 100 - (airTemperatureWithoutRainCooling / 10));
         }
     }
 
