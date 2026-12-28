@@ -63,9 +63,9 @@ public sealed partial class Colony
     private int CraftPercent(Person person, Goal goal) => !IsLearningKnown ? 100
         : Rules.Learning.NovicePercent + ((100 - Rules.Learning.NovicePercent) * KnowledgeOf(person, goal) / 100);
 
-    /// <summary>Quem não sabe prefere ir aonde há quem ensine.</summary>
-    private int ApprenticePercent(Person person, Goal goal) => !IsLearningKnown || KnowledgeOf(person, goal) >= 100 ? 100
-        : _people.Exists(p => p != person && p.Choice?.Goal == goal && Teaches(p, goal)) ? 100 + Rules.Learning.NovicePercent : 100;
+    /// <summary>Se a pessoa não sabe o serviço e há quem o ensine trabalhando nele agora.</summary>
+    private bool CanApprentice(Person person, Goal goal) => IsLearningKnown && KnowledgeOf(person, goal) < 100
+        && _people.Exists(p => p != person && p.Choice?.Goal == goal && Teaches(p, goal) && BondBetween(p, person)?.Kind != BondKind.Rivals);
 
     /// <summary>Um minuto de serviço: o quanto a pessoa rende nele e o que aprende.</summary>
     private int LearnByWork(Person person)

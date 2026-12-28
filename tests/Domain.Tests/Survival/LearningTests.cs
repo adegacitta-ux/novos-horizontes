@@ -88,6 +88,40 @@ public class LearningTests
     }
 
     [Fact]
+    public void Who_does_not_know_chooses_the_work_where_someone_teaches()
+    {
+        // As duas vilas são iguais; só muda se quem corta madeira tem prática para ensinar.
+        var (without, with) = (Beginners(minutes: 0), Beginners(minutes: Rule.TeachesFrom));
+        Assert.True(with.Sum() > without.Sum(), $"{with.Sum()} com quem ensine, {without.Sum()} sem.");
+
+        int[] Beginners(int minutes) => [.. Enumerable.Range(1, 12).Select(i => At(minutes, 2 * i))];
+
+        int At(int minutes, int stock)
+        {
+            var colony = Village(People, Day);
+            colony.RunUntilTime(Day, 9);
+            var teacher = colony.People[2].Id;
+            colony = With(colony, s => s with
+            {
+                LearningDay = Day,
+                Bonds = [],
+                Stock = s.Stock.ToDictionary(r => r.Key, r => r.Key == ResourceKind.Water ? 120 : stock),
+                People = [.. s.People.Select(p => p.IsFounder ? p : p with
+                {
+                    Trade = null,
+                    Order = null,
+                    Cargo = null,
+                    Choice = p.Id == teacher ? new WorkChoice(Goal.Wood, ChoiceReason.Shortage, false) : null,
+                    Crafts = p.Id == teacher ? new Dictionary<Goal, int> { [Goal.Wood] = Whole } : new Dictionary<Goal, int>(),
+                    GoalMinutes = p.Id == teacher ? new Dictionary<Goal, int> { [Goal.Wood] = minutes } : new Dictionary<Goal, int>(),
+                })],
+            });
+            colony.RunMinutes(5);
+            return colony.People.Count(p => p.Id != teacher && p.Choice?.Goal == Goal.Wood);
+        }
+    }
+
+    [Fact]
     public void It_survives_saving()
     {
         var (_, _, colony) = Cut(novice: 3000, teacher: Whole);

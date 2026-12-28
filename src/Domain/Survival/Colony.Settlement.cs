@@ -265,11 +265,14 @@ public sealed partial class Colony
                 continue;
             }
 
+            // Quem não sabe prefere ir aonde há quem ensine, e quem ensina não conta como gente demais no serviço.
+            var isApprentice = CanApprentice(person, goal);
+
             // Quem já está no trabalho tende a continuar nele, para não ficar indo e voltando.
             var score = (long)urgency * Rules.Settlement.Weights[goal] * Rules.Settlement.PriorityPercent[Distrusts(person) ? PriorityLevel.Normal : _priorities[goal]]
                 * SkillPercent(person, SkillOf(way.Assignment)) * (person.Choice?.Goal == goal ? 130 : 100)
-                / 100 * TradePercent(person, goal) / 100 * CraftPercent(person, goal) / 100 * ApprenticePercent(person, goal) / 100 * CompanyPercent(person, goal)
-                / ((1 + others) * (40 + way.Distance));
+                / 100 * TradePercent(person, goal) / 100 * CraftPercent(person, goal) / 100 * (isApprentice ? Rules.Learning.ApprenticePercent : 100) / 100 * CompanyPercent(person, goal)
+                / ((isApprentice ? Math.Max(1, others) : 1 + others) * (40 + way.Distance));
             if (score > best)
             {
                 (chosen, work, best) = (goal, way.Assignment, score);

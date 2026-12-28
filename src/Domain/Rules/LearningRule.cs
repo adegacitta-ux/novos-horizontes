@@ -20,6 +20,9 @@ public sealed record LearningRule
     /// <summary>Quanto mais depressa se aprende ao lado de quem sabe.</summary>
     public required int TaughtPercent { get; init; }
 
+    /// <summary>Quanto mais quem não sabe prefere um serviço em que haja quem ensine.</summary>
+    public required int ApprenticePercent { get; init; }
+
     /// <summary>Quantas vezes mais a ferramenta se gasta na mão de quem não sabe.</summary>
     public required int ToolWear { get; init; }
 
@@ -27,5 +30,5 @@ public sealed record LearningRule
     public required int SpoilPercent { get; init; }
 
     internal bool IsValid => StartDay > 0 && NoviceMinutes > 0 && NovicePercent is > 0 and < 100 && TeachesFrom >= NoviceMinutes && TeachWithin > 0
-        && TaughtPercent >= 100 && ToolWear >= 1 && SpoilPercent is >= 0 and <= 100;
+        && TaughtPercent >= 100 && ApprenticePercent >= 100 && ToolWear >= 1 && SpoilPercent is >= 0 and <= 100;
 }
