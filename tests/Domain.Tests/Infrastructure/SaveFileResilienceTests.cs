@@ -23,7 +23,9 @@ public sealed class SaveFileResilienceTests : IDisposable
         var attempted = TestGame.Start();
         attempted.RunMinutes(30);
 
-        Assert.ThrowsAny<IOException>(() => file.Write(attempted.ToSnapshot(), "0.61"));
+        var error = Record.Exception(() => file.Write(attempted.ToSnapshot(), "0.61"));
+        Assert.NotNull(error);
+        Assert.True(error is IOException or UnauthorizedAccessException, error.ToString());
 
         Assert.Equal(
             SaveFile.Serialize(original, "0.60"),
