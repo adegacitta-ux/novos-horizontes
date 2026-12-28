@@ -147,7 +147,7 @@ public sealed partial class Colony
         if (isTheHour && Time.Day >= Math.Max(_nextBoatDay, Rules.Visits.FirstDay) && Season != Season.Winter && hasReason)
         {
             Boat = new PassingBoat(landing);
-            ChooseGreeter();
+            ChooseGreeter(PartyGuests((int)(landing / GameTime.MinutesPerDay) + 1));
             Report(new GameEvent(EventKind.BoatSighted, Time.TotalMinutes));
         }
     }
@@ -186,9 +186,13 @@ public sealed partial class Colony
             .Select(v => v.Guest),
     ];
 
+    /// <summary>A comitiva deste barco, a mesma na escolha de quem recebe e no desembarque.</summary>
+    private List<ScenarioPerson> PartyGuests(int landingDay) =>
+        NextGuests().Take(1 + Roll(landingDay, VisitRoll + 1, Rules.Visits.MaxParty)).ToList();
+
     private void Disembark()
     {
-        var party = NextGuests().Take(1 + Roll(Time.Day, VisitRoll + 1, Rules.Visits.MaxParty)).ToList();
+        var party = PartyGuests(Time.Day);
         var ids = new List<int>();
         foreach (var guest in party)
         {
@@ -424,8 +428,9 @@ public sealed partial class Colony
             return;
         }
 
-        if (IsBeingGreeted(person))
+        if (IsBeingGreeted(person) || IsAwaitingGreeting(person))
         {
+            person.SetOrder(null);
             return;
         }
 

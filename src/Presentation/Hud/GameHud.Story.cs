@@ -44,7 +44,10 @@ public partial class GameHud
     /// <param name="isCurrent">Quando deixa de valer, o aviso sai sozinho.</param>
     public void ShowNotice(string title, string shortcut, Action open, Func<bool>? isCurrent = null)
     {
-        _notices.Add((title, shortcut, open, isCurrent));
+        // Aviso com prazo passa na frente dos sem prazo: o barco não espera atrás de uma placa de rua.
+        // Entre avisos com prazo, vale a ordem de chegada.
+        var at = isCurrent is null ? _notices.Count : _notices.FindIndex(n => n.IsCurrent is null);
+        _notices.Insert(at < 0 ? _notices.Count : at, (title, shortcut, open, isCurrent));
         _isAnnounced = true;
     }
 

@@ -41,9 +41,14 @@ public sealed partial class Colony
     private bool IsBeingGreeted(Person visitor) => Greeting is { HasMet: false } greeting && greeting.ToMeet.Contains(visitor.Id)
         && FindPerson(greeting.PersonId) is { } greeter && IsWaitingForBoat(greeter) && visitor.Position.DistanceTo(greeter.Position) <= 1;
 
-    private void ChooseGreeter()
+    /// <summary>Quem ainda falta cumprimentar espera na praia, mesmo que quem recebe ainda esteja a caminho.</summary>
+    private bool IsAwaitingGreeting(Person visitor) => Greeting is { HasMet: false } greeting && greeting.ToMeet.Contains(visitor.Id)
+        && Boat is { LeftAt: null } && visitor.Position == Shore && !IsNight && !IsRaining;
+
+    private void ChooseGreeter(IReadOnlyList<ScenarioPerson> party)
     {
-        var coming = KnownGuests().Select(g => _departed.Find(p => p.Name == g.Name && IsFromOutside(p))).OfType<Person>().ToList();
+        // Só quem desembarca neste barco pode ser o amigo antigo: conhecido que ficou de fora não conta.
+        var coming = party.Select(g => _departed.Find(p => p.Name == g.Name && IsFromOutside(p))).OfType<Person>().ToList();
         var free = _people.Where(p => p is { IsAlive: true, IsFounder: false, WantsToLeave: false } && IsAdult(p) && !ShouldWarmUp(p)
             && WeddingOf(p) is null && WayBeside(p, Shore) is not null).ToList();
         Greeting = Pick(GreetingCause.OldFriend, p => coming.Max(c => BondBetween(p, c)?.Affinity) ?? 0, Rules.Visits.NoticesAffinity)
@@ -92,8 +97,10 @@ public sealed partial class Colony
             return;
         }
 
-        // Quem se atrasa ainda encontra os visitantes no caminho; depois de um tempo, a hora passou.
-        if (Time.TotalMinutes - Boat.LandsAt > Rules.Visits.GreetWithinMinutes || !IsCalledToGreet(greeter))
+        // Quem se atrasa ainda encontra os visitantes esperando na praia; o prazo só encerra a recepção
+        // quando ninguém mais espera ali. Chuva e noite continuam encerrando, com o motivo à vista.
+        var waiting = greeting.ToMeet.Select(FindPerson).OfType<Person>().Any(p => p.Position == Shore);
+        if ((Time.TotalMinutes - Boat.LandsAt > Rules.Visits.GreetWithinMinutes && !waiting) || !IsCalledToGreet(greeter))
         {
             Greeting = null;
             return;
