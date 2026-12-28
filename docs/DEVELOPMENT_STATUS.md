@@ -5,9 +5,7 @@ validado. Este arquivo responde "o que já terminou, com qual prova?" — não
 substitui o `CHANGELOG`, as decisões em [DECISIONS.md](DECISIONS.md) nem o
 histórico de commits.
 
-**Foto de 26 dez 2026.** `main` em `8a56c61` — versão **0.30.1**
-("Proteção das partidas", PR #138). Nenhuma frente abaixo marcada como em
-andamento ou pronta está integrada à `main` além disso.
+**Foto de 28 dez 2026.** A `main` está no commit `52ee06b` (PR #201 mesclado). O inventário abaixo separa integração, CI, build automatizado, teste físico e playtest humano.
 
 ## Regra de manutenção
 
@@ -19,6 +17,23 @@ andamento ou pronta está integrada à `main` além disso.
   adiamento de propósito não parecer esquecimento.
 - Se este arquivo divergir do estado real do repositório, o repositório vence —
   e a divergência deve ser corrigida no próximo PR que tocar o marco.
+
+## Auditoria operacional — 28 dez 2026
+
+**Main:** `52ee06b69f1c6d5f3c806e1dcab8b8c563ebf5e3` (organização do estúdio, PR #201). A CI e o Build Windows desse commit estavam em execução no momento do inventário; não registrar como verdes até conclusão.
+
+| Frente | Estado real em 28/12 | Evidência / bloqueio | Próximo passo |
+| --- | --- | --- | --- |
+| 0.57.3 — Construir e Trabalho (PR #193) | Em revisão; não integrada | Head `1bb688a`: export verde; teste ainda em execução. Revisão funcional favorável com ressalvas. Build Windows automatizado não prova execução em hardware físico. | Aguardar CI no mesmo SHA; corrigir este registro no fluxo da entrega; teste Windows físico e playtest humano. |
+| QA de experiência e playtest (PR #200) | Processo proposto; não integrado | PR em rascunho, CI em execução no head inventariado. Não há participantes nem sessões humanas comprovados. | Reconciliar branch com main, concluir CI, confirmar participantes e build antes da sessão. |
+| Frio ligado à temperatura (PR #197) | Em rascunho; validação atual não comprovada | Branch desatualizada em relação à main; não há CI verde confirmada no head atual. | Reconciliar base, executar CI completa e validar cenários/saves antes de recomendar integração. |
+| Praça e canteiros (PR #199) | Em revisão; não integrada | CI e Build Windows automatizados verdes no head registrado. Revisão automática falhou por limite de uso; Windows físico não comprovado. | Revisão técnica independente, resolver findings e verificar comportamento/saves. |
+| Aprendizagem e força inicial (PR #198) | Mesclada | Merge confirmado na main; simulações e testes registrados no PR. Windows físico continua sem evidência nesta auditoria. | Manter limitação de plataforma explícita; acompanhar equilíbrio em amostra maior. |
+| Organização do estúdio (PR #201) | Mesclada | Commit `52ee06b`; CI e Build Windows ainda em execução no momento do inventário. | Confirmar ambos no SHA da main. |
+
+**Limite de evidência:** build automatizado não equivale a teste em PC Windows/GPU físico; simulação automatizada não equivale a playtest humano. Não há evidência nesta auditoria de participantes recrutados ou sessões observadas realizadas.
+
+**Rastreabilidade:** issue de execução [#202](https://github.com/adegacitta-ux/novos-horizontes/issues/202). Comentários de auditoria foram registrados nos PRs #193, #197, #199 e #200.
 
 ## Frentes
 
