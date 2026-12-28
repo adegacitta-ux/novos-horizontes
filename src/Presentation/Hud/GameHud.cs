@@ -51,6 +51,9 @@ public partial class GameHud : Control
     private const int BuildPictureSide = 64;
     private const float MinReportsHeight = 70f;
 
+    /// <summary>O que o cartão da meta deixa livre à esquerda quando fica ao lado de um painel: ali cabem os avisos.</summary>
+    private const float ReportsMargin = 180f;
+
     private const float MessageWidth = 420f;
     private const float NarrowMessage = 200f;
     private readonly HFlowContainer _buildBar = new() { Alignment = FlowContainer.AlignmentMode.Center };
@@ -80,8 +83,14 @@ public partial class GameHud : Control
     private readonly PriorityPanel _priorityPanel = new();
     private Drawer _priorityFrame = null!;
     private readonly Button _accounts = CreateButton("Estoque", toggle: true);
+    private readonly Button _coinsPage = CreateButton("Moedas", toggle: true);
+    private readonly Button _businessPage = CreateButton("Negócios", toggle: true);
+    private readonly Button _bankPage = CreateButton("Banco", toggle: true);
     private readonly StockPanel _stockPanel = new();
-    private PanelContainer _stockFrame = null!;
+    private readonly CoinsPanel _coinsPanel = new();
+    private readonly BusinessPanel _businessPanel = new();
+    private readonly BankPanel _bankPanel = new();
+    private Drawer _stockFrame = null!;
     private readonly Button _chronicle = CreateButton("Crônica", toggle: true);
     private readonly ChroniclePanel _chroniclePanel = new();
     private PanelContainer _chronicleFrame = null!;
@@ -333,13 +342,10 @@ public partial class GameHud : Control
         // Sem espaço no meio da tela, os avisos vão para o meio do vão entre as colunas.
         _messageCenter = width < NarrowMessage ? (left + right) / 2 : Size.X / 2;
         width = Mathf.Clamp(width < NarrowMessage ? right - left - 48 : width, 130, MessageWidth);
-        if (Mathf.IsEqualApprox(_toast.CustomMinimumSize.X, width))
-        {
-            return;
-        }
-
         _toast.CustomMinimumSize = new Vector2(width, 0);
         _pauseText.CustomMinimumSize = new Vector2(width, 0);
+
+        // Sempre: a altura do texto que quebra só se acerta um quadro depois da largura.
         _toastPanel.ResetSize();
         _pausePanel.ResetSize();
     }
@@ -441,7 +447,7 @@ public partial class GameHud : Control
         return CloseThing() || hadTab || CloseBuildTray();
     }
 
-    private Button[] Tabs => [_priorities, _accounts, _chronicle, _newspaper, _knowledge, _tools];
+    private Button[] Tabs => [_priorities, _accounts, _coinsPage, _businessPage, _bankPage, _chronicle, _newspaper, _knowledge, _tools];
 
     private void CloseTabs()
     {
@@ -470,22 +476,19 @@ public partial class GameHud : Control
     /// <summary>Abre as moedas das casas e os preços da banca.</summary>
     public void OpenCoins()
     {
-        _stockPanel.SelectCoins();
-        _accounts.ButtonPressed = true;
+        _coinsPage.ButtonPressed = true;
     }
 
     /// <summary>Abre os negócios e as contas de cada um.</summary>
     public void OpenBusinesses()
     {
-        _stockPanel.SelectBusinesses();
-        _accounts.ButtonPressed = true;
+        _businessPage.ButtonPressed = true;
     }
 
     /// <summary>Abre as contas do banco.</summary>
     public void OpenBank()
     {
-        _stockPanel.SelectBank();
-        _accounts.ButtonPressed = true;
+        _bankPage.ButtonPressed = true;
     }
 
     /// <summary>Abre a folha mais nova do jornal.</summary>
@@ -655,12 +658,7 @@ public partial class GameHud : Control
             _priorityFrame.Fit(DrawerRoom);
         }
 
-        _accounts.Visible = colony.IsLedgerKnown;
-        _stockFrame.Visible = _accounts.Visible && _accounts.ButtonPressed;
-        if (_stockFrame.Visible)
-        {
-            _stockPanel.Refresh(colony);
-        }
+        RefreshStorage(colony);
 
         // O livro abre depois da primeira noite, quando já há o que contar.
         _chronicle.Visible = colony.Mission is MissionStage.None or MissionStage.Over;
@@ -697,7 +695,10 @@ public partial class GameHud : Control
             Math.Min(Math.Min(BuildBarWidth, Size.X - 48), buttons.Sum(b => b.GetCombinedMinimumSize().X + _buildBar.GetThemeConstant("h_separation"))), 0);
     }
 
-    /// <summary>A coluna da direita cede lugar ao painel aberto embaixo dela: encolhe e rola, ou some se não sobra espaço.</summary>
+    /// <summary>
+    /// A coluna da direita cede lugar ao painel aberto embaixo dela: encolhe e rola. Se não sobra espaço, passa para o lado
+    /// do painel, ou some se nem ali cabe.
+    /// </summary>
     private void FitReports()
     {
         var open = Frames.FirstOrDefault(f => f.Visible && f != _personFrame);
@@ -708,6 +709,13 @@ public partial class GameHud : Control
         if (_buildFrame.GetGlobalRect().End.X > _reportsFrame.GlobalPosition.X)
         {
             floor = Math.Min(floor, _buildFrame.GlobalPosition.Y / _scale);
+        }
+
+        var beside = open is null || floor - top - 24 >= MinReportsHeight ? Size.X : open.GlobalPosition.X / _scale;
+        _reportsFrame.OffsetRight = beside - Size.X - 12;
+        if (beside < Size.X && beside - _reportsFrame.GetCombinedMinimumSize().X > ReportsMargin)
+        {
+            floor = _buildFrame.GlobalPosition.Y / _scale;
         }
 
         var available = floor - top - 24;
@@ -1003,12 +1011,17 @@ public partial class GameHud : Control
         _priorityPanel.PriorityChosen += (goal, level) => PriorityChosen?.Invoke(goal, level);
 
         _priorityPanel.FeastChosen += () => FeastChosen?.Invoke();
-        SetIcon(_accounts, "stock");
-        _stockPanel.Businesses.WageChosen += wage => WageChosen?.Invoke(wage);
-        _stockPanel.Businesses.GoodChosen += good => GoodChosen?.Invoke(good);
-        _stockPanel.Coins.SharingChosen += fromChest => SharingChosen?.Invoke(fromChest);
-        _stockPanel.Bank.ErrandChosen += errand => BankErrandChosen?.Invoke(errand);
-        _stockPanel.Bank.ChestMoved += toBank => ChestMoved?.Invoke(toBank);
+        foreach (var (page, name, icon) in new[] { (_accounts, "StoragePage", "stock"), (_coinsPage, "CoinsPage", "coins"), (_businessPage, "BusinessPage", "hammer"), (_bankPage, "BankPage", "bank") })
+        {
+            page.Name = name;
+            SetIcon(page, Sprites.Icon(icon), 17);
+        }
+
+        _businessPanel.WageChosen += wage => WageChosen?.Invoke(wage);
+        _businessPanel.GoodChosen += good => GoodChosen?.Invoke(good);
+        _coinsPanel.SharingChosen += fromChest => SharingChosen?.Invoke(fromChest);
+        _bankPanel.ErrandChosen += errand => BankErrandChosen?.Invoke(errand);
+        _bankPanel.ChestMoved += toBank => ChestMoved?.Invoke(toBank);
         _stockPanel.SavingChosen += kind => SavingChosen?.Invoke(kind);
         SetIcon(_chronicle, "chronicle");
         _chroniclePanel.PersonChosen += FollowStory;
@@ -1084,8 +1097,14 @@ public partial class GameHud : Control
         _priorityFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         _priorityFrame.Visible = false;
         column.AddChild(_priorityFrame);
-        _stockFrame = CreatePanel();
-        _stockFrame.AddChild(_stockPanel);
+        var storage = new VBoxContainer { CustomMinimumSize = new Vector2(StorageParts.Width, 0) };
+        foreach (var page in new Control[] { _stockPanel, _coinsPanel, _businessPanel, _bankPanel })
+        {
+            storage.AddChild(page);
+        }
+
+        _stockFrame = new Drawer("Armazém", storage);
+        _stockFrame.Closed += CloseTabs;
         _stockFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         _stockFrame.Visible = false;
         column.AddChild(_stockFrame);
@@ -1229,6 +1248,7 @@ public partial class GameHud : Control
         HudStyle.Write(_pauseText, 16, MenuStyle.Gold, isBold: true);
         HudStyle.Write(_toast, 16, HudStyle.Text);
         _pausePanel.AddChild(_pauseText);
+        _pausePanel.Name = "PauseNote";
         AddChild(_pausePanel);
         _pausePanel.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         _pausePanel.GrowHorizontal = GrowDirection.Both;
