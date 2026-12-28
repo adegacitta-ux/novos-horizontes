@@ -241,7 +241,7 @@ public partial class GameHud
         HintKind.Zoom or HintKind.Turn or HintKind.Home => _cameraButtons,
         HintKind.Stock => _stock,
         HintKind.Time => _speedButtons[0].GetParent<Control>(),
-        HintKind.DayTwo => _reportsFrame,
+        HintKind.DayTwo => _dock[DockGroup.Work],
         HintKind.Clock => _clock,
         HintKind.People => _peopleFrame.Visible ? _peopleFrame : _dock[DockGroup.People],
         HintKind.Tools => Inside(_tools, DockGroup.Work),
