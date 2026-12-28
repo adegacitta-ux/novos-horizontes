@@ -1243,6 +1243,9 @@ public static partial class Texts
         ObjectiveKind.GetFood => (
             "Garanta comida",
             "Escolha a tarefa Comida para alguém no painel do grupo, ou clique em um arbusto com frutas."),
+        ObjectiveKind.ExploreIsland => (
+            $"Explore a ilha: {objective.Progress}% conhecida",
+            "A comida e a lenha para o inverno já estão garantidas. Agora caminhe com o fundador até áreas ainda cobertas pela neblina. Observe a costa, procure outros lugares e descubra o que a ilha pode oferecer. Clique no terreno desconhecido para seguir até lá; a comunidade vai revelar o mundo conforme seus moradores caminham."),
         ObjectiveKind.LookAround => (
             $"Conheça o entorno: {objective.Progress} de {objective.Target}",
             $"Clique no chão para andar; {KeyBindings.NameOfMoves()} levam a câmera. Procure água, árvores, frutas e sinais de perigo antes de escolher onde ficar. " +
