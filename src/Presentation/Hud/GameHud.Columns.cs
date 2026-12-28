@@ -179,7 +179,7 @@ public partial class GameHud
         }
 
         // Quem está começando vê como fazer cada passo sem precisar abrir nada, e um passo sem título é só o como fazer.
-        _howTo.Visible = colony.Time.Day <= TeachingDays || !_hasStep;
+        _howTo.Visible = colony.IsFirstWeek || colony.Time.Day <= TeachingDays || !_hasStep;
         _week.Visible = false;
         var urgent = colony.GetAlerts().Where(a => a.IsCritical).ToList();
         _alerts.Visible = urgent.Count > 0;
