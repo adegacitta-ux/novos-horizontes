@@ -51,6 +51,10 @@ A vila que não cabe em volta de uma fogueira só passa a gastar mais, com um av
 
 Com muita gente, a vila rendia sempre igual. Agora cada um acorda de um jeito, e o rendimento de uma manhã varia com o sono, a comida, o frio, a saúde e o trabalho da véspera. Em três partidas simuladas, do dia 150 ao 186, de 8% a 17% das pessoas acordaram sem ânimo em cada dia, e de 13% a 27%, com disposição de sobra; a média do rendimento ficou perto de 100%. Do dia 1 ao 100, o ritmo ficou igual ao da 0.51.
 
+### Aprender um serviço (0.57)
+
+Gente nova, na vila ou na vida adulta, chega sem saber. Quem começa um serviço rende 60% do comum, gasta o dobro da ferramenta e às vezes estraga madeira nas obras; ao lado de quem tem prática, aprende três vezes mais depressa e não estraga nada. Vale a partir do dia 30, e cada um entra sabendo o que já praticou. Em três partidas simuladas, de um quinto a dois quintos do serviço eram de quem ainda aprendia logo depois do dia 30; perto do dia 100, até 11%; do dia 150 ao 186, de 2% a 11%. Quem não sabe prefere o serviço em que há quem ensine, e quem ensina não conta como gente demais nele. Quase todos aprendem madeira, comida e obras, e poucos aprendem pedra e bichos: a vila passa a depender de quem sabe.
+
 ### O que a 0.48 mediu
 
 Quatro partidas simuladas desde o primeiro dia, com todos os pedidos aceitos. Ninguém morreu de fome nem de frio, e as mortes foram de velhice:

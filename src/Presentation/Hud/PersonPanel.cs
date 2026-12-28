@@ -65,6 +65,7 @@ public partial class PersonPanel : VBoxContainer
     private readonly Button _followPartner = GameHud.CreateButton("");
     private readonly VBoxContainer _family = new();
     private readonly Label _life = new();
+    private readonly Label _learning = new() { Name = "Learning" };
     private readonly Label _trade = new();
     private readonly Label _purse = new();
     private readonly Label _view = new();
@@ -156,7 +157,7 @@ public partial class PersonPanel : VBoxContainer
 
         var facts = new VBoxContainer();
         facts.AddThemeConstantOverride("separation", 0);
-        foreach (var label in new[] { _trade, _purse, _trust, _view })
+        foreach (var label in new[] { _learning, _trade, _purse, _trust, _view })
         {
             facts.AddChild(Small(label));
         }
@@ -271,6 +272,8 @@ public partial class PersonPanel : VBoxContainer
         _reason.Text = activity.Length > 1 ? activity[1] : "";
         _reason.Visible = _reason.Text != "";
         RefreshFamily(colony, person);
+        _learning.Text = Texts.LearningNote(colony, person);
+        _learning.Visible = _learning.Text != "";
         _trade.Visible = person.Trade is not null;
         _trade.Text = Texts.TradeNote(colony, person);
         _purse.Text = Texts.PurseNote(colony, person);

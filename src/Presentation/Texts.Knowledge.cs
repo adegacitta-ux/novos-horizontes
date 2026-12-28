@@ -111,6 +111,7 @@ public static partial class Texts
             "Uma rivalidade nasce de um fato: alguém ficou com o único machado, tirou comida escondido, não pagou. " +
             "A ficha de cada pessoa mostra a mágoa antes de ela virar briga, e a Crônica guarda o dia.");
         Add(colony.People.Any(colony.HasDisposition), Society, "A disposição de cada dia", DispositionLesson);
+        Add(colony.IsLearningKnown, Society, "Aprender um serviço", LearningLesson(colony));
         Add(colony.IsMoodKnown, Society, "O clima de cada casa",
             "Em Moradores, escolha Casas para ver uma linha por casa: como ela está, por quê e desde quando. As que precisam de você vêm primeiro. Clique em um rosto para abrir a ficha da pessoa.\n\n" +
             "Vale o clima de quem está pior, e não a média: fome, frio e luto não ficam escondidos atrás de uma vila contente. A seta abre a casa e mostra o que cada um faz.\n\n" +

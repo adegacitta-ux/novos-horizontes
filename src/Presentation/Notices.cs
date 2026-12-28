@@ -54,14 +54,14 @@ public static class Notices
             or EventKind.LeavingGivenUp or EventKind.PromiseKept or EventKind.VowMade or EventKind.WreckGone or EventKind.FeastHeld or EventKind.MilestoneReached
             or EventKind.AnimalPenned or EventKind.HarvestDone or EventKind.AnimalBorn or EventKind.SkillLearned or EventKind.FirstPaving
             or EventKind.ChildBorn or EventKind.ChildExpected or EventKind.ChildAdopted or EventKind.WeddingHeld or EventKind.StreetNamed or EventKind.HeirNamed or EventKind.LeaderChanged
-            or EventKind.TradeStarted or EventKind.TradeLearned or EventKind.TradeImproved or EventKind.SavingsReady
+            or EventKind.TradeStarted or EventKind.TradeLearned or EventKind.TradeImproved or EventKind.CraftLearned or EventKind.SavingsReady
             or EventKind.MarketOpened or EventKind.FirstSale or EventKind.BusinessOpened or EventKind.BusinessInherited
             or EventKind.BankOpened or EventKind.BankInherited or EventKind.LoanGranted or EventKind.LoanRepaid
             or EventKind.BondFormed => NoticeFamily.Achievement,
 
         EventKind.FieldSown or EventKind.CropRipe or EventKind.SeedlingSprouted or EventKind.SightFound or EventKind.VowInherited or EventKind.TaleTold or EventKind.Discovered or EventKind.FirstNightOver or EventKind.ColdNightOver or EventKind.ChallengeAnnounced or EventKind.ChallengeStarted or EventKind.CraftingLearned
             or EventKind.HuntingLearned or EventKind.WolfTracksFound or EventKind.WolfDenFound or EventKind.WolvesForeseen or EventKind.MoodLearned or EventKind.BoatSighted or EventKind.TrailFormed or EventKind.HomeStarted
-            or EventKind.UpkeepLearned or EventKind.HearthsLearned or EventKind.ClothesLearned or EventKind.HensSighted or EventKind.OverlookSighted or EventKind.IslandOverlooked or EventKind.FamilyLearned or EventKind.WeddingNear or EventKind.GuestsGreeted or EventKind.ChildShownPlace or EventKind.OrphanLanded or EventKind.OrphanLeft or EventKind.ChildGrew or EventKind.FarewellNear
+            or EventKind.UpkeepLearned or EventKind.HearthsLearned or EventKind.ClothesLearned or EventKind.LearningStarted or EventKind.HensSighted or EventKind.OverlookSighted or EventKind.IslandOverlooked or EventKind.FamilyLearned or EventKind.WeddingNear or EventKind.GuestsGreeted or EventKind.ChildShownPlace or EventKind.OrphanLanded or EventKind.OrphanLeft or EventKind.ChildGrew or EventKind.FarewellNear
             or EventKind.TrustLearned or EventKind.BusinessesLearned or EventKind.FounderHelps or EventKind.NewspaperLearned
             or EventKind.EditionPublished or EventKind.LedgerLearned => NoticeFamily.News,
 
