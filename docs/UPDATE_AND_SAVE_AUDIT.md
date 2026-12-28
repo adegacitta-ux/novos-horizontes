@@ -140,7 +140,21 @@ Uma tarefa técnica pequena e de baixo risco: concluir o rastreamento de `GameDa
 
 ---
 
-## 9. Evidências de código consultadas\n\n- `src/Presentation/GameData.cs`: construção de `SaveStore`, versão de produto injetada e globalização de `user://saves`.\n- `src/Infrastructure/SaveStore.cs`: slots, rotação, cópias pré-atualização, retenção e classificação.\n- `src/Infrastructure/SaveFile.cs`: envelope, versão 20, migrações e recuperação.\n- `tests/Domain.Tests/Infrastructure/SaveFileTests.cs`: recuperação, incompatibilidade e migração de versão 1.\n- `tests/Domain.Tests/Infrastructure/SaveStoreTests.cs`: slots, rotação, retenção e cópias de versões anteriores.\n- `project.godot`: versão de produto `0.60`.\n- `.github/workflows/windows-build.yml`: exportação Windows e smoke test automatizado do executável.\n\n## 10. Estado da validação\n\nO workflow `windows-build.yml` configura exportação Windows x86_64 e chama `tools/smoke_test.sh` no artefato exportado. Isso é uma etapa de CI, não prova instalação/atualização em máquina de jogador. Nenhum workflow foi executado como parte desta auditoria.\n\nAgent: ChatGPT
+## 9. Evidências de código consultadas
+
+- `src/Presentation/GameData.cs`: construção de `SaveStore`, versão de produto injetada e globalização de `user://saves`.
+- `src/Infrastructure/SaveStore.cs`: slots, rotação, cópias pré-atualização, retenção e classificação.
+- `src/Infrastructure/SaveFile.cs`: envelope, versão 20, migrações e recuperação.
+- `tests/Domain.Tests/Infrastructure/SaveFileTests.cs`: recuperação, incompatibilidade e migração de versão 1.
+- `tests/Domain.Tests/Infrastructure/SaveStoreTests.cs`: slots, rotação, retenção e cópias de versões anteriores.
+- `project.godot`: versão de produto `0.60`.
+- `.github/workflows/windows-build.yml`: exportação Windows e smoke test automatizado do executável.
+
+## 10. Estado da validação
+
+O workflow `windows-build.yml` configura exportação Windows x86_64 e chama `tools/smoke_test.sh` no artefato exportado. Isso é uma etapa de CI, não prova instalação/atualização em máquina de jogador. Nenhum workflow foi executado como parte desta auditoria.
+
+Agent: ChatGPT
 Agent-Role: documentation
 Validation: not run
 Validation-Reason: static repository audit and documentation only; no build, automated tests, runtime test or Windows export executed
