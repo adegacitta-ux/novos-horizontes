@@ -78,6 +78,15 @@ Regra do Ronan, de 2026-12-25: testes direcionados, rastreáveis e suficientes, 
 
 Nenhum teste é removido e nenhuma cobertura diminui sem justificativa. Com testes parciais, não se declara validação completa.
 
+
+## Qualidade da experiência e playtest
+
+Seguir obrigatoriamente `docs/PLAYTEST_AND_PLAYER_QA.md` em toda entrega que afete abertura, câmera, interface, sobrevivência, moradores, trabalho, construção, progressão, arte ou áudio. Testes automatizados, testes de cena, builds e simulações verificam aspectos diferentes e **não substituem playtest com pessoas reais**.
+
+Toda versão relevante deve registrar build/commit, plataforma, jornadas avaliadas, perfil agregado dos participantes, observações objetivas, problemas rastreáveis, limitações e decisão de experiência. Quem implementou não pode ser o único avaliador. Não inventar sessões ou resultados. Sem sessão humana adequada, declarar explicitamente “não validada por playtest”; CI verde não significa que o jogo é divertido ou compreensível.
+
+A 0.57.3 (Construir e Trabalho) exige avaliação em partida real do fluxo de construção, leitura de custos e faltas, início/cancelamento de obra, prioridades, ferramentas e retorno ao mundo. A validação de plataforma Windows exige teste em hardware real; testes automatizados 2D/3D não a substituem.
+
 ## Coordenação multi-IA
 GitHub é fonte única da verdade. Cada agente trabalha em branch própria com tarefas e arquivos delimitados. Evitar editar o mesmo arquivo simultaneamente. Integrar por PR, revisão e testes. Um coordenador mantém o roadmap e as decisões, registradas em docs/DECISIONS.md.
 
