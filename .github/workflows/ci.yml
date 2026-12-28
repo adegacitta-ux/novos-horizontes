@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Evita gastar runners com execuções antigas da mesma branch/PR.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 env:
   GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable
 
@@ -20,10 +25,20 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/*.csproj'
       - name: Build
         run: dotnet build
       - name: Testes de domínio
-        run: dotnet test --no-build
+        run: dotnet test --no-build --logger "trx;LogFileName=domain-tests.trx" --results-directory TestResults
+      - name: Publicar resultados dos testes .NET
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: domain-test-results
+          path: TestResults/**/*.trx
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Instalar Godot
         run: |
           curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$GODOT_URL/Godot_v4.8-stable_mono_linux_x86_64.zip"
@@ -81,6 +96,8 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/*.csproj'
       - name: Build
         run: dotnet build
       - name: Instalar Godot
@@ -109,6 +126,8 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/*.csproj'
       - name: Build
         run: dotnet build
       - name: Instalar Godot
