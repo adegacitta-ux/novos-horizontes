@@ -416,6 +416,7 @@ public static class Guide
         if (day == 7)
         {
             Add(7, WeekGoal.WinterFood, colony.Stock[ResourceKind.Food], colony.WinterFoodTarget);
+            Add(7, WeekGoal.WinterWood, colony.Stock[ResourceKind.Wood], colony.WinterWoodTarget);
         }
 
         foreach (var person in colony.People.Where(p => p.IsAlive))
