@@ -18,7 +18,7 @@ public static partial class Texts
             "Neste cartão ficam a meta e o próximo passo. Clique nele para ver o motivo e o que aconteceu. A seta amarela no mapa mostra onde é."),
         HintKind.DayTwo => (
             "Começou o segundo dia",
-            "A primeira noite ficou para trás. Agora confira o estoque e as necessidades de cada morador. Comece pelo que não pode esperar: água e comida. Use o cartão de objetivo à direita para ver a necessidade atual e a seta no mapa para encontrar o lugar. Em Moradores, distribua tarefas quando faltar alguém cuidando desses recursos. Não precisa fazer tudo sozinho."),
+            "A primeira noite ficou para trás. Confira o estoque e as necessidades de cada morador. Comece pelo que não pode esperar: água e comida. Use o cartão de objetivo à direita para ver a necessidade atual e a seta no mapa para encontrar o lugar. Em Moradores, distribua tarefas. Depois, abra Trabalho e entre em Ferramentas: ali você vê quais ferramentas podem ser fabricadas, quais estão faltando e os materiais necessários. Não precisa fazer tudo sozinho; escolha o que ajuda nas necessidades atuais."),
         HintKind.Work => (
             "Trabalhar",
             "Passe o mouse por uma árvore, pela água ou por um arbusto: uma linha no canto de baixo diz o que é. Clique, e o fundador vai trabalhar ali."),
