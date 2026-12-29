@@ -162,7 +162,7 @@ public partial class GameHud
         HintKind.Walk or HintKind.Goal or HintKind.Zoom or HintKind.Pan => true,
         HintKind.Home => Hints.IsLearned(HintKind.Pan),
         HintKind.Turn => _turnButtons[0].Visible,
-        HintKind.Build => NextBuild() is not null,
+        HintKind.Build => colony.Mission != MissionStage.Landing && NextBuild() is not null,
         HintKind.Tools => _tools.Visible,
         HintKind.Chronicle => _chronicle.Visible,
 
