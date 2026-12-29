@@ -24,10 +24,14 @@ jobs:
           sudo apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
           sudo apt-get install -qy --no-install-recommends blender python3-numpy python3-pil
       - name: Render 2D reference sprites
+        env:
+          PYTHONPATH: ${{ github.workspace }}/tools/art
         run: |
           blender -b --python-exit-code 1 --python tools/art/render_scenery.py -- \
             cabin_0 cabin_3 dw_simple_thatch dw_simple_shingle dw_family_board dw_craft_board
       - name: Export matching 3D models
+        env:
+          PYTHONPATH: ${{ github.workspace }}/tools/art:${{ github.workspace }}/tools/art3d
         run: |
           blender -b --python-exit-code 1 --python tools/art3d/things.py -- \
             cabin_0 cabin_3 dw_simple_walls dw_simple_thatch dw_simple_shingle \
