@@ -12,6 +12,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
 import blender_kit
 import landscape
@@ -189,7 +190,9 @@ MODELS = {
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for wanted in sys.argv[1:] or MODELS:
+    # Blender keeps its own flags in sys.argv; model names follow the "--" separator.
+    arguments = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    for wanted in arguments or MODELS:
         build, move = MODELS[wanted]
         bpy.ops.wm.read_factory_settings(use_empty=True)
         SURFACES.clear()

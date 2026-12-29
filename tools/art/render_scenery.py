@@ -3,6 +3,13 @@
 
 Uso: python3 tools/art/render_scenery.py [nomes...]. Precisa do pacote bpy (Blender).
 """
+import sys
+from pathlib import Path
+
+# Blender's embedded Python does not reliably add the script directory to
+# sys.path when invoked with --python from the repository root.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from blender_kit import *
 from mathutils import Matrix
 
@@ -2320,7 +2327,9 @@ def grow(name):
 
 
 if __name__ == "__main__":
-    for name in sys.argv[1:] or SPRITES:
+    # Blender keeps its own flags in sys.argv; asset names follow the "--" separator.
+    arguments = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    for name in arguments or SPRITES:
         *frame, draw = SPRITES[name]
         reset()
         WINTER["on"] = name.endswith("_winter")
