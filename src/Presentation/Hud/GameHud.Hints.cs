@@ -163,6 +163,8 @@ public partial class GameHud
         HintKind.Home => Hints.IsLearned(HintKind.Pan),
         HintKind.Turn => _turnButtons[0].Visible,
         HintKind.Build => NextBuild() is not null,
+        HintKind.Assignments => !colony.IsSettlement && colony.Mission != MissionStage.Landing && _peopleFrame.Visible,
+        HintKind.Priorities => colony.IsSettlement && Hints.IsLearned(HintKind.People),
         HintKind.Tools => _tools.Visible,
         HintKind.Chronicle => _chronicle.Visible,
 
@@ -186,7 +188,8 @@ public partial class GameHud
 
         Control[] glyphs = kind switch
         {
-            HintKind.Walk or HintKind.Work or HintKind.People => [new ControlGlyph(Gesture.Click)],
+            HintKind.Walk or HintKind.Work or HintKind.People or HintKind.Assignments => [new ControlGlyph(Gesture.Click)],
+            HintKind.Priorities => [CreateIcon("priorities")],
             HintKind.Goal => [new ControlGlyph(Gesture.Arrow)],
             HintKind.Zoom => [new ControlGlyph(Gesture.Wheel)],
             HintKind.Pan => [new ControlGlyph(Gesture.DragRight)],
@@ -241,7 +244,8 @@ public partial class GameHud
         HintKind.Stock => _stock,
         HintKind.Time => _speedButtons[0].GetParent<Control>(),
         HintKind.Clock => _clock,
-        HintKind.People => _peopleFrame.Visible ? _peopleFrame : _dock[DockGroup.People],
+        HintKind.People or HintKind.Assignments => _peopleFrame.Visible ? _peopleFrame : _dock[DockGroup.People],
+        HintKind.Priorities => _dock[DockGroup.Work],
         HintKind.Tools => Inside(_tools, DockGroup.Work),
         HintKind.Chronicle => Inside(_chronicle, DockGroup.Story),
         HintKind.Menu => _menuButton,

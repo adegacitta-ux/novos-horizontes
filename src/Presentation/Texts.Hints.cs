@@ -40,6 +40,12 @@ public static partial class Texts
         HintKind.People => (
             "As pessoas",
             $"Abra Moradores, embaixo, e clique no nome de {Companion(colony)}, ou na própria pessoa, no mapa. Você vê como ela está, o que faz e do que precisa."),
+        HintKind.Assignments => (
+            "Distribuir tarefas",
+            "Em Moradores, use o menu ao lado do nome de cada pessoa para escolher no que ela vai trabalhar: água, comida, madeira, pedra, pesca, caça ou construção. A escolha vale para aquela pessoa; observe a atividade para confirmar o que ela conseguiu fazer."),
+        HintKind.Priorities => (
+            "Prioridades do grupo",
+            "Depois que a comunidade se firma, abra Trabalho e escolha Prioridades. Aumente ou diminua cada meta para orientar o grupo inteiro. Os rostos mostram quem está trabalhando em cada objetivo; ninguém é teleportado e as necessidades urgentes ainda influenciam as escolhas."),
         HintKind.Clock => (
             "O dia e o clima",
             "Em cima, à esquerda, ficam o ano, a estação, o dia, a hora, o céu e a temperatura. Cada estação muda o que a ilha dá."),
@@ -71,6 +77,8 @@ public static partial class Texts
             HintKind.Time => ("Clara", "Pensar antes também é trabalhar."),
             HintKind.Clock => ("Bento", "De olho no céu. A noite não avisa duas vezes."),
             HintKind.People => ("Ana", "Pergunte como a gente está. Nem sempre alguém diz."),
+            HintKind.Assignments => ("Bento", "Se cada um pegar uma tarefa, a gente consegue cuidar de mais coisas."),
+            HintKind.Priorities => ("Clara", "Diga o que vem primeiro. A gente se organiza, mas cada um ainda tem seu jeito."),
             HintKind.Tools => ("Clara", "Com as mãos a gente faz. Com ferramenta, faz melhor."),
             HintKind.Chronicle => ("Ana", "Alguém precisa lembrar do que passamos."),
             HintKind.Knowledge => ("Clara", "O que se aprende aqui não pode se perder."),
