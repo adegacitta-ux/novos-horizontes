@@ -187,13 +187,16 @@ public class FirstWeekTests
     [Fact]
     public void Food_stock_wish_is_granted_on_the_first_minute_the_target_is_reached()
     {
-        var colony = OnDay(4, s => s with { Stock = Stocked(39) });
+        // Primeiro deixa Ana contar a história em uma partida normal; reduzir o estoque antes disso
+        // pode alterar a simulação e impedir que a condição de história aconteça.
+        var colony = OnDay(4);
         var ana = colony.People.Single(p => p.Name == "Ana");
         colony.RunUntil(() => colony.IsStoryKnown(ana), 1200);
+
+        // O estoque cai para 39 e depois chega a 40 entre duas viradas de hora.
+        colony = Reload(colony, s => s with { Stock = Stocked(39) });
         ana = colony.People.Single(p => p.Name == "Ana");
         Assert.False(colony.IsWishGranted(ana));
-
-        // O estoque chega à meta entre duas viradas de hora.
         colony = Reload(colony, s => s with { Stock = Stocked(40) });
         ana = colony.People.Single(p => p.Name == "Ana");
         Assert.False(colony.IsWishGranted(ana));
