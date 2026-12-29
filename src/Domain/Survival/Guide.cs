@@ -482,10 +482,12 @@ public static class Guide
     private static Objective FireStep(Colony colony)
     {
         var rule = colony.Rules.FirstMission;
+        // Acender não basta: a fogueira queima lenha a noite inteira, desde a primeira.
+        var needed = Math.Max(rule.FireWood, colony.FirewoodPerNight);
         return colony.IsFireLaid
             ? new Objective(ObjectiveKind.LightFire, colony.FireWork, rule.FireMinutes)
-            : colony.Stock[ResourceKind.Wood] < rule.FireWood
-                ? new Objective(ObjectiveKind.WoodForFire, colony.Stock[ResourceKind.Wood], rule.FireWood)
+            : colony.Stock[ResourceKind.Wood] < needed
+                ? new Objective(ObjectiveKind.WoodForFire, colony.Stock[ResourceKind.Wood], needed)
                 : new Objective(ObjectiveKind.LightFire, 0, rule.FireMinutes);
     }
 

@@ -235,7 +235,17 @@ public sealed partial class Colony
             return null;
         }
 
-        return CanLightFire() == CommandResult.Ok ? new Order(OrderKind.LightFire) : ChooseGathering(person, NodeKind.Tree);
+        // Por iniciativa própria, só acende com a lenha da noite inteira já juntada; acender antes é escolha do jogador.
+        // E só um junta essa lenha: os outros seguem para a própria barraca, senão a primeira noite fica sem teto.
+        if (_stock[ResourceKind.Wood] >= Math.Max(Rules.FirstMission.FireWood, FirewoodPerNight))
+        {
+            return new Order(OrderKind.LightFire);
+        }
+
+        return TentOf(Founder) is { IsComplete: true }
+            && _people.Exists(p => p != person && p.Order?.Kind == OrderKind.Gather)
+            ? null
+            : ChooseGathering(person, NodeKind.Tree);
     }
 
     private bool LightFire(Person person)
@@ -269,6 +279,11 @@ public sealed partial class Colony
         }
 
         IsFireBuilt = true;
+        // A madeira posta para acender já é parte da lenha da noite; o resto vai para a fogueira fora do estoque,
+        // onde ninguém o gasta em outra coisa antes do anoitecer.
+        var tonight = Math.Min(_stock[ResourceKind.Wood], Math.Max(0, FirewoodPerNight - Rules.FirstMission.FireWood));
+        TakeFromStock(ResourceKind.Wood, tonight, StockFlow.Campfire);
+        FireFuel = (Rules.FirstMission.FireWood + tonight) * MinutesPerWoodIn(Season);
         Beginnings = Beginnings with { FireAt = Time.TotalMinutes, FireById = person.Id };
         Report(new GameEvent(EventKind.FireLit, Time.TotalMinutes, person.Id));
         return false;
