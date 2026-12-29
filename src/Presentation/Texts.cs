@@ -19,8 +19,15 @@ public static partial class Texts
         "Antes de escurecer, o grupo precisa de um lugar para ficar, de uma barraca e de uma fogueira.\n\n" +
         "Siga o cartão do objetivo, à direita, e a seta amarela no mapa: eles mostram o que fazer. Dicas curtas, embaixo, ensinam os controles um por vez.";
 
-    public const string SkipScene = "Clique: próxima cena   |   Esc: pular a história";
-    public const string SkipArrival = "Clique ou pressione uma tecla para começar";
+    public static string IntroFor(Colony colony)
+    {
+        var survivors = colony.People.Count(p => p.IsAlive);
+        var count = survivors == 1 ? "um sobrevivente" : $"{survivors} sobreviventes";
+        return Intro.Replace("Vocês são quatro", $"Na praia restam {count}");
+    }
+
+    public const string SkipScene = "Pular";
+    public const string SkipArrival = "Pular";
 
     /// <summary>O resumo dos controles, na explicação do botão Menu, com as teclas que o jogador escolheu.</summary>
     public static string Help =>

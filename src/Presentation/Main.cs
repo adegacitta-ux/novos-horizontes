@@ -752,6 +752,8 @@ public partial class Main : Node
         _campfire.Refresh(0f, 0f, 0);
         JumpTo(_arrival.Boat);
         _hud.StartArrival();
+        _hud.Narration.SkipRequested -= SkipOpening;
+        _hud.Narration.SkipRequested += SkipOpening;
 
         // A história vem antes, com a ilha já pronta por trás, sem ser desenhada.
         SetWorldVisible(false);
@@ -832,13 +834,24 @@ public partial class Main : Node
         }
     }
 
+    private void SkipOpening()
+    {
+        if (_arrival is null)
+        {
+            return;
+        }
+
+        StartLanding();
+        FinishArrival();
+    }
+
     private void FinishArrival()
     {
         _arrival = null;
         _view.Arrival = null;
         _world.IsCursorEnabled = true;
         _hud.FinishArrival();
-        _hud.ShowDialog(Texts.Intro, ("Começar", () => SetSpeed(1)));
+        _hud.ShowDialog(Texts.IntroFor(_colony), ("Começar", () => SetSpeed(1)));
     }
 
     private void Show(Colony colony)

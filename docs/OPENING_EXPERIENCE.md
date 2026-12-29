@@ -1,10 +1,9 @@
-# Experiência inicial — Prólogo e primeira semana
+# Experiência inicial — arquivo histórico
 
-> Documento de produto e roteiro para a abertura de NOVOS HORIZONTES.
-> Este documento define a experiência pretendida. Não afirma que as mecânicas descritas já estejam implementadas.
-> Estado: o dia 1 (seção 4) está no jogo desde a versão 0.22. Os dias 2 a 7 têm objetivos, uma escolha e as histórias dos companheiros desde a 0.23, em forma mais simples do que a descrita aqui.
-
-> Desde 2026-12-26, o roteiro da primeira hora em cinco capítulos está em `docs/FIRST_HOUR.md` e vale mais que este documento onde os dois divergirem, como no naufrágio e nas histórias junto do fogo, que deixam de ser objetivo e janela.
+> **ARQUIVADO — não usar como especificação de implementação.**
+> Este documento preserva uma proposta anterior de prólogo e primeira semana. Ela foi substituída pela direção de experiência em `docs/FIRST_HOUR.md`, que é a única referência normativa para chegada, primeira hora, tutorial inicial e progressão até a comunidade.
+> Há descrições abaixo que não representam mais a direção aprovada e podem contradizer a experiência atual. Não implementar nem recuperar esses trechos sem revisão explícita.
+> Para o estado real das mecânicas, consultar o código e os registros de implementação; este arquivo não é evidência de funcionalidade.
 
 ## 1. Objetivo da abertura
 
