@@ -221,14 +221,18 @@ public static partial class Texts
         // Primeiro, quem passou a fazer parte da vida da vila — ou deixou de estar nela.
         Add(page.Born, "Nasceu", "Nasceram");
         Add(page.Joined, "Chegou para ficar", "Chegaram para ficar");
-        lines.AddRange(page.Couples.Select(c => $"{Link($"{NameOf(colony, c.One)} e {NameOf(colony, c.Other)}", colony, [c.One, c.Other])} criaram um vínculo de casal."));
+        lines.AddRange(page.Couples.Select(c => $"{Link($"{NameOf(colony, c.One)} e {NameOf(colony, c.Other)}", colony, [c.One, c.Other])} passaram a formar um casal."));
         Add(page.Left, "Foi embora", "Foram embora");
         Add(page.Died, "Morreu", "Morreram");
 
         // A palavra vem antes das obras: cumprir ou quebrar uma promessa muda relações, não só o placar.
         if (page.PromisesKept + page.PromisesBroken > 0)
         {
-            lines.Add($"A palavra de quem lidera: {Times(page.PromisesKept, "cumprida")}, {Times(page.PromisesBroken, "quebrada")}.");
+            var kept = page.PromisesKept == 1 ? "Uma promessa foi cumprida" : $"{page.PromisesKept} promessas foram cumpridas";
+            var broken = page.PromisesBroken == 1
+                ? page.PromisesKept > 0 ? "uma foi quebrada" : "Uma promessa foi quebrada"
+                : page.PromisesKept > 0 ? $"{page.PromisesBroken} foram quebradas" : $"{page.PromisesBroken} promessas foram quebradas";
+            lines.Add(page.PromisesBroken == 0 ? $"{kept}." : page.PromisesKept == 0 ? $"{broken}." : $"{kept} e {broken}.");
         }
 
         if (page.Built.Count > 0)
@@ -238,7 +242,7 @@ public static partial class Texts
 
         if (page.Gone.Count > 0)
         {
-            lines.Add($"A vila perdeu ou desfez: {Works(page.Gone)}.");
+            lines.Add($"Deixou de existir: {Works(page.Gone)}.");
         }
 
         if (page.IsQuiet)
@@ -263,8 +267,6 @@ public static partial class Texts
                 lines.Add($"{(ids.Count == 1 ? one : many)}: {Link(Join([.. ids.Select(id => NameOf(colony, id))]), colony, ids)}.");
             }
         }
-
-        static string Times(int count, string how) => count == 0 ? $"nenhuma vez {how}" : count == 1 ? $"1 vez {how}" : $"{count} vezes {how}";
 
         static string Works(IReadOnlyList<BuildingKind> kinds) => Join([.. kinds.GroupBy(k => k).OrderBy(g => g.Key)
             .Select(g => g.Count() == 1 ? Name(g.Key).ToLowerInvariant() : $"{Name(g.Key).ToLowerInvariant()} ({g.Count()})")]);
