@@ -476,6 +476,15 @@ public sealed partial class Colony
             return CommandResult.NotAvailableYet;
         }
 
+        // A ferramenta pode estar com outro morador: isso não significa que inexista no inventário compartilhado.
+        // Só recusamos quando nenhuma arma do grupo serve a uma espécie da ilha e não há carcaça para aproveitar.
+        if (assignment == Assignment.Hunt && _carcasses.Count == 0
+            && !_animals.Any(animal => Rules.Animals[animal.Kind].CatchMinutes > 0
+                && _tools.Any(tool => Rules.Tools[tool.Kind].Prey.Contains(animal.Kind))))
+        {
+            return CommandResult.NeedsWeapon;
+        }
+
         if (person.Assignment != assignment)
         {
             person.Assignment = assignment;

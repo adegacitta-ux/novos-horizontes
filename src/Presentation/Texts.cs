@@ -1463,7 +1463,7 @@ public static partial class Texts
         CommandResult.NeedsCare => "Antes, a moradia precisa estar ajeitada e sem goteira.",
         CommandResult.NeedsWorkbench => "Precisa da bancada.",
         CommandResult.EndangersSpecies => "Restam poucos desta espécie.",
-        CommandResult.NeedsWeapon => "Precisa de uma lança livre. A faca só serve para coelhos.",
+        CommandResult.NeedsWeapon => "O grupo não tem arma compatível com os animais da ilha. A faca só serve para coelhos.",
         CommandResult.NotEnoughFood => "Falta comida no estoque.",
         CommandResult.NotEnoughHide => "Falta pele no estoque.",
         CommandResult.NeedsCircle => "A festa precisa da roda de conversa pronta.",
