@@ -136,11 +136,15 @@ public partial class ColonyView
         }
 
         return !isWorking ? CarriedBy(person)
-            : GatheredBy(person) == NodeKind.FreshWater ? WaterVesselOf(person)
-            : FarmTaskOf(person) == FarmTask.Water ? FarmToolOf(FarmTask.Water)
-            : person.Order?.Kind == OrderKind.Tend || IsAt(person, PastimeKind.Animals) ? "basket_empty"
-            : IsScraping(person) == false ? "hide"
-            : null;
+            : GatheredBy(person) switch
+            {
+                NodeKind.FreshWater => WaterVesselOf(person),
+                NodeKind.Tree when _colony!.ToolOf(person)?.Kind == ToolKind.Axe => "axe",
+                NodeKind.Boulder or NodeKind.Wreck => "hammer",
+                _ => FarmTaskOf(person) == FarmTask.Water ? FarmToolOf(FarmTask.Water)
+                    : person.Order?.Kind == OrderKind.Tend || IsAt(person, PastimeKind.Animals) ? "basket_empty"
+                    : IsScraping(person) == false ? "hide" : null,
+            };
     }
 
     /// <summary>Desenha a coisa na mão. O desenho já está virado para o lado da pessoa e no tamanho dela; a coisa tem sempre o mesmo.</summary>
