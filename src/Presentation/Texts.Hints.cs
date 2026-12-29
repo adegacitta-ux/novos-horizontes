@@ -12,7 +12,7 @@ public static partial class Texts
 
     public static (string Title, string Text) Describe(HintKind hint, Colony colony) => hint switch
     {
-        HintKind.Walk => ("Mover o fundador", "Clique com o botão esquerdo em um ponto livre do chão: o fundador caminha até lá. WASD ou as setas movem a câmera, não o personagem."),
+        HintKind.Walk => ("Andar", "Clique com o botão esquerdo em um ponto livre do chão: o fundador caminha até lá. WASD ou as setas movem a câmera, não o personagem."),
         HintKind.Goal => (
             "O que fazer agora",
             "Neste cartão ficam a meta e o próximo passo. Clique nele para ver o motivo e o que aconteceu. A seta amarela no mapa mostra onde é."),
