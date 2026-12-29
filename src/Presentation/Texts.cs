@@ -13,11 +13,11 @@ namespace NovosHorizontes.Presentation;
 public static partial class Texts
 {
     public const string Intro =
-        "UM LUGAR PARA CHAMAR DE ABRIGO\n\n" +
-        "Vocês são quatro, com o pouco que deu para salvar do naufrágio do Constância. " +
-        "A história de como chegaram aqui fica na Crônica, que abre depois da primeira noite.\n\n" +
-        "Antes de escurecer, o grupo precisa de um lugar para ficar, de uma barraca e de uma fogueira.\n\n" +
-        "Siga o cartão do objetivo, à direita, e a seta amarela no mapa: eles mostram o que fazer. Dicas curtas, embaixo, ensinam os controles um por vez.";
+        "AINDA ESTAMOS AQUI\n\n" +
+        "Vocês são quatro. O Constância ficou nas pedras. O que conseguiram salvar veio com vocês; o resto está no mar.\n\n" +
+        "Ninguém conhece esta ilha. A praia pode não ser segura, e a noite está chegando. Olhe em volta. Quando entender um pouco melhor o lugar, " +
+        "escolha onde o grupo pode tentar passar a noite.\n\n" +
+        "A história de como chegaram aqui fica na Crônica, que abre depois da primeira noite. Os controles aparecem aos poucos, quando fizerem falta.";
 
     public const string SkipScene = "Clique: próxima cena   |   Esc: pular a história";
     public const string SkipArrival = "Clique ou pressione uma tecla para começar";
