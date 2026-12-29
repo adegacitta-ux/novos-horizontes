@@ -149,7 +149,7 @@ public class FirstMissionTests
     }
 
     [Fact]
-    public void A_guided_first_day_ends_with_a_roof_a_fire_and_a_tool()
+    public void A_guided_first_day_ends_with_a_roof_a_fire_and_the_first_night()
     {
         var colony = AtCamp();
         FollowTheGuide(colony);
@@ -158,7 +158,7 @@ public class FirstMissionTests
         Assert.True(night.HadFire);
         Assert.Equal(colony.People.Count, night.Sheltered.Count + night.Outdoors.Count);
         Assert.True(night.Sheltered.Count >= 3, $"{night.Sheltered.Count} sob um teto");
-        Assert.Contains(colony.Tools, t => t.Kind == ToolKind.Bucket);
+        Assert.DoesNotContain(colony.Tools, t => t.Kind == ToolKind.Bucket);
         Assert.True(night.Water > 0);
         Assert.Contains(colony.Events, e => e.Kind == EventKind.FirstNightOver);
     }
@@ -246,7 +246,7 @@ public class FirstMissionTests
         {
             switch (Guide.Next(colony)?.Kind)
             {
-                case ObjectiveKind.WoodForTent or ObjectiveKind.WoodForBucket or ObjectiveKind.WoodForFire when colony.Founder.Order is null:
+                case ObjectiveKind.WoodForTent or ObjectiveKind.WoodForFire when colony.Founder.Order is null:
                     var tree = colony.Nodes.Where(n => n.Kind == NodeKind.Tree && n.Amount > 0).MinBy(n => n.Position.DistanceTo(colony.Founder.Position))!;
                     colony.GatherWithFounder(tree.Id);
                     break;
@@ -264,10 +264,6 @@ public class FirstMissionTests
                     break;
                 case ObjectiveKind.GetFood:
                     colony.Assign(3, Assignment.Food);
-                    break;
-                case ObjectiveKind.CraftBucket:
-                    colony.Craft(ToolKind.Bucket);
-                    colony.CraftWithFounder();
                     break;
                 case ObjectiveKind.SpendFirstNight when colony.Founder.Order is null && colony.IsNight:
                     colony.UseBuildingWithFounder(colony.TentOf(colony.Founder)!.Id);

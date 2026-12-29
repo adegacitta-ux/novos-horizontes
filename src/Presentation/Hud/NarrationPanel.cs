@@ -35,6 +35,8 @@ public sealed partial class NarrationPanel : Control
     };
 
     private readonly Label _hint = new() { Name = "Hint", HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
+    private readonly Button _skip = new() { Name = "Skip", Text = "Pular", CustomMinimumSize = new Vector2(104, 38), FocusMode = FocusModeEnum.All };
+    public event Action? SkipRequested;
     private IReadOnlyList<(string Sentence, float At)> _sentences = [];
     private string _told = "";
     private string _shown = "";
@@ -61,6 +63,8 @@ public sealed partial class NarrationPanel : Control
         AddChild(_shade);
         AddChild(_text);
         AddChild(_hint);
+        AddChild(_skip);
+        _skip.Pressed += () => SkipRequested?.Invoke();
     }
 
     /// <param name="elapsed">Segundos desde o começo da cena.</param>
@@ -86,6 +90,8 @@ public sealed partial class NarrationPanel : Control
         }
 
         _hint.Text = hint;
+        _hint.Visible = false;
+        _skip.Visible = hint == "Pular";
         _text.Modulate = new Color(1, 1, 1, level);
         _shade.Visible = !isCentered;
         var width = Math.Min(TextWidth, Size.X - 48);
@@ -93,6 +99,8 @@ public sealed partial class NarrationPanel : Control
         var height = _text.GetContentHeight();
         _hint.Size = new Vector2(Size.X, 0);
         _hint.Position = new Vector2(0, Size.Y - 30);
+        _skip.Size = _skip.CustomMinimumSize;
+        _skip.Position = new Vector2(Size.X - _skip.Size.X - 24, Size.Y - _skip.Size.Y - 22);
         _text.Position = new Vector2((Size.X - width) / 2, isCentered ? (Size.Y - height) / 2 : Size.Y - 44 - height);
         var top = Math.Max(0, _text.Position.Y - 70);
         _shade.Position = new Vector2(0, top);

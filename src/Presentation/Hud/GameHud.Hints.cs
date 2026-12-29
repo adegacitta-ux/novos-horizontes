@@ -163,7 +163,7 @@ public partial class GameHud
         HintKind.DayTwo => colony.IsFirstWeek && colony.Time.Day == 2,
         HintKind.Home => Hints.IsLearned(HintKind.Pan),
         HintKind.Turn => _turnButtons[0].Visible,
-        HintKind.Build => NextBuild() is not null,
+        HintKind.Build => colony.Mission != MissionStage.Landing && NextBuild() is not null,
         HintKind.Assignments => !colony.IsSettlement && colony.Mission != MissionStage.Landing && _peopleFrame.Visible,
         HintKind.Priorities => colony.IsSettlement && Hints.IsLearned(HintKind.People),
         HintKind.Tools => _tools.Visible,
