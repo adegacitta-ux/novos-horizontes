@@ -3,6 +3,13 @@
 
 Uso: python3 tools/art/render_scenery.py [nomes...]. Precisa do pacote bpy (Blender).
 """
+import sys
+from pathlib import Path
+
+# Blender's embedded Python does not reliably add the script directory to
+# sys.path when invoked with --python from the repository root.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from blender_kit import *
 from mathutils import Matrix
 
