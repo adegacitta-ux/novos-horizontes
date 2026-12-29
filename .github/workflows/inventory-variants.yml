@@ -1,0 +1,35 @@
+name: Inventory variants — first seven days
+
+on:
+  pull_request:
+    paths:
+      - "tests/Domain.Tests/Survival/InventoryVariant7dTests.cs"
+      - ".github/workflows/inventory-variants.yml"
+      - "src/Domain/**"
+      - "data/scenarios/first_landing.json"
+      - "data/rules/survival.json"
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/*.csproj'
+      - name: Executar comparação determinística de sete dias
+        run: dotnet test tests/Domain.Tests/NovosHorizontes.Domain.Tests.csproj --filter FullyQualifiedName~InventoryVariant7dTests --logger "console;verbosity=normal"
+      - name: Publicar resumo das variantes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: inventory-variants-first-seven-days
+          path: artifacts/inventory_variants_7d.md
+          if-no-files-found: warn
+          retention-days: 14
