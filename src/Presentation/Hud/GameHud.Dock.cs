@@ -211,7 +211,7 @@ public partial class GameHud
         buildDock.Text = hasConstruction ? "Construir" : "Ações";
         buildDock.TooltipText = hasConstruction
             ? "Escolher uma obra, ou demolir"
-            : "Acender a fogueira, demolir ou concluir a ação em andamento";
+            : "Escolher o lugar do acampamento, acender a fogueira, demolir ou largar a ação em andamento";
         _buildBar.Visible = isTray && hasBuild;
         var openGroup = Pages.Where(g => g.Value.Any(p => p.Visible && p.ButtonPressed)).Select(g => (DockGroup?)g.Key).FirstOrDefault();
         foreach (var (group, row) in _pages)
