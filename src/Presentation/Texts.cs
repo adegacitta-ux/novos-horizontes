@@ -94,7 +94,7 @@ public static partial class Texts
 
     public static string Name(Assignment assignment) => assignment switch
     {
-        Assignment.None => "Sem tarefa",
+        Assignment.None => "Livre",
         Assignment.Water => "Água",
         Assignment.Food => "Comida",
         Assignment.Wood => "Madeira",
