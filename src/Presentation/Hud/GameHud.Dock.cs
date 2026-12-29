@@ -206,6 +206,12 @@ public partial class GameHud
         // Quem está escolhendo o lugar de uma obra precisa ver como desistir.
         var isTray = !IsTabOpen && (_isBuildOpen || _drop.Visible);
         var hasBuild = _buildBar.GetChildren().OfType<Control>().Any(c => c.Visible);
+        var hasConstruction = _buildButtons.Values.Any(b => b.Visible);
+        var buildDock = _dock[DockGroup.Build];
+        buildDock.Text = hasConstruction ? "Construir" : "Ações";
+        buildDock.TooltipText = hasConstruction
+            ? "Escolher uma obra, ou demolir"
+            : "Escolher o lugar do acampamento, acender a fogueira, demolir ou largar a ação em andamento";
         _buildBar.Visible = isTray && hasBuild;
         var openGroup = Pages.Where(g => g.Value.Any(p => p.Visible && p.ButtonPressed)).Select(g => (DockGroup?)g.Key).FirstOrDefault();
         foreach (var (group, row) in _pages)
