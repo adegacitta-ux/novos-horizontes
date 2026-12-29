@@ -67,10 +67,20 @@ public sealed partial class Colony
     /// <summary>De manhã quem lidera levanta com os outros e já ajuda. A espera só vale depois de uma ordem dada durante o dia.</summary>
     private void WakeFounder()
     {
-        if (Time.Hour == Rules.NightEndHour && Time.Minute == 0 && CanFounderHelp && Founder is { IsStaying: false, Order: null or { Kind: OrderKind.Rest } })
+        if (Time.Hour != Rules.NightEndHour || Time.Minute != 0 || !CanFounderHelp
+            || Founder is not { IsStaying: false, Order: null or { Kind: OrderKind.Rest } })
         {
-            Founder.WaitedMinutes = Rules.Founder.HelpAfterMinutes;
+            return;
         }
+
+        // A ordem de dormir não pode manter o fundador parado depois do amanhecer.
+        if (Founder.Order?.Kind == OrderKind.Rest)
+        {
+            Founder.SetOrder(null);
+        }
+
+        Founder.IsTakingBreak = false;
+        Founder.WaitedMinutes = Rules.Founder.HelpAfterMinutes;
     }
 
     /// <summary>De hora em hora, larga o que faz se outra coisa passou a ser mais útil. Sem ordem, a espera corre de dia.</summary>
