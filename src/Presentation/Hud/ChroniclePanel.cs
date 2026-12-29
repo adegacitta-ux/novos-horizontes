@@ -23,8 +23,6 @@ public partial class ChroniclePanel : VBoxContainer
     /// <summary>A página do que fica para quem vem depois.</summary>
     private const int Legacy = -2;
 
-    private static readonly Color Gold = new("d9bd78");
-    private static readonly Color Done = new("9fb27a");
     private static readonly Color Dim = new("a89f8c");
 
     private readonly VBoxContainer _index = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
