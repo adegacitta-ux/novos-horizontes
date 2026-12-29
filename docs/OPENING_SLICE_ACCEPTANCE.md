@@ -69,3 +69,40 @@ Entregar uma abertura curta que passe do naufrágio ao controle do jogador sem t
 ## Critério de conclusão
 
 A fatia só pode ser considerada pronta quando todos os itens de aceitação aplicáveis tiverem evidência no mesmo commit, os testes e export estiverem verdes, a inspeção visual estiver registrada e o playtest humano tiver sido realizado. Até lá, este documento é especificação, não implementação.
+
+
+## Direção audiovisual aprovada — quatro quadros / aproximadamente 22 segundos
+
+A proposta de gravura/diário de bordo sombrio foi aprovada como direção de protótipo. Ela complementa o escopo acima e não altera o cânone, o inventário ou as regras de sobrevivência.
+
+### Linguagem global
+
+- Papel envelhecido escuro, nanquim/carvão, hachuras fortes e paleta monocromática preta/sepia.
+- A única cor quente é a brasa alaranjada do quarto quadro.
+- Movimento de câmera mínimo e lento, com vinheta escura; evitar movimentos que prejudiquem a leitura.
+- Botão **Pular** discreto no canto inferior direito, visível desde o primeiro frame.
+- Tempestade e madeira quebrando no início; a tempestade recua até quase silêncio, restando vento e onda baixa. O som do vento atravessa o corte e se integra ao ambiente real do jogo.
+- Imagens provisórias podem validar ritmo e composição antes da arte final. Prompts de referência não são assets aprovados nem implementação.
+
+### Roteiro
+
+1. **A Queda — 0–5s.** Gravura fechada do casco inclinado se partindo numa onda escura, chuva diagonal e céu quase sem detalhe. Estrondo seco de madeira e vento. Texto: “A tempestade não deixou escolha.”
+2. **O que sobrou — 5–11s.** Plano baixo e amplo da costa rochosa emergindo da névoa, com destroços escuros na linha da maré. A tempestade recua; ressaca contra as pedras. Texto: “O mar levou o navio. E devolveu só o suficiente para passar a noite.”
+3. **A Contagem — 11–17s.** Vista superior em linguagem de mapa/rabisco de diário, pegadas na areia molhada saindo da água em direção à mata. Respiração e passos. Texto dinâmico: “{N} conseguiram chegar à praia.” O valor deve representar sobreviventes que efetivamente chegaram à praia naquele cenário, nunca a população atual da colônia. No cenário canônico `first_landing`, o resultado esperado é quatro.
+4. **A Primeira Ameaça — 17–22s.** A mesma praia sob a sombra da mata e da noite; gravetos úmidos e tentativa de fogo ainda sem chama estabelecida. A cor laranja pode aparecer como reflexo/brilho mínimo de uma faísca, sem representar uma fogueira já acesa. Vento frio e estalo fraco. Texto aprovado para protótipo: “A noite estava chegando. E eles ainda não tinham abrigo.”
+
+### Transição
+
+Aos aproximadamente 22 segundos, corte seco para a cena real da praia. O vento passa a ser o ambiente do jogo, a câmera revela o espaço e os moradores, e o controle é entregue. Sem fade longo, modal ou explicação adicional.
+
+### Restrições de fidelidade ao jogo
+
+- Não mostrar uma fogueira funcional antes de o jogador acendê-la.
+- Não inventar cobertores, casacos, pertences, ferimentos, mortes, estados de luto ou reações não simuladas.
+- A contagem dinâmica deve vir do estado de chegada, não de uma constante textual nem de uma contagem posterior da colônia.
+- O botão Pular deve estar efetivamente visível e acionável desde o frame zero; atalhos de teclado são complementares.
+- Os 22 segundos são alvo de ritmo, não uma obrigação que force texto ilegível ou corte fatos necessários.
+
+### Estado de aprovação
+
+Direção conceitual aprovada para prototipagem. Ainda não há aprovação de implementação, arte final, áudio final, composição executada ou playtest. Esses itens dependem de validação na cena e no build.
