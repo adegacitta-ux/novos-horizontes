@@ -1,6 +1,6 @@
 # Vida, reforma e reaproveitamento das construções
 
-Direção do Ronan, de 2026-12-25. A seção 1 descreve o jogo atual, conferido no código da versão 0.24, com a moradia da 0.38. O resto é direção futura.
+Direção do Ronan, de 2026-12-25. A seção 1 descreve o jogo atual, conferido no código da versão 0.24, com a moradia da 0.38. O resto é direção futura. Para forma, materiais, famílias e composição modular, consultar também [Direção arquitetônica e kit modular](ARCHITECTURAL_DIRECTION_AND_MODULAR_KIT.md) e a [prancha de referência](art/ARCHITECTURAL_MODULAR_KIT.svg). Este documento continua sendo a fonte das regras de ciclo de vida, desgaste, reforma e reaproveitamento.
 
 ## 1. Como é hoje
 

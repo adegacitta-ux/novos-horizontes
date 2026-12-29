@@ -6,11 +6,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths:
-      - .github/workflows/windows-build.yml
-      - export_presets.cfg
-      - project.godot
-      - "**/*.csproj"
 
 permissions:
   contents: read

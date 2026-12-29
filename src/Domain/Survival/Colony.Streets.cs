@@ -45,7 +45,22 @@ public sealed partial class Colony
         {
             var part = PavedFrom(left.First());
             left.ExceptWith(part);
-            best = part.Sum(c => _ground[c].Wear) > best.Sum(c => _ground[c].Wear) ? part : best;
+
+            // Só trecho com tamanho de rua concorre: um pedaço curto e muito pisado não esconde a rua de verdade.
+            // Empate de uso decide pela posição, para o resultado não depender da ordem de enumeração.
+            if (part.Count < Rules.Places.StreetFrom)
+            {
+                continue;
+            }
+
+            var wear = part.Sum(c => _ground[c].Wear);
+            var bestWear = best.Sum(c => _ground[c].Wear);
+            var partKey = part.Min(c => (c.Y, c.X));
+            var bestKey = best.Count == 0 ? (int.MaxValue, int.MaxValue) : best.Min(c => (c.Y, c.X));
+            if (wear > bestWear || (wear == bestWear && partKey.CompareTo(bestKey) < 0))
+            {
+                best = part;
+            }
         }
 
         if (best.Count < Rules.Places.StreetFrom)
