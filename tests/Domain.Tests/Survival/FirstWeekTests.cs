@@ -142,7 +142,24 @@ public class FirstWeekTests
         // Ninguém fica preso na conversa.
         colony.RunUntilTime(4, 8);
         Assert.Contains(colony.People.Skip(1), p => p.Order is not null);
-        Assert.Equal("Ana", colony.NextTeller?.Name);
+        var ana = colony.People.Single(p => p.Name == "Ana");
+        Assert.Equal(ana, colony.NextTeller);
+        colony.RunUntil(() => colony.IsStoryKnown(ana), 1200);
+        Assert.Equal(WishKind.FoodStock, colony.WishOf(ana)?.Kind);
+        var anaProgress = colony.ProgressOf(colony.WishOf(ana)!);
+        Assert.Equal(40, anaProgress.Target);
+        Assert.InRange(anaProgress.Progress, 0, anaProgress.Target);
+        Assert.Contains(Guide.WeekTasks(colony), t => t is { Goal: WeekGoal.Wish, PersonId: var id } && id == ana.Id && !t.IsDone);
+
+        // A história de Bento vem depois, e seu desejo é cuidado com o frio, não mais uma obra.
+        colony.RunUntilTime(5, 8);
+        var bento = colony.People.Single(p => p.Name == "Bento");
+        Assert.Equal(bento, colony.NextTeller);
+        colony.RunUntil(() => colony.IsStoryKnown(bento), 1200);
+        Assert.Equal(WishKind.Coats, colony.WishOf(bento)?.Kind);
+        Assert.Equal((0, colony.People.Count(p => p.IsAlive)), colony.ProgressOf(colony.WishOf(bento)!));
+        Assert.Contains(Guide.WeekTasks(colony), t => t is { Goal: WeekGoal.Wish, PersonId: var id } && id == bento.Id && !t.IsDone);
+
         colony.RunUntilTime(6, 6);
         Assert.Equal(3, colony.Chronicle.Count(e => e.Kind == ChronicleKind.StoryTold));
     }

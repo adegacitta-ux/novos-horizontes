@@ -61,6 +61,13 @@ public sealed partial class Colony
 
         foreach (var wolf in _animals.Where(a => a.Kind == AnimalKind.Wolf).ToList())
         {
+            // Ao amanhecer a decisão é imediata: nenhum lobo continua escolhendo vítimas durante o dia.
+            if (!IsNight)
+            {
+                wolf.IsLeaving = true;
+                wolf.IsStalking = false;
+            }
+
             Prowl(wolf);
         }
     }
