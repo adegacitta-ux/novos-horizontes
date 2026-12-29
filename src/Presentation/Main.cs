@@ -818,7 +818,7 @@ public partial class Main : Node
 
         _world.AdvanceVeil(delta, arrival.Boat);
         _view.Refresh(0f, delta);
-        Follow(arrival.IsSailing ? arrival.Boat : _view.PositionOf(_colony.Founder), delta);
+        Follow(arrival.CameraFocus, delta);
         if (Is3D)
         {
             _stage!.Refresh(ArrivalHour, 0f, 0f, 0f, 0f, false, null, delta);
