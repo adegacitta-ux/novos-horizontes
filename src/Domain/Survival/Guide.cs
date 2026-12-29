@@ -91,6 +91,9 @@ public enum ObjectiveKind
 
     /// <summary>No assentamento: a próxima conquista da crônica.</summary>
     ReachMilestone,
+
+    /// <summary>Depois de garantir o básico, conhecer as partes ainda ocultas da ilha.</summary>
+    ExploreIsland,
 }
 
 /// <summary>Próximo passo sugerido, com o andamento quando ele é uma quantidade.</summary>
@@ -262,7 +265,8 @@ public static class Guide
         var wood = colony.Stock[ResourceKind.Wood];
         return food < colony.WinterFoodTarget ? new Objective(ObjectiveKind.StoreFoodForWinter, food, colony.WinterFoodTarget)
             : wood < colony.WinterWoodTarget ? new Objective(ObjectiveKind.StoreWoodForWinter, wood, colony.WinterWoodTarget)
-            : colony.IsSettlement ? SettlementStep(colony) : null;
+            : colony.IsSettlement ? SettlementStep(colony)
+            : colony.IsFirstWeek && colony.Time.Day == colony.Rules.FirstWeek.LastDay ? new Objective(ObjectiveKind.ExploreIsland) : null;
 
         // Quando a própria vila propõe as obras, o guia só fala das que o jogador começou.
         bool Asks(Building? site) => site is null ? !colony.ProposesWorks : site.ProposedBy is null;
@@ -412,6 +416,7 @@ public static class Guide
         if (day == 7)
         {
             Add(7, WeekGoal.WinterFood, colony.Stock[ResourceKind.Food], colony.WinterFoodTarget);
+            Add(7, WeekGoal.WinterWood, colony.Stock[ResourceKind.Wood], colony.WinterWoodTarget);
         }
 
         foreach (var person in colony.People.Where(p => p.IsAlive))
