@@ -195,21 +195,8 @@ public partial class ChroniclePanel : VBoxContainer
             AddLink($"Página do ano {year}", isStory && _year == year, () => OpenYear(chosen));
         }
 
-        // As metas longas só fazem sentido depois do primeiro inverno.
-        if (!colony.IsSettlement)
-        {
-            return;
-        }
-
-        _index.AddChild(new HSeparator());
-        var goals = Enum.GetValues<MilestoneKind>();
-        _index.AddChild(Line($"Criar raízes: {goals.Count(colony.HasReached)} de {goals.Length}", Gold));
-        foreach (var goal in goals)
-        {
-            var isDone = colony.HasReached(goal);
-            _index.AddChild(Line($"{(isDone ? "✓" : "•")} {Texts.Name(goal)}", isDone ? Done : new Color("c9c2b0")));
-        }
-
+        // O próximo passo já aparece no cartão da etapa. A Crônica fica reservada ao que aconteceu,
+        // não transforma relações e promessas em uma lista paralela de tarefas.
         void AddLink(string text, bool isOpen, Action choose)
         {
             var button = GameHud.CreateButton(text, toggle: true);
