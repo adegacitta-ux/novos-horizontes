@@ -9,6 +9,8 @@ public enum HintKind
 {
     Walk,
     Goal,
+    Time,
+    DayTwo,
     Work,
     Build,
     Zoom,
@@ -16,7 +18,6 @@ public enum HintKind
     Home,
     Turn,
     Stock,
-    Time,
     Clock,
     People,
     Assignments,
