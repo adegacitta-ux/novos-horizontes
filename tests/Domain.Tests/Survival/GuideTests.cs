@@ -17,16 +17,14 @@ public class GuideTests
         colony.Assign(3, Assignment.Food);
         Assert.Null(Guide.Next(colony));
 
-        // Na tarde do primeiro dia, a primeira ferramenta.
+        // A chegada e a primeira noite não viram uma aula de fabricação de balde.
         colony.RunUntilTime(1, 14);
-        Assert.Equal(new Objective(ObjectiveKind.WoodForBucket, 0, 4), Guide.Next(colony));
-        colony.Assign(4, Assignment.Wood);
-        colony.RunUntil(() => Guide.Next(colony)?.Kind == ObjectiveKind.CraftBucket, 360);
-        Assert.Equal(CommandResult.Ok, colony.Craft(ToolKind.Bucket));
-        Assert.Equal(ObjectiveKind.FinishCraft, Guide.Next(colony)?.Kind);
-        colony.RunUntil(() => colony.Tools.Any(t => t.Kind == ToolKind.Bucket));
+        Assert.DoesNotContain(Guide.Next(colony)?.Kind,
+            new ObjectiveKind?[] { ObjectiveKind.WoodForBucket, ObjectiveKind.CraftBucket });
 
         colony.RunUntilTime(2, 6);
+        Assert.DoesNotContain(Guide.Next(colony)?.Kind,
+            new ObjectiveKind?[] { ObjectiveKind.WoodForBucket, ObjectiveKind.CraftBucket });
         Assert.Contains(Guide.Next(colony)?.Kind, new ObjectiveKind?[] { ObjectiveKind.WoodForTent, ObjectiveKind.PlaceTent });
         colony.RunUntil(() => Guide.Next(colony)?.Kind == ObjectiveKind.PlaceTent, 600);
         Assert.Equal(ObjectiveKind.PlaceTent, Guide.Next(colony)?.Kind);
