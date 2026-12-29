@@ -217,24 +217,28 @@ public static partial class Texts
     public static IReadOnlyList<string> Describe(YearPage page, Colony colony)
     {
         var lines = new List<string>();
+
+        // Primeiro, quem passou a fazer parte da vida da vila — ou deixou de estar nela.
         Add(page.Born, "Nasceu", "Nasceram");
         Add(page.Joined, "Chegou para ficar", "Chegaram para ficar");
-        lines.AddRange(page.Couples.Select(c => $"{Link($"{NameOf(colony, c.One)} e {NameOf(colony, c.Other)}", colony, [c.One, c.Other])} viraram um casal."));
+        lines.AddRange(page.Couples.Select(c => $"{Link($"{NameOf(colony, c.One)} e {NameOf(colony, c.Other)}", colony, [c.One, c.Other])} criaram um vínculo de casal."));
         Add(page.Left, "Foi embora", "Foram embora");
         Add(page.Died, "Morreu", "Morreram");
+
+        // A palavra vem antes das obras: cumprir ou quebrar uma promessa muda relações, não só o placar.
+        if (page.PromisesKept + page.PromisesBroken > 0)
+        {
+            lines.Add($"A palavra de quem lidera: {Times(page.PromisesKept, "cumprida")}, {Times(page.PromisesBroken, "quebrada")}.");
+        }
+
         if (page.Built.Count > 0)
         {
-            lines.Add($"Ficou de pé: {Works(page.Built)}.");
+            lines.Add($"A vila ganhou: {Works(page.Built)}.");
         }
 
         if (page.Gone.Count > 0)
         {
-            lines.Add($"Deixou de existir: {Works(page.Gone)}.");
-        }
-
-        if (page.PromisesKept + page.PromisesBroken > 0)
-        {
-            lines.Add($"Palavra de quem lidera: {Times(page.PromisesKept, "cumprida")}, {Times(page.PromisesBroken, "quebrada")}.");
+            lines.Add($"A vila perdeu ou desfez: {Works(page.Gone)}.");
         }
 
         if (page.IsQuiet)
@@ -245,9 +249,9 @@ public static partial class Texts
         if (page.After is { } after)
         {
             var before = page.Before?.CutForestPercent ?? (page.Year == 1 ? 0 : (int?)null);
-            lines.Add($"Da mata, {100 - after.CutForestPercent}% estava de pé no fim do ano"
+            lines.Add($"Da mata, {100 - after.CutForestPercent}% continuava de pé no fim do ano"
                 + (before is not { } was || was == after.CutForestPercent ? "." : $"; no começo, {100 - was}%."));
-            lines.Add($"Terminaram o ano aqui: {(after.People == 1 ? "1 pessoa" : $"{after.People} pessoas")}.");
+            lines.Add($"O ano terminou com {(after.People == 1 ? "1 pessoa" : $"{after.People} pessoas")} vivendo aqui.");
         }
 
         return lines;
