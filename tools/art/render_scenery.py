@@ -2327,7 +2327,9 @@ def grow(name):
 
 
 if __name__ == "__main__":
-    for name in sys.argv[1:] or SPRITES:
+    # Blender keeps its own flags in sys.argv; asset names follow the "--" separator.
+    arguments = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    for name in arguments or SPRITES:
         *frame, draw = SPRITES[name]
         reset()
         WINTER["on"] = name.endswith("_winter")
