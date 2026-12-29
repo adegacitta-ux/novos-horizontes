@@ -161,10 +161,6 @@ public static class Guide
             return new Objective(ObjectiveKind.PlaceProposed, Building: ready.Building);
         }
 
-        if (FirstTool(colony, tent) is { } first)
-        {
-            return first;
-        }
 
         if (colony.IsAvailable(BuildingKind.Tent) && tent is not { IsComplete: true })
         {
