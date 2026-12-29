@@ -21,8 +21,8 @@ public sealed class InventoryVariant7dTests : IClassFixture<InventoryVariant7dFi
         var startedHunts = 0;
         var previousOrders = new Dictionary<int, (OrderKind? Kind, int? TargetId)>();
         string? huntAssignmentResult = null;
-        int? firstTentCompletedMinute = null;
-        int? fireCompletedMinute = null;
+        long? firstTentCompletedMinute = null;
+        long? fireCompletedMinute = null;
 
         for (var minute = 0; minute < 7 * GameTime.MinutesPerDay; minute++)
         {
@@ -126,7 +126,7 @@ public sealed class InventoryVariant7dFixture : IDisposable
         File.WriteAllText(path, report);
     }
 
-    private static string FormatMinute(int? minute)
+    private static string FormatMinute(long? minute)
     {
         if (minute is null)
         {
@@ -152,8 +152,8 @@ public sealed class InventoryVariant7dFixture : IDisposable
 
 public sealed record InventoryVariant7dResult(
     string Variant,
-    int? FirstTentCompletedMinute,
-    int? FireCompletedMinute,
+    long? FirstTentCompletedMinute,
+    long? FireCompletedMinute,
     string HuntAssignmentResult,
     int HuntsStarted,
     int HuntsCompleted,
