@@ -1,0 +1,118 @@
+name: Publicar release a partir de build aprovada
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "ID da execução Build Windows concluída com sucesso"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: release-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Validar build e publicar release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Validar execução de origem
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::run_id deve conter apenas números."
+            exit 1
+          fi
+          run_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")"
+          echo "$run_json" | jq -e '
+            .status == "completed" and
+            .conclusion == "success" and
+            .head_branch == "main" and
+            .head_repository.full_name == env.GITHUB_REPOSITORY and
+            (.path | endswith("windows-build.yml"))
+          ' >/dev/null || {
+            echo "::error::A execução precisa ser uma Build Windows bem-sucedida da main neste repositório."
+            exit 1
+          }
+          sha="$(jq -r '.head_sha' <<<"$run_json")"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+          artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts")"
+          jq -e '.artifacts | any(.name == "NovosHorizontes-windows" and .expired == false)' <<<"$artifacts" >/dev/null || {
+            echo "::error::Artefato NovosHorizontes-windows ausente ou expirado."
+            exit 1
+          }
+
+      - name: Obter versão correspondente ao commit compilado
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.source.outputs.sha }}
+
+      - name: Validar versão e baixar artefato
+        id: package
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          version="$(sed -nE 's/^config\/version="([^"]+)"$/\1/p' project.godot | head -n1)"
+          if [[ -z "$version" ]]; then
+            echo "::error::Não foi possível ler config/version de project.godot."
+            exit 1
+          fi
+          tag="v$version"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::A release $tag já existe. O workflow não sobrescreve releases."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Baixar build aprovada
+        uses: actions/download-artifact@v4
+        with:
+          name: NovosHorizontes-windows
+          path: release-files
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Empacotar e calcular SHA-256
+        run: |
+          set -euo pipefail
+          test -n "$(find release-files -type f -print -quit)"
+          cd release-files
+          zip -qr "../NovosHorizontes-windows-${{ steps.package.outputs.version }}.zip" .
+          cd ..
+          sha256sum "NovosHorizontes-windows-${{ steps.package.outputs.version }}.zip" \
+            > "NovosHorizontes-windows-${{ steps.package.outputs.version }}.zip.sha256"
+
+      - name: Criar release e anexar arquivos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "${{ steps.package.outputs.tag }}" \
+            "NovosHorizontes-windows-${{ steps.package.outputs.version }}.zip" \
+            "NovosHorizontes-windows-${{ steps.package.outputs.version }}.zip.sha256" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "${{ steps.source.outputs.sha }}" \
+            --title "Novos Horizontes ${{ steps.package.outputs.tag }}" \
+            --generate-notes
+
+      - name: Verificar release publicada
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view "${{ steps.package.outputs.tag }}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --json tagName,isDraft,isPrerelease,assets,url
