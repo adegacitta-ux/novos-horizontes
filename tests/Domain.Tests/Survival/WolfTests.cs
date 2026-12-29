@@ -17,6 +17,21 @@ public class WolfTests
     };
 
     [Fact]
+    public void Campfire_consumes_wood_before_wolves_are_announced()
+    {
+        var colony = StartWithFire();
+        var wood = colony.Stock[ResourceKind.Wood];
+
+        // O tick que chega ao anoitecer já alimenta a fogueira com a primeira lenha.
+        GoTo(colony, 1, TestGame.Rules.NightStartHour);
+
+        Assert.Equal(wood - 1, colony.Stock[ResourceKind.Wood]);
+        Assert.True(colony.FireFuel > 0);
+        Assert.True(colony.IsFireLit);
+        Assert.DoesNotContain(colony.Events, e => e.Kind == EventKind.WolvesAnnounced);
+    }
+
+    [Fact]
     public void Tracks_appear_the_day_before_the_first_visit()
     {
         var colony = StartWithFire();

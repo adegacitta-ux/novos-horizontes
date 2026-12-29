@@ -160,8 +160,7 @@ public class WorkTests
         colony.Assign(2, Assignment.Water);
         var ana = colony.People[1];
         colony.RunUntil(() => ana is { Order: null, Cargo.Resource: ResourceKind.Water } && !colony.IsNight);
-        colony.RunUntilTime(2, 8);
-        colony.RunUntil(() => ana is { Order: null, Cargo.Resource: ResourceKind.Water });
+        Assert.Equal(colony.StorageCapacity, colony.Stock[ResourceKind.Water]);
 
         colony.Assign(2, Assignment.Wood);
         colony.Tick();
