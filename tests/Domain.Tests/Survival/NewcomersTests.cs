@@ -32,6 +32,51 @@ public class NewcomersTests
     }
 
     [Fact]
+    public void Visitors_wait_on_the_beach_for_a_late_greeter()
+    {
+        var place = CommunityTests.Start(30).Places[0];
+        var colony = WithBoat(p => p.Id == Bento ? p with { Lore = [new PlaceLore(place.Position, 900 * 100)] } : p);
+        colony.RunUntil(() => colony.Greeting is not null, 10 * GameTime.MinutesPerDay);
+        var greeter = colony.FindPerson(colony.Greeting!.PersonId)!;
+
+        // Quem recebe se atrasa: fica preso num gesto longo, até depois do desembarque e do prazo antigo.
+        var snapshot = colony.ToSnapshot() with
+        {
+            People = [.. colony.ToSnapshot().People.Select(p => p.Id == greeter.Id
+                ? p with { Gesture = new Gesture(GestureKind.Greet, p.Position, 300), Order = null, StepTarget = null }
+                : p)],
+        };
+        colony = Colony.FromSnapshot(colony.Rules, colony.Map, snapshot, TestGame.Scenario);
+        greeter = colony.FindPerson(greeter.Id)!;
+        colony.RunUntil(() => colony.Visitors.Count > 0, 2 * colony.Rules.Visits.SailMinutes);
+        colony.RunMinutes(colony.Rules.Visits.GreetWithinMinutes + 30);
+        Assert.NotNull(colony.Greeting);
+        Assert.All(colony.Visitors, v => Assert.Equal(colony.Shore, v.Position));
+
+        colony.RunUntil(() => colony.Events.Any(e => e.Kind == EventKind.GuestsGreeted), 10 * colony.Rules.Visits.SailMinutes);
+        Assert.Equal(greeter.Id, colony.Events.Last(e => e.Kind == EventKind.GuestsGreeted).PersonId);
+        colony.RunUntil(() => colony.Visitors.Any(v => v.Position != colony.Shore), 300);
+    }
+
+    [Fact]
+    public void An_old_friend_who_is_not_on_the_boat_is_not_the_reason()
+    {
+        var start = CommunityTests.Start(20, s => s with
+        {
+            Departed = [s.People[1] with { Id = 50, Name = "Heitor", DepartedAt = 1, IsVisitor = true }],
+            Bonds = [new Bond(Ana, 50, 9000, BondKind.Friends)],
+        });
+        var rules = start.Rules with
+        {
+            Visits = start.Rules.Visits with { FirstDay = 16 },
+            Seasons = start.Rules.Seasons.ToDictionary(s => s.Key, s => s.Value with { RainPercent = 0 }),
+        };
+        var colony = Colony.FromSnapshot(rules, start.Map, start.ToSnapshot(), TestGame.Scenario);
+        colony.RunUntil(() => colony.Boat is not null, 10 * GameTime.MinutesPerDay);
+        Assert.True(colony.Greeting is null || colony.Greeting.Cause != GreetingCause.OldFriend);
+    }
+
+    [Fact]
     public void Nobody_goes_without_a_reason()
     {
         var colony = WithBoat(p => p with { Lore = [] });
@@ -74,6 +119,25 @@ public class NewcomersTests
         Assert.False(colony.IsOnStreet(colony.Camp with { X = colony.Camp.X - 9 }));
         Assert.Contains(colony.Chronicle, e => e.Kind == ChronicleKind.StreetNamed);
         Assert.Equal(colony.Street, Reload(colony).Street);
+    }
+
+    [Fact]
+    public void A_short_well_walked_patch_does_not_hide_the_real_street()
+    {
+        var colony = CommunityTests.Start(60, s => s with
+        {
+            Ground =
+            [
+                // Pedaço curto e muito pisado, longe da rua de verdade.
+                .. Enumerable.Range(0, 5).Select(i => new TrailCell(new GridPosition(s.Camp.X - 8 + i, s.Camp.Y - 6), 1000, true, true)),
+                .. Enumerable.Range(0, 8).Select(i => new TrailCell(new GridPosition(s.Camp.X + 1 + i, s.Camp.Y + 2), 60, true, true)),
+            ],
+            Terms = [new LeadershipTerm(Founder, null, 1, 50), new LeadershipTerm(Ana, null, 50)],
+            People = [.. s.People.Select(p => p.Id == Founder ? p with { IsFounder = false, DiedAt = 50 * GameTime.MinutesPerDay, Health = 0 }
+                : p.Id == Ana ? p with { IsFounder = true } : p)],
+        });
+        colony.RunUntil(() => colony.Street is not null, 2 * GameTime.MinutesPerDay);
+        Assert.True(colony.Street!.Place.Y > colony.Camp.Y);
     }
 
     [Theory]

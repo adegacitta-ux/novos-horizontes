@@ -452,6 +452,11 @@ public sealed partial class Colony
         {
             Hurt(hunter, rule.Bite);
             Report(new GameEvent(EventKind.HunterHurt, Time.TotalMinutes, hunter.Id, Animal: animal.Kind));
+
+            // Uma investida que fere encerra a caçada: a pessoa recua e não repete o golpe
+            // enquanto o animal ainda está fugindo. Uma nova tentativa exige nova decisão.
+            hunter.SetOrder(null);
+            hunter.IsTakingBreak = false;
         }
     }
 
