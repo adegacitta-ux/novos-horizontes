@@ -45,7 +45,8 @@ public sealed class SaveFileResilienceTests : IDisposable
         {
             var snapshot = SaveFile.Parse(File.ReadAllText(fixture));
             Assert.True(snapshot.Minute >= 0, Path.GetFileName(fixture));
-            Assert.True(snapshot.Seed > 0, Path.GetFileName(fixture));
+            Assert.NotEmpty(snapshot.People);
+            Assert.False(string.IsNullOrWhiteSpace(snapshot.ScenarioId));
         }
     }
 }
