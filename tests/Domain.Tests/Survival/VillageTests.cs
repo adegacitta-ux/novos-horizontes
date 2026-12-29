@@ -160,7 +160,7 @@ public class VillageTests
     }
 
     /// <summary>Um assentamento com muita gente, um casal entre os moradores, uma casa para cada um e estoque farto.</summary>
-    private static Colony Village(int people, int day = Spring, Func<ColonySnapshot, ColonySnapshot>? change = null, Func<GameRules, GameRules>? rules = null)
+    internal static Colony Village(int people, int day = Spring, Func<ColonySnapshot, ColonySnapshot>? change = null, Func<GameRules, GameRules>? rules = null)
     {
         var start = CommunityTests.Start(day, s => s with
         {
@@ -189,10 +189,10 @@ public class VillageTests
         return Colony.FromSnapshot(rules?.Invoke(quiet) ?? quiet, start.Map, change?.Invoke(s) ?? s, TestGame.Scenario);
     }
 
-    private static Colony Reload(Colony colony) =>
+    internal static Colony Reload(Colony colony) =>
         Colony.FromSnapshot(colony.Rules, colony.Map, SaveFile.Parse(SaveFile.Serialize(colony.ToSnapshot())), TestGame.Scenario);
 
-    private static ColonySnapshot WithFields(ColonySnapshot s, int count, CropStage stage = CropStage.Fallow)
+    internal static ColonySnapshot WithFields(ColonySnapshot s, int count, CropStage stage = CropStage.Fallow)
     {
         var places = new List<GridPosition>();
         foreach (var c in TestGame.Map.Positions().Where(c => c.X > 22 && c.DistanceTo(s.Camp) > 3 && Footprint(c).All(IsOpen)).OrderBy(c => c.DistanceTo(s.Camp)))

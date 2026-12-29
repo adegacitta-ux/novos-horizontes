@@ -43,7 +43,8 @@ public partial class CameraPan : Node
     public Vector2 Read(bool hasEdge, double delta)
     {
         var size = GetViewport().GetVisibleRect().Size;
-        var way = Input.GetVector("camera_left", "camera_right", "camera_up", "camera_down");
+        var isTyping = GetViewport().GuiGetFocusOwner() is LineEdit;
+        var way = isTyping ? Vector2.Zero : Input.GetVector("camera_left", "camera_right", "camera_up", "camera_down");
         if (way == Vector2.Zero && hasEdge && _isInside && !Input.IsActionPressed("camera_drag"))
         {
             way = new Vector2(Side(_mouse.X, size.X), Side(_mouse.Y, size.Y));

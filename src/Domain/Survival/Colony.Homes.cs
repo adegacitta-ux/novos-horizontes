@@ -140,7 +140,7 @@ public sealed partial class Colony
 
     /// <summary>Só o que sobra, fora a lenha e o que já está guardado para outra obra.</summary>
     private bool CanSpare(BuildingRule rule) =>
-        _stock[ResourceKind.Wood] >= rule.WoodCost + ReservedOf(ResourceKind.Wood) + Math.Max(FirewoodPerNight, TargetOf(Goal.Wood) / 3)
+        _stock[ResourceKind.Wood] >= rule.WoodCost + ReservedOf(ResourceKind.Wood) + Math.Max(WoodPerNight, TargetOf(Goal.Wood) / 3)
         && _stock[ResourceKind.Stone] >= rule.StoneCost + ReservedOf(ResourceKind.Stone);
 
     private void StartRaising(Building home, HomeStage stage)

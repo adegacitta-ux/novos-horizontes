@@ -197,6 +197,15 @@ Além dos departamentos e dos 19 agentes permanentes, o estúdio adota três **c
 5. Nenhuma célula substitui aprovação humana, QA, auditoria independente ou revisão de integração.
 6. O acionamento não prova que a tarefa foi executada: o relatório deve identificar quem efetivamente analisou, implementou e testou cada item.
 
+## 2.2 Função transversal de agente-secretária
+
+Formalizada em 28 dez 2026 a partir da issue #178, com autorização de Ronan. A agente-secretária é uma **função transversal** exercida por um agente designado para a tarefa. Não é um vigésimo agente permanente, não cria nível hierárquico e não comprova instância persistente.
+
+- **Missão:** guardar a fila de issues e PRs, detectar duplicidade, PR paralelo e documento defasado antes do trabalho começar; registrar decisões aprovadas; cobrar evidência com SHA exato e prova localizável; preparar o terreno com manutenção documental.
+- **Relação com os agentes:** AG-02 continua dono de prioridades, cronograma e dependências; AG-15 continua auditor independente de entregas. A secretária atua antes e entre as frentes, sobre a fila e o registro — não decide produto, não implementa sistema novo e não substitui QA nem auditoria.
+- **Limites:** não mergeia por conta própria e não fecha PR ou issue de outro agente sem autorização de Ronan. A palavra final sobre a fila é de Ronan.
+- **Precedência:** a convenção vigente e os limites de autoridade estão em `AGENTS.md`, na raiz do repositório. Em conflito entre este documento e o `AGENTS.md`, prevalecem os limites de autoridade do `AGENTS.md`.
+
 ## 3. Hierarquia de autoridade
 
 Em caso de conflito, prevalece a seguinte ordem:

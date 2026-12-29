@@ -51,6 +51,9 @@ public enum IdleKind
     /// <summary>O fundador parou de cortar por causa da noite e continua de manhã.</summary>
     Nightfall,
 
+    /// <summary>Acordou mal e parou mais cedo; nada falta para a noite.</summary>
+    StoppedEarly,
+
     /// <summary>Nenhuma causa conhecida: é falha a corrigir, e a tela não inventa um motivo.</summary>
     Unknown,
 }
@@ -82,6 +85,11 @@ public sealed partial class Colony
         if (!person.IsFounder && IsAvailable(BuildingKind.Tent) && TentOf(person) is not { IsComplete: true })
         {
             return WhyNoTent(person);
+        }
+
+        if (HasStoppedEarly(person) && person.Choice is null)
+        {
+            return new IdleCause(IdleKind.StoppedEarly);
         }
 
         if (person.Choice is { } choice && person.Assignment != Assignment.None)
@@ -140,7 +148,7 @@ public sealed partial class Colony
                     : _buildings.Exists(b => b.IsUnderWork) ? new IdleCause(IdleKind.Unreachable, work)
                     : !_buildings.Exists(NeedsRepair) ? new IdleCause(IdleKind.NothingToBuild, work)
                     : !_buildings.Exists(b => NeedsRepair(b) && CanPayRepair(b))
-                        ? new IdleCause(IdleKind.NoMaterial, work, Count: _stock[ResourceKind.Wood], Target: Rules.Upkeep.WoodCost)
+                        ? new IdleCause(IdleKind.NoMaterial, work, Count: _stock[ResourceKind.Wood], Target: _buildings.Where(NeedsRepair).Min(b => RepairOf(b).WoodCost))
                     : new IdleCause(IdleKind.EnoughHands, work, Count: _people.Count(p => p.Order is { Kind: OrderKind.Repair }));
             case Assignment.Tend:
                 return FindLivestockTask(person) is not null ? null

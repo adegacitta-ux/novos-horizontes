@@ -52,6 +52,13 @@ public static partial class Texts
         Add(colony.IsFireBuilt, Survival, "Fogueira",
             "Dá luz e calor durante a noite e queima madeira do estoque; no inverno, o dobro." +
             (colony.AreWolvesKnown ? " Os lobos não chegam perto dela." : "") + " Clique nela para ver quanta lenha uma noite inteira gasta.");
+        Add(colony.AreHearthsKnown, Survival, "O fogo de cada casa",
+            "Quando a vila já não cabe em volta da fogueira, cada casa acende o próprio fogo à noite, com madeira do estoque. A fogueira tem a parte dela garantida.\n\n" +
+            $"No inverno, uma barraca gasta {rules.Consumption.Hearths.WoodPerNight[Season.Winter]} por noite, e uma casa de madeira e pedra, {(rules.Consumption.Hearths.WoodPerNight[Season.Winter] * rules.Consumption.Hearths.WoodPercent[HomeStage.House] + 99) / 100}: parede boa segura o calor. No verão, nenhuma.\n\n" +
+            "Se faltar, acendem primeiro as casas de quem menos aguenta o frio. Quem dorme sem fogo descansa mal, sente mais frio e acorda aborrecido. A lenha ao lado da porta e a fumaça mostram quem tem fogo.");
+        Add(colony.AreClothesWearing, Making, "Roupa que se gasta",
+            "O trabalho, a chuva e a neve gastam a roupa de pele. Puída, ela incomoda quem veste; se ninguém remendar, um dia se desfaz.\n\n" +
+            $"O remendo é feito na bancada, com {Hides(rules.Consumption.Clothes.MendHides)}, e entra em Obras. As peles vêm da caça, em Peles.");
         Add(colony.AreWolvesKnown, Survival, "Lobos",
             "Vêm de longe, à noite, e evitam a luz. Quem está em uma barraca ou junto da fogueira acesa fica a salvo; quem passa a noite ao relento, longe da luz, não. Sem fogo, eles também levam comida.\n\n" +
             "Uma lança ajuda, mas não é garantia: às vezes o lobo passa e morde, só que menos. Gente por perto e conhecer a trilha deles aumentam a chance; a fome do inverno diminui.\n\n" +
@@ -92,20 +99,23 @@ public static partial class Texts
             "A maior mata da ilha é antiga e tem árvores mais grossas. O que a vila faz com uma mata pode dar nome a ela.");
         Add(colony.Places.Any(p => colony.PeopleWho(PlaceGrade.Never, p).Count < colony.People.Count(h => h.IsAlive)), Survival, "Lugares da ilha", PlacesLesson(colony));
         Add(colony.IsUpkeepKnown, Making, "Conservação",
-            "O tempo e a chuva gastam telhados e cercas. Os moradores consertam com madeira do estoque. Uma moradia muito gasta deixa a chuva entrar.");
+            "O tempo e a chuva gastam telhados e cercas. Os moradores consertam com madeira do estoque. Uma moradia muito gasta deixa a chuva entrar.\n\n" +
+            "Cabana e casa se gastam mais devagar do que a barraca, mas o conserto demora mais e pede mais material; o da casa também usa pedra.");
         Add(colony.IsLivestockKnown, Making, "Criação", LivestockLesson(rules.Livestock[AnimalKind.Hen]));
         Add(colony.IsFieldKnown, Survival, "A lavoura", FieldLesson(rules));
         Add(colony.Chronicle.Any(e => e.Kind == ChronicleKind.FirstHarvest), Society, "Uma vila maior", VillageLesson(colony));
         Add(colony.IsSettlement, Society, "Prioridades", SettlementLesson);
         Add(colony.IsMoodKnown, Society, "Humor e amizades",
-            "O rosto ao lado do nome mostra como cada um está. Clique nele para ver as causas. Quem está bem rende mais; quem está no limite larga o trabalho. O seu humor e o das crianças também aparecem, no rosto e no corpo, sem mudar o que cada um faz.\n\n" +
+            "O rosto pequeno no retrato mostra como cada um está. Clique no retrato para ver as causas. Quem está bem rende mais; quem está no limite larga o trabalho. O seu humor e o das crianças também aparecem, no rosto e no corpo, sem mudar o que cada um faz.\n\n" +
             "Tempo livre, companhia e uma roda de conversa aliviam. Da convivência nascem amizades e casais.\n\n" +
             "Uma rivalidade nasce de um fato: alguém ficou com o único machado, tirou comida escondido, não pagou. " +
-            "O painel de cada pessoa mostra a mágoa antes de ela virar briga, e a Crônica guarda o dia.");
+            "A ficha de cada pessoa mostra a mágoa antes de ela virar briga, e a Crônica guarda o dia.");
+        Add(colony.People.Any(colony.HasDisposition), Society, "A disposição de cada dia", DispositionLesson);
+        Add(colony.IsLearningKnown, Society, "Aprender um serviço", LearningLesson(colony));
         Add(colony.IsMoodKnown, Society, "O clima de cada casa",
-            "Em Moradores, escolha Casas para ver uma linha por casa: como ela está, por quê e desde quando. As que precisam de você vêm primeiro.\n\n" +
-            "Vale o clima de quem está pior, e não a média: fome, frio e luto não ficam escondidos atrás de uma vila contente. Clique na casa para ver a pessoa, ou na seta para abrir a casa e ver o que cada um faz.\n\n" +
-            "Quando a vila cresce, a lista passa a abrir por casas. Em Pessoas, ela volta a ter uma linha para cada um.");
+            "Em Moradores, escolha Casas para ver uma linha por casa: como ela está, por quê e desde quando. As que precisam de você vêm primeiro. Clique em um rosto para abrir a ficha da pessoa.\n\n" +
+            "Vale o clima de quem está pior, e não a média: fome, frio e luto não ficam escondidos atrás de uma vila contente. A seta abre a casa e mostra o que cada um faz.\n\n" +
+            "Quando a vila cresce, a lista passa a abrir por casas. Em Pessoas, cada um aparece com o seu retrato, e os botões do alto mostram só quem precisa de você, quem trabalha, quem está de folga ou os mais novos.");
         Add(colony.Visitors.Count + colony.Departed.Count > 0 || colony.Chronicle.Any(e => e.Kind == ChronicleKind.Joined), Society, "Visitantes", VisitLesson(colony));
         Add(colony.Greeting is not null || colony.Events.Any(e => e.Kind == EventKind.GuestsGreeted), Society, "Quem recebe o barco", NewcomersLesson);
         Add(colony.Street is not null, Society, "A rua da vila", StreetLesson(colony));

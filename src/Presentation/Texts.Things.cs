@@ -65,13 +65,14 @@ public static partial class Texts
         var actions = new List<SheetAction>();
         var state = "";
         var isRepairDue = colony.NeedsRepair(building);
-        var canRepair = isRepairDue && colony.Stock[ResourceKind.Wood] >= colony.Rules.Upkeep.WoodCost;
+        var canRepair = isRepairDue && colony.CanPayRepair(building);
 
         // O conserto vem antes de tudo: é o que o fundador faz primeiro em uma construção gasta.
         if (isRepairDue && building.Rebuild is null)
         {
             actions.Add(new SheetAction(
-                SheetCommand.Use, $"Consertar ({Cost(colony.Rules.Upkeep.WoodCost, 0)})", canRepair ? null : Describe(CommandResult.NotEnoughWood)));
+                SheetCommand.Use, $"Consertar ({Cost(colony.RepairOf(building).WoodCost, colony.RepairOf(building).StoneCost)})",
+                canRepair ? null : Describe(colony.Stock[ResourceKind.Stone] < colony.RepairOf(building).StoneCost ? CommandResult.NotEnoughStone : CommandResult.NotEnoughWood)));
         }
 
         switch (building.Kind)
@@ -206,6 +207,10 @@ public static partial class Texts
 
             lines.Add(new SheetLine("Madeira no estoque", $"{wood}", Resource: ResourceKind.Wood, IsBad: wood == 0));
             lines.Add(new SheetLine("Uma noite inteira gasta", $"{night} de madeira", Math.Min(1f, (float)wood / Math.Max(1, night)), IsBad: !colony.IsNight && wood < night));
+            if (colony.AreHearthsKnown)
+            {
+                lines.Add(new SheetLine("O fogo das casas gasta", $"{colony.HearthWoodPerNight} por noite", Resource: ResourceKind.Wood, IsBad: !colony.IsNight && colony.HomesWithoutWoodTonight > 0));
+            }
         }
 
         if (colony.StoragePosition == colony.Camp)
@@ -497,6 +502,13 @@ public static partial class Texts
             }
         }
 
+        if (colony.AreHearthsKnown && residents.Count > 0)
+        {
+            var cost = colony.HearthWoodFor(tent, colony.Season);
+            lines.Add(colony.IsDark(tent) ? new SheetLine("Fogo", colony.IsNight ? "apagado, faltou madeira" : "faltou madeira ontem à noite", IsBad: true)
+                : new SheetLine("Fogo", cost == 0 ? "no verão não precisa" : $"gasta {cost} de madeira por noite", Resource: ResourceKind.Wood));
+        }
+
         if (tent.Comfort > 0)
         {
             lines.Add(new SheetLine("Arrumada", Comforts(tent).TrimStart(',', ' ')));
@@ -549,14 +561,20 @@ public static partial class Texts
             var (wood, stone) = colony.MendingCost(worn.Kind);
             if (worn.MendWork == 0)
             {
-                lines.Add(new SheetLine($"Gasto: {Name(worn.Kind).ToLowerInvariant()}",
-                    $"resta {Math.Max(1, 100 * worn.UsesLeft / colony.Rules.Tools[worn.Kind].Uses)}%, conserto: {LowerFirst(Cost(wood, stone))}", IsBad: true));
+                lines.Add(new SheetLine(worn.Kind == ToolKind.Coat ? "Gasta: roupa de pele" : $"Gasto: {Name(worn.Kind).ToLowerInvariant()}",
+                    $"resta {Math.Max(1, 100 * worn.UsesLeft / colony.Rules.Tools[worn.Kind].Uses)}%, conserto: {(worn.Kind == ToolKind.Coat ? Hides(colony.MendingHides(worn.Kind)) : LowerFirst(Cost(wood, stone)))}", IsBad: true));
             }
 
-            actions.Add(new SheetAction(SheetCommand.Mend, $"Consertar: {Name(worn.Kind).ToLowerInvariant()}",
+            actions.Add(new SheetAction(SheetCommand.Mend, worn.Kind == ToolKind.Coat ? $"Remendar {CoatName(colony, worn, colony.Founder)}" : $"Consertar: {Name(worn.Kind).ToLowerInvariant()}",
                 colony.Founder.Cargo is not null ? "Antes, guarde o que você carrega." : Describe(colony.CanMend())));
         }
     }
+
+    private static string Hides(int count) => count == 1 ? "1 pele" : $"{count} peles";
+
+    /// <summary>"a própria roupa" ou "a roupa de Ana".</summary>
+    private static string CoatName(Colony colony, Tool coat, Person mender) =>
+        coat.HolderId == mender.Id ? "a própria roupa" : coat.HolderId is { } id ? $"a roupa de {NameOf(colony, id)}" : "uma roupa de pele";
 
     private static string AddPen(Colony colony, Building pen, AnimalKind species, List<SheetLine> lines, List<SheetAction> actions)
     {

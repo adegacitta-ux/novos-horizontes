@@ -50,6 +50,18 @@ Direção futura:
 - Quem não se casou segue o outro caminho: a barraca bem cuidada vira cabana e, depois, casa.
 - A leitura do lugar, da obra e do desmonte, e os números, são do Claude.
 
+### 3.1 Morar junto
+
+**Hoje.** A casa do casal está no jogo desde a 0.38: ao casar, as duas barracas dão lugar a uma casa, obra à parte, e os filhos ficam com os pais até a vida adulta. Nascimento e adoção estão no jogo desde a 0.46. Fora do casal, cada adulto tem ou constrói o próprio abrigo, e abrigo não tem limite de pessoas.
+
+**Direção.** Quatro coisas separadas: a relação entre as pessoas, o grupo que decide viver junto, o abrigo em que dorme e a construção.
+- Morar junto vem de uma escolha dos dois lados ou de uma necessidade, e não de um número de afinidade ou de dias.
+- Casais podem morar separados. Amigos e parentes podem dividir um abrigo, e isso não quer dizer romance.
+- O abrigo passa a ter lugar para um número certo de pessoas.
+- Barracas não se juntam sozinhas. Uma casa maior é outra obra, com custo e espaço próprios.
+
+Falta definir como alguém sai da casa, o que acontece com as moedas e como partidas salvas ganham o limite de lugares.
+
 ## 4. Gerações
 
 **Como uma criança chega à família (feito na 0.46).** O aviso e a Crônica dizem de onde ela veio. As famílias das partidas salvas continuam como estão.

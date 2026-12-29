@@ -152,7 +152,7 @@ public static partial class Texts
             SkillKind.Strength => "água, madeira e pedra",
             SkillKind.Handcraft => "obras e ferramentas",
             _ => "frutas, pesca, caça e bichos",
-        })) + "\nO comum é 100%. A prática aumenta.";
+        })) + "\nO comum é 100%. A prática aumenta." + (KnowledgeNote(colony, person) is { Length: > 0 } known ? "\n" + known : "");
 
     public static string SettlementIntro(Colony colony) =>
         $"O inverno passou, e {colony.People.Count(p => p.IsAlive)} pessoas continuam de pé. O acampamento virou um assentamento.\n\n" +
@@ -278,6 +278,8 @@ public static partial class Texts
         MoodCause.CastawaysHelped => "Orgulho de ter ajudado os náufragos",
         MoodCause.AteWell => "Um inverno de mesa farta",
         MoodCause.LeakyTent => "Goteira em casa",
+        MoodCause.ColdHearth => "Noite sem fogo em casa",
+        MoodCause.WornClothes => "Roupa puída",
         MoodCause.SameFood => "Sempre a mesma comida",
         MoodCause.VariedFood => "Mesa variada",
         MoodCause.WordKept => "Uma promessa cumprida",
@@ -313,6 +315,8 @@ public static partial class Texts
         MoodCause.Missing => "saudade de quem partiu. O tempo e os amigos ajudam",
         MoodCause.CastawaysRefused => "a decisão sobre os náufragos. Vai passar com os dias",
         MoodCause.LeakyTent => "goteira em casa. Aumente Obras em Prioridades e guarde madeira para o conserto",
+        MoodCause.ColdHearth => "a casa passou a noite sem fogo. Aumente Madeira em Prioridades",
+        MoodCause.WornClothes => "a roupa de pele está puída. Aumente Peles e Obras em Prioridades",
         MoodCause.SameFood => "sempre a mesma comida. Varie entre frutas, peixe, carne e ovos",
         MoodCause.Rationing => "a comida repartida. Melhora no fim do inverno",
         MoodCause.Punished => "a punição na frente de todos. Uma festa ou uma promessa cumprida ajudam",
@@ -375,7 +379,7 @@ public static partial class Texts
         ToolKind.Net => "Pesca duas vezes mais rápido do que a vara, mas cansa mais.",
         ToolKind.Knife => "Serve para caçar coelhos e para separar a carne e a pele.",
         ToolKind.Spear => "Caça coelhos e javalis e ajuda contra os lobos, sem ser garantia.",
-        ToolKind.Coat => "Quem a veste perde bem menos calor. Não se gasta.",
+        ToolKind.Coat => "Quem a veste perde bem menos calor. Em uma vila grande, o trabalho e a chuva a gastam, e um remendo a refaz.",
         _ => "",
     };
 
@@ -533,7 +537,8 @@ public static partial class Texts
                     ? job.WorkDone * 2 < colony.Rules.Tools[job.Kind].WorkMinutes ? "Raspando a pele para fazer roupa" : "Costurando a roupa de pele"
                     : $"Fabricando: {Name(job.Kind).ToLowerInvariant()}"
                 : colony.ToolBeingMendedBy(person) is { } broken
-                    ? $"{(person.StepTarget is null ? "Consertando" : "Indo consertar")}: {Name(broken.Kind).ToLowerInvariant()}"
+                    ? broken.Kind == ToolKind.Coat ? $"{(person.StepTarget is null ? "Remendando" : "Indo remendar")} {CoatName(colony, broken, person)}"
+                    : $"{(person.StepTarget is null ? "Consertando" : "Indo consertar")}: {Name(broken.Kind).ToLowerInvariant()}"
                     : "Fabricando",
             OrderKind.Pastime => Pastime(colony, person),
             OrderKind.Write => colony.IsWriting(person) ? $"Escrevendo a folha nº {colony.Editions.Count + 1} no mural" : "Indo escrever a folha do mural",
@@ -648,6 +653,16 @@ public static partial class Texts
             ? "1 pessoa ainda sem barraca"
             : $"{alert.Amount} pessoas ainda sem barraca",
         AlertKind.NotEnoughFirewood => $"Guarde {alert.Amount} de madeira para a fogueira da noite",
+        AlertKind.NotEnoughHearthWood => $"{(alert.Amount == 1 ? "1 casa vai" : $"{alert.Amount} casas vão")} dormir sem fogo: a noite pede {alert.Target} de madeira, e há {colony.Stock[ResourceKind.Wood]}. " +
+            (colony.Priorities[Goal.Wood] == PriorityLevel.Stopped ? "Madeira está em Parar. Aumente em Prioridades" : colony.WorkersOn(Goal.Wood) > 0 ? "Já há gente cortando" : "Aumente Madeira em Prioridades"),
+        AlertKind.ClothesWorn => $"{(alert.Amount == 1 ? "1 roupa de pele está" : $"{alert.Amount} roupas de pele estão")} por um fio. " + alert.Cause switch
+        {
+            ShortageCause.Stopped => "Obras está em Parar. Aumente em Prioridades",
+            ShortageCause.NoSource when !colony.HasWorkbench => "O remendo é feito na bancada, e a vila não tem uma",
+            ShortageCause.NoSource => $"Falta pele: cada remendo usa {colony.Rules.Consumption.Clothes.MendHides}. Aumente Peles em Prioridades",
+            ShortageCause.NoWorkers => "Ninguém livre para remendar. Aumente Obras em Prioridades",
+            _ => "Já há gente remendando",
+        },
         AlertKind.NotReadyForWinter => alert.Resource switch
         {
             ResourceKind.Food => $"Para o inverno: {alert.Amount} de {alert.Target} de comida",
@@ -677,7 +692,8 @@ public static partial class Texts
         } + alert.Cause switch
         {
             ShortageCause.Stopped => "Obras está em Parar. Aumente em Prioridades",
-            ShortageCause.NoSource => $"Falta madeira: cada conserto usa {colony.Rules.Upkeep.WoodCost}",
+            ShortageCause.NoSource => colony.Buildings.Where(b => b.Kind == alert.Building && colony.IsLeaking(b)).Select(colony.RepairOf).MinBy(r => r.WoodCost) is { } cost
+                ? $"Falta material: o conserto usa {LowerFirst(Cost(cost.WoodCost, cost.StoneCost))}" : "Falta material para o conserto",
             ShortageCause.NoWorkers => "Ninguém livre para o conserto. Aumente Obras em Prioridades",
             _ => "Já há gente consertando",
         },
@@ -753,6 +769,8 @@ public static partial class Texts
             "O grupo começou a fazer ferramentas de madeira e pedra. Com elas o trabalho rende o dobro e cansa menos: " +
             "junte madeira e abra Ferramentas, em Trabalho.",
         EventKind.ToolCrafted => $"Ferramenta pronta: {Name(gameEvent.Tool!.Value).ToLowerInvariant()}. {Use(gameEvent.Tool.Value)}",
+        EventKind.ToolBroke when gameEvent.Tool == ToolKind.Coat =>
+            $"A roupa de pele de {NameOf(colony, gameEvent.PersonId)} se desfez de tão gasta. Com duas peles, alguém costura outra.",
         EventKind.ToolBroke =>
             $"Quebrou na mão de {NameOf(colony, gameEvent.PersonId)}: {Name(gameEvent.Tool!.Value).ToLowerInvariant()}. " +
             (colony.IsCraftingKnown ? "Faça outra em Ferramentas, no grupo Trabalho." + (colony.HasWorkbench ? " Na bancada, dá para consertar antes de quebrar." : "") : "Sem ela, o trabalho fica mais lento e cansativo."),
@@ -853,6 +871,19 @@ public static partial class Texts
         EventKind.UpkeepLearned =>
             "A chuva e o tempo começam a gastar telhados e cercas. Os moradores consertam por conta própria, dentro de Obras, " +
             "e cada conserto usa madeira.",
+        EventKind.HearthsLearned =>
+            $"Já não cabemos todos em volta de uma fogueira só. A partir do dia {gameEvent.Amount}, cada casa acende o próprio fogo à noite e gasta madeira do estoque. " +
+            $"Hoje seriam {colony.HearthWoodPerNight} por noite; no inverno é bem mais.",
+        EventKind.HearthsOut =>
+            $"Faltou madeira, e {(gameEvent.Amount == 1 ? "1 casa dorme" : $"{gameEvent.Amount} casas dormem")} sem fogo. Quem mora ali descansa mal. Se chegar madeira ainda nesta noite, o fogo acende.",
+        EventKind.ClothesLearned =>
+            "As roupas de pele estão ficando velhas: o trabalho, a chuva e a neve as gastam. Com uma pele, alguém remenda na bancada antes que se percam.",
+        EventKind.PestFound => DescribeField(colony, gameEvent),
+        EventKind.LearningStarted =>
+            "Cada serviço agora pede jeito: quem nunca fez demora mais, gasta mais a ferramenta e às vezes estraga madeira. Ao lado de quem sabe, aprende depressa.",
+        EventKind.CraftLearned => gameEvent.OtherId is null
+            ? $"{NameOf(colony, gameEvent.PersonId)} já sabe {Doing(gameEvent.Goal!.Value)}. Aprendeu fazendo."
+            : $"{NameOf(colony, gameEvent.PersonId)} já sabe {Doing(gameEvent.Goal!.Value)}. Quem ensinou foi {NameOf(colony, gameEvent.OtherId)}.",
         EventKind.BuildingWorn => WithArticle(colony, gameEvent) + " precisa de conserto: " + gameEvent.Building switch
         {
             BuildingKind.Tent => "a goteira estressa quem dorme ali.",
@@ -1038,7 +1069,7 @@ public static partial class Texts
     private static string HowTo(PromiseKind promise, Colony colony) => promise switch
     {
         PromiseKind.FoodStore => "Para cumprir: aumente Comida em Prioridades.",
-        PromiseKind.Repairs => $"Para cumprir: aumente Obras em Prioridades e guarde madeira. Cada conserto usa {colony.Rules.Upkeep.WoodCost}.",
+        PromiseKind.Repairs => $"Para cumprir: aumente Obras em Prioridades e guarde madeira. O conserto de uma barraca usa {colony.Rules.Upkeep.WoodCost}; o de uma casa pede mais, e pedra.",
         PromiseKind.Coats => "Para cumprir: aumente Peles e Obras em Prioridades. A roupa é costurada quando há duas peles.",
         PromiseKind.Circle => "Para cumprir: marque a roda de conversa em Construir.",
         PromiseKind.Torches => "Para cumprir: marque uma tocha perto do cercado.",

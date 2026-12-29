@@ -57,7 +57,7 @@ public sealed partial class Colony
         {
             IsWoman = isWoman,
             NamesakeId = namesake,
-            Aptitudes = Offspring.AptitudesFor(id, mother.Aptitudes, father.Aptitudes),
+            Aptitudes = Offspring.AptitudesFor(id, isWoman, mother.Aptitudes, father.Aptitudes),
             ParentIds = [mother.Id, father.Id],
         });
         mother.Expecting = null;

@@ -42,12 +42,16 @@ public sealed partial class Colony
         RaiseDilemmas();
         UpdateSettlement();
         UpdateUpkeep();
+        UpdateHearths();
+        UpdateClothes();
         UpdateWeddings();
         UpdateHomes();
         UpdateLivestock();
         UpdateFields();
         UpdateMood();
+        UpdateDisposition();
         UpdateTrades();
+        UpdateLearning();
         UpdateMarket();
         UpdateBusinesses();
         UpdateBank();
@@ -219,6 +223,7 @@ public sealed partial class Colony
             { IsTakingBreak: true } => WithRations(rule.RestRecovery),
             // Quem gela na noite mais fria treme em vez de dormir, e amanhece cansado.
             _ when IsSheltered(person) && IsColdestNight && person.GetNeed(NeedKind.Shelter).Value == 0 => -rule.IdleRecovery,
+            _ when IsSheltered(person) && IsNight && IsHomeDark(person) => WithRations(rule.SleepRecovery * Rules.Consumption.Hearths.DarkSleepPercent / 100),
             _ when IsSheltered(person) => WithRations(rule.SleepRecovery),
             { Order: null } when IsNight && Mission is MissionStage.Landing or MissionStage.Camping =>
                 IsFireLit ? Rules.FirstMission.OutdoorsWithFire : Rules.FirstMission.OutdoorsWithoutFire,
@@ -236,9 +241,10 @@ public sealed partial class Colony
     /// <summary>Gasta fôlego em um minuto de trabalho. Sem fôlego, a pessoa para e descansa.</summary>
     private bool TryWork(Person person, int effort)
     {
-        if (person.Energy >= Rules.Energy.RestBelow)
+        if (person.Energy >= RestsBelow(person))
         {
-            person.Energy = Math.Max(0, person.Energy - (IsWellFed ? effort * Rules.FirstWeek.WellFedEffortPercent / 100 : effort));
+            person.Strain += IsMoodKnown ? effort : 0;
+            person.Energy = Math.Max(0, person.Energy - EffortToday(person, IsWellFed ? effort * Rules.FirstWeek.WellFedEffortPercent / 100 : effort));
             return true;
         }
 
@@ -373,7 +379,10 @@ public sealed partial class Colony
             person.Choice = null;
         }
 
-        if (IsCalledToGreet(person) && person.Order is { Kind: not (OrderKind.Move or OrderKind.Deposit) })
+        // Quem recebe larga o que fazia, inclusive um caminho para outro lugar: quem desembarcou espera na praia.
+        if (IsCalledToGreet(person) && person.Order is { } current
+            && current.Kind != OrderKind.Deposit
+            && !(current.Kind == OrderKind.Move && current.Cell is { } cell && cell.DistanceTo(Shore) <= 1))
         {
             person.SetOrder(null);
             person.Choice = null;

@@ -6,7 +6,7 @@ using NovosHorizontes.Domain.World;
 
 namespace NovosHorizontes.Presentation.World;
 
-/// <summary>Capim, flores e pedrinhas. É só decoração: cada pedaço do mapa se desenha uma vez e some com a câmera longe.</summary>
+/// <summary>Capim, flores, pedrinhas e as plantas rentes ao chão de <see cref="Landscape"/>. É só decoração: cada pedaço do mapa se desenha uma vez e some com a câmera longe.</summary>
 public partial class GroundDetails : Node2D
 {
     /// <summary>Aproximação da câmera em que os detalhes somem e em que aparecem por inteiro.</summary>
@@ -38,11 +38,24 @@ public partial class GroundDetails : Node2D
 
     private float _strength = -1f;
     private Func<GridPosition, bool> _isPaved = _ => false;
+    private ILookup<GridPosition, Plant> _plants = Array.Empty<Plant>().ToLookup(p => p.Cell);
 
     /// <summary>Redesenha sem mato as células calçadas.</summary>
     public void Clear(Func<GridPosition, bool> isPaved)
     {
         _isPaved = isPaved;
+        Redraw();
+    }
+
+    /// <summary>Troca as samambaias, os cogumelos e o capim de duna.</summary>
+    public void SetPlants(IEnumerable<Plant> plants)
+    {
+        _plants = plants.Where(p => p.IsLow).ToLookup(p => p.Cell);
+        Redraw();
+    }
+
+    private void Redraw()
+    {
         foreach (var chunk in GetChildren().OfType<Node2D>())
         {
             chunk.QueueRedraw();
@@ -67,7 +80,7 @@ public partial class GroundDetails : Node2D
 
     private void DrawDetails(Node2D chunk, WorldMap map, IEnumerable<GridPosition> cells, Func<GridPosition, Vector2> toWorld)
     {
-        var details = new List<(string Name, Vector2 At)>();
+        var details = new List<(string Name, Vector2 At, float Size)>();
         foreach (var cell in cells.Where(c => !_isPaved(c)))
         {
             for (var i = 0; i < 5; i++)
@@ -79,15 +92,21 @@ public partial class GroundDetails : Node2D
 
                 var offset = new Vector2(
                     Sprites.Vary(cell.X, cell.Y, 20 + i, 33) - 16, Sprites.Vary(cell.X, cell.Y, 30 + i, 15) - 7);
-                details.Add((name, toWorld(cell) + offset));
+                details.Add((name, toWorld(cell) + offset, 1f));
+            }
+
+            foreach (var plant in _plants[cell])
+            {
+                var aside = plant.At - new Vector2(cell.X, cell.Y);
+                details.Add((plant.Model, toWorld(cell) + new Vector2((aside.X - aside.Y) * 32f, (aside.X + aside.Y) * 16f), plant.Size));
             }
         }
 
         // Desenhos iguais em seguida formam um só lote na placa de vídeo.
-        foreach (var (name, at) in details.OrderBy(d => d.Name, StringComparer.Ordinal))
+        foreach (var (name, at, size) in details.OrderBy(d => d.Name, StringComparer.Ordinal))
         {
             var sprite = Sprites.Get(name);
-            chunk.DrawTextureRect(sprite.Texture, sprite.At(at), false, name == "pebbles" ? Still : Colors.White);
+            chunk.DrawTextureRect(sprite.Texture, sprite.At(at, size), false, name == "pebbles" || name.StartsWith("mushrooms", StringComparison.Ordinal) ? Still : Colors.White);
         }
     }
 

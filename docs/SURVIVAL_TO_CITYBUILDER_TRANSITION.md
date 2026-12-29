@@ -24,7 +24,7 @@ As etapas se somam: a cidade ainda precisa de água, mas o jogador não manda bu
 
 **Direção:** a passagem para a cidade não depende só de dia, população ou número de prédios. Ela vem quando a comunidade produz boa parte do que consome, as rotinas andam sozinhas, a infraestrutura pede manutenção e os gargalos passam a estar nas ligações entre as coisas. Os critérios exatos ficam para o Marco 5. O dia 13 só muda por outra decisão.
 
-O controle direto diminui na medida em que a autonomia de verdade aumenta. Uma ferramenta nova, como políticas ou zonas, só aparece quando tem efeito real.
+O controle direto diminui na medida em que a autonomia de verdade aumenta. Uma ferramenta nova, como políticas ou zonas, só aparece quando tem efeito real e quando as partidas mostram um incômodo que se repete e que ela resolve. Antes dela vem a solução simples: uma trilha, um depósito mais perto, uma prioridade.
 
 ## 3. O começo deixa marcas
 

@@ -43,6 +43,18 @@ A ferramenta está no PR 140, que não é para mesclar.
 
 A correção das relações não deve mudar nada na partida e pode entrar em qualquer versão, com a comparação das partidas salvas como teste.
 
+### O que muda depois de 16 pessoas (0.51)
+
+A vila que não cabe em volta de uma fogueira só passa a gastar mais, com um aviso dois dias antes: cada casa acende o próprio fogo à noite, a roupa de pele se gasta e a lagarta pode chegar à lavoura. Abaixo desse tamanho, só muda o conserto de cabanas e casas, que pede mais material.
+
+### A disposição de cada dia (0.55)
+
+Com muita gente, a vila rendia sempre igual. Agora cada um acorda de um jeito, e o rendimento de uma manhã varia com o sono, a comida, o frio, a saúde e o trabalho da véspera. Em três partidas simuladas, do dia 150 ao 186, de 8% a 17% das pessoas acordaram sem ânimo em cada dia, e de 13% a 27%, com disposição de sobra; a média do rendimento ficou perto de 100%. Do dia 1 ao 100, o ritmo ficou igual ao da 0.51.
+
+### Aprender um serviço (0.57)
+
+Gente nova, na vila ou na vida adulta, chega sem saber. Quem começa um serviço rende 60% do comum, gasta o dobro da ferramenta e às vezes estraga madeira nas obras; ao lado de quem tem prática, aprende três vezes mais depressa e não estraga nada. Vale a partir do dia 30, e cada um entra sabendo o que já praticou. Em três partidas simuladas, de um quinto a dois quintos do serviço eram de quem ainda aprendia logo depois do dia 30; perto do dia 100, até 11%; do dia 150 ao 186, de 2% a 11%. Quem não sabe prefere o serviço em que há quem ensine, e quem ensina não conta como gente demais nele. Quase todos aprendem madeira, comida e obras, e poucos aprendem pedra e bichos: a vila passa a depender de quem sabe.
+
 ### O que a 0.48 mediu
 
 Quatro partidas simuladas desde o primeiro dia, com todos os pedidos aceitos. Ninguém morreu de fome nem de frio, e as mortes foram de velhice:
@@ -70,3 +82,27 @@ Quatro partidas simuladas desde o primeiro dia, com todos os pedidos aceitos. Ni
 4. A primeira versão pública termina com a travessia. É o fim da versão, e não do arco das gerações: a cena final do descendente que encontra a Crônica continua valendo.
 
 Os números de cada etapa saem de simulações, e não estão decididos.
+
+## 5. Direção visual do arquipélago
+
+A composição geográfica aprovada em 2026-12-27 é uma ilha principal dominante, cercada por ilhas menores, ilhotas, rochedos e canais. A ilha principal continua sendo o território da abertura; as outras terras aparecem primeiro como silhuetas no horizonte e só se tornam destinos quando houver uma mecânica de viagem válida.
+
+Cada ilha será um mapa próprio, com identidade costeira, relevo, ecossistema, recursos, capacidade e limitações próprios. Não se deve adicionar ilhas desconectadas como células caminháveis ao mapa atual: a simulação atual pressupõe conectividade a pé dentro de cada mapa. O arquipélago exige uma camada territorial que relacione mapas por rotas e viagens determinísticas.
+
+A implementação será faseada: (A) silhueta e leitura visual nos dois modos; (B) costa, água, neblina e limites de câmera; (C) viagem; (D) segunda ilha e segunda vila; (E) rede de rotas. A primeira travessia permanece no marco previsto e no encerramento da primeira versão pública. Os detalhes e critérios de aceite estão em `docs/ARCHIPELAGO_WORLD_DESIGN.md`.
+
+
+## 5. Da sobrevivência à civilização
+
+Direção aprovada pelo Ronan em 2026-12-27. A passagem da sobrevivência para a construção e gestão da comunidade terá uma cena cinematográfica dentro da mesma partida, sem uma segunda abertura, reinício ou troca para uma campanha separada. A especificação completa está em `docs/SURVIVAL_TO_BUILDER_TRANSITION.md`.
+
+- A abertura do Constância permanece a única abertura principal.
+- A transição celebra a comunidade que o jogador construiu e comunica a mudança de escala: de resolver necessidades imediatas para planejar o futuro coletivo.
+- O gatilho não depende apenas de dia ou quantidade de moradores. Deve considerar estabilidade real de necessidades, produção sustentável, moradias permanentes, organização do trabalho, vida comunitária e uma necessidade ou oportunidade de planejamento.
+- Os sinais são intenção de design; limiares e duração ainda precisam ser definidos com dados da simulação e partidas de teste. Não fixar números arbitrários.
+- Crise grave adia a apresentação. O jogador pode adiar, pular ou acelerar a cena sem perder conteúdo.
+- A cena usa apenas pessoas, construções, recursos e acontecimentos reais da partida e não altera a simulação.
+- A sobrevivência continua existindo depois da transição; muda o foco da experiência, não as regras fundamentais.
+- A primeira travessia continua sendo um momento posterior e distinto, conforme as etapas territoriais deste documento.
+
+A decisão registra a direção narrativa e de UX; não declara que gatilhos ou cena já estejam implementados.

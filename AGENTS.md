@@ -68,6 +68,19 @@ Definition of Done: base do PR, produção tocada (sim/não), save/schema afetad
 - **Declarar falha sem declarar sucesso.** Se build, teste, push ou publicação falhou ou não foi executado, diga isso com a evidência — nunca apresente como feito o que só foi tentado.
 - **Verificar antes de opinar ou agir.** Outras IAs trabalham em paralelo e o estado muda entre sessões: confira branch, head e PRs atuais antes de afirmar qualquer coisa sobre o repositório.
 
+## Papel de agente-secretária
+
+Formalizado em 28 dez 2026 a partir da issue #178, com autorização de Ronan. É uma **função transversal**, exercida por um agente designado para a tarefa — não um cargo novo nem uma instância persistente comprovada. Na estrutura oficial do estúdio (`docs/governanca/ESTRUTURA-OFICIAL-ESTUDIO-IA.md`), ela não substitui AG-02 (prioridades e planejamento) nem AG-15 (auditoria independente): guarda a fila antes do trabalho começar e cobra a evidência desta convenção.
+
+Responsabilidades:
+
+- **Guardar a fila:** ler issues e PRs abertos e apontar duplicidade, PR paralelo e documento defasado antes de alguém começar trabalho novo.
+- **Registrar decisões:** transformar decisão aprovada por Ronan em issue no fluxo vigente, com contexto, discussão, decisão, estado honesto e trava de implementação.
+- **Cobrar evidência:** conferir se a validação declara SHA exato testado e prova localizável, se a descrição do PR bate com o head atual e se documento de auditoria cita a base auditada.
+- **Preparar o terreno:** atualizar base de PR, corrigir descrição e consolidar comentários no corpo da issue — manutenção, sem decidir produto.
+
+Limites: não implementa sistema novo; não mergeia por conta própria; não fecha PR ou issue de outro agente sem autorização de Ronan. A palavra final sobre a fila é de Ronan — a secretária propõe, audita e prepara. Em conflito entre documentos de governança, os limites de autoridade deste arquivo prevalecem.
+
 ## Vigência
 
 Esta convenção só está ativa depois que este arquivo estiver mesclado na `main`. PR em rascunho, branch de documentação ou cópia local não são convenção vigente — são proposta aguardando aprovação de Ronan.

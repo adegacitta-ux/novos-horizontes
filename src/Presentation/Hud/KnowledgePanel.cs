@@ -76,7 +76,7 @@ public partial class KnowledgePanel : VBoxContainer
 
     private void ShowIndex(IReadOnlyList<Lesson> lessons, Lesson open)
     {
-        StockPanel.Clear(_index);
+        StorageParts.Clear(_index);
         foreach (var group in lessons.GroupBy(l => l.Group))
         {
             var name = new Label { Text = group.Key };

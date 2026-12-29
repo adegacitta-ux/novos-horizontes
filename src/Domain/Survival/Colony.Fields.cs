@@ -12,6 +12,8 @@ public sealed partial class Colony
     /// <summary>Um canteiro tem quatro quadrados, e cada pessoa trabalha em um.</summary>
     private const int FieldCells = 4;
 
+    private const int PestRoll = 3300;
+
     /// <summary>O menor número de décimos de dia que a comida chegou a durar no último inverno do assentamento.</summary>
     private int? _winterLow;
 
@@ -59,7 +61,7 @@ public sealed partial class Colony
     public FarmWait? WhyNoFarming(Building field) => field.Crop is not { } crop || !field.IsComplete ? FarmWait.Works : crop.Stage switch
     {
         CropStage.Fallow or CropStage.Tilled => CanStillSow ? null : FarmWait.Spring,
-        CropStage.Growing => IsTended(field) ? FarmWait.Tomorrow : _stock[ResourceKind.Water] < WaterFor(field) ? FarmWait.Water : null,
+        CropStage.Growing => NeedsPicking(crop) ? null : IsTended(field) ? FarmWait.Tomorrow : _stock[ResourceKind.Water] < WaterFor(field) ? FarmWait.Water : null,
         _ => _stock[ResourceKind.Food] >= StorageCapacity ? FarmWait.Room : null,
     };
 
@@ -106,6 +108,9 @@ public sealed partial class Colony
         return new GridPosition(field.Position.X + (cell % 2), field.Position.Y + (cell / 2));
     }
 
+    /// <summary>Se há lagartas e ninguém as catou hoje.</summary>
+    private bool NeedsPicking(Crop crop) => crop is { Stage: CropStage.Growing, Pest: > 0 } && crop.PickedDay < Time.Day;
+
     private static FarmTask TaskFor(Crop crop, bool isWet) => crop.Stage switch
     {
         CropStage.Fallow => FarmTask.Till,
@@ -114,13 +119,14 @@ public sealed partial class Colony
         _ => FarmTask.Harvest,
     };
 
-    private FarmTask TaskFor(Crop crop) => TaskFor(crop, HasRainOn(Time.Day));
+    private FarmTask TaskFor(Crop crop) => NeedsPicking(crop) ? FarmTask.Pick : TaskFor(crop, HasRainOn(Time.Day));
 
     private int MinutesFor(FarmTask task) => task switch
     {
         FarmTask.Till => Rules.Fields.TillMinutes,
         FarmTask.Sow => Rules.Fields.SowMinutes,
         FarmTask.Harvest => Rules.Fields.HarvestMinutes,
+        FarmTask.Pick => Rules.Consumption.Pest.PickMinutes,
         _ => Rules.Fields.CareMinutes,
     };
 
@@ -220,6 +226,10 @@ public sealed partial class Colony
                 }
 
                 break;
+            case FarmTask.Pick:
+                crop.PickedDay = Time.Day;
+                crop.Pest = Math.Max(Rules.Consumption.Pest.Eggs, crop.Pest - Rules.Consumption.Pest.Picked);
+                break;
             default:
                 TakeFromStock(ResourceKind.Water, WaterFor(field), StockFlow.Fields);
                 field.TendedDay = Time.Day;
@@ -260,7 +270,7 @@ public sealed partial class Colony
     /// <summary>Quanto já se colheu do que foi semeado neste ano, em todos os canteiros.</summary>
     private int HarvestedThisYear => OtherCrops(null).Where(c => c.SownDay > 0 && Rules.YearOf(c.SownDay) == Rules.YearOf(Time.Day)).Sum(c => c.Harvested);
 
-    private static void Rest(Crop crop) => (crop.Stage, crop.Work, crop.Food) = (CropStage.Fallow, 0, 0);
+    private static void Rest(Crop crop) => (crop.Stage, crop.Work, crop.Food, crop.Pest) = (CropStage.Fallow, 0, 0, 0);
 
     private void UpdateFields()
     {
@@ -293,6 +303,8 @@ public sealed partial class Colony
             StartDayOn(field, field.Crop!);
         }
 
+        SpreadPest();
+
         // Os canteiros semeados juntos amadurecem juntos.
         if (_buildings.Find(b => b is { Kind: BuildingKind.Field, Crop.Stage: CropStage.Ripe } && RipeDayFor(b.Crop.SownDay) == Time.Day) is { } ripe)
         {
@@ -317,6 +329,7 @@ public sealed partial class Colony
                 {
                     crop.Stage = CropStage.Ripe;
                     crop.Yield = crop.Food = HarvestFor(crop.Vigor);
+                    crop.Pest = 0;
                 }
 
                 break;
@@ -364,6 +377,45 @@ public sealed partial class Colony
         {
             Change(field, crop, CropCause.Rabbits, -(wasCared ? rule.RabbitLoss / 2 : rule.RabbitLoss));
         }
+
+        if (crop.Pest > 0)
+        {
+            Change(field, crop, CropCause.Pest, -Math.Max(1, crop.Pest * Rules.Consumption.Pest.LossPercent / 100));
+        }
+    }
+
+    /// <summary>
+    /// A praga chega a um canteiro só, ao amanhecer, e ainda não tirou nada: é o aviso. Catada todo dia, quase não pesa;
+    /// largada, cresce e passa para os vizinhos.
+    /// </summary>
+    private void SpreadPest()
+    {
+        var rule = Rules.Consumption.Pest;
+        var growing = _buildings.Where(b => b is { Kind: BuildingKind.Field, Crop: { Stage: CropStage.Growing } crop } && crop.SownDay < Time.Day).ToList();
+        var sick = growing.Where(b => b.Crop!.Pest > 0).ToList();
+        if (sick.Count == 0)
+        {
+            if (AreHearthsKnown && growing.Count >= rule.MinFields && Roll(Time.Day, PestRoll, 100) < rule.StartPercent)
+            {
+                var first = growing[Roll(Time.Day, PestRoll + 1, growing.Count)];
+                first.Crop!.Pest = rule.Start;
+                Report(new GameEvent(EventKind.PestFound, Time.TotalMinutes, Building: first.Kind, BuildingId: first.Id));
+            }
+
+            return;
+        }
+
+        foreach (var field in sick)
+        {
+            field.Crop!.Pest = Math.Min(100, field.Crop.Pest + rule.Growth);
+        }
+
+        // Quem pega hoje só passa adiante amanhã.
+        var sources = sick.Where(b => b.Crop!.Pest >= rule.SpreadsFrom).ToList();
+        foreach (var field in growing.Where(b => b.Crop!.Pest == 0 && sources.Exists(s => s.Position.DistanceTo(b.Position) <= rule.Reach)))
+        {
+            field.Crop!.Pest = rule.Start;
+        }
     }
 
     private void Change(Building field, Crop crop, CropCause cause, int amount)
@@ -404,6 +456,7 @@ public sealed partial class Colony
             var isLate = crop.Stage switch
             {
                 CropStage.Fallow or CropStage.Tilled => wait is null && !IsSowingTimeOn(Time.Day + 1),
+                CropStage.Growing when NeedsPicking(crop) => true,
                 CropStage.Growing => wait is null or FarmWait.Water && Time.Hour >= Rules.FreeTimeHour,
                 _ => Season == Season.Winter || Time.Day == FirstDayOf(Season.Winter, Time.Day) - 1 || wait == FarmWait.Room,
             };

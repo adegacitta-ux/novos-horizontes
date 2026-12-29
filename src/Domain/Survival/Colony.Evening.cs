@@ -34,7 +34,7 @@ public sealed partial class Colony
     public Goal? EveningShortage =>
         IsRunningLow(NeedKind.Water) ? Goal.Water
         : IsRunningLow(NeedKind.Food) ? Goal.Food
-        : AreWolvesKnown && _stock[ResourceKind.Wood] < FirewoodPerNight ? Goal.Wood
+        : AreWolvesKnown && _stock[ResourceKind.Wood] < WoodForTonight ? Goal.Wood
         : null;
 
     private bool IsRunningLow(NeedKind need) => IsNeedActive(need) && TenthsOfDaysLeft(need) < Rules.Evening.ShortTenths;
