@@ -1,0 +1,60 @@
+name: Architectural asset preview
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tools/art/render_scenery.py'
+      - 'tools/art/blender_kit.py'
+      - 'tools/art3d/**'
+      - '.github/workflows/architectural-preview.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Blender and Python dependencies
+        run: |
+          # Refresh package indexes to avoid stale mirror metadata (404s during install).
+          sudo apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
+          sudo apt-get install -qy --no-install-recommends blender python3-numpy python3-pil
+      - name: Render 2D reference sprites
+        env:
+          PYTHONPATH: ${{ github.workspace }}/tools/art
+        run: |
+          blender -b --python-exit-code 1 --python tools/art/render_scenery.py -- \
+            cabin_0 cabin_3 dw_simple_thatch dw_simple_shingle dw_family_board dw_craft_board
+      - name: Export matching 3D models
+        env:
+          PYTHONPATH: ${{ github.workspace }}/tools/art:${{ github.workspace }}/tools/art3d
+        run: |
+          blender -b --python-exit-code 1 --python tools/art3d/things.py -- \
+            cabin_0 cabin_3 dw_simple_walls dw_simple_thatch dw_simple_shingle \
+            dw_family_walls dw_family_board dw_craft_walls dw_craft_board \
+            dw_simple_work_0 dw_simple_work_1 dw_simple_work_2 \
+            dw_family_work_0 dw_family_work_1 dw_family_work_2
+      - name: Collect preview outputs
+        run: |
+          mkdir -p preview/2d preview/3d
+          cp assets/sprites/cabin_0.png assets/sprites/cabin_3.png preview/2d/
+          cp assets/sprites/dw_simple_thatch.png assets/sprites/dw_simple_shingle.png preview/2d/
+          cp assets/sprites/dw_family_board.png assets/sprites/dw_craft_board.png preview/2d/
+          cp assets/world3d/models/cabin_0.glb assets/world3d/models/cabin_3.glb preview/3d/
+          cp assets/world3d/models/dw_simple_walls.glb assets/world3d/models/dw_simple_thatch.glb preview/3d/
+          cp assets/world3d/models/dw_simple_shingle.glb assets/world3d/models/dw_family_walls.glb preview/3d/
+          cp assets/world3d/models/dw_family_board.glb assets/world3d/models/dw_craft_walls.glb preview/3d/
+          cp assets/world3d/models/dw_craft_board.glb preview/3d/
+          cp assets/world3d/models/dw_simple_work_*.glb assets/world3d/models/dw_family_work_*.glb preview/3d/
+          find preview -type f -printf '%p %s bytes\\n'
+      - name: Upload preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: architectural-2d-3d-preview
+          path: preview/
+          if-no-files-found: error
+          retention-days: 14
