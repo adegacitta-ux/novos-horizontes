@@ -135,6 +135,26 @@ Antes de migrar ou reescrever sistemas:
 | Protótipo visual da praia | Pendente de validação |
 | Roteiro detalhado dos minutos seguintes | Próxima etapa de design |
 
+
+## 9.1 Identidade do protagonista — decisão aprovada em 30/12/2026
+
+A criação inicial do personagem deve ser curta, para que o jogador entre rapidamente na experiência.
+
+- O jogador escolhe apenas entre duas opções visuais do protagonista: **masculino** ou **feminino**.
+- O jogador informa o **nome** que deseja usar.
+- Não haverá, nesta etapa, editor detalhado de rosto, cabelo, corpo, roupas, personalidade ou atributos.
+- O protagonista continua sendo o mesmo personagem narrativo nas duas opções; a escolha altera sua apresentação visual e as formas de tratamento e concordância nos diálogos quando necessário.
+- Os outros três sobreviventes permanecem personagens fixos: **Ana, Bento e Clara**. Seus nomes, identidades, personalidades e papéis narrativos não são editáveis pelo jogador.
+- A história principal permanece compartilhada entre as duas versões do protagonista. Não criar campanhas separadas por gênero ou nome.
+
+### Diretriz técnica
+
+A identidade escolhida deve ser armazenada como dados do jogador, separada da identidade narrativa do protagonista. Usar um identificador interno estável para o protagonista e armazenar, no mínimo, a opção visual/gênero e o nome informado. O nome exibido em diálogos deve ser inserido com segurança e os textos devem tratar adequadamente as variações gramaticais em português.
+
+A implementação deve primeiro auditar a seleção atual de personagens e seus vínculos com cenas, diálogos, salvamento e modelos 3D. Não remover nem substituir o sistema existente antes de mapear essas dependências.
+
+**Estado:** decisão de design aprovada; ainda não implementada nem testada.
+
 ## 10. Como retomar em uma nova conversa
 
 Use este texto como contexto e diga:
