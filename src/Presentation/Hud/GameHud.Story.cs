@@ -87,6 +87,8 @@ public partial class GameHud
 
     private void RefreshAim(Colony colony, double delta)
     {
+        // Na praia, o jogador ainda está conhecendo a ilha. A meta só aparece depois da escolha do acampamento.
+        _aim.Visible = colony.Mission != MissionStage.Landing;
         _turnLeft = Math.Max(0, _turnLeft - delta);
         var pulse = _turnLeft > 0 ? 1f + (0.35f * Mathf.Abs(Mathf.Sin((float)_turnLeft * 2.5f))) : 1f;
         _aim.Modulate = new Color(pulse, pulse, pulse);
