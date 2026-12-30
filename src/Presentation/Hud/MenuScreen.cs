@@ -282,7 +282,7 @@ public partial class MenuScreen : ColorRect
         picker.Chosen += choice => NewGameChosen?.Invoke(choice);
         _page.AddChild(picker);
         picker.FocusName();
-        AddButton("Embarcar", picker.Embark);
+        picker.WireFocus(AddButton("Embarcar", picker.Embark));
         AddBack();
     }
 

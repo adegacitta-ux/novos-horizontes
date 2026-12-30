@@ -41,6 +41,8 @@ func _run() -> void:
 
 func _check_landing() -> void:
 	await _press_button(_main, "Nova Partida")
+	_main.find_child("FounderName", true, false).text = "Teresa"
+	await _press_button(_main, "Feminino")
 	await _press_button(_main, "Embarcar")
 	await _tap(KEY_ESCAPE)
 	await _frames(60)

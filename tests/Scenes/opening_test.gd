@@ -96,7 +96,8 @@ func _check_first_page() -> void:
 	var text := ""
 	for line: RichTextLabel in _main.find_child("Chronicle", true, false).find_children("*", "RichTextLabel", true, false):
 		text += line.get_parsed_text() + "\n"
-	for piece in PIECES + [FOUNDER_LINE, "Faltava passar a noite"]:
+	# A partida antiga foi fundada por "Fundador": a Crônica guarda quem de fato fundou, sem inventar o nome da partida nova.
+	for piece in PIECES + ["Foi o fundador quem cortou", "Faltava passar a noite"]:
 		_check(text.contains(piece), "a primeira página da Crônica guarda: %s" % piece)
 
 

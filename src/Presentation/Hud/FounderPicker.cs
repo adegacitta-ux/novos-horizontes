@@ -23,6 +23,9 @@ public sealed partial class FounderPicker : VBoxContainer
         SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
     };
 
+    private readonly Button _male;
+    private readonly Button _female;
+
     private int _look = 0;
     private Address _address = Address.Masculine;
 
@@ -34,23 +37,41 @@ public sealed partial class FounderPicker : VBoxContainer
 
         var gender = new HBoxContainer { Alignment = AlignmentMode.Center };
         var group = new ButtonGroup();
-        var male = GameHud.CreateButton("Masculino", toggle: true);
-        male.Name = "FounderMale";
-        male.ButtonGroup = group;
-        male.SetPressedNoSignal(true);
-        male.Pressed += () => { _look = 0; _address = Address.Masculine; };
-        var female = GameHud.CreateButton("Feminino", toggle: true);
-        female.Name = "FounderFemale";
-        female.ButtonGroup = group;
-        female.Pressed += () => { _look = 5; _address = Address.Feminine; };
-        gender.AddChild(male);
-        gender.AddChild(female);
+        _male = GameHud.CreateButton("Masculino", toggle: true);
+        _male.Name = "FounderMale";
+        _male.FocusMode = FocusModeEnum.All;
+        _male.ButtonGroup = group;
+        _male.SetPressedNoSignal(true);
+        _male.Pressed += () => { _look = 0; _address = Address.Masculine; };
+        _female = GameHud.CreateButton("Feminino", toggle: true);
+        _female.Name = "FounderFemale";
+        _female.FocusMode = FocusModeEnum.All;
+        _female.ButtonGroup = group;
+        _female.Pressed += () => { _look = 5; _address = Address.Feminine; };
+        gender.AddChild(_male);
+        gender.AddChild(_female);
         AddChild(gender);
     }
 
     public event Action<FounderChoice>? Chosen;
 
     public void FocusName() => _name.GrabFocus();
+
+    /// <summary>
+    /// Quem só tem teclado desce na ordem de leitura: nome, Masculino, Feminino, Embarcar.
+    /// Sem vizinhos explícitos, a seta para baixo salta o Feminino, que fica ao lado do Masculino.
+    /// </summary>
+    public void WireFocus(Button embark)
+    {
+        _name.FocusNeighborBottom = _name.GetPathTo(_male);
+        _male.FocusNeighborTop = _male.GetPathTo(_name);
+        _male.FocusNeighborRight = _male.GetPathTo(_female);
+        _male.FocusNeighborBottom = _male.GetPathTo(_female);
+        _female.FocusNeighborTop = _female.GetPathTo(_male);
+        _female.FocusNeighborLeft = _female.GetPathTo(_male);
+        _female.FocusNeighborBottom = _female.GetPathTo(embark);
+        embark.FocusNeighborTop = embark.GetPathTo(_female);
+    }
 
     public void Embark()
     {
