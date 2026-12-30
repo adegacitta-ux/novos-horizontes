@@ -282,7 +282,7 @@ public partial class MenuScreen : ColorRect
         picker.Chosen += choice => NewGameChosen?.Invoke(choice);
         _page.AddChild(picker);
         picker.FocusName();
-        AddButton("Embarcar", picker.Embark);
+        AddButton("Embarcar", picker.Embark, primary: true);
         AddBack();
     }
 
@@ -686,9 +686,21 @@ public partial class MenuScreen : ColorRect
         _page.AddChild(label);
     }
 
-    private Button AddButton(string text, Action action)
+    private Button AddButton(string text, Action action, bool primary = false)
     {
         var button = GameHud.CreateButton(text);
+        if (primary)
+        {
+            var plate = MenuStyle.Plate(0.98f, MenuStyle.Gold, margin: 10);
+            foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled" })
+            {
+                button.AddThemeStyleboxOverride(state, plate);
+            }
+            button.AddThemeColorOverride("font_color", MenuStyle.Gold);
+            button.AddThemeColorOverride("font_hover_color", new Color("fff0c5"));
+            button.AddThemeColorOverride("font_pressed_color", new Color("fff0c5"));
+            button.AddThemeFontSizeOverride("font_size", 18);
+        }
         button.CustomMinimumSize = new Vector2(ButtonWidth, 36);
         button.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         button.Pressed += action;
