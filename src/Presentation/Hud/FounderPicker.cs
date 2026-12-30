@@ -34,6 +34,7 @@ public sealed partial class FounderPicker : VBoxContainer
         AddThemeConstantOverride("separation", 10);
         AddChild(_name);
         _name.TextSubmitted += _ => Embark();
+        _name.GuiInput += OnNameGuiInput;
 
         var gender = new HBoxContainer { Alignment = AlignmentMode.Center };
         var group = new ButtonGroup();
@@ -59,8 +60,17 @@ public sealed partial class FounderPicker : VBoxContainer
 
     /// <summary>
     /// Quem só tem teclado desce na ordem de leitura: nome, Masculino, Feminino, Embarcar.
-    /// Sem vizinhos explícitos, a seta para baixo salta o Feminino, que fica ao lado do Masculino.
+    /// O LineEdit usa setas para mover o cursor, então a seta para baixo é encaminhada ao primeiro gênero.
     /// </summary>
+    private void OnNameGuiInput(InputEvent @event)
+    {
+        if (@event is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.Down)
+        {
+            _male.GrabFocus();
+            _name.AcceptEvent();
+        }
+    }
+
     public void WireFocus(Button embark)
     {
         _name.FocusNeighborBottom = _name.GetPathTo(_male);
