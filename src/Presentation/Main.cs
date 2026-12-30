@@ -741,9 +741,9 @@ public partial class Main : Node
             $"{action} sem salvar", leave);
     }
 
-    private void StartNewGame(FounderChoice founder)
+    private void StartNewGame()
     {
-        Show(_data.NewGame(founder));
+        Show(_data.NewGame());
         _slot = null;
         _arrival = new Arrival(_data.MapOf(_colony), _data.ArrivalOf(_colony), _colony.People.Select(p => p.Position), _world.ToWorld);
         _view.Arrival = _arrival;
