@@ -24,14 +24,8 @@ func _run() -> void:
 		_check(_button(text) != null, "o menu tem %s" % text)
 
 	await _choose("Nova Partida")
-	_check(_main.find_child("FounderName", true, false).has_focus(), "a nova partida já espera o nome")
-	await _check_sizes("nova partida")
-	_main.find_child("Look_9", true, false).pressed.emit()
-	_check(_main.find_child("Look_9", true, false).button_pressed and not _main.find_child("Look_0", true, false).button_pressed, "uma só aparência escolhida")
-	_check(_button("A fundadora").button_pressed, "o tratamento acompanha a aparência até a pessoa escolher outro")
-	_main.find_child("FounderName", true, false).text = "Teresa"
-	await _tap(KEY_ENTER)
-	_check(not _main.get_node("UI/Title").visible, "Enter no nome começa a partida")
+	_check(not _main.get_node("UI/Title").visible, "Nova Partida começa a abertura sem seleção de fundador")
+	_check(_main.find_child("FounderName", true, false) == null, "a abertura não pede nome, aparência ou pronome")
 	await _tap(KEY_ESCAPE)
 	await _frames(5)
 	await _tap(KEY_ENTER)
