@@ -26,6 +26,7 @@ public sealed partial class FounderPicker : VBoxContainer
         [(Address.Masculine, "O fundador"), (Address.Feminine, "A fundadora"), (Address.ByName, "Só pelo nome")];
 
     private readonly Dictionary<int, Button> _looks = [];
+    private readonly Label _appearanceNote = new() { Text = "A aparência não altera os atributos.", HorizontalAlignment = HorizontalAlignment.Center };
     private readonly Dictionary<Address, Button> _addresses = [];
     private readonly LineEdit _name = new()
     {
@@ -60,6 +61,9 @@ public sealed partial class FounderPicker : VBoxContainer
         }
 
         AddChild(figures);
+        _appearanceNote.AddThemeFontSizeOverride("font_size", 12);
+        _appearanceNote.AddThemeColorOverride("font_color", MenuStyle.Parchment with { A = 0.78f });
+        AddChild(_appearanceNote);
         var question = new Label { Text = "Como o jogo fala de você", HorizontalAlignment = HorizontalAlignment.Center, Modulate = new Color(1, 1, 1, 0.75f) };
         question.AddThemeFontSizeOverride("font_size", 13);
         AddChild(question);
@@ -132,9 +136,6 @@ public sealed partial class FounderPicker : VBoxContainer
         var button = GameHud.CreateButton("", toggle: true);
         button.Name = $"Look_{look}";
         button.CustomMinimumSize = new Vector2(66, FigureHeight + 16);
-        button.TooltipText = IsWoman(look)
-            ? "A aparência não muda nenhuma habilidade. Com um homem, ela pode ter filhos; com qualquer par, pode adotar"
-            : "A aparência não muda nenhuma habilidade. Com uma mulher, ele pode ter filhos; com qualquer par, pode adotar";
         var figure = new TextureRect
         {
             Texture = new AtlasTexture { Atlas = Sprites.Get($"people_{look}").Texture, Region = region },
