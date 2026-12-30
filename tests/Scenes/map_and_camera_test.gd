@@ -28,6 +28,7 @@ func _run() -> void:
 	_check(title.visible and not world.visible, "a tela de abertura cobre a ilha, que não é desenhada")
 	await _press_button(main, "Nova Partida")
 	main.find_child("FounderName", true, false).text = "Teresa"
+	await _press_button(main, "Feminino")
 	await _press_button(main, "Embarcar")
 	_check(_button(main, "Começar") == null, "a história e a chegada de barco vêm antes da apresentação")
 	_check(not world.visible and not title.visible, "a história toma o lugar da tela de abertura, e a ilha espera sem ser desenhada")

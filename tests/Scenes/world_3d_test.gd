@@ -13,6 +13,8 @@ func _run() -> void:
 	await _frames(2)
 	_check(root.disable_3d, "a tela de abertura não gasta com o 3D")
 	await _press_button(main, "Nova Partida")
+	main.find_child("FounderName", true, false).text = "Teresa"
+	await _press_button(main, "Feminino")
 	await _press_button(main, "Embarcar")
 	_check(root.disable_3d, "a história também não gasta com o 3D")
 	for scene in 5:

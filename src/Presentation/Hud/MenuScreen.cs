@@ -73,7 +73,7 @@ public partial class MenuScreen : ColorRect
 
     public event Action? Resumed;
 
-    /// <summary>Nome do fundador; vazio usa o do cenário.</summary>
+    /// <summary>Quem o jogador escolheu para fundar o lugar.</summary>
     public event Action<FounderChoice>? NewGameChosen;
 
     public event Action<string>? SaveChosen;
@@ -277,12 +277,12 @@ public partial class MenuScreen : ColorRect
     private void ShowNewGame()
     {
         Start("Nova partida");
-        AddText("Você funda este lugar. Quem é você?");
+        AddText("Você funda este lugar. Escolha quem será e escreva seu nome.");
         var picker = new FounderPicker();
         picker.Chosen += choice => NewGameChosen?.Invoke(choice);
         _page.AddChild(picker);
         picker.FocusName();
-        AddButton("Embarcar", picker.Embark);
+        picker.WireFocus(AddButton("Embarcar", picker.Embark));
         AddBack();
     }
 
