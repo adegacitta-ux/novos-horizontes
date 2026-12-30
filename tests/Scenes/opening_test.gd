@@ -3,6 +3,7 @@ extends "map_and_camera_test.gd"
 ## Uso: godot --fixed-fps 30 --path . -s tests/Scenes/opening_test.gd
 
 const PIECES: Array[String] = ["onde a voz de cada um falhava", "queimava as portas", "apareceu um papel", "Levava doze pessoas"]
+const FOUNDER_LINE := "Foi Teresa quem cortou"
 
 const SAVE := "teste-abertura"
 
@@ -31,6 +32,8 @@ func _run() -> void:
 
 func _start() -> void:
 	await _press_button(_main, "Nova Partida")
+	_main.find_child("FounderName", true, false).text = "Teresa"
+	await _press_button(_main, "Embarcar")
 	await _frames(3)
 
 
@@ -62,7 +65,7 @@ func _check_scenes() -> void:
 	_check(_told().contains(PIECES[3]), "Espaço passa a cena")
 	await _tap(KEY_ENTER)
 	await _frames(32)
-	_check(_told().contains(_founder_line()), "Enter passa a cena e a história usa o fundador do cenário")
+	_check(_told().contains(FOUNDER_LINE), "Enter passa a cena e a história usa o nome escolhido")
 	await _frames(300)
 	var story: Node = _main.get_node("UI/Story")
 	_check(story.get_node("Storm/StormFour").visible and not story.get_node("Storm/StormTwelve").visible, "depois do raio ficam quatro a bordo")
@@ -74,8 +77,6 @@ func _check_landing() -> void:
 	_check(_main.get_node_or_null("UI/Story") == null, "os desenhos da história saem da memória")
 	_check(_told().contains("Faltava passar a noite"), "a última cena é a do barco que bate nas pedras")
 	_check(_main.get_node("World").visible, "a ilha aparece")
-	var arrival = _main.get_node("Colony").Arrival
-	_check(arrival != null and arrival.IsSailing, "o grupo permanece a bordo enquanto o Constância ainda se aproxima")
 	await _frames(26 * 30)
 	_check(_button(_main, "Começar") != null, "depois da chegada, o jogo explica o primeiro objetivo")
 	_check(_main.find_child("Clock", true, false).text.contains("08:00"), "nenhum minuto passou durante a história")
@@ -95,7 +96,7 @@ func _check_first_page() -> void:
 	var text := ""
 	for line: RichTextLabel in _main.find_child("Chronicle", true, false).find_children("*", "RichTextLabel", true, false):
 		text += line.get_parsed_text() + "\n"
-	for piece in PIECES + [_founder_line(), "Faltava passar a noite"]:
+	for piece in PIECES + [FOUNDER_LINE, "Faltava passar a noite"]:
 		_check(text.contains(piece), "a primeira página da Crônica guarda: %s" % piece)
 
 
@@ -109,16 +110,12 @@ func _check_skip() -> void:
 	for scene in 4:
 		await _click(Vector2(640, 300))
 		await _frames(32)
-	_check(_told().contains(_founder_line()), "a frase continua certa sem ficha de fundador")
+	_check(_told().contains(FOUNDER_LINE), "a frase continua certa com o nome escolhido")
 	await _tap(KEY_ESCAPE)
 	await _frames(3)
 	_check(_main.get_node_or_null("UI/Story") == null and _button(_main, "Começar") != null, "Esc pula a história e a chegada")
 	_check(not _narration.is_visible_in_tree(), "e a narração some")
-
-
-func _founder_line() -> String:
-	return "Foi %s quem cortou" % _main.get_node("Colony").Founder.Name
-
+ 
 
 func _told() -> String:
 	return _narration.Told

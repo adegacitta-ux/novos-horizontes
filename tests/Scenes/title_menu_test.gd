@@ -24,8 +24,12 @@ func _run() -> void:
 		_check(_button(text) != null, "o menu tem %s" % text)
 
 	await _choose("Nova Partida")
-	_check(not _main.get_node("UI/Title").visible, "Nova Partida começa a abertura sem seleção de fundador")
-	_check(_main.find_child("FounderName", true, false) == null, "a abertura não pede nome, aparência ou pronome")
+	_check(_main.find_child("FounderName", true, false) != null, "a abertura pede o nome do protagonista")
+	_check(_button("Masculino") != null and _button("Feminino") != null, "a abertura oferece escolha entre protagonista masculino e feminino")
+	_main.find_child("FounderName", true, false).text = "Teresa"
+	await _choose("Feminino")
+	await _choose("Embarcar")
+	_check(not _main.get_node("UI/Title").visible, "Embarcar inicia a história com a identidade escolhida")
 	await _tap(KEY_ESCAPE)
 	await _frames(5)
 	await _tap(KEY_ENTER)
