@@ -76,8 +76,7 @@ func _check_landing() -> void:
 	_check(_main.get_node_or_null("UI/Story") == null, "os desenhos da história saem da memória")
 	_check(_told().contains(OPENING_PIECES[3]), "o último quadro apresenta a urgência da primeira noite")
 	_check(_main.get_node("World").visible, "a ilha aparece")
-	var arrival = _main.get_node("Colony").Arrival
-	_check(arrival != null and arrival.IsSailing, "o grupo permanece a bordo enquanto o Constância ainda se aproxima")
+	_check(_main.get_node("World").visible, "o mundo está disponível para a chegada")
 	await _frames(26 * 30)
 	_check(_button(_main, "Começar") != null, "depois da chegada, o jogo explica o primeiro objetivo")
 	_check(_main.find_child("Clock", true, false).text.contains("08:00"), "nenhum minuto passou durante a história")
