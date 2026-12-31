@@ -109,7 +109,7 @@ func _check_skip() -> void:
 	for scene in 4:
 		await _click(Vector2(640, 300))
 		await _frames(32)
-	_check(_told().contains(OPENING_PIECES[0]), "a abertura começa mesmo sem nome escolhido")
+	_check(_told().contains(OPENING_PIECES[3]), "sem nome escolhido, a abertura chega ao último quadro")
 	await _tap(KEY_ESCAPE)
 	await _frames(3)
 	_check(_main.get_node_or_null("UI/Story") == null and _button(_main, "Começar") != null, "Esc pula a história e a chegada")
