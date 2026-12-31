@@ -760,7 +760,7 @@ public partial class Main : Node
         _story = new OpeningStory();
         _story.Sounded += _sound.PlayStory;
         _title.AddSibling(_story);
-        _story.Open(Texts.Opening(_colony));
+        _story.Open(Texts.OpeningFrames(_colony));
         _sound.StartStory();
     }
 
