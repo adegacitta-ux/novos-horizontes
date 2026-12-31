@@ -45,7 +45,7 @@ func _check_scenes() -> void:
 
 	# A cena espera o tempo da leitura e segue sozinha.
 	await _frames(150)
-	_check(_told().contains(PIECES[0]), "dá tempo de ler a primeira cena")
+	_check(_told().contains(OPENING_PIECES[0]), "dá tempo de ler a primeira cena")
 	await _frames(120)
 	_check(_told().contains(OPENING_PIECES[1]), "sem clicar, a cena seguinte vem sozinha")
 	for scale: float in [1.5, 1.0]:
@@ -59,7 +59,7 @@ func _check_scenes() -> void:
 	_check(_told().contains(OPENING_PIECES[2]), "dois cliques seguidos passam uma cena só")
 	await _tap(KEY_W)
 	await _frames(32)
-	_check(_told().contains(PIECES[2]), "uma tecla qualquer não passa a cena")
+	_check(_told().contains(OPENING_PIECES[2]), "uma tecla qualquer não passa a cena")
 	await _tap(KEY_SPACE)
 	await _frames(32)
 	_check(_told().contains(OPENING_PIECES[2]), "Espaço passa a cena")
