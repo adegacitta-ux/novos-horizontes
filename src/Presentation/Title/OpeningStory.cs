@@ -204,7 +204,7 @@ public sealed partial class OpeningStory : Control
         _sounded.Clear();
         for (var i = 0; i < _scenes.Length; i++)
         {
-            _scenes[i].Visible = i == scene;
+            _scenes[i].Visible = !_fourFrameMode && i == scene;
         }
 
         for (var i = 0; i < _frames.Length; i++) _frames[i].Visible = _fourFrameMode && i == scene;
