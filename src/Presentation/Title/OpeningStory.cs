@@ -69,6 +69,8 @@ public sealed partial class OpeningStory : Control
     private readonly TextureRect _four = Picture("storm_four");
     private readonly TextureRect _mast = Picture("storm_mast");
     private readonly HashSet<string> _sounded = [];
+    private readonly TextureRect[] _frames = [PictureFile("01_a_queda.png"), PictureFile("02_o_que_sobrou.png"), PictureFile("03_a_contagem.png"), PictureFile("04_a_primeira_ameaca.png")];
+    private bool _fourFrameMode;
     private readonly GradientTexture2D _puff = Radial(new Color(0.8f, 0.86f, 0.95f));
     private IReadOnlyList<string> _texts = [];
     private double _leaving = -1;
@@ -113,7 +115,7 @@ public sealed partial class OpeningStory : Control
         _ => new StoryMood(0.75f, 0.75f, 0.7f),
     };
 
-    private float SceneSeconds => Texts.ReadingSeconds(Text) + RestSeconds;
+    private float SceneSeconds => _fourFrameMode ? new[] { 5f, 6f, 6f, 5f }[Scene] : Texts.ReadingSeconds(Text) + RestSeconds;
 
     public override void _Ready()
     {
@@ -143,6 +145,7 @@ public sealed partial class OpeningStory : Control
         Fill(_scenes[4], _mast, _twelve, _four);
         _breath.Draw += DrawBreath;
         _ink.Draw += DrawName;
+        foreach (var frame in _frames) { AddChild(frame); frame.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); frame.Visible = false; }
         foreach (var layer in new[] { _frontWave, _rainRect, _flash, _dark })
         {
             AddChild(layer);
@@ -156,6 +159,7 @@ public sealed partial class OpeningStory : Control
     public void Open(IReadOnlyList<string> texts)
     {
         _texts = texts;
+        _fourFrameMode = texts.Count == 4;
         Show(0);
     }
 
@@ -182,7 +186,7 @@ public sealed partial class OpeningStory : Control
 
         if (_leaving >= FadeSeconds)
         {
-            if (Scene == _scenes.Length - 1)
+            if (Scene == (_fourFrameMode ? _frames.Length : _scenes.Length) - 1)
             {
                 IsTelling = false;
                 return;
@@ -203,6 +207,8 @@ public sealed partial class OpeningStory : Control
             _scenes[i].Visible = i == scene;
         }
 
+        for (var i = 0; i < _frames.Length; i++) _frames[i].Visible = _fourFrameMode && i == scene;
+        if (_fourFrameMode) { _skyRect.Visible = _backWave.Visible = _frontWave.Visible = _rainRect.Visible = _flash.Visible = false; Arrange(); return; }
         _skyRect.Visible = scene is 1 or 3 or 4;
         _backWave.Visible = _frontWave.Visible = scene is 3 or 4;
         _rainRect.Visible = scene is 1 or 4;
@@ -261,6 +267,7 @@ public sealed partial class OpeningStory : Control
     private void Arrange()
     {
         _dark.Color = new Color(0, 0, 0, 1f - Level);
+        if (_fourFrameMode) { foreach (var frame in _frames) frame.Modulate = new Color(1, 1, 1, Level); return; }
         _sky.SetShaderParameter("size", Size);
         _rain.SetShaderParameter("screen", Size);
         foreach (var wave in new[] { _back, _front })
@@ -517,6 +524,8 @@ public sealed partial class OpeningStory : Control
     }
 
     private static Control New(string name) => new() { Name = name, MouseFilter = MouseFilterEnum.Ignore };
+
+    private static TextureRect PictureFile(string file) => new() { Name = System.IO.Path.GetFileNameWithoutExtension(file).ToPascalCase(), Texture = GD.Load<Texture2D>($"res://assets/opening/{file}"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, TextureFilter = TextureFilterEnum.LinearWithMipmaps, MouseFilter = MouseFilterEnum.Ignore };
 
     private static TextureRect Picture(string name) => new()
     {
