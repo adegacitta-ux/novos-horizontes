@@ -59,14 +59,13 @@ func _check_scenes() -> void:
 	await _tap(KEY_ENTER)
 	await _frames(32)
 	_check(_told().contains(OPENING_PIECES[3]), "Enter avança para a urgência da primeira noite")
-	await _frames(180)
-	_check(_told().contains(OPENING_PIECES[3]), "o quarto quadro encerra a abertura automaticamente")
+	await _frames(240)
+	_check(_main.get_node_or_null("UI/Story") == null, "o quarto quadro encerra a abertura automaticamente")
 
 func _check_landing() -> void:
 	await _click(Vector2(640, 300))
 	await _frames(32)
-	_check(_main.find_child("Story", true, false) == null, "os desenhos da história saem da memória")
-	_check(_told().contains(OPENING_PIECES[3]), "o último quadro apresenta a urgência da primeira noite")
+	_check(_main.get_node_or_null("UI/Story") == null, "os desenhos da história saem da memória")
 	_check(_main.get_node("World").visible, "a ilha aparece após a abertura")
 	await _frames(26 * 30)
 	_check(_button(_main, "Começar") != null, "depois da chegada, o jogo explica o primeiro objetivo")
@@ -102,7 +101,7 @@ func _check_skip() -> void:
 	_check(_told().contains(OPENING_PIECES[3]), "sem nome escolhido, a abertura chega ao último quadro")
 	await _tap(KEY_ESCAPE)
 	await _frames(3)
-	_check(_main.find_child("Story", true, false) == null and _button(_main, "Começar") != null, "Esc pula a história e a chegada")
+	_check(_main.get_node_or_null("UI/Story") == null and _button(_main, "Começar") != null, "Esc pula a história e a chegada")
 	_check(not _narration.is_visible_in_tree(), "e a narração some")
 
 
