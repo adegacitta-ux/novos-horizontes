@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Reflection;
 using NovosHorizontes.Domain.Survival;
 using Xunit.Abstractions;
