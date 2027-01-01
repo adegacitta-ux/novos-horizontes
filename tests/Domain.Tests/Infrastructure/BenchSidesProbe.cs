@@ -18,6 +18,7 @@ public sealed class BenchSidesProbe
 
         _output.WriteLine($"FullName: {type.FullName}");
         _output.WriteLine($"IsArray: {type.IsArray}");
+        _output.WriteLine($"is IList<GridPosition>: {value is IList<GridPosition>}");
 
         try
         {
