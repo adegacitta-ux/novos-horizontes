@@ -108,8 +108,10 @@ public partial class PersonRow : VBoxContainer
         }
 
         var need = Texts.NeedOf(colony, person);
-        _alarm.Visible = !_isWide && need is not null;
-        _alarm.Text = $"! {need}";
+        var blocked = IsBlocked(activity);
+        _alarm.Visible = !_isWide && (need is not null || blocked);
+        _alarm.Text = need is not null ? $"! {need}" : blocked ? "!" : "";
+        _alarm.TooltipText = blocked ? activity : need ?? "";
         _bars.Visible = _isWide && !person.IsVisitor;
         if (_bars.Visible)
         {
@@ -124,6 +126,12 @@ public partial class PersonRow : VBoxContainer
             RefreshTasks(colony, person);
         }
     }
+
+    /// <summary>Cartões estreitos destacam bloqueios que, na linha larga, já aparecem por extenso.</summary>
+    private static bool IsBlocked(string activity) =>
+        activity.StartsWith("Parado:", StringComparison.Ordinal)
+        || activity.StartsWith("Conserto parado:", StringComparison.Ordinal)
+        || activity.StartsWith("Estoque cheio.", StringComparison.Ordinal);
 
     private void RefreshTalent(Colony colony, Person person, string role)
     {
