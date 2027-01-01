@@ -95,7 +95,7 @@ func _check_skip() -> void:
 	await _press_button(_main, "Menu inicial")
 	await _frames(10)
 	await _start("")
-	for scene in 4:
+	for scene in 3:
 		await _click(Vector2(640, 300))
 		await _frames(32)
 	_check(_told().contains(OPENING_PIECES[3]), "sem nome escolhido, a abertura chega ao último quadro")
