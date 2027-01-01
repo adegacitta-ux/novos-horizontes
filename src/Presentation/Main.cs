@@ -421,6 +421,16 @@ public partial class Main : Node
             {
                 Click(pick);
             }
+            else
+            {
+                // Clique no terreno livre devolve o foco ao mundo e não deixa ferramentas presas.
+                if (_demolishing)
+                {
+                    SelectTool(null, demolish: false);
+                }
+                _hud.ClosePanel();
+                _hud.ClearSelection();
+            }
         }
         else if (@event.IsActionPressed("tool_cancel"))
         {
