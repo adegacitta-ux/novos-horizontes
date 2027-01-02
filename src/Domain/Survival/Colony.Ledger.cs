@@ -1,8 +1,10 @@
 namespace NovosHorizontes.Domain.Survival;
 
 /// <summary>
-/// De onde veio e para onde foi: toda mudança no estoque passa por aqui e fica anotada por dia. É destas contas que
-/// saem as trocas e os negócios. Também cuida do que o jogador manda guardar para uma obra.
+/// De onde veio e para onde foi: as mudanças ordinárias no estoque coletivo passam por aqui e ficam anotadas por dia.
+/// A distribuição inicial de comida e água para os pertences individuais, antes do início da partida, não é consumo
+/// do estoque coletivo e fica fora do ledger. É destas contas que saem as trocas e os negócios. Também cuida do que
+/// o jogador manda guardar para uma obra.
 /// </summary>
 public sealed partial class Colony
 {

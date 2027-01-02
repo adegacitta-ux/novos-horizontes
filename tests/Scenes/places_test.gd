@@ -82,7 +82,7 @@ func _check_person() -> void:
 	await _frames(3)
 	_press("História")
 	await _frames(4)
-	_press("Conhecimento")
+	_press("Caderno")
 	await _frames(6)
 	_press("Lugares da ilha")
 	await _frames(4)

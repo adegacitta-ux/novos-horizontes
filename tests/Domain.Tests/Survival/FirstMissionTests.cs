@@ -17,6 +17,9 @@ public class FirstMissionTests
         Assert.Equal(0, colony.Stock[ResourceKind.Water] + colony.Stock[ResourceKind.Food]);
         Assert.Equal(TestGame.Landing.Stock[ResourceKind.Water], Carried(colony, ResourceKind.Water));
         Assert.Equal(TestGame.Landing.Stock[ResourceKind.Food], Carried(colony, ResourceKind.Food));
+        // A provisão já foi transferida para os pertences; isso não é consumo do estoque coletivo.
+        Assert.Empty(colony.FlowsOf(ResourceKind.Water, TestGame.Rules.Ledger.KeepDays));
+        Assert.Empty(colony.FlowsOf(ResourceKind.Food, TestGame.Rules.Ledger.KeepDays));
         Assert.Equal(colony.People.Count, colony.People.Select(p => p.Position).Distinct().Count());
         Assert.False(colony.IsFireLit);
 

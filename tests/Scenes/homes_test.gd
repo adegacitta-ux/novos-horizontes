@@ -59,8 +59,8 @@ func _check_couple() -> void:
 	_check(not _button_with("Erguer"), "a casa é a última etapa")
 	await _press_button(_main, "Fechar")
 	await _press_button(_main, "História")
-	_check(_shows(_hud, "Ficou pronta a casa de"), "a Crônica guarda a casa do casal")
-	_check(_shows(_hud, "Ergueram:"), "e quem a ergueu")
+	_check(_tells("Ficou pronta a casa de"), "a Crônica guarda a casa do casal")
+	_check(_tells("Ergueram:"), "e quem a ergueu")
 	await _tap(KEY_ESCAPE)
 
 
@@ -80,6 +80,12 @@ func _check_raising() -> void:
 
 func _shows(panel: Node, text: String) -> bool:
 	return _words(panel).any(func(word: String) -> bool: return word.contains(text))
+
+
+## A Crônica escreve com ligações: vale o texto que se lê na página.
+func _tells(text: String) -> bool:
+	return _hud.find_child("Chronicle", true, false).find_children("*", "RichTextLabel", true, false).any(
+			func(line: RichTextLabel) -> bool: return line.is_visible_in_tree() and line.get_parsed_text().contains(text))
 
 
 func _button_with(text: String) -> bool:

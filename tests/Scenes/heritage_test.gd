@@ -47,7 +47,7 @@ func _check_tale() -> void:
 	_main.call("SetSpeed", 0)
 	_hud.OpenChronicle()
 	await _frames(6)
-	_press("O que passa adiante")
+	_hud.find_child("Legacy", true, false).pressed.emit()
 	await _frames(6)
 	_check(_sees("contou uma versão mais bonita"), "a página do que passa adiante guarda a versão contada")
 	_check(_sees("A vila abriu a porta"), "a página conta os fatos pelos quais a vila é lembrada")
@@ -81,7 +81,7 @@ func _check_succession(waits_for_evening: bool) -> void:
 	_main.call("SetSpeed", 0)
 	_hud.OpenChronicle()
 	await _frames(6)
-	_press("O que passa adiante")
+	_hud.find_child("Legacy", true, false).pressed.emit()
 	await _frames(6)
 	_check(_sees("Pedro herdou a promessa"), "a página guarda o que cada herdeiro fez")
 
@@ -185,7 +185,7 @@ func _button(text: String) -> Button:
 func _sees(text: String) -> bool:
 	for kind: String in ["Label", "RichTextLabel"]:
 		for label: Control in _main.find_children("*", kind, true, false):
-			if label.is_visible_in_tree() and label.get("text").contains(text):
+			if label.is_visible_in_tree() and (label.get_parsed_text() if label is RichTextLabel else label.text).contains(text):
 				return true
 	return false
 

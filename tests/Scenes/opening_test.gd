@@ -90,7 +90,7 @@ func _check_first_page() -> void:
 	await _frames(3)
 	_main.get_node("UI/Hud").OpenChronicle()
 	await _frames(5)
-	await _press_button(_main, "Antes da ilha")
+	await _click(_main.find_child("Chronicle", true, false).find_child("Prologue", true, false).get_global_rect().get_center())
 	await _frames(5)
 	var text := ""
 	for line: RichTextLabel in _main.find_child("Chronicle", true, false).find_children("*", "RichTextLabel", true, false):

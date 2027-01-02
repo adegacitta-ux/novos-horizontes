@@ -1,12 +1,12 @@
 extends "map_and_camera_test.gd"
-## Joga um assentamento pronto como quem usa uma mão só, texto grande ou outra janela, e confere a página Conhecimento.
+## Joga um assentamento pronto como quem usa uma mão só, texto grande ou outra janela, e confere o Caderno.
 ## Uso: godot --fixed-fps 30 --path . -s tests/Scenes/comfort_test.gd
 
 const SAVE := "teste-conforto"
 ## Cada página da barra de baixo, com o grupo em que ela mora.
 const PANELS := {
 	"Prioridades": "Trabalho", "Ferramentas": "Trabalho", "Entrou": "Armazém",
-	"Crônica": "História", "Jornal": "História", "Conhecimento": "História",
+	"Crônica": "História", "Jornal": "História", "Caderno": "História",
 }
 
 var _main: Node
@@ -100,9 +100,9 @@ func _check_focus() -> void:
 
 func _check_knowledge() -> void:
 	await _press_button(_main, "História")
-	await _press_button(_main, "Conhecimento")
+	await _press_button(_main, "Caderno")
 	var panel: Control = _main.find_child("Knowledge", true, false)
-	_check(panel.is_visible_in_tree(), "a página Conhecimento abre")
+	_check(panel.is_visible_in_tree(), "o Caderno abre")
 	var title: Label = panel.find_child("LessonTitle", true, false)
 	var text: Label = panel.find_child("LessonText", true, false)
 	var names := panel.find_children("*", "Button", true, false).map(func(button: Button) -> String: return button.text)
