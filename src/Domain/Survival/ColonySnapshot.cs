@@ -22,6 +22,9 @@ public sealed record ColonySnapshot
 
     public required IReadOnlyList<PersonSnapshot> People { get; init; }
 
+    /// <summary>Nulo ou vazio em saves anteriores à Cobertura de Emergência.</summary>
+    public IReadOnlyList<WorkCoverage> WorkCoverages { get; init; } = [];
+
     public required IReadOnlyList<NodeSnapshot> Nodes { get; init; }
 
     public required IReadOnlyList<BuildingSnapshot> Buildings { get; init; }
