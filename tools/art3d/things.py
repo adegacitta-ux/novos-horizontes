@@ -102,7 +102,7 @@ def gather(move):
 
 
 # Plantas de folha fina, que se veem dos dois lados e balançam.
-STALKS = ("dune_grass", "fern", "reeds")
+STALKS = ("dune_grass", "fern", "reeds", "edge_grass", "bramble")
 
 
 def save(name, move=Matrix.Identity(4)):

@@ -8,6 +8,8 @@ uniform sampler2D noise : filter_linear, repeat_enable;
 uniform sampler2D trails : filter_linear, repeat_disable, hint_default_black;
 // Quanta terra há em volta de cada ponto, de 0 a 1.
 uniform sampler2D shore : filter_linear, repeat_disable;
+// Quanta mata (r) e quanta areia (g) há em volta de cada célula.
+uniform sampler2D edges : filter_linear, repeat_disable, hint_default_black;
 uniform vec2 map_size = vec2(40.0);
 // Centro da célula (0, 0).
 uniform vec2 origin;
@@ -24,6 +26,7 @@ const vec3 SAND = vec3(0.60, 0.53, 0.41);
 const vec3 GRASS_DARK = vec3(0.25, 0.295, 0.15);
 const vec3 GRASS_LIGHT = vec3(0.41, 0.425, 0.225);
 const vec3 FOREST = vec3(0.155, 0.17, 0.095);
+const vec3 STRAW = vec3(0.52, 0.475, 0.30);
 const vec3 ROCK = vec3(0.37, 0.355, 0.33);
 const vec3 DIRT = vec3(0.31, 0.25, 0.17);
 const vec3 PATH = vec3(0.55, 0.455, 0.32);
@@ -96,13 +99,19 @@ void fragment() {
 	// Terra: areia, molhada junto à água, e por cima grama, mata e rocha.
 	vec3 land = SAND * (0.90 + 0.13 * medium + 0.12 * (fine - 0.5)) * (0.8 + 0.4 * grain);
 	land *= mix(0.76, 1.0, smoothstep(0.5, 0.74, c.r));
+	vec2 edge = texture(edges, (cell + bend + 0.5) / map_size).rg;
+	// Manchas de um a dois passos, para uma borda entrar pela outra.
+	float clump = n(cell * 0.27 + 0.71) * 0.65 + fine * 0.35;
 	vec3 grass = mix(GRASS_DARK, GRASS_LIGHT, smoothstep(0.3, 0.7, broad * 0.6 + medium * 0.4));
 	grass = mix(grass, vec3(0.42, 0.33, 0.17), autumn * (0.35 + 0.45 * medium));
 	grass = mix(grass, DIRT, smoothstep(0.56, 0.72, n(cell * 0.13 + 0.55) + (grain - 0.5) * 0.35) * 0.5);
+	// Perto da praia o capim seca e rareia.
+	grass = mix(grass, STRAW, smoothstep(0.04, 0.34, edge.g + (clump - 0.5) * 0.3) * 0.6);
 	grass *= 0.88 + 0.4 * (fine - 0.3);
 	grass *= 0.62 + 0.78 * grain;
-	grass = mix(grass, FOREST * (0.85 + 0.35 * fine), smoothstep(0.25, 0.8, c.a) * 0.8);
-	float green = smoothstep(0.44, 0.56, c.g + (fine - 0.5) * 0.35);
+	grass = mix(grass, FOREST * (0.85 + 0.35 * fine), max(smoothstep(0.25, 0.8, c.a), smoothstep(0.1, 0.5, edge.r + (clump - 0.5) * 0.55) * 0.8) * 0.8);
+	float beach = smoothstep(0.03, 0.2, edge.g);
+	float green = smoothstep(0.44, mix(0.56, 0.66, beach), c.g + (fine - 0.5) * 0.35 + (clump - 0.5) * beach * 1.5);
 	land = mix(land * mix(1.0, 0.86, smoothstep(0.25, 0.45, c.g)), grass, green);
 	vec3 rock = ROCK * (0.55 + 0.45 * fine + 0.45 * grain) * (0.9 + 0.2 * medium);
 	land = mix(land, rock, smoothstep(0.4, 0.62, c.b + (fine - 0.5) * 0.5));

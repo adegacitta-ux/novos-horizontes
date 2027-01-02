@@ -19,6 +19,8 @@ public partial class GroundDetails : Node2D
     /// <summary>Cor que o shader do vento reconhece como o que não balança.</summary>
     private static readonly Color Still = new(1, 1, 0);
 
+    private static readonly string[] StillOnes = ["pebbles", "mushrooms", "wrack", "driftwood"];
+
     public void Show(WorldMap map, Func<GridPosition, Vector2> toWorld)
     {
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
@@ -80,7 +82,7 @@ public partial class GroundDetails : Node2D
 
     private void DrawDetails(Node2D chunk, WorldMap map, IEnumerable<GridPosition> cells, Func<GridPosition, Vector2> toWorld)
     {
-        var details = new List<(string Name, Vector2 At, float Size)>();
+        var details = new List<(string Name, Vector2 At, float Size, bool IsTurned)>();
         foreach (var cell in cells.Where(c => !_isPaved(c)))
         {
             for (var i = 0; i < 5; i++)
@@ -92,23 +94,34 @@ public partial class GroundDetails : Node2D
 
                 var offset = new Vector2(
                     Sprites.Vary(cell.X, cell.Y, 20 + i, 33) - 16, Sprites.Vary(cell.X, cell.Y, 30 + i, 15) - 7);
-                details.Add((name, toWorld(cell) + offset, 1f));
+                details.Add((name, toWorld(cell) + offset, 1f, false));
             }
 
             foreach (var plant in _plants[cell])
             {
                 var aside = plant.At - new Vector2(cell.X, cell.Y);
-                details.Add((plant.Model, toWorld(cell) + new Vector2((aside.X - aside.Y) * 32f, (aside.X + aside.Y) * 16f), plant.Size));
+                details.Add((plant.Model, toWorld(cell) + new Vector2((aside.X - aside.Y) * 32f, (aside.X + aside.Y) * 16f), plant.Size, IsTurned(plant)));
             }
         }
 
         // Desenhos iguais em seguida formam um só lote na placa de vídeo.
-        foreach (var (name, at, size) in details.OrderBy(d => d.Name, StringComparer.Ordinal))
+        foreach (var (name, at, size, isTurned) in details.OrderBy(d => d.Name, StringComparer.Ordinal))
         {
             var sprite = Sprites.Get(name);
-            chunk.DrawTextureRect(sprite.Texture, sprite.At(at, size), false, name == "pebbles" || name.StartsWith("mushrooms", StringComparison.Ordinal) ? Still : Colors.White);
+            var place = sprite.At(at, size);
+            if (isTurned)
+            {
+                // Largura negativa espelha o desenho; o ponto do chão continua no mesmo lugar.
+                place = new Rect2((2f * at.X) - place.End.X, place.Position.Y, -place.Size.X, place.Size.Y);
+            }
+
+            chunk.DrawTextureRect(sprite.Texture, place, false, StillOnes.Any(still => name.StartsWith(still, StringComparison.Ordinal)) ? Still : Colors.White);
         }
     }
+
+    /// <summary>O que é comprido acompanha a praia: espelhado, o desenho feito ao longo de um eixo do mapa fica ao longo do outro.</summary>
+    private static bool IsTurned(Plant plant) =>
+        (plant.Model.StartsWith("wrack", StringComparison.Ordinal) || plant.Model.StartsWith("driftwood", StringComparison.Ordinal)) && Mathf.Abs(Mathf.Sin(plant.Yaw)) > 0.707f;
 
     private static string? DetailFor(TerrainType terrain, int roll) => (terrain, roll) switch
     {

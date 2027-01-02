@@ -193,6 +193,7 @@ public partial class Island3D : Node3D
         }
 
         _soil.SetShaderParameter("cover", _world.GroundParameter("cover"));
+        _soil.SetShaderParameter("edges", _world.GroundParameter("edges"));
         _soil.SetShaderParameter("bend", _world.GroundParameter("noise"));
         _soil.SetShaderParameter("map_size", new Vector2(_map.Width, _map.Height));
         _soil.SetShaderParameter("cell_size", Ground3D.Cell);

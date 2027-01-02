@@ -90,6 +90,79 @@ def fallen_log():
         ball(along * a + Vector((.34, -.94, 0)) * .075 + Vector((0, 0, z)), r, shelf, (1, 1, .3), detail=2)
 
 
+def edge_grass(seed):
+    """Capim alto da beira da mata, com panículas claras: o meio do caminho entre as árvores e a relva."""
+    blades(seed, ("#5f6a37", "#767a45", "#8b8550"), 54, .15, (.16, .36), .007, .5, (.06, .06))
+    rng = random.Random(seed + 11)
+    stalk, ear = material("#857f50", .2, 10, bump=0), material("#a08f63", .3, 30, bump=.2)
+    for _ in range(5):
+        a, r, high = rng.uniform(0, math.tau), rng.uniform(.02, .13), rng.uniform(.36, .5)
+        foot = Vector((r * math.cos(a), r * math.sin(a), 0))
+        top = foot * 1.8 + Vector((.03, .03, high))
+        tube([foot, (foot + top) / 2, top], [.004, .003, .002], stalk, 4)
+        tube([foot.lerp(top, .72), foot.lerp(top, .84), top], [.003, .011, .002], ear, 5)
+
+
+def bramble(seed):
+    """Moita baixa de ramos arqueados, sem fruta, que fecha a beira da mata."""
+    rng = random.Random(seed)
+    cane = material("#5a4433", .3, 12, bump=0)
+    shades = [([], []) for _ in range(3)]
+    for i in range(11):
+        a, long, high = math.tau * i / 11 + rng.uniform(-.3, .3), rng.uniform(.17, .32), rng.uniform(.13, .27)
+        out = Vector((math.cos(a), math.sin(a), 0))
+        at = lambda t: out * long * t + Vector((0, 0, high * math.sin(min(1, t * 1.05) * 2.75)))
+        tube([at(t) for t in (0, .3, .6, .95)], [.007, .006, .004, .002], cane, 4)
+        for j in range(15):
+            vertices, faces = shades[rng.randrange(3)]
+            p = at(.16 + .82 * j / 14) + Vector([rng.uniform(-.03, .03) for _ in range(3)])
+            turn, size = rng.uniform(0, math.tau), rng.uniform(.026, .046)
+            long_side = Vector((math.cos(turn), math.sin(turn), rng.uniform(-.5, .2))) * size
+            wide_side = Vector((-math.sin(turn), math.cos(turn), rng.uniform(-.2, .2))) * size * .55
+            k = len(vertices)
+            vertices += [p - long_side, p - wide_side, p + long_side, p + wide_side]
+            faces.append((k, k + 1, k + 2, k + 3))
+    for (vertices, faces), color in zip(shades, ("#46552f", "#566438", "#384727")):
+        mesh(vertices, faces, material(color, .25, 6, bump=0))
+
+
+def wrack(seed):
+    """O que a maré deixa: algas escuras em tiras, gravetos e conchas, numa faixa que corre de um lado ao outro."""
+    rng = random.Random(seed)
+    shades = [([], []) for _ in range(3)]
+    for i in range(46):
+        vertices, faces = shades[i % 3]
+        x, y, turn, long, wide = rng.uniform(-.42, .42), rng.gauss(0, .05), rng.gauss(0, .8), rng.uniform(.05, .11), rng.uniform(.012, .024)
+        way, side = Vector((math.cos(turn), math.sin(turn), 0)), Vector((-math.sin(turn), math.cos(turn), 0))
+        foot, bend, high = Vector((x, y, 0)), rng.uniform(-.035, .035), .006 + .0006 * i
+        k = len(vertices)
+        for t, thin in ((-1, .3), (-.3, 1), (.35, .9), (1, .25)):
+            p = foot + way * long * t + side * bend * (1 - t * t) + Vector((0, 0, high + .014 * (1 - t * t)))
+            vertices += [p - side * wide * thin, p + side * wide * thin]
+        faces += [(k + j, k + j + 2, k + j + 3, k + j + 1) for j in (0, 2, 4)]
+    for (vertices, faces), color in zip(shades, ("#5a5434", "#6a5636", "#4b4f33")):
+        mesh(vertices, faces, material(color, .3, 14, .7, bump=0))
+    twig, shell = material("#9c8c75", .25, 12, bump=.2), material("#c9bda6", .15, 20, bump=.1)
+    for _ in range(3):
+        x, turn = rng.uniform(-.3, .3), rng.uniform(-.7, .7)
+        way = Vector((math.cos(turn), math.sin(turn), 0)) * rng.uniform(.06, .12)
+        at = Vector((x, rng.uniform(-.06, .06), .02))
+        tube([at - way, at + way], [.007, .004], twig, 5)
+    for _ in range(4):
+        ball(Vector((rng.uniform(-.38, .38), rng.uniform(-.09, .09), .008)), rng.uniform(.011, .017), shell, (1.2, 1, .5), detail=2)
+
+
+def driftwood(seed):
+    """Galho que o mar trouxe, liso e desbotado pelo sol, meio enterrado na areia."""
+    wood = material("#a3937b", .25, 8, bump=.35, stretch=(1, 1, 4))
+    bend = .05 if seed == 9 else -.06
+    path = [Vector((-.38, 0, -.005)), Vector((-.15, bend, .035)), Vector((.12, bend * .6, .045)), Vector((.38, -bend, .025))]
+    tube(path, [.03, .038, .032, .012], wood, 9)
+    tube([path[1], path[1] + Vector((.07, .1, .05)), path[1] + Vector((.17, .16, .04))], [.02, .013, .005], wood, 6)
+    if seed == 9:
+        tube([path[2], path[2] + Vector((.06, -.08, .06)), path[2] + Vector((.15, -.12, .1))], [.018, .01, .004], wood, 6)
+
+
 def reeds(seed):
     """Juncos e taboas da beira da lagoa, com a espiga marrom."""
     blades(seed, ("#66733f", "#7b7f49", "#525f37"), 30, .13, (.42, .8), .0085, .16)
@@ -253,6 +326,10 @@ PLANTS = {
     **{f"dune_grass_{name}": (40, 34, 18, 26, lambda seed=seed: dune_grass(seed)) for seed, name in ((1, "a"), (2, "b"))},
     **{f"fern_{name}": (44, 34, 22, 20, lambda seed=seed: fern(seed)) for seed, name in ((3, "a"), (4, "b"))},
     "mushrooms_a": (20, 16, 10, 11, mushrooms), "mushrooms_b": (20, 16, 10, 11, lambda: mushrooms(False)),
+    **{f"edge_grass_{name}": (44, 42, 22, 30, lambda seed=seed: edge_grass(seed)) for seed, name in ((11, "a"), (12, "b"))},
+    **{f"bramble_{name}": (52, 40, 26, 25, lambda seed=seed: bramble(seed)) for seed, name in ((13, "a"), (14, "b"))},
+    **{f"wrack_{name}": (68, 44, 34, 22, lambda seed=seed: wrack(seed)) for seed, name in ((15, "a"), (16, "b"))},
+    **{f"driftwood_{name}": (64, 42, 32, 24, lambda seed=seed: driftwood(seed)) for seed, name in ((9, "a"), (10, "b"))},
     "fallen_log": (68, 44, 34, 28, fallen_log),
     **{f"reeds_{name}": (32, 50, 16, 40, lambda seed=seed: reeds(seed)) for seed, name in ((5, "a"), (6, "b"))},
 }
