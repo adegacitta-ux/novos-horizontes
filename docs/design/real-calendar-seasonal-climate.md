@@ -85,3 +85,67 @@ Como o save atual guarda minutos absolutos e os saves antigos foram produzidos s
 ## Limite deste documento
 
 Este PR registra a especificação e a ordem segura de implementação. Não altera ainda o calendário executável, as regras de sobrevivência nem a interpretação dos saves.
+
+
+## Impacto, decisões e bloqueios antes da implementação
+
+### Decisão de idade e longevidade
+
+A unidade de idade continua sendo **ano civil gregoriano completo**, não um bloco abstrato de dias. Portanto, com a nova regra:
+- a idade atual de uma pessoa deve ser preservada na migração;
+- depois da migração, um aniversário ocorre após um ano civil (365 ou 366 dias, conforme as datas);
+- `MinLifespan: 62` e `MaxLifespan: 74` passam a significar 62–74 anos civis;
+- um fundador de 32 anos continua com 32 anos no carregamento e, se não morrer por outra causa, terá aproximadamente 30–42 anos civis restantes. A longevidade total equivale a cerca de 22.630–27.010 dias, acrescida dos dias bissextos aplicáveis.
+
+Isto alonga o ritmo de envelhecimento/sucessão em aproximadamente 30,4 vezes em dias de jogo em comparação com o calendário comprimido atual. É uma mudança deliberada de ritmo, não uma consequência técnica neutra. Não se deve reduzir `MinLifespan`/`MaxLifespan` automaticamente para compensar: isso destruiria o significado de idade em anos civis. O ritmo de sucessão deve ser reavaliado como balanceamento de produto antes do lançamento.
+
+### Inverno e duração sazonal
+
+O inverno passa de 3 dias abstratos para aproximadamente 92 dias no hemisfério sul (junho–agosto; a duração exata depende do ano e dos limites adotados). A reserva de comida, lenha e roupas não pode simplesmente conservar os alvos atuais: o consumo sazonal acumulado, a capacidade de armazenamento, a produção e o tempo de preparação precisam ser balanceados para uma estação de cerca de três meses. A janela de preparação deve ser medida em semanas/dias de calendário e não permanecer implicitamente em três dias.
+
+### Recalibração de taxas e prazos
+
+Antes de alterar `DaysPerYear`, cada regra expressa em dias/minutos deve ser inventariada e classificada, com proprietário, comportamento atual e comportamento-alvo:
+1. **Tempo civil:** idade, longevidade, aniversários e marcos definidos em anos. Converter para calendário gregoriano.
+2. **Sazonal/ecológico:** crescimento de frutos/peixes/árvores, regeneração, alimentação de animais no inverno, neve, desgaste climático e reservas. Recalibrar por estação/ano ou por unidade de tempo real; não multiplicar indiscriminadamente.
+3. **Ritmo de gameplay:** missão inicial, chegada de visitantes, desbloqueios, prazos de tarefas, ciclos de decisão, consumo e produção. Preservar a cadência desejada em dias/minutos de jogo ou redesenhar explicitamente.
+4. **Histórico/telemetria:** datas de eventos, ledger, aniversários, registros e prazos persistidos. Preservar a ordenação e o significado histórico com conversões explícitas.
+
+Exemplo de risco: manter crescimento diário e ampliar a estação de 3 para ~90 dias produz até 30 vezes mais crescimento por estação. Manter consumo diário durante um inverno de ~90 dias também exige reservas muito maiores. A unidade de cada campo deve ser comprovada no código antes de qualquer ajuste.
+
+### Migração de saves e versão
+
+A versão atual do formato é 20. A ativação do novo significado civil exige **SaveFile.CurrentVersion 21** e uma migração explícita testada; não basta alterar a interpretação de `Minute` silenciosamente.
+
+Política proposta:
+- preservar `Minute` como minutos absolutos decorridos desde o início da partida; o novo calendário deriva a data civil a partir desse contador e da âncora 1º de janeiro;
+- preservar a idade completa no instante da migração, convertendo os campos de referência de idade (`BirthDay`/`AgeFromDay`) para a nova escala civil; o fundador de 32 anos permanece com 32;
+- manter os dias históricos absolutos dos eventos/ledger e converter individualmente apenas campos cuja semântica dependa de ano/estação; não multiplicar todos os campos `Day` por 365/12;
+- classificar e migrar explicitamente cada prazo persistido afetado, inclusive visitantes, sucessão, inverno, agricultura, animais, construções, registros e avisos;
+- testar que abrir e salvar novamente não converte duas vezes, e que a migração é determinística.
+
+A conversão de idade não pode ser definida isoladamente: precisa de uma matriz de todos os campos persistidos que guardam dia/ano, pois a idade já tem uma migração histórica específica na versão 2 e não se pode sobrescrever esse comportamento.
+
+### Impacto e plano de testes
+
+Os testes atuais contêm dependências explícitas do calendário de 12 dias. Evidência já localizada:
+- `tests/Domain.Tests/Survival/WeatherTests.cs`: estações nos dias 1, 4, 9, 12 e 13 e anos nos dias 1, 12, 13, 24 e 25;
+- `tests/Domain.Tests/Survival/ClimateTests.cs`: `HoursPerYear = 12 * 24`, ciclos anuais e neve;
+- `tests/Domain.Tests/Survival/WinterTests.cs`: inverno começa no dia 10 e primavera no dia 13;
+- `tests/Domain.Tests/Survival/AgingTests.cs` e `tests/Domain.Tests/Succession/LifeCourseTests.cs`: idade, fases e longevidade em 12 dias por ano;
+- `src/Infrastructure/SaveFile.cs`: formato 20 e migração de idade existente de saves versão 2 (3 dias/ano) para 12 dias/ano.
+
+Esta lista é evidência de dependências, **não uma contagem completa** dos testes afetados. Antes da implementação, executar uma busca automatizada por `DaysPerYear`, `DaysPerSeason`, `DaysPerYearOfLife`, limites de dia, expectativas de estação e constantes de 12/3/9/10/13 em todos os projetos de teste; classificar os resultados e registrar contagens por categoria. Não presumir que todos os 756 testes quebrarão, nem que só os testes listados serão afetados.
+
+### Ordem revisada e gates
+
+A sequência anterior era prematura ao deixar a migração de save para depois da curva climática. A ordem segura passa a ser:
+1. inventariar todos os consumidores de calendário, prazos e taxas, e estabelecer a linha de base de testes;
+2. fechar as decisões de balanceamento (vida/sucessão, duração e preparação do inverno, taxas ecológicas e ritmo de gameplay);
+3. implementar o calendário gregoriano puro em `GameTime`, com testes de meses, bissextos e limites, sem mudar ainda a interpretação de saves;
+4. implementar e testar a migração versionada 20→21, incluindo idade e todos os campos persistidos classificados, antes de ligar o novo calendário às regras de simulação;
+5. adaptar estações e curva contínua de clima/chuva;
+6. recalibrar vegetação, animais, consumo, construção, armazenamento, iluminação e demais taxas afetadas;
+7. atualizar UI, revisar testes e executar CI completa no head exato.
+
+**Gate de implementação:** nenhum PR que altere o calendário de produção deve ser aberto/mergeado enquanto a matriz de impacto, a política de migração e a linha de base de testes não estiverem completas. A mudança é uma migração de domínio e balanceamento, não uma alteração isolada em `GameTime`.
