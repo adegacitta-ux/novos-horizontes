@@ -445,14 +445,14 @@ Direção aprovada pelo Ronan em 2026-12-27, depois de ver um protótipo clicáv
 
 ### 19.1 A tela principal (0.52)
 - **Faixa do alto:** dia, estação e hora, com um mostrador do ano; céu e temperatura; estoque com desenho, quantidade e, quando falta pouco, os dias que restam; quatro velocidades em desenho; som e menu. Tudo tem explicação ao passar o mouse.
-- **Cinco grupos embaixo:** Construir; Moradores; Trabalho (Prioridades e Ferramentas); Armazém (estoque, moedas, negócios e banco); História (Crônica, Jornal e Conhecimento). Um clique abre na última página usada, outro clique ou Esc fecha, e abrir um fecha o outro.
+- **Cinco grupos embaixo:** Construir; Moradores; Trabalho (Prioridades e Ferramentas); Armazém (estoque, moedas, negócios e banco); História (Crônica, Jornal e Caderno, o antigo Conhecimento). Um clique abre na última página usada, outro clique ou Esc fecha, e abrir um fecha o outro.
 - **Construir** abre sozinho na chegada e no acampamento, enquanto o jogo ensina, e fecha uma vez depois. Com uma obra na mão, a bandeja fica, para dar como desistir.
 - **Cartão do objetivo:** recolhido, diz a meta, quanto falta, o próximo passo e o que é urgente. Nos três primeiros dias também diz como fazer. Aberto, mostra o motivo, a situação e os acontecimentos. Com um painel aberto, vira só o anel.
 - **Moradores:** a lista começa fechada e volta como o jogador a deixou. Espera enquanto um painel está aberto.
-- **Cantos:** à esquerda, o que está sob o mouse; à direita, a câmera. A antiga linha de ajuda das teclas está no botão do menu e no Conhecimento.
+- **Cantos:** à esquerda, o que está sob o mouse; à direita, a câmera. A antiga linha de ajuda das teclas está no botão do menu e no Caderno.
 
 ### 19.2 Quanto a tela cobre
-Medido em 1280 por 720, na vila de 41 pessoas: 16% sem painel aberto (eram 40%), até 44% com um grupo aberto e 43% com a ficha de uma pessoa (eram 84%). Com o texto em 150%, a galeria cobre 63% e a ficha, 66%. Construir cobre 29%; Prioridades, 44%; Ferramentas, 37%. Em 150%, elas cobrem 56%, 71% e 61%. Armazém cobre 46% nas quatro páginas, e 74% em 150%.
+Medido em 1280 por 720, na vila de 41 pessoas: 16% sem painel aberto (eram 40%), até 44% com um grupo aberto e 43% com a ficha de uma pessoa (eram 84%). Com o texto em 150%, a galeria cobre 63% e a ficha, 66%. Construir cobre 29%; Prioridades, 44%; Ferramentas, 37%. Em 150%, elas cobrem 56%, 71% e 61%. Armazém cobre 46% nas quatro páginas, e 74% em 150%. O livro da História é para ler e fica no meio da tela: cobre 75%, como no protótipo aprovado (74%), e a folha do jornal, 64%. Em 150%, entre 80% e 83%. O mundo segue em movimento em volta.
 
 ### 19.3 Regras para quem mexer
 - Página ou botão novo entra em um dos cinco grupos (`GameHud.Dock.cs`). Não há botão solto na barra.
@@ -467,10 +467,8 @@ Uma versão por etapa, cada uma com o sim do Ronan:
 2. Moradores: retratos, galeria com filtros, ficha da pessoa e casas.
 3. Construir e Trabalho (0.56).
 4. Armazém (0.60).
-5. História: a Crônica como livro ilustrado, o jornal e o caderno.
+5. História: a Crônica como livro ilustrado, o jornal e o caderno (0.61).
 6. Acabamento e acessibilidade: decisões, narração, texto grande, teclado e menos movimento.
-
-Os painéis de dentro de História ainda têm a forma antiga, até a etapa dela.
 
 ### 19.5 Moradores (0.53)
 Tudo sobre as pessoas fica em uma gaveta à esquerda, da mesma largura; o cartão do objetivo continua à vista, à direita.
@@ -500,3 +498,14 @@ Tudo sobre as pessoas fica em uma gaveta à esquerda, da mesma largura; o cartã
 - **Banco:** os quatro números do cofre, o que você pode fazer, as respostas com o rosto de quem pediu, os empréstimos e quem guardou.
 - **Cartão da meta:** quando a gaveta chega ao alto, o anel passa para o lado dela em vez de sumir. Vale para qualquer painel.
 - As peças repetidas estão em `StorageParts.cs`. O teste é `storage_test.gd`, no 2D e no 3D.
+
+### 19.8 História (0.61)
+- **Três páginas no meio da tela:** Crônica, Jornal e Caderno, uma por vez, com os mesmos botões no alto e um Fechar. Os botões não saem do lugar ao trocar de página. O tempo não para.
+- **Crônica:** um livro aberto. À esquerda, o capítulo, uma gravura, a pergunta dele e o resumo do ano; à direita, o que aconteceu, dia a dia, com o rosto de quem estava lá. Os marcadores do lado levam aos capítulos; os números embaixo, aos anos; virar a página percorre o livro inteiro. Um capítulo longo tem uma página por ano: o Legado tinha 246 acontecimentos em uma página só.
+- **Marcos e dia a dia:** a página abre só com os marcos e diz quantas linhas do dia a dia ficaram de fora. Um clique mostra todas.
+- **Pessoas:** um rosto ou um nome abre a ficha; quem morreu ou partiu abre a própria história no livro. A lista embaixo filtra por pessoa ou por quem o jogador acompanha.
+- **Última página (★):** as metas longas, a promessa, a história contada às crianças e o que a vila repete.
+- **Jornal:** uma folha impressa, com a manchete, as notícias com rosto, os preços, o estoque e os negócios. Clicar em uma notícia leva a quem ou ao que ela conta. As folhas antigas ficam a um clique.
+- **Caderno:** os assuntos por grupo à esquerda e a explicação à direita, com os desenhos do que ela ensina.
+- **Gravuras:** fotos do próprio jogo passadas a tinta por `tools/art/book_pictures.py`. Elas acompanham o assunto da página; sem um fato forte, os lugares da vila se revezam.
+- As peças repetidas estão em `BookParts.cs` e `BookPages.cs`. O teste é `story_test.gd`, no 2D e no 3D.

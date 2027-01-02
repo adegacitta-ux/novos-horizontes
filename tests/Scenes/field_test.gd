@@ -92,7 +92,7 @@ func _check_priorities() -> void:
 	await _frames(3)
 	_press("História")
 	await _frames(4)
-	_press("Conhecimento")
+	_press("Caderno")
 	await _frames(6)
 	_press("A lavoura")
 	await _frames(4)

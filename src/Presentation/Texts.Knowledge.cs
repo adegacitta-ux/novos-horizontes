@@ -6,11 +6,11 @@ using NovosHorizontes.Domain.Survival;
 
 namespace NovosHorizontes.Presentation;
 
-/// <summary>Um assunto da página Conhecimento.</summary>
+/// <summary>Um assunto do caderno.</summary>
 public sealed record Lesson(string Group, string Title, string Text);
 
 /// <summary>
-/// O guia Conhecimento: o que o jogo já explicou, para reler quando quiser. Um assunto só entra depois de aparecer na partida,
+/// O caderno: o que o jogo já explicou, para reler quando quiser. Um assunto só entra depois de aparecer na partida,
 /// e o texto é o mesmo do aviso que o apresentou. Ver docs/TUTORIAL_AND_KNOWLEDGE.md, seção 3.4.
 /// </summary>
 public static partial class Texts

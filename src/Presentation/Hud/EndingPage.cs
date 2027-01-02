@@ -12,8 +12,12 @@ namespace NovosHorizontes.Presentation.Hud;
 public partial class EndingPage : PanelContainer
 {
     private const float PageWidth = 430;
-    private const float BookWidth = 800;
+    private const float BookWidth = 1130;
     private const float Edge = 24;
+    private const int PlateMargin = 22;
+
+    /// <summary>A altura do botão embaixo do livro, com o respiro.</summary>
+    private const float BookButtons = 44;
 
     /// <summary>Com o texto grande sobra pouca altura: os botões ficam lado a lado, e a história ganha o espaço.</summary>
     private const float LowScreen = 600;
@@ -39,7 +43,7 @@ public partial class EndingPage : PanelContainer
     {
         Name = "EndingPage";
         Visible = false;
-        AddThemeStyleboxOverride("panel", MenuStyle.Plate(0.92f, MenuStyle.OldGold with { A = 0.6f }, 22));
+        AddThemeStyleboxOverride("panel", MenuStyle.Plate(0.92f, MenuStyle.OldGold with { A = 0.6f }, PlateMargin));
         _chronicle.Name = "EndingChronicle";
         _chronicle.PlaceChosen += place =>
         {
@@ -134,6 +138,7 @@ public partial class EndingPage : PanelContainer
         _buttons.Columns = isLow ? 2 : 1;
         var width = Mathf.Min(_book.Visible ? BookWidth : isLow ? LowPageWidth : PageWidth, space.X - (2 * Edge));
         Size = new Vector2(width, space.Y - (2 * Edge));
+        _chronicle.Fit(new Vector2(width - (2 * PlateMargin), Size.Y - BookButtons - (2 * PlateMargin)));
         Position = new Vector2(_book.Visible ? (space.X - Size.X) / 2 : space.X - Size.X - Edge, Edge);
     }
 

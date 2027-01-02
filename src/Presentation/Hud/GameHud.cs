@@ -93,16 +93,13 @@ public partial class GameHud : Control
     private Drawer _stockFrame = null!;
     private readonly Button _chronicle = CreateButton("Crônica", toggle: true);
     private readonly ChroniclePanel _chroniclePanel = new();
-    private PanelContainer _chronicleFrame = null!;
     private readonly Button _newspaper = CreateButton("Jornal", toggle: true);
     private readonly NewspaperPanel _newspaperPanel = new();
-    private PanelContainer _newspaperFrame = null!;
 
     /// <summary>A última folha que o jogador abriu; as mais novas aparecem no botão.</summary>
     private int _editionSeen;
-    private readonly Button _knowledge = CreateButton("Conhecimento", toggle: true);
+    private readonly Button _knowledge = CreateButton("Caderno", toggle: true);
     private readonly KnowledgePanel _knowledgePanel = new();
-    private PanelContainer _knowledgeFrame = null!;
     private readonly PersonPanel _personPanel = new();
     private PanelContainer _personFrame = null!;
     private readonly ThingPanel _thingPanel = new();
@@ -362,9 +359,8 @@ public partial class GameHud : Control
         _toolFrame.Visible &= !isTitle;
         _priorityFrame.Visible &= !isTitle;
         _stockFrame.Visible &= !isTitle;
-        _chronicleFrame.Visible &= !isTitle;
-        _newspaperFrame.Visible &= !isTitle;
-        _knowledgeFrame.Visible &= !isTitle;
+        _storyFrame.Visible &= !isTitle;
+        _storyShade.Visible &= !isTitle;
         _personFrame.Visible &= !isTitle;
         _circleFrame.Visible &= !isTitle;
         _thingFrame.Visible &= !isTitle;
@@ -660,32 +656,7 @@ public partial class GameHud : Control
 
         RefreshStorage(colony);
 
-        // O livro abre depois da primeira noite, quando já há o que contar.
-        _chronicle.Visible = colony.Mission is MissionStage.None or MissionStage.Over;
-        _chronicleFrame.Visible = _chronicle.Visible && _chronicle.ButtonPressed;
-        if (_chronicleFrame.Visible)
-        {
-            _chroniclePanel.Refresh(colony);
-        }
-
-        _newspaper.Visible = colony.Editions.Count > 0;
-        _newspaper.Text = colony.Editions.Count > _editionSeen ? "Jornal (folha nova)" : "Jornal";
-        _newspaperFrame.Visible = _newspaper.Visible && _newspaper.ButtonPressed;
-        if (_newspaperFrame.Visible)
-        {
-            _editionSeen = colony.Editions.Count;
-            _newspaperPanel.Refresh(colony);
-
-            // Abaixo da barra de cima e acima da de baixo, com as margens do papel.
-            _newspaperPanel.Fit((_buildFrame.GlobalPosition.Y / _scale) - 80);
-        }
-
-        _knowledgeFrame.Visible = _knowledge.ButtonPressed;
-        if (_knowledgeFrame.Visible)
-        {
-            _knowledgePanel.Refresh(colony);
-        }
-
+        RefreshStory(colony);
         _drop.Visible = placing is not null || demolishing || isChoosingCamp;
         RefreshDock(colony);
         RefreshThing(colony);
@@ -1029,7 +1000,6 @@ public partial class GameHud : Control
 
         SetIcon(_newspaper, "newspaper");
         _newspaper.Toggled += _ => _newspaperPanel.Reset();
-        _newspaperPanel.Closed += () => _newspaper.ButtonPressed = false;
         _newspaperPanel.NewsChosen += FollowNews;
 
         // Os painéis ocupam o mesmo lugar: abrir um fecha os outros.
@@ -1108,22 +1078,6 @@ public partial class GameHud : Control
         _stockFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         _stockFrame.Visible = false;
         column.AddChild(_stockFrame);
-        _chronicleFrame = CreatePanel();
-        _chronicleFrame.AddChild(_chroniclePanel);
-        _chronicleFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
-        _chronicleFrame.Visible = false;
-        column.AddChild(_chronicleFrame);
-        _newspaperFrame = CreatePanel();
-        _newspaperFrame.AddThemeStyleboxOverride("panel", NewspaperPanel.Paper());
-        _newspaperFrame.AddChild(_newspaperPanel);
-        _newspaperFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
-        _newspaperFrame.Visible = false;
-        column.AddChild(_newspaperFrame);
-        _knowledgeFrame = CreatePanel();
-        _knowledgeFrame.AddChild(_knowledgePanel);
-        _knowledgeFrame.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
-        _knowledgeFrame.Visible = false;
-        column.AddChild(_knowledgeFrame);
         _personFrame = CreatePanel();
         _personFrame.AddChild(_personPanel);
         _personFrame.Position = _peopleFrame.Position;
@@ -1143,14 +1097,14 @@ public partial class GameHud : Control
         column.AddChild(_thingFrame);
 
         // Quase opacos: com o texto grande, passam por cima dos painéis dos lados.
-        // A folha do jornal fica de fora: é papel claro, com tinta escura.
-        foreach (var frame in new[] { _toolFrame, _priorityFrame, _stockFrame, _chronicleFrame, _knowledgeFrame, _personFrame, _circleFrame, _thingFrame })
+        foreach (var frame in new[] { _toolFrame, _priorityFrame, _stockFrame, _personFrame, _circleFrame, _thingFrame })
         {
             ((StyleBoxFlat)frame.GetThemeStylebox("panel")).BgColor = new Color(0.106f, 0.075f, 0.046f, 0.95f);
         }
         column.AddChild(panel);
         _panels.Add(panel);
         AddCorners();
+        AddStory();
     }
 
     /// <summary>A câmera sem teclado e sem roda, para quem joga com uma mão só.</summary>

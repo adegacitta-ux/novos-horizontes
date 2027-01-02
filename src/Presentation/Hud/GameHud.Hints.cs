@@ -143,8 +143,8 @@ public partial class GameHud
     {
         Learn(_personFrame.Visible, HintKind.People);
         Learn(_toolFrame.Visible, HintKind.Tools);
-        Learn(_chronicleFrame.Visible, HintKind.Chronicle);
-        Learn(_knowledgeFrame.Visible, HintKind.Knowledge);
+        Learn(_chroniclePanel.IsVisibleInTree(), HintKind.Chronicle);
+        Learn(_knowledgePanel.IsVisibleInTree(), HintKind.Knowledge);
         Learn(Menu.Visible && !Menu.IsTitle, HintKind.Menu);
 
         void Learn(bool isOpen, HintKind kind)

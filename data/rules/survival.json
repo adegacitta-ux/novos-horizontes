@@ -244,8 +244,10 @@
     "droughtLoss": 14, "weedsLoss": 8, "floodLoss": 10, "rabbitsFrom": 7, "rabbitLoss": 6, "frostPercent": 40 },
   // Acima de maxPeople de visits e de births, só chega ou nasce alguém se, do inverno ao fim do verão, nunca faltaram winterDays de comida.
   // Depois da primeira colheita, um canteiro para cada peoplePerField, ou para cada hungryPeoplePerField se a comida quase acabou;
-  // até fieldsPerSpring novos por ano.
-  "growth": { "maxPeople": 40, "winterDays": 1, "peoplePerField": 3, "hungryPeoplePerField": 2, "fieldsPerSpring": 3, "fieldReach": 14, "peoplePerTool": 10 },
+  // até fieldsPerSpring novos por ano, encostados em fileiras de fieldsPerRow. Em volta da fogueira, até plazaRadius células, o grupo
+  // não levanta nada por conta própria: é a praça. Quem joga pode construir ali.
+  "growth": { "maxPeople": 40, "winterDays": 1, "peoplePerField": 3, "hungryPeoplePerField": 2, "fieldsPerSpring": 3, "fieldReach": 14, "fieldsPerRow": 4,
+    "plazaRadius": 2, "peoplePerTool": 10 },
   // Negócios das casas: oficina, contratação e pagamento por carga.
   "businesses": {
     "startDay": 36, "hour": 9, "daysBetween": 4, "peoplePerBusiness": 5, "openCoins": 18, "materialCoins": 8,

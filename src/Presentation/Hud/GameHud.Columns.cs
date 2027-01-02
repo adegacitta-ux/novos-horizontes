@@ -66,7 +66,7 @@ public partial class GameHud
 
     /// <summary>Os painéis que abrem embaixo, à direita, um por vez.</summary>
     private PanelContainer[] Frames =>
-        [_toolFrame, _priorityFrame, _stockFrame, _chronicleFrame, _newspaperFrame, _knowledgeFrame, _personFrame, _circleFrame, _thingFrame];
+        [_toolFrame, _priorityFrame, _stockFrame, _storyFrame, _personFrame, _circleFrame, _thingFrame];
 
     /// <summary>Se o painel aberto embaixo, com o texto grande, chega até este aviso.</summary>
     private bool IsUnderPanel(Control notice) =>
@@ -202,6 +202,8 @@ public partial class GameHud
         _reportsFrame.Modulate = color;
         _panelColumn.Modulate = color;
         _personFrame.Modulate = color;
+        _storyFrame.Modulate = color;
+        _storyShade.Modulate = color;
         _soundFrame.Modulate = color;
         _cameraFrame.Modulate = color;
         _cellPanel.Modulate = color;

@@ -197,7 +197,7 @@ public sealed partial class Colony
             ProposalReason.DarkNights => DarkHomes().Select(b => b.Position).ToList(),
             _ => [],
         };
-        var sites = Map.Positions().Where(c => c.DistanceTo(Camp) > 2 && c.DistanceTo(Camp) <= Rules.Proposals.Reach && IsFree(c));
+        var sites = Map.Positions().Where(c => c.DistanceTo(Camp) <= Rules.Proposals.Reach && IsFree(c) && !FootprintOf(c, size).Any(IsOnPlaza));
         if (kind == BuildingKind.Torch)
         {
             // A tocha vai onde ilumina mais do que está no escuro.

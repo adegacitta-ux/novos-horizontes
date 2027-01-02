@@ -7,7 +7,7 @@ namespace NovosHorizontes.Presentation;
 public static partial class Texts
 {
     public const string HintDone = "✓ Isso mesmo";
-    public const string HintsSkipped = "Dicas desligadas. Para reler, abra História, embaixo, e depois Conhecimento. Para vê-las de novo, vá ao Menu, em Controles.";
+    public const string HintsSkipped = "Dicas desligadas. Para reler, abra História, embaixo, e depois Caderno. Para vê-las de novo, vá ao Menu, em Controles.";
     public const string HintsRestarted = "As dicas vão aparecer de novo na partida.";
 
     public static (string Title, string Text) Describe(HintKind hint, Colony colony) => hint switch
@@ -56,7 +56,7 @@ public static partial class Texts
         HintKind.Menu => (
             "Salvar e ajustar",
             "O jogo salva sozinho a cada amanhecer. No Menu, em cima, ou com Esc, você salva quando quiser e muda som, tela e teclas."),
-        _ => ("Reler quando quiser", "Em História, a página Conhecimento guarda tudo o que o jogo já explicou, inclusive os controles e onde fica cada informação."),
+        _ => ("Reler quando quiser", "Em História, a página Caderno guarda tudo o que o jogo já explicou, inclusive os controles e onde fica cada informação."),
     };
 
     /// <summary>
