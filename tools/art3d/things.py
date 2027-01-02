@@ -184,8 +184,9 @@ MODELS = {
     "stretched_hide": (scenery.stretched_hide, None), "wolf_den": (scenery.wolf_den, None), "street_sign": (scenery.street_sign, None),
     **{name: (build, None) for name, (*_, build) in landscape.PLANTS.items()},
     **{name: (build, TO_FRONT) for name, (*_, build) in landscape.CREATURES.items()},
-    **{f"held_{kind}": (tool(kind), PERSON_TO_FRONT) for kind in ("hammer", "axe", "spear", "rod", "hoe", "cup", "food", "charcoal", "knife", "scraper", "needle")},
-    **{f"held_{name}": (build, PERSON_TO_FRONT) for name, (build, _) in people.HELD.items() if name not in ("axe", "hammer", "spear", "rod", "hoe")},
+    **{f"held_{kind}": (tool(kind), PERSON_TO_FRONT) for kind in ("hammer", "axe", "spear", "rod", "hoe", "broom", "torch", "cup", "food", "charcoal", "knife", "scraper", "needle")},
+    **{f"held_{name}": (build, PERSON_TO_FRONT) for name, (build, _) in people.HELD.items() if name not in ("axe", "hammer", "spear", "rod", "hoe", "torch") and not name.startswith("broom")},
+    "litter_a": (lambda: scenery.litter(5), None), "litter_b": (lambda: scenery.litter(8), None),
 }
 
 if __name__ == "__main__":

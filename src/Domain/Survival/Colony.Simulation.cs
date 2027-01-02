@@ -53,6 +53,7 @@ public sealed partial class Colony
         UpdateTrades();
         UpdateLearning();
         UpdateRisk();
+        UpdateChores();
         UpdateMarket();
         UpdateBusinesses();
         UpdateBank();
@@ -223,6 +224,7 @@ public sealed partial class Colony
         var change = person switch
         {
             { StepTarget: not null } => -rule.WalkingLoss,
+            _ when Watcher == person => -Rules.Chores.WatchLoss,
             { IsTakingBreak: true } => WithRations(rule.RestRecovery),
             // Quem gela na noite mais fria treme em vez de dormir, e amanhece cansado.
             _ when IsSheltered(person) && IsColdestNight && person.GetNeed(NeedKind.Shelter).Value == 0 => -rule.IdleRecovery,
@@ -458,6 +460,11 @@ public sealed partial class Colony
             return ChooseGreetingPlace(person);
         }
 
+        if (Watcher == person)
+        {
+            return ChooseWatchPlace(person);
+        }
+
         if (IsNight)
         {
             if (TentOf(person) is { IsComplete: true } tent)
@@ -553,6 +560,7 @@ public sealed partial class Colony
             Assignment.Build => HelpNearestSite(person),
             Assignment.Tend => ChooseTending(person),
             Assignment.Farm => ChooseFarming(person),
+            Assignment.Clean => ChooseCleaning(person),
             _ => IsSettlement ? ChoosePastime(person) ?? ChooseLeisure(person) : null,
         };
 
@@ -827,6 +835,7 @@ public sealed partial class Colony
         OrderKind.Write => WriteNews(person, order),
         OrderKind.Bank => VisitBank(person, order),
         OrderKind.Farm => Farm(person, order),
+        OrderKind.Clean => Clean(person, order),
         OrderKind.Track => FollowTracks(person, order),
         OrderKind.Explore => Explore(person, order),
         _ => false,
@@ -1077,7 +1086,7 @@ public sealed partial class Colony
         var travel = TravelTo(person, shelter.Position, 0);
         var isCold = IsNeedActive(NeedKind.Shelter)
             && person.GetNeed(NeedKind.Shelter).Value < Rules.Rain.WarmUntil;
-        return travel == Travel.OnTheWay || (travel == Travel.Arrived && (IsNight || isCold || NeedsBed(person)));
+        return travel == Travel.OnTheWay || (travel == Travel.Arrived && (IsNight || isCold || NeedsBed(person) || IsSleepingAfterWatch(person)));
     }
 
     private Travel TravelTo(Person person, GridPosition target, int reach)

@@ -67,6 +67,7 @@ public partial class PersonPanel : VBoxContainer
     private readonly Label _life = new();
     private readonly Label _learning = new() { Name = "Learning" };
     private readonly Label _risk = new() { Name = "Risk" };
+    private readonly Label _chores = new() { Name = "Chores" };
     private readonly Label _trade = new();
     private readonly Label _purse = new();
     private readonly Label _view = new();
@@ -158,7 +159,7 @@ public partial class PersonPanel : VBoxContainer
 
         var facts = new VBoxContainer();
         facts.AddThemeConstantOverride("separation", 0);
-        foreach (var label in new[] { _risk, _learning, _trade, _purse, _trust, _view })
+        foreach (var label in new[] { _risk, _chores, _learning, _trade, _purse, _trust, _view })
         {
             facts.AddChild(Small(label));
         }
@@ -278,6 +279,9 @@ public partial class PersonPanel : VBoxContainer
         _risk.Text = Texts.RiskNote(colony, person);
         _risk.Visible = _risk.Text != "";
         _risk.AddThemeColorOverride("font_color", person.Wound is not null || (colony.HeavyWorkOf(person) is { } heavy && colony.IsDangerous(person, heavy)) ? Signals.BadText : new Color("c9c2b0"));
+        _chores.Text = Texts.ChoreNote(colony, person);
+        _chores.Visible = _chores.Text != "";
+        _chores.AddThemeColorOverride("font_color", person.Resents is not null ? Signals.BadText : new Color("c9c2b0"));
         _trade.Visible = person.Trade is not null;
         _trade.Text = Texts.TradeNote(colony, person);
         _purse.Text = Texts.PurseNote(colony, person);

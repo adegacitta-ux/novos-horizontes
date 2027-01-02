@@ -217,6 +217,7 @@ public sealed partial class Colony
         Assignment.Fish => HasWorkbench || _tools.Exists(t => Rules.Tools[t.Kind].Node == NodeKind.FishSpot),
         Assignment.Tend => IsLivestockKnown,
         Assignment.Farm => IsFieldKnown,
+        Assignment.Clean => AreChoresKnown,
         _ => true,
     };
 
@@ -315,6 +316,7 @@ public sealed partial class Colony
         }
 
         alerts.AddRange(ClothesWarnings());
+        alerts.AddRange(ChoreWarnings());
 
         return [.. alerts.OrderBy(a => a.IsCritical ? 0 : 1)];
     }

@@ -137,12 +137,13 @@ public sealed partial class Colony
 
         var loss = (IsNight ? rule.LossPerMinute * SeasonRule.ColdPercent / 100 : 0)
             + (IsRaining ? Rules.Rain.ColdPerMinute * SeasonRule.ColdPercent / 100 : 0);
+        loss = Watcher == person ? loss * Rules.Chores.WatchColdPercent / 100 : loss;
         loss = HasCoat(person) ? loss * Rules.CoatColdPercent / 100 : loss;
         return loss > 0 ? -loss : rule.RecoveryPerMinute;
     }
 
     /// <summary>Se a pessoa está com frio e tem onde se aquecer.</summary>
     private bool ShouldStayHome(Person person) =>
-        (NeedsBed(person) || (IsNeedActive(NeedKind.Shelter) && person.GetNeed(NeedKind.Shelter).Value < Rules.Rain.WarmUpBelow))
+        (NeedsBed(person) || IsSleepingAfterWatch(person) || (IsNeedActive(NeedKind.Shelter) && person.GetNeed(NeedKind.Shelter).Value < Rules.Rain.WarmUpBelow))
         && TentOf(person) is { IsComplete: true };
 }

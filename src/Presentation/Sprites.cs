@@ -226,6 +226,8 @@ public static class Sprites
         ["wreck_1_bare"] = new(62, 88),
         ["wreck_2_bare"] = new(62, 88),
         ["vow"] = new(22, 36),
+        ["litter_a"] = new(22, 18),
+        ["litter_b"] = new(22, 18),
         ["relic_paper"] = new(20, 24),
         ["relic_paper_sand"] = new(20, 17),
         ["relic_crate"] = new(24, 25),

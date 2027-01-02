@@ -63,6 +63,10 @@ Gente nova, na vila ou na vida adulta, chega sem saber. Quem começa um serviço
 
 Cortar árvore, quebrar pedra e levantar obra ficam perigosos quando dois ou mais problemas se juntam: não saber o serviço sem ninguém que ensine, cansaço, dia sem ânimo, chuva ou neve, ferramenta no fim, saúde fraca. Um ferimento já basta. Primeiro vem um susto, e o aviso diz a causa; quem insiste se machuca. O ferimento leve tira a pessoa do serviço pesado por um ou dois dias; o grave a deixa em casa por cerca de três, e alguém da casa ou de confiança por perto encurta isso. Vale a partir do dia 33. Em três partidas do dia 33 ao 100, de 10 a 18 sustos e de nenhum a três ferimentos; do dia 150 ao 186, com perto de 40 pessoas, de 11 a 13 sustos e de nenhum a dois ferimentos. Ninguém morreu, e comida, madeira e crescimento ficaram perto do que eram.
 
+### Trabalho ruim (0.62)
+
+Ninguém gosta de varrer, de carregar pedra nem de passar a noite de vigia. A vila suja o chão um pouco por dia, conforme a gente que tem; sujeira acumulada incomoda todo mundo. Quem faz muito mais do que os outros se queixa, e o histórico diz quem e por quê. Em Trabalho, na página Prioridades, dá para deixar com quem quiser, fazer rodízio ou recompensar com comida, e dispensar o vigia. Vale a partir do dia 36, com 8 moradores. Em duas partidas do dia 150 ao 164, com perto de 40 pessoas: sem divisão, o mesmo vigia se queixou em 11 de 14 dias; com rodízio ou recompensa, ninguém se queixou. Do dia 36 ao 55, com perto de 16 pessoas e sem divisão, a queixa do vigia dura quase todos os dias, com dois avisos no histórico. A vila não chegou a ficar suja, e ninguém morreu por causa disso. A sujeira que causa doença fica para a parte de água e sujeira.
+
 ### O que a 0.48 mediu
 
 Quatro partidas simuladas desde o primeiro dia, com todos os pedidos aceitos. Ninguém morreu de fome nem de frio, e as mortes foram de velhice:

@@ -631,11 +631,11 @@ public partial class Figure3D : Node3D
     private void ShowThings(string pose, string? held)
     {
         // O que se empunha gira com a mão; o que se carrega fica de pé.
-        var isWielded = held is "axe" or "hammer" or "spear" or "rod" or "hoe";
+        var isWielded = held is "axe" or "hammer" or "spear" or "rod" or "hoe" or "broom" or "torch";
         var tool = isWielded ? held : WalkGripOf(pose) is null ? PoseBook.ToolOf(pose) : null;
         if (isWielded)
         {
-            _pose.Aim = held switch { "spear" => new(0.18f, 0, 1), "rod" => new(0.5f, 0, 1), "hoe" => new(0.35f, 0, 1), _ => new(1, 0, -0.35f) };
+            _pose.Aim = held switch { "spear" => new(0.18f, 0, 1), "rod" => new(0.5f, 0, 1), "hoe" or "broom" or "torch" => new(0.35f, 0, 1), _ => new(1, 0, -0.35f) };
         }
 
         Put(_tool, ref _toolName, tool);
