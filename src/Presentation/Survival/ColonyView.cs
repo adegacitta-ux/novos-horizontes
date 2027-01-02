@@ -1460,11 +1460,15 @@ public partial class ColonyView : Node2D
             return StrokeOf(person) < 0.6f ? ReachFrame : StandFrame;
         }
 
-        // Sem machado, a madeira é juntada com as mãos.
-        var tool = person.Order!.Kind is OrderKind.Build or OrderKind.Craft or OrderKind.Repair
-            || _colony.Nodes.FirstOrDefault(n => n.Id == person.Order.TargetId)?.Kind is NodeKind.Boulder or NodeKind.Wreck
-                ? HammerFrame
-                : held == ToolKind.Axe ? AxeFrame : ReachFrame;
+        // Construção e reparo só mostram o martelo quando a pessoa realmente o segura.
+        // Fabricar uma ferramenta e construir sem martelo são trabalhos feitos com as mãos.
+        var tool = person.Order!.Kind is OrderKind.Build or OrderKind.Repair
+            ? held == ToolKind.Hammer ? HammerFrame : ReachFrame
+            : person.Order.Kind == OrderKind.Craft
+                ? ReachFrame
+                : _colony.Nodes.FirstOrDefault(n => n.Id == person.Order.TargetId)?.Kind is NodeKind.Boulder or NodeKind.Wreck
+                    ? HammerFrame
+                    : held == ToolKind.Axe ? AxeFrame : ReachFrame;
         return tool == ReachFrame
             ? StrokeOf(person) < 0.7f ? ReachFrame : StandFrame
             : StrokeOf(person) < 0.55f ? tool : tool + 1;

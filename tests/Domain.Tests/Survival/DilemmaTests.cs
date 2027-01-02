@@ -66,6 +66,14 @@ public class DilemmaTests
     }
 
     [Fact]
+    public void The_first_winter_food_question_is_suppressed_when_stock_covers_the_target()
+    {
+        var colony = AtWinter(food: 1000);
+        colony.RunUntil(() => colony.PendingDilemma == DilemmaKind.WinterFood || colony.Time.Hour == 13);
+        Assert.Null(colony.PendingDilemma);
+    }
+
+    [Fact]
     public void The_food_question_is_asked_once_per_winter()
     {
         var colony = NextWinter(percentOfTarget: 10);
@@ -107,6 +115,29 @@ public class DilemmaTests
         return Colony.FromSnapshot(
             first.Rules, first.Map,
             saved with { Minute = saved.Minute + (first.Rules.DaysPerYear * GameTime.MinutesPerDay) - 120, Stock = stock },
+            TestGame.Scenario);
+    }
+
+    /// <summary>Primeiro inverno, com estoque definido para testar abundância sem abrir o dilema.</summary>
+    private static Colony AtWinter(int food)
+    {
+        var rules = TestGame.Rules with
+        {
+            Dilemmas = TestGame.Rules.Dilemmas with { CastawaysDay = 99, WinterFoodDay = 10 },
+        };
+        var fresh = Colony.Start(rules, TestGame.Map, TestGame.Scenario).ToSnapshot();
+        return Colony.FromSnapshot(
+            rules, TestGame.Map,
+            fresh with
+            {
+                Minute = 9 * GameTime.MinutesPerDay + (9 * 60),
+                Stock = new Dictionary<ResourceKind, int>
+                {
+                    [ResourceKind.Water] = 40,
+                    [ResourceKind.Food] = food,
+                    [ResourceKind.Wood] = 40,
+                },
+            },
             TestGame.Scenario);
     }
 
