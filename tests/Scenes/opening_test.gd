@@ -1,8 +1,9 @@
 extends "map_and_camera_test.gd"
-## Abre uma partida nova e confere a história do Constância: as seis cenas, o clique que passa, o Esc que pula e a página na Crônica.
+## Abre uma partida nova e confere os quatro quadros, a chegada, o Esc e a página na Crônica.
 ## Uso: godot --fixed-fps 30 --path . -s tests/Scenes/opening_test.gd
 
-const PIECES: Array[String] = ["onde a voz de cada um falhava", "queimava as portas", "apareceu um papel", "Levava doze pessoas", "Foi Teresa quem cortou"]
+const CHRONICLE_PIECES: Array[String] = ["onde a voz de cada um falhava", "queimava as portas", "apareceu um papel", "Levava doze pessoas", "Foi Teresa quem cortou"]
+const OPENING_PIECES: Array[String] = ["A tempestade não deixou escolha.", "O mar levou o navio. E devolveu só o suficiente para passar a noite.", "4 conseguiram chegar à praia.", "A água está fria. A noite vai ser pior."]
 
 const SAVE := "teste-abertura"
 
@@ -39,47 +40,42 @@ func _start(name: String) -> void:
 func _check_scenes() -> void:
 	var clock: Label = _main.find_child("Clock", true, false)
 	_check(_narration.is_visible_in_tree() and not clock.is_visible_in_tree(), "a voz conta a história sem os painéis da partida")
-	_check(_told().contains(PIECES[0]), "a primeira cena é a da voz")
+	_check(_told().contains(OPENING_PIECES[0]), "o primeiro quadro apresenta o naufrágio")
+	_check(_button(_main, "Pular") != null, "Pular está visível desde o primeiro quadro")
 	_check(not _main.get_node("World").visible, "a ilha ainda não aparece")
 
-	# A cena espera o tempo da leitura e segue sozinha.
-	await _frames(150)
-	_check(_told().contains(PIECES[0]), "dá tempo de ler a primeira cena")
-	await _frames(120)
-	_check(_told().contains(PIECES[1]), "sem clicar, a cena seguinte vem sozinha")
+	# Os quadros têm duração própria; avançar manualmente não depende do texto antigo.
+	await _frames(60)
+	_check(_told().contains(OPENING_PIECES[0]), "o primeiro quadro permanece legível")
+	var text: Control = _narration.get_node("Story")
+	_check(text.get_global_rect().position.y > 360, "o texto fica embaixo e não cobre o desenho")
 	for scale: float in [1.5, 1.0]:
 		_main.get_node("UI/Hud").SetScale(scale)
 		await _frames(2)
-		var text: Control = _narration.get_node("Story")
 		_check(root.get_visible_rect().encloses(text.get_global_rect()), "a narração cabe com texto a %d%%" % roundi(scale * 100))
 	await _click(Vector2(640, 300))
 	await _click(Vector2(640, 300))
 	await _frames(32)
-	_check(_told().contains(PIECES[2]), "dois cliques seguidos passam uma cena só")
+	_check(_told().contains(OPENING_PIECES[1]), "dois cliques seguidos passam um quadro só")
 	await _tap(KEY_W)
-	await _frames(32)
-	_check(_told().contains(PIECES[2]), "uma tecla qualquer não passa a cena")
+	await _frames(3)
+	_check(_told().contains(OPENING_PIECES[1]), "uma tecla sem ação não avança o quadro")
 	await _tap(KEY_SPACE)
 	await _frames(32)
-	_check(_told().contains(PIECES[3]), "Espaço passa a cena")
+	_check(_told().contains(OPENING_PIECES[2]), "Espaço avança para a contagem dos sobreviventes")
 	await _tap(KEY_ENTER)
 	await _frames(32)
-	_check(_told().contains(PIECES[4]), "Enter passa a cena, e o nome escolhido está na história")
-	await _frames(300)
-	var story: Node = _main.get_node("UI/Story")
-	_check(story.get_node("Storm/StormFour").visible and not story.get_node("Storm/StormTwelve").visible, "depois do raio ficam quatro a bordo")
+	_check(_told().contains(OPENING_PIECES[3]), "Enter avança para a urgência da primeira noite")
+	await _wait_until(func(): return _main.get_node_or_null("UI/Story") == null, 240)
+	_check(_main.get_node_or_null("UI/Story") == null, "o quarto quadro encerra a abertura automaticamente")
 
 
 func _check_landing() -> void:
-	await _click(Vector2(640, 300))
-	await _frames(32)
 	_check(_main.get_node_or_null("UI/Story") == null, "os desenhos da história saem da memória")
-	_check(_told().contains("Faltava passar a noite"), "a última cena é a do barco que bate nas pedras")
-	_check(_main.get_node("World").visible, "a ilha aparece")
-	var arrival = _main.get_node("Colony").Arrival
-	_check(arrival != null and arrival.IsSailing, "o grupo permanece a bordo enquanto o Constância ainda se aproxima")
-	await _frames(26 * 30)
-	_check(_button(_main, "Começar") != null, "depois da chegada, o jogo explica o primeiro objetivo")
+	_check(_main.get_node("World").visible, "a ilha aparece após a abertura")
+	await _frames(3)
+	_check(_button(_main, "Começar") != null, "logo depois dos quadros, com o grupo já na praia, o jogo explica o primeiro objetivo")
+	_check(not _narration.is_visible_in_tree(), "a narração some com o último quadro")
 	_check(_main.find_child("Clock", true, false).text.contains("08:00"), "nenhum minuto passou durante a história")
 	await _press_button(_main, "Começar")
 
@@ -95,7 +91,7 @@ func _check_first_page() -> void:
 	var text := ""
 	for line: RichTextLabel in _main.find_child("Chronicle", true, false).find_children("*", "RichTextLabel", true, false):
 		text += line.get_parsed_text() + "\n"
-	for piece in PIECES.slice(0, 4) + ["Foi o fundador quem cortou", "Faltava passar a noite"]:
+	for piece in CHRONICLE_PIECES.slice(0, 4) + ["Foi o fundador quem cortou", "Faltava passar a noite"]:
 		_check(text.contains(piece), "a primeira página da Crônica guarda: %s" % piece)
 
 
@@ -106,10 +102,11 @@ func _check_skip() -> void:
 	await _press_button(_main, "Menu inicial")
 	await _frames(10)
 	await _start("")
-	for scene in 4:
+	for scene in 3:
 		await _click(Vector2(640, 300))
 		await _frames(32)
-	_check(_told().contains("Foi o fundador quem cortou"), "sem nome escolhido, a frase continua certa")
+	await _wait_until(func(): return _told().contains(OPENING_PIECES[3]), 120)
+	_check(_told().contains(OPENING_PIECES[3]), "sem nome escolhido, a abertura chega ao último quadro")
 	await _tap(KEY_ESCAPE)
 	await _frames(3)
 	_check(_main.get_node_or_null("UI/Story") == null and _button(_main, "Começar") != null, "Esc pula a história e a chegada")
@@ -118,3 +115,10 @@ func _check_skip() -> void:
 
 func _told() -> String:
 	return _narration.Told
+
+
+func _wait_until(condition: Callable, max_frames: int) -> void:
+	for frame in max_frames:
+		if condition.call():
+			return
+		await process_frame
