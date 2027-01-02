@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           global-json-file: global.json
           cache: true
@@ -27,7 +27,7 @@ jobs:
         run: dotnet test tests/Domain.Tests/NovosHorizontes.Domain.Tests.csproj --filter FullyQualifiedName~InventoryVariant7dTests --logger "console;verbosity=normal"
       - name: Publicar resumo das variantes
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: inventory-variants-first-seven-days
           path: artifacts/inventory_variants_7d.md
