@@ -950,21 +950,24 @@ public sealed partial class Colony
 
     private void TryStartGatherCoverage(Person original, Refreshment pause)
     {
+        var order = original.Order;
         if (pause.Need is not (NeedKind.Water or NeedKind.Food)
             || original.IsFounder
             || original.Assignment == Assignment.None
-            || original.Order is not
-            {
-                Kind: OrderKind.Gather,
-                ForHome: false,
-                ForSale: false,
-                BusinessId: null,
-                Cutting: null,
-            } order
+            || order is null
+            || order.Kind != OrderKind.Gather
+            || order.ForHome
+            || order.ForSale
+            || order.BusinessId is not null
+            || order.Cutting is not null
             || original.Cargo is not null
-            || _workCoverages.Exists(c => c.OriginalPersonId == original.Id && c.Status == WorkCoverageStatus.Active)
-            || _nodes.Find(n => n.Id == order.TargetId) is not { } node
-            || !WouldGather(node))
+            || _workCoverages.Exists(c => c.OriginalPersonId == original.Id && c.Status == WorkCoverageStatus.Active))
+        {
+            return;
+        }
+
+        var node = _nodes.Find(n => n.Id == order.TargetId);
+        if (node is null || !WouldGather(node))
         {
             return;
         }
@@ -1032,13 +1035,13 @@ public sealed partial class Colony
                 EndWorkCoverage(coverage, WorkCoverageStatus.Aborted);
             }
             else if (original.Assignment != coverage.Assignment
-                || original.Order is not { Kind: OrderKind.Gather } originalOrder
-                || originalOrder.TargetId != coverage.NodeId)
+                || original.Order?.Kind != OrderKind.Gather
+                || original.Order.TargetId != coverage.NodeId)
             {
                 EndWorkCoverage(coverage, WorkCoverageStatus.Cancelled);
             }
-            else if (substitute.Order is not { Kind: OrderKind.Gather } substituteOrder
-                || substituteOrder.TargetId != coverage.NodeId)
+            else if (substitute.Order?.Kind != OrderKind.Gather
+                || substitute.Order.TargetId != coverage.NodeId)
             {
                 EndWorkCoverage(coverage, WorkCoverageStatus.Aborted);
             }
