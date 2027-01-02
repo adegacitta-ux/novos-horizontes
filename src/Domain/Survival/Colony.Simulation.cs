@@ -807,9 +807,9 @@ public sealed partial class Colony
     {
         var handled = person.StoringMinutes;
         var isGoingOn = Perform(person, order);
-        if (!isGoingOn)
+        if (!isGoingOn && order.TargetId is int targetId)
         {
-            EndCoverageForSubstitute(person, order.TargetId, WorkCoverageStatus.Aborted);
+            EndCoverageForSubstitute(person, targetId, WorkCoverageStatus.Aborted);
         }
 
         if (person.StoringMinutes == handled)
