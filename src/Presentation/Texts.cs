@@ -111,6 +111,7 @@ public static partial class Texts
         Assignment.Hunt => "Caçar",
         Assignment.Tend => "Animais",
         Assignment.Farm => "Lavoura",
+        Assignment.Clean => "Limpeza",
         _ => assignment.ToString(),
     };
 
@@ -124,6 +125,7 @@ public static partial class Texts
         Goal.Works => "Obras",
         Goal.Animals => "Animais",
         Goal.Fields => "Lavoura",
+        Goal.Cleaning => "Limpeza",
         _ => goal.ToString(),
     };
 
@@ -296,6 +298,9 @@ public static partial class Texts
         MoodCause.Pushed => "O ritmo apertado do outono",
         MoodCause.RestKept => "As folgas mantidas",
         MoodCause.ForestLost => "A mata sendo derrubada",
+        MoodCause.AlwaysBadWork => "Faz sempre o serviço que ninguém quer",
+        MoodCause.DirtyVillage => "A vila suja",
+        MoodCause.SafeNight => "Dormiu com alguém de vigia",
         MoodCause.NewLeaderLiked => "Gosta de quem assumiu",
         MoodCause.NewLeaderDoubted => "Desconfia de quem assumiu",
         _ => cause.ToString(),
@@ -328,6 +333,8 @@ public static partial class Texts
         MoodCause.Rationing => "a comida repartida. Melhora no fim do inverno",
         MoodCause.Punished => "a punição na frente de todos. Uma festa ou uma promessa cumprida ajudam",
         MoodCause.Pushed => "o ritmo apertado do outono. Acaba em poucos dias",
+        MoodCause.AlwaysBadWork => "faz sempre o serviço que ninguém quer. Em Trabalho, na página Prioridades, divida em rodízio ou recompense",
+        MoodCause.DirtyVillage => "a vila suja. Aumente Limpeza em Prioridades",
         MoodCause.WordBroken => "a promessa quebrada. Cumpra a próxima",
         MoodCause.Unpaid => "o pagamento não veio. O negócio precisa vender mais ou pagar menos por carga",
         MoodCause.LostBusiness => "o negócio fechou. O tempo ajuda, e a oficina vazia pode ser ocupada de novo",
@@ -518,6 +525,11 @@ public static partial class Texts
             return $"Indo buscar: {Name(fetched.Kind).ToLowerInvariant()}" + cargo;
         }
 
+        if (colony.Watcher == person)
+        {
+            return person.StepTarget is null ? "De vigia, junto do fogo" : "Indo para a vigia";
+        }
+
         var activity = person.Order?.Kind switch
         {
             OrderKind.Move when colony.ToolOf(person) is { } idle && person.Order.Cell is { } end && end.DistanceTo(colony.ToolPlace) <= 1 =>
@@ -540,6 +552,7 @@ public static partial class Texts
             OrderKind.Track => person.StepTarget is null && colony.WolfTrail.Contains(person.Position) ? "Lendo as pegadas dos lobos" : "Seguindo a trilha dos lobos",
             OrderKind.Repair => "Consertando: " + (BuildingIn(colony, person.Order.TargetId) is { } worn ? LowerFirst(BuildingName(colony, worn)) : "obra"),
             OrderKind.Farm => FarmingText(colony, person),
+            OrderKind.Clean => person.StepTarget is null ? "Varrendo a vila" : "Indo varrer a vila",
             OrderKind.Tend => $"Tratando dos bichos: {PenName(colony, person.Order.TargetId)}",
             OrderKind.Slaughter => $"Abatendo um bicho: {PenName(colony, person.Order.TargetId)}",
             OrderKind.Capture => colony.Animals.FirstOrDefault(a => a.Id == person.Order.TargetId) is { } caught
@@ -557,7 +570,7 @@ public static partial class Texts
             OrderKind.Write => colony.IsWriting(person) ? $"Escrevendo a folha nº {colony.Editions.Count + 1} no mural" : "Indo escrever a folha do mural",
             OrderKind.Bank => Banking(colony, person),
             OrderKind.Rest => person.StepTarget is not null ? $"Indo para a {HomeWord(colony, person)}"
-                : $"{(colony.IsNight ? "Dormindo" : person.Wound is { IsGrave: true } ? "De cama, se recuperando," : "Se aquecendo")} na {HomeWord(colony, person)}",
+                : $"{(colony.IsNight ? "Dormindo" : person.Wound is { IsGrave: true } ? "De cama, se recuperando," : colony.IsSleepingAfterWatch(person) ? "Dormindo, depois da vigia," : "Se aquecendo")} na {HomeWord(colony, person)}",
             _ => person.StepTarget is not null ? (IsPlaying(colony, person) ? "Correndo por aí" : "Andando") : Idle(colony, person),
         };
         return activity + cargo + (colony.FullStockBehind(person) is { } full ? $"\n{Name(full)} cheia: ajudando onde falta" : Reason(colony, person) + Cutting(colony, person) + Waiting(colony, person));
@@ -633,6 +646,7 @@ public static partial class Texts
             ChoiceReason.Winter => "preparo para o inverno",
             ChoiceReason.WorkToFinish => "há obra ou conserto a fazer",
             ChoiceReason.AnimalsWaiting => "os bichos precisam de alguém",
+            ChoiceReason.LitterWaiting => "há sujeira no chão da vila",
             ChoiceReason.FieldWaiting => "a lavoura precisa de alguém",
             ChoiceReason.OwnTrade => $"vive {TradeOf(choice.Goal)}",
             ChoiceReason.OwnWill => "não confia em você e escolheu por conta própria",
@@ -717,6 +731,7 @@ public static partial class Texts
             ShortageCause.NoWorkers => "Ninguém livre. Aumente Animais em Prioridades",
             _ => "Já há gente indo",
         },
+        AlertKind.VillageDirty => DirtyAlert(alert),
         AlertKind.FieldWaiting => DescribeFieldAlert(colony, alert),
         AlertKind.PromiseOpen =>
             $"Você prometeu a {NameOf(colony, alert.PersonId)}: {Vow(alert.Promise!.Value, alert.Target)}" +
@@ -898,6 +913,8 @@ public static partial class Texts
             "Cada serviço agora pede jeito: quem nunca fez demora mais, gasta mais a ferramenta e às vezes estraga madeira. Ao lado de quem sabe, aprende depressa.",
         EventKind.RiskLearned =>
             "O serviço pesado agora pode machucar: madeira, pedra e obras. Com cansaço, chuva, ferramenta gasta ou pouca prática juntos, o perigo cresce. Primeiro vem um susto; ouça o aviso.",
+        EventKind.ChoresLearned => ChoresLearned,
+        EventKind.ChoreComplaint or EventKind.WatchDroveWolves => DescribeChore(colony, gameEvent),
         EventKind.WorkScare or EventKind.WorkerHurt or EventKind.WorkerHealed => DescribeRisk(colony, gameEvent),
         EventKind.CraftLearned => gameEvent.OtherId is null
             ? $"{NameOf(colony, gameEvent.PersonId)} já sabe {Doing(gameEvent.Goal!.Value)}. Aprendeu fazendo."

@@ -49,6 +49,10 @@ public partial class Colony3D : Node3D
     private readonly PropBatch _air = new() { MeshOf = AirMesh, CastsShadow = false };
     private readonly Dictionary<int, Figure3D> _people = [];
     private readonly Dictionary<int, Beast> _beasts = [];
+
+    /// <summary>Tochas de poste acesas agora; a luz seguinte é a da tocha do vigia.</summary>
+    private int _litTorches;
+
     private readonly List<OmniLight3D> _lights = [];
     private readonly ImmediateMesh _threads = new();
     private readonly MeshInstance3D _ghost = new() { Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
@@ -212,6 +216,11 @@ public partial class Colony3D : Node3D
             {
                 best = (pick, far);
             }
+        }
+
+        foreach (var (model, at, size, cell) in _view.LitterOnGround)
+        {
+            _props.Put(model, PropBatch.Standing(_ground.At(at), YawOf(cell), size));
         }
 
         foreach (var node in _colony.Nodes.Where(n => _view.SeenAt(n.Position) > 0f))
@@ -623,6 +632,7 @@ public partial class Colony3D : Node3D
             }
         }
 
+        _litTorches = torches;
         for (var i = 1 + torches; i < _lights.Count; i++)
         {
             _lights[i].Visible = false;
@@ -1192,6 +1202,11 @@ public partial class Colony3D : Node3D
                 _props.Put($"held_{item}", new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(facing.X, facing.Z)), _ground.OnGround(place.X + (side.X * 0.55f), place.Z + (side.Z * 0.55f), RestHeightOf(item))));
             }
 
+            if (figure.Held == "torch")
+            {
+                PutHandTorch(body, person.Id);
+            }
+
             if (_view.Arrival is null)
             {
                 PutDetails(figure, body, place, facing);
@@ -1206,7 +1221,7 @@ public partial class Colony3D : Node3D
         "bucket_empty" or "bucket_full" => 0.48f,
         "waterskin" => 0.52f,
         "pouch" => 0.3f,
-        "axe" or "hammer" or "spear" or "rod" or "hoe" => 0.05f,
+        "axe" or "hammer" or "spear" or "rod" or "hoe" or "broom" or "torch" => 0.05f,
         "meat" => 0.05f,
         _ => 0.21f,
     };
@@ -1225,6 +1240,14 @@ public partial class Colony3D : Node3D
 
         var shore = _ground.At(arrival.Shore);
         return (deck.Lerp(shore, landing) + new Vector3(0, Mathf.Sin(landing * Mathf.Pi) * 0.45f, 0), shore - deck);
+    }
+
+    /// <summary>A tocha na mão de quem vigia: a chama e a luz que anda com ela.</summary>
+    private void PutHandTorch(Figure3D body, int seed)
+    {
+        var tip = body.TipOf(0.6f);
+        Flame(tip, 0.3f, 0.5f, seed);
+        LightAt(1 + _litTorches, tip + new Vector3(0, 0.2f, 0), 5.5f, 1.2f * _night, seed);
     }
 
     private void PutDetails(Figure figure, Figure3D body, Vector3 place, Vector3 facing)

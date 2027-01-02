@@ -68,7 +68,7 @@
   "settlement": {
     "startDay": 13, "decisionMinutes": 60, "refillBelowPercent": 80, "warnBelowTenthsOfDay": 15,
     "reservePerPerson": { "Water": 10, "Food": 12, "Wood": 6, "Stone": 2, "Hide": 0 },
-    "weights": { "Water": 4, "Food": 4, "Wood": 3, "Stone": 1, "Hides": 2, "Works": 2, "Animals": 4, "Fields": 5 },
+    "weights": { "Water": 4, "Food": 4, "Wood": 3, "Stone": 1, "Hides": 2, "Works": 2, "Animals": 4, "Fields": 5, "Cleaning": 1 },
     "priorityPercent": { "Stopped": 0, "Low": 40, "Normal": 100, "High": 250 },
     "targetPercent": { "Stopped": 0, "Low": 50, "Normal": 100, "High": 150 },
     "practiceMinutesPerPercent": 240, "maxPracticePercent": 25,
@@ -84,7 +84,8 @@
       "Friend": -600, "Partner": -1000, "Rested": -1500, "CastawaysHelped": -800, "AteWell": -500,
       "LeakyTent": 2200, "ColdHearth": 900, "WornClothes": 400, "SameFood": 1000, "VariedFood": -500,
       "WordKept": -500, "WordBroken": 700, "Feast": -900, "Punished": 1400, "Pushed": 900, "RestKept": -500, "ForestLost": 500, "CozyHome": -200, "OwnTrade": -300, "GoodMeal": -300, "Unpaid": 900, "LostBusiness": 1200, "LeaderHoards": 900,
-      "NewLeaderLiked": -800, "NewLeaderDoubted": 1500
+      "NewLeaderLiked": -800, "NewLeaderDoubted": 1500,
+      "AlwaysBadWork": 1600, "DirtyVillage": 700, "SafeNight": -200
     },
     "workPercent": { "Content": 110, "Calm": 100, "Tense": 90, "Stressed": 75 },
     "leisureLossWorking": 8, "leisureByFire": 12, "leisureByFireUntil": 6000, "leisureByCircle": 30,
@@ -318,6 +319,13 @@
     "light": { "damage": 1500, "healPoints": 7000, "workPercent": 80, "pacePercent": 80 },
     "grave": { "damage": 4000, "healPoints": 14000, "workPercent": 40, "pacePercent": 50 },
     "healPerMinute": 1, "restHealPerMinute": 2, "careHealPerMinute": 1, "careWithin": 2
+  },
+  // Serviço ruim: limpar, carregar pedra e vigiar à noite. Os minutos de cada um pesam keptPercent no dia seguinte; quem passa de
+  // resentFrom e de resentPercent da média dos outros se queixa. turnMinutes é o tamanho de uma vez no rodízio.
+  "chores": {
+    "startDay": 36, "minPeople": 8, "peoplePerLitter": 4, "litterMinutes": 40, "cleaningEffort": 14, "dirtyPerTen": 5, "littersPerWorker": 4,
+    "keptPercent": 75, "watchMinutes": 240, "resentFrom": 480, "resentPercent": 250, "turnMinutes": 180, "rewardFrom": 60, "rewardFood": 1,
+    "daysBetweenNews": 4, "daysBeforeRepeat": 12, "watchReach": 14, "watchLoss": 4, "watchColdPercent": 30, "sleepUntilHour": 11
   },
   // A vila que já não cabe em volta de uma fogueira só gasta mais: cada casa tem o seu fogo, a roupa puí, o conserto custa
   // conforme a moradia, e a praga entra na lavoura grande. Nada disto vale antes desse tamanho, menos o conserto de cabanas e casas.

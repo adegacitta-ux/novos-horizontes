@@ -170,6 +170,18 @@ public sealed class Person
     /// <summary>Quando escapou por pouco, ou se machucou, no trabalho pela última vez.</summary>
     public long? ScaredAt { get; internal set; }
 
+    /// <summary>Quanto do serviço ruim que fez ainda pesa, em minutos.</summary>
+    internal Dictionary<ChoreKind, int> Chores { get; init; } = [];
+
+    /// <summary>Minutos de serviço ruim desde a última manhã.</summary>
+    internal int ChoresToday { get; set; }
+
+    /// <summary>De que serviço se queixa, por fazer muito mais do que os outros; nulo para quem não se queixa.</summary>
+    public ChoreKind? Resents { get; internal set; }
+
+    /// <summary>Dia da última porção a mais pelo serviço ruim.</summary>
+    public int RewardedDay { get; internal set; }
+
     /// <summary>Minuto da morte, para o luto dos outros.</summary>
     public long? DiedAt { get; internal set; }
 

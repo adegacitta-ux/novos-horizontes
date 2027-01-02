@@ -77,6 +77,10 @@ AXE = (
 HOE = (
     pose(tool="hoe", aim=(.25, .06, 1), hands=((.2, .13, .82), (.17, -.03, .62)), feet=((-.11, .09, 0), (.14, -.08, 0)), lean=-.01),
     pose(tool="hoe", aim=(.72, 0, -.69), hands=((.34, .06, .47), (.2, -.03, .57)), feet=((-.13, .09, 0), (.17, -.08, 0)), lean=.2, crouch=.05, nod=.15))
+# Varrer: as duas mãos no cabo e a ponta rente ao chão, de um lado ao outro.
+SWEEP = (
+    pose(tool="broom", aim=(.42, .5, -1), hands=((.29, .13, .41), (.16, -.02, .65)), feet=((-.1, .09, 0), (.13, -.08, 0)), lean=.17, nod=.2, look=-.12),
+    pose(tool="broom", aim=(.48, -.42, -1), hands=((.31, .03, .41), (.17, .1, .65)), feet=((-.1, .09, 0), (.13, -.08, 0)), lean=.19, nod=.2, look=.12))
 REACH = (
     pose(hands=((.36, .09, .3), (.35, -.08, .27)), feet=((-.1, .09, 0), (.13, -.08, 0)), lean=.3, crouch=.1),
     pose(hands=((.2, .1, .58), (.19, -.09, .55)), feet=((-.08, .09, 0), (.11, -.08, 0)), lean=.05, crouch=.01, nod=.2))
@@ -122,6 +126,7 @@ POSES = {
     **{f"hammer_{i}": between(*HAMMER, t, lift) for i, (t, lift) in enumerate(((0, 0), (.35, .05), (.7, .05), (1, 0)))},
     **{f"axe_{i}": between(*AXE, t, lift) for i, (t, lift) in enumerate(((0, 0), (.35, .06), (.7, .06), (1, 0)))},
     **{f"hoe_{i}": between(*HOE, t, lift) for i, (t, lift) in enumerate(((0, 0), (.35, .05), (.7, .05), (1, 0)))},
+    **{f"sweep_{i}": between(*SWEEP, t) for i, t in enumerate((0, .35, .7, 1))},
     **{f"reach_{i}": between(*REACH, t) for i, t in enumerate((0, .5, 1))},
     **{f"rod_{i}": between(*ROD, t) for i, t in enumerate((0, .5, 1))},
     **{f"spear_{i}": between(*SPEAR, t) for i, t in enumerate((0, .5, 1))},
@@ -319,7 +324,7 @@ def tool(kind, hand, aim):
         tube([hand - aim * .02, hand + aim * .07], [.006, .003], material("#d8ceb4", .1, 10, .5), 6)
         return
     side = aim.cross(Vector((0, 1, 0))).normalized()
-    back, reach = {"hammer": (.05, .24), "axe": (.16, .3), "rod": (.12, .78), "spear": (.42, .46), "hoe": (.2, .56)}[kind]
+    back, reach = {"hammer": (.05, .24), "axe": (.16, .3), "rod": (.12, .78), "spear": (.42, .46), "hoe": (.2, .56), "broom": (.34, .3), "torch": (.1, .3)}[kind]
     tip = hand + aim * reach
     tube([hand - aim * back, tip], .011 if kind != "rod" else [.015, .008], wood, 8)
     if kind == "hammer":
@@ -339,6 +344,19 @@ def tool(kind, hand, aim):
         thin = aim * .007
         mesh([top - y * .6 - thin, top + y * .6 - thin, low + y - thin, low - y - thin, top - y * .6 + thin, top + y * .6 + thin, low + y, low - y],
              [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], iron)
+    elif kind == "broom":
+        # Galhos finos amarrados na ponta, abertos como um leque achatado.
+        twig, rope = material("#7d5f35", .4, 30, bump=.8), material("#4f4029", .2, 20)
+        across = aim.cross(side).normalized()
+        for i in range(-4, 5):
+            for j in (-1, 0, 1):
+                spread = side * (i * .019) + across * (j * .015)
+                tube([tip - aim * .05 + spread * .25, tip + aim * .05 + spread * .55, tip + aim * (.17 - abs(i) * .006) + spread], [.007, .007, .003], twig, 5)
+        for at in (-.02, .015):
+            tube([tip + aim * (at - .007), tip + aim * (at + .007)], .021, rope, 10)
+    elif kind == "torch":
+        # Panos enrolados na ponta, já pretos; a chama é do jogo.
+        tube([tip - aim * .05, tip - aim * .01, tip + aim * .04, tip + aim * .07], [.016, .032, .034, .018], material("#2a211a", .5, 22, bump=.9), 12)
     elif kind == "spear":
         tube([tip - aim * .01, tip + aim * .03, tip + aim * .12], [.012, .026, .001], iron, 4)
 
@@ -392,7 +410,10 @@ HELD = {
     "meat": (lambda: held(scenery.meat, 1.0, .03), .03),
     "hide": (lambda: held(scenery.hides, .62, .06), .06),
     **{kind: (lambda kind=kind, aim=aim: tool(kind, Vector((0, 0, 0)), Vector(aim).normalized()), .02) for kind, aim in (
-        ("axe", (1, 0, -.3)), ("hammer", (1, 0, -.35)), ("spear", (.18, 0, 1)), ("rod", (.5, 0, 1)), ("hoe", (.35, 0, 1)))},
+        ("axe", (1, 0, -.3)), ("hammer", (1, 0, -.35)), ("spear", (.18, 0, 1)), ("rod", (.5, 0, 1)), ("hoe", (.35, 0, 1)),
+        # Varrendo, a ponta vai e volta pelo chão.
+        ("broom", (.3, 0, 1)), ("torch", (.35, 0, 1)))},
+    **{f"broom_{i}": (lambda aim=aim: tool("broom", Vector((0, 0, 0)), Vector(aim).normalized()), .02) for i, aim in enumerate(((.25, 0, -1), (.5, .2, -.9), (.75, 0, -.8)))},
 }
 HELD_SIZE = (84, 84, 42, 48)
 

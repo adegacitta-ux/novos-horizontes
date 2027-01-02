@@ -477,14 +477,14 @@ Tudo sobre as pessoas fica em uma gaveta à esquerda, da mesma largura; o cartã
 - **Filtros:** Todos, Precisam de você, No trabalho, De folga, Crianças e jovens, cada um com a quantidade. "Precisam de você" diz o motivo no cartão: saúde ou necessidade baixa, pedido, promessa, ideia ou humor no limite (`Texts.NeedOf`).
 - **Busca pelo nome:** acento e maiúscula não importam. Enquanto se escreve, as teclas não mexem na câmera; Esc limpa e sai.
 - **Casas:** o desenho da moradia, o clima da casa e o rosto de cada um que mora ali. Um rosto abre a ficha.
-- **Ficha:** toma o lugar da galeria. "‹ Todos" volta a ela. Duas páginas: **Agora** (o perigo do serviço, com a causa e o que fazer, ou o ferimento e a recuperação (0.59), o que está aprendendo e com quem (0.57), ofício, moedas, confiança, como acordou hoje (0.55), o que pesa no humor, relações e família) e **Vida** (de onde veio, o que não esquece, aptidões, com o que aprende e o que pode ensinar, e lugares). O rosto de alguém nas relações leva à ficha dessa pessoa. As ações ficam sempre embaixo. Com pouca altura, o retrato rola junto com a página.
+- **Ficha:** toma o lugar da galeria. "‹ Todos" volta a ela. Duas páginas: **Agora** (o perigo do serviço, com a causa e o que fazer, ou o ferimento e a recuperação (0.59), o serviço ruim que pesa e como resolver (0.62), o que está aprendendo e com quem (0.57), ofício, moedas, confiança, como acordou hoje (0.55), o que pesa no humor, relações e família) e **Vida** (de onde veio, o que não esquece, aptidões, com o que aprende e o que pode ensinar, e lugares). O rosto de alguém nas relações leva à ficha dessa pessoa. As ações ficam sempre embaixo. Com pouca altura, o retrato rola junto com a página.
 - O teste é `people_test.gd`, no 2D e no 3D.
 
 ### 19.6 Construir e Trabalho (0.56)
 - **Cartões com desenho:** obras e ferramentas têm a foto do modelo do mundo (`tools/art/render_pictures.gd`), o nome e o custo em desenhos e números. O que falta leva "!" além da cor. O cartão apagado ainda se reconhece.
 - **Construir** é uma bandeja baixa, para o lugar da obra continuar à vista. A linha de cima diz para que serve a obra apontada, o custo e o que falta; sem nenhuma apontada, o que a vila já tem. Só aparecem as obras que dá para fazer nesta fase.
 - **Trabalho** é uma gaveta à direita, com as duas páginas e Fechar no alto (`Drawer.cs`). Quando não cabe, o conteúdo rola e o alto fica.
-- **Prioridades:** uma faixa por meta, com estoque e meta, até três rostos de quem está nela e um trilho de quatro pontos, com o nome escrito em cada um. Ofícios, confiança e festa ficam embaixo.
+- **Prioridades:** uma faixa por meta, com estoque e meta, até três rostos de quem está nela e um trilho de quatro pontos, com o nome escrito em cada um. O serviço que ninguém quer (0.62) vem logo depois das faixas: três botões para dividir, a vigia à noite, o que cada escolha custa e quem se queixa. Ofícios, confiança e festa ficam embaixo.
 - **Ferramentas:** quantas o grupo tem, com quem estão e uma barra para cada uma, das mais gastas para as mais novas. O painel da bancada usa os mesmos cartões.
 - **Dicas dos controles:** com a bandeja aberta, a dica fica à esquerda, e não em cima dela, para o meio da tela continuar livre. Com a lista de moradores aberta ao mesmo tempo, ela volta ao centro.
 - O teste é `work_test.gd`, no 2D e no 3D.

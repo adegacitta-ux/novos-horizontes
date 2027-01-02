@@ -178,6 +178,7 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 | Consumo da vila grande: fogo em cada casa, roupa que se gasta, praga na lavoura | Existe (0.51) | `Colony.Consumption.cs`, `Colony.Fields.cs`; só com mais de 16 pessoas ou três canteiros |
 | Aprender um serviço, com quem ensina ao lado | Existe (0.57) | `Colony.Learning.cs`, `Texts.Learning.cs`; madeira, comida, pedra, obras, bichos e lavoura, a partir do dia 30 |
 | Risco no trabalho: susto, ferimento, recuperação com quem cuida | Existe (0.59) | `Colony.Risk.cs`, `Texts.Risk.cs`; madeira, pedra e obras, a partir do dia 33. A caça tem o seu próprio risco |
+| Trabalho ruim: limpeza, pedra e vigia à noite, com rodízio ou recompensa | Existe (0.62) | `Colony.Chores.cs`, `Texts.Chores.cs`; a partir do dia 36, com 8 moradores. Sujeira ainda não causa doença |
 | Disposição de cada dia, com as causas na ficha | Existe (0.55) | `Colony.Disposition.cs`, `Texts.Disposition.cs`; quem trabalha e quem lidera, depois que o humor entra; o corpo e o passo ainda não a mostram |
 | Lista por casas que se abrem | Existe (0.48) | `HouseRow.cs`, `GameHud.Columns.cs` |
 | Casamento junto da fogueira | Existe (0.46) | `Colony.Weddings.cs`; `ColonyView.Family.cs`; sem separação nem nova união → #115 |
