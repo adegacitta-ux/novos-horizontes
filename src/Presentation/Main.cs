@@ -814,7 +814,7 @@ public partial class Main : Node
     {
         CloseStory();
         SetWorldVisible(true);
-        JumpTo(_arrival!.Boat);
+        JumpTo(ShowsBoatArrival ? _arrival!.Boat : _world.ToWorld(_colony.Founder.Position));
         _sound.PlayArrival();
     }
 
