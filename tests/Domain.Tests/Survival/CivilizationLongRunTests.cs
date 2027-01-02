@@ -92,9 +92,9 @@ public sealed class CivilizationLongRunTests
         foreach (var person in colony.People)
         {
             Assert.InRange(person.Health, 0, GameRules.Full);
-            foreach (var need in person.Needs)
+            foreach (var kind in Enum.GetValues<NeedKind>())
             {
-                Assert.InRange(need.Value.Value, 0, GameRules.Full);
+                Assert.InRange(person.GetNeed(kind).Value, 0, GameRules.Full);
             }
         }
     }
