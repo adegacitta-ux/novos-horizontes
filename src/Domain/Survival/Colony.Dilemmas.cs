@@ -211,8 +211,8 @@ public sealed partial class Colony
         }
 
         // Cada dilema aparece uma vez. O da comida, que só faz sentido no inverno, volta nos invernos apertados.
-        if (Time.Day >= Rules.Dilemmas.WinterFoodDay && Season == Season.Winter
-            && (!WasDecided(DilemmaKind.WinterFood) || (IsShortForWinter && !WasDecidedWithin(DilemmaKind.WinterFood, Rules.DaysPerSeason))))
+        if (Time.Day >= Rules.Dilemmas.WinterFoodDay && Season == Season.Winter && IsShortForWinter
+            && (!WasDecided(DilemmaKind.WinterFood) || !WasDecidedWithin(DilemmaKind.WinterFood, Rules.DaysPerSeason)))
         {
             PendingDilemma = DilemmaKind.WinterFood;
         }
