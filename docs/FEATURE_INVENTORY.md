@@ -117,7 +117,7 @@ Conflitos: a 10×, o laço do tempo não para quando nasce um dilema (`Main.cs:5
 | Melhoria de moradia | Existe (0.38) | Conforto em 3 níveis, por passatempo; barraca, cabana e casa no mesmo lugar (`Colony.Homes.cs`, `HomeRule.cs`); sem ampliar nem voltar atrás |
 | Casa do casal | Existe (0.38) | `Colony.Homes.cs`; no lugar de uma das duas barracas, com a obra visível |
 | Estoque único com capacidade por recurso | Parcial | Base 40 + 80/armazém; sem estoque por prédio (`Colony.cs:63-64`) |
-| Trilhas pelo uso e calçamento autônomo | Parcial | `Colony.Trails.cs`; calçamento do dia 26, não desenhado pelo jogador |
+| Trilhas pelo uso e calçamento autônomo | Parcial | `Colony.Trails.cs`; calçamento do dia 26, só onde há movimento, e largura pelo uso (0.63); não desenhado pelo jogador |
 | Rotação, fila de obras, zoneamento, lotes, distritos | Não definido | Orientação fixa; reserva de material para uma obra |
 | Reforma, ampliação, mudança de uso, histórico do prédio | Planejado | `docs/BUILDING_LIFECYCLE_AND_REUSE.md` |
 | Expansão, colônias, diplomacia, guerra | Planejado | `docs/TERRITORIAL_GOVERNANCE.md`, não implementado |

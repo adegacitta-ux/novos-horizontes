@@ -119,17 +119,21 @@ void fragment() {
 	}
 
 	// Trilha: terra batida, com a beira irregular do mato pisado.
-	vec2 trail = texture(trails, (cell + bend * 0.25 + 0.5) / map_size).rg;
+	vec3 trail = texture(trails, (cell + bend * 0.25 + 0.5) / map_size).rgb;
 	float worn = trail.r;
 	float path = smoothstep(0.12, 0.5, worn + (fine - 0.5) * 0.35 + (grain - 0.5) * 0.15);
 	land = mix(land, PATH * (0.72 + 0.3 * fine + 0.32 * grain), path * 0.92);
 
-	// Calçamento: pedras de vários tons, com terra nas juntas.
+	// Calçamento: pedras de vários tons, com terra nas juntas. Com muita gente, lajes largas e gastas; com pouca, pedra miúda e mato entre elas.
+	float busy = smoothstep(0.44, 0.56, trail.b + (medium - 0.5) * 0.12);
+	float quiet = 1.0 - smoothstep(0.14, 0.32, trail.b + (medium - 0.5) * 0.12);
 	float paved = smoothstep(0.2, 0.42, trail.g + (fine - 0.5) * 0.25);
-	vec2 stone = cobbles(cell * 4.6);
+	vec2 stone = busy > 0.5 ? cobbles(cell * 3.1) : cobbles(cell * 4.6);
 	vec3 slab = mix(vec3(0.36, 0.345, 0.32), vec3(0.56, 0.54, 0.5), stone.y) * (0.72 + 0.3 * grain + 0.2 * fine);
 	slab *= 0.8 + 0.25 * smoothstep(0.08, 0.4, stone.x);
-	land = mix(land, mix(land * 0.62, slab, smoothstep(0.05, 0.16, stone.x)), paved);
+	slab = mix(slab, slab * vec3(1.16, 1.13, 1.07), busy);
+	vec3 joint = mix(land * 0.62, grass * 0.85, quiet);
+	land = mix(land, mix(joint, slab, smoothstep(0.05, mix(0.16, 0.34, quiet), stone.x)), paved);
 
 	// A neve cobre primeiro as manchas altas do ruído e poupa a beira da água.
 	float cover_snow = smoothstep(1.0 - snow, 1.25 - snow, medium * 0.6 + fine * 0.4 + 0.2) * smoothstep(0.55, 0.85, c.r);

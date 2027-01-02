@@ -66,12 +66,19 @@ void fragment() {
 	n = mix(n, texture(rock_n, wall / 3.2).rgb, stony);
 
 	// Trilhas de terra batida; as calçadas ganham pedras.
-	vec2 path = texture(trails, (cell + 0.5) / map_size + (vec2(fine, medium) - 0.5) * 0.012).rg;
+	vec3 path = texture(trails, (cell + 0.5) / map_size + (vec2(fine, medium) - 0.5) * 0.012).rgb;
+	vec3 wild = color;
 	float walked = smoothstep(0.18, 0.62, path.r + (fine - 0.5) * 0.35);
 	color = mix(color, earth * vec3(0.92, 0.88, 0.80) * mix(0.62, 0.86, smoothstep(0.4, 1.0, path.r)), walked * 0.92);
 	float paved = smoothstep(0.35, 0.55, path.g + (fine - 0.5) * 0.2);
-	color = mix(color, texture(rock, at / 1.5).rgb * vec3(0.66, 0.62, 0.56) * mix(0.85, 1.1, fine), paved);
-	n = mix(n, texture(rock_n, at / 1.5).rgb, paved);
+	// Com muita gente, lajes largas e claras de tão gastas; com pouca, pedra miúda e mato entre elas.
+	float busy = step(0.5, path.b + (medium - 0.5) * 0.12);
+	float quiet = 1.0 - smoothstep(0.14, 0.32, path.b + (medium - 0.5) * 0.12);
+	float slab_size = busy > 0.5 ? 2.1 : 1.5;
+	vec3 slab = texture(rock, at / slab_size).rgb * mix(vec3(0.66, 0.62, 0.56), vec3(0.76, 0.72, 0.65), busy) * mix(0.85, 1.1, fine);
+	slab = mix(slab, wild * 0.9, quiet * smoothstep(0.38, 0.6, fine) * 0.85);
+	color = mix(color, slab, paved);
+	n = mix(n, texture(rock_n, at / slab_size).rgb, paved);
 
 	// Areia molhada junto do mar.
 	float damp = smoothstep(0.42, 0.05, place.y + (medium - 0.5) * 0.25);
