@@ -15,7 +15,7 @@ func _run() -> void:
 	await _press_button(main, "Nova Partida")
 	await _press_button(main, "Embarcar")
 	_check(root.disable_3d, "a história também não gasta com o 3D")
-	for scene in 5:
+	for quadro in 4:
 		main.get_node("UI/Story").Next()
 		await _frames(32)
 	var stage: Node3D = main.get_node("Stage")

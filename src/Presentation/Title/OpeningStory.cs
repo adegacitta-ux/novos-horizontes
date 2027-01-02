@@ -6,8 +6,9 @@ using NovosHorizontes.Presentation.Audio;
 namespace NovosHorizontes.Presentation.Title;
 
 /// <summary>
-/// A história do Constância, antes da chegada: a tela escura, o cais, o papel, o mar aberto e a tempestade. As figuras vêm de
-/// tools/art/render_opening.py; o céu, a água, a chuva, a luz e o movimento são feitos aqui. Só mostra e avisa: a partida nem começou.
+/// A abertura, antes da chegada. Com quatro textos, mostra os quatro quadros do naufrágio, que é o que a partida nova usa. Com cinco ou
+/// mais, conta a história antiga: a tela escura, o cais, o papel, o mar aberto e a tempestade, com figuras de tools/art/render_opening.py
+/// e o céu, a água, a chuva, a luz e o movimento feitos aqui. Só mostra e avisa: a partida nem começou.
 /// </summary>
 public sealed partial class OpeningStory : Control
 {
@@ -41,6 +42,9 @@ public sealed partial class OpeningStory : Control
 
     private const float QuayZoom = 1.09f;
 
+    /// <summary>Quanto dura cada um dos quatro quadros: a queda, o que sobrou, a contagem e a primeira ameaça.</summary>
+    private static readonly float[] FrameSeconds = [5f, 6f, 6f, 5f];
+
     /// <summary>Quando a pena começa e termina o nome.</summary>
     private const float SignFrom = 5.2f;
     private const float SignTo = 10.4f;
@@ -56,20 +60,21 @@ public sealed partial class OpeningStory : Control
     private readonly ColorRect _rainRect;
     private readonly ColorRect _flash = new() { Color = new Color("cfe0f5"), MouseFilter = MouseFilterEnum.Ignore };
     private readonly ColorRect _dark = new() { Color = Colors.Black, MouseFilter = MouseFilterEnum.Ignore };
-    private readonly TextureRect _quay = Picture("quay");
-    private readonly TextureRect _quayBoat = Picture("quay_boat");
+    private readonly TextureRect _quay = Picture("quay.webp");
+    private readonly TextureRect _quayBoat = Picture("quay_boat.webp");
     private readonly TextureRect _doorGlow = Glow(new Color(1f, 0.45f, 0.14f));
     private readonly TextureRect _lanternGlow = Glow(new Color(1f, 0.62f, 0.28f));
     private readonly Control _breath = New("Breath");
-    private readonly TextureRect _paper = Picture("paper");
-    private readonly TextureRect _hand = Picture("hand");
+    private readonly TextureRect _paper = Picture("paper.webp");
+    private readonly TextureRect _hand = Picture("hand.webp");
     private readonly Control _ink = New("Ink");
-    private readonly TextureRect _boat = Picture("sail");
-    private readonly TextureRect _twelve = Picture("storm_twelve");
-    private readonly TextureRect _four = Picture("storm_four");
-    private readonly TextureRect _mast = Picture("storm_mast");
+    private readonly TextureRect _boat = Picture("sail.webp");
+    private readonly TextureRect _twelve = Picture("storm_twelve.webp");
+    private readonly TextureRect _four = Picture("storm_four.webp");
+    private readonly TextureRect _mast = Picture("storm_mast.webp");
     private readonly HashSet<string> _sounded = [];
-    private readonly TextureRect[] _frames = [PictureFile("01_a_queda.png"), PictureFile("02_o_que_sobrou.png"), PictureFile("03_a_contagem.png"), PictureFile("04_a_primeira_ameaca.png")];
+    private readonly TextureRect[] _frames =
+        [Picture("01_a_queda.png"), Picture("02_o_que_sobrou.png"), Picture("03_a_contagem.png"), Picture("04_a_primeira_ameaca.png")];
     private bool _fourFrameMode;
     private readonly GradientTexture2D _puff = Radial(new Color(0.8f, 0.86f, 0.95f));
     private IReadOnlyList<string> _texts = [];
@@ -106,7 +111,7 @@ public sealed partial class OpeningStory : Control
         }
     }
 
-    public StoryMood Mood => Scene switch
+    public StoryMood Mood => _fourFrameMode ? FrameMood : Scene switch
     {
         0 => new StoryMood(0.5f, 0f, 0.05f),
         1 => new StoryMood(0.2f, 0f, 0.3f),
@@ -115,7 +120,19 @@ public sealed partial class OpeningStory : Control
         _ => new StoryMood(0.75f, 0.75f, 0.7f),
     };
 
-    private float SceneSeconds => _fourFrameMode ? new[] { 5f, 6f, 6f, 5f }[Scene] : Texts.ReadingSeconds(Text) + RestSeconds;
+    /// <summary>Verdadeiro quando não há desenho para ver, só a voz no escuro.</summary>
+    public bool IsDark => !_fourFrameMode && Scene == 0;
+
+    /// <summary>A tempestade abre a história, recua na praia e deixa só o vento frio na mata.</summary>
+    private StoryMood FrameMood => Scene switch
+    {
+        0 => new StoryMood(0.75f, 0.75f, 0.7f),
+        1 => new StoryMood(0.5f, 0.12f, 0.3f),
+        2 => new StoryMood(0.35f, 0f, 0.16f),
+        _ => new StoryMood(0.1f, 0f, 0.4f),
+    };
+
+    private float SceneSeconds => _fourFrameMode ? FrameSeconds[Scene] : Texts.ReadingSeconds(Text) + RestSeconds;
 
     public override void _Ready()
     {
@@ -145,7 +162,14 @@ public sealed partial class OpeningStory : Control
         Fill(_scenes[4], _mast, _twelve, _four);
         _breath.Draw += DrawBreath;
         _ink.Draw += DrawName;
-        foreach (var frame in _frames) { AddChild(frame); frame.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); frame.Visible = false; }
+        foreach (var frame in _frames)
+        {
+            AddChild(frame);
+            frame.StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered;
+            frame.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            frame.Visible = false;
+        }
+
         foreach (var layer in new[] { _frontWave, _rainRect, _flash, _dark })
         {
             AddChild(layer);
@@ -207,8 +231,18 @@ public sealed partial class OpeningStory : Control
             _scenes[i].Visible = !_fourFrameMode && i == scene;
         }
 
-        for (var i = 0; i < _frames.Length; i++) _frames[i].Visible = _fourFrameMode && i == scene;
-        if (_fourFrameMode) { _skyRect.Visible = _backWave.Visible = _frontWave.Visible = _rainRect.Visible = _flash.Visible = false; Arrange(); return; }
+        for (var i = 0; i < _frames.Length; i++)
+        {
+            _frames[i].Visible = _fourFrameMode && i == scene;
+        }
+
+        if (_fourFrameMode)
+        {
+            _skyRect.Visible = _backWave.Visible = _frontWave.Visible = _rainRect.Visible = _flash.Visible = false;
+            Arrange();
+            return;
+        }
+
         _skyRect.Visible = scene is 1 or 3 or 4;
         _backWave.Visible = _frontWave.Visible = scene is 3 or 4;
         _rainRect.Visible = scene is 1 or 4;
@@ -267,7 +301,12 @@ public sealed partial class OpeningStory : Control
     private void Arrange()
     {
         _dark.Color = new Color(0, 0, 0, 1f - Level);
-        if (_fourFrameMode) { foreach (var frame in _frames) frame.Modulate = new Color(1, 1, 1, Level); return; }
+        if (_fourFrameMode)
+        {
+            SoundFrame();
+            return;
+        }
+
         _sky.SetShaderParameter("size", Size);
         _rain.SetShaderParameter("screen", Size);
         foreach (var wave in new[] { _back, _front })
@@ -293,6 +332,22 @@ public sealed partial class OpeningStory : Control
                 break;
             default:
                 ArrangeStorm();
+                break;
+        }
+    }
+
+    /// <summary>Na queda, a madeira parte sob o trovão; na praia só os destroços rangem, e depois nada.</summary>
+    private void SoundFrame()
+    {
+        switch (Scene)
+        {
+            case 0:
+                Sound("thunder_0", 0.3f);
+                Sound("crack", 1.8f);
+                Sound("thunder_1", 2.6f);
+                break;
+            case 1:
+                Sound("creak_1", 2.2f);
                 break;
         }
     }
@@ -525,12 +580,10 @@ public sealed partial class OpeningStory : Control
 
     private static Control New(string name) => new() { Name = name, MouseFilter = MouseFilterEnum.Ignore };
 
-    private static TextureRect PictureFile(string file) => new() { Name = System.IO.Path.GetFileNameWithoutExtension(file).ToPascalCase(), Texture = GD.Load<Texture2D>($"res://assets/opening/{file}"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, TextureFilter = TextureFilterEnum.LinearWithMipmaps, MouseFilter = MouseFilterEnum.Ignore };
-
-    private static TextureRect Picture(string name) => new()
+    private static TextureRect Picture(string file) => new()
     {
-        Name = name.ToPascalCase(),
-        Texture = GD.Load<Texture2D>($"res://assets/opening/{name}.webp"),
+        Name = file.GetBaseName().ToPascalCase(),
+        Texture = GD.Load<Texture2D>($"res://assets/opening/{file}"),
         ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
         TextureFilter = TextureFilterEnum.LinearWithMipmaps,
         MouseFilter = MouseFilterEnum.Ignore,

@@ -773,7 +773,7 @@ public partial class Main : Node
             return;
         }
 
-        _hud.Narration.Tell(story.Text, story.Elapsed, story.Level, story.Scene == 0, Texts.SkipScene);
+        _hud.Narration.Tell(story.Text, story.Elapsed, story.Level, story.IsDark, Texts.SkipScene);
         _sound.RefreshStory(story.Mood, delta);
     }
 

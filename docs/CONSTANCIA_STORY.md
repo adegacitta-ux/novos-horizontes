@@ -55,6 +55,6 @@ Nenhuma resposta é a certa. As duas mudam o que os descendentes dizem e o que a
 
 ## 5. Entregas
 
-1. **A abertura,** em versão própria, depois da 0.38. Nos modos 2D e 3D. Feito na 0.39 (`OpeningStory.cs`, `Texts.Opening.cs`).
+1. **A abertura,** em versão própria, depois da 0.38. Nos modos 2D e 3D. Feito na 0.39 (`OpeningStory.cs`, `Texts.Opening.cs`). Desde 2/1/2027 a partida nova abre com quatro quadros curtos (PR 267, escolha do Ronan), e o texto completo fica na Crônica.
 2. **As descobertas do primeiro ano:** o papel, o nome sob a tinta, a confissão de Bento e a tábua antiga. Entra no formato das partidas salvas; as antigas abrem sem descobertas inventadas. Feito na 0.40 (`Colony.Discoveries.cs`, `Texts.Discoveries.cs`; números em `survival.json`, seção `discoveries`). O irmão de Miguel entrou junto.
 3. **As escolhas e o fim:** o que contar às crianças, feito na 0.49 (`Colony.Tale.cs`, `Texts.Heritage.cs`). O nome do barco e o fim esperam a primeira travessia, porque hoje nenhum barco da vila parte.

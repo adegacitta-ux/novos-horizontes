@@ -47,9 +47,16 @@ func _check_scenes() -> void:
 	# Os quadros têm duração própria; avançar manualmente não depende do texto antigo.
 	await _frames(60)
 	_check(_told().contains(OPENING_PIECES[0]), "o primeiro quadro permanece legível")
-	await _tap(KEY_SPACE)
+	var text: Control = _narration.get_node("Story")
+	_check(text.get_global_rect().position.y > 360, "o texto fica embaixo e não cobre o desenho")
+	for scale: float in [1.5, 1.0]:
+		_main.get_node("UI/Hud").SetScale(scale)
+		await _frames(2)
+		_check(root.get_visible_rect().encloses(text.get_global_rect()), "a narração cabe com texto a %d%%" % roundi(scale * 100))
+	await _click(Vector2(640, 300))
+	await _click(Vector2(640, 300))
 	await _frames(32)
-	_check(_told().contains(OPENING_PIECES[1]), "Espaço avança para os destroços")
+	_check(_told().contains(OPENING_PIECES[1]), "dois cliques seguidos passam um quadro só")
 	await _tap(KEY_W)
 	await _frames(3)
 	_check(_told().contains(OPENING_PIECES[1]), "uma tecla sem ação não avança o quadro")
@@ -62,9 +69,12 @@ func _check_scenes() -> void:
 	await _wait_until(func(): return _main.get_node_or_null("UI/Story") == null, 240)
 	_check(_main.get_node_or_null("UI/Story") == null, "o quarto quadro encerra a abertura automaticamente")
 
+
 func _check_landing() -> void:
 	_check(_main.get_node_or_null("UI/Story") == null, "os desenhos da história saem da memória")
 	_check(_main.get_node("World").visible, "a ilha aparece após a abertura")
+	await _frames(3)
+	_check(_told().contains("Faltava passar a noite") and _button(_main, "Começar") == null, "a chegada do barco vem antes do primeiro objetivo")
 	await _frames(26 * 30)
 	_check(_button(_main, "Começar") != null, "depois da chegada, o jogo explica o primeiro objetivo")
 	_check(_main.find_child("Clock", true, false).text.contains("08:00"), "nenhum minuto passou durante a história")
@@ -112,4 +122,4 @@ func _wait_until(condition: Callable, max_frames: int) -> void:
 	for frame in max_frames:
 		if condition.call():
 			return
-		await get_tree().process_frame
+		await process_frame
