@@ -1033,15 +1033,21 @@ public sealed partial class Colony
             if (original is not { IsAlive: true } || substitute is not { IsAlive: true })
             {
                 EndWorkCoverage(coverage, WorkCoverageStatus.Aborted);
+                continue;
             }
-            else if (original.Assignment != coverage.Assignment
-                || original.Order?.Kind != OrderKind.Gather
-                || original.Order.TargetId != coverage.NodeId)
+
+            var originalOrder = original.Order;
+            var substituteOrder = substitute.Order;
+            if (original.Assignment != coverage.Assignment
+                || originalOrder is null
+                || originalOrder.Kind != OrderKind.Gather
+                || originalOrder.TargetId != coverage.NodeId)
             {
                 EndWorkCoverage(coverage, WorkCoverageStatus.Cancelled);
             }
-            else if (substitute.Order?.Kind != OrderKind.Gather
-                || substitute.Order.TargetId != coverage.NodeId)
+            else if (substituteOrder is null
+                || substituteOrder.Kind != OrderKind.Gather
+                || substituteOrder.TargetId != coverage.NodeId)
             {
                 EndWorkCoverage(coverage, WorkCoverageStatus.Aborted);
             }
