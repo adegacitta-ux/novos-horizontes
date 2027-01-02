@@ -41,7 +41,7 @@ func _run() -> void:
 	await _press_button(_main, "Fechar")
 	_hud.SetColumns(false, false)
 	await _press_button(_main, "História")
-	await _press_button(_main, "Conhecimento")
+	await _press_button(_main, "Caderno")
 	await _frames(6)
 	await _press_node(_button(_main, "Aprender um serviço"))
 	await _frames(4)

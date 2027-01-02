@@ -170,7 +170,7 @@ func _check_orders() -> void:
 	_check(_open_panels() == 0 and paper.is_visible_in_tree() and _words(paper).any(func(text: String) -> bool: return text.contains("cumpriu o que prometeu a Clara")),
 			"o mural abre a folha, com as notícias dela")
 	_check(await _founder_does("Indo ler", "Lendo"), "e o fundador vai até ela")
-	await _click(_center(paper.find_child("CloseNewspaper", true, false)))
+	await _click(_center(_hud.find_child("CloseStory", true, false)))
 	_check(not paper.is_visible_in_tree(), "a folha fecha")
 	await _click_at(Vector2i(19, 31), 26)
 	await _press_button(_main, "Guardar 5 moedas")

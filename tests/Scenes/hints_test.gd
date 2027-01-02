@@ -160,7 +160,7 @@ func _check_off_and_on() -> void:
 	_check(not _hint().visible, "desligadas, as dicas não voltam")
 	await _press_button(_main, "História")
 	await _press_button(_main, "Onde fica cada informação")
-	_check(_main.find_child("LessonText", true, false).text.contains("Moradores, as pessoas"), "Conhecimento guarda onde fica cada informação")
+	_check(_main.find_child("LessonText", true, false).text.contains("Moradores, as pessoas"), "o Caderno guarda onde fica cada informação")
 	await _photo("12-conhecimento")
 	await _tap(KEY_ESCAPE)
 	await _click(_center(_main.find_child("MenuButton", true, false)))

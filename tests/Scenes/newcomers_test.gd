@@ -92,7 +92,7 @@ func _check_street() -> void:
 	await _tap(KEY_ESCAPE)
 	_press("História")
 	await _frames(4)
-	_press("Conhecimento")
+	_press("Caderno")
 	await _frames(6)
 	_press("A rua da vila")
 	await _frames(4)
