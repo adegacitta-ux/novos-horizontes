@@ -149,3 +149,24 @@ A sequência anterior era prematura ao deixar a migração de save para depois d
 7. atualizar UI, revisar testes e executar CI completa no head exato.
 
 **Gate de implementação:** nenhum PR que altere o calendário de produção deve ser aberto/mergeado enquanto a matriz de impacto, a política de migração e a linha de base de testes não estiverem completas. A mudança é uma migração de domínio e balanceamento, não uma alteração isolada em `GameTime`.
+
+
+### Decisão específica: DaysPerYearOfLife
+
+SuccessionRule.DaysPerYearOfLife não deve ser fixado em 365: um ano civil pode ter 365 ou 366 dias. O campo, como contador fixo de dias por ano, deve ser removido/substituído por operações do calendário civil (calcular idade por datas; somar/subtrair anos civis com regra explícita para 29 de fevereiro). MinLifespan, MaxLifespan, YouthFrom, AdultFrom e ElderFrom continuam expressos em anos completos, não em dias.
+
+Na migração 20→21, BirthDay/AgeFromDay não serão multiplicados por 365/12. Para cada pessoa, calcular a idade completa na data antiga de migração, construir a data de nascimento equivalente subtraindo essa idade civil da nova data atual (incluindo regra para nascidos em 29/02), e gravar a referência na escala/data civil nova. Preservar também o dia de falecimento para pessoas que já morreram. A migração antiga v2→v20 permanece responsável por converter saves históricos de 3 para 12 dias/ano antes da nova conversão; o pipeline de parse precisa garantir que cada etapa rode uma única vez.
+
+### Contagem de dependências de teste já verificadas
+
+Foi feita leitura direta de oito arquivos de teste que contêm referências ao calendário/estações. Eles somam **50 métodos de teste** no total:
+- WeatherTests: 6
+- ClimateTests: 5
+- WinterTests: 4
+- AgingTests: 8
+- LifeCourseTests: 5
+- ColdNightTests: 11
+- NeedsTests: 6
+- ConsumptionTests: 9
+
+**50 é a quantidade de métodos nos oito arquivos, não a quantidade comprovada de testes que serão alterados.** Há referências explícitas a DaysPerYear, DaysPerSeason, DaysPerYearOfLife, ano de 12 dias, limites sazonais e datas de inverno. Uma contagem exata dos casos afetados exige classificar individualmente os métodos e ampliar a busca para todos os arquivos de teste; não se deve usar 50 como estimativa de quebra.
