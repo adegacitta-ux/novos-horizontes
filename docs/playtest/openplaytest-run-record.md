@@ -32,7 +32,7 @@ Não presumir que a configuração do exemplo Godot 4.3 do OpenPlaytest seja dir
 
 ## Fluxo previsto
 
-Confirmar a sintaxe e as opções com a ajuda/ documentação da versão instalada antes de executar. O fluxo documentado é:
+Confirmar a sintaxe e as opções com a ajuda/documentação da versão instalada antes de executar. O fluxo documentado é:
 
 ```bash
 pip install openplaytest
@@ -56,13 +56,17 @@ Notas de configuração conhecidas:
 | Data/hora da execução | PENDENTE |
 | Repositório | `adegacitta-ux/novos-horizontes` |
 | Branch | `playtest-pilot` |
-| Commit SHA | PENDENTE |
+| Commit SHA de referência antes do init | PENDENTE |
+| Commit SHA da branch após o init (antes do run) | PENDENTE |
+| Commit SHA exato testado pelo run | PENDENTE |
 | Identificação/hash da build | PENDENTE |
 | Versão exata do Godot | PENDENTE |
 | Versão do OpenPlaytest | PENDENTE |
 | Versão do Python | PENDENTE |
 | Sistema operacional / runner | PENDENTE |
 | Comando executado | PENDENTE |
+
+**Nota sobre os commits:** o commit que adiciona ou atualiza este documento de registro não é o commit da execução. O SHA após `openplaytest init` identifica o estado do repositório que contém os arquivos gerados/configurados; o SHA exato testado deve corresponder ao estado usado para produzir a build executada. Se houver novos commits entre o init e o run, registrar ambos e identificar explicitamente qual SHA foi testado.
 
 ## Resultado
 
@@ -87,7 +91,19 @@ Registrar cada arquivo criado, alterado ou removido pelas ferramentas, incluindo
 
 ### Falhas, limitações e observações
 
-PENDENTE — preencher com evidências objetivas, passos de reprodução e referências ao relatório/log. Distinguir falha do runner, incompatibilidade do adaptador, comportamento específico de headless e defeito real do jogo.
+Para cada falha ou limitação, registrar evidência objetiva, passos de reprodução e referência ao relatório/log. Classificar cada ocorrência usando uma categoria principal:
+
+- `RUNNER_ERROR` — falha do próprio OpenPlaytest ou do ambiente de execução (dependência, versão, permissão, processo do runner).
+- `ADAPTER_INCOMPATIBILITY` — adaptador não carrega, token rejeitado, Autoload não encontrado ou comunicação com o adaptador indisponível.
+- `HEADLESS_BEHAVIOR` — comportamento diferente entre execução headless e executável com interface (por exemplo, UI, renderização ou animação).
+- `GAME_DEFECT` — defeito reproduzível do próprio jogo (por exemplo, clique sem resposta, cena travada ou erro de lógica).
+- `CONFIG_ERROR` — configuração incorreta do `openplaytest.toml` ou de parâmetros/variáveis do runner.
+
+Se uma ocorrência envolver mais de uma causa possível, registrar a hipótese principal e as alternativas ainda não descartadas; não classificar como `GAME_DEFECT` antes de separar falha de configuração, runner, adaptador e comportamento headless.
+
+| Categoria | Evidência / ocorrência | Passos de reprodução | Severidade | Estado / resolução |
+|---|---|---|---|---|
+| PENDENTE | PENDENTE | PENDENTE | PENDENTE | PENDENTE |
 
 ## Critério de decisão da etapa 1a
 
