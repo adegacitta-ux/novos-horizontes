@@ -371,6 +371,18 @@ public enum EventKind
 
     /// <summary>Alguém aprendeu um serviço; a outra pessoa, se houver, é quem ensinava.</summary>
     CraftLearned,
+
+    /// <summary>O serviço pesado passa a poder machucar.</summary>
+    RiskLearned,
+
+    /// <summary>Alguém escapou por pouco no serviço da meta: o aviso antes do ferimento.</summary>
+    WorkScare,
+
+    /// <summary>Alguém se machucou no serviço da meta; a quantidade é 1 se foi grave.</summary>
+    WorkerHurt,
+
+    /// <summary>O ferimento sarou; a quantidade é 1 se era grave.</summary>
+    WorkerHealed,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -406,7 +418,7 @@ public sealed record GameEvent(
     ForestName? Forest = null,
     GridPosition? Place = null,
     GreetingCause? Greeting = null,
-    CropCause? Crop = null);
+    CropCause? Crop = null, IReadOnlyList<RiskCause>? Risks = null);
 
 public enum AlertKind
 {

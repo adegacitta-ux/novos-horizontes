@@ -226,7 +226,7 @@ public sealed partial class Colony
     /// <summary>Quem passa perto de algo que ninguém viu vai olhar. Depois de um tempo, alguém sem trabalho vai de propósito.</summary>
     private bool GoLook(Person person)
     {
-        if (_discoveries.Count == 0 || !IsOnOwn(person) || !CanWork(person) || IsNight || IsRaining || IsGathering || person.Cargo is not null || ShouldWarmUp(person))
+        if (_discoveries.Count == 0 || !IsOnOwn(person) || !CanWork(person) || IsNight || IsRaining || IsGathering || person.Cargo is not null || ShouldStayHome(person))
         {
             return false;
         }

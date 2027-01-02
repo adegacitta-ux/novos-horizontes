@@ -21,8 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           global-json-file: global.json
           cache: true
@@ -33,7 +33,7 @@ jobs:
         run: dotnet test --no-build --logger "trx;LogFileName=domain-tests.trx" --results-directory TestResults
       - name: Publicar resultados dos testes .NET
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: domain-test-results
           path: TestResults/**/*.trx
@@ -81,6 +81,10 @@ jobs:
           timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/learning_test.gd -- --mundo=1
           timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
+            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/risk_test.gd
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
+            "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/risk_test.gd -- --mundo=1
+          timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/comfort_test.gd
           timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/tools_test.gd
@@ -92,8 +96,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           global-json-file: global.json
           cache: true
@@ -122,8 +126,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           global-json-file: global.json
           cache: true

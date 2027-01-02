@@ -12,7 +12,7 @@ public sealed partial class Colony
     /// <summary>Se o hábito ainda não apareceu hoje e pode aparecer agora.</summary>
     private bool MayShow(Person person, GestureKind kind) =>
         person.Habit == kind && person.GestureDay != Time.Day && !person.IsFounder && Mission is MissionStage.None or MissionStage.Over
-        && CanWork(person) && !ShouldWarmUp(person);
+        && CanWork(person) && !ShouldStayHome(person);
 
     private void Pause(Person person, GestureKind kind, GridPosition cell) =>
         person.Gesture = new Gesture(kind, cell, Rules.Evening.GestureMinutes[kind]);

@@ -175,7 +175,7 @@
   "evening": {
     "firstDay": 2, "startHour": 18, "supperHour": 19, "shortTenths": 6,
     "stayMinutes": 10, "restedMinutes": 30, "friendMinutes": 15, "friendsThatCount": 2, "spreadMinutes": 20, "chilledBelow": 7000,
-    "gestureMinutes": { "Stumps": 30, "Tents": 18, "Tools": 36, "Found": 30, "Greet": 24 }, "tentsToCheck": 3
+    "gestureMinutes": { "Stumps": 30, "Tents": 18, "Tools": 36, "Found": 30, "Greet": 24, "Scare": 20 }, "tentsToCheck": 3
   },
   // O casamento junto da fogueira, no fim da tarde. Tempos em minutos; guestAffinity aproxima quem foi de cada um dos dois.
   "weddings": { "hour": 18, "gatherMinutes": 60, "vowMinutes": 40, "feastMinutes": 60, "triesDays": 3, "guestAffinity": 300, "leisure": 1500 },
@@ -311,6 +311,14 @@
   },
   // Aprender um serviço, a partir dos ofícios. noviceMinutes é trabalho de verdade, no serviço; ao lado de quem sabe, um terço disso.
   "learning": { "startDay": 30, "noviceMinutes": 1200, "novicePercent": 60, "teachesFrom": 1800, "teachWithin": 3, "taughtPercent": 300, "apprenticePercent": 160, "toolWear": 2, "spoilPercent": 40 },
+  // Risco no serviço pesado. Uma causa sozinha nunca chega a dangerFrom; percentPerPoint é por hora de serviço, e o primeiro caso é só um susto.
+  "risk": {
+    "startDay": 33, "weights": { "Novice": 2, "Tired": 2, "LowSpirits": 1, "Wet": 1, "WornTool": 2, "Unwell": 2, "Hurt": 3 },
+    "stonePoints": 1, "dangerFrom": 3, "percentPerPoint": 3, "insistPercentPerPoint": 8, "unwellBelow": 6000, "waryDays": 5, "stubbornPercent": 35, "graveFrom": 6,
+    "light": { "damage": 1500, "healPoints": 7000, "workPercent": 80, "pacePercent": 80 },
+    "grave": { "damage": 4000, "healPoints": 14000, "workPercent": 40, "pacePercent": 50 },
+    "healPerMinute": 1, "restHealPerMinute": 2, "careHealPerMinute": 1, "careWithin": 2
+  },
   // A vila que já não cabe em volta de uma fogueira só gasta mais: cada casa tem o seu fogo, a roupa puí, o conserto custa
   // conforme a moradia, e a praga entra na lavoura grande. Nada disto vale antes desse tamanho, menos o conserto de cabanas e casas.
   "consumption": {

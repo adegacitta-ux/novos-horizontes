@@ -206,7 +206,7 @@ public sealed partial class Colony
 
     /// <summary>Antes de passar a outra coisa, leva de volta a ferramenta que não vai mais usar. Quem está com frio vai direto para casa.</summary>
     private Order? BringingToolBack(Person person, Order? next) =>
-        IsOnOwn(person) && ToolOf(person) is { } tool && !IsUsing(tool, next) && !ShouldWarmUp(person)
+        IsOnOwn(person) && ToolOf(person) is { } tool && !IsUsing(tool, next) && !ShouldStayHome(person)
         && person.Position.DistanceTo(ToolPlace) > RackReach && WayBeside(person, ToolPlace) is { } way
             ? way : next;
 }

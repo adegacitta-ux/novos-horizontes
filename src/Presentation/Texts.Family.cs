@@ -100,7 +100,8 @@ public static partial class Texts
     public static string Describe(SuccessionPlan plan, Colony colony)
     {
         var former = colony.Founder;
-        var loss = former.DeathCause is { } cause ? $"{former.Name} morreu de {Name(cause).ToLowerInvariant()}, aos {colony.AgeOf(former)} anos."
+        var loss = former.FatalWork is { } work ? $"{former.Name} morreu {AccidentAt(work)}, aos {colony.AgeOf(former)} anos."
+            : former.DeathCause is { } cause ? $"{former.Name} morreu de {Name(cause).ToLowerInvariant()}, aos {colony.AgeOf(former)} anos."
             : $"{former.Name} morreu de velhice, aos {colony.AgeOf(former)} anos.";
         var led = colony.Time.Day - colony.Terms[^1].FromDay;
         var opening = plan.Kind == SuccessionKind.HeirComesOfAge

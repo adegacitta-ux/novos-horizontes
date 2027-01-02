@@ -142,8 +142,7 @@ public sealed partial class Colony
     }
 
     /// <summary>Se a pessoa está com frio e tem onde se aquecer.</summary>
-    private bool ShouldWarmUp(Person person) =>
-        IsNeedActive(NeedKind.Shelter)
-        && person.GetNeed(NeedKind.Shelter).Value < Rules.Rain.WarmUpBelow
+    private bool ShouldStayHome(Person person) =>
+        (NeedsBed(person) || (IsNeedActive(NeedKind.Shelter) && person.GetNeed(NeedKind.Shelter).Value < Rules.Rain.WarmUpBelow))
         && TentOf(person) is { IsComplete: true };
 }

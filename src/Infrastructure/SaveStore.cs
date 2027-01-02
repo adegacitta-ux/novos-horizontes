@@ -55,13 +55,18 @@ public sealed class SaveStore(string folder, string? gameVersion = null)
             .OrderByDescending(save => save.SavedAt),
     ];
 
-    public ColonySnapshot Read(string name) => FileOf(name).Read();
+    public ColonySnapshot Read(string name)
+    {
+        ValidateName(name);
+        return FileOf(name).Read();
+    }
 
     /// <summary>
     /// Lê a partida para jogar. Se outra versão do jogo a gravou, guarda antes uma cópia, que nenhum salvamento toca.
     /// </summary>
     public OpenedSave Open(string name)
     {
+        ValidateName(name);
         var save = FileOf(name).Open();
         if (gameVersion is not null && save.GameVersion != gameVersion && !name.StartsWith(KeptPrefix, StringComparison.Ordinal)
             && !name.StartsWith(FamilyPrefix, StringComparison.Ordinal))
@@ -224,6 +229,24 @@ public sealed class SaveStore(string folder, string? gameVersion = null)
 
     private DateTime TimeOf(string name) =>
         File.GetLastWriteTime(File.Exists(PathOf(name)) ? PathOf(name) : PathOf(name) + ".bak");
+
+    private void ValidateName(string name)
+    {
+        if (string.IsNullOrEmpty(name) || name.Any(character =>
+                !char.IsAsciiLetterOrDigit(character) && character is not '.' and not '_' and not '-'))
+        {
+            throw new ArgumentException("Nome de salvamento inválido.", nameof(name));
+        }
+
+        var root = Path.GetFullPath(folder);
+        var candidate = Path.GetFullPath(Path.Combine(root, name + ".json"));
+        var prefix = Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar;
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        if (!candidate.StartsWith(prefix, comparison))
+        {
+            throw new ArgumentException("O caminho do salvamento precisa permanecer na pasta de saves.", nameof(name));
+        }
+    }
 
     private string PathOf(string name) => Path.Combine(folder, name + ".json");
 

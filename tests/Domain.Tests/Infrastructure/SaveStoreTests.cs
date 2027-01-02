@@ -136,6 +136,19 @@ public sealed class SaveStoreTests : IDisposable
         Assert.DoesNotContain(1, kept);
     }
 
+    [Theory]
+    [InlineData("../fora")]
+    [InlineData(@"..\fora")]
+    [InlineData("/tmp/fora")]
+    [InlineData(@"C:\fora")]
+    [InlineData("nome com espaço")]
+    [InlineData("nome\nquebrado")]
+    public void Read_and_open_reject_names_outside_the_save_name_allowlist(string name)
+    {
+        Assert.Throws<ArgumentException>(() => _store.Read(name));
+        Assert.Throws<ArgumentException>(() => _store.Open(name));
+    }
+
     private string PathOf(string name) => Path.Combine(_folder, name + ".json");
 
     [Fact]

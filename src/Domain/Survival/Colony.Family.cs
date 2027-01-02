@@ -209,7 +209,7 @@ public sealed partial class Colony
     private Building? OwnTentOf(Person person) =>
         _buildings.Find(b => b.Kind == BuildingKind.Tent && b.Shelters(person.Id));
 
-    /// <param name="cause">A necessidade que faltou; nulo na morte por velhice.</param>
+    /// <param name="cause">A necessidade que faltou; nulo na morte por velhice e no acidente, que <see cref="Person.FatalWork"/> diz.</param>
     private void Die(Person person, NeedKind? cause)
     {
         person.DeathCause = cause;
@@ -223,8 +223,9 @@ public sealed partial class Colony
         person.Choice = null;
         person.Assignment = Assignment.None;
         person.Expecting = null;
+        person.Wound = null;
         DressPeople();
-        Report(new GameEvent(EventKind.PersonDied, Time.TotalMinutes, person.Id, cause));
+        Report(new GameEvent(EventKind.PersonDied, Time.TotalMinutes, person.Id, cause, Goal: person.FatalWork));
         ForgetPlacesOf(person);
     }
 }
