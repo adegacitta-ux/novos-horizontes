@@ -379,7 +379,10 @@ public sealed partial class Colony
             person.Choice = null;
         }
 
-        if (IsCalledToGreet(person) && person.Order is { Kind: not (OrderKind.Move or OrderKind.Deposit) })
+        // Quem recebe larga o que fazia, inclusive um caminho para outro lugar: quem desembarcou espera na praia.
+        if (IsCalledToGreet(person) && person.Order is { } current
+            && current.Kind != OrderKind.Deposit
+            && !(current.Kind == OrderKind.Move && current.Cell is { } cell && cell.DistanceTo(Shore) <= 1))
         {
             person.SetOrder(null);
             person.Choice = null;

@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Evita gastar runners com execuções antigas da mesma branch/PR.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 env:
   GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable
 
@@ -20,10 +25,20 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/*.csproj'
       - name: Build
         run: dotnet build
       - name: Testes de domínio
-        run: dotnet test --no-build
+        run: dotnet test --no-build --logger "trx;LogFileName=domain-tests.trx" --results-directory TestResults
+      - name: Publicar resultados dos testes .NET
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: domain-test-results
+          path: TestResults/**/*.trx
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Instalar Godot
         run: |
           curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$GODOT_URL/Godot_v4.8-stable_mono_linux_x86_64.zip"
@@ -71,6 +86,60 @@ jobs:
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/tools_test.gd
           timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/homes_test.gd
+
+  # Os painéis da interface, ao lado dos outros, para a verificação inteira caber no tempo.
+  interface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/*.csproj'
+      - name: Build
+        run: dotnet build
+      - name: Instalar Godot
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$GODOT_URL/Godot_v4.8-stable_mono_linux_x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Testes dos painéis, em 2D e 3D
+        run: |
+          "$GODOT" --headless --import
+          sudo apt-get update -q
+          sudo apt-get install -qy xvfb libgl1-mesa-dri libglx-mesa0
+          for cena in dock people work storage; do
+            for mundo in 0 1; do
+              timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
+                "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/${cena}_test.gd -- --mundo=$mundo
+            done
+          done
+
+  # A outra metade dos testes de cena, da vila que cresce, pelo mesmo motivo.
+  village:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/*.csproj'
+      - name: Build
+        run: dotnet build
+      - name: Instalar Godot
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$GODOT_URL/Godot_v4.8-stable_mono_linux_x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Testes de cena da vila
+        run: |
+          "$GODOT" --headless --import
+          sudo apt-get update -q
+          sudo apt-get install -qy xvfb libgl1-mesa-dri libglx-mesa0
           timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/opening_test.gd
           timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
@@ -114,31 +183,3 @@ jobs:
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/cold_night_test.gd
           timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
             "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/ending_test.gd
-
-  # Os painéis da interface, ao lado dos outros, para a verificação inteira caber no tempo.
-  interface:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-      - name: Build
-        run: dotnet build
-      - name: Instalar Godot
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$GODOT_URL/Godot_v4.8-stable_mono_linux_x86_64.zip"
-          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
-          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
-      - name: Testes dos painéis, em 2D e 3D
-        run: |
-          "$GODOT" --headless --import
-          sudo apt-get update -q
-          sudo apt-get install -qy xvfb libgl1-mesa-dri libglx-mesa0
-          for cena in dock people work; do
-            for mundo in 0 1; do
-              timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" \
-                "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 30 --path . -s tests/Scenes/${cena}_test.gd -- --mundo=$mundo
-            done
-          done

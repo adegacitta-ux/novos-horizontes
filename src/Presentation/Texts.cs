@@ -19,8 +19,15 @@ public static partial class Texts
         "Antes de escurecer, o grupo precisa de um lugar para ficar, de uma barraca e de uma fogueira.\n\n" +
         "Siga o cartão do objetivo, à direita, e a seta amarela no mapa: eles mostram o que fazer. Dicas curtas, embaixo, ensinam os controles um por vez.";
 
-    public const string SkipScene = "Clique: próxima cena   |   Esc: pular a história";
-    public const string SkipArrival = "Clique ou pressione uma tecla para começar";
+    public static string IntroFor(Colony colony)
+    {
+        var survivors = colony.People.Count(p => p.IsAlive);
+        var count = survivors == 1 ? "um sobrevivente" : $"{survivors} sobreviventes";
+        return Intro.Replace("Vocês são quatro", $"Na praia restam {count}");
+    }
+
+    public const string SkipScene = "Pular";
+    public const string SkipArrival = "Pular";
 
     /// <summary>O resumo dos controles, na explicação do botão Menu, com as teclas que o jogador escolheu.</summary>
     public static string Help =>
@@ -94,7 +101,7 @@ public static partial class Texts
 
     public static string Name(Assignment assignment) => assignment switch
     {
-        Assignment.None => "Sem tarefa",
+        Assignment.None => "Livre",
         Assignment.Water => "Água",
         Assignment.Food => "Comida",
         Assignment.Wood => "Madeira",
@@ -1243,6 +1250,7 @@ public static partial class Texts
         ObjectiveKind.GetFood => (
             "Garanta comida",
             "Escolha a tarefa Comida para alguém no painel do grupo, ou clique em um arbusto com frutas."),
+        ObjectiveKind.ExploreIsland => ("Conheça o restante da ilha", "Comida e lenha estão encaminhadas. Escolha um rumo e caminhe com o fundador: descubra novas áreas, observe a costa e procure recursos e sinais que ainda não entraram no conhecimento da comunidade."),
         ObjectiveKind.LookAround => (
             $"Conheça o entorno: {objective.Progress} de {objective.Target}",
             $"Clique no chão para andar; {KeyBindings.NameOfMoves()} levam a câmera. Procure água, árvores, frutas e sinais de perigo antes de escolher onde ficar. " +
@@ -1463,7 +1471,7 @@ public static partial class Texts
         CommandResult.NeedsCare => "Antes, a moradia precisa estar ajeitada e sem goteira.",
         CommandResult.NeedsWorkbench => "Precisa da bancada.",
         CommandResult.EndangersSpecies => "Restam poucos desta espécie.",
-        CommandResult.NeedsWeapon => "Precisa de uma lança livre. A faca só serve para coelhos.",
+        CommandResult.NeedsWeapon => "O grupo não tem arma compatível com os animais da ilha. A faca só serve para coelhos.",
         CommandResult.NotEnoughFood => "Falta comida no estoque.",
         CommandResult.NotEnoughHide => "Falta pele no estoque.",
         CommandResult.NeedsCircle => "A festa precisa da roda de conversa pronta.",

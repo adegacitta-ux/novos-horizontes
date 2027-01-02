@@ -16,6 +16,9 @@ public static partial class Texts
         HintKind.Goal => (
             "O que fazer agora",
             "Neste cartão ficam a meta e o próximo passo. Clique nele para ver o motivo e o que aconteceu. A seta amarela no mapa mostra onde é."),
+        HintKind.DayTwo => (
+            "Começou o segundo dia",
+            "A primeira noite ficou para trás. Confira o estoque e as necessidades de cada morador. Comece pelo que não pode esperar: água e comida. Use o cartão de objetivo à direita para ver a necessidade atual e a seta no mapa para encontrar o lugar. Em Moradores, distribua tarefas. Depois, abra Trabalho e entre em Ferramentas: ali você vê quais ferramentas podem ser fabricadas, quais estão faltando e os materiais necessários. Não precisa fazer tudo sozinho; escolha o que ajuda nas necessidades atuais."),
         HintKind.Work => (
             "Trabalhar",
             "Passe o mouse por uma árvore, pela água ou por um arbusto: uma linha no canto de baixo diz o que é. Clique, e o fundador vai trabalhar ali."),
@@ -34,12 +37,17 @@ public static partial class Texts
             "O que o grupo tem",
             "Em cima fica o estoque, que é de todos. Passe o mouse em um ícone para saber o que ele é e quanto cabe."),
         HintKind.Time => (
-            "O tempo",
-            $"{KeyBindings.NameOf("time_pause")} para o tempo, e em pausa você ainda pode olhar tudo e dar ordens. " +
-            $"{KeyBindings.NameOf("time_normal")}, {KeyBindings.NameOf("time_fast")} e {KeyBindings.NameOf("time_fastest")} mudam a velocidade, como os botões em cima."),
+            "Acelerar e desacelerar o tempo",
+            $"Os botões no alto mudam a velocidade: {KeyBindings.NameOf("time_normal")} é normal, {KeyBindings.NameOf("time_fast")} acelera e {KeyBindings.NameOf("time_fastest")} acelera ainda mais. {KeyBindings.NameOf("time_pause")} pausa para você observar, escolher tarefas e dar ordens. Você pode mudar a velocidade a qualquer momento."),
         HintKind.People => (
             "As pessoas",
             $"Abra Moradores, embaixo, e clique no nome de {Companion(colony)}, ou na própria pessoa, no mapa. Você vê como ela está, o que faz e do que precisa."),
+        HintKind.Assignments => (
+            "Distribuir tarefas",
+            "Em Moradores, use o menu ao lado do nome de cada pessoa para escolher no que ela vai trabalhar: água, comida, madeira, pedra, pesca, caça ou construção. A escolha vale para aquela pessoa; observe a atividade para confirmar o que ela conseguiu fazer."),
+        HintKind.Priorities => (
+            "Prioridades do grupo",
+            "Depois que a comunidade se firma, abra Trabalho e escolha Prioridades. Aumente ou diminua cada meta para orientar o grupo inteiro. Os rostos mostram quem está trabalhando em cada objetivo; ninguém é teleportado e as necessidades urgentes ainda influenciam as escolhas."),
         HintKind.Clock => (
             "O dia e o clima",
             "Em cima, à esquerda, ficam o ano, a estação, o dia, a hora, o céu e a temperatura. Cada estação muda o que a ilha dá."),
@@ -61,6 +69,7 @@ public static partial class Texts
         {
             HintKind.Walk => ("Ana", "Ficar na areia não ajuda ninguém. Vamos ver o que há aqui."),
             HintKind.Goal => ("Clara", "Uma coisa de cada vez. Primeiro o que não pode esperar."),
+        HintKind.DayTwo => ("Ana", "A noite passou. Vamos ver quem precisa de água e comida antes de pensar no resto."),
             HintKind.Work => ("Bento", "Se cada um pegar em alguma coisa, a gente termina mais cedo."),
             HintKind.Build => ("Clara", "A madeira já dá. Diga onde, que a gente levanta."),
             HintKind.Zoom => ("Ana", "Olha de perto. De longe quase nada se vê."),
@@ -71,6 +80,8 @@ public static partial class Texts
             HintKind.Time => ("Clara", "Pensar antes também é trabalhar."),
             HintKind.Clock => ("Bento", "De olho no céu. A noite não avisa duas vezes."),
             HintKind.People => ("Ana", "Pergunte como a gente está. Nem sempre alguém diz."),
+            HintKind.Assignments => ("Bento", "Se cada um pegar uma tarefa, a gente consegue cuidar de mais coisas."),
+            HintKind.Priorities => ("Clara", "Diga o que vem primeiro. A gente se organiza, mas cada um ainda tem seu jeito."),
             HintKind.Tools => ("Clara", "Com as mãos a gente faz. Com ferramenta, faz melhor."),
             HintKind.Chronicle => ("Ana", "Alguém precisa lembrar do que passamos."),
             HintKind.Knowledge => ("Clara", "O que se aprende aqui não pode se perder."),

@@ -23,13 +23,13 @@ public sealed partial class Colony
     /// <summary>Se o jogador já foi avisado dos lobos.</summary>
     public bool AreWolvesKnown => Time.TotalMinutes >= WolfNoticeMinute;
 
-    /// <summary>A fogueira só gasta madeira depois do aviso dos lobos; antes disso fica sempre acesa.</summary>
+    /// <summary>A fogueira consome lenha durante todas as noites, desde a primeira vez que é acesa.</summary>
     public bool IsFireLit => IsFireBuilt && !_isFireAbandoned && (!NeedsFirewood || FireFuel > 0);
 
     /// <summary>Madeira para manter a fogueira acesa por uma noite.</summary>
     public int FirewoodPerNight => FirewoodPerNightIn(Season);
 
-    private bool NeedsFirewood => IsNight && Time.TotalMinutes >= WolfNoticeMinute;
+    private bool NeedsFirewood => IsNight;
 
     /// <summary>O aviso chega ao meio-dia da primeira noite com lobos.</summary>
     private long WolfNoticeMinute => ((Rules.Wolves.FirstDay - 1L) * GameTime.MinutesPerDay) + (GameTime.MinutesPerDay / 2);
@@ -61,6 +61,13 @@ public sealed partial class Colony
 
         foreach (var wolf in _animals.Where(a => a.Kind == AnimalKind.Wolf).ToList())
         {
+            // Ao amanhecer a decisão é imediata: nenhum lobo continua escolhendo vítimas durante o dia.
+            if (!IsNight)
+            {
+                wolf.IsLeaving = true;
+                wolf.IsStalking = false;
+            }
+
             Prowl(wolf);
         }
     }

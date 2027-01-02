@@ -17,6 +17,21 @@ public class WolfTests
     };
 
     [Fact]
+    public void Campfire_consumes_wood_before_wolves_are_announced()
+    {
+        var colony = StartWithFire();
+        var wood = colony.Stock[ResourceKind.Wood];
+
+        // O tick que chega ao anoitecer já alimenta a fogueira com a primeira lenha.
+        GoTo(colony, 1, TestGame.Rules.NightStartHour);
+
+        Assert.Equal(wood - 1, colony.Stock[ResourceKind.Wood]);
+        Assert.True(colony.FireFuel > 0);
+        Assert.True(colony.IsFireLit);
+        Assert.DoesNotContain(colony.Events, e => e.Kind == EventKind.WolvesAnnounced);
+    }
+
+    [Fact]
     public void Tracks_appear_the_day_before_the_first_visit()
     {
         var colony = StartWithFire();
@@ -93,6 +108,26 @@ public class WolfTests
         }
 
         Assert.True(reached);
+    }
+
+    [Fact]
+    public void At_dawn_the_whole_pack_stops_hunting_and_returns_to_its_den()
+    {
+        var colony = StartWithFire();
+        GoTo(colony, FirstDay, 19);
+        colony.RunUntil(() => colony.CountOf(AnimalKind.Wolf) > 0, 200);
+        GoTo(colony, FirstDay + 1, colony.Rules.NightEndHour);
+        colony.Tick();
+
+        Assert.NotEmpty(Pack(colony));
+        Assert.All(Pack(colony), wolf => Assert.True(wolf.IsLeaving));
+        Assert.All(Pack(colony), wolf => Assert.False(wolf.IsStalking));
+
+        var dawn = colony.Time.TotalMinutes;
+        GoTo(colony, FirstDay + 1, colony.Rules.NightStartHour);
+        Assert.DoesNotContain(colony.Events, e =>
+            e.Kind == EventKind.WolfBite && e.Minute >= dawn);
+        Assert.All(Pack(colony), wolf => Assert.True(wolf.IsLeaving));
     }
 
     [Fact]

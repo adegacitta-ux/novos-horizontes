@@ -127,7 +127,7 @@ public partial class NewspaperPanel : VBoxContainer
 
     private void ShowNews(Edition edition, Colony colony)
     {
-        StockPanel.Clear(_news);
+        StorageParts.Clear(_news);
         var isLead = true;
         foreach (var item in Texts.NewsOf(edition, colony))
         {
@@ -166,7 +166,7 @@ public partial class NewspaperPanel : VBoxContainer
 
     private void ShowFigures(Edition edition, Colony colony)
     {
-        StockPanel.Clear(_figures);
+        StorageParts.Clear(_figures);
         if (edition.Prices.Count > 0)
         {
             Heading("Na banca");

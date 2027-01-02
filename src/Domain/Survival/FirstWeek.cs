@@ -13,6 +13,7 @@ public enum WeekGoal
     Firewood,
     KeepFire,
     WinterFood,
+    WinterWood,
 
     /// <summary>Cumprir o que alguém contou querer.</summary>
     Wish,
