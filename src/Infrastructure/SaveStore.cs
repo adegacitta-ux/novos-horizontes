@@ -240,7 +240,7 @@ public sealed class SaveStore(string folder, string? gameVersion = null)
 
         var root = Path.GetFullPath(folder);
         var candidate = Path.GetFullPath(Path.Combine(root, name + ".json"));
-        var prefix = Path.TrimEndingDirectorySeparator(root) + Path.DirectorySeparatorChar;
+        var prefix = Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar;
         var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         if (!candidate.StartsWith(prefix, comparison))
         {
