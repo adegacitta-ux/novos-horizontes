@@ -34,7 +34,7 @@ public static partial class Texts
         "Os moradores leem no tempo livre. O que é bom aumenta a confiança em você; uma promessa quebrada, contada a todos, diminui.";
 
     public static string EditionLine(Edition edition, Colony colony) =>
-        $"Folha nº {edition.Number}   Dia {edition.Day}, {Name(colony.Rules.SeasonOf(edition.Day)).ToLowerInvariant()}   Somos {edition.People}";
+        $"Folha nº {edition.Number}   Dia {edition.Day}, {Month(colony.Rules, edition.Day)}   Somos {edition.People}";
 
     /// <summary>De quando são as notícias, quem escreveu e quem já leu.</summary>
     public static string EditionNote(Edition edition, Colony colony)

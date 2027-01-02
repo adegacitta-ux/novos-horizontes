@@ -72,7 +72,7 @@ public class DispositionTests
     [Fact]
     public void Age_and_mood_change_the_breath_but_are_not_counted_twice_in_the_work()
     {
-        var old = WakeAfter(s => s with { BirthDay = Spring - (61 * 12), Stress = 9000 });
+        var old = WakeAfter(s => s with { BirthDay = Spring - (61 * TestGame.Rules.Succession.DaysPerYearOfLife), Stress = 9000 });
         var person = old.People[2];
         Assert.Contains(person.Disposition!.Factors, f => f.Cause == DispositionCause.OldAge);
         Assert.Contains(person.Disposition.Factors, f => f.Cause == DispositionCause.BadMood);
@@ -124,7 +124,7 @@ public class DispositionTests
     [Fact]
     public void Children_and_saves_without_it_go_on_as_before()
     {
-        var colony = Village(People, change: s => s with { People = [.. s.People.Select((p, i) => i == 3 ? p with { BirthDay = Spring - (6 * 12) } : p)] });
+        var colony = Village(People, change: s => s with { People = [.. s.People.Select((p, i) => i == 3 ? p with { BirthDay = Spring - (6 * TestGame.Rules.Succession.DaysPerYearOfLife) } : p)] });
         Assert.All(colony.People, p => Assert.False(colony.HasDisposition(p)));
         Assert.All(colony.People, p => Assert.Equal(DispositionLevel.Common, colony.DispositionLevelOf(p)));
         colony.RunUntilTime(Spring + 1, 7);

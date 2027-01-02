@@ -136,13 +136,13 @@
   },
   // Família e sucessão. Idades em anos de vida; prazos em dias de jogo.
   "succession": {
-    // Um ano de vida é um ano completo do calendário, daysPerYear. Mudar este número pede converter as partidas salvas (SaveFile).
-    "startDay": 24, "daysPerYearOfLife": 12, "maxCoupleAgeGap": 15, "childFoodPercent": 50, "oldAgeGriefPercent": 40,
+    // Um ano de vida é uma estação: a idade anda quatro vezes mais depressa do que o calendário. Mudar este número pede converter as partidas salvas (SaveFile).
+    "startDay": 24, "daysPerYearOfLife": 3, "maxCoupleAgeGap": 15, "childFoodPercent": 50, "oldAgeGriefPercent": 40,
     "playsFrom": 2, "youthFrom": 12, "adultFrom": 18, "elderFrom": 60,
     // A velhice dura até uma idade sorteada para cada pessoa. O aviso chega farewellDays antes.
     "minLifespan": 62, "maxLifespan": 74, "farewellDays": 3,
     "workPercent": { "Child": 0, "Youth": 50, "Adult": 100, "Elder": 75 },
-    "births": { "maxParentAge": 45, "maxChildren": 3, "maxPeople": 16, "coupleDays": 3, "daysBetween": 3, "chancePercent": 50,
+    "births": { "maxMotherAge": 45, "maxFatherAge": 60, "maxChildren": 3, "maxPeople": 16, "coupleDays": 3, "daysBetween": 3, "chancePercent": 50,
       // A gravidez dura nove dias, três estações. Nos últimos dias, só trabalho leve.
       "expectingDays": 9, "lightWorkDays": 3, "lightWorkPercent": 75 },
     // Aptidão do filho: média dos pais, um desvio para mais ou para menos e um talento só dele.

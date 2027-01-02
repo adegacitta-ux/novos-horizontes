@@ -143,7 +143,7 @@ public class ArrivalOfChildrenTests
     {
         var start = CommunityTests.Start(day, s => change(s with
         {
-            People = [.. s.People.Select(p => p with { BirthDay = day - (30 * 12), AgeFromDay = null })],
+            People = [.. s.People.Select(p => p with { BirthDay = day - (30 * TestGame.Rules.Succession.DaysPerYearOfLife), AgeFromDay = null })],
         }));
         var rules = start.Rules with { Adoptions = start.Rules.Adoptions with { FirstDay = 1, ArrivalChancePercent = arrivalPercent }, Visits = start.Rules.Visits with { FirstDay = arrivalPercent > 0 ? 1 : 999 } };
         return Colony.FromSnapshot(rules, start.Map, start.ToSnapshot(), TestGame.Scenario);
@@ -171,7 +171,7 @@ public class ArrivalOfChildrenTests
         s with { People = [.. s.People.Select(p => p.Id == Ana ? p with { Expecting = new Pregnancy(Bento, since) } : p)] };
 
     private static PersonSnapshot Child(ColonySnapshot s, int id, string name, int age, IReadOnlyList<int> parents) =>
-        s.People[1] with { Id = id, Name = name, BirthDay = Day - (age * 12), AgeFromDay = null, ParentIds = parents, IsWoman = null };
+        s.People[1] with { Id = id, Name = name, BirthDay = Day - (age * TestGame.Rules.Succession.DaysPerYearOfLife), AgeFromDay = null, ParentIds = parents, IsWoman = null };
 
     /// <summary>Rosa, de seis anos, cujo pai morreu há dias.</summary>
     private static ColonySnapshot Orphaned(ColonySnapshot s) => s with

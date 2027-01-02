@@ -160,6 +160,8 @@ Outras cidades possuem recursos, necessidades, capacidade produtiva, população
 Recursos renováveis e não renováveis, água, fertilidade, biodiversidade, clima, poluição e recuperação ambiental. Exploração excessiva tem consequências; tecnologias e políticas podem reduzir impactos.
 
 ### Clima, estações e noite
+**Calendário (0.65).** O ano tem 12 dias, e cada dia vale um mês do hemisfério sul. O grupo chega em setembro, começo da primavera; o inverno vai de junho a agosto, dias 10 a 12. A chuva, as frutas e os peixes mudam um pouco a cada dia, como a temperatura já fazia, e o meio de cada estação tem o valor dela. Cada pessoa faz um ano por estação. Fome, frio, lenha e lobos ainda mudam com a estação, porque os avisos e as metas do inverno contam com isso.
+
 O clima e o ciclo de dia e noite afetam a sobrevivência. O grupo precisa se proteger da chuva e do inverno. As estações mudam a oferta: em algumas há poucas frutas e menos peixes. À noite, animais podem ameaçar o grupo no início da partida. Com a sociedade formada eles já não atacam, mas a cidade precisa pensar em como controlar as ameaças. Em uma fase avançada, ligada à pesquisa, isso pode incluir veterinários, zoológicos e redirecionamento dos animais.
 
 #### Mudança de estação aos poucos

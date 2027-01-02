@@ -5,27 +5,25 @@ using NovosHorizontes.Infrastructure;
 
 namespace NovosHorizontes.Domain.Tests.Survival;
 
-/// <summary>Um ano de idade por ano do calendário, e a mesma idade de antes para quem abre uma partida antiga.</summary>
+/// <summary>Um ano de idade por estação, e a mesma idade de antes para quem abre uma partida antiga.</summary>
 public class AgingTests
 {
     private const int Today = 40;
-    private const int OldYear = 3;
+    private const int OldYear = 12;
 
     private static int Year => TestGame.Rules.Succession.DaysPerYearOfLife;
 
     private static int Seed => At(Today).ToSnapshot().Seed;
 
     [Fact]
-    public void A_year_of_life_is_a_year_of_the_calendar()
+    public void A_year_of_life_is_a_season_of_the_calendar()
     {
-        Assert.Equal(12, Year);
-        Assert.Equal(TestGame.Rules.DaysPerYear, Year);
+        Assert.Equal(3, Year);
+        Assert.Equal(TestGame.Rules.DaysPerSeason, Year);
 
         var colony = At(Today);
         var before = Ages(colony);
-        Pass(colony, TestGame.Rules.DaysPerSeason);
-        Assert.All(Ages(colony).Zip(before), a => Assert.InRange(a.First - a.Second, 0, 1));
-        Pass(colony, Year - TestGame.Rules.DaysPerSeason);
+        Pass(colony, Year);
         Assert.Equal(before.Select(a => a + 1), Ages(colony));
     }
 
@@ -46,7 +44,8 @@ public class AgingTests
         }
 
         Assert.All(birthdays.Values, days => Assert.Equal([days[0], days[0] + Year, days[0] + (2 * Year)], days));
-        Assert.Equal(birthdays.Count, birthdays.Values.Select(d => d[0]).Distinct().Count());
+        // Em uma estação de três dias, quatro pessoas repartem os três.
+        Assert.Equal(Year, birthdays.Values.Select(d => d[0]).Distinct().Count());
     }
 
     [Fact]
@@ -104,9 +103,18 @@ public class AgingTests
         Assert.Equal((Today + 61) / OldYear, colony.AgeOf(colony.FindPerson(21)!));
         Assert.Equal((20 + 170) / OldYear, colony.AgeOf(colony.FindPerson(22)!));
 
-        // A parte do ano já vivida também vale: a véspera de dois terços vira a de oito dias em doze.
-        Pass(colony, 4);
-        Assert.Equal([33, 1, 18, 60], Ages(colony));
+        // A parte do ano já vivida também vale: onze dias de doze viram dois de três, e o aniversário chega amanhã.
+        Pass(colony, 1);
+        Assert.Equal([33, 0, 18, 60], Ages(colony));
+        Pass(colony, 2);
+        Assert.Equal([34, 1, 18, 61], Ages(colony));
+    }
+
+    [Fact]
+    public void A_save_from_before_the_first_change_already_counted_seasons()
+    {
+        var old = OldSave(s => s with { People = [.. s.People.Select(p => p with { BirthDay = Today - (20 * Year) - 1 })] }, version: 2);
+        Assert.All(Ages(Open(old)), age => Assert.Equal(20, age));
     }
 
     [Fact]
@@ -122,9 +130,9 @@ public class AgingTests
         }
     }
 
-    /// <summary>Para toda idade e todo dia do ano antigo: mesma idade, morte na mesma idade e nunca antes.</summary>
+    /// <summary>Para toda idade e todo dia do ano antigo: mesma idade, morte na mesma idade e nunca ao abrir.</summary>
     [Fact]
-    public void Nobody_gets_younger_skips_a_year_or_dies_early_whatever_the_birth_date()
+    public void Nobody_changes_age_skips_a_year_or_dies_on_opening_whatever_the_birth_date()
     {
         var before = new LifeCourse(TestGame.Rules.Succession with { DaysPerYearOfLife = OldYear }, Seed);
         for (var lived = 0; lived < 74 * OldYear; lived++)
@@ -136,10 +144,9 @@ public class AgingTests
             {
                 var from = person.AgeFromDay!.Value;
                 Assert.Equal(before.AgeOn(Today, birth), after.AgeOn(Today, from));
-                Assert.InRange(after.AgeOn(Today + OldYear, from) - after.AgeOn(Today, from), 0, 1);
+                Assert.InRange(after.AgeOn(Today + Year, from) - after.AgeOn(Today, from), 1, 1);
                 var (oldLeft, newLeft) = (before.NaturalDeathDay(person.Id, birth) - Today, after.NaturalDeathDay(person.Id, from) - Today);
                 Assert.Equal(oldLeft > 0, newLeft > 0);
-                Assert.True(oldLeft <= 0 || newLeft >= oldLeft);
                 Assert.Equal(before.AgeOn(Today + oldLeft, birth), after.AgeOn(Today + newLeft, from));
             }
         }
@@ -152,13 +159,13 @@ public class AgingTests
         const int Elder = 2;
         var colony = Open(OldSave(s => s with
         {
-            People = [.. s.People.Select(p => p.Id == Elder ? p with { BirthDay = Today + 2 - before.NaturalDeathDay(Elder, 0) } : p)],
+            People = [.. s.People.Select(p => p.Id == Elder ? p with { BirthDay = Today + OldYear - before.NaturalDeathDay(Elder, 0) } : p)],
         }));
         var age = colony.AgeOf(colony.FindPerson(Elder)!);
 
-        Assert.Equal(8, colony.DaysLeftOf(colony.FindPerson(Elder)!));
+        Assert.Equal(Year, colony.DaysLeftOf(colony.FindPerson(Elder)!));
         var notices = new HashSet<GameEvent>();
-        for (var day = 0; day < 7; day++)
+        for (var day = 0; day < Year - 1; day++)
         {
             Pass(colony, 1);
             notices.UnionWith(colony.Events.Where(e => e.Kind == EventKind.FarewellNear && e.PersonId == Elder));
@@ -174,7 +181,7 @@ public class AgingTests
     private static Colony At(int day, Func<ColonySnapshot, ColonySnapshot>? change = null) => CommunityTests.Start(day, change ?? (s => s));
 
     /// <summary>O mesmo arquivo que a versão anterior gravaria: sem a contagem separada e com o número antigo.</summary>
-    private static string OldSave(Func<ColonySnapshot, ColonySnapshot> change)
+    private static string OldSave(Func<ColonySnapshot, ColonySnapshot> change, int version = 22)
     {
         var colony = At(Today);
         var today = colony.ToSnapshot();
@@ -183,7 +190,7 @@ public class AgingTests
             People = [.. today.People.Zip(Ages(colony), (p, age) => p with { BirthDay = Today - (age * OldYear) })],
         });
         Assert.All(snapshot.People, p => Assert.Null(p.AgeFromDay));
-        return SaveFile.Serialize(snapshot).Replace($"\"version\":{SaveFile.CurrentVersion}", "\"version\":2");
+        return SaveFile.Serialize(snapshot).Replace($"\"version\":{SaveFile.CurrentVersion}", $"\"version\":{version}");
     }
 
     private static Colony Open(string save) => Colony.FromSnapshot(At(Today).Rules, TestGame.Map, SaveFile.Parse(save), TestGame.Scenario);

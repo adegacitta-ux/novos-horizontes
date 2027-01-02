@@ -39,7 +39,8 @@ public class WinterTests
 
         var health = LowestUntil(colony, SpringStart, p => p.Health);
         Assert.InRange(health, GameRules.Full / 3, GameRules.Full - 200);
-        colony.RunUntilTime(SpringStart + 3, 12);
+        // As frutas voltam aos poucos em setembro: quem passou fome leva até cinco dias para se recuperar.
+        colony.RunUntilTime(SpringStart + 5, 12);
         Assert.All(colony.People, p => Assert.True(p.IsAlive && p.Health == GameRules.Full));
     }
 

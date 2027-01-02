@@ -65,7 +65,7 @@ public sealed partial class Colony
         {
             shoal.RegrowProgress = 0;
         }
-        else if (Time.TotalMinutes % 100 < SeasonRule.FishGrowthPercent
+        else if (Time.TotalMinutes % 100 < Growth.Fish
             && (shoal.RegrowProgress += ShoalGrowthPercent(shoal)) >= rule.RegrowMinutes * 100)
         {
             shoal.RegrowProgress = 0;

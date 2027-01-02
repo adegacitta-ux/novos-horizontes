@@ -158,7 +158,7 @@ public sealed partial class Colony
                 continue;
             }
 
-            if (!IsRegrowing(node.Kind) || (node.Kind == NodeKind.BerryBush && percent >= SeasonRule.BerryGrowthPercent))
+            if (!IsRegrowing(node.Kind) || (node.Kind == NodeKind.BerryBush && percent >= Growth.Berries))
             {
                 continue;
             }

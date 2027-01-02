@@ -7,7 +7,7 @@ Estado: ligada à partida na versão 0.17. As regras puras ficam em `src/Domain/
 - O herdeiro tem aptidões e relações próprias, e os moradores reagem à troca.
 - Do plano técnico, como ponto de partida: escolher entre os filhos adultos; sem herdeiro, um membro do grupo assume.
 
-- Em 2026-12-25: as pessoas envelhecem um ano por ano completo do calendário (12 dias). Substitui a regra de 2026-12-24, de um ano por estação (3 dias). Detalhes em `docs/LIFE_CYCLE_AND_FAMILIES.md`.
+- Em 2027-01-02: as pessoas envelhecem um ano por estação (3 dias). Substitui a regra de 2026-12-25, de um ano por ano do calendário (12 dias). Detalhes em `docs/LIFE_CYCLE_AND_FAMILIES.md`.
 - Em 2026-12-24: se o fundador morrer sem filho adulto, alguém do grupo assume, com perda de confiança, e um filho menor pode assumir quando crescer. Isto substitui a regra provisória do Marco 1, em que a partida terminava.
 
 Os números de idade, filhos e reação são escolhas do Claude, a conferir jogando.
@@ -19,7 +19,7 @@ Os números de idade, filhos e reação são escolhas do Claude, a conferir joga
 
 **Crianças.** Até 2 anos ficam em casa. Depois brincam em volta da fogueira, sentam na roda e voltam para casa na chuva. Comem metade e não trabalham. Os filhos moram com os pais até terem barraca própria, e um menor sem pais fica com quem lidera.
 
-**Filhos.** Um casal adulto de até 45 anos, com casa e comida, pode ter até três filhos, enquanto o assentamento tiver menos de 16 pessoas ou, desde a 0.48, até 40 se sobrou comida no ano; a família de quem lidera tem sempre lugar para mais três. O painel da pessoa diz o que impede o casal. O filho nasce com a média das aptidões dos pais, um desvio e um talento próprio; a prática dos pais não passa adiante. As pessoas do jogo não têm sexo registrado, então qualquer casal pode ter filhos.
+**Filhos.** Um casal adulto, ela de até 45 anos e ele de até 60, com casa e comida, pode ter até três filhos, enquanto o assentamento tiver menos de 16 pessoas ou, desde a 0.48, até 40 se sobrou comida no ano; a família de quem lidera tem sempre lugar para mais três. O painel da pessoa diz o que impede o casal. O filho nasce com a média das aptidões dos pais, um desvio e um talento próprio; a prática dos pais não passa adiante. As pessoas do jogo não têm sexo registrado, então qualquer casal pode ter filhos.
 
 **Quem assume**, nesta ordem:
 1. Um filho adulto, à escolha do jogador. O herdeiro anunciado em vida vem como sugestão.
@@ -44,7 +44,9 @@ O tempo para até o jogador escolher. `Colony.Founder` é sempre quem ele contro
 `tools/art/render_sheets.py` mostra as pessoas em três idades além da adulta: até 6 anos, de 7 a 11 e idosos, com cabelo branco, costas curvas e bengala. A criança cresce um pouco a cada ano de vida. Quem nasce na ilha recebe a aparência mais próxima da mistura dos pais, de preferência diferente da de quem já vive ali, e fica com ela por toda a vida.
 
 ## Medido
-Com um ano de idade por ano do calendário (0.23.1). Quatro partidas simuladas de 520 dias, com um jogador automático que se casa e cuida do estoque:
+Com um ano de idade por estação (0.65), em partidas simuladas até os dias 76 a 146: o fundador morre de velhice nos dias 94 e 100, com 63 e 65 anos. Casado com a Ana perto do dia 24, tem de dois a três filhos, que já são adultos ou quase quando ele morre, e um neto apareceu no dia 121. Entre os dias 88 e 141 morre quase toda a geração que chegou no barco; a vila fica com 14 a 20 pessoas, com filhos, adotados e gente nova. Uma vila de 40 moradores, do dia 150 ao 210, continua com 39 e 40.
+
+Com um ano de idade por ano do calendário (da 0.23.1 à 0.63.1). Quatro partidas simuladas de 520 dias, com um jogador automático que se casa e cuida do estoque:
 - O fundador morre de velhice entre os dias 373 e 481, com 63 a 72 anos: de 25 a 32 horas na velocidade rápida, ou o triplo na normal, desde a 0.48.3. Em duas partidas deixa um filho de 30 a 35 anos; nas outras duas, sem filho vivo, assume alguém do grupo.
 - Quem nasce no dia 31 começa a trabalhar, aos 12 anos, perto do dia 175. Até lá, o assentamento passa anos com crianças que comem e não produzem.
 - **Fome:** nas quatro partidas morreram de fome 8 pessoas, duas em cada uma, entre os dias 134 e 289, quase sempre nos dois primeiros dias da primavera, e outras foram embora. O grupo terminou com 12 a 16 pessoas.

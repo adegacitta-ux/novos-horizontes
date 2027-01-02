@@ -12,7 +12,7 @@ public static partial class Texts
     public static string FamilyIntro(Colony colony)
     {
         var left = colony.Rules.Succession;
-        return $"O tempo passa para todos: a cada ano do calendário, de {colony.Rules.DaysPerYear} dias, cada pessoa fica um ano mais velha. Você tem {colony.AgeOf(colony.Founder)} anos.\n\n" +
+        return $"O tempo passa para todos: a cada estação, ou {colony.Rules.Succession.DaysPerYearOfLife} dias, cada pessoa fica um ano mais velha. Você tem {colony.AgeOf(colony.Founder)} anos.\n\n" +
             "Um dia outra pessoa vai cuidar deste lugar. Se você formar uma família, pode ser um filho ou uma filha, com aptidões e " +
             "amizades próprias. Sem família, assume alguém do grupo, e a confiança recomeça baixa.\n\n" +
             "Para casar, clique no rosto de alguém com quem você fez amizade. O casamento é junto da fogueira, no fim da tarde, e a casa do casal começa a ser erguida depois dele.";
@@ -22,7 +22,7 @@ public static partial class Texts
     public static string ChildrenLesson(Colony colony)
     {
         var births = colony.Rules.Succession.Births;
-        return $"Um homem e uma mulher que formam um casal podem ter filhos até os {births.MaxParentAge} anos, se tiverem barraca ou casa e se houver comida guardada. " +
+        return $"Um homem e uma mulher que formam um casal podem ter filhos enquanto ela tiver até {births.MaxMotherAge} anos, e ele, até {births.MaxFatherAge}, se tiverem barraca ou casa e se houver comida guardada. " +
             $"A gravidez dura {births.ExpectingDays} dias. Quem espera um filho não sai para caçar e, nos últimos {births.LightWorkDays} dias, deixa o trabalho pesado para os outros.\n\n" +
             "Qualquer casal pode adotar: uma criança da vila que perdeu os pais ou uma que chega de barco, sem família. Se for a sua família, você decide. " +
             $"Cada casal cria até {births.MaxChildren} filhos, e não há diferença entre eles: todos herdam e todos podem suceder os pais.";

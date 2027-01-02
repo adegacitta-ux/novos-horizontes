@@ -23,15 +23,19 @@ public sealed class OtherVersionException(string? gameVersion, Exception cause)
 /// </summary>
 public sealed class SaveFile(string path)
 {
-    public const int CurrentVersion = 22;
+    public const int CurrentVersion = 23;
 
-    /// <summary>As versões 4 (rastros dos lobos), 5 (casco e promessa), 6 (noite mais fria), 7 (mata em descanso), 8 (etapas da moradia), 9 (descobertas), 10 (idade das árvores), 11 (lugares conhecidos), 12 (lavoura), 13 (trilha dos lobos), 14 (família), 15 (chegadas), 16 (vila que cresce), 17 (herança), 18 (ilha coberta) e 19 (consumo da vila grande) só acrescentaram; o que a 3 gravou continua valendo.</summary>
-    private const int OldestVersionReadAsIs = 3;
+    // As versões 4 (rastros dos lobos) a 22 (trabalho ruim) só acrescentaram: o que a 3 gravou continua valendo, menos o
+    // ritmo da idade, que mudou na 3 e de novo na 23.
 
-    /// <summary>Até a versão 2, um ano de vida durava uma estação.</summary>
-    private const int DaysPerYearOfLifeInVersion2 = 3;
+    /// <summary>Da versão 3 à 22, um ano de vida durava um ano do calendário. Antes e depois, uma estação.</summary>
+    private const int FirstVersionWithLongYears = 3;
 
-    private const int DaysPerYearOfLife = 12;
+    private const int LastVersionWithLongYears = 22;
+
+    private const int LongYearOfLife = 12;
+
+    private const int DaysPerYearOfLife = 3;
 
     private readonly string _backupPath = path + ".bak";
 
@@ -128,21 +132,17 @@ public sealed class SaveFile(string path)
         var envelope = GameJson.Parse<Envelope>(json);
         if (envelope.Version == 1)
         {
-            return UpgradeFromVersion2(GameJson.Parse<ColonySnapshot>(UpgradeFromVersion1(envelope.Game)));
+            return ShortenYearsOfLife(GameJson.Parse<ColonySnapshot>(UpgradeFromVersion1(envelope.Game)), hadLongYears: false);
         }
 
-        if (envelope.Version == 2)
-        {
-            return UpgradeFromVersion2(GameJson.Parse<ColonySnapshot>(envelope.Game.GetRawText()));
-        }
-
-        if (envelope.Version is < OldestVersionReadAsIs or > CurrentVersion)
+        if (envelope.Version is < 2 or > CurrentVersion)
         {
             throw new FormatException(
                 $"Partida salva na versão {envelope.Version}; esta versão do jogo lê a {CurrentVersion}.");
         }
 
-        return GameJson.Parse<ColonySnapshot>(envelope.Game.GetRawText());
+        var game = GameJson.Parse<ColonySnapshot>(envelope.Game.GetRawText());
+        return envelope.Version <= LastVersionWithLongYears ? ShortenYearsOfLife(game, hadLongYears: envelope.Version >= FirstVersionWithLongYears) : game;
     }
 
     /// <summary>Até a versão 1 havia abrigos coletivos. Cada um vira a barraca de alguém que ainda não tem.</summary>
@@ -173,10 +173,11 @@ public sealed class SaveFile(string path)
     }
 
     /// <summary>
-    /// Um ano de vida passou de três para doze dias. Cada pessoa fica com a idade que tinha e com a mesma parte do ano já
-    /// vivida: a contagem recua, e a data em que ela nasceu não muda. Assim ninguém rejuvenesce, muda de fase ou morre antes.
+    /// Um ano de vida passou de doze para três dias. Cada pessoa fica com a idade que tinha e com a mesma parte do ano já
+    /// vivida: a contagem avança, e a data em que ela nasceu não muda. Assim ninguém envelhece, muda de fase ou morre ao abrir
+    /// a partida; daí em diante, o tempo que resta a cada um passa quatro vezes mais depressa.
     /// </summary>
-    private static ColonySnapshot UpgradeFromVersion2(ColonySnapshot game)
+    private static ColonySnapshot ShortenYearsOfLife(ColonySnapshot game, bool hadLongYears)
     {
         var today = new GameTime(game.Minute).Day;
         return game with
@@ -188,15 +189,17 @@ public sealed class SaveFile(string path)
 
         PersonSnapshot Convert(PersonSnapshot person)
         {
-            if (person.BirthDay is not { } birthDay)
+            // As partidas mais antigas só guardavam a idade na chegada, que sempre abriu contando anos longos.
+            var from = person.AgeFromDay ?? person.BirthDay ?? 1 - (person.StartAge * LongYearOfLife);
+            if (!hadLongYears && person.BirthDay is not null)
             {
                 return person;
             }
 
             // Quem morreu parou de envelhecer naquele dia.
             var last = person.DiedAt is { } diedAt ? new GameTime(diedAt).Day : person.DeathCause is null ? today : 1;
-            var lived = Math.Max(0, last - birthDay);
-            return person with { AgeFromDay = last - (lived * DaysPerYearOfLife / DaysPerYearOfLifeInVersion2) };
+            var lived = Math.Max(0, last - from);
+            return person with { AgeFromDay = last - (lived * DaysPerYearOfLife / LongYearOfLife) };
         }
     }
 
