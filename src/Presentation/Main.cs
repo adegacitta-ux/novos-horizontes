@@ -195,6 +195,8 @@ public partial class Main : Node
         _hud.BankErrandChosen += errand => Report(_colony.BankWithFounder(errand));
         _hud.ChestMoved += toBank => Report(_colony.MoveChest(toBank));
         _hud.SavingChosen += kind => Report(_colony.SaveFor(kind));
+        _hud.ShareChosen += share => Report(_colony.ShareChores(share));
+        _hud.WatchChosen += keeps => Report(_colony.KeepWatch(keeps));
         _hud.FeastChosen += () => Report(_colony.HoldFeast());
         _hud.CommandChosen += (thing, command) => Command(thing, command);
         _hud.StayChosen += () => Report(_colony.StayWithFounder());
@@ -1371,7 +1373,13 @@ public partial class Main : Node
     /// <summary>Uma luz menor que a da fogueira em cada tocha acesa.</summary>
     private void RefreshTorches(float night, double delta)
     {
-        var lit = _colony.Buildings.Where(_colony.IsTorchLit).ToList();
+        // A tocha na mão do vigia ilumina como as outras.
+        var lit = _colony.Buildings.Where(_colony.IsTorchLit).Select(b => b.Position).ToList();
+        if (_colony.Watcher is { } watcher)
+        {
+            lit.Add(watcher.Position);
+        }
+
         while (_torches.Count < lit.Count)
         {
             var light = new Campfire { Reach = 0.5f, Strength = 0.32f };
@@ -1383,7 +1391,7 @@ public partial class Main : Node
         {
             if (i < lit.Count)
             {
-                _torches[i].Position = _world.ToWorld(lit[i].Position) + new Vector2(0, -8);
+                _torches[i].Position = _world.ToWorld(lit[i]) + new Vector2(0, -8);
             }
 
             _torches[i].Refresh(i < lit.Count ? night : 0f, _weather.Snow, delta);

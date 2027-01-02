@@ -226,6 +226,7 @@ public partial class PersonRow : VBoxContainer
             Assignment.Hunt => Sprites.Icon("hunt"),
             Assignment.Tend => Sprites.Icon("animals"),
             Assignment.Farm => Sprites.Icon("field"),
+            Assignment.Clean => Sprites.Icon("broom"),
             Assignment.Build => Sprites.Icon("hammer"),
             _ => null,
         };

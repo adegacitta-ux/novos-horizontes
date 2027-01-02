@@ -41,6 +41,11 @@ public partial class ColonyView
             return null;
         }
 
+        if (IsOnWatch(person))
+        {
+            return "torch";
+        }
+
         var tool = _colony.ToolOf(person)?.Kind;
         return person.Order?.Kind switch
         {
@@ -59,6 +64,7 @@ public partial class ColonyView
             OrderKind.Craft => _colony.ToolBeingMendedBy(person) is { IsOnRack: false } worn && person.StepTarget is not null ? HeldNameOf(worn.Kind) : "hammer",
             OrderKind.Hunt when tool == ToolKind.Spear && !IsStalking(person) => "spear",
             OrderKind.Tend => "basket_empty",
+            OrderKind.Clean => "broom",
             OrderKind.Farm => FarmTaskOf(person) is { } farming ? FarmToolOf(farming) : null,
             OrderKind.Bank => HasPouch(person) ? "pouch" : null,
             OrderKind.Pastime => PastimeToolOf(person),
@@ -74,7 +80,7 @@ public partial class ColonyView
     private static string GripOf(string item) => item switch
     {
         "logs" => "shoulder",
-        "bucket_full" or "bucket_empty" or "waterskin" or "pouch" or "axe" or "hammer" or "spear" or "rod" or "hoe" => "haul",
+        "bucket_full" or "bucket_empty" or "waterskin" or "pouch" or "axe" or "hammer" or "spear" or "rod" or "hoe" or "broom" or "torch" => "haul",
         _ => "carry",
     };
 
@@ -136,6 +142,7 @@ public partial class ColonyView
         }
 
         return !isWorking ? CarriedBy(person)
+            : IsSweeping(person) ? BroomOf(person)
             : GatheredBy(person) switch
             {
                 NodeKind.FreshWater => WaterVesselOf(person),

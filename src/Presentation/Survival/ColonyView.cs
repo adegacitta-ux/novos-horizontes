@@ -353,6 +353,7 @@ public partial class ColonyView : Node2D
         }
 
         AddLandmarks(items);
+        AddLitter(items);
 
         foreach (var node in _colony.Nodes.Where(n => n.Kind is not (NodeKind.FreshWater or NodeKind.Wreck) && SeenAt(n.Position) > 0f))
         {
@@ -573,6 +574,7 @@ public partial class ColonyView : Node2D
             var heard = FarmTaskOf(person) is { } farming ? FarmSoundOf(farming, frame)
                 : person.Order.Kind == OrderKind.Write ? frame == ReachFrame ? "write" : null
                 : person.Order.Kind == OrderKind.Track ? null
+                : IsSweeping(person) ? frame == ReachFrame ? "rustle" : null
                 : isTending || IsScraping(person) is not null || _colony.HuntStageOf(person) == HuntStage.Dressing ? frame == ReachFrame ? "rustle" : null
                 : SoundOf(frame, _colony.NodeAt(target)?.Kind);
             if (isNew && heard is { } sound)
@@ -687,6 +689,11 @@ public partial class ColonyView : Node2D
             return fromTarget + PastimeSpotOf(person, index);
         }
 
+        if (person.Order.Kind == OrderKind.Clean)
+        {
+            return SweeperSpot(person, target);
+        }
+
         if (person.Order.Kind == OrderKind.LightFire)
         {
             return fromTarget + new Vector2(index % 2 == 0 ? 23 : -14, index % 2 == 0 ? 7 : -17);
@@ -746,6 +753,7 @@ public partial class ColonyView : Node2D
             OrderKind.Build or OrderKind.Repair => WorkCellOf(order.TargetId),
             OrderKind.LightFire when person.Cargo is null => _colony!.Camp,
             OrderKind.Farm => FarmCellOf(person),
+            OrderKind.Clean when person.Cargo is null => order.Cell,
             OrderKind.Tend or OrderKind.Slaughter when person.Cargo is null => WorkCellOf(order.TargetId),
             OrderKind.Gather => _colony!.Nodes.FirstOrDefault(n => n.Id == order.TargetId)?.Position,
             OrderKind.Craft => _colony!.CraftPosition,
@@ -936,7 +944,7 @@ public partial class ColonyView : Node2D
     /// <summary>Quem lidera só se senta nos bancos ou quando já largou o dia com os outros: à espera do jogador, fica de pé.</summary>
     private bool IsSitting(Person person) => Arrival is null && (person.IsFounder
         ? _colony!.IsFounderOnBench || (_colony.IsFounderHelping && (_colony.IsEvening || _colony.IsUpLate(person)) && _colony.IsAtLeisure(person))
-        : _colony!.IsAtLeisure(person)) && !_colony!.IsAtWedding(person);
+        : _colony!.IsAtLeisure(person)) && !_colony!.IsAtWedding(person) && !IsOnWatch(person);
 
     /// <summary>Senta para descansar, para comer, na roda e, sem barraca, para dormir.</summary>
     private bool IsSeated(Person person) =>
@@ -944,7 +952,7 @@ public partial class ColonyView : Node2D
 
     /// <summary>Quem passa a noite ao relento cochila sentado.</summary>
     private bool IsDozing(Person person) => Arrival is null && _colony!.IsNight && person is { IsAlive: true, StepTarget: null, Refreshing: null, Gesture: null }
-        && !_colony.IsUpLate(person) && !_colony.IsAtWedding(person) && (person.Order?.Kind == OrderKind.Rest || (person.Order is null && !person.IsFounder));
+        && !IsOnWatch(person) && !_colony.IsUpLate(person) && !_colony.IsAtWedding(person) && (person.Order?.Kind == OrderKind.Rest || (person.Order is null && !person.IsFounder));
 
     private void AddStoredGoods(List<(float Depth, Action Draw)> items)
     {
@@ -1341,6 +1349,7 @@ public partial class ColonyView : Node2D
         // Nem todo gesto tem o desenho da barriga: quem espera um filho não caça.
         group = Sprites.HasPersonFrame(group, pose) ? group : "people";
         var frame = Sprites.PersonFrame(group, pose, WearsCoat(person), isBack);
+        var grip = IsSweeping(person) && SweepGripOf(pose, isBack) is { } hands ? hands : frame.Grip;
 
         // Quem está parado respira.
         var side = looksLeft ? -1f : 1f;
@@ -1348,14 +1357,14 @@ public partial class ColonyView : Node2D
         var tint = new Color(1, 1, 1, OpacityOf(person) * (_seeThrough ?? 1f));
         var sheet = Sprites.Get($"{group}_{LookOf(person)}").Texture;
         var held = figure.Held;
-        DrawBeside(person, at, side, isBack, work is not null, held, frame.Grip * scale);
+        DrawBeside(person, at, side, isBack, work is not null, held, grip * scale);
         DrawSetTransform(at, 0f, new Vector2(side * scale, breath * scale));
 
         // Nos braços de quem está de costas, a carga fica atrás do corpo.
         var isHidden = isBack && pose.StartsWith("carry", StringComparison.Ordinal);
         if (held is not null && isHidden)
         {
-            DrawHeld(held, frame.Grip, isBack, at, side, scale, tint);
+            DrawHeld(held, grip, isBack, at, side, scale, tint);
         }
 
         if (_seeThrough is null)
@@ -1366,7 +1375,7 @@ public partial class ColonyView : Node2D
         DrawTextureRectRegion(sheet, frame.At, frame.Region, tint);
         if (held is not null && !isHidden)
         {
-            DrawHeld(held, frame.Grip, isBack, at, side, scale, tint);
+            DrawHeld(held, grip, isBack, at, side, scale, tint);
         }
 
         if (person.Wound is { } wound && Arrival is null && !isSitting && (pose is "stand" or "look" || pose.StartsWith("walk", StringComparison.Ordinal) || pose.StartsWith("carry", StringComparison.Ordinal)))
@@ -1375,6 +1384,10 @@ public partial class ColonyView : Node2D
         }
 
         DrawSetTransform(Vector2.Zero);
+        if (held == "torch")
+        {
+            DrawTorchFlame(at, grip * scale, side, isBack);
+        }
 
         if (IsClose && work is not null && WorkFrameOf(person) is HammerFrame + 1 or AxeFrame + 1)
         {
@@ -1455,7 +1468,7 @@ public partial class ColonyView : Node2D
             return StrokeOf(person) < 0.55f ? ReachFrame : StandFrame;
         }
 
-        if (person.Order.Kind is OrderKind.Tend or OrderKind.Capture or OrderKind.Slaughter or OrderKind.LightFire)
+        if (person.Order.Kind is OrderKind.Tend or OrderKind.Capture or OrderKind.Slaughter or OrderKind.LightFire or OrderKind.Clean)
         {
             return StrokeOf(person) < 0.6f ? ReachFrame : StandFrame;
         }
@@ -1477,7 +1490,7 @@ public partial class ColonyView : Node2D
     private double StrokesPerSecond(Person person) => person.Order switch
     {
         { Kind: OrderKind.Tend or OrderKind.LightFire } => 0.8,
-        { Kind: OrderKind.Write } => 0.7,
+        { Kind: OrderKind.Write or OrderKind.Clean } => 0.7,
         { Kind: OrderKind.Hunt } => 1.1,
         { Kind: OrderKind.Track } => 0.35,
         { Kind: OrderKind.Craft } when IsScraping(person) is { } isScraping => isScraping ? 1.2 : 0.7,

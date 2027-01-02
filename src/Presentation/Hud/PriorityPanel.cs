@@ -15,6 +15,12 @@ public partial class PriorityPanel : VBoxContainer
     private const int Room = 468;
 
     private readonly Dictionary<Goal, (Control Row, Label Stock, HBoxContainer Workers, LevelPicker Level)> _rows = [];
+    private readonly VBoxContainer _chores = new() { Name = "Chores" };
+    private readonly Label _shareNote = Note();
+    private readonly Label _watchNote = Note();
+    private readonly Label _complaints = Note();
+    private readonly Dictionary<ChoreShare, Button> _shares = [];
+    private readonly Button _watch = GameHud.CreateButton("Vigia à noite", toggle: true);
     private readonly HBoxContainer _community = new();
     private readonly Label _trust = new();
     private readonly Label _trades = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -34,6 +40,7 @@ public partial class PriorityPanel : VBoxContainer
             AddRow(goal);
         }
 
+        AddChores();
         _trades.CustomMinimumSize = new Vector2(Room, 0);
         HudStyle.Write(_trades, 14, MenuStyle.Gold);
         AddChild(_trades);
@@ -46,6 +53,61 @@ public partial class PriorityPanel : VBoxContainer
         _feast.Pressed += () => FeastChosen?.Invoke();
         _community.AddChild(_feast);
         AddChild(_community);
+    }
+
+    private static Label Note() => new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(Room, 0) };
+
+    /// <summary>Como dividir o serviço que ninguém quer, e se alguém vigia à noite.</summary>
+    private void AddChores()
+    {
+        _chores.AddThemeConstantOverride("separation", 3);
+        var title = new Label { Text = "O serviço que ninguém quer" };
+        HudStyle.Write(title, 16, HudStyle.Text, isBold: true);
+        _chores.AddChild(title);
+        var choices = new HBoxContainer();
+        choices.AddThemeConstantOverride("separation", 6);
+        foreach (var share in Enum.GetValues<ChoreShare>())
+        {
+            var button = GameHud.CreateButton(Texts.Name(share), toggle: true);
+            button.Name = $"Share{share}";
+            button.Pressed += () => ShareChosen?.Invoke(share);
+            _shares[share] = button;
+            choices.AddChild(button);
+        }
+
+        choices.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        _watch.Name = "Watch";
+        _watch.Pressed += () => WatchChosen?.Invoke(_watch.ButtonPressed);
+        choices.AddChild(_watch);
+        _chores.AddChild(choices);
+        foreach (var (note, color) in new[] { (_shareNote, HudStyle.Muted), (_watchNote, HudStyle.Muted), (_complaints, Signals.BadText) })
+        {
+            HudStyle.Write(note, 14, color);
+            _chores.AddChild(note);
+        }
+
+        AddChild(_chores);
+    }
+
+    private void RefreshChores(Colony colony)
+    {
+        _chores.Visible = colony.AreChoresKnown;
+        if (!_chores.Visible)
+        {
+            return;
+        }
+
+        foreach (var (share, button) in _shares)
+        {
+            button.SetPressedNoSignal(share == colony.ChoreShare);
+            button.TooltipText = Texts.Describe(share, colony);
+        }
+
+        _watch.SetPressedNoSignal(colony.KeepsWatch);
+        _shareNote.Text = Texts.Describe(colony.ChoreShare, colony);
+        _watchNote.Text = Texts.WatchNote(colony);
+        _complaints.Text = Texts.ResentSummary(colony);
+        _complaints.Visible = _complaints.Text != "";
     }
 
     private void AddRow(Goal goal)
@@ -117,6 +179,10 @@ public partial class PriorityPanel : VBoxContainer
 
     public event Action? FeastChosen;
 
+    public event Action<ChoreShare>? ShareChosen;
+
+    public event Action<bool>? WatchChosen;
+
     public void Refresh(Colony colony)
     {
         _trades.Visible = colony.AreTradesKnown;
@@ -135,6 +201,8 @@ public partial class PriorityPanel : VBoxContainer
                 : Texts.Describe(problem) ?? "Uma tarde de folga para todos na roda, com mesa farta.";
         }
 
+        RefreshChores(colony);
+        _rows[Goal.Cleaning].Row.Visible = colony.AreChoresKnown;
         _rows[Goal.Animals].Row.Visible = colony.IsLivestockKnown;
         _rows[Goal.Fields].Row.Visible = colony.IsFieldKnown;
         foreach (var (goal, row) in _rows)
@@ -146,6 +214,7 @@ public partial class PriorityPanel : VBoxContainer
                     ? $"{pens.Count(colony.IsTended)} de {pens.Count} tratados"
                     : "nenhum no cercado",
                 Goal.Fields => Texts.FieldInBrief(colony),
+                Goal.Cleaning => colony.Litter.Count switch { 0 => "tudo limpo", 1 => "1 monte", var piles => $"{piles} montes" },
                 Goal.Works => colony.CraftJobs.Count + colony.Buildings.Count(b => !b.IsComplete || colony.NeedsRepair(b)) is > 0 and var open
                     ? $"{open} em andamento"
                     : "nada a fazer",
@@ -166,6 +235,7 @@ public partial class PriorityPanel : VBoxContainer
         Goal.Hides => Sprites.Icon(ResourceKind.Hide),
         Goal.Animals => Sprites.Icon("animals"),
         Goal.Fields => Sprites.Icon("field"),
+        Goal.Cleaning => Sprites.Icon("broom"),
         _ => Sprites.Icon("hammer"),
     };
 }

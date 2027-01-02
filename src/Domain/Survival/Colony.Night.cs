@@ -142,6 +142,11 @@ public sealed partial class Colony
         }
         else if (ExposedPen(wolf) is { } pen)
         {
+            if (IsScaredByWatch(wolf, pen))
+            {
+                return;
+            }
+
             if (DistanceTo(pen, wolf.Position) <= 1)
             {
                 Raid(wolf, pen);

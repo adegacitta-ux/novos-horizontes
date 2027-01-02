@@ -30,6 +30,7 @@ public sealed partial class Colony
         ClothesDay = _clothesDay,
         LearningDay = _learningDay,
         RiskDay = _riskDay,
+        Chores = _choresDay is { } choresDay ? new ChoresSnapshot(choresDay, ChoreShare, KeepsWatch, [.. _litter], _choreNewsDay, _watchDay, _watcherId, _shoutDay, _choreNewsId) : null,
         FoodDays = new Dictionary<FoodSource, int>(_foodDays),
         Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress, n.IsPlanted,
             n.IsThin, n.Kind == NodeKind.FishSpot ? n.AmountBefore : null, n.Kind == NodeKind.FishSpot ? n.AmountAtMidnight : null, n.Kind == NodeKind.Tree ? n.Stage : null))],
@@ -158,6 +159,13 @@ public sealed partial class Colony
         foreach (var (resource, amount) in snapshot.Stock)
         {
             colony._stock[resource] = amount;
+        }
+
+        if (snapshot.Chores is { } chores)
+        {
+            (colony._choresDay, colony.ChoreShare, colony.KeepsWatch) = (chores.Day, chores.Share, chores.KeepsWatch);
+            (colony._choreNewsDay, colony._choreNewsId, colony._watchDay, colony._watcherId, colony._shoutDay) = (chores.NewsDay, chores.NewsId, chores.WatchDay, chores.WatcherId, chores.ShoutDay);
+            colony._litter.AddRange(chores.Litter);
         }
 
         foreach (var (goal, level) in snapshot.Priorities)
@@ -372,6 +380,10 @@ public sealed partial class Colony
         FatalWork = p.FatalWork,
         Wound = p.Wound,
         ScaredAt = p.ScaredAt,
+        Chores = p.Chores.Count > 0 ? new Dictionary<ChoreKind, int>(p.Chores) : null,
+        ChoresToday = p.ChoresToday,
+        Resents = p.Resents,
+        RewardedDay = p.RewardedDay,
         DiedAt = p.DiedAt,
         Stress = p.Stress,
         Leisure = p.Leisure,
@@ -437,6 +449,10 @@ public sealed partial class Colony
             FatalWork = saved.FatalWork,
             Wound = saved.Wound,
             ScaredAt = saved.ScaredAt,
+            Chores = saved.Chores is { } chores ? new Dictionary<ChoreKind, int>(chores) : [],
+            ChoresToday = saved.ChoresToday,
+            Resents = saved.Resents,
+            RewardedDay = saved.RewardedDay,
             DiedAt = saved.DiedAt ?? (saved.DeathCause is null ? null : 0),
             ParentIds = [.. saved.ParentIds],
             IsWoman = saved.IsWoman ?? IsWomanByDefault(scenario, saved.Id, saved.Name, saved.Look),

@@ -21,6 +21,7 @@ public static partial class Texts
         Goal.Works => "das obras",
         Goal.Animals => "dos bichos",
         Goal.Fields => "da lavoura",
+        Goal.Cleaning => "da limpeza",
         _ => Name(goal).ToLowerInvariant(),
     };
 

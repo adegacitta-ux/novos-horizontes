@@ -383,6 +383,15 @@ public enum EventKind
 
     /// <summary>O ferimento sarou; a quantidade é 1 se era grave.</summary>
     WorkerHealed,
+
+    /// <summary>Limpar, carregar pedra e vigiar passam a pesar em quem faz.</summary>
+    ChoresLearned,
+
+    /// <summary>Alguém se queixa de fazer sempre o serviço ruim; a quantidade são quantos se queixam.</summary>
+    ChoreComplaint,
+
+    /// <summary>O vigia espantou os lobos antes que chegassem aos bichos.</summary>
+    WatchDroveWolves,
 }
 
 /// <summary>Fato registrado no histórico. Os campos opcionais dependem do tipo.</summary>
@@ -418,7 +427,7 @@ public sealed record GameEvent(
     ForestName? Forest = null,
     GridPosition? Place = null,
     GreetingCause? Greeting = null,
-    CropCause? Crop = null, IReadOnlyList<RiskCause>? Risks = null);
+    CropCause? Crop = null, IReadOnlyList<RiskCause>? Risks = null, ChoreKind? Chore = null);
 
 public enum AlertKind
 {
@@ -485,6 +494,9 @@ public enum AlertKind
 
     /// <summary>A lavoura pede um trabalho que não pode esperar; <c>Farm</c> diz qual, e a causa, o que resolver.</summary>
     FieldWaiting,
+
+    /// <summary>O chão da vila está sujo; a quantidade são os montes, e a causa, o que resolver.</summary>
+    VillageDirty,
 }
 
 /// <summary>Por que um estoque está acabando.</summary>

@@ -116,6 +116,9 @@ public enum Assignment
 
     /// <summary>Preparar a terra, semear, cuidar e colher.</summary>
     Farm,
+
+    /// <summary>Varrer o chão da vila.</summary>
+    Clean,
 }
 
 public enum OrderKind
@@ -155,6 +158,9 @@ public enum OrderKind
 
     /// <summary>Procurar, na parte da ilha que ninguém viu, algo que ainda falta achar.</summary>
     Explore,
+
+    /// <summary>Varrer um monte de sujeira; a célula é a dele.</summary>
+    Clean,
 }
 
 public enum PastimeKind

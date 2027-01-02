@@ -116,6 +116,9 @@ public sealed record ColonySnapshot
     /// <summary>Nulo em saves anteriores ao risco no trabalho.</summary>
     public int? RiskDay { get; init; }
 
+    /// <summary>Nulo em saves anteriores ao serviço ruim.</summary>
+    public ChoresSnapshot? Chores { get; init; }
+
     public IReadOnlyDictionary<FoodSource, int> FoodDays { get; init; } = new Dictionary<FoodSource, int>();
 
     /// <summary>Nulo em saves anteriores à crônica: ela é recontada pelo que ficou registrado.</summary>
@@ -305,6 +308,14 @@ public sealed record PersonSnapshot
 
     public long? ScaredAt { get; init; }
 
+    public IReadOnlyDictionary<ChoreKind, int>? Chores { get; init; }
+
+    public int ChoresToday { get; init; }
+
+    public ChoreKind? Resents { get; init; }
+
+    public int RewardedDay { get; init; }
+
     public long? DiedAt { get; init; }
 
     /// <summary>Saves anteriores ao humor começam com o de uma partida nova.</summary>
@@ -432,3 +443,6 @@ public sealed record BuildingSnapshot(
     int TendedDay = 0, int Eggs = 0, int CaredDay = 0, int Comfort = 0, int ComfortWork = 0, int Wood = 0,
     int WoodToCarry = 0, int StoneToCarry = 0, IReadOnlyList<int>? Builders = null, int? ProposedBy = null,
     int? PartnerId = null, HomeStage? Stage = null, HomeStage? Rebuild = null, CropSnapshot? Crop = null, int DarkDay = 0);
+
+/// <summary>O serviço ruim: desde quando pesa, como se divide, a sujeira no chão e a última noite de vigia.</summary>
+public sealed record ChoresSnapshot(int Day, ChoreShare Share, bool KeepsWatch, IReadOnlyList<Litter> Litter, int NewsDay, int WatchDay, int? WatcherId, int ShoutDay, int? NewsId = null);

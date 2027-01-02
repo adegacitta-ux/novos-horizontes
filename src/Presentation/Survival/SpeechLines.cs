@@ -222,6 +222,16 @@ public static class SpeechLines
             return danger;
         }
 
+        if (colony.Watcher == person)
+        {
+            return person.Resents is not null ? ["Outra noite. De novo eu.", "Todos dormem. Menos eu."] : ["Quem está aí?", "Só o vento. Só o vento.", "Durmam. Eu fico.", "Falta muito para clarear?"];
+        }
+
+        if (person is { Resents: ChoreKind.Stone, StepTarget: null, Choice.Goal: Goal.Stone })
+        {
+            return ["Essa pedra pesa mais a cada dia.", "E os outros, não têm braço?"];
+        }
+
         // Quem aprende e quem ensina falam do serviço quando estão nele.
         if (person.StepTarget is null && colony.IsLearningKnown && (person.Id + colony.Time.Hour) % 2 == 0)
         {
@@ -272,6 +282,7 @@ public static class SpeechLines
             },
             OrderKind.Track => ["Passaram aqui de noite.", "São dois. Sempre dois.", "Olha o tamanho dessa pata."],
             OrderKind.Repair => ["Se não cuidar, desaba.", "Troco essa tábua e pronto.", "Essa madeira já deu o que tinha."],
+            OrderKind.Clean => person.Resents is not null ? ["Sempre eu, a vassoura.", "Amanhã está tudo sujo de novo."] : ["Quem deixa isso no chão?", "Agora dá para pisar.", "Folha, osso, trapo. Tudo meu."],
             OrderKind.Farm => ["Um palmo entre um e outro.", "Terra boa, essa. Escura.", "Meu avô fazia assim.", "Se chover amanhã, melhor."],
             OrderKind.Tend => colony.Buildings.FirstOrDefault(b => b.Id == person.Order!.TargetId)?.Kind == BuildingKind.PigPen
                 ? ["Calma, tem para todos.", "Esses porcos comem mais do que eu."]

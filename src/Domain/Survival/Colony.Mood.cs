@@ -55,6 +55,7 @@ public sealed partial class Colony
         var rule = Rules.Mood;
         var factors = new List<MoodFactor>();
         var isChild = !CanWork(person);
+        var isDirty = IsVillageDirty;
         var leisureGap = (GameRules.Full / 2) - person.Leisure;
         Add(leisureGap >= 0 ? MoodCause.Overwork : MoodCause.Rested, (int)((long)leisureGap * (leisureGap >= 0
             ? rule.Weights[MoodCause.Overwork] : -rule.Weights[MoodCause.Rested]) / (GameRules.Full / 2)));
@@ -78,6 +79,9 @@ public sealed partial class Colony
             Add(MoodCause.LostBusiness, Fading(rule.Weights[MoodCause.LostBusiness], DawnOf(closedDay)));
         }
 
+        AddIf(MoodCause.AlwaysBadWork, person.Resents is not null);
+        AddIf(MoodCause.DirtyVillage, isDirty);
+        AddIf(MoodCause.SafeNight, HasWatchedLately && person.Id != _watcherId);
         AddIf(MoodCause.SameFood, IsVarietyKnown && RecentFoods.Count == 1);
         AddIf(MoodCause.VariedFood, IsVarietyKnown && RecentFoods.Count >= Rules.Upkeep.VariedFrom);
         AddMemory(MoodCause.CastawaysRefused, DilemmaChoice.Refuse);
@@ -166,7 +170,7 @@ public sealed partial class Colony
     /// <summary>Criança não sente o que é de trabalho ou de governo; quem lidera não reclama das próprias ordens.</summary>
     private static bool WeighsOn(Person person, MoodCause cause, bool isChild) => cause switch
     {
-        MoodCause.Overwork or MoodCause.Rested or MoodCause.Pushed or MoodCause.RestKept or MoodCause.ForestLost => !isChild && !person.IsFounder,
+        MoodCause.Overwork or MoodCause.Rested or MoodCause.Pushed or MoodCause.RestKept or MoodCause.ForestLost or MoodCause.AlwaysBadWork => !isChild && !person.IsFounder,
         MoodCause.LeaderHoards or MoodCause.Unpaid or MoodCause.LostBusiness or MoodCause.OwnTrade or MoodCause.WordKept or MoodCause.WordBroken
             or MoodCause.CastawaysRefused or MoodCause.CastawaysHelped or MoodCause.NewLeaderLiked or MoodCause.NewLeaderDoubted => !isChild,
         _ => true,

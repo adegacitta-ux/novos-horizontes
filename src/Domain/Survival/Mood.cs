@@ -84,6 +84,15 @@ public enum MoodCause
 
     /// <summary>A casa de quem lidera juntou quase todas as moedas.</summary>
     LeaderHoards,
+
+    /// <summary>Faz sempre o serviço que ninguém quer.</summary>
+    AlwaysBadWork,
+
+    /// <summary>O chão da vila está sujo.</summary>
+    DirtyVillage,
+
+    /// <summary>Alguém passa a noite de vigia, e dá para dormir em paz.</summary>
+    SafeNight,
 }
 
 /// <summary>Peso de uma causa no estresse: positivo piora, negativo alivia.</summary>
