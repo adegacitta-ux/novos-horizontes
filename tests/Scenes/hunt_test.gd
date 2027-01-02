@@ -86,7 +86,7 @@ func _check_hunt() -> void:
 func _check_knowledge() -> void:
 	_press("História")
 	await _frames(4)
-	_press("Conhecimento")
+	_press("Caderno")
 	await _frames(6)
 	_press("Lobos")
 	await _frames(4)

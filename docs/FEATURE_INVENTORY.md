@@ -61,6 +61,7 @@ Conflitos: WASD nunca move a câmera diretamente e recentraliza no fundador; bot
 | Cinco grupos embaixo: Construir, Moradores, Trabalho, Armazém e História | Existe (0.52) | `GameHud.Dock.cs`; os painéis de dentro de História ainda têm a forma antiga |
 | Moradores: retratos, filtros, busca pelo nome, casas com rostos e ficha em duas páginas | Existe (0.53) | `GameHud.People.cs`, `PersonRow.cs`, `HouseRow.cs`, `PersonPanel.cs`, `Portrait.cs` |
 | Construir e Trabalho: cartões com desenho, custo e o que falta; prioridades com rostos; ferramentas com o desgaste | Existe (0.56) | `PictureCard.cs`, `Drawer.cs`, `LevelPicker.cs`, `PriorityPanel.cs`, `ToolPanel.cs` |
+| História: livro da Crônica com capítulos, anos e pessoas, folha do jornal e Caderno (o antigo Conhecimento) | Existe (0.61) | `ChroniclePanel.cs`, `NewspaperPanel.cs`, `KnowledgePanel.cs`, `BookPages.cs`, `BookParts.cs`, `GameHud.Books.cs` |
 | Armazém: prateleiras com pilhas, contas de cada recurso, moedas, negócios e banco com rostos | Existe (0.60) | `StockPanel.cs`, `StockShelf.cs`, `CoinsPanel.cs`, `BusinessPanel.cs`, `BankPanel.cs`, `StorageParts.cs` |
 | Faixa do alto com estoque e velocidades em desenho; cartão do objetivo que recolhe | Existe (0.52) | `GameHud.TopBar.cs`, `GameHud.Story.cs`, `GameHud.Columns.cs` |
 | Categorias Governo, Ciência e Mundo | Planejado | `docs/UI_UX.md`, seção 3.3, sem implementação |

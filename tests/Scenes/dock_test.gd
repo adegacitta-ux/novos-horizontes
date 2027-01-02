@@ -7,12 +7,15 @@ const SAVE := "teste-grupos"
 ## Cada grupo com página e o que abre nele.
 const GROUPS := {
 	"Trabalho": ["Prioridades", "Ferramentas"],
-	"História": ["Crônica", "Jornal", "Conhecimento"],
+	"História": ["Crônica", "Jornal", "Caderno"],
 }
 
 ## Quanto da tela a interface pode cobrir sem painel aberto e com qualquer grupo aberto. Antes desta tela eram 40% e 67%.
 const MOST_CLOSED := 0.2
 const MOST_OPEN := 0.5
+
+## O livro da História é para ler: ocupa o meio da tela, como no protótipo aprovado (74%), e o mundo continua em volta.
+const MOST_BOOK := 0.77
 
 var _main: Node
 var _hud: Control
@@ -116,7 +119,7 @@ func _check_room() -> void:
 		_button(_main, group).pressed.emit()
 		await _frames(5)
 		var open := _covered()
-		_check(open <= MOST_OPEN, "com %s aberto, a interface cobre %d%%" % [group, roundi(open * 100)])
+		_check(open <= (MOST_BOOK if group == "História" else MOST_OPEN), "com %s aberto, a interface cobre %d%%" % [group, roundi(open * 100)])
 		_button(_main, group).pressed.emit()
 		await _frames(3)
 	for scale: float in [1.5, 1.0]:

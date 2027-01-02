@@ -17,8 +17,9 @@ public static partial class Texts
     /// <summary>Começo do endereço de uma ligação que leva a câmera a um lugar; vêm depois as duas coordenadas.</summary>
     public const string PlaceLink = "l";
 
-    private const string LinkColor = "#e3c98a";
-    private const string DimColor = "#a89f8c";
+    /// <summary>As cores da tinta no papel do livro.</summary>
+    private const string LinkColor = "#7a3323";
+    private const string DimColor = "#5a4630";
 
     public static string Name(ChapterKind chapter) => chapter switch
     {
@@ -109,7 +110,17 @@ public static partial class Texts
             StoryNote.VowBroken => "A vila faltou com a promessa que tinha gravado.",
             _ => Describe(entry!, colony),
         };
-        var ids = new[] { line.PersonId, line.OtherId, line.Discovery?.OtherId, entry?.PersonId, entry?.OtherId }.Concat(
+        var ids = PeopleIn(line, colony);
+        var place = line.Note is StoryNote.CampChosen or StoryNote.FirstFire ? colony.Camp : line.Note is StoryNote.VowMade ? colony.Vow!.Place : line.Note is StoryNote.WreckGone ? colony.Wreck?.Position : line.Discovery is { IsTold: false } found ? found.Place : entry?.Kind is ChronicleKind.PlaceKnown or ChronicleKind.PlaceForgotten ? entry.Place : record?.Place;
+        var linked = Link(text, colony, ids) + (place is { } at ? $" {PlaceLinkTo(at)}" : "");
+        return Effect(line, colony) is not { } effect ? linked : $"{linked}\n[color={DimColor}]{effect}[/color]";
+    }
+
+    /// <summary>De quem uma linha fala, com quem o fato apresenta primeiro.</summary>
+    public static IReadOnlyList<int> PeopleIn(StoryLine line, Colony colony)
+    {
+        var entry = line.Entry;
+        IEnumerable<int?> ids = new[] { line.PersonId, line.OtherId, line.Discovery?.OtherId, entry?.PersonId, entry?.OtherId }.Concat(
             entry?.Kind == ChronicleKind.Born && entry.PersonId is { } child && colony.FindPerson(child) is { } born ? colony.ParentsOf(born).Append(colony.FindPerson(born.NamesakeId ?? 0)).Select(p => p?.Id)
             : entry?.Kind == ChronicleKind.Adopted && entry.PersonId is { } taken && colony.FindPerson(taken) is { } adopted ? colony.GuardiansOf(adopted).Select(p => (int?)p.Id) : []);
         if (line.Note == StoryNote.ColdNight)
@@ -117,9 +128,7 @@ public static partial class Texts
             ids = ids.Concat(colony.ColdNight!.WithoutCoat.Concat(colony.ColdNight.FedFirst).Append(colony.ColdNight.ReceiverId ?? line.PersonId ?? 0).Where(i => colony.FindPerson(i) is not null).Select(i => (int?)i)).Distinct();
         }
 
-        var place = line.Note is StoryNote.CampChosen or StoryNote.FirstFire ? colony.Camp : line.Note is StoryNote.VowMade ? colony.Vow!.Place : line.Note is StoryNote.WreckGone ? colony.Wreck?.Position : line.Discovery is { IsTold: false } found ? found.Place : entry?.Kind is ChronicleKind.PlaceKnown or ChronicleKind.PlaceForgotten ? entry.Place : record?.Place;
-        var linked = Link(text, colony, ids.OfType<int>()) + (place is { } at ? $" {PlaceLinkTo(at)}" : "");
-        return Effect(line, colony) is not { } effect ? linked : $"{linked}\n[color={DimColor}]{effect}[/color]";
+        return [.. ids.OfType<int>().Distinct()];
     }
 
     /// <summary>O que veio depois, tirado do estado de agora; nulo quando não há nada a acrescentar.</summary>

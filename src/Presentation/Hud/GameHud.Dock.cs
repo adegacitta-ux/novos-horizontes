@@ -24,7 +24,7 @@ public partial class GameHud
         [DockGroup.People] = new DockButton("Moradores", "people", "Quem mora aqui, o que cada um faz e como está cada casa"),
         [DockGroup.Work] = new DockButton("Trabalho", "axe", "O que o grupo faz primeiro, e as ferramentas"),
         [DockGroup.Storage] = new DockButton("Armazém", "stock", "O que entra e sai do estoque, moedas, negócios e banco"),
-        [DockGroup.Story] = new DockButton("História", "chronicle", "A Crônica, o jornal e o que o jogo já explicou"),
+        [DockGroup.Story] = new DockButton("História", "chronicle", "A Crônica, o jornal e o caderno com o que o jogo já explicou"),
     };
 
     /// <summary>As páginas de cada grupo, na linha logo acima dele. Uma página só não precisa de linha.</summary>
@@ -227,6 +227,11 @@ public partial class GameHud
         if (_stockFrame.Visible)
         {
             _stockFrame.TakePages(_pages[DockGroup.Storage]);
+        }
+
+        if (_storyFrame.Visible && _pages[DockGroup.Story] is var pages && pages.GetParent() != _storyPages)
+        {
+            pages.Reparent(_storyPages, keepGlobalTransform: false);
         }
 
         RefreshBuildNote(colony);

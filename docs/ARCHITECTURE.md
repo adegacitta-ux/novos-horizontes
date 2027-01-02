@@ -231,7 +231,7 @@ novos-horizontes/
 - `tests/Scenes/things_test.gd` clica em cada um deles, nos dois mundos, em cima da partida pronta `tests/Scenes/village.json`.
 - `Main.Drag` separa o arraste do clique direito: abaixo de 6 pontos, é clique e larga a ferramenta. `CameraPan` lê as teclas e a borda da tela, e as duas câmeras só recebem quanto andar.
 - `KeyBindings` troca as teclas do `InputMap` e guarda só as que o jogador mudou. Texto que cita tecla usa `KeyBindings.NameOf`, nunca a letra escrita.
-- `Texts.Lessons` monta a página Conhecimento a partir do que a partida já mostrou. Um sistema novo com janela de apresentação põe o texto em uma constante `...Lesson` e a acrescenta ali.
+- `Texts.Lessons` monta a página Caderno (o antigo Conhecimento) a partir do que a partida já mostrou. Um sistema novo com janela de apresentação põe o texto em uma constante `...Lesson` e a acrescenta ali.
 - A câmera só sai de onde o jogador a deixou por um pedido dele: voltar ao fundador, ver o acampamento, "ver no mapa" ou achar alguém. `ShowPlace` desliza até o lugar, nos dois mundos. Nenhum acontecimento a move; `tests/Scenes/fireside_test.gd` confere com uma história junto do fogo.
 
 ## História de abertura

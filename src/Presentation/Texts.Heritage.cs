@@ -194,18 +194,18 @@ public static partial class Texts
                 VowState.Impossible => "Não pode mais ser cumprida.",
                 _ => $"{Standing(vow, colony)}.",
             };
-            page.Add($"[color=#d9bd78]A promessa[/color]\n\"{Words(vow)}\"\n{Link($"Veio de {NameOf(colony, vow.PersonId)}, no dia {new GameTime(vow.Minute).Day}. {state}", colony, [vow.PersonId])}"
+            page.Add($"[color={LinkColor}]A promessa[/color]\n\"{Words(vow)}\"\n{Link($"Veio de {NameOf(colony, vow.PersonId)}, no dia {new GameTime(vow.Minute).Day}. {state}", colony, [vow.PersonId])}"
                 + string.Concat(vow.Turns.Select(t => $"\n{Link($"Dia {new GameTime(t.Minute).Day}: {TellTurn(t, vow, colony)}", colony, [t.PersonId])}")));
         }
 
         if (colony.Tale is { } tale)
         {
-            page.Add($"[color=#d9bd78]A história do {BoatName}[/color]\n{Link(TellTale(tale, colony), colony, [tale.ChildId, tale.TellerId])}"
+            page.Add($"[color={LinkColor}]A história do {BoatName}[/color]\n{Link(TellTale(tale, colony), colony, [tale.ChildId, tale.TellerId])}"
                 + (tale.UncoveredById is { } by ? $"\n{Link(TellUncovered(tale, colony), colony, [by])}" : ""));
         }
 
         page.AddRange(colony.FamilyValues.Select(v =>
-            $"[color=#d9bd78]{Name(v.Value)}[/color]\n{Tell(v)}{(colony.IsKnownFor(v.Value) ? " É por isto que quem nasce aqui cresce sabendo o que fazer." : "")} [color={DimColor}]Último fato no dia {v.LastDay}.[/color]"));
+            $"[color={LinkColor}]{Name(v.Value)}[/color]\n{Tell(v)}{(colony.IsKnownFor(v.Value) ? " É por isto que quem nasce aqui cresce sabendo o que fazer." : "")} [color={DimColor}]Último fato no dia {v.LastDay}.[/color]"));
         return page;
     }
 

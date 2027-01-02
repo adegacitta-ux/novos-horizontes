@@ -106,7 +106,7 @@ func _check_adoption() -> void:
 	await _tap(KEY_ESCAPE)
 	_press("História")
 	await _frames(4)
-	_press("Conhecimento")
+	_press("Caderno")
 	await _frames(6)
 	_press("Filhos e adoção")
 	await _frames(4)

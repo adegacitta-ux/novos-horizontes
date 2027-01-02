@@ -61,7 +61,7 @@ func _check_guide() -> void:
 	await _open()
 	_press("História")
 	await _frames(4)
-	_press("Conhecimento")
+	_press("Caderno")
 	await _frames(6)
 	for lesson: Array in [["O fogo de cada casa", "uma barraca gasta 8 por noite, e uma casa de madeira e pedra, 5"], ["Roupa que se gasta", "O remendo é feito na bancada, com 1 pele"]]:
 		_press(lesson[0])
