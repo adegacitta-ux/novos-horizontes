@@ -119,8 +119,8 @@ public partial class GameHud
     {
         var rules = colony.Rules;
         var day = colony.Time.Day;
-        _day.Text = $"Dia {day}";
-        _clock.Text = $"{Texts.SeasonAndYear(rules, day)} · {colony.Time.Hour:00}:{colony.Time.Minute / 10 * 10:00}";
+        _day.Text = $"Dia {day}, ano {rules.YearOf(day)}";
+        _clock.Text = $"{Texts.MonthAndSeason(rules, day)} · {colony.Time.Hour:00}:{colony.Time.Minute / 10 * 10:00}";
         _day.TooltipText = _clock.TooltipText = _dial.TooltipText = $"{Texts.Date(rules, day)}\n{Texts.CalendarHint(rules)}";
         _dial.Show(((day - 1) % rules.DaysPerYear + (colony.Time.Hour / 24f)) / rules.DaysPerYear);
         _sky.Show(colony);

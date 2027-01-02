@@ -189,8 +189,8 @@ public class VillageTests
         {
             People =
             [
-                .. s.People.Select(p => p with { BirthDay = day - (30 * 12), AgeFromDay = null }),
-                .. Enumerable.Range(0, people - s.People.Count).Select(i => s.People[1] with { Id = 100 + i, Name = $"Morador {i}", BirthDay = day - (30 * 12), AgeFromDay = null }),
+                .. s.People.Select(p => p with { BirthDay = day - (30 * TestGame.Rules.Succession.DaysPerYearOfLife), AgeFromDay = null }),
+                .. Enumerable.Range(0, people - s.People.Count).Select(i => s.People[1] with { Id = 100 + i, Name = $"Morador {i}", BirthDay = day - (30 * TestGame.Rules.Succession.DaysPerYearOfLife), AgeFromDay = null }),
             ],
             Bonds = [new Bond(s.People[1].Id, s.People[2].Id, 8000, BondKind.Couple)],
             Stock = s.Stock.ToDictionary(r => r.Key, _ => 120),

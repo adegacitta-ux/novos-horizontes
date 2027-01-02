@@ -50,7 +50,7 @@ public static partial class Texts
             "Depois que a comunidade se firma, abra Trabalho e escolha Prioridades. Aumente ou diminua cada meta para orientar o grupo inteiro. Os rostos mostram quem está trabalhando em cada objetivo; ninguém é teleportado e as necessidades urgentes ainda influenciam as escolhas."),
         HintKind.Clock => (
             "O dia e o clima",
-            "Em cima, à esquerda, ficam o ano, a estação, o dia, a hora, o céu e a temperatura. Cada estação muda o que a ilha dá."),
+            "Em cima, à esquerda, ficam o dia, o ano, o mês, a estação, a hora, o céu e a temperatura. Cada estação muda o que a ilha dá."),
         HintKind.Tools => ("As ferramentas", "Em Trabalho, na página Ferramentas, você escolhe o que fabricar e vê o que falta para cada ferramenta."),
         HintKind.Chronicle => ("A história do grupo", "Em História, a Crônica guarda o que aconteceu, dia a dia, e quem estava lá."),
         HintKind.Menu => (

@@ -20,6 +20,13 @@ public sealed partial class Colony
 
     private SeasonRule SeasonRule => Rules.Seasons[Season];
 
+    /// <summary>Ritmo de crescimento de hoje, guardado para não refazer a conta a cada minuto.</summary>
+    private (int Day, int Berries, int Fish) _growth;
+
+    /// <summary>Quanto as frutas e os peixes crescem hoje, em porcentagem: muda um pouco a cada dia, e não de uma vez com a estação.</summary>
+    private (int Day, int Berries, int Fish) Growth => _growth.Day == Time.Day ? _growth
+        : _growth = (Time.Day, Rules.GradualPercent(Time.Day, s => s.BerryGrowthPercent), Rules.GradualPercent(Time.Day, s => s.FishGrowthPercent));
+
     /// <summary>Comida para o grupo atravessar o inverno sem colher.</summary>
     public int WinterFoodTarget
     {
@@ -71,8 +78,8 @@ public sealed partial class Colony
             return null;
         }
 
-        // A primeira chuva é certa, para o jogador conhecê-la cedo; as outras dependem da estação.
-        if (day > rule.FirstDay && Roll(day, 1, 100) >= Rules.Seasons[SeasonOf(day)].RainPercent)
+        // A primeira chuva é certa, para o jogador conhecê-la cedo; as outras dependem da época do ano.
+        if (day > rule.FirstDay && Roll(day, 1, 100) >= Rules.GradualPercent(day, s => s.RainPercent))
         {
             return null;
         }

@@ -140,7 +140,8 @@ public sealed partial class Colony
             children.Count, children.Count > 0 ? children.Max(c => c.BirthDay) : null,
             HasHome: TentOf(one) is { IsComplete: true } || TentOf(other) is { IsComplete: true },
             HasFood: !IsShort(Goal.Food), HasRoom: HasRoomFor(LivingCount + _people.Count(p => p.IsAlive && p.Expecting is not null), limit),
-            CanConceive: one.IsWoman != other.IsWoman, IsExpecting: one.Expecting is not null || other.Expecting is not null);
+            CanConceive: one.IsWoman != other.IsWoman, IsExpecting: one.Expecting is not null || other.Expecting is not null,
+            IsFirstWoman: one.IsWoman, IsSecondWoman: other.IsWoman);
     }
 
     /// <summary>Uma vez por dia, ao amanhecer: aniversários, nascimentos e despedidas.</summary>
@@ -163,7 +164,7 @@ public sealed partial class Colony
             {
                 Die(person, cause: null);
             }
-            else if (daysLeft == Rules.Succession.FarewellDays)
+            else if (daysLeft == Rules.Succession.FarewellDays || (daysLeft < Rules.Succession.FarewellDays && !WasFarewellTold(person)))
             {
                 Report(new GameEvent(EventKind.FarewellNear, Time.TotalMinutes, person.Id, Amount: daysLeft));
             }
@@ -182,6 +183,9 @@ public sealed partial class Colony
         UpdateBirths();
         UpdateAdoptions();
     }
+
+    /// <summary>Uma partida antiga pode abrir já dentro dos últimos dias de alguém: o aviso ainda precisa chegar.</summary>
+    private bool WasFarewellTold(Person person) => _events.Exists(e => e.Kind == EventKind.FarewellNear && e.PersonId == person.Id);
 
     /// <summary>Um nome que ninguém daqui usa; quando todos já passaram por aqui, volta o de quem morreu.</summary>
     private string NameFor(int personId, IReadOnlyList<string>? names, string fallback)

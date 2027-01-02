@@ -10,7 +10,11 @@ public sealed record GameRules
 {
     public const int Full = 10_000;
 
-    /// <summary>Dias de um ano no calendário. <see cref="SuccessionRule.DaysPerYearOfLife"/> acompanha este número.</summary>
+    public const int MonthsPerYear = 12;
+
+    private const int ArrivalMonth = 9;
+
+    /// <summary>Dias de um ano no calendário. A idade das pessoas tem ritmo próprio, em <see cref="SuccessionRule.DaysPerYearOfLife"/>.</summary>
     public required int DaysPerYear { get; init; }
 
     public required int NightStartHour { get; init; }
@@ -49,6 +53,28 @@ public sealed record GameRules
     public int YearOf(int day) => ((day - 1) / DaysPerYear) + 1;
 
     public Season SeasonOf(int day) => (Season)((day - 1) / DaysPerSeason % Enum.GetValues<Season>().Length);
+
+    /// <summary>Mês de um dia da partida, de 1 a 12. O grupo chega em setembro, começo da primavera no hemisfério sul.</summary>
+    public int MonthOf(int day) => ((((day - 1) % DaysPerYear * MonthsPerYear / DaysPerYear) + ArrivalMonth - 1) % MonthsPerYear) + 1;
+
+    /// <summary>
+    /// Um número das estações ao longo do dia <paramref name="day"/>: o meio de cada estação tem o valor dela, e entre uma e
+    /// outra ele muda aos poucos. Antes do meio da primeira primavera não há inverno de onde vir, e vale o dela.
+    /// </summary>
+    public int GradualPercent(int day, Func<SeasonRule, int> valueOf)
+    {
+        var count = Enum.GetValues<Season>().Length;
+        var position = ((day - 0.5) / DaysPerSeason) - 0.5;
+        if (position <= 0)
+        {
+            return valueOf(Seasons[Season.Spring]);
+        }
+
+        var from = (int)position;
+        var t = position - from;
+        var (a, b) = (valueOf(Seasons[(Season)(from % count)]), valueOf(Seasons[(Season)((from + 1) % count)]));
+        return (int)Math.Round(a + ((b - a) * t * t * (3 - (2 * t))));
+    }
 
     public required IReadOnlyDictionary<NeedKind, NeedRule> Needs { get; init; }
 

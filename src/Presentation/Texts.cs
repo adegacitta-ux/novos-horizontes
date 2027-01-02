@@ -445,15 +445,30 @@ public static partial class Texts
 
     /// <summary>A data como o jogo a mostra; o dia conta desde a chegada.</summary>
     public static string Date(GameRules rules, int day) =>
-        $"Ano {rules.YearOf(day)}, {Name(rules.SeasonOf(day)).ToLowerInvariant()}, dia {day}";
+        $"Ano {rules.YearOf(day)}, {Month(rules, day)} ({Name(rules.SeasonOf(day)).ToLowerInvariant()}), dia {day}";
 
-    public static string SeasonAndYear(GameRules rules, int day) => $"{Name(rules.SeasonOf(day))}, ano {rules.YearOf(day)}";
+    /// <summary>O mês de um dia da partida, como "setembro".</summary>
+    public static string Month(GameRules rules, int day) => Months[rules.MonthOf(day) - 1];
+
+    private static readonly string[] Months =
+    [
+        "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+    ];
+
+    /// <summary>A época do ano, como "Setembro, primavera".</summary>
+    public static string MonthAndSeason(GameRules rules, int day)
+    {
+        var month = Month(rules, day);
+        return $"{char.ToUpperInvariant(month[0])}{month[1..]}, {Name(rules.SeasonOf(day)).ToLowerInvariant()}";
+    }
 
     /// <summary>Como o ano passa e quando vêm os aniversários.</summary>
     public static string CalendarHint(GameRules rules)
     {
-        return $"O ano tem {rules.DaysPerYear} dias, {rules.DaysPerSeason} em cada estação. O dia conta desde a chegada." +
-            "\nCada pessoa faz aniversário uma vez por ano, no seu próprio dia.";
+        return $"O ano tem {rules.DaysPerYear} dias e vai de setembro a agosto. Cada mês dura {Counted(rules.DaysPerYear / GameRules.MonthsPerYear, "dia", "dias")}; " +
+            $"cada estação, {rules.DaysPerSeason}." +
+            "\nO tempo muda aos poucos: a chuva, as frutas e os peixes já vão mudando antes de a estação virar. O dia conta desde a chegada." +
+            $"\nA vida passa mais depressa do que o calendário: cada pessoa faz um ano a cada {rules.Succession.DaysPerYearOfLife} dias, no seu próprio dia.";
     }
 
     /// <summary>O que a pessoa está fazendo agora.</summary>
@@ -786,7 +801,7 @@ public static partial class Texts
         {
             Season.Summer => "Chegou o verão: chove menos, e as noites são mais amenas.",
             Season.Autumn => "Chegou o outono: as frutas crescem devagar. O inverno vem depois: guarde comida e lenha, e faça roupas de pele.",
-            Season.Winter => "Chegou o inverno: nenhuma fruta cresce, há menos peixe, e a fome triplica. A barraca sozinha não segura o frio: mantenha a fogueira acesa a noite toda.",
+            Season.Winter => "Chegou o inverno: quase nenhuma fruta cresce, há menos peixe, e a fome triplica. A barraca sozinha não segura o frio: mantenha a fogueira acesa a noite toda.",
             _ => "Chegou a primavera: os dias esquentam aos poucos, e as frutas voltam a crescer.",
         },
         EventKind.RainStarted => "Começou a chover. A chuva esfria quem está fora; os moradores voltam para a barraca quando precisam. " +
@@ -1032,7 +1047,7 @@ public static partial class Texts
     public static string Describe(DilemmaKind dilemma, Colony colony) => dilemma switch
     {
         DilemmaKind.WinterFood =>
-            $"É inverno, e nenhuma fruta cresce até a primavera. Há {colony.Stock[ResourceKind.Food]} de comida no estoque. " +
+            $"É inverno, e quase nenhuma fruta cresce até a primavera. Há {colony.Stock[ResourceKind.Food]} de comida no estoque. " +
             $"Só com ele, comer bem até lá pede cerca de {colony.FoodToEndOfWinter}.\n\nRepartir: todos comem bem menos, mas descansam mal e param mais vezes.\n" +
             "Comer bem: todos trabalham com força, e a comida acaba mais depressa.\n\nO que o grupo faz?",
         DilemmaKind.NewResident when colony.Applicant is { } visitor => DescribeApplicant(visitor, colony),
@@ -1335,7 +1350,7 @@ public static partial class Texts
             HowTo(objective.Milestone.Value)),
         ObjectiveKind.StoreFoodForWinter => (
             $"Guarde comida para o inverno: {objective.Progress} de {objective.Target}",
-            "No inverno nenhuma fruta cresce. Escolha a tarefa Comida para mais de uma pessoa enquanto é outono. " +
+            "No inverno quase nenhuma fruta cresce. Escolha a tarefa Comida para mais de uma pessoa enquanto é outono. " +
             "Pescar também ajuda."),
         ObjectiveKind.StoreWoodForWinter => (
             $"Guarde lenha para o inverno: {objective.Progress} de {objective.Target}",

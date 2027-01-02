@@ -32,11 +32,14 @@ public static partial class Texts
         Add(true, Survival, "O tempo e a pausa",
             $"{KeyBindings.NameOf("time_pause")} para o tempo quando você quiser, sem custo. Em pausa dá para olhar tudo e dar ordens.\n\n" +
             $"{KeyBindings.NameOf("time_normal")}, {KeyBindings.NameOf("time_fast")} e {KeyBindings.NameOf("time_fastest")} mudam a velocidade. O jogo salva sozinho a cada amanhecer e ao sair.");
+        Add(true, Survival, "Os meses e as estações", CalendarHint(rules) +
+            $"\n\nAgora é {Month(rules, colony.Time.Day)}. Setembro, outubro e novembro são a primavera; dezembro, janeiro e fevereiro, o verão; " +
+            "março, abril e maio, o outono; junho, julho e agosto, o inverno.");
         Add(colony.IsNeedKnown(NeedKind.Water), Survival, "Água",
             "Todos bebem do estoque. Clique no lago para o fundador coletar, ou deixe alguém com essa tarefa. Com um armazém pronto, a chuva também enche os barris." +
             (colony.IsCraftingKnown ? " Com um balde, a água rende o dobro." : ""));
         Add(colony.IsNeedKnown(NeedKind.Food), Survival, "Comida",
-            "Os arbustos dão frutas, que voltam a crescer, menos no inverno. " +
+            "Os arbustos dão frutas, que voltam a crescer, mas quase nada no inverno. " +
             (colony.IsHuntingKnown ? "A caça dá carne, e a pesca ajuda quando faltam frutas.\n\n" : "\n\n") +
             $"No inverno a fome aperta, e guardar comida no outono é o que faz diferença. Ele começa no dia {(rules.DaysPerSeason * 3) + 1} de cada ano.");
         Add(true, Survival, "Cansaço e sono",

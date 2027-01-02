@@ -98,7 +98,7 @@ public class NewcomersTests
             People =
             [
                 .. s.People.Select(p => p.Id == Ana ? p with { Lore = [new PlaceLore(place.Position, 900 * 100)] } : p),
-                s.People[1] with { Id = 40, Name = "Rosa", BirthDay = 30 - (6 * 12), AgeFromDay = null, ParentIds = [Founder, Ana], Order = null, Coins = 0 },
+                s.People[1] with { Id = 40, Name = "Rosa", BirthDay = 30 - (6 * TestGame.Rules.Succession.DaysPerYearOfLife), AgeFromDay = null, ParentIds = [Founder, Ana], Order = null, Coins = 0 },
             ],
         });
         colony.RunUntil(() => colony.Events.Any(e => e.Kind == EventKind.ChildShownPlace), 4 * GameTime.MinutesPerDay);

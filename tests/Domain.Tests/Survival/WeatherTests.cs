@@ -101,6 +101,48 @@ public class WeatherTests
         return bush.Amount - left;
     }
 
+    [Theory]
+    [InlineData(1, 9, Season.Spring)]
+    [InlineData(4, 12, Season.Summer)]
+    [InlineData(5, 1, Season.Summer)]
+    [InlineData(7, 3, Season.Autumn)]
+    [InlineData(10, 6, Season.Winter)]
+    [InlineData(12, 8, Season.Winter)]
+    [InlineData(13, 9, Season.Spring)]
+    public void Each_day_is_a_month_and_the_year_starts_in_september(int day, int month, Season season)
+    {
+        Assert.Equal(month, TestGame.Rules.MonthOf(day));
+        Assert.Equal(season, TestGame.Rules.SeasonOf(day));
+    }
+
+    [Fact]
+    public void A_longer_year_keeps_the_same_months_in_each_season()
+    {
+        var rules = TestGame.Rules with { DaysPerYear = 36 };
+        Assert.Equal([9, 9, 9, 10], Enumerable.Range(1, 4).Select(rules.MonthOf));
+        Assert.All(Enumerable.Range(1, 72), day => Assert.Equal(rules.SeasonOf(day), (Season)((rules.MonthOf(day) + 3) % 12 / 3)));
+    }
+
+    [Fact]
+    public void Rain_fruit_and_fish_change_little_by_little_through_the_year()
+    {
+        var rules = TestGame.Rules;
+        List<int> Of(Func<SeasonRule, int> valueOf) => [.. Enumerable.Range(1, 24).Select(day => rules.GradualPercent(day, valueOf))];
+
+        var (rain, fruit, fish) = (Of(s => s.RainPercent), Of(s => s.BerryGrowthPercent), Of(s => s.FishGrowthPercent));
+        // O meio de cada estação tem o valor dela.
+        Assert.Equal([45, 25, 60, 75], new[] { 2, 5, 8, 11 }.Select(day => rain[day - 1]));
+        Assert.Equal([100, 100, 40, 0], new[] { 2, 5, 8, 11 }.Select(day => fruit[day - 1]));
+        Assert.Equal([100, 100, 80, 35], new[] { 2, 5, 8, 11 }.Select(day => fish[day - 1]));
+        // Os dias antes da chegada não deixaram inverno: o começo do jogo fica como era.
+        Assert.Equal(100, fruit[0]);
+        Assert.Equal(100, fish[0]);
+        // Uma volta de estação divide a mudança entre três dias, sem pulo no ano novo.
+        Assert.All(rain.Zip(rain.Skip(1)), pair => Assert.InRange(Math.Abs(pair.First - pair.Second), 0, 20));
+        Assert.All(fruit.Zip(fruit.Skip(1)), pair => Assert.InRange(Math.Abs(pair.First - pair.Second), 0, 50));
+        Assert.Equal(rain[13..], rain[1..11].Concat(rain[13..][10..]));
+    }
+
     private static List<int> RainyDays(int seed, int days)
     {
         var colony = Colony.Start(TestGame.Rules, TestGame.Map, TestGame.Scenario, seed);

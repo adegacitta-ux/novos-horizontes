@@ -29,7 +29,8 @@ public enum BirthObstacle
 /// <summary>Situação de um casal em um dia.</summary>
 public sealed record CoupleStatus(
     int FirstId, int SecondId, int FirstAge, int SecondAge, int CoupleSinceDay, int Children, int? LastBirthDay,
-    bool HasHome, bool HasFood, bool HasRoom = true, bool CanConceive = true, bool IsExpecting = false);
+    bool HasHome, bool HasFood, bool HasRoom = true, bool CanConceive = true, bool IsExpecting = false,
+    bool IsFirstWoman = true, bool IsSecondWoman = true);
 
 /// <summary>Nascimentos e o que os filhos herdam.</summary>
 public sealed class Offspring(SuccessionRule rule, int seed)
@@ -46,7 +47,7 @@ public sealed class Offspring(SuccessionRule rule, int seed)
             return BirthObstacle.Expecting;
         }
 
-        if (Math.Max(couple.FirstAge, couple.SecondAge) > rule.Births.MaxParentAge)
+        if (couple.FirstAge > MaxAgeOf(couple.IsFirstWoman) || couple.SecondAge > MaxAgeOf(couple.IsSecondWoman))
         {
             return BirthObstacle.TooOld;
         }
@@ -86,6 +87,8 @@ public sealed class Offspring(SuccessionRule rule, int seed)
             ? BirthObstacle.TooSoon
             : BirthObstacle.None;
     }
+
+    private int MaxAgeOf(bool isWoman) => isWoman ? rule.Births.MaxMotherAge : rule.Births.MaxFatherAge;
 
     /// <summary>Se uma gravidez do casal começa neste dia; deve ser perguntado uma vez por dia.</summary>
     public bool IsConceivedOn(CoupleStatus couple, int day) =>

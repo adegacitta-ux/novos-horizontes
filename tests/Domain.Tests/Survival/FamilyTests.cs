@@ -109,7 +109,7 @@ public class FamilyTests
     [Fact]
     public void A_regent_leads_until_the_child_grows_up()
     {
-        var colony = WithDyingFounder(s => WithChild(s, Rosa, "Rosa", 17));
+        var colony = WithDyingFounder(s => WithChild(s, Rosa, "Rosa", 14));
         colony.RunUntil(() => colony.PendingSuccession is not null, 12 * GameTime.MinutesPerDay);
         var regent = colony.PendingSuccession!.Candidates.Single().PersonId;
         colony.ChooseSuccessor(regent);
@@ -130,7 +130,7 @@ public class FamilyTests
     [Fact]
     public void A_regent_who_stays_leads_for_good()
     {
-        var colony = WithDyingFounder(s => WithChild(s, Rosa, "Rosa", 17));
+        var colony = WithDyingFounder(s => WithChild(s, Rosa, "Rosa", 14));
         colony.RunUntil(() => colony.PendingSuccession is not null, 12 * GameTime.MinutesPerDay);
         var regent = colony.PendingSuccession!.Candidates.Single().PersonId;
         colony.ChooseSuccessor(regent);
@@ -226,16 +226,18 @@ public class FamilyTests
     [Fact]
     public void Nobody_ages_suddenly_when_an_old_save_opens()
     {
-        var colony = CommunityTests.Start(Day, s => s with
+        var start = CommunityTests.Start(Day, s => s);
+        var old = SaveFile.Serialize(start.ToSnapshot() with
         {
             Terms = [],
-            People = [.. s.People.Select(p => p with { BirthDay = null, StartAge = 30 + p.Id })],
-        });
+            People = [.. start.ToSnapshot().People.Select(p => p with { BirthDay = null, StartAge = 30 + p.Id })],
+        }).Replace($"\"version\":{SaveFile.CurrentVersion}", "\"version\":22");
+        var colony = Colony.FromSnapshot(start.Rules, TestGame.Map, SaveFile.Parse(old), TestGame.Scenario);
 
-        // Quarenta dias somavam três anos no calendário antigo.
+        // Quarenta dias somavam três anos quando um ano de vida durava doze.
         Assert.Equal([34, 35, 36, 37], colony.People.Select(p => colony.AgeOf(p)));
         Assert.Equal(Founder, colony.Terms.Single().PersonId);
-        colony.RunMinutes(8 * GameTime.MinutesPerDay);
+        colony.RunMinutes(2 * GameTime.MinutesPerDay);
         Assert.Equal([34, 35, 36, 37], colony.People.Select(p => colony.AgeOf(p)));
         colony.RunMinutes(GameTime.MinutesPerDay);
         Assert.Equal([35, 36, 37, 38], colony.People.Select(p => colony.AgeOf(p)));

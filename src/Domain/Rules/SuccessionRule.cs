@@ -63,7 +63,7 @@ public sealed record SuccessionRule
             FarewellDays > 0 && FarewellDays <= (MinLifespan - ElderFrom) * DaysPerYearOfLife,
             "O aviso do fim da vida deve caber na velhice.");
         Require(
-            Births.MaxParentAge >= AdultFrom && Births is { MaxChildren: > 0, CoupleDays: >= 0, DaysBetween: > 0 }
+            Births.MaxMotherAge >= AdultFrom && Births.MaxFatherAge >= Births.MaxMotherAge && Births is { MaxChildren: > 0, CoupleDays: >= 0, DaysBetween: > 0 }
                 && Births.ChancePercent is > 0 and <= 100 && Births.LightWorkPercent is > 0 and <= 100
                 && Births.LightWorkDays >= 0 && Births.ExpectingDays > Births.LightWorkDays,
             "As regras de nascimento não permitem filhos.");
@@ -93,7 +93,9 @@ public sealed record SuccessionRule
 
 public sealed record BirthRule
 {
-    public required int MaxParentAge { get; init; }
+    public required int MaxMotherAge { get; init; }
+
+    public required int MaxFatherAge { get; init; }
 
     public required int MaxChildren { get; init; }
 

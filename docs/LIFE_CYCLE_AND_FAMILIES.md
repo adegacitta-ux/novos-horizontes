@@ -2,24 +2,22 @@
 
 Direção de design para idade, fases da vida, relações e gerações. O que o jogo faz hoje, com regras e números, está em [SUCCESSION](SUCCESSION.md). Aqui fica o que muda.
 
-## 1. Um ano de idade por ano do calendário
+## 1. Um ano de idade por estação
 
-**Decisão do Ronan (2026-12-25).** Cada pessoa envelhece um ano por ano completo do calendário, que tem quatro estações de três dias, 12 dias ao todo. A estação muda clima, comida e trabalho, mas não soma idade. Substitui a regra de 2026-12-24, de um ano por estação.
+**Decisão do Ronan (2027-01-02).** Cada pessoa envelhece um ano a cada estação de três dias, quatro vezes mais depressa do que o calendário, para a sucessão ficar ao alcance de quem joga. O ano do calendário continua com 12 dias, e cada dia vale um mês (`docs/GDD.md`). Substitui a regra de 2026-12-25, de um ano de idade por ano do calendário.
 
-**No jogo.** A regra vale desde a versão 0.23.1, pelo valor `daysPerYearOfLife` de `data/rules/survival.json`. Até a 0.23, cada pessoa somava um ano a cada três dias.
+**No jogo.** Vale desde a 0.65, pelo valor `daysPerYearOfLife` de `data/rules/survival.json`. A regra já foi esta até a 0.23.
 
-**O que mudou no ritmo.** Sem mexer em mais nada, cada fase da vida passou a durar quatro vezes mais:
-
-| | Até a 0.23 | Desde a 0.23.1 |
+| | Da 0.23.1 à 0.63.1 | Desde a 0.65 |
 | --- | --- | --- |
-| Um ano de idade | 3 dias | 12 dias |
-| De recém-nascido a 12 anos, quando começa a trabalhar | 36 dias | 144 dias |
-| De recém-nascido a adulto, 18 anos | 54 dias, cerca de 3,5 horas | 216 dias, cerca de 14 horas |
-| Vida do fundador, na partida | até os dias 94 a 121, perto de 7 horas | até os dias 373 a 481, de 25 a 32 horas |
+| Um ano de idade | 12 dias | 3 dias |
+| De recém-nascido a 12 anos, quando começa a trabalhar | 144 dias | 36 dias |
+| De recém-nascido a adulto, 18 anos | 216 dias | 54 dias |
+| Vida do fundador, na partida | até os dias 361 a 515 | até os dias 91 a 130; 94 e 100 em partidas simuladas |
 
-As horas são na velocidade rápida, que era a normal até a 0.48.2; na normal de hoje, são o triplo. A vida do fundador foi medida em quatro partidas simuladas de 520 dias; veja `docs/SUCCESSION.md`, "Medido".
+Até a velhice do fundador são cerca de 11 horas na velocidade normal e 4 na rápida, contando a noite acelerada enquanto ele dorme.
 
-**Ritmo é outra decisão.** Se a vida do fundador ou a troca de gerações ficar longa demais, o ajuste é de balanceamento, decidido à parte, por exemplo na idade com que o fundador chega ou na duração da vida. A proporção entre idade e calendário não muda para isso.
+**O que isso pede.** O resto continua no ritmo do calendário: a gravidez dura nove dias, que são nove meses, mas a mãe faz três anos nesse tempo. Por isso o limite de idade para ter filhos passou a ser separado: 45 anos para a mulher e 60 para o homem. Com um limite só, o fundador passava da idade perto do dia 40 e quase nunca tinha um segundo filho.
 
 ## 2. Fases da vida
 
@@ -65,7 +63,7 @@ Falta definir como alguém sai da casa, o que acontece com as moedas e como part
 ## 4. Gerações
 
 **Como uma criança chega à família (feito na 0.46).** O aviso e a Crônica dizem de onde ela veio. As famílias das partidas salvas continuam como estão.
-- **Nascimento:** de um homem e uma mulher que formam um casal, com abrigo e comida guardada, até os 45 anos. A gravidez dura nove dias, três estações, e aparece no corpo. Quem espera um filho não caça e, nos últimos três dias, deixa a madeira, a pedra, a obra e a lavoura para os outros e rende 75%. Se o pai morre antes, a criança nasce do mesmo jeito.
+- **Nascimento:** de um homem e uma mulher que formam um casal, com abrigo e comida guardada, até os 45 anos dela e os 60 dele (0.65). A gravidez dura nove dias, três estações, e aparece no corpo. Quem espera um filho não caça e, nos últimos três dias, deixa a madeira, a pedra, a obra e a lavoura para os outros e rende 75%. Se o pai morre antes, a criança nasce do mesmo jeito.
 - **Adoção:** qualquer casal com casa e comida pode acolher uma criança da vila que perdeu os pais, depois de dois dias de luto, ou uma que chega de barco, sem família, a partir do dia 45. Parentes vêm primeiro, depois quem tem menos filhos e quem não pode gerar. A família de quem lidera é perguntada; os outros casais decidem sozinhos. Sem casal, a vila cuida da criança como antes, e a do barco segue viagem.
 - Quem é adotado herda e sucede como qualquer filho, e a pessoa guarda também de quem nasceu. Cada casal cria até três filhos, somando os dois jeitos.
 - Os números estão em `survival.json`, em `succession.births` e `adoptions`.
@@ -79,7 +77,7 @@ Nascer, crescer, envelhecer e morrer mudam população, trabalho, relações e s
 ## 5. Na tela
 
 - Mostrar a idade e, quando ajudar, a fase da vida.
-- Explicar que o aniversário vem uma vez por ano, sem confundir estação com ano.
+- Explicar que o aniversário vem uma vez por estação, e que a vida passa mais depressa do que o calendário.
 - Mostrar só parentesco, sentimentos e acontecimentos que existem na simulação, e separar o que é fato do que é possibilidade.
 
 ## 6. Partidas salvas antes da mudança
@@ -92,6 +90,8 @@ Trocar só o número faria todos rejuvenescerem: quem tem 40 anos apareceria com
 - A idade da morte por velhice não muda. Quem estava nos últimos dias ganha alguns, porque o que resta do ano agora dura mais, e é avisado de novo três dias antes.
 
 Se a proporção mudar outra vez, o formato precisa de outra versão e de outra conversão.
+
+**A volta para três dias (0.65).** O formato passou da versão 22 para a 23. Partidas das versões 3 a 22 são convertidas ao abrir, com as mesmas garantias: mesma idade, mesma parte do ano já vivida, ninguém morre ao abrir. O tempo que resta a cada um passa quatro vezes mais depressa, e quem abre já nos últimos dias é avisado. As partidas das versões 1 e 2 já contavam por estação e abrem sem conversão.
 
 Testes, em `AgingTests`:
 - Um ano completo do calendário soma exatamente um ano de idade, e quatro estações não somam quatro.
