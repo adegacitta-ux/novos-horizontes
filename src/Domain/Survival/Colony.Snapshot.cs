@@ -15,6 +15,7 @@ public sealed partial class Colony
         NextBuildingId = _nextBuildingId,
         Stock = new Dictionary<ResourceKind, int>(_stock),
         People = [.. _people.Select(Save)],
+        WorkCoverages = [.. _workCoverages],
         Visitors = [.. _visitors.Select(Save)],
         Departed = [.. _departed.Select(Save)],
         Boat = Boat,
@@ -166,6 +167,7 @@ public sealed partial class Colony
         }
 
         colony._people.AddRange(snapshot.People.Select(p => colony.Load(p, scenario)));
+        colony._workCoverages.AddRange(snapshot.WorkCoverages);
         colony._visitors.AddRange(snapshot.Visitors.Select(p => colony.Load(p, scenario)));
         colony._departed.AddRange(snapshot.Departed.Select(p => colony.Load(p, scenario)));
         foreach (var cell in snapshot.Ground)
