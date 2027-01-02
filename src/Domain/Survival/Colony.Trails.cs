@@ -30,7 +30,7 @@ public sealed partial class Colony
     /// <summary>Parte já andada do passo atual, de 0 a 1, com a fração do minuto que ainda não terminou.</summary>
     public float StepProgress(Person person, float minuteFraction) =>
         person.StepTarget is not { } target ? 0f
-        : Math.Clamp((person.StepElapsed + (IsFendingWolf(person) ? 0f : minuteFraction * StepUnitsPerMinute)) / StepLength(person.Position, target), 0f, 1f);
+        : Math.Clamp((person.StepElapsed + (IsFendingWolf(person) ? 0f : minuteFraction * PaceOf(person))) / StepLength(person.Position, target), 0f, 1f);
 
     private int StepLength(GridPosition from, GridPosition to)
     {
@@ -50,7 +50,7 @@ public sealed partial class Colony
             return 0;
         }
 
-        person.StepElapsed += StepUnitsPerMinute;
+        person.StepElapsed += PaceOf(person);
         var leftover = person.StepElapsed - StepLength(person.Position, target);
         if (leftover < 0)
         {

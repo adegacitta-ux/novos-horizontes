@@ -52,6 +52,7 @@ public sealed partial class Colony
         UpdateDisposition();
         UpdateTrades();
         UpdateLearning();
+        UpdateRisk();
         UpdateMarket();
         UpdateBusinesses();
         UpdateBank();
@@ -82,6 +83,8 @@ public sealed partial class Colony
                 Act(person);
             }
         }
+
+        ResolveAccidents();
 
         LookFromEveryone();
 
@@ -359,7 +362,7 @@ public sealed partial class Colony
             person.SetOrder(null);
         }
 
-        if (IsOnOwn(person) && ShouldWarmUp(person) && person.Order is { Kind: not OrderKind.Rest })
+        if (IsOnOwn(person) && ShouldStayHome(person) && person.Order is { Kind: not OrderKind.Rest })
         {
             person.IsTakingBreak = false;
             person.SetOrder(null);
@@ -482,7 +485,7 @@ public sealed partial class Colony
             return person.IsFounder ? ChooseHelp(person) : null;
         }
 
-        if (ShouldWarmUp(person))
+        if (ShouldStayHome(person))
         {
             return new Order(OrderKind.Rest, TargetId: TentOf(person)!.Id);
         }
@@ -701,7 +704,7 @@ public sealed partial class Colony
 
         return needsHome ? ChooseHomeWork(person)
             : person.IsTakingTimeOff || _priorities[Goal.Works] == PriorityLevel.Stopped ? null
-            : HelpNearestSite(person);
+            : AvoidsDanger(person, Goal.Works) ? null : HelpNearestSite(person);
     }
 
     /// <summary>Ajuda na obra mais perto; sem obras, na fabricação de ferramentas e, por fim, nos consertos.</summary>
@@ -1070,11 +1073,11 @@ public sealed partial class Colony
             return false;
         }
 
-        // De dia dura até a pessoa se aquecer; à noite, até amanhecer.
+        // De dia dura até a pessoa se aquecer ou sarar; à noite, até amanhecer.
         var travel = TravelTo(person, shelter.Position, 0);
         var isCold = IsNeedActive(NeedKind.Shelter)
             && person.GetNeed(NeedKind.Shelter).Value < Rules.Rain.WarmUntil;
-        return travel == Travel.OnTheWay || (travel == Travel.Arrived && (IsNight || isCold));
+        return travel == Travel.OnTheWay || (travel == Travel.Arrived && (IsNight || isCold || NeedsBed(person)));
     }
 
     private Travel TravelTo(Person person, GridPosition target, int reach)

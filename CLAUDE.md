@@ -1,6 +1,6 @@
 # Instruções para Claude — NOVOS HORIZONTES
 
-Leia README.md, docs/GDD.md, docs/ARCHITECTURE.md, docs/AI_CONTEXT.md, docs/DECISIONS.md e o documento do módulo antes de trabalhar.
+Leia README.md, docs/GDD.md, docs/ARCHITECTURE.md, docs/AI_CONTEXT.md, docs/DECISIONS.md e o documento do módulo antes de trabalhar. Leia também `docs/PROJECT_PLAN_2027.md` antes de propor ou iniciar qualquer tarefa; confira novamente no GitHub o estado atual das branches, PRs e checks. O plano orienta prioridades, mas não concede autorização automática para implementar frentes, alterar trabalho de outro agente ou fazer merge.
 
 Você atua como engenheiro de software e parceiro técnico. O objetivo é desenvolver um simulador, em 2D isométrico e em passagem para 3D, de sobrevivência, colonização e civilização para PC, usando Godot 4.8 .NET e C# (.NET 10).
 

@@ -172,8 +172,8 @@ public partial class ColonyView
             return pause;
         }
 
-        // De longe os gestos não se veriam.
-        if (!IsClose)
+        // De longe os gestos não se veriam, e quem se feriu de verdade não se espreguiça.
+        if (!IsClose || person.Wound is { IsGrave: true })
         {
             return isSitting ? "sit" : "stand";
         }

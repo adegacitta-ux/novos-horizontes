@@ -158,8 +158,17 @@ public sealed class Person
     /// <summary>Cargas que levou hoje à banca pelo negócio em que trabalha.</summary>
     public int LoadsToday { get; internal set; }
 
-    /// <summary>Necessidade que causou a morte; nulo enquanto vivo e na morte por velhice.</summary>
+    /// <summary>Necessidade que causou a morte; nulo enquanto vivo, na morte por velhice e no acidente.</summary>
     public NeedKind? DeathCause { get; internal set; }
+
+    /// <summary>O serviço em que sofreu o acidente que a matou; nulo nos outros casos.</summary>
+    public Goal? FatalWork { get; internal set; }
+
+    /// <summary>O ferimento de trabalho de que ainda se recupera.</summary>
+    public Wound? Wound { get; internal set; }
+
+    /// <summary>Quando escapou por pouco, ou se machucou, no trabalho pela última vez.</summary>
+    public long? ScaredAt { get; internal set; }
 
     /// <summary>Minuto da morte, para o luto dos outros.</summary>
     public long? DiedAt { get; internal set; }

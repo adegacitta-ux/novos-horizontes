@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using NovosHorizontes.Presentation.Survival;
 using NovosHorizontes.Domain.Succession;
+using NovosHorizontes.Domain.Survival;
 
 namespace NovosHorizontes.Presentation.World3D;
 
@@ -39,7 +40,9 @@ public partial class Figure3D : Node3D
     private readonly MeshInstance3D _load = new() { Visible = false };
     private readonly MeshInstance3D _tool = new() { Visible = false };
     private readonly MeshInstance3D _cane = new() { Visible = false };
+    private readonly MeshInstance3D _bandage = new() { Name = "Bandage", Visible = false };
     private Skeleton3D _skeleton = null!;
+    private bool _isLame;
     private Node3D? _coat;
     private float _tuck = -1f;
     private float _belly = -1f;
@@ -96,6 +99,7 @@ public partial class Figure3D : Node3D
         figure.AddChild(figure._load);
         figure.AddChild(figure._tool);
         figure.AddChild(figure._cane);
+        figure.AddChild(figure._bandage);
         return figure;
     }
 
@@ -151,6 +155,27 @@ public partial class Figure3D : Node3D
             }
         }
     }
+
+    /// <summary>O pano no braço de quem se machucou; o ferimento grave deixa a pessoa manca, com um apoio na mão.</summary>
+    public void SetWound(Wound? wound)
+    {
+        _isLame = wound is { IsGrave: true };
+        _bandage.Visible = wound is not null;
+        if (_bandage.Visible)
+        {
+            _bandage.Mesh ??= Bandage;
+        }
+    }
+
+    private static readonly CylinderMesh Bandage = new()
+    {
+        TopRadius = 0.058f,
+        BottomRadius = 0.05f,
+        Height = 0.12f,
+        RadialSegments = 12,
+        Rings = 1,
+        Material = new StandardMaterial3D { AlbedoColor = new Color("d9d0bd"), Roughness = 0.95f },
+    };
 
     public void SetCoat(bool hasCoat)
     {
@@ -218,9 +243,20 @@ public partial class Figure3D : Node3D
         _pose = isNew ? target : Pose3D.Mix(_pose, target, 1f - Mathf.Exp(-(WalkGripOf(pose) is null ? 13f : 20f) * step));
         _hasPose = true;
         _still = Mathf.MoveToward(_still, WalkGripOf(pose) is null ? 1f : 0f, step * 3f);
-        if (_stage == LifeStage.Elder)
+        if (_isLame && WalkGripOf(pose) is not null)
+        {
+            // Poupa o pé machucado: passo curto dele e o corpo cai para o outro lado.
+            _pose.LeftFoot.X *= 0.55f;
+            _pose.Sway += 0.022f;
+        }
+
+        if (_stage == LifeStage.Elder || _isLame)
         {
             LeanOnCane(pose);
+        }
+        else
+        {
+            _cane.Visible = false;
         }
 
         Transform = new Transform3D(new Basis(Vector3.Up, _yaw).Scaled(Vector3.One * _size), place + new Vector3(0, seat * _pose.Sit, 0));
@@ -486,6 +522,11 @@ public partial class Figure3D : Node3D
             SetBone(5 + i, elbow, Limb(elbow, wrist, -back));
             SetBone(7 + i, wrist, palm);
             CurlFingers(i, wrist, palm);
+            if (i == 1 && _bandage.Visible)
+            {
+                _bandage.Transform = new Transform3D(Limb(elbow, wrist, -back), InModel(elbow.Lerp(wrist, 0.55f)));
+            }
+
             if (i == 0)
             {
                 // Entre os dedos fechados e a palma.
