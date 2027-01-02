@@ -25,9 +25,8 @@ func _run() -> void:
 	_check(not main.get_node("Sky/Weather").IsFlat, "a chuva cai no espaço, e não sobre a tela")
 	await _frames(10)
 	var people := _people(stage)
-	_check(people.size() == 4, "as quatro pessoas estão a bordo")
-	_check(people.all(func(p: Node3D) -> bool: return p.position.y < 0.6 and p.position.y > -0.2), "todos pisam no convés")
-	await _tap(KEY_SPACE)
+	_check(people.size() == 4, "as quatro pessoas já estão na praia")
+	_check(people.all(func(p: Node3D) -> bool: return p.position.y < 0.6 and p.position.y > -0.2), "todos pisam na areia")
 	await _click(_center(_button(main, "Começar")))
 
 	await _frames(60)

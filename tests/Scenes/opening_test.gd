@@ -74,9 +74,8 @@ func _check_landing() -> void:
 	_check(_main.get_node_or_null("UI/Story") == null, "os desenhos da história saem da memória")
 	_check(_main.get_node("World").visible, "a ilha aparece após a abertura")
 	await _frames(3)
-	_check(_told().contains("Faltava passar a noite") and _button(_main, "Começar") == null, "a chegada do barco vem antes do primeiro objetivo")
-	await _frames(26 * 30)
-	_check(_button(_main, "Começar") != null, "depois da chegada, o jogo explica o primeiro objetivo")
+	_check(_button(_main, "Começar") != null, "logo depois dos quadros, com o grupo já na praia, o jogo explica o primeiro objetivo")
+	_check(not _narration.is_visible_in_tree(), "a narração some com o último quadro")
 	_check(_main.find_child("Clock", true, false).text.contains("08:00"), "nenhum minuto passou durante a história")
 	await _press_button(_main, "Começar")
 
