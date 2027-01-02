@@ -79,7 +79,7 @@ public partial class CameraController : Camera2D
             return;
         }
 
-        MoveTo(Position.Lerp(goal, 1f - Mathf.Exp(-FollowSpeed * _pace * (float)delta)));
+        MoveTo(Position.Lerp(goal, Motion.IsReduced ? 1f : 1f - Mathf.Exp(-FollowSpeed * _pace * (float)delta)));
         if (_isDetached && Position.DistanceTo(goal) < 0.5f)
         {
             _place = null;
@@ -100,7 +100,7 @@ public partial class CameraController : Camera2D
             return;
         }
 
-        var next = Mathf.Lerp(Zoom.X, _wanted, 1f - Mathf.Exp(-ZoomSpeed * _pace * (float)delta));
+        var next = Mathf.Lerp(Zoom.X, _wanted, Motion.IsReduced ? 1f : 1f - Mathf.Exp(-ZoomSpeed * _pace * (float)delta));
         if (Mathf.Abs(next - _wanted) < _wanted * 0.002f)
         {
             (next, _wanted) = (_wanted, 0f);

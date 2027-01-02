@@ -21,6 +21,9 @@ internal static class BookParts
     /// <summary>Alegreya, a letra dos livros; o que ela não tem vem da letra padrão.</summary>
     public static Font Font(bool isBold = false) => isBold ? Strong.Value : Regular.Value;
 
+    /// <summary>Para o que alguém disse ou gravou.</summary>
+    public static Font ItalicFont => Slanted.Value;
+
     private static FontVariation Load(string name) => new()
     {
         BaseFont = GD.Load<Font>($"res://assets/fonts/{name}.ttf"),

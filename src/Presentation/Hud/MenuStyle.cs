@@ -85,7 +85,7 @@ internal static class MenuStyle
     {
         if (glow.IsInsideTree())
         {
-            glow.CreateTween().TweenProperty(glow, "modulate", new Color(1, 1, 1, level), GlowSeconds);
+            glow.CreateTween().TweenProperty(glow, "modulate", new Color(1, 1, 1, level), Motion.IsReduced ? 0 : GlowSeconds);
         }
     }
 

@@ -91,6 +91,8 @@ public partial class MenuScreen : ColorRect
 
     public event Action<bool>? EdgePanChosen;
 
+    public event Action<bool>? LessMotionChosen;
+
     public event Action<bool>? UnfocusedPauseChosen;
 
     /// <summary>O jogador trocou uma tecla ou voltou às do jogo.</summary>
@@ -431,6 +433,19 @@ public partial class MenuScreen : ColorRect
             };
             _page.AddChild(away);
 
+            var calm = GameHud.CreateButton(display.HasLessMotion ? "Reduzir movimento: sim" : "Reduzir movimento: não", toggle: true);
+            calm.Name = "LessMotion";
+            calm.TooltipText = "Painéis, avisos e câmera vão direto ao lugar, sem deslizar nem piscar. O mundo continua vivo.";
+            calm.SetPressedNoSignal(display.HasLessMotion);
+            calm.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+            calm.CustomMinimumSize = new Vector2(ButtonWidth, 34);
+            calm.Pressed += () =>
+            {
+                LessMotionChosen?.Invoke(!display.HasLessMotion);
+                RefreshOptions();
+            };
+            _page.AddChild(calm);
+
             AddText("Tamanho do texto e dos painéis");
             var sizes = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
             string[] names = ["Normal", "Grande", "Muito grande", "Enorme"];
@@ -598,8 +613,7 @@ public partial class MenuScreen : ColorRect
     /// <summary>Mostra a página com uma entrada curta e leva o foco a ela, depois que tudo está no lugar.</summary>
     private void Enter(Control page, Action focus)
     {
-        page.Modulate = Colors.Transparent;
-        page.CreateTween().TweenProperty(page, "modulate", Colors.White, EnterSeconds);
+        Motion.Appear(page, EnterSeconds);
         Callable.From(() =>
         {
             if (Visible)

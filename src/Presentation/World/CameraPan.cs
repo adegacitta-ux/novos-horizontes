@@ -31,7 +31,7 @@ public partial class CameraPan : Node
     public override void _Input(InputEvent @event)
     {
         // Ao voltar para a janela com o mouse já dentro dela, não há outro aviso de entrada.
-        if (@event is InputEventMouseMotion motion)
+        if (@event is InputEventMouseMotion { Device: not Hud.GameHud.KeyboardMouse } motion)
         {
             _isInside = true;
             _mouse = motion.Position;
@@ -40,11 +40,12 @@ public partial class CameraPan : Node
 
     /// <summary>Quanto andar neste quadro, em pontos da tela; zero sem tecla e longe da borda.</summary>
     /// <param name="hasEdge">Se a borda da janela também move a câmera.</param>
-    public Vector2 Read(bool hasEdge, double delta)
+    /// <param name="areArrowsBusy">Se as setas estão andando pelos painéis, e não pelo mapa.</param>
+    public Vector2 Read(bool hasEdge, bool areArrowsBusy, double delta)
     {
         var size = GetViewport().GetVisibleRect().Size;
         var isTyping = GetViewport().GuiGetFocusOwner() is LineEdit;
-        var way = isTyping ? Vector2.Zero : Input.GetVector("camera_left", "camera_right", "camera_up", "camera_down");
+        var way = isTyping || areArrowsBusy ? Vector2.Zero : Input.GetVector("camera_left", "camera_right", "camera_up", "camera_down");
         if (way == Vector2.Zero && hasEdge && _isInside && !Input.IsActionPressed("camera_drag"))
         {
             way = new Vector2(Side(_mouse.X, size.X), Side(_mouse.Y, size.Y));

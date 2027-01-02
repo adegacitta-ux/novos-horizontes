@@ -197,6 +197,12 @@ public partial class GameHud
     /// </summary>
     private void HideBehindDialog(bool isHidden)
     {
+        // A entrada de um painel também mexe nesta cor.
+        foreach (var panel in EnteringPanels)
+        {
+            Motion.Finish(panel);
+        }
+
         var color = new Color(1, 1, 1, isHidden ? 0 : 1);
         _peopleFrame.Modulate = color;
         _reportsFrame.Modulate = color;

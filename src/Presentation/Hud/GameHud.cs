@@ -58,15 +58,8 @@ public partial class GameHud : Control
     private const float NarrowMessage = 200f;
     private readonly HFlowContainer _buildBar = new() { Alignment = FlowContainer.AlignmentMode.Center };
     private readonly Dictionary<BuildingKind, PictureCard> _buildButtons = [];
-    private readonly Label _dialogText = new()
-    {
-        AutowrapMode = TextServer.AutowrapMode.WordSmart,
-        CustomMinimumSize = new Vector2(560, 0),
-    };
-    private const ulong DialogGuardMsec = 700;
     private const float PauseTop = 128;
     private const float ToastTop = 72;
-    private ulong _dialogOpenedAt;
     private readonly PanelContainer _pausePanel = CreatePanel(0.9f);
     private readonly Label _pauseText = new()
     {
@@ -75,7 +68,6 @@ public partial class GameHud : Control
         CustomMinimumSize = new Vector2(MessageWidth, 0),
     };
 
-    private readonly HBoxContainer _dialogButtons = new() { Name = "Answers", Alignment = BoxContainer.AlignmentMode.Center };
     private readonly Button _tools = CreateButton("Ferramentas", toggle: true);
     private readonly ToolPanel _toolPanel = new();
     private Drawer _toolFrame = null!;
@@ -125,7 +117,6 @@ public partial class GameHud : Control
     private readonly PictureCard _demolish = new(Picture.Of(Sprites.Icon("demolish"), new Vector2(BuildPictureSide, BuildPictureSide)), BuildCardWidth) { Text = "Demolir", ToggleMode = true };
     private PanelContainer _toastPanel = null!;
     private float _messageCenter;
-    private Control _dialog = null!;
     private PanelContainer _buildFrame = null!;
     private readonly List<Control> _panels = [];
     private readonly NarrationPanel _narration = new();
@@ -277,6 +268,7 @@ public partial class GameHud : Control
         AddColdNight();
         AddDialog();
         AddChild(Ending);
+        AddRing();
         AddChild(Menu);
 
         // As falhas ao salvar e abrir aparecem também com o menu aberto.
@@ -330,6 +322,7 @@ public partial class GameHud : Control
         Position = Vector2.Zero;
         FitTopBar();
         Ending.Fit();
+        FitDialog();
         RefreshKeys();
     }
 
@@ -525,7 +518,7 @@ public partial class GameHud : Control
         var pauseTop = lowest.Visible ? Math.Max(PauseTop, lowest.GetRect().End.Y + 6) : PauseTop;
         _pausePanel.Position = new Vector2(_messageCenter - (_pausePanel.Size.X / 2), pauseTop);
         _pausePanel.Visible = speed == 0 && !IsBlocking && !colony.IsOver && !IsUnderPanel(_pausePanel);
-        _pausePanel.Modulate = new Color(1, 1, 1, 0.8f + (0.2f * Mathf.Sin((float)_pulse * 3f)));
+        _pausePanel.Modulate = new Color(1, 1, 1, 0.8f + (0.2f * Motion.Wave(_pulse, 3f)));
     }
 
     public void ShowCell(string text)
@@ -545,40 +538,6 @@ public partial class GameHud : Control
         _toastLeft = ToastSeconds;
     }
 
-    /// <summary>
-    /// Espaço e Enter fecham um aviso que só pede para continuar. Uma pergunta de verdade precisa do clique, e um aviso que
-    /// acabou de abrir espera um instante, para não sumir com a tecla que o jogador já apertava.
-    /// </summary>
-    public void ContinueDialog()
-    {
-        if (Time.GetTicksMsec() - _dialogOpenedAt > DialogGuardMsec
-            && (_coldShade.Visible ? _coldNight.Answers : _dialogButtons.GetChildren().OfType<Button>()).LastOrDefault() is { Text: "Continuar" or "Começar" } button)
-        {
-            button.EmitSignal(BaseButton.SignalName.Pressed);
-        }
-    }
-
-    /// <summary>Abre uma mensagem central com botões; ela fecha quando um deles é usado.</summary>
-    public void ShowDialog(string text, params (string Text, Action Action)[] buttons)
-    {
-        CloseDialog();
-        _dialogText.Text = text;
-        foreach (var (label, action) in buttons)
-        {
-            var button = CreateButton(label);
-            button.Pressed += () =>
-            {
-                CloseDialog();
-                action();
-            };
-            _dialogButtons.AddChild(button);
-        }
-
-        _dialogOpenedAt = Time.GetTicksMsec();
-        _dialog.Visible = true;
-        HideBehindDialog(true);
-    }
-
     internal static bool IsResourceShown(Colony colony, ResourceKind resource) => resource switch
     {
         ResourceKind.Food => colony.IsNeedKnown(NeedKind.Food),
@@ -587,18 +546,6 @@ public partial class GameHud : Control
         ResourceKind.Stone => colony.IsAvailable(Assignment.Stone) || colony.Stock[resource] > 0,
         _ => true,
     };
-
-    private void CloseDialog()
-    {
-        _coldShade.Visible = false;
-        _dialog.Visible = false;
-        HideBehindDialog(false);
-        foreach (var child in _dialogButtons.GetChildren())
-        {
-            _dialogButtons.RemoveChild(child);
-            child.QueueFree();
-        }
-    }
 
     private void RefreshBuildBar(Colony colony, BuildingKind? placing, bool demolishing, bool isChoosingCamp)
     {
@@ -763,7 +710,7 @@ public partial class GameHud : Control
 
         // O botão que o passo pede pulsa, para ser fácil de achar.
         _pulse += delta;
-        var glow = 1f + (0.45f * Mathf.Abs(Mathf.Sin((float)_pulse * 3f)));
+        var glow = 1f + (0.45f * Mathf.Abs(Motion.Wave(_pulse, 3f)));
         foreach (var (kind, button) in _buildButtons)
         {
             var isNext = (kind, objective?.Kind) is
@@ -1226,27 +1173,6 @@ public partial class GameHud : Control
         }
 
         _narration.Visible = isArriving;
-    }
-
-    private void AddDialog()
-    {
-        var shade = new ColorRect { Color = new Color(0, 0, 0, 0.45f) };
-        AddChild(shade);
-        shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var center = new CenterContainer();
-        shade.AddChild(center);
-        center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-
-        // Quase opaco, porque pode ficar por cima de outro painel.
-        var panel = CreatePanel(0.96f);
-        var box = new VBoxContainer();
-        box.AddThemeConstantOverride("separation", 18);
-        box.AddChild(_dialogText);
-        box.AddChild(_dialogButtons);
-        panel.AddChild(box);
-        center.AddChild(panel);
-        _dialog = shade;
-        _dialog.Visible = false;
     }
 
     private PanelContainer AddPanel(Control content, LayoutPreset preset)

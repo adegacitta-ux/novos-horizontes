@@ -370,7 +370,10 @@ public partial class Main : Node
         {
             if (@event.IsActionPressed("tool_cancel"))
             {
-                OpenMenu(_hud.Menu.OpenPause);
+                if (!_hud.LeaveKeyboard())
+                {
+                    OpenMenu(_hud.Menu.OpenPause);
+                }
             }
             else if (@event.IsActionPressed("time_pause") || @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Enter or Key.KpEnter })
             {
@@ -383,7 +386,7 @@ public partial class Main : Node
 
         if (_isPlaying && _colony.IsOver)
         {
-            if (@event.IsActionPressed("tool_cancel") && !_hud.Ending.GoBack())
+            if (@event.IsActionPressed("tool_cancel") && !_hud.Ending.GoBack() && !_hud.LeaveKeyboard())
             {
                 OpenMenu(_hud.Menu.OpenPause);
             }
@@ -435,7 +438,7 @@ public partial class Main : Node
             {
                 SelectTool(null, demolish: false);
             }
-            else if (!_hud.ClosePanel() && !_hud.ClearSelection())
+            else if (!_hud.ClosePanel() && !_hud.ClearSelection() && !_hud.LeaveKeyboard())
             {
                 OpenMenu(_hud.Menu.OpenPause);
             }
@@ -512,6 +515,7 @@ public partial class Main : Node
         menu.QuitChosen += Quit;
         menu.FullscreenChosen += _display.SetFullscreen;
         menu.EdgePanChosen += _display.SetEdgePan;
+        menu.LessMotionChosen += _display.SetLessMotion;
         menu.UnfocusedPauseChosen += _display.SetPausesUnfocused;
         menu.Keys = _keys;
         menu.KeysChanged += _hud.RefreshKeys;
@@ -605,7 +609,7 @@ public partial class Main : Node
     /// <summary>Com as teclas, ou com o mouse encostado na borda da tela, a câmera passeia, também em pausa.</summary>
     private void PanCamera(double delta)
     {
-        if (_isPlaying && !_hud.Menu.Visible && _pan.Read(_display.HasEdgePan, delta) is var way && way != Vector2.Zero)
+        if (_isPlaying && !_hud.Menu.Visible && _pan.Read(_display.HasEdgePan, _hud.AreArrowsBusy, delta) is var way && way != Vector2.Zero)
         {
             PanBy(way);
 
@@ -1369,9 +1373,10 @@ public partial class Main : Node
         var speed = _speed == 0 ? _speedBeforePause : _speed;
         SetSpeed(0);
         SelectTool(null, demolish: false);
-        _hud.ShowDialog(
+        _hud.ShowChoice(
             Texts.Describe(plan, _colony),
-            [.. plan.Candidates.Take(Texts.MaxCandidates).Select(c => (Texts.SuccessorButton(plan, c, _colony), (Action)(() =>
+            _colony,
+            [.. plan.Candidates.Take(Texts.MaxCandidates).Select(c => (Texts.SuccessorButton(plan, c, _colony), _colony.FindPerson(c.PersonId), (Action)(() =>
             {
                 Report(_colony.ChooseSuccessor(c.PersonId));
                 Recenter();
