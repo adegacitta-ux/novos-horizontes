@@ -8,7 +8,7 @@ public sealed class WorkCoverageTests
     public void An_idle_resident_covers_one_gather_unit_while_the_assigned_worker_takes_refreshment()
     {
         var initial = TestGame.Start().ToSnapshot();
-        var node = initial.Nodes.First(n => n.Kind == NodeKind.FreshWater);
+        var node = initial.Nodes.First(n => n.Kind == NodeKind.BerryBush);
         const int originalId = 2;
         const int substituteId = 3;
 
@@ -16,7 +16,7 @@ public sealed class WorkCoverageTests
         {
             originalId => person with
             {
-                Assignment = Assignment.Water,
+                Assignment = Assignment.Food,
                 Order = new Order(OrderKind.Gather, TargetId: node.Id),
                 Refreshing = new Refreshment(NeedKind.Water, 3),
                 Cargo = null,
@@ -24,7 +24,7 @@ public sealed class WorkCoverageTests
             },
             substituteId => person with
             {
-                Assignment = Assignment.Water,
+                Assignment = Assignment.Food,
                 Order = null,
                 Refreshing = null,
                 Cargo = null,
@@ -52,10 +52,11 @@ public sealed class WorkCoverageTests
         var coverage = Assert.Single(colony.WorkCoverages);
         Assert.Equal(originalId, coverage.OriginalPersonId);
         Assert.Equal(substituteId, coverage.SubstitutePersonId);
-        Assert.Equal(Assignment.Water, coverage.Assignment);
+        Assert.Equal(Assignment.Food, coverage.Assignment);
         Assert.Equal(NeedKind.Water, coverage.Cause);
         Assert.Equal(WorkCoverageStatus.Completed, coverage.Status);
         Assert.Equal(before - 1, colony.Nodes.Single(n => n.Id == node.Id).Amount);
-        Assert.Equal(new Cargo(ResourceKind.Water, 1), colony.People.Single(p => p.Id == substituteId).Cargo);
+        Assert.Equal(ResourceKind.Food, colony.People.Single(p => p.Id == substituteId).Cargo?.Resource);
+        Assert.Equal(1, colony.People.Single(p => p.Id == substituteId).Cargo?.Amount);
     }
 }
