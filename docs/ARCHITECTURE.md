@@ -248,6 +248,8 @@ novos-horizontes/
 ## Paisagem viva
 Plantas e bichos de enfeite, iguais no 2D e no 3D, sem nada no domínio além de `Lagoons`, que separa a lagoa do mar. `Landscape` os espalha a partir do mapa da partida, de qualquer tamanho, e só refaz a conta quando muda uma construção ou uma trilha. Ele não olha o que já foi descoberto: na parte coberta, quem esconde é o desenho (`SeenAt` no 2D, a textura `seen` no 3D), para abrir a neblina não custar uma conta nova. `Lagoons.StillPartsOf` separa a água parada do riacho: marrecas e peixes só vivem na parada. `Wildlife` move os bichos à vista; o passeio sai do relógio, e o susto é a única memória. As plantas rentes ao chão são desenhadas por `GroundDetails`; as altas e os bichos, por `ColonyView.Landscape.cs`. No 3D, `Plants3D` e `Colony3D`. Os modelos dos dois mundos nascem de `tools/art/landscape.py`.
 
+**Bordas (0.66).** `WorldView.PaintEdges` faz uma vez, por mapa, a textura `edges`, com um ponto por célula: quanta mata (vermelho) e quanta areia (verde) há até duas células. Os dois shaders do chão a usam para o capim secar e rarear perto da praia e para as folhas da mata saírem dela. `Landscape` recebe de quem desenha a conta de terra (`LandAt`), porque a beira do mar é torta e não segue as células: com ela acha, uma vez por partida, a linha em que a maré deixa algas e galhos. No 2D, esses desenhos compridos são espelhados para acompanhar a praia.
+
 ## Mundo em 3D
 Fica em `src/Presentation/World3D` e só é montado quando o jogador o liga.
 

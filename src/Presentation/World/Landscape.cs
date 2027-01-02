@@ -50,6 +50,10 @@ public sealed class Landscape
     private readonly List<GridPosition> _sand = [];
     private readonly List<GridPosition> _forest = [];
     private readonly List<GridPosition> _forestEdge = [];
+    private readonly List<GridPosition> _outskirts = [];
+    private readonly List<GridPosition> _beachTop = [];
+    private readonly Func<Vector2, float> _landAt;
+    private List<(GridPosition Cell, Vector2 At, float Yaw)>? _tideLine;
     private HashSet<GridPosition> _windTrees = [];
     private HashSet<GridPosition> _logs = [];
     private bool _isUnsettled;
@@ -59,9 +63,10 @@ public sealed class Landscape
     private Func<GridPosition, bool> _isKept = _ => false;
     private (int, int, GridPosition) _seen = (-1, -1, default);
 
-    public Landscape(WorldMap map)
+    /// <param name="landAt">Quanta terra há em um ponto, em células, com a beira irregular que o chão desenha.</param>
+    public Landscape(WorldMap map, Func<Vector2, float> landAt)
     {
-        _map = map;
+        (_map, _landAt) = (map, landAt);
         (_bare, _open) = (new bool?[map.Width * map.Height], new bool?[map.Width * map.Height]);
         var lagoons = Lagoons.Of(map);
         _lagoonCells = [.. lagoons.SelectMany(l => l)];
@@ -79,6 +84,12 @@ public sealed class Landscape
                     break;
                 case TerrainType.Grass when Touches(cell, c => Is(c, TerrainType.Forest)):
                     _forestEdge.Add(cell);
+                    break;
+                case TerrainType.Grass when Around(cell).Any(c => Is(c, TerrainType.Sand)):
+                    _beachTop.Add(cell);
+                    break;
+                case TerrainType.Grass when Around(cell).Any(c => Touches(c, n => Is(n, TerrainType.Forest))):
+                    _outskirts.Add(cell);
                     break;
                 default:
                     break;
@@ -205,9 +216,9 @@ public sealed class Landscape
             }
         }
 
-        foreach (var cell in _forestEdge.Where(c => Roll(c, 218) < 0.22f && IsBare(c)))
+        foreach (var plant in ScatterForestEdge().Concat(ScatterBeach()))
         {
-            yield return Put(Roll(cell, 219) < 0.5f ? "fern_a" : "fern_b", cell, 8, 0.42f, 0.6f, 0.95f, true);
+            yield return plant;
         }
 
         foreach (var water in _lagoonCells)
@@ -232,6 +243,76 @@ public sealed class Landscape
                     var at = Center(water) + (outward * (0.36f + (0.1f * Roll(water, salt + 20)))) + (new Vector2(outward.Y, outward.X) * along);
                     yield return new Plant(
                         Roll(water, salt + 40) < 0.5f ? "reeds_a" : "reeds_b", at, water, Roll(water, salt + 60) * Mathf.Tau, 0.75f + (0.4f * Roll(water, salt + 80)), false);
+                }
+            }
+        }
+    }
+
+    /// <summary>A mata se desfaz aos poucos: moita, samambaia e capim alto junto das árvores, e só capim um pouco adiante.</summary>
+    private IEnumerable<Plant> ScatterForestEdge()
+    {
+        foreach (var cell in _forestEdge.Where(c => Roll(c, 218) < 0.78f && IsBare(c)))
+        {
+            // Mais perto das árvores do que do campo.
+            var toTrees = Around(cell).Where(c => Is(c, TerrainType.Forest)).Aggregate(Vector2.Zero, (sum, c) => sum + Center(c) - Center(cell)).LimitLength(1f) * 0.2f;
+            for (var i = 0; i < 2 + (int)(Roll(cell, 219) * 2.99f); i++)
+            {
+                var model = Roll(cell, 221 + i) switch { < 0.3f => "bramble_a", < 0.52f => "bramble_b", < 0.64f => "fern_a", < 0.76f => "fern_b", < 0.88f => "edge_grass_a", _ => "edge_grass_b" };
+                var plant = Put(model, cell, 20 + i, 0.36f, 0.9f, 1.55f, true);
+                yield return plant with { At = plant.At + toTrees };
+            }
+        }
+
+        foreach (var cell in _outskirts.Where(c => Roll(c, 218) < 0.45f && IsBare(c)))
+        {
+            yield return Put(Roll(cell, 219) < 0.5f ? "edge_grass_a" : "edge_grass_b", cell, 20, 0.45f, 0.75f, 1.25f, true);
+        }
+    }
+
+    /// <summary>O capim de duna entra pela relva, e a maré deixa algas e galhos em uma linha na areia.</summary>
+    private IEnumerable<Plant> ScatterBeach()
+    {
+        foreach (var cell in _beachTop.Where(c => Roll(c, 218) < 0.55f && IsBare(c)))
+        {
+            for (var i = 0; i < 1 + (int)(Roll(cell, 219) * 1.99f); i++)
+            {
+                yield return Put(Roll(cell, 221 + i) < 0.5f ? "dune_grass_a" : "dune_grass_b", cell, 20 + i, 0.45f, 0.6f, 1.05f, true);
+            }
+        }
+
+        foreach (var (cell, at, yaw) in (_tideLine ??= [.. FindTideLine()]).Where(t => Roll(t.Cell, 226) < 0.62f && IsOpen(t.Cell)))
+        {
+            var isWood = Roll(cell, 227) < 0.12f;
+            var model = (isWood ? "driftwood_" : "wrack_") + (Roll(cell, 228) < 0.5f ? "a" : "b");
+            yield return new Plant(model, at, cell, yaw + ((Roll(cell, 229) - 0.5f) * (isWood ? 1.6f : 0.35f)), 0.75f + (0.4f * Roll(cell, 226)), true);
+        }
+    }
+
+    /// <summary>Onde a maré alta para em cada célula de areia junto do mar, e o rumo da praia ali.</summary>
+    private IEnumerable<(GridPosition Cell, Vector2 At, float Yaw)> FindTideLine()
+    {
+        const float Mark = 0.9f;
+        const int Steps = 9;
+        foreach (var cell in _sand.Where(IsBySea))
+        {
+            var toSea = Around(cell).Where(c => Is(c, TerrainType.Water)).Aggregate(Vector2.Zero, (sum, c) => sum + Center(c) - Center(cell)).Normalized();
+            if (toSea == Vector2.Zero)
+            {
+                continue;
+            }
+
+            // Do alto da praia para a água, até a areia começar a molhar.
+            for (var i = 0; i <= Steps; i++)
+            {
+                var at = Center(cell) + (toSea * (((float)i / Steps) - 0.45f));
+                if (_landAt(at) < Mark)
+                {
+                    if (i > 0)
+                    {
+                        yield return (cell, at, Mathf.Atan2(toSea.X, toSea.Y));
+                    }
+
+                    break;
                 }
             }
         }

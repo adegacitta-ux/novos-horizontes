@@ -39,6 +39,7 @@ histórico de commits.
 
 | Frente | Estado | Prova existente | Próximo passo |
 | --- | --- | --- | --- |
+| Versão 0.66 — bordas da mata e da praia (`claude/project-thread-gax3zs`) | Em revisão, espera o sim do Ronan | `landscape_test.gd` com as plantas novas; imagens no 2D e no 3D; domínio sem mudança. Não validada em Windows físico | Passo 2 da natureza: veado, abelhas, ervas e cogumelos, um por vez |
 | Versão 0.62 — vila grande, quinta parte: trabalho ruim, com limpeza, pedra e vigia à noite (`claude/project-thread-kjjdpi`) | Aprovada pelo Ronan em 02/01, PR 293. Não validada por playtest | Novas `ChoresTests` e cena `chores_test.gd` em 2D e 3D; partidas simuladas do dia 30 ao 55 e do 150 ao 164; detalhes no corpo do PR | Calendário real e clima (proposta do PR 275), depois o desafio da ilha |
 | Versão 0.61.4 (0.59 em cima da 0.61.3) — vila grande, quarta parte: risco no trabalho (`claude/project-thread-kjjdpi`) | Mesclada em 02/01, PR 285, com o sim do Ronan; substitui o PR 204, fechado sem mesclar | Novas `RiskTests` e cena `risk_test.gd` em 2D e 3D; partidas simuladas do dia 1 ao 100 e do 150 ao 186; detalhes no corpo do PR | Quinta parte: trabalho ruim |
 | Abertura em quatro quadros (PR 267, sem número de versão próprio) | Escolhida pelo Ronan em 2/1 | `opening_test.gd` refeita e `world_3d_test.gd` ajustada; detalhes no corpo do PR. Sons só conferidos pelo código, não ouvidos. Não validada por playtest nem em Windows físico | Ronan jogar e dizer se a cena do barco faz falta (guardada, `ShowsBoatArrival`) |

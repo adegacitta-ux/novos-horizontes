@@ -340,6 +340,7 @@ public partial class WorldView : Node2D
         var material = (ShaderMaterial)_ground.Material;
         material.SetShaderParameter("cover", ImageTexture.CreateFromImage(cover));
         material.SetShaderParameter("shore", PaintShore(map));
+        material.SetShaderParameter("edges", PaintEdges(map));
         _noise = noise.GetSeamlessImage(256, 256);
         material.SetShaderParameter("noise", ImageTexture.CreateFromImage(_noise));
         material.SetShaderParameter("map_size", new Vector2(map.Width, map.Height));
@@ -353,6 +354,36 @@ public partial class WorldView : Node2D
             area.End, new Vector2(area.Position.X, area.End.Y),
         ];
         _mist.Polygon = _ground.Polygon;
+    }
+
+    /// <summary>Quanta mata (vermelho) e quanta areia (verde) há em volta de cada célula, para uma borda entrar pela outra.</summary>
+    private static ImageTexture PaintEdges(WorldMap map)
+    {
+        const int Reach = 2;
+        using var image = Image.CreateEmpty(map.Width, map.Height, false, Image.Format.Rg8);
+        foreach (var cell in map.Positions())
+        {
+            var (forest, sand, whole) = (0f, 0f, 0f);
+            for (var dy = -Reach; dy <= Reach; dy++)
+            {
+                for (var dx = -Reach; dx <= Reach; dx++)
+                {
+                    var near = new GridPosition(cell.X + dx, cell.Y + dy);
+                    var weight = Mathf.Exp(-((dx * dx) + (dy * dy)) / 2.4f);
+                    whole += weight;
+                    if (map.Contains(near))
+                    {
+                        var terrain = map.GetTerrain(near);
+                        forest += terrain == TerrainType.Forest ? weight : 0f;
+                        sand += terrain == TerrainType.Sand ? weight : 0f;
+                    }
+                }
+            }
+
+            image.SetPixel(cell.X, cell.Y, new Color(forest / whole, sand / whole, 0f));
+        }
+
+        return ImageTexture.CreateFromImage(image);
     }
 
     /// <summary>

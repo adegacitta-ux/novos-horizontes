@@ -43,7 +43,7 @@ func _visit(main: Node, file: String, sample: String, map: String, stops: Array)
 	var game: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVES + sample + ".json"))["game"]
 	for building: Dictionary in game["buildings"]:
 		taken[Vector2i(building["position"]["x"], building["position"]["y"])] = true
-	for name: String in ["dune_grass", "wind_tree", "fern", "mushrooms", "fallen_log", "reeds"]:
+	for name: String in ["dune_grass", "wind_tree", "fern", "mushrooms", "fallen_log", "reeds", "bramble", "edge_grass", "wrack", "driftwood"]:
 		var places: Array = []
 		for model: String in plants:
 			if model.begins_with(name):
@@ -51,7 +51,7 @@ func _visit(main: Node, file: String, sample: String, map: String, stops: Array)
 		_check(places.size() > 0, "%s: %d na ilha" % [name, places.size()])
 		if name != "reeds":
 			_check(places.all(func(p: Vector2) -> bool: return not taken.has(Vector2i(p.round()))), "%s: nenhum em cima de construção" % name)
-		var ground: String = {"dune_grass": ":", "wind_tree": ":", "fallen_log": "T", "mushrooms": "T", "fern": "T.", "reeds": "~"}[name]
+		var ground: String = {"dune_grass": ":.", "wind_tree": ":", "fallen_log": "T", "mushrooms": "T", "fern": "T.", "reeds": "~", "bramble": ".T", "edge_grass": ".T", "wrack": ":", "driftwood": ":"}[name]
 		_check(places.all(func(p: Vector2) -> bool: return _is_near(p, ground)), "%s: só na sua zona" % name)
 
 	var camera: Camera3D = root.get_camera_3d()

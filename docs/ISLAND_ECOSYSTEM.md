@@ -42,8 +42,8 @@ Plantas e bichos que só dão vida à paisagem. Não comem, não se reproduzem, 
 
 | Zona | Plantas | Bichos | O que é fato |
 | --- | --- | --- | --- |
-| Costa, na areia | Capim de duna e árvores baixas deitadas pelo vento | Maria-farinha (*Ocypode quadrata*) e piru-piru (*Haematopus palliatus*) | O caranguejo cava tocas na areia e se recolhe no frio; a ave anda em pequenos grupos e procura moluscos na beira do mar |
-| Mata, no chão da floresta e na borda | Samambaias, cogumelos e troncos caídos com musgo | Sabiá-laranjeira (*Turdus rufiventris*) e borboletas | O sabiá cisca no chão, na borda da mata |
+| Costa, na areia | Capim de duna, que entra pela relva, e árvores baixas deitadas pelo vento; na linha da maré, algas, conchas e galhos | Maria-farinha (*Ocypode quadrata*) e piru-piru (*Haematopus palliatus*) | O caranguejo cava tocas na areia e se recolhe no frio; a ave anda em pequenos grupos e procura moluscos na beira do mar |
+| Mata, no chão da floresta e na borda | Samambaias, cogumelos e troncos caídos com musgo; na borda, moitas sem fruta e capim alto | Sabiá-laranjeira (*Turdus rufiventris*) e borboletas | O sabiá cisca no chão, na borda da mata |
 | Lagoa, água sem ligação com o mar | Juncos e taboas | Marreca-pé-vermelho (*Amazonetta brasiliensis*), rãs e peixes | A marreca vive em água doce rasa com vegetação |
 
 - As aves saem de dia e sem chuva; borboletas, na primavera e no verão; caranguejos e rãs somem no inverno.

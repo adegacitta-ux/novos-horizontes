@@ -33,7 +33,7 @@ public partial class ColonyView
     private void ShowLandscape(Colony colony, ScenarioArrival route)
     {
         _route = route;
-        Landscape = new Landscape(colony.Map);
+        Landscape = new Landscape(colony.Map, at => LandAt(PlaneOf(at)));
         Landscape.Update(colony, IsKept);
         _wildlife.Clear();
     }
