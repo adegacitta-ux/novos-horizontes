@@ -37,4 +37,31 @@ public sealed class SaveFileHealthNeedsRoundTripTests
         Assert.Equal(new Need(5_678, 0), person.GetNeed(NeedKind.Food));
         Assert.Equal(needs.Count, parsed.People.Single(candidate => candidate.Id == founder.Id).Needs.Count);
     }
+
+    [Fact]
+    public void Stock_consumption_and_fire_state_survive_serialize_parse_and_colony_restore()
+    {
+        var original = TestGame.Start().ToSnapshot();
+        var snapshot = original with
+        {
+            SavingFor = BuildingKind.PigPen,
+            AreSavingsReported = true,
+            HearthsDay = 12,
+            ClothesDay = 13,
+            FireFuel = 7,
+            HasFireWood = true,
+        };
+
+        var json = SaveFile.Serialize(snapshot);
+        var parsed = SaveFile.Parse(json);
+        var restored = Colony.FromSnapshot(TestGame.Rules, TestGame.Map, parsed);
+        var roundTripped = restored.ToSnapshot();
+
+        Assert.Equal(snapshot.SavingFor, roundTripped.SavingFor);
+        Assert.Equal(snapshot.AreSavingsReported, roundTripped.AreSavingsReported);
+        Assert.Equal(snapshot.HearthsDay, roundTripped.HearthsDay);
+        Assert.Equal(snapshot.ClothesDay, roundTripped.ClothesDay);
+        Assert.Equal(snapshot.FireFuel, roundTripped.FireFuel);
+        Assert.Equal(snapshot.HasFireWood, roundTripped.HasFireWood);
+    }
 }
