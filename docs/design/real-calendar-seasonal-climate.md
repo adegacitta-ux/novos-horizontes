@@ -151,9 +151,11 @@ A sequência anterior era prematura ao deixar a migração de save para depois d
 **Gate de implementação:** nenhum PR que altere o calendário de produção deve ser aberto/mergeado enquanto a matriz de impacto, a política de migração e a linha de base de testes não estiverem completas. A mudança é uma migração de domínio e balanceamento, não uma alteração isolada em `GameTime`.
 
 
-### Decisão específica: DaysPerYearOfLife
+### Decisão de produto: idade civil e remoção de DaysPerYearOfLife
 
-SuccessionRule.DaysPerYearOfLife não deve ser fixado em 365: um ano civil pode ter 365 ou 366 dias. O campo, como contador fixo de dias por ano, deve ser removido/substituído por operações do calendário civil (calcular idade por datas; somar/subtrair anos civis com regra explícita para 29 de fevereiro). MinLifespan, MaxLifespan, YouthFrom, AdultFrom e ElderFrom continuam expressos em anos completos, não em dias.
+**Decisão aprovada para o desenho do calendário:** `SuccessionRule.DaysPerYearOfLife` não será fixado em 365. Um ano civil gregoriano tem 365 ou 366 dias, portanto um contador fixo criaria divergência de aniversários, longevidade e sucessão nos anos bissextos. O campo, como contador fixo de dias por ano, será removido/substituído por operações do calendário civil: calcular idade por datas e somar/subtrair anos civis com regra explícita para 29 de fevereiro. `MinLifespan`, `MaxLifespan`, `YouthFrom`, `AdultFrom` e `ElderFrom` continuam expressos em anos completos, não em dias.
+
+A justificativa é preservar o significado de produto de idade e longevidade: uma pessoa envelhece por aniversário civil, e não por uma aproximação de 365 dias; sucessão e fases da vida precisam concordar com a data apresentada ao jogador. Isso também evita acumular erro ao longo de décadas simuladas. A decisão implica que a migração 20→21 reconstrua referências de nascimento usando operações de calendário, preserve a idade completa na data da migração e trate explicitamente nascidos em 29 de fevereiro e pessoas falecidas.
 
 Na migração 20→21, BirthDay/AgeFromDay não serão multiplicados por 365/12. Para cada pessoa, calcular a idade completa na data antiga de migração, construir a data de nascimento equivalente subtraindo essa idade civil da nova data atual (incluindo regra para nascidos em 29/02), e gravar a referência na escala/data civil nova. Preservar também o dia de falecimento para pessoas que já morreram. A migração antiga v2→v20 permanece responsável por converter saves históricos de 3 para 12 dias/ano antes da nova conversão; o pipeline de parse precisa garantir que cada etapa rode uma única vez.
 
