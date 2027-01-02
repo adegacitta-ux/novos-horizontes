@@ -366,7 +366,7 @@ public sealed partial class Colony
     {
         if (_businesses.Count == 0 || person.IsFounder || person.Cargo is not null || person.IsTakingTimeOff || !IsMarketOpen || !CanWork(person)
             || (Time.TotalMinutes + (person.Id * 7)) % IdleDecisionMinutes != 0
-            || JobOf(person) is not { } business || !IsRunning(business) || person.LoadsToday >= Rules.Businesses.LoadsPerDay
+            || JobOf(person) is not { } business || AvoidsDanger(person, GoalOf(business.Good)) || !IsRunning(business) || person.LoadsToday >= Rules.Businesses.LoadsPerDay
             || RoomFor(business.Good) < BusinessLoad || Enum.GetValues<Goal>().Any(IsShort)
             || (business.Employees.Any(e => e.PersonId == person.Id) ? !IsWorthHiring(business) : LivesOffBusiness(person)))
         {

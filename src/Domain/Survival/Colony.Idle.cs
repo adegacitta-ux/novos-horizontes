@@ -54,6 +54,12 @@ public enum IdleKind
     /// <summary>Acordou mal e parou mais cedo; nada falta para a noite.</summary>
     StoppedEarly,
 
+    /// <summary>Machucou-se no trabalho e se recupera.</summary>
+    Recovering,
+
+    /// <summary>Levou um susto e espera o perigo passar.</summary>
+    Wary,
+
     /// <summary>Nenhuma causa conhecida: é falha a corrigir, e a tela não inventa um motivo.</summary>
     Unknown,
 }
@@ -87,6 +93,11 @@ public sealed partial class Colony
             return WhyNoTent(person);
         }
 
+        if (person.Wound is not null && person.Choice is null)
+        {
+            return new IdleCause(IdleKind.Recovering);
+        }
+
         if (HasStoppedEarly(person) && person.Choice is null)
         {
             return new IdleCause(IdleKind.StoppedEarly);
@@ -115,6 +126,11 @@ public sealed partial class Colony
         if (UrgencyOf(goal, isOnIt: false, LevelIfMoving(goal)) == 0)
         {
             return null;
+        }
+
+        if (AvoidsDanger(person, goal))
+        {
+            return new IdleCause(IdleKind.Wary);
         }
 
         var ways = WaysTo(goal).Where(IsAvailable).ToList();

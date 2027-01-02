@@ -39,6 +39,7 @@ histórico de commits.
 
 | Frente | Estado | Prova existente | Próximo passo |
 | --- | --- | --- | --- |
+| Versão 0.61.4 (0.59 em cima da 0.61.3) — vila grande, quarta parte: risco no trabalho (`claude/project-thread-kjjdpi`) | Aprovada pelo Ronan em 28/12 e, de novo, em 02/01; substitui o PR 204, fechado sem mesclar | Novas `RiskTests` e cena `risk_test.gd` em 2D e 3D; partidas simuladas do dia 1 ao 100 e do 150 ao 186; detalhes no corpo do PR | Quinta parte: trabalho ruim |
 | Versão 0.61.3 (0.58 em cima da 0.61) — praça livre em volta da fogueira e canteiros encostados (`claude/project-thread-gax3zs`) | Aprovada pelo Ronan em 28/12 e em 2/1, PR 199 | `VillageTests`, com a praça e as fileiras; partidas simuladas até o dia 90 e do 100 ao 160; detalhes no corpo do PR | Ruas com hierarquia pelo uso |
 | Versão 0.61 — nova interface, etapa 5: História, com o livro da Crônica, o jornal e o Caderno (`claude/project-thread-89k363`) | Pronta para teste; espera o sim do Ronan | Nova `story_test.gd` em 2D e 3D. Formato das partidas igual; domínio sem mudança. Não validada por playtest nem em Windows físico | Etapa 6, acabamento e acessibilidade |
 | Versão 0.60 — nova interface, etapa 4: Armazém, com prateleiras, contas de cada recurso, moedas, negócios e banco com rostos (`claude/project-thread-89k363`) | Mesclada em 28/12, PR 205 | Nova `storage_test.gd` em 2D e 3D. Formato das partidas igual; domínio sem mudança | Etapa 5, História |
