@@ -208,6 +208,7 @@ public sealed record GameRules
             "Os barcos chegam de dia, e quem vai embora avisa antes.");
         Require(
             Trails is { SpeedPercent: >= 100, FadesBelow: > 0 } && Trails.FadesBelow < Trails.AppearsFrom
+                && Trails is { TrafficDays: > 0, StreetSteps: > 0 } && Trails.StreetSteps < Trails.MainSteps
                 && Trails.AppearsFrom <= Trails.MaxWear,
             "Uma trilha some com menos uso do que precisa para surgir.");
         Require(
@@ -1025,6 +1026,15 @@ public sealed record TrailRule
 
     /// <summary>Velocidade na trilha, em relação ao chão comum.</summary>
     public required int SpeedPercent { get; init; }
+
+    /// <summary>Quantos dias entram na média de passos que diz o movimento de um caminho.</summary>
+    public required int TrafficDays { get; init; }
+
+    /// <summary>Passos por dia a partir dos quais vale calçar a trilha, e ela conta como rua.</summary>
+    public required int StreetSteps { get; init; }
+
+    /// <summary>Passos por dia de uma rua principal.</summary>
+    public required int MainSteps { get; init; }
 
     /// <summary>Células de trilha até o grupo comentar a novidade.</summary>
     public required int NoticedFrom { get; init; }

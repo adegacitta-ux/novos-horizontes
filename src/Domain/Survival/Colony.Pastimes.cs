@@ -182,7 +182,7 @@ public sealed partial class Colony
         return pen is null ? null : new Order(OrderKind.Pastime, GateOf(pen), pen.Id, Pastime: PastimeKind.Animals);
     }
 
-    /// <summary>A trilha mais usada perto do acampamento que ninguém está calçando.</summary>
+    /// <summary>A trilha com movimento de rua mais perto do acampamento que ninguém está calçando; a de pouca gente fica de terra.</summary>
     private GridPosition? TrailToPave()
     {
         if (!IsSettlement || Time.Day < Rules.Pastimes.PaveDay || _priorities[Goal.Works] == PriorityLevel.Stopped)
@@ -191,7 +191,8 @@ public sealed partial class Colony
         }
 
         return _ground.Values
-            .Where(g => g is { IsTrail: true, IsPaved: false } && g.Wear >= Rules.Pastimes.PaveWear && BuildingAt(g.Position) is null
+            .Where(g => g is { IsTrail: true, IsPaved: false } && g.Wear >= Rules.Pastimes.PaveWear
+                && (g.Traffic is null || g.Traffic >= Rules.Trails.StreetSteps * 10) && BuildingAt(g.Position) is null
                 && !_people.Exists(p => p.Order is { Pastime: PastimeKind.Pave } o && o.Cell == g.Position))
             .OrderBy(g => g.Position.DistanceTo(Camp)).ThenBy(g => g.Position.Y).ThenBy(g => g.Position.X)
             .FirstOrDefault()?.Position;

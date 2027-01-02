@@ -225,7 +225,7 @@
   // Cada tocha queima uma madeira por noite e mantém os lobos a mais de radius células.
   "torches": { "max": 4, "radius": 3, "safeFrom": 3 },
   // Trilhas: passos sobre uma célula até o chão virar caminho, e quanto o mato recupera por dia.
-  "trails": { "appearsFrom": 30, "fadesBelow": 12, "maxWear": 150, "regrowPercent": 15, "speedPercent": 150, "noticedFrom": 6 },
+  "trails": { "appearsFrom": 30, "fadesBelow": 12, "maxWear": 150, "regrowPercent": 15, "speedPercent": 150, "trafficDays": 4, "streetSteps": 10, "mainSteps": 20, "noticedFrom": 6 },
   // A mata que lembra: limiares provisórios de disponibilidade e janela de leitura de uma estação.
   // Convenção: atenção abaixo de 60, severa abaixo de 40, crítica abaixo de 20; nos pontos exatos vale a faixa superior.
   // A mata que cresce: dias de toco, muda e jovem até a adulta (cerca de um ano), madeira da jovem, alcance da semente,

@@ -1584,8 +1584,16 @@ public static partial class Texts
                 : colony.IsNight ? "Pegadas de lobo: é por aqui que eles passam" : "Pegadas frescas de lobo: eles vêm à noite. Clique para segui-las";
         }
 
-        return colony.IsOnStreet(cell) ? $"{StreetName(colony)}: anda-se mais depressa" : colony.IsPaved(cell) ? "Trilha calçada: anda-se mais depressa" : Name(colony.Map.GetTerrain(cell));
+        return colony.IsOnStreet(cell) ? $"{StreetName(colony)}: anda-se mais depressa" : colony.RankOf(cell) is { } rank ? DescribeTrail(rank) : Name(colony.Map.GetTerrain(cell));
     }
+
+    private static string DescribeTrail(TrailRank rank) => rank switch
+    {
+        TrailRank.Main => "Rua principal, a de mais movimento: anda-se mais depressa",
+        TrailRank.Street => "Rua calçada: anda-se mais depressa",
+        TrailRank.Lane => "Viela calçada, com pouco movimento: anda-se mais depressa",
+        _ => "Trilha de terra, aberta pelos passos",
+    };
 
     private static string AnimalText(Colony colony, Animal animal) =>
         colony.PenFor(animal.Kind) is not null ? $"{Name(animal.Kind)}{(animal.Kind == AnimalKind.Hen ? " solta" : " solto")}: clique para pegar"

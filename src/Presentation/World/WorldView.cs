@@ -17,7 +17,10 @@ public partial class WorldView : Node2D
 
     /// <summary>Pontos da textura das trilhas por célula, e meia largura da faixa em células.</summary>
     private const int TrailDetail = 8;
-    private const float TrailRadius = 0.42f;
+
+    /// <summary>Meia largura do caminho mais vazio e do mais cheio, em células; entre os dois, a largura acompanha o movimento.</summary>
+    private const float QuietRadius = 0.32f;
+    private const float BusyRadius = 0.62f;
 
     /// <summary>Pontos da textura da costa por célula.</summary>
     private const int ShoreDetail = 6;
@@ -37,6 +40,7 @@ public partial class WorldView : Node2D
     private Pick? _hovered;
     private Colony? _trailsOf;
     private int _trailVersion;
+    private int _trafficVersion;
     private Landscape? _plantsOf;
     private int _plantVersion;
 
@@ -183,17 +187,21 @@ public partial class WorldView : Node2D
         return new Vector3((from.X / 64f) + (from.Y / 32f), (from.Y / 32f) - (from.X / 64f), BoatOpening);
     }
 
-    /// <summary>Refaz as trilhas quando alguma surge ou some.</summary>
+    /// <summary>Refaz as trilhas quando alguma surge, some ou troca de importância.</summary>
     public void ShowTrails(Colony colony)
     {
-        if (ReferenceEquals(colony, _trailsOf) && colony.TrailVersion == _trailVersion)
+        var isSameGround = ReferenceEquals(colony, _trailsOf) && colony.TrailVersion == _trailVersion;
+        if (isSameGround && colony.TrafficVersion == _trafficVersion)
         {
             return;
         }
 
-        (_trailsOf, _trailVersion) = (colony, colony.TrailVersion);
+        (_trailsOf, _trailVersion, _trafficVersion) = (colony, colony.TrailVersion, colony.TrafficVersion);
         ((ShaderMaterial)_ground.Material).SetShaderParameter("trails", PaintTrails(colony));
-        GetNode<GroundDetails>("Details").Clear(colony.IsPaved);
+        if (!isSameGround)
+        {
+            GetNode<GroundDetails>("Details").Clear(colony.IsPaved);
+        }
     }
 
     /// <summary>Refaz as plantas rentes ao chão quando elas mudam.</summary>
@@ -206,11 +214,11 @@ public partial class WorldView : Node2D
         }
     }
 
-    /// <summary>Faixa macia que liga cada célula de trilha às vizinhas; no verde, só a parte calçada.</summary>
+    /// <summary>Faixa macia que liga cada célula de trilha às vizinhas; no verde, só a parte calçada; no azul, o movimento.</summary>
     private static ImageTexture PaintTrails(Colony colony)
     {
         var (width, height) = (colony.Map.Width * TrailDetail, colony.Map.Height * TrailDetail);
-        using var image = Image.CreateEmpty(width, height, false, Image.Format.Rg8);
+        var pixels = new byte[width * height * 3];
         foreach (var cell in colony.Trails)
         {
             var links = new List<Vector2> { Vector2.Zero };
@@ -228,36 +236,55 @@ public partial class WorldView : Node2D
                 }
             }
 
+            var here = BusynessOf(colony, cell);
             foreach (var link in links)
             {
+                var there = BusynessOf(colony, new(cell.X + (int)link.X, cell.Y + (int)link.Y));
                 for (var step = 0; step <= TrailDetail / 2; step++)
                 {
-                    Stamp(new Vector2(cell.X + 0.5f, cell.Y + 0.5f) + (link * step / TrailDetail), colony.IsPaved(cell));
+                    Stamp(new Vector2(cell.X + 0.5f, cell.Y + 0.5f) + (link * step / TrailDetail), colony.IsPaved(cell), Mathf.Lerp(here, there, (float)step / TrailDetail));
                 }
             }
         }
 
+        using var image = Image.CreateFromData(width, height, false, Image.Format.Rgb8, pixels);
         return ImageTexture.CreateFromImage(image);
 
-        void Stamp(Vector2 cell, bool isPaved)
+        void Stamp(Vector2 cell, bool isPaved, float busyness)
         {
+            var radius = Mathf.Lerp(QuietRadius, BusyRadius, busyness);
             var center = cell * TrailDetail;
-            var reach = Mathf.CeilToInt(TrailRadius * TrailDetail) + 1;
+            var reach = Mathf.CeilToInt(radius * TrailDetail) + 1;
             for (var y = (int)center.Y - reach; y <= center.Y + reach; y++)
             {
                 for (var x = (int)center.X - reach; x <= center.X + reach; x++)
                 {
                     var distance = new Vector2(x + 0.5f, y + 0.5f).DistanceTo(center) / TrailDetail;
-                    var value = 1f - Mathf.Clamp(distance / TrailRadius, 0f, 1f);
-                    if (x >= 0 && y >= 0 && x < width && y < height)
+                    var value = 1f - Mathf.Clamp(distance / radius, 0f, 1f);
+                    if (value <= 0f || x < 0 || y < 0 || x >= width || y >= height)
                     {
-                        var known = image.GetPixel(x, y);
-                        image.SetPixel(x, y, new Color(Mathf.Max(known.R, value), isPaved ? Mathf.Max(known.G, value) : known.G, 0));
+                        continue;
+                    }
+
+                    var at = ((y * width) + x) * 3;
+                    var strength = (byte)(value * 255f);
+                    if (strength >= pixels[at])
+                    {
+                        (pixels[at], pixels[at + 2]) = (strength, (byte)(busyness * 255f));
+                    }
+
+                    if (isPaved && strength > pixels[at + 1])
+                    {
+                        pixels[at + 1] = strength;
                     }
                 }
             }
         }
     }
+
+    /// <summary>O movimento de um caminho, de 0 a 1. O de partida antiga, ainda sem medida, fica no meio.</summary>
+    private static float BusynessOf(Colony colony, GridPosition cell) =>
+        colony.TrafficOf(cell) is { } steps ? Mathf.Clamp(steps / (2f * colony.Rules.Trails.MainSteps), 0f, 1f) : 0.35f;
 
     public void SetCursorColor(Color color) => _cursor.DefaultColor = color;
 
