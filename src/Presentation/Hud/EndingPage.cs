@@ -14,7 +14,8 @@ public partial class EndingPage : PanelContainer
     private const float PageWidth = 430;
     private const float BookWidth = 1130;
     private const float Edge = 24;
-    private const int PlateMargin = 22;
+    private const int PlateMargin = 24;
+    private readonly Texture2D _paper = BookParts.Paper;
 
     /// <summary>A altura do botão embaixo do livro, com o respiro.</summary>
     private const float BookButtons = 44;
@@ -34,8 +35,9 @@ public partial class EndingPage : PanelContainer
     };
 
     private readonly GridContainer _buttons = new() { SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
-    private readonly Label _span = Centered(13, MenuStyle.Parchment);
+    private readonly Label _span = BookParts.Subtitle();
     private readonly ChroniclePanel _chronicle = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
+    private readonly Control _sheet = new() { MouseFilter = MouseFilterEnum.Ignore, TextureRepeat = TextureRepeatEnum.Enabled };
     private readonly Button _restart;
     private Colony? _colony;
 
@@ -43,7 +45,10 @@ public partial class EndingPage : PanelContainer
     {
         Name = "EndingPage";
         Visible = false;
-        AddThemeStyleboxOverride("panel", MenuStyle.Plate(0.92f, MenuStyle.OldGold with { A = 0.6f }, PlateMargin));
+
+        // A folha do próprio livro. Com o livro inteiro aberto, a capa dele já é a moldura.
+        _sheet.Draw += () => _sheet.DrawTextureRect(_paper, new Rect2(new Vector2(-PlateMargin, -PlateMargin), _sheet.Size + new Vector2(2 * PlateMargin, 2 * PlateMargin)), true);
+        AddChild(_sheet);
         _chronicle.Name = "EndingChronicle";
         _chronicle.PlaceChosen += place =>
         {
@@ -52,13 +57,13 @@ public partial class EndingPage : PanelContainer
         };
         _chronicle.PersonChosen += _chronicle.ShowPerson;
 
-        var title = Centered(24, MenuStyle.Gold);
-        title.Text = "A última página";
-        title.AddThemeFontOverride("font", MenuStyle.TitleFont(1));
+        // Cada um em uma linha só: sem largura ainda, um texto que quebra pediria a página mais alta que a tela.
+        var title = BookParts.Title("A última página", 25);
+        title.AutowrapMode = _span.AutowrapMode = TextServer.AutowrapMode.Off;
         _page.AddThemeConstantOverride("separation", 8);
         _page.AddChild(title);
         _page.AddChild(_span);
-        _page.AddChild(MenuStyle.Rule(300));
+        _page.AddChild(BookParts.Rule());
         _lines.Name = "EndingLines";
         _lines.AddThemeConstantOverride("separation", 10);
         _scroll.AddChild(_lines);
@@ -97,9 +102,7 @@ public partial class EndingPage : PanelContainer
         _span.Text = Texts.EndingSpan(colony);
         foreach (var text in Texts.EndingPage(colony))
         {
-            var line = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            line.AddThemeFontSizeOverride("font_size", 15);
-            line.AddThemeColorOverride("font_color", new Color("ece4d2"));
+            var line = BookParts.Wrapped(text, 18, BookParts.Ink);
             _lines.AddChild(line);
         }
 
@@ -107,12 +110,14 @@ public partial class EndingPage : PanelContainer
         _scroll.ScrollVertical = 0;
         ShowBook(false);
         Visible = true;
-        Modulate = Colors.Transparent;
-        CreateTween().TweenProperty(this, "modulate", Colors.White, OpenSeconds);
+        Motion.Appear(this, OpenSeconds);
         _restart.GrabFocus();
     }
 
     public void Close() => Visible = false;
+
+    /// <summary>Com o livro aberto, o teclado anda por ele como pelos painéis da partida; a página tem foco próprio.</summary>
+    public bool IsBookOpen => Visible && _book.Visible;
 
     /// <summary>Do livro, volta à página; falso se já estava nela.</summary>
     public bool GoBack()
@@ -144,27 +149,37 @@ public partial class EndingPage : PanelContainer
 
     private void ShowBook(bool isBook)
     {
-        (_page.Visible, _book.Visible) = (!isBook, isBook);
+        (_page.Visible, _sheet.Visible, _book.Visible) = (!isBook, !isBook, isBook);
+        AddThemeStyleboxOverride("panel", isBook ? new StyleBoxEmpty() : Sheet());
         Callable.From(Fit).CallDeferred();
+        if (Visible && !isBook)
+        {
+            _restart.GrabFocus();
+        }
     }
 
     private static Button AddButton(Container box, string text, Action action)
     {
-        var button = GameHud.CreateButton(text);
+        var button = GameHud.CreateAnswer(text);
         button.CustomMinimumSize = new Vector2(212, 34);
         button.SizeFlagsHorizontal = SizeFlags.Fill;
-        button.AddThemeFontSizeOverride("font_size", 15);
         MenuStyle.MakeSelectable(button, () => { });
         button.Pressed += action;
         box.AddChild(button);
         return button;
     }
 
-    private static Label Centered(int size, Color color)
+    private static StyleBoxFlat Sheet()
     {
-        var label = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-        label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeColorOverride("font_color", color);
-        return label;
+        var style = new StyleBoxFlat
+        {
+            BgColor = new Color("e3d5b0"),
+            BorderColor = BookParts.Brown,
+            ShadowColor = new Color(0, 0, 0, 0.5f),
+            ShadowSize = 14,
+        };
+        style.SetBorderWidthAll(2);
+        style.SetContentMarginAll(PlateMargin);
+        return style;
     }
 }

@@ -20,21 +20,27 @@ public sealed partial class ColdNightPanel : VBoxContainer
     private readonly HFlowContainer _stores = new() { Alignment = FlowContainer.AlignmentMode.Center };
     private readonly HFlowContainer _buttons = new() { Alignment = FlowContainer.AlignmentMode.Center };
     private readonly Label _title = new() { HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly Label _when = new() { HorizontalAlignment = HorizontalAlignment.Center };
     private readonly Label _question = new()
     {
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
         HorizontalAlignment = HorizontalAlignment.Center,
-        CustomMinimumSize = new Vector2(620, 0),
+        CustomMinimumSize = new Vector2(770, 0),
     };
 
     public ColdNightPanel()
     {
-        AddThemeConstantOverride("separation", 9);
-        _title.AddThemeFontSizeOverride("font_size", 18);
-        _title.AddThemeColorOverride("font_color", new Color("ecc873"));
+        AddThemeConstantOverride("separation", 7);
+        _title.AddThemeFontOverride("font", MenuStyle.TitleFont(1));
+        _title.AddThemeFontSizeOverride("font_size", 19);
+        _title.AddThemeColorOverride("font_color", MenuStyle.Gold);
+        HudStyle.Write(_when, 15, HudStyle.Muted);
+        HudStyle.Write(_question, 16, HudStyle.Text);
+        _buttons.AddThemeConstantOverride("h_separation", 10);
+        _buttons.AddThemeConstantOverride("v_separation", 8);
         _people.AddThemeConstantOverride("h_separation", 12);
         _stores.AddThemeConstantOverride("h_separation", 26);
-        foreach (var part in new Control[] { _title, _people, _stores, _question, _buttons })
+        foreach (var part in new Control[] { _title, _when, _people, _stores, _question, _buttons })
         {
             AddChild(part);
         }
@@ -47,7 +53,9 @@ public sealed partial class ColdNightPanel : VBoxContainer
     public void Open(Colony colony, ColdNight night, Func<Person, int> lookOf, IEnumerable<(string Text, Action Action)> answers)
     {
         Clear();
-        _title.Text = Texts.ColdNightTitle(colony);
+        var title = Texts.ColdNightTitle(colony);
+        var cut = title.IndexOf(" · ", StringComparison.Ordinal);
+        (_title.Text, _when.Text) = (title[..cut], title[(cut + 3)..]);
         foreach (var person in colony.People.Where(p => p.IsAlive))
         {
             _people.AddChild(CreatePerson(colony, night, person, lookOf(person)));
@@ -59,7 +67,7 @@ public sealed partial class ColdNightPanel : VBoxContainer
         _question.Visible = _question.Text != "";
         foreach (var (text, action) in answers)
         {
-            var button = GameHud.CreateButton(text);
+            var button = GameHud.CreateAnswer(text);
             button.Pressed += action;
             _buttons.AddChild(button);
         }
@@ -89,13 +97,13 @@ public sealed partial class ColdNightPanel : VBoxContainer
             CustomMinimumSize = new Vector2(16, 16),
             TextureFilter = TextureFilterEnum.LinearWithMipmaps,
         });
-        row.AddChild(CreateLabel(text, isShort, 13));
+        row.AddChild(CreateLabel(text, isShort, 15));
         _stores.AddChild(row);
     }
 
     private static VBoxContainer CreatePerson(Colony colony, ColdNight night, Person person, int look)
     {
-        var box = new VBoxContainer { Name = $"Cold{person.Id}", CustomMinimumSize = new Vector2(96, 0) };
+        var box = new VBoxContainer { Name = $"Cold{person.Id}", CustomMinimumSize = new Vector2(108, 0) };
         box.AddThemeConstantOverride("separation", 1);
         var hasCoat = !night.WithoutCoat.Contains(person.Id);
         box.AddChild(new TextureRect
@@ -110,11 +118,11 @@ public sealed partial class ColdNightPanel : VBoxContainer
             CustomMinimumSize = new Vector2(0, FigureHeight),
             TextureFilter = TextureFilterEnum.LinearWithMipmaps,
         });
-        box.AddChild(CreateLabel(person.Name, false, 13));
-        box.AddChild(CreateLabel(hasCoat ? "roupa de pele" : "sem roupa de pele", !hasCoat, 11));
+        box.AddChild(CreateLabel(person.Name, false, 15));
+        box.AddChild(CreateLabel(hasCoat ? "roupa de pele" : "sem roupa de pele", !hasCoat, 13));
         if (Texts.FrailtyOf(colony, night, person) is { } frailty)
         {
-            box.AddChild(CreateLabel(frailty, true, 11));
+            box.AddChild(CreateLabel(frailty, true, 13));
         }
 
         return box;
@@ -122,12 +130,8 @@ public sealed partial class ColdNightPanel : VBoxContainer
 
     private static Label CreateLabel(string text, bool isBad, int size)
     {
-        var label = new Label { Text = text, HorizontalAlignment = HorizontalAlignment.Center };
-        label.AddThemeFontSizeOverride("font_size", size);
-        if (isBad)
-        {
-            label.AddThemeColorOverride("font_color", Lacking);
-        }
+        var label = new Label { Text = isBad ? $"! {text}" : text, HorizontalAlignment = HorizontalAlignment.Center };
+        HudStyle.Write(label, size, isBad ? Lacking : HudStyle.Text, isBad);
 
         return label;
     }

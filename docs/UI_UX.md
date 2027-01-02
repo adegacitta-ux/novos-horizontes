@@ -277,7 +277,7 @@ A ajuda contextual deve explicar controles e sistemas no momento em que aparecem
 - Manter tamanho de clique confortável e foco perceptível.
 - Testar em resoluções de referência do projeto e em escalas de interface distintas.
 
-**Como é (0.32), para quem enxerga pouco, não distingue cores ou joga com uma mão.** O texto tem quatro tamanhos, até 150%, e os balões de fala crescem junto. Com o texto maior, a barra de cima encurta os botões de velocidade (1x, 3x, 10x), os avisos quebram a linha para caber entre as colunas, e nada sai da tela. A linha de ajuda nunca some. As cores de bom, atenção e grave (`Signals.cs`) diferem também no claro e escuro, e o ruim leva "!" escrito. Barras no nível crítico levam "!!". As teclas se trocam em Controles. Reduzir movimento e foco de teclado nos botões da partida ainda não existem.
+**Como é (0.32), para quem enxerga pouco, não distingue cores ou joga com uma mão.** O texto tem quatro tamanhos, até 150%, e os balões de fala crescem junto. Com o texto maior, a barra de cima encurta os botões de velocidade (1x, 3x, 10x), os avisos quebram a linha para caber entre as colunas, e nada sai da tela. A linha de ajuda nunca some. As cores de bom, atenção e grave (`Signals.cs`) diferem também no claro e escuro, e o ruim leva "!" escrito. Barras no nível crítico levam "!!". As teclas se trocam em Controles. Desde a 0.64 há também "Reduzir movimento" em Opções e o uso dos painéis só com o teclado (seção 19.9).
 
 ## 12. Requisitos técnicos e limites de arquitetura
 
@@ -468,7 +468,7 @@ Uma versão por etapa, cada uma com o sim do Ronan:
 3. Construir e Trabalho (0.56).
 4. Armazém (0.60).
 5. História: a Crônica como livro ilustrado, o jornal e o caderno (0.61).
-6. Acabamento e acessibilidade: decisões, narração, texto grande, teclado e menos movimento.
+6. Acabamento e acessibilidade: decisões, narração, texto grande, teclado e menos movimento (0.64).
 
 ### 19.5 Moradores (0.53)
 Tudo sobre as pessoas fica em uma gaveta à esquerda, da mesma largura; o cartão do objetivo continua à vista, à direita.
@@ -509,3 +509,15 @@ Tudo sobre as pessoas fica em uma gaveta à esquerda, da mesma largura; o cartã
 - **Caderno:** os assuntos por grupo à esquerda e a explicação à direita, com os desenhos do que ela ensina.
 - **Gravuras:** fotos do próprio jogo passadas a tinta por `tools/art/book_pictures.py`. Elas acompanham o assunto da página; sem um fato forte, os lugares da vila se revezam.
 - As peças repetidas estão em `BookParts.cs` e `BookPages.cs`. O teste é `story_test.gd`, no 2D e no 3D.
+
+### 19.9 Acabamento e acessibilidade (0.64)
+- **Janelas de decisão:** uma primeira linha curta vira título; o que alguém disse, ou gravou na tábua, tem a letra dos livros; a pergunta fica em destaque. Quem herda aparece com o rosto em cada resposta. A letra diminui só o bastante para a janela caber; se nem assim couber, o texto rola e as respostas continuam à vista (`GameHud.Dialog.cs`).
+- **Noite mais fria, narração e última página:** as mesmas placas e letras. A última página é uma folha do próprio livro, e a narração usa a letra dele. Quem está sem roupa de pele leva "!" além da cor.
+- **Painéis sem mouse:** Enter contorna um botão em dourado; setas e Tab passam aos outros; Enter usa; Esc fecha o que está aberto e depois apaga o contorno. Um painel que se abre recebe o contorno, e a explicação do botão aparece ao lado. Nas barras de som, os lados mudam o volume. Nas perguntas, qualquer seta ou Tab já acende a primeira resposta. Um clique do mouse apaga o contorno.
+- **O que as teclas não mudam:** com o contorno apagado, as setas levam a câmera e Tab abre as colunas, como antes. O Espaço é sempre a pausa: por isso o contorno é próprio (`GameHud.Keyboard.cs`), e não o foco do Godot, em que o Espaço aperta o botão.
+- **Ainda só com o mouse:** ordens no mapa, como andar, coletar e escolher o lugar de uma obra, e as ligações dentro de um texto. Os botões da câmera ficam de fora do contorno, porque têm teclas.
+- **Movimento:** as gavetas entram pelo lado delas, e a bandeja, o livro e as janelas sobem, em 0,28 segundo. Só o desenho anda: o clique vale desde o começo. Trocar de página não repete a entrada.
+- **Reduzir movimento**, em Opções: painéis, avisos e câmera vão direto ao lugar, sem deslizar, acender nem pulsar. O mundo continua vivo: vento, fogo, chuva e gente não mudam, nem a abertura contada.
+- **Diferença do protótipo:** abrir uma gaveta não desloca a câmera. A seção 9.1 diz que painel nenhum move a câmera sozinho, e a regra ficou.
+- Painel novo: acrescente-o em `Entrances`, com o lado de onde entra. Movimento novo na interface passa por `Motion.cs`.
+- O teste é `access_test.gd`, no 2D e no 3D.

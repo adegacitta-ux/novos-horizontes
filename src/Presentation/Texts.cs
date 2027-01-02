@@ -38,9 +38,9 @@ public static partial class Texts
     public const string MouseControls =
         "Clique esquerdo: andar com o fundador, coletar, construir, ver uma pessoa ou construção\n" +
         "Botão direito: arrastar a câmera ou, sem arrastar, largar a construção escolhida\n" +
-        "Botão do meio: girar o mundo em 3D\n" +
-        "Roda: aproximar e afastar. Borda da tela: andar com a câmera\n" +
-        "Esc: fechar o painel, tirar o destaque ou abrir o menu";
+        "Roda: aproximar e afastar. Botão do meio: girar em 3D. Borda da tela: andar com a câmera\n" +
+        "Esc: fechar o painel, tirar o destaque ou abrir o menu\n" +
+        "Enter: usar os painéis sem mouse, com as setas ou Tab para andar e Enter para escolher";
 
     public static string Name(TerrainType terrain) => terrain switch
     {

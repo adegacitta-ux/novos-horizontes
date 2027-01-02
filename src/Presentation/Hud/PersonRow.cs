@@ -40,6 +40,9 @@ public partial class PersonRow : VBoxContainer
 
         // O rosto é o botão; o resto do cartão responde do mesmo jeito.
         _face.Name = $"Mood{person.Id}";
+
+        // O teclado para uma vez só em cada pessoa: no cartão.
+        _face.SetMeta(GameHud.SameAsCard, true);
         _face.CustomMinimumSize = _portrait.CustomMinimumSize;
         _face.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         _face.SizeFlagsVertical = SizeFlags.ShrinkBegin;

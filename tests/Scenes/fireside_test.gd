@@ -129,5 +129,7 @@ func _step() -> float:
 
 
 func _story_is_open() -> bool:
-	return _main.find_children("*", "Label", true, false).any(func(label: Label) -> bool:
-		return label.is_visible_in_tree() and label.text.contains("Clara") and label.text.length() > 120)
+	# A janela escreve cada parágrafo em um texto.
+	var window: Control = _main.find_child("DialogText", true, false)
+	var text := " ".join(window.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text))
+	return window.is_visible_in_tree() and text.contains("Clara") and text.length() > 120

@@ -22,6 +22,7 @@ public sealed class DisplaySettings
         TextSize = Math.Clamp(preferences.Read(Section, "texto", 0).AsInt32(), 0, Scales.Length - 1);
         World = Math.Clamp(preferences.Read(Section, "mundo", 0).AsInt32(), 0, WorldNames.Length - 1);
         HasEdgePan = preferences.Read(Section, "borda", true).AsBool();
+        SetMotion(preferences.Read(Section, "menos_movimento", false).AsBool());
         PausesUnfocused = preferences.Read(Section, "pausa_fora", true).AsBool();
         if (preferences.Read(Section, "cheia", false).AsBool())
         {
@@ -47,6 +48,9 @@ public sealed class DisplaySettings
     /// <summary>Se o tempo para quando o jogador passa a outra janela.</summary>
     public bool PausesUnfocused { get; private set; }
 
+    /// <summary>Se painéis, avisos e câmera vão direto ao lugar, sem deslizar nem piscar.</summary>
+    public bool HasLessMotion { get; private set; }
+
     public float Scale => Scales[TextSize];
 
     public bool IsFullscreen
@@ -66,6 +70,14 @@ public sealed class DisplaySettings
         HasEdgePan = hasEdgePan;
         _preferences.Write(Section, ("borda", hasEdgePan));
     }
+
+    public void SetLessMotion(bool hasLessMotion)
+    {
+        SetMotion(hasLessMotion);
+        _preferences.Write(Section, ("menos_movimento", hasLessMotion));
+    }
+
+    private void SetMotion(bool isReduced) => HasLessMotion = Motion.IsReduced = isReduced;
 
     public void SetPausesUnfocused(bool pausesUnfocused)
     {

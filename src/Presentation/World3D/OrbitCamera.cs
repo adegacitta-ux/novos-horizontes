@@ -77,13 +77,13 @@ public partial class OrbitCamera : Camera3D
     public void Follow(Vector3 target, double delta)
     {
         var before = _distance;
-        _distance = Mathf.Lerp(_distance, _wanted, 1f - Mathf.Exp(-12f * _pace * (float)delta));
+        _distance = Mathf.Lerp(_distance, _wanted, Motion.IsReduced ? 1f : 1f - Mathf.Exp(-12f * _pace * (float)delta));
 
         // Mantém o mesmo ponto do mundo sob o cursor, como no 2D.
         MoveTo(_anchor + ((Focus - _anchor) * (_distance / before)));
         if ((_isDetached ? _place : target) is { } goal)
         {
-            MoveTo(Focus.Lerp(goal, 1f - Mathf.Exp(-FollowSpeed * _pace * (float)delta)));
+            MoveTo(Focus.Lerp(goal, Motion.IsReduced ? 1f : 1f - Mathf.Exp(-FollowSpeed * _pace * (float)delta)));
             if (_isDetached && Focus.DistanceTo(goal) < 0.02f)
             {
                 _place = null;
