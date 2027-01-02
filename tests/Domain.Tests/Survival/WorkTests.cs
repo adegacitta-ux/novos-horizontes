@@ -47,6 +47,31 @@ public class WorkTests
     }
 
     [Fact]
+    public void Cargo_left_after_storage_fills_can_be_delivered_when_capacity_increases()
+    {
+        var colony = TestGame.StartWithWood(wood: 38);
+        var tree = colony.Nodes.First(n => n.Kind == NodeKind.Tree);
+        Assert.Equal(CommandResult.Ok, colony.GatherWithFounder(tree.Id));
+        colony.RunUntil(() => colony.Founder.Order is null);
+
+        Assert.Equal(colony.StorageCapacity, colony.Stock[ResourceKind.Wood]);
+        Assert.Equal(new Cargo(ResourceKind.Wood, 3), colony.Founder.Cargo);
+
+        var previousCapacity = colony.StorageCapacity;
+        Assert.Equal(CommandResult.Ok, colony.Place(BuildingKind.Storehouse, new(20, 18)));
+        var storehouse = colony.Buildings.Single(b => b.Kind == BuildingKind.Storehouse);
+        colony.Assign(2, Assignment.Build);
+        colony.Assign(3, Assignment.Build);
+        colony.RunUntil(() => storehouse.IsComplete);
+
+        Assert.True(colony.StorageCapacity > previousCapacity);
+        Assert.Equal(CommandResult.Ok, colony.DepositWithFounder());
+        colony.RunUntil(() => colony.Founder.Cargo is null);
+
+        Assert.Equal(28, colony.Stock[ResourceKind.Wood]);
+    }
+
+    [Fact]
     public void Steering_moves_the_founder_and_never_enters_water()
     {
         var colony = TestGame.Start();
