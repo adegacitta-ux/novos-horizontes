@@ -113,6 +113,9 @@ public sealed record ColonySnapshot
 
     public int? LearningDay { get; init; }
 
+    /// <summary>Nulo em saves anteriores ao risco no trabalho.</summary>
+    public int? RiskDay { get; init; }
+
     public IReadOnlyDictionary<FoodSource, int> FoodDays { get; init; } = new Dictionary<FoodSource, int>();
 
     /// <summary>Nulo em saves anteriores à crônica: ela é recontada pelo que ficou registrado.</summary>
@@ -295,6 +298,12 @@ public sealed record PersonSnapshot
     public bool IsTakingBreak { get; init; }
 
     public NeedKind? DeathCause { get; init; }
+
+    public Goal? FatalWork { get; init; }
+
+    public Wound? Wound { get; init; }
+
+    public long? ScaredAt { get; init; }
 
     public long? DiedAt { get; init; }
 

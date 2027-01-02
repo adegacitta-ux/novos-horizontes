@@ -217,6 +217,11 @@ public static class SpeechLines
                 : ["É disso que eu vivo agora.", "Cada dia sai melhor."];
         }
 
+        if ((person.StepTarget is null || person.Wound is not null) && Danger(colony, person) is { } danger)
+        {
+            return danger;
+        }
+
         // Quem aprende e quem ensina falam do serviço quando estão nele.
         if (person.StepTarget is null && colony.IsLearningKnown && (person.Id + colony.Time.Hour) % 2 == 0)
         {
@@ -305,6 +310,28 @@ public static class SpeechLines
                 _ => ["Hoje o dia está bonito.", "Já parece um lugar para morar."],
             },
         };
+    }
+
+    /// <summary>O ferimento e o susto recente mandam na conversa; nulo para quem não passou por isso.</summary>
+    private static IEnumerable<Line>? Danger(Colony colony, Person person)
+    {
+        if (person.Wound is { } wound)
+        {
+            return colony.CarerOf(person) is { } carer && (person.Id + colony.Time.Hour) % 2 == 0 ? [$"Não precisa se preocupar, {carer.Name}.", $"Fica mais um pouco, {carer.Name}."]
+                : wound.IsGrave ? ["Só dói quando eu respiro.", "Eu ouvi o estalo. Não deu tempo.", "Quero voltar logo. Não assim."] : ["Está latejando.", "Foi descuido meu.", "Devagar, que o braço reclama."];
+        }
+
+        if (colony.People.FirstOrDefault(p => p != person && colony.CarerOf(p) == person) is { } hurt && (person.Id + colony.Time.Hour) % 3 == 0)
+        {
+            return [$"Fica aí, {hurt.Name}. Eu busco.", $"Deixa eu ver isso, {hurt.Name}.", "Trocar o pano, todo dia."];
+        }
+
+        if (!colony.IsWary(person) || (person.Id + colony.Time.Hour) % 2 != 0)
+        {
+            return null;
+        }
+
+        return colony.IsStubborn(person) ? ["Aquilo não foi nada.", "Se eu parar por medo, ninguém trabalha."] : ["Foi por um palmo.", "Ainda ouço aquilo caindo.", "Hoje eu olho duas vezes."];
     }
 
     /// <summary>O que diz quem ainda não sabe direito o que está fazendo.</summary>

@@ -118,6 +118,7 @@ public sealed partial class Colony
             ChronicleKind.Friends or ChronicleKind.Rivals => isMine ? 50 : 0,
             ChronicleKind.PlaceKnown => isMine ? 76 : 0,
             ChronicleKind.ChildShownPlace => isMine ? 73 : 0,
+            ChronicleKind.WorkerHurt => isMine ? 80 : 25,
             ChronicleKind.StreetNamed => 42,
             ChronicleKind.PlaceForgotten => isMine ? 70 : 40,
             ChronicleKind.WishGranted => isMine ? 82 : 20,
@@ -184,6 +185,7 @@ public sealed partial class Colony
             EventKind.FieldSown when !_chronicle.Exists(e => e.Kind == ChronicleKind.FirstSowing) => ChronicleKind.FirstSowing,
             EventKind.HarvestDone when !_chronicle.Exists(e => e.Kind == ChronicleKind.FirstHarvest) => ChronicleKind.FirstHarvest,
             EventKind.CropLost => ChronicleKind.CropLost,
+            EventKind.WorkerHurt when happened.Amount > 0 => ChronicleKind.WorkerHurt,
             EventKind.TradeStarted => ChronicleKind.TradeStarted,
             EventKind.TradeLearned => ChronicleKind.TradeLearned,
             EventKind.TradeImproved when happened.Amount == (int)TradeLevel.Master => ChronicleKind.TradeMastered,
@@ -239,7 +241,7 @@ public sealed partial class Colony
 
         foreach (var dead in _people.Where(p => p.DiedAt is not null))
         {
-            Remember(new GameEvent(EventKind.PersonDied, dead.DiedAt!.Value, dead.Id, dead.DeathCause));
+            Remember(new GameEvent(EventKind.PersonDied, dead.DiedAt!.Value, dead.Id, dead.DeathCause, Goal: dead.FatalWork));
         }
 
         foreach (var gone in _departed.Where(p => p.DepartedAt is not null && _bonds.Exists(b => b.Has(p.Id) && b.Kind != BondKind.None)))

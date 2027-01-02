@@ -178,6 +178,7 @@ public sealed partial class Colony
         ChronicleKind.BusinessOpened => 73,
         ChronicleKind.BusinessInherited or ChronicleKind.BankInherited => 72,
         ChronicleKind.Joined => 70,
+        ChronicleKind.WorkerHurt => 69,
         ChronicleKind.PlaceForgotten => 68,
         ChronicleKind.HeirNamed => 66,
         ChronicleKind.FirstHarvest => 65,

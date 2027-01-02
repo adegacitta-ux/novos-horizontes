@@ -49,7 +49,7 @@ public sealed partial class Colony
     {
         // Só quem desembarca neste barco pode ser o amigo antigo: conhecido que ficou de fora não conta.
         var coming = party.Select(g => _departed.Find(p => p.Name == g.Name && IsFromOutside(p))).OfType<Person>().ToList();
-        var free = _people.Where(p => p is { IsAlive: true, IsFounder: false, WantsToLeave: false } && IsAdult(p) && !ShouldWarmUp(p)
+        var free = _people.Where(p => p is { IsAlive: true, IsFounder: false, WantsToLeave: false } && IsAdult(p) && !ShouldStayHome(p)
             && WeddingOf(p) is null && WayBeside(p, Shore) is not null).ToList();
         Greeting = Pick(GreetingCause.OldFriend, p => coming.Max(c => BondBetween(p, c)?.Affinity) ?? 0, Rules.Visits.NoticesAffinity)
             ?? Pick(GreetingCause.CameLikeThis, p => _scenario!.People.Any(s => s.Name == p.Name) || !IsFromOutside(p) ? 0 : 1 + p.Trust, 1)

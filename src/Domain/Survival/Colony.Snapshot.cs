@@ -29,6 +29,7 @@ public sealed partial class Colony
         HearthsDay = _hearthsDay,
         ClothesDay = _clothesDay,
         LearningDay = _learningDay,
+        RiskDay = _riskDay,
         FoodDays = new Dictionary<FoodSource, int>(_foodDays),
         Nodes = [.. _nodes.Select(n => new NodeSnapshot(n.Id, n.Kind, n.Position, n.Amount, n.RegrowProgress, n.IsPlanted,
             n.IsThin, n.Kind == NodeKind.FishSpot ? n.AmountBefore : null, n.Kind == NodeKind.FishSpot ? n.AmountAtMidnight : null, n.Kind == NodeKind.Tree ? n.Stage : null))],
@@ -147,6 +148,7 @@ public sealed partial class Colony
             _hearthsDay = snapshot.HearthsDay,
             _clothesDay = snapshot.ClothesDay,
             _learningDay = snapshot.LearningDay,
+            _riskDay = snapshot.RiskDay,
         };
         foreach (var (food, day) in snapshot.FoodDays)
         {
@@ -367,6 +369,9 @@ public sealed partial class Colony
         Strain = p.Strain,
         IsTakingBreak = p.IsTakingBreak,
         DeathCause = p.DeathCause,
+        FatalWork = p.FatalWork,
+        Wound = p.Wound,
+        ScaredAt = p.ScaredAt,
         DiedAt = p.DiedAt,
         Stress = p.Stress,
         Leisure = p.Leisure,
@@ -429,6 +434,9 @@ public sealed partial class Colony
             Strain = saved.Strain,
             IsTakingBreak = saved.IsTakingBreak,
             DeathCause = saved.DeathCause,
+            FatalWork = saved.FatalWork,
+            Wound = saved.Wound,
+            ScaredAt = saved.ScaredAt,
             DiedAt = saved.DiedAt ?? (saved.DeathCause is null ? null : 0),
             ParentIds = [.. saved.ParentIds],
             IsWoman = saved.IsWoman ?? IsWomanByDefault(scenario, saved.Id, saved.Name, saved.Look),

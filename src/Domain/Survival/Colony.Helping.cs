@@ -113,7 +113,7 @@ public sealed partial class Colony
             return null;
         }
 
-        if (ShouldWarmUp(person))
+        if (ShouldStayHome(person))
         {
             return Own(new Order(OrderKind.Rest, TargetId: TentOf(person)!.Id));
         }

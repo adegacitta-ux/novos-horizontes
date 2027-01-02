@@ -1,6 +1,6 @@
 # Agentes neste repositório — autoria, validação e fronteiras
 
-Várias IAs trabalham neste repositório sob a mesma conta GitHub. Sem declaração de autoria, não dá para saber quem fez o quê. Este arquivo é a convenção mínima de rastreabilidade para qualquer agente (Muse, ChatGPT, Claude ou outro). As regras de engenharia do projeto continuam em `CLAUDE.md` e em `docs/AI_CONTEXT.md`; este arquivo não as duplica.
+Várias IAs trabalham neste repositório sob a mesma conta GitHub. Sem declaração de autoria, não dá para saber quem fez o quê. Este arquivo é a convenção mínima de rastreabilidade para qualquer agente (Muse, ChatGPT, Claude ou outro). As regras de engenharia do projeto continuam em `CLAUDE.md` e em `docs/AI_CONTEXT.md`; este arquivo não as duplica. A direção de produto, prioridades e estado de planejamento estão em `docs/PROJECT_PLAN_2027.md`; todo agente deve lê-lo antes de propor ou iniciar trabalho e conferir no GitHub o estado atual de PRs e branches.
 
 ## Quatro conceitos que não se confundem
 
