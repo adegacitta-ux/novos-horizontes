@@ -770,12 +770,12 @@ public sealed partial class Colony
         return new Order(OrderKind.Build, TargetId: tent.Id, ForHome: true);
     }
 
-    /// <summary>Lugar livre mais perto do acampamento, com espaço em volta quando possível.</summary>
+    /// <summary>Lugar livre mais perto do acampamento, fora da praça e com espaço em volta quando possível.</summary>
     private GridPosition? ChooseHomeCell()
     {
         var free = Map.Positions()
             .Where(IsFree)
-            .OrderBy(c => HasSpace(c) ? 0 : 1)
+            .OrderBy(c => HasSpace(c) ? 0 : IsOnPlaza(c) ? 2 : 1)
             .ThenBy(c => c.DistanceTo(Camp))
             .ThenBy(c => Math.Abs(c.X - Camp.X) + Math.Abs(c.Y - Camp.Y));
         foreach (var cell in free)
@@ -788,9 +788,8 @@ public sealed partial class Colony
 
         return null;
 
-        // A frente da fogueira fica livre, para o estoque e para o grupo se juntar.
         bool HasSpace(GridPosition cell) =>
-            cell.DistanceTo(Camp) >= 2 && !(cell.DistanceTo(Camp) == 2 && cell.X >= Camp.X && cell.Y >= Camp.Y) && !IsTrail(cell)
+            !IsOnPlaza(cell) && !IsTrail(cell)
             && _buildings.TrueForAll(b => DistanceTo(b, cell) >= 2)
             && NodeAt(cell) is null && Around(cell).All(c => NodeAt(c) is null);
     }
