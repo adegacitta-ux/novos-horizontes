@@ -96,6 +96,9 @@ public enum ChronicleKind
     /// <summary>O pai ou a mãe levou o filho a um lugar que conhece.</summary>
     ChildShownPlace,
     StreetNamed,
+
+    /// <summary>Alguém se machucou gravemente no serviço da meta.</summary>
+    WorkerHurt,
 }
 
 /// <summary>

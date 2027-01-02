@@ -462,6 +462,11 @@ public static partial class Texts
             return $"Morreu de {Name(cause).ToLowerInvariant()}";
         }
 
+        if (person.FatalWork is { } fatal)
+        {
+            return $"Morreu {AccidentAt(fatal)}";
+        }
+
         if (!person.IsAlive)
         {
             return "Morreu de velhice";
@@ -476,6 +481,7 @@ public static partial class Texts
                 GestureKind.Found => "Olhando de perto o que achou",
                 GestureKind.Tents => "Olhando se os outros estão cobertos",
                 GestureKind.Greet => GreetingText(colony, person),
+                GestureKind.Scare => person.Wound is null ? "Se recompondo do susto" : "Parou: se machucou",
                 _ => "Guardando as ferramentas de todos",
             };
         }
@@ -551,7 +557,7 @@ public static partial class Texts
             OrderKind.Write => colony.IsWriting(person) ? $"Escrevendo a folha nº {colony.Editions.Count + 1} no mural" : "Indo escrever a folha do mural",
             OrderKind.Bank => Banking(colony, person),
             OrderKind.Rest => person.StepTarget is not null ? $"Indo para a {HomeWord(colony, person)}"
-                : $"{(colony.IsNight ? "Dormindo" : "Se aquecendo")} na {HomeWord(colony, person)}",
+                : $"{(colony.IsNight ? "Dormindo" : person.Wound is { IsGrave: true } ? "De cama, se recuperando," : "Se aquecendo")} na {HomeWord(colony, person)}",
             _ => person.StepTarget is not null ? (IsPlaying(colony, person) ? "Correndo por aí" : "Andando") : Idle(colony, person),
         };
         return activity + cargo + (colony.FullStockBehind(person) is { } full ? $"\n{Name(full)} cheia: ajudando onde falta" : Reason(colony, person) + Cutting(colony, person) + Waiting(colony, person));
@@ -751,6 +757,8 @@ public static partial class Texts
             NeedKind.Shelter => "As noites agora são frias. Quem dormir fora da barraca perde calor.",
             _ => "Um novo desafio começou.",
         },
+        EventKind.PersonDied when gameEvent.Goal is { } work =>
+            $"{NameOf(colony, gameEvent.PersonId)} morreu {AccidentAt(work)}. Os avisos vieram antes.",
         EventKind.PersonDied when gameEvent.Need is null =>
             $"{NameOf(colony, gameEvent.PersonId)} morreu de velhice, aos {colony.AgeOf(colony.FindPerson(gameEvent.PersonId!.Value)!)} anos.",
         EventKind.PersonDied =>
@@ -888,6 +896,9 @@ public static partial class Texts
         EventKind.PestFound => DescribeField(colony, gameEvent),
         EventKind.LearningStarted =>
             "Cada serviço agora pede jeito: quem nunca fez demora mais, gasta mais a ferramenta e às vezes estraga madeira. Ao lado de quem sabe, aprende depressa.",
+        EventKind.RiskLearned =>
+            "O serviço pesado agora pode machucar: madeira, pedra e obras. Com cansaço, chuva, ferramenta gasta ou pouca prática juntos, o perigo cresce. Primeiro vem um susto; ouça o aviso.",
+        EventKind.WorkScare or EventKind.WorkerHurt or EventKind.WorkerHealed => DescribeRisk(colony, gameEvent),
         EventKind.CraftLearned => gameEvent.OtherId is null
             ? $"{NameOf(colony, gameEvent.PersonId)} já sabe {Doing(gameEvent.Goal!.Value)}. Aprendeu fazendo."
             : $"{NameOf(colony, gameEvent.PersonId)} já sabe {Doing(gameEvent.Goal!.Value)}. Quem ensinou foi {NameOf(colony, gameEvent.OtherId)}.",
@@ -1130,7 +1141,8 @@ public static partial class Texts
             ChronicleKind.Joined => $"{who} passou a morar aqui.",
             ChronicleKind.Left when Ending.IsRescue(colony, entry) => $"Um barco levou {who} para longe da ilha.",
             ChronicleKind.Left => entry.OtherId is null ? $"{who} foi embora no barco." : $"{who} foi embora com {NameOf(colony, entry.OtherId)}.",
-            ChronicleKind.Died => $"{who} morreu" + (entry.Cause is { } cause ? $" de {Name(cause).ToLowerInvariant()}." : $" de velhice, aos {colony.AgeOf(colony.FindPerson(entry.PersonId!.Value)!)} anos."),
+            ChronicleKind.Died => $"{who} morreu" + (entry.Goal is { } work ? $" {AccidentAt(work)}." : entry.Cause is { } cause ? $" de {Name(cause).ToLowerInvariant()}." : $" de velhice, aos {colony.AgeOf(colony.FindPerson(entry.PersonId!.Value)!)} anos."),
+            ChronicleKind.WorkerHurt => $"{who} se feriu gravemente no serviço de {Doing(entry.Goal!.Value)}.",
             ChronicleKind.Friends => $"{who} e {NameOf(colony, entry.OtherId)} fizeram amizade.",
             ChronicleKind.Couple => $"{who} e {NameOf(colony, entry.OtherId)} viraram um casal.",
             ChronicleKind.HomeRaised => DescribeHomeRaised(entry.PersonId, entry.OtherId, entry.Stage ?? HomeStage.House, BuildersOf(colony, entry.BuildingId, entry.Stage), colony),

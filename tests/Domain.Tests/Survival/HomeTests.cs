@@ -82,7 +82,8 @@ public class HomeTests
         RunWithStock(colony, () => colony.Buildings.Any(b => b.Rebuild == HomeStage.House), 2);
         Assert.NotSame(HomeOf(colony, Ana), HomeOf(colony, Bento));
 
-        RunWithStock(colony, () => colony.Buildings.Any(b => b.Stage == HomeStage.House), 4);
+        // Na obra, um deles pode se machucar e atrasar a casa em um dia.
+        RunWithStock(colony, () => colony.Buildings.Any(b => b.Stage == HomeStage.House), 5);
         var home = HomeOf(colony, Ana);
         Assert.Same(home, HomeOf(colony, Bento));
         Assert.True(home.Shelters(Ana) && home.Shelters(Bento));

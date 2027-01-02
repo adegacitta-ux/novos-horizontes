@@ -48,6 +48,12 @@ public partial class ColonyView
             return GreetingPoseOf(person, gesture);
         }
 
+        if (gesture.Kind == GestureKind.Scare)
+        {
+            // Dobra o corpo com a mão no machucado; quem só se assustou logo se endireita.
+            return Mathf.PosMod((_clock / 4.5) + (person.Id * 0.3), 1.0) < (person.Wound is null ? 0.35 : 0.8) ? "dip_1" : "reach_1";
+        }
+
         if (gesture.Kind == GestureKind.Found)
         {
             // Repara, abaixa para ver de perto e levanta devagar.

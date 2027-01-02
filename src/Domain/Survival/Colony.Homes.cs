@@ -58,11 +58,11 @@ public sealed partial class Colony
 
     private bool SharesHome(Person one, Person other) => OwnTentOf(one) is { } home && home.Shelters(one.Id) && home.Shelters(other.Id);
 
-    /// <summary>A barraca que dá lugar à casa dos dois: a mais adiantada; empatadas, a que está de pé há mais tempo.</summary>
+    /// <summary>A barraca que dá lugar à casa dos dois: a mais adiantada, já contando a obra que começou; empatadas, a que está de pé há mais tempo.</summary>
     private Building? HomeForBoth(Person one, Person other) => new[] { OwnTentOf(one), OwnTentOf(other) }
         .OfType<Building>()
         .Where(b => b.IsComplete)
-        .OrderByDescending(b => b.Stage).ThenByDescending(b => b.Comfort).ThenBy(b => b.Id)
+        .OrderByDescending(b => b.Rebuild ?? b.Stage).ThenByDescending(b => b.Stage).ThenByDescending(b => b.Comfort).ThenBy(b => b.Id)
         .FirstOrDefault();
 
     private void UpdateHomes()

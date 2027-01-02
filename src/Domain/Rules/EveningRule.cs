@@ -66,4 +66,7 @@ public enum GestureKind
 
     /// <summary>Cumprimenta quem acabou de descer do barco. Também não é um hábito.</summary>
     Greet,
+
+    /// <summary>Para depois de um susto ou de um ferimento no trabalho. Também não é um hábito.</summary>
+    Scare,
 }

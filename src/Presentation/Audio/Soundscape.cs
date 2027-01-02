@@ -328,6 +328,9 @@ public partial class Soundscape : Node
             case EventKind.WolfBite or EventKind.HunterHurt when place is { } hurt:
                 Growl(hurt, happened.Kind == EventKind.WolfBite ? "Ataque de lobo" : "Caçador ferido");
                 break;
+            case EventKind.WorkerHurt:
+                Notify("crack", NoticeFamily.Danger);
+                return;
             case EventKind.WolfStole:
                 Growl(_toWorld(_colony!.StoragePosition), "Lobos na comida");
                 break;

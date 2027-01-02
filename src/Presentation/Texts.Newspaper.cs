@@ -76,6 +76,7 @@ public static partial class Texts
             ChronicleKind.Joined => ("Gente nova", $"{who} passou a morar aqui."),
             ChronicleKind.Left => ("Partida", Describe(fact, colony)),
             ChronicleKind.Died => ("Luto", Describe(fact, colony)),
+            ChronicleKind.WorkerHurt => ("Acidente", Describe(fact, colony)),
             ChronicleKind.Born => ("Nascimento", Describe(fact, colony)),
             ChronicleKind.Adopted => ("Família", Describe(fact, colony)),
             ChronicleKind.Wedding => ("Casamento", Describe(fact, colony)),
