@@ -85,6 +85,7 @@ public sealed partial class Colony
         }
 
         ResolveAccidents();
+        ReconcileWorkCoverages();
 
         LookFromEveryone();
 
@@ -337,7 +338,14 @@ public sealed partial class Colony
 
         if (person.Refreshing is { } pause)
         {
+            TryStartGatherCoverage(person, pause);
             person.Refreshing = pause.MinutesLeft > 1 ? pause with { MinutesLeft = pause.MinutesLeft - 1 } : null;
+            return;
+        }
+
+        // Enquanto outra pessoa termina uma unidade da coleta, o trabalhador original não disputa o mesmo nó.
+        if (_workCoverages.Exists(c => c.OriginalPersonId == person.Id && c.Status == WorkCoverageStatus.Active))
+        {
             return;
         }
 
@@ -799,6 +807,11 @@ public sealed partial class Colony
     {
         var handled = person.StoringMinutes;
         var isGoingOn = Perform(person, order);
+        if (!isGoingOn && order.TargetId is int targetId)
+        {
+            EndCoverageForSubstitute(person, targetId, WorkCoverageStatus.Aborted);
+        }
+
         if (person.StoringMinutes == handled)
         {
             // Quem parou de pegar ou de guardar no meio não fica abaixado.
@@ -838,6 +851,9 @@ public sealed partial class Colony
         {
             return false;
         }
+
+        var coverage = _workCoverages.Find(c => c.Status == WorkCoverageStatus.Active
+            && c.SubstitutePersonId == person.Id && c.NodeId == node.Id);
 
         // Entre uma carga e outra, para se já não falta madeira ou se anoiteceu.
         if (order.Cutting == CuttingStep.Following && person.Cargo is null && person.GatherProgress == 0 && WhyStopCutting(person) is not null)
@@ -922,7 +938,122 @@ public sealed partial class Colony
             }
         }
 
+        // A cobertura só termina quando a unidade foi efetivamente coletada.
+        // Antes disso, Gather pode retornar true durante deslocamento ou acumular progresso parcial.
+        if (coverage is not null && person.Cargo is not null)
+        {
+            EndWorkCoverage(coverage, WorkCoverageStatus.Completed);
+            // A cobertura entrega uma unidade e não se transforma em uma nova jornada de coleta.
+            person.SetOrder(new Order(OrderKind.Deposit));
+        }
+
         return true;
+    }
+
+    private void TryStartGatherCoverage(Person original, Refreshment pause)
+    {
+        var order = original.Order;
+        if (pause.Need is not (NeedKind.Water or NeedKind.Food)
+            || original.IsFounder
+            || original.Assignment == Assignment.None
+            || order is null
+            || order.Kind != OrderKind.Gather
+            || order.ForHome
+            || order.ForSale
+            || order.BusinessId is not null
+            || order.Cutting is not null
+            || original.Cargo is not null
+            || _workCoverages.Exists(c => c.OriginalPersonId == original.Id && c.Status == WorkCoverageStatus.Active))
+        {
+            return;
+        }
+
+        var node = _nodes.Find(n => n.Id == order.TargetId);
+        if (node is null || !WouldGather(node))
+        {
+            return;
+        }
+
+        // A escolha é estável: primeiro ID entre moradores livres com a mesma atribuição.
+        var substitute = _people
+            .Where(p => p.Id != original.Id
+                && !p.IsFounder
+                && p.IsAlive
+                && !p.IsVisitor
+                && p.Assignment == original.Assignment
+                && p.Order is null
+                && p.Cargo is null
+                && p.Refreshing is null
+                && !p.IsTakingBreak
+                && !p.IsTakingTimeOff
+                && p.StepTarget is null
+                && CanWork(p)
+                && !_workCoverages.Exists(c => c.SubstitutePersonId == p.Id && c.Status == WorkCoverageStatus.Active))
+            .OrderBy(p => p.Id)
+            .FirstOrDefault();
+
+        if (substitute is null)
+        {
+            return;
+        }
+
+        _workCoverages.Add(new WorkCoverage(
+            original.Id,
+            substitute.Id,
+            original.Assignment,
+            node.Id,
+            pause.Need,
+            Time.TotalMinutes));
+        substitute.SetOrder(new Order(OrderKind.Gather, TargetId: node.Id));
+    }
+
+    private void EndCoverageForSubstitute(Person substitute, int nodeId, WorkCoverageStatus status)
+    {
+        var coverage = _workCoverages.Find(c => c.Status == WorkCoverageStatus.Active
+            && c.SubstitutePersonId == substitute.Id && c.NodeId == nodeId);
+        if (coverage is not null)
+        {
+            EndWorkCoverage(coverage, status);
+        }
+    }
+
+    private void EndWorkCoverage(WorkCoverage coverage, WorkCoverageStatus status)
+    {
+        var index = _workCoverages.FindIndex(c => c == coverage && c.Status == WorkCoverageStatus.Active);
+        if (index >= 0)
+        {
+            _workCoverages[index] = coverage with { Status = status, EndedAt = Time.TotalMinutes };
+        }
+    }
+
+    private void ReconcileWorkCoverages()
+    {
+        foreach (var coverage in _workCoverages.Where(c => c.Status == WorkCoverageStatus.Active).ToArray())
+        {
+            var original = _people.Find(p => p.Id == coverage.OriginalPersonId);
+            var substitute = _people.Find(p => p.Id == coverage.SubstitutePersonId);
+            if (original is not { IsAlive: true } || substitute is not { IsAlive: true })
+            {
+                EndWorkCoverage(coverage, WorkCoverageStatus.Aborted);
+                continue;
+            }
+
+            var originalOrder = original.Order;
+            var substituteOrder = substitute.Order;
+            if (original.Assignment != coverage.Assignment
+                || originalOrder is null
+                || originalOrder.Kind != OrderKind.Gather
+                || originalOrder.TargetId != coverage.NodeId)
+            {
+                EndWorkCoverage(coverage, WorkCoverageStatus.Cancelled);
+            }
+            else if (substituteOrder is null
+                || substituteOrder.Kind != OrderKind.Gather
+                || substituteOrder.TargetId != coverage.NodeId)
+            {
+                EndWorkCoverage(coverage, WorkCoverageStatus.Aborted);
+            }
+        }
     }
 
     private static CargoUse UseOf(Order order) => order.ForSale ? CargoUse.ForSale : CargoUse.Group;
