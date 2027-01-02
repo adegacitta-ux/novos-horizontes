@@ -61,8 +61,7 @@ public partial class GameHud
         (_chroniclePanel.Visible, _newspaperPanel.Visible, _knowledgePanel.Visible) = (open == _chronicle, open == _newspaper, open == _knowledge);
         if (open != _shownStory && open is not null)
         {
-            _storyBody.Modulate = Colors.Transparent;
-            CreateTween().TweenProperty(_storyBody, "modulate", Colors.White, StorySeconds);
+            Motion.Appear(_storyBody, StorySeconds);
         }
 
         _shownStory = open;

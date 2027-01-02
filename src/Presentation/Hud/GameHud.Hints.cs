@@ -281,7 +281,7 @@ public partial class GameHud
             var area = target!.GetGlobalRect();
             _hintFrame.Position = (area.Position / _scale) - new Vector2(4, 4);
             _hintFrame.Size = target.Size + new Vector2(8, 8);
-            _hintFrame.Modulate = new Color(1, 1, 1, 0.65f + (0.35f * Mathf.Sin((float)_pulse * 4f)));
+            _hintFrame.Modulate = new Color(1, 1, 1, 0.65f + (0.35f * Motion.Wave(_pulse, 4f)));
         }
     }
 }

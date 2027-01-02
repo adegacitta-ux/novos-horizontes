@@ -8,7 +8,7 @@ namespace NovosHorizontes.Presentation.Hud;
 /// <summary>A narração da abertura: as frases acendem uma a uma sobre a parte de baixo da cena, que escurece para elas.</summary>
 public sealed partial class NarrationPanel : Control
 {
-    private const float TextWidth = 840;
+    private const float TextWidth = 900;
     private const float FadeSeconds = 0.9f;
 
     private readonly TextureRect _shade = new()
@@ -35,7 +35,7 @@ public sealed partial class NarrationPanel : Control
     };
 
     private readonly Label _hint = new() { Name = "Hint", HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
-    private readonly Button _skip = new() { Name = "Skip", Text = "Pular", CustomMinimumSize = new Vector2(104, 38), FocusMode = FocusModeEnum.All };
+    private readonly Button _skip = new() { Name = "Skip", Text = "Pular", CustomMinimumSize = new Vector2(104, 38), MouseDefaultCursorShape = CursorShape.PointingHand, FocusMode = FocusModeEnum.All };
     public event Action? SkipRequested;
     private IReadOnlyList<(string Sentence, float At)> _sentences = [];
     private string _told = "";
@@ -54,12 +54,24 @@ public sealed partial class NarrationPanel : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _text.AddThemeFontSizeOverride("normal_font_size", 20);
-        _text.AddThemeConstantOverride("line_separation", 5);
+        // A letra dos livros: é a primeira página da Crônica que se ouve.
+        _text.AddThemeFontOverride("normal_font", BookParts.Font());
+        _text.AddThemeFontSizeOverride("normal_font_size", 24);
+        _text.AddThemeConstantOverride("line_separation", 2);
         _text.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.6f));
         _text.AddThemeConstantOverride("outline_size", 5);
         _hint.AddThemeFontSizeOverride("font_size", 12);
         _hint.Modulate = new Color(1, 1, 1, 0.6f);
+        HudStyle.Write(_skip, 16, MenuStyle.Gold);
+        foreach (var (state, light) in new[] { ("normal", 0.55f), ("hover", 0.8f), ("pressed", 0.9f), ("focus", 0f) })
+        {
+            var style = HudStyle.Pill(light);
+            style.BorderColor = state == "normal" ? MenuStyle.OldGold : MenuStyle.Gold;
+            style.SetBorderWidthAll(1);
+            style.DrawCenter = state != "focus";
+            _skip.AddThemeStyleboxOverride(state, style);
+        }
+
         AddChild(_shade);
         AddChild(_text);
         AddChild(_hint);

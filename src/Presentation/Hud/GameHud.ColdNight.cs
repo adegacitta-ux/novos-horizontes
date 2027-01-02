@@ -28,12 +28,14 @@ public partial class GameHud
         _dialogOpenedAt = Time.GetTicksMsec();
         _coldShade.Visible = true;
         _coldFrame.ResetSize();
+        Motion.Enter(_coldFrame, new Vector2(0, 40));
         HideBehindDialog(true);
     }
 
     private void AddColdNight()
     {
-        _coldFrame = CreatePanel(0.9f);
+        _coldFrame = new PanelContainer { Name = "ColdNightFrame" };
+        _coldFrame.AddThemeStyleboxOverride("panel", MenuStyle.Plate(0.93f, MenuStyle.OldGold, 14));
         _coldFrame.AddChild(_coldNight);
 
         // Sem escurecer nada, segura os cliques: enquanto a vila espera, ninguém recebe ordem.

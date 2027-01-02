@@ -109,5 +109,6 @@ public static partial class Texts
         "Embaixo: Construir tem as obras; Moradores, as pessoas e as casas; Trabalho, as prioridades e as ferramentas; Armazém, o estoque, as moedas, " +
         "os negócios e o banco; História, a Crônica, o jornal e esta página. Cada um aparece quando a vila precisa dele.\n\n" +
         "Nos cantos de baixo: à esquerda, o que está sob o mouse; à direita, os botões da câmera.\n\n" +
-        "No mapa: clique em uma construção pronta para ver para que serve e o que dá para fazer nela.";
+        "No mapa: clique em uma construção pronta para ver para que serve e o que dá para fazer nela.\n\n" +
+        "Sem mouse: Enter contorna um botão em dourado. As setas ou Tab passam aos outros, Enter usa e Esc volta. O Espaço continua sendo a pausa.";
 }
