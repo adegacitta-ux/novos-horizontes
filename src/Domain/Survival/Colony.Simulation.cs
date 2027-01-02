@@ -938,7 +938,9 @@ public sealed partial class Colony
             }
         }
 
-        if (coverage is not null)
+        // A cobertura só termina quando a unidade foi efetivamente coletada.
+        // Antes disso, Gather pode retornar true durante deslocamento ou acumular progresso parcial.
+        if (coverage is not null && person.Cargo is not null)
         {
             EndWorkCoverage(coverage, WorkCoverageStatus.Completed);
             // A cobertura entrega uma unidade e não se transforma em uma nova jornada de coleta.
