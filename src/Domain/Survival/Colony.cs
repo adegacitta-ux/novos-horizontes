@@ -13,6 +13,7 @@ public sealed partial class Colony
     private const int MaxEvents = 100;
 
     private readonly List<Person> _people = [];
+    private readonly List<WorkCoverage> _workCoverages = [];
     private readonly List<ResourceNode> _nodes = [];
 
     /// <summary>A fonte de cada célula: quem escolhe um lugar pergunta isso para a ilha inteira.</summary>
@@ -46,6 +47,9 @@ public sealed partial class Colony
     public GameTime Time { get; private set; }
 
     public IReadOnlyList<Person> People => _people;
+
+    /// <summary>Coberturas temporárias de trabalho ainda ativas ou concluídas nesta partida.</summary>
+    public IReadOnlyList<WorkCoverage> WorkCoverages => _workCoverages;
 
     public IReadOnlyList<ResourceNode> Nodes => _nodes;
 
