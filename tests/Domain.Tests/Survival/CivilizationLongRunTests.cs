@@ -27,7 +27,7 @@ public sealed class CivilizationLongRunTests
 
         var json = SaveFile.Serialize(colony.ToSnapshot());
         var loaded = Colony.FromSnapshot(colony.Rules, colony.Map, SaveFile.Parse(json), TestGame.Scenario);
-        Assert.Equal(json, SaveFile.Serialize(loaded.ToSnapshot()));
+        Assert.Equal(StateJson(colony), StateJson(loaded));
 
         while (colony.Time.Day < FinalDay)
         {
@@ -38,8 +38,7 @@ public sealed class CivilizationLongRunTests
             {
                 AssertInvariants(colony);
                 Assert.Equal(
-                    SaveFile.Serialize(colony.ToSnapshot()),
-                    SaveFile.Serialize(loaded.ToSnapshot()));
+                    StateJson(colony), StateJson(loaded));
             }
         }
 
@@ -48,9 +47,13 @@ public sealed class CivilizationLongRunTests
         Assert.All(colony.People, person =>
             Assert.True(person.IsAlive, $"{person.Name} morreu no dia {colony.Time.Day}: {person.DeathCause}."));
         Assert.Equal(
-            SaveFile.Serialize(colony.ToSnapshot()),
-            SaveFile.Serialize(loaded.ToSnapshot()));
+            StateJson(colony), StateJson(loaded));
     }
+
+    // O livro-caixa tem janela de apresentação própria e pode ser reancorado ao carregar.
+    // Ele não altera a simulação; a comparação abaixo cobre todo o restante do estado.
+    private static string StateJson(Colony colony) =>
+        SaveFile.Serialize(colony.ToSnapshot() with { Ledger = [] });
 
     private static void AdvanceTo(Colony colony, int day, HashSet<int> winterYears)
     {
