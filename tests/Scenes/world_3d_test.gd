@@ -15,7 +15,7 @@ func _run() -> void:
 	await _press_button(main, "Nova Partida")
 	await _press_button(main, "Embarcar")
 	_check(root.disable_3d, "a história também não gasta com o 3D")
-	for scene in 5:
+	for quadro in 4:
 		main.get_node("UI/Story").Next()
 		await _frames(32)
 	var stage: Node3D = main.get_node("Stage")
@@ -25,9 +25,8 @@ func _run() -> void:
 	_check(not main.get_node("Sky/Weather").IsFlat, "a chuva cai no espaço, e não sobre a tela")
 	await _frames(10)
 	var people := _people(stage)
-	_check(people.size() == 4, "as quatro pessoas estão a bordo")
-	_check(people.all(func(p: Node3D) -> bool: return p.position.y < 0.6 and p.position.y > -0.2), "todos pisam no convés")
-	await _tap(KEY_SPACE)
+	_check(people.size() == 4, "as quatro pessoas já estão na praia")
+	_check(people.all(func(p: Node3D) -> bool: return p.position.y < 0.6 and p.position.y > -0.2), "todos pisam na areia")
 	await _click(_center(_button(main, "Começar")))
 
 	await _frames(60)

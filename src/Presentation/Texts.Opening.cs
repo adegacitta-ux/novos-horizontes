@@ -29,6 +29,15 @@ public static partial class Texts
             + "Faltava passar a noite. Depois, o inverno. Depois, ter um lugar de onde ninguém precisasse fugir.",
     ];
 
+    /// <summary>As quatro frases curtas da abertura cinematográfica; a Crônica conserva o prólogo completo.</summary>
+    public static IReadOnlyList<string> OpeningFrames(Colony colony) =>
+    [
+        "A tempestade não deixou escolha.",
+        "O mar levou o navio. E devolveu só o suficiente para passar a noite.",
+        $"{colony.People.Count} conseguiram chegar à praia.",
+        "A água está fria. A noite vai ser pior.",
+    ];
+
     /// <summary>A história com o nome de quem fundou o lugar, mesmo gerações depois.</summary>
     public static IReadOnlyList<string> Opening(Colony colony) => Opening(colony.People.MinBy(p => p.Id)!.Name);
 
