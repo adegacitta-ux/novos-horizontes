@@ -23,7 +23,7 @@ public partial class Stage3D : Node3D
     private WorldView _world = null!;
     private ColonyView _view = null!;
     private Colony? _shown;
-    private int _trails = -1;
+    private (int Trails, int Traffic) _trails = (-1, -1);
     private Color _cursorColor = Colors.White;
 
     public OrbitCamera Camera { get; } = new();
@@ -86,7 +86,7 @@ public partial class Stage3D : Node3D
     public void Show(Colony colony)
     {
         _shown = colony;
-        _trails = -1;
+        _trails = (-1, -1);
         _colony.Show(colony, _view, Ground);
     }
 
@@ -99,9 +99,9 @@ public partial class Stage3D : Node3D
             return;
         }
 
-        if (_trails != _shown.TrailVersion)
+        if (_trails != (_shown.TrailVersion, _shown.TrafficVersion))
         {
-            _trails = _shown.TrailVersion;
+            _trails = (_shown.TrailVersion, _shown.TrafficVersion);
             _island.ShowTrails(_shown.IsTrail);
         }
 

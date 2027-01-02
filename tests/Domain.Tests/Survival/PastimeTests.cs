@@ -114,6 +114,21 @@ public class PastimeTests
         Assert.True(later.IsPaved(cell));
     }
 
+    [Theory]
+    [InlineData(5, true)]
+    [InlineData(-1, false)]
+    public void Only_a_trail_with_the_steps_of_a_street_gets_stones(int above, bool isPaved)
+    {
+        var cell = new GridPosition(TestGame.Scenario.Camp.X - 3, TestGame.Scenario.Camp.Y - 3);
+        var colony = Start(day: 28, change: s => s with
+        {
+            Ground = [new TrailCell(cell, 150, IsTrail: true, Traffic: (TestGame.Rules.Trails.StreetSteps + above) * 10)],
+            People = [.. s.People.Select(p => p with { StrolledDay = 999 })],
+        });
+        colony.RunMinutes(GameTime.MinutesPerDay);
+        Assert.Equal(isPaved, colony.IsPaved(cell));
+    }
+
     [Fact]
     public void Nobody_waits_far_from_the_group_when_the_circle_is_full()
     {

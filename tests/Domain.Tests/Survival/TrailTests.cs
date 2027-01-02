@@ -1,5 +1,6 @@
 using NovosHorizontes.Domain.Survival;
 using NovosHorizontes.Domain.World;
+using NovosHorizontes.Infrastructure;
 
 namespace NovosHorizontes.Domain.Tests.Survival;
 
@@ -62,6 +63,35 @@ public class TrailTests
         colony.RunMinutes(GameTime.MinutesPerDay * 3);
 
         Assert.DoesNotContain(colony.Trails, t => t.Y == 30);
+    }
+
+    [Fact]
+    public void The_steps_of_each_day_tell_the_main_street_from_the_lane()
+    {
+        var rules = TestGame.Rules.Trails;
+        var row = new GridPosition(10, 30);
+        TrailCell At(int x, int traffic, bool isPaved = true) => new(row with { X = x }, 100, true, isPaved, Traffic: traffic);
+        var colony = TestGame.Start();
+        colony = Colony.FromSnapshot(colony.Rules, colony.Map, colony.ToSnapshot() with
+        {
+            Ground =
+            [
+                At(10, rules.MainSteps * 40), At(11, rules.StreetSteps * 14), At(12, 10), At(13, rules.MainSteps * 40, isPaved: false),
+                new TrailCell(row with { X = 14 }, 100, true, true),
+            ],
+        }, TestGame.Scenario);
+        Assert.Equal(
+            [TrailRank.Main, TrailRank.Street, TrailRank.Lane, TrailRank.Path, TrailRank.Street, null],
+            Enumerable.Range(10, 6).Select(x => colony.RankOf(row with { X = x })));
+
+        // Sem ninguém passando, a rua principal perde a importância, continua calçada, e quem desenha fica sabendo.
+        var version = colony.TrafficVersion;
+        colony.RunMinutes(GameTime.MinutesPerDay * 12);
+        Assert.Equal(TrailRank.Lane, colony.RankOf(row));
+        Assert.True(colony.TrafficVersion > version);
+
+        var again = Colony.FromSnapshot(colony.Rules, colony.Map, SaveFile.Parse(SaveFile.Serialize(colony.ToSnapshot(), "teste")), TestGame.Scenario);
+        Assert.Equal(colony.TrafficOf(row), again.TrafficOf(row));
     }
 
     private static Rules.GameRules Quick(int appearsFrom) =>
