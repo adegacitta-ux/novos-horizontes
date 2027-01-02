@@ -1,5 +1,5 @@
 extends "map_and_camera_test.gd"
-## Abre uma partida nova e confere a história do Constância: as seis cenas, o clique que passa, o Esc que pula e a página na Crônica.
+## Abre uma partida nova e confere os quatro quadros, a chegada, o Esc e a página na Crônica.
 ## Uso: godot --fixed-fps 30 --path . -s tests/Scenes/opening_test.gd
 
 const CHRONICLE_PIECES: Array[String] = ["onde a voz de cada um falhava", "queimava as portas", "apareceu um papel", "Levava doze pessoas", "Foi Teresa quem cortou"]
@@ -59,12 +59,10 @@ func _check_scenes() -> void:
 	await _tap(KEY_ENTER)
 	await _frames(32)
 	_check(_told().contains(OPENING_PIECES[3]), "Enter avança para a urgência da primeira noite")
-	await _frames(240)
+	await _wait_until(func(): return _main.get_node_or_null("UI/Story") == null, 240)
 	_check(_main.get_node_or_null("UI/Story") == null, "o quarto quadro encerra a abertura automaticamente")
 
 func _check_landing() -> void:
-	await _click(Vector2(640, 300))
-	await _frames(32)
 	_check(_main.get_node_or_null("UI/Story") == null, "os desenhos da história saem da memória")
 	_check(_main.get_node("World").visible, "a ilha aparece após a abertura")
 	await _frames(26 * 30)
@@ -98,6 +96,7 @@ func _check_skip() -> void:
 	for scene in 3:
 		await _click(Vector2(640, 300))
 		await _frames(32)
+	await _wait_until(func(): return _told().contains(OPENING_PIECES[3]), 120)
 	_check(_told().contains(OPENING_PIECES[3]), "sem nome escolhido, a abertura chega ao último quadro")
 	await _tap(KEY_ESCAPE)
 	await _frames(3)
@@ -107,3 +106,10 @@ func _check_skip() -> void:
 
 func _told() -> String:
 	return _narration.Told
+
+
+func _wait_until(condition: Callable, max_frames: int) -> void:
+	for frame in max_frames:
+		if condition.call():
+			return
+		await get_tree().process_frame
