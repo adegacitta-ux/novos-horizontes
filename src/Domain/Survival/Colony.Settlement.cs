@@ -52,7 +52,7 @@ public sealed partial class Colony
     /// <summary>Quanto o grupo já tem para a meta.</summary>
     public int ProgressOf(Goal goal) => goal switch
     {
-        Goal.Works or Goal.Animals or Goal.Fields => 0,
+        Goal.Works or Goal.Animals or Goal.Fields or Goal.Cleaning => 0,
         _ => _stock[ResourceOf(goal)],
     };
 
@@ -61,7 +61,7 @@ public sealed partial class Colony
 
     private int TargetOf(Goal goal, PriorityLevel level)
     {
-        if (goal is Goal.Works or Goal.Animals or Goal.Fields)
+        if (goal is Goal.Works or Goal.Animals or Goal.Fields or Goal.Cleaning)
         {
             return 0;
         }
@@ -177,6 +177,7 @@ public sealed partial class Colony
     private int WorkIn(Person person, SkillKind skill, int power, NodeKind? source = null)
     {
         person.Practice[skill] = person.Practice.GetValueOrDefault(skill) + 1;
+        CountChore(person);
         FaceDanger(person);
         var spirit = IsWishGranted(person) ? Rules.FirstWeek.GrantedWorkPercent : 100;
         if (!IsSettlement)
@@ -254,7 +255,7 @@ public sealed partial class Colony
         {
             var isOwnTrade = person.Trade?.Goal == goal;
             var urgency = UrgencyOf(goal, isOwnTrade || person.Choice?.Goal == goal);
-            if (urgency == 0 || AvoidsDanger(person, goal) || BestWay(person, goal) is not { } way)
+            if (urgency == 0 || AvoidsDanger(person, goal) || HasDoneTurn(person, goal) || BestWay(person, goal) is not { } way)
             {
                 continue;
             }
@@ -287,6 +288,7 @@ public sealed partial class Colony
     private bool HasEnoughHands(Goal goal, int workers) =>
         goal == Goal.Animals ? workers >= LivestockTasks().Count
         : goal == Goal.Fields ? workers >= FieldRoom
+        : goal == Goal.Cleaning ? workers * Rules.Chores.LittersPerWorker >= _litter.Count
         : goal != Goal.Works ? !IsShort(goal) && workers * Rules.CarryCapacity * Rules.Settlement.TripsPerWorker >= TargetOf(goal) - ProgressOf(goal)
         : _craftJobs.Count == 0 && _buildings.TrueForAll(b => !b.IsUnderWork) && workers >= _buildings.Count(NeedsRepair) + (HasWorkbench ? _tools.Count(t => IsAtHand(t) && NeedsMending(t)) : 0);
 
@@ -375,6 +377,11 @@ public sealed partial class Colony
             return FieldRoom > 0 ? 100 : 0;
         }
 
+        if (goal == Goal.Cleaning)
+        {
+            return _litter.Count == 0 ? 0 : IsVillageDirty ? 100 : 50;
+        }
+
         // Só vale começar quando falta uma parte razoável; quem já começou vai até completar. No outono, com as
         // peles e com o que se guarda para uma obra, qualquer falta conta.
         var (stock, target) = (ProgressOf(goal), TargetOf(goal, level));
@@ -398,6 +405,7 @@ public sealed partial class Colony
         : goal == Goal.Works ? ChoiceReason.WorkToFinish
         : goal == Goal.Animals ? ChoiceReason.AnimalsWaiting
         : goal == Goal.Fields ? ChoiceReason.FieldWaiting
+        : goal == Goal.Cleaning ? ChoiceReason.LitterWaiting
         : Season == Season.Autumn && goal is Goal.Food or Goal.Wood or Goal.Hides ? ChoiceReason.Winter
         : ChoiceReason.BelowTarget;
 
@@ -414,6 +422,7 @@ public sealed partial class Colony
                 Assignment.Hunt => HuntingCost(person, goal),
                 Assignment.Tend => FindLivestockTask(person) is { } task && PlaceOf(task) is { } place ? (place.DistanceTo(person.Position), 0d) : null,
                 Assignment.Farm => FieldFor(person) is { } field ? (field.Position.DistanceTo(person.Position), 0d) : null,
+                Assignment.Clean => LitterFor(person) is { } litter ? (litter.Cell.DistanceTo(person.Position), 0d) : null,
                 Assignment.Food => GatheringCost(person, NodeKind.BerryBush),
                 Assignment.Fish => GatheringCost(person, NodeKind.FishSpot),
                 Assignment.Wood => GatheringCost(person, NodeKind.Tree),
@@ -445,6 +454,7 @@ public sealed partial class Colony
         Goal.Hides => [Assignment.Hunt],
         Goal.Animals => [Assignment.Tend],
         Goal.Fields => [Assignment.Farm],
+        Goal.Cleaning => [Assignment.Clean],
         _ => [Assignment.Build],
     };
 

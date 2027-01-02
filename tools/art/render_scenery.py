@@ -1875,6 +1875,35 @@ def pebbles():
         rock((x, y, .008), r, (1, 1, .6), 50 + i, "#77726a", None)
 
 
+def litter(seed):
+    """Um monte do que a vila larga no chão: folhas, cavacos, casca, espinha de peixe e um trapo."""
+    rng = random.Random(seed)
+    ball((0, 0, -.01), .2, material("#6e4f2a", .5, 22, bump=.9), (1.1, .9, .1), .3, seed)
+    for i in range(58):
+        a, r = rng.uniform(0, math.tau), .27 * math.sqrt(rng.random())
+        at = Vector((r * math.cos(a), r * math.sin(a) * .85, .02 + (.27 - r) * .2))
+        leaf, turn, size = material(rng.choice(["#7a5a2c", "#8f6a34", "#5f5a32", "#6b4426"]), .3, 9), rng.uniform(0, math.tau), rng.uniform(.03, .05)
+        ahead = Vector((math.cos(turn), math.sin(turn), rng.uniform(-.3, .5))) * size
+        side = Vector((-math.sin(turn), math.cos(turn), rng.uniform(-.3, .3))) * size * .5
+        mesh([at - ahead, at + side, at + ahead, at - side], [(0, 1, 2, 3)], leaf)
+    chip = material("#b08a58", .3, 14)
+    for _ in range(7):
+        a, r = rng.uniform(0, math.tau), rng.uniform(.06, .25)
+        box((r * math.cos(a), r * math.sin(a), .04 + (.25 - r) * .18), (.085, .026, .014), chip, turn=rng.uniform(0, math.pi), soft=.003)
+    if seed % 2:
+        # A espinha: coluna, costelas e cabeça.
+        bone = material("#d6cdb4", .15, 10, .6)
+        start, along = Vector((-.1, -.14, .065)), Vector((.96, .2, .05))
+        tube([start, start + along * .2], .007, bone, 6)
+        ball(start, .024, bone, (1.3, .8, .7), detail=2)
+        for i in range(5):
+            mid, wide = start + along * (.05 + i * .032), Vector((-.2, .96, 0)) * (.04 - i * .005)
+            tube([mid - wide, mid + Vector((0, 0, .008)), mid + wide], .0045, bone, 5)
+    else:
+        rag = material("#8a8064", .25, 9, bump=.5)
+        cloth([[Vector((-.13 + u * .24, -.17 + v * .13, .075 + .025 * math.sin(u * 7 + v * 4))) for u in (0, .2, .4, .6, .8, 1)] for v in (0, .33, .66, 1)], rag)
+
+
 def fire_work():
     """A roda de pedras pela metade, com os gravetos ainda por armar."""
     for i in range(6):
@@ -2233,6 +2262,7 @@ SPRITES = {
     **{f"field_{name}": (140, 112, 70, 74, lambda part=part: field_fence(part)) for name, part in (("back", "back"), ("front", "front"), ("work_0", 0), ("work_1", 1))},
     "tuft_a": (20, 16, 10, 12, lambda: tuft(1, "#59623a")), "tuft_b": (20, 16, 10, 12, lambda: tuft(2, "#6d6b41")),
     "flowers_a": (24, 18, 12, 13, lambda: tuft(3, "#5c653c", "#b9b3a0")), "flowers_b": (24, 18, 12, 13, lambda: tuft(4, "#656840", "#a68f4a")),
+    "litter_a": (44, 32, 22, 18, lambda: litter(5)), "litter_b": (44, 32, 22, 18, lambda: litter(8)),
     "pebbles": (24, 14, 12, 9, pebbles), "fire_out": (32, 40, 16, 30, fire_ring),
     "fire_work": (32, 40, 16, 30, fire_work), "camp_mark": (36, 48, 12, 40, camp_mark), "tent_ground": (80, 66, 40, 46, lambda: tent(0, -1)),
     "pine_a": (56, 84, 26, 74, lambda: pine(1, "#4b6a45")), "pine_b": (56, 84, 26, 74, lambda: pine(7, "#567048", .4, 1.6)),

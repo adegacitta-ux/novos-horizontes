@@ -161,6 +161,14 @@ def icons():
         for y in (-5.6, -2.8, 0, 2.6):
             s.line([(-2.4, y), (2.4, y)], "#8f641f", .7, .8)
 
+    def broom(s):
+        s.line([(-9, -10), (2, 2)], "#4e3018", 3.4)
+        s.line([(-9, -10), (2, 2)], "#d9a765", 2)
+        s.path("M0.4 4 L4.2 0.2 C8 2 10.4 5.4 10.6 9 C7.6 11 4.2 11 1.6 10.6 C0.4 8.4 -0.2 6.2 0.4 4 Z", s.grad("#e0b45a", "#a8752c"), "#5a3a16", 1)
+        for a, b in (((2, 4.4), (3.4, 10.4)), ((3.2, 3.2), (6.8, 10.2)), ((4.4, 2.2), (9.4, 8.8))):
+            s.line([a, b], "#7a5218", .8, .8)
+        s.line([(0.2, 3.8), (4, 0.2)], "#8a3f2a", 1.8)
+
     def rod(s):
         s.line([(-9, 9.5), (6, -9)], "#4e3018", 3)
         s.line([(-9, 9.5), (6, -9)], "#d9a765", 1.7)
@@ -345,7 +353,7 @@ def icons():
         mood_tense=mood("#d0a04c", (.4, 0, 0), (-.3, .9)), mood_stressed=mood("#b5523c", (1.6, .2, -.4), (-.8, 1.4)),
         mood_grief=mood("#7f97ad", (1.5, .4, 0), (1.3, -.7)))
     for name, draw in (moods | dict(turn_left=turn(1), turn_right=turn(-1), zoom_in=zoom(True), zoom_out=zoom(False), founder=founder, knowledge=knowledge, camp=camp, fire=fire, people=people, chronicle=chronicle, newspaper=newspaper, stock=stock, coins=coins, bank=bank, follow=follow, animals=animals, field=field, priorities=priorities, hammer=hammer, sound=sound, mute=mute, water=drop, food=fruit, wood=logs, demolish=demolish, stone=stone, axe=axe, bucket=bucket, basket=basket,
-                           rod=rod, net=net, knife=knife, spear=spear, coat=coat, hide=hide, hunt=lambda s: meat(s, 0, 0, 1.02),
+                           rod=rod, broom=broom, net=net, knife=knife, spear=spear, coat=coat, hide=hide, hunt=lambda s: meat(s, 0, 0, 1.02),
                             fish=lambda s: fish(s, 0, 0, 1.12))).items():
         icon(name, draw)
 

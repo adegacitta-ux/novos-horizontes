@@ -32,6 +32,9 @@ public enum Goal
 
     /// <summary>A lavoura.</summary>
     Fields,
+
+    /// <summary>Varrer a vila.</summary>
+    Cleaning,
 }
 
 public enum PriorityLevel
@@ -72,6 +75,9 @@ public enum ChoiceReason
 
     /// <summary>A lavoura tem dia certo para cada trabalho.</summary>
     FieldWaiting,
+
+    /// <summary>A vila está suja.</summary>
+    LitterWaiting,
 }
 
 /// <summary>Escolha de trabalho de um morador, com o motivo que a interface mostra.</summary>

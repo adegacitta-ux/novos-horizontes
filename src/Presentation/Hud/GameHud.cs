@@ -156,6 +156,10 @@ public partial class GameHud : Control
 
     public event Action? FeastChosen;
 
+    public event Action<ChoreShare>? ShareChosen;
+
+    public event Action<bool>? WatchChosen;
+
     /// <summary>O jogador escolheu a obra para a qual guardar material, ou desistiu dela.</summary>
     public event Action<BuildingKind?>? SavingChosen;
 
@@ -981,6 +985,8 @@ public partial class GameHud : Control
         SetIcon(_priorities, "priorities");
         _priorityPanel.PriorityChosen += (goal, level) => PriorityChosen?.Invoke(goal, level);
 
+        _priorityPanel.ShareChosen += share => ShareChosen?.Invoke(share);
+        _priorityPanel.WatchChosen += keeps => WatchChosen?.Invoke(keeps);
         _priorityPanel.FeastChosen += () => FeastChosen?.Invoke();
         foreach (var (page, name, icon) in new[] { (_accounts, "StoragePage", "stock"), (_coinsPage, "CoinsPage", "coins"), (_businessPage, "BusinessPage", "hammer"), (_bankPage, "BankPage", "bank") })
         {

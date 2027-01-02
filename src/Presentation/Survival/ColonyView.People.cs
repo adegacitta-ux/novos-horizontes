@@ -227,6 +227,11 @@ public partial class ColonyView
             return stroke switch { < 0.6f => Is3D && IsOtherWay(person) ? "kneel_dip" : "dip_0", < 0.7f => "dip_1", < 0.9f => "haul_stand", _ => "dip_1" };
         }
 
+        if (IsSweeping(person))
+        {
+            return SweepPoseOf(stroke);
+        }
+
         if (FarmTaskOf(person) is { } farming)
         {
             return FarmPoseOf(farming, stroke);

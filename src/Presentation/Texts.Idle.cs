@@ -37,6 +37,8 @@ public static partial class Texts
             IdleKind.StoppedEarly => ("Parou mais cedo: acordou sem ânimo", "Nada falta para a noite"),
             IdleKind.Recovering => ("Tempo livre: se recupera de um ferimento", "Volta ao serviço pesado quando sarar"),
             IdleKind.Wary => ("Parado: espera o perigo passar", "Levou um susto. Veja a causa na ficha da pessoa"),
+            IdleKind.DidTheirTurn => ("Tempo livre: já fez a sua vez", "No rodízio, agora é a vez de outra pessoa"),
+            IdleKind.AfterWatch => ("Dorme: passou a noite de vigia", $"Volta ao serviço às {colony.Rules.Chores.SleepUntilHour}h"),
             IdleKind.Deciding => ("Escolhendo o que fazer", ""),
             _ => ("Tempo livre", "Motivo: não há mais o que fazer pelas prioridades"),
         };
@@ -92,6 +94,7 @@ public static partial class Texts
         Assignment.Stone => "Há pedra para quebrar",
         Assignment.Tend => "Os bichos esperam alguém",
         Assignment.Farm => "A lavoura espera alguém",
+        Assignment.Clean => "Há sujeira para varrer",
         _ => "Há obra ou conserto",
     };
 
@@ -103,6 +106,7 @@ public static partial class Texts
         Assignment.Wood => "as árvores",
         Assignment.Stone => "a pedra",
         Assignment.Farm => "a lavoura",
+        Assignment.Clean => "a sujeira",
         Assignment.Hunt => "caça",
         _ => "a obra",
     };
@@ -128,6 +132,7 @@ public static partial class Texts
             Assignment.Stone => ("quebra pedra", "quebram pedra"),
             Assignment.Tend => ("cuida dos bichos", "cuidam dos bichos"),
             Assignment.Farm => ("cuida da lavoura", "cuidam da lavoura"),
+            Assignment.Clean => ("varre a vila", "varrem a vila"),
             _ => ("cuida das obras", "cuidam das obras"),
         };
         return cause.Count == 1 ? $"1 pessoa já {one}" : $"{cause.Count} pessoas já {many}";

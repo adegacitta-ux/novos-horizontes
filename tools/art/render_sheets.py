@@ -31,6 +31,8 @@ HOLDS = {"side": 0, "arms": 1, "shoulder": 2}
 def frames(group):
     poses = json.loads((ROOT / "data" / "world3d" / "poses.json").read_text())
     young = group in ("kid", "child")
+    # Varrer é só dos modelos em 3D: nas folhas, a vassoura vem de held.png.
+    poses = {n: p for n, p in poses.items() if not n.startswith("sweep_")}
     names = {n: p.get("load") or "" for n, p in poses.items() if n.rsplit("_", 1)[0] not in WALKS or n.endswith("_stand")}
     if not young:
         names.pop("jump")

@@ -57,6 +57,12 @@ public enum IdleKind
     /// <summary>Machucou-se no trabalho e se recupera.</summary>
     Recovering,
 
+    /// <summary>No rodízio, já fez a sua parte do serviço ruim.</summary>
+    DidTheirTurn,
+
+    /// <summary>Dorme de dia, depois de uma noite de vigia.</summary>
+    AfterWatch,
+
     /// <summary>Levou um susto e espera o perigo passar.</summary>
     Wary,
 
@@ -93,6 +99,11 @@ public sealed partial class Colony
             return WhyNoTent(person);
         }
 
+        if (IsSleepingAfterWatch(person))
+        {
+            return new IdleCause(IdleKind.AfterWatch);
+        }
+
         if (person.Wound is not null && person.Choice is null)
         {
             return new IdleCause(IdleKind.Recovering);
@@ -111,7 +122,7 @@ public sealed partial class Colony
         var causes = Enum.GetValues<Goal>().Select(goal => (Goal: goal, Cause: WhyNot(person, goal))).Where(c => c.Cause is not null).ToList();
         return causes.Count == 0 ? new IdleCause(IdleKind.GoalsMet)
             : causes.Exists(c => c.Cause!.Kind == IdleKind.Deciding) ? new IdleCause(IdleKind.Deciding)
-            : causes.OrderBy(c => c.Cause!.Kind is IdleKind.EnoughHands or IdleKind.Unknown ? 1 : 0)
+            : causes.OrderBy(c => c.Cause!.Kind is IdleKind.EnoughHands or IdleKind.DidTheirTurn or IdleKind.Unknown ? 1 : 0)
                 .ThenByDescending(c => UrgencyOf(c.Goal, isOnIt: false, LevelIfMoving(c.Goal)) * Rules.Settlement.Weights[c.Goal])
                 .First().Cause! with
             { Goal = causes.Count == 1 ? causes[0].Goal : null };
@@ -131,6 +142,11 @@ public sealed partial class Colony
         if (AvoidsDanger(person, goal))
         {
             return new IdleCause(IdleKind.Wary);
+        }
+
+        if (HasDoneTurn(person, goal))
+        {
+            return new IdleCause(IdleKind.DidTheirTurn, Goal: goal);
         }
 
         var ways = WaysTo(goal).Where(IsAvailable).ToList();
@@ -172,6 +188,9 @@ public sealed partial class Colony
             case Assignment.Farm:
                 return FieldFor(person) is not null ? null
                     : new IdleCause(IdleKind.EnoughHands, work, Count: _people.Count(p => p != person && p.IsAlive && p.Order is { Kind: OrderKind.Farm }));
+            case Assignment.Clean:
+                return LitterFor(person) is not null ? null
+                    : new IdleCause(IdleKind.EnoughHands, work, Count: _people.Count(p => p != person && p.IsAlive && p.Order is { Kind: OrderKind.Clean }));
             case Assignment.Hunt:
                 return WhyNoHunt(person);
             case Assignment.None:
