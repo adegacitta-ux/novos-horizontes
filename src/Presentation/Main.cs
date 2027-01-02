@@ -24,6 +24,10 @@ public partial class Main : Node
     /// <summary>Parte do dia em que o barco chega: de manhã, com o sol já alto.</summary>
     private const float ArrivalHour = 0.25f;
 
+    /// <summary>A cena do barco chegando, de <see cref="Arrival"/>. Fica guardada: os quatro quadros já mostram o navio perdido e o grupo em terra.</summary>
+    private static readonly bool ShowsBoatArrival = false;
+
+
     private static readonly Color DayLight = new(1f, 0.98f, 0.94f);
     private static readonly Color RainLight = new(0.62f, 0.67f, 0.74f);
     private static readonly Color LowSunLight = new(1f, 0.80f, 0.60f);
@@ -762,7 +766,7 @@ public partial class Main : Node
         _story = new OpeningStory();
         _story.Sounded += _sound.PlayStory;
         _title.AddSibling(_story);
-        _story.Open(Texts.Opening(_colony));
+        _story.Open(Texts.OpeningFrames(_colony));
         _sound.StartStory();
     }
 
@@ -772,10 +776,15 @@ public partial class Main : Node
         if (!story.IsTelling)
         {
             StartLanding();
+            if (!ShowsBoatArrival)
+            {
+                FinishArrival();
+            }
+
             return;
         }
 
-        _hud.Narration.Tell(story.Text, story.Elapsed, story.Level, story.Scene == 0, Texts.SkipScene);
+        _hud.Narration.Tell(story.Text, story.Elapsed, story.Level, story.IsDark, Texts.SkipScene);
         _sound.RefreshStory(story.Mood, delta);
     }
 
@@ -802,12 +811,12 @@ public partial class Main : Node
         _story = null;
     }
 
-    /// <summary>Da última cena para a ilha: o barco à deriva, no mundo que o jogador escolheu.</summary>
+    /// <summary>Da última cena para a ilha, no mundo que o jogador escolheu.</summary>
     private void StartLanding()
     {
         CloseStory();
         SetWorldVisible(true);
-        JumpTo(_arrival!.Boat);
+        JumpTo(ShowsBoatArrival ? _arrival!.Boat : _world.ToWorld(_colony.Founder.Position));
         _sound.PlayArrival();
     }
 
